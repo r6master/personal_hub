@@ -8,7 +8,7 @@ const app = express();
 
 require('./server/services/passport');
 
-// Keep user logged in for 4 hours
+// Keep a user logged in for 4 hours
 app.use(cookieSession({
   keys: ['supersecretkey'],
   maxAge: 4 * 60 * 60 * 1000,
