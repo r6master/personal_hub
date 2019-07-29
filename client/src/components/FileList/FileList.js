@@ -19,14 +19,14 @@ class FileList extends Component {
           <div className='card-header'><FaFolderOpen /> File List:</div>
           <ol className='list-group'>
             {data.map(file => {
-              // Don't if file is empty
+              // Don't show if file is empty
               if (file === null) {
                 return null;
               }
 
               return (
                 <li
-                  key={file.name}
+                  key={file.fileId}
                   className={`list-group-item ${styles.FileListItem}`}
                   onClick={() => this.props.fetchFileData(file)}
                 >
