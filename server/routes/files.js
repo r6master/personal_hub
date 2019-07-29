@@ -1,0 +1,59 @@
+const fs = require('fs');
+const path = require('path');
+const requireAuth = require('../middlewares/requireAuth');
+
+module.exports = app => {
+  // Send file list
+  app.get('/api/files', (req, res) => {
+    const jsonFiles = [];
+    const { typeId } = req.query;
+
+    // Function that checks if there are any directories within the root directory
+    const getJsonFiles = dir => {
+      // Read files inside a directory and check for any directories
+      fs.readdirSync(dir).forEach(file => {
+        const dirPath = path.join(dir, file);
+        const isDirectory = fs.statSync(dirPath).isDirectory();
+        const sizeInBytes = fs.statSync(dirPath).size;
+        const extension = path.extname(file);
+
+        // If a file is a directory, keep running the getJsonFiles function until there are no more directories left
+        if (isDirectory) {
+          getJsonFiles(dirPath);
+        } else {
+          // If there are no more directories left, only push JSON file data to jsonFiles array
+          if (extension === '.json') {
+            jsonFiles.push({
+              name: file,
+              sizeInBytes,
+              dirPath,
+              typeId
+            });
+          }
+        }
+      });
+    };
+
+    const createJsonData = (arr, res) => {
+      try {
+        const jsonData = arr.map(({ name, sizeInBytes, typeId, dirPath }) => {
+          // If file is not emtpy, return the JSON data
+          if (sizeInBytes !== 0) {
+            return {
+              sizeInBytes,
+              typeId,
+              fileId: name.split('_')[0], // Get file ID by spliting file name by _
+              meta: JSON.parse(fs.readFileSync(dirPath, 'utf-8')) // Return metadata
+            }
+          }
+        });
+        res.status(200).send(jsonData);
+      } catch (err) {
+        res.status(400).send(err);
+      }
+    };
+
+    getJsonFiles(`./files/${typeId}`);
+    createJsonData(jsonFiles, res);
+  });
+};
