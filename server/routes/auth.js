@@ -33,7 +33,7 @@ module.exports = app => {
 
         // Throw error if email is already taken
       } else {
-        const err = new Error('Email is already in use');
+        const err = new Error('The provided email is already in use.');
         err.statusCode = 422;
         return next(err);
       }
