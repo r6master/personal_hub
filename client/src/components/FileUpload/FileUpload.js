@@ -8,7 +8,8 @@ import styles from './FileUpload.module.css';
 class FileUpload extends Component {
   state = {
     selectedFile: null,
-    errorMsg: null
+    errorMsg: null,
+    isUploading: false
   }
 
   handleInputChange = e => {
@@ -16,18 +17,21 @@ class FileUpload extends Component {
   }
 
   handleUpload = async () => {
-    const data = new FormData();
+    this.setState({ isUploading: true });
     try {
-      await data.append('file', this.state.selectedFile);
+      const data = new FormData();
+      data.append('file', this.state.selectedFile);
       await axios.post('/api/upload', data);
+      this.setState({ isUploading: false });
       return toast.success('File has been uploaded successfully!');
     } catch (err) {
+      this.setState({ isUploading: false });
       return toast.error(err.response.data.message);
     }
   }
 
   renderSelectedFileName = () => {
-    const { selectedFile } = this.state;
+    const { selectedFile, isUploading } = this.state;
     if (selectedFile) {
       return (
         <div>
@@ -36,8 +40,8 @@ class FileUpload extends Component {
             className='btn btn-sm btn-primary'
             onClick={this.handleUpload}
           >
-            Upload
-        </button>
+            {isUploading ? 'Please Wait...' : 'Upload'}
+          </button>
         </div>
       );
     }
