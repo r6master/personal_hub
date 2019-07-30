@@ -72,6 +72,8 @@ module.exports = app => {
     if (req.file) {
       return res.status(201).send(req.file);
     }
+
+    // Send error if file has not been selected 
     return res.status(400).send({ message: 'Please select a file to upload' });
   });
 };
