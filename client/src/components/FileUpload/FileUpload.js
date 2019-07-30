@@ -29,7 +29,17 @@ class FileUpload extends Component {
   renderSelectedFileName = () => {
     const { selectedFile } = this.state;
     if (selectedFile) {
-      return `Selected file: ${selectedFile.name}`;
+      return (
+        <div>
+          <p className={styles.FileName}>Selected file: {selectedFile.name}</p>
+          <button
+            className='btn btn-sm btn-primary'
+            onClick={this.handleUpload}
+          >
+            Upload
+        </button>
+        </div>
+      );
     }
     return null;
   }
@@ -50,7 +60,7 @@ class FileUpload extends Component {
           pauseOnHover={false}
         />
         <div>
-          <label className={`${styles.CustomFileUpload} btn btn-success mt-3 mb-3`}>
+          <label className={`${styles.CustomFileUpload} btn btn-success mt-4 mb-3`}>
             <MdFileUpload /> Browse Files
           <input
               type='file'
@@ -59,16 +69,8 @@ class FileUpload extends Component {
               onChange={this.handleInputChange}
             />
           </label>
-          <button
-            className='btn btn-warning mt-3 mb-3'
-            onClick={this.handleUpload}
-          >
-            Upload
-        </button>
         </div>
-        <p className={styles.FileName}>
-          {this.renderSelectedFileName()}
-        </p>
+        {this.renderSelectedFileName()}
       </div>
     );
   }
