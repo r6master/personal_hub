@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const multer = require('multer');
+const upload = multer({ dest: 'uploads/' });
 const requireAuth = require('../middlewares/requireAuth');
 
 module.exports = app => {
@@ -55,5 +57,10 @@ module.exports = app => {
 
     getJsonFiles(`./files/${typeId}`);
     createJsonData(jsonFiles, res);
+  });
+
+  // Route for file upload
+  app.post('/api/upload', upload.single('file'), (req, res) => {
+    console.log(req.file);
   });
 };

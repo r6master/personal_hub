@@ -5,6 +5,7 @@ import { FaCrown } from 'react-icons/fa';
 import Fade from 'react-fade-in';
 import FileList from '../FileList/FileList';
 import FileData from '../FileData/FileData';
+import FileUpload from '../FileUpload/FileUpload';
 import { fetchFileList } from '../../actions';
 import styles from './Home.module.css';
 
@@ -76,9 +77,7 @@ class Home extends Component {
           <div>
             {this.renderTypeIdBtn()}
           </div>
-          <button className='btn btn-sm btn-success mt-3'>
-            <input type='file' className='form-control-file' id='exampleInputFile' aria-describedby='fileHelp' />
-          </button>
+          <FileUpload />
         </div>
       </Fade>
     );
