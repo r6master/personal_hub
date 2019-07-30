@@ -7,14 +7,15 @@ import styles from './FileUpload.module.css';
 
 class FileUpload extends Component {
   state = {
-    selectedFile: null,
+    selectedFiles: null,
     uploadProgress: 0,
     errorMsg: null,
     isUploading: false
   }
 
   handleInputChange = e => {
-    this.setState({ selectedFile: e.target.files[0] });
+    const filesArray = [...e.target.files].map(file => file);
+    this.setState({ selectedFiles: filesArray });
   }
 
   handleUpload = async () => {
@@ -22,8 +23,7 @@ class FileUpload extends Component {
     try {
       // Create data object to post to upload route
       const data = new FormData();
-      data.append('file', this.state.selectedFile);
-
+      this.state.selectedFiles.forEach(file => data.append('files', file));
       // Send data object to post route, calculate upload progress and set it to uploadProgress state
       await axios.post('/api/upload', data, {
         onUploadProgress: ProgressEvent => {
@@ -55,12 +55,12 @@ class FileUpload extends Component {
     );
   }
 
-  renderSelectedFile = () => {
-    const { selectedFile, isUploading } = this.state;
-    if (selectedFile) {
+  renderSelectedFiles = () => {
+    const { selectedFiles, isUploading } = this.state;
+    if (selectedFiles) {
       return (
         <div>
-          <p className={styles.FileName}>Selected file: {selectedFile.name}</p>
+          <p className={styles.FileName}>{selectedFiles.map(({ name }) => name)}</p>
           {this.renderUploadProgressbar()}
           <button
             className='btn btn-sm btn-primary'
@@ -93,14 +93,15 @@ class FileUpload extends Component {
           <label className={`${styles.CustomFileUpload} btn btn-success mt-4 mb-3`}>
             <MdFileUpload /> Browse Files
           <input
+              multiple
               type='file'
-              name='file'
+              name='files'
               className={`form-control mt-3 ${styles.FileUploadInput}`}
               onChange={this.handleInputChange}
             />
           </label>
         </div>
-        {this.renderSelectedFile()}
+        {this.renderSelectedFiles()}
       </div>
     );
   }

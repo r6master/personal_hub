@@ -4,7 +4,7 @@ const requireAuth = require('../middlewares/requireAuth');
 const multer = require('multer');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'files/')
+    cb(null, './files');
   },
   filename: (req, file, cb) => {
     cb(null, file.originalname);
@@ -13,7 +13,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 module.exports = app => {
-  // Route for getting file list
+  // Route for getting files list
   app.get('/api/files', (req, res) => {
     const jsonFiles = [];
     const { typeId } = req.query;
@@ -67,13 +67,13 @@ module.exports = app => {
     createJsonData(jsonFiles, res);
   });
 
-  // Route for file upload
-  app.post('/api/upload', upload.single('file'), (req, res) => {
-    if (req.file) {
-      return res.status(201).send(req.file);
+  // Route for files upload
+  app.post('/api/upload', upload.array('files'), (req, res) => {
+    // Send error if files have not been selected 
+    if (!req.files) {
+      return res.status(400).send({ message: 'You must select a file to upload' });
     }
-
-    // Send error if file has not been selected 
-    return res.status(400).send({ message: 'You must select a file to upload' });
+    console.log(req.files);
+    return res.status(201).send(req.file);
   });
 };
