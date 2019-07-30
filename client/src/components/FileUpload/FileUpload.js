@@ -24,6 +24,7 @@ class FileUpload extends Component {
       // Create data object to post to upload route
       const data = new FormData();
       this.state.selectedFiles.forEach(file => data.append('files', file));
+
       // Send data object to post route, calculate upload progress and set it to uploadProgress state
       await axios.post('/api/upload', data, {
         onUploadProgress: ProgressEvent => {
@@ -35,14 +36,14 @@ class FileUpload extends Component {
       this.setState({ isUploading: false });
       return toast.success('File has been uploaded successfully!');
     } catch (err) {
-      this.setState({ isUploading: false });
-      return toast.error(err.response.data.message);
+      this.setState({ isUploading: false, errorMsg: err.response.data.message });
+      return toast.error(this.state.errorMsg);
     }
   }
 
   renderUploadProgressbar = () => {
-    const { uploadProgress, isUploading } = this.state;
-    const className = `progress-bar progress-bar-striped bg-success mb-3 ${isUploading ? 'progress-bar-animated' : ''}`;
+    const { uploadProgress, isUploading, errorMsg } = this.state;
+    const className = `progress-bar progress-bar-striped mb-3 ${errorMsg ? 'bg-danger' : 'bg-success'} ${isUploading ? 'progress-bar-animated' : ''}`;
     return (
       <div
         className={className}
@@ -50,7 +51,7 @@ class FileUpload extends Component {
         aria-valuemin='0'
         aria-valuemax='100'
       >
-        {Math.round(uploadProgress, 2)}%
+        {errorMsg ? '0' : Math.round(uploadProgress, 2)}%
     </div>
     );
   }

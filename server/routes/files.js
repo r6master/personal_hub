@@ -10,7 +10,7 @@ const storage = multer.diskStorage({
     cb(null, file.originalname);
   }
 });
-const upload = multer({ storage });
+const upload = multer({ storage }).array('files');
 
 module.exports = app => {
   // Route for getting files list
@@ -68,12 +68,20 @@ module.exports = app => {
   });
 
   // Route for files upload
-  app.post('/api/upload', upload.array('files'), (req, res) => {
-    // Send error if files have not been selected 
-    if (!req.files) {
-      return res.status(400).send({ message: 'You must select a file to upload' });
-    }
-    console.log(req.files);
-    return res.status(201).send(req.file);
+  app.post('/api/upload', (req, res) => {
+    upload(req, res, err => {
+      // Send error if something goes wrong
+      if (err instanceof multer.MulterError) {
+        return res.status(400).send(err);
+      }
+
+      // Send error if files have not been selected 
+      if (!req.files) {
+        return res.status(400).send({ message: 'You must select a file to upload' });
+      }
+
+      // Send uploaded files information if all goes well
+      return res.status(201).send(req.files);
+    });
   });
 };
