@@ -1,0 +1,19 @@
+.FileUploadContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.FileUploadInput[type='file'] {
+  display: none;
+}
+
+.CustomFileUpload {
+  margin-top: 1em;
+  cursor: pointer;
+}
+
+.FileName {
+  font-weight: bold;
+}

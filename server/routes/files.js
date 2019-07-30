@@ -1,11 +1,19 @@
 const fs = require('fs');
 const path = require('path');
-const multer = require('multer');
-const upload = multer({ dest: 'uploads/' });
 const requireAuth = require('../middlewares/requireAuth');
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'files/')
+  },
+  filename: (req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+const upload = multer({ storage });
 
 module.exports = app => {
-  // Send file list
+  // Route for getting file list
   app.get('/api/files', (req, res) => {
     const jsonFiles = [];
     const { typeId } = req.query;
@@ -49,9 +57,9 @@ module.exports = app => {
             }
           }
         });
-        res.status(200).send(jsonData);
+        return res.status(200).send(jsonData);
       } catch (err) {
-        res.status(400).send(err);
+        return res.status(400).send(err);
       }
     };
 
@@ -61,6 +69,9 @@ module.exports = app => {
 
   // Route for file upload
   app.post('/api/upload', upload.single('file'), (req, res) => {
-    console.log(req.file);
+    if (req.file) {
+      return res.status(201).send(req.file);
+    }
+    return res.status(400).send({ message: 'Please select a file to upload' });
   });
 };
