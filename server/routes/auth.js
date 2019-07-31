@@ -5,7 +5,7 @@ const User = require('../models/User');
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local'), (req, res) => {
     const { email } = req.body;
-    res.status(200).send(email);
+    res.status(200).send(`You are logged in as ${email}`);
   });
 
   app.post('/api/signup', async (req, res, next) => {
