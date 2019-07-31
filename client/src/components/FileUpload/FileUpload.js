@@ -26,7 +26,7 @@ class FileUpload extends Component {
       this.state.selectedFiles.forEach(file => data.append('files', file));
 
       // Send data object to post route, calculate upload progress and set it to uploadProgress state
-      await axios.post('/api/upload', data, {
+      await axios.post('/api/files/upload', data, {
         onUploadProgress: ProgressEvent => {
           this.setState({
             uploadProgress: (ProgressEvent.loaded / ProgressEvent.total * 100)
