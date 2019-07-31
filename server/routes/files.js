@@ -68,8 +68,8 @@ module.exports = app => {
     createJsonData(jsonFiles, res);
   });
 
-  // Route for files upload
-  app.post('/api/upload', (req, res) => {
+  // Route for uploading files
+  app.post('/api/files/upload', (req, res) => {
     const { typeId } = req.query;
 
     upload(req, res, err => {
