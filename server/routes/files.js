@@ -77,7 +77,7 @@ module.exports = app => {
       }
 
       // Send error if files have not been selected 
-      if (!req.files) {
+      if (req.files.length === 0) {
         return res.status(400).send({ message: 'You must select a file to upload' });
       }
 
@@ -97,10 +97,10 @@ module.exports = app => {
         if (err) {
           return res.status(400).send(err);
         }
-
-        // Send uploaded files information if all goes well
-        return res.status(201).send(req.files);
       }));
+
+      // Send uploaded files information if all goes well
+      return res.status(201).send(req.files);
     });
   });
 };
