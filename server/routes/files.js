@@ -1,7 +1,7 @@
 const fs = require('fs');
 const mv = require('mv');
 const path = require('path');
-const requireAuth = require('../middlewares/requireAuth');
+const requireAuth = require('../middlewares/requireAuth'); // add back to each routes after testing
 const multer = require('multer');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -83,8 +83,8 @@ module.exports = app => {
 
       const { originalname } = req.files[0];
 
-      // Remove '.zip' or '_metadata.json' from file name to use file ID as the folder name. 
-      const folderName = originalname.includes('.zip') ? originalname.split('.zip')[0] : originalname.split('_metadata.json');
+      // Remove extension from file name to use that as the folder name. 
+      const folderName = originalname.split('.')[0];
       const dir = `./files/${folderName}`;
 
       // Make a folder if it doesn't exist
