@@ -19,7 +19,7 @@ class FileUpload extends Component {
   }
 
   handleUpload = async () => {
-    this.setState({ isUploading: true });
+    this.setState({ isUploading: true, errorMsg: null });
     try {
       // Create data object to post to upload route
       const data = new FormData();
