@@ -61,7 +61,7 @@ class FileUpload extends Component {
     if (selectedFiles) {
       return (
         <div>
-          <p className={styles.FileName}>{selectedFiles.map(({ name }) => name)}</p>
+          {selectedFiles.map(({ name }) => <li className={styles.FileName} key={name}>{name}</li>)}
           {this.renderUploadProgressbar()}
           <button
             className='btn btn-sm btn-primary'
