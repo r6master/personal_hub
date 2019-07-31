@@ -70,6 +70,8 @@ module.exports = app => {
 
   // Route for files upload
   app.post('/api/upload', (req, res) => {
+    const { typeId } = req.query;
+
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
@@ -83,9 +85,9 @@ module.exports = app => {
 
       const { originalname } = req.files[0];
 
-      // Remove extension from file name to use that as the folder name. 
-      const folderName = originalname.split('.')[0];
-      const dir = `./files/${folderName}`;
+      // Remove extension from file name to get file ID
+      const fileId = originalname.split('.')[0];
+      const dir = typeId ? `./files/${typeId}/${fileId}` : `./files/${fileId}`;
 
       // Make a folder if it doesn't exist
       if (!fs.existsSync(dir)) {
