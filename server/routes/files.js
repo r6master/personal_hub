@@ -93,7 +93,7 @@ module.exports = app => {
       }
 
       // Move each file to '/fileID/file' folder
-      req.files.forEach(file => mv(`${file.destination}/${file.originalname}`, `${dir}/${file.originalname}`, err => {
+      req.files.forEach(({ path, originalname }) => mv(path, `${dir}/${originalname}`, err => {
         if (err) {
           return res.status(400).send(err);
         }
