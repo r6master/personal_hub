@@ -1,4 +1,5 @@
 const fs = require('fs');
+const mv = require('mv');
 const path = require('path');
 const requireAuth = require('../middlewares/requireAuth');
 const multer = require('multer');
@@ -70,7 +71,7 @@ module.exports = app => {
   // Route for files upload
   app.post('/api/upload', (req, res) => {
     upload(req, res, err => {
-      // Send error if something goes wrong
+      // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
         return res.status(400).send(err);
       }
@@ -80,8 +81,26 @@ module.exports = app => {
         return res.status(400).send({ message: 'You must select a file to upload' });
       }
 
-      // Send uploaded files information if all goes well
-      return res.status(201).send(req.files);
+      const { originalname } = req.files[0];
+
+      // Remove '.zip' or '_metadata.json' from file name to use file ID as the folder name. 
+      const folderName = originalname.includes('.zip') ? originalname.split('.zip')[0] : originalname.split('_metadata.json');
+      const dir = `./files/${folderName}`;
+
+      // Make a folder if it doesn't exist
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir);
+      }
+
+      // Move each file to '/fileID/file' folder
+      req.files.forEach(file => mv(`${file.destination}/${file.originalname}`, `${dir}/${file.originalname}`, err => {
+        if (err) {
+          return res.status(400).send(err);
+        }
+
+        // Send uploaded files information if all goes well
+        return res.status(201).send(req.files);
+      }));
     });
   });
 };
