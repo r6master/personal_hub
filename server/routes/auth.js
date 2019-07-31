@@ -5,7 +5,7 @@ const User = require('../models/User');
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local'), (req, res) => {
     const { email } = req.body;
-    res.status(200).send(email);
+    res.status(200).send(`You are logged in as ${email}`);
   });
 
   app.post('/api/signup', async (req, res, next) => {
@@ -33,7 +33,7 @@ module.exports = app => {
 
         // Throw error if email is already taken
       } else {
-        const err = new Error('Email is already in use');
+        const err = new Error('The provided email is already in use.');
         err.statusCode = 422;
         return next(err);
       }

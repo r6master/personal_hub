@@ -1,9 +1,20 @@
 const fs = require('fs');
+const mv = require('mv');
 const path = require('path');
-const requireAuth = require('../middlewares/requireAuth');
+const requireAuth = require('../middlewares/requireAuth'); // add back to each routes after testing
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, './files');
+  },
+  filename: (req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+const upload = multer({ storage }).array('files');
 
 module.exports = app => {
-  // Send file list
+  // Route for getting files list
   app.get('/api/files', (req, res) => {
     const jsonFiles = [];
     const { typeId } = req.query;
@@ -47,13 +58,51 @@ module.exports = app => {
             }
           }
         });
-        res.status(200).send(jsonData);
+        return res.status(200).send(jsonData);
       } catch (err) {
-        res.status(400).send(err);
+        return res.status(400).send(err);
       }
     };
 
     getJsonFiles(`./files/${typeId}`);
     createJsonData(jsonFiles, res);
+  });
+
+  // Route for uploading files
+  app.post('/api/files/upload', (req, res) => {
+    const { typeId } = req.query;
+
+    upload(req, res, err => {
+      // Send error if something goes wrong during uploading process
+      if (err instanceof multer.MulterError) {
+        return res.status(400).send(err);
+      }
+
+      // Send error if files have not been selected 
+      if (req.files.length === 0) {
+        return res.status(400).send({ message: 'You must select a file to upload' });
+      }
+
+      const { originalname } = req.files[0];
+
+      // Remove extension from file name to get file ID
+      const fileId = originalname.split('.')[0];
+      const dir = typeId ? `./files/${typeId}/${fileId}` : `./files/${fileId}`;
+
+      // Make a folder if it doesn't exist
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir);
+      }
+
+      // Move each file to '/fileID/file' folder
+      req.files.forEach(({ path, originalname }) => mv(path, `${dir}/${originalname}`, err => {
+        if (err) {
+          return res.status(400).send(err);
+        }
+      }));
+
+      // Send uploaded files information if all goes well
+      return res.status(201).send(req.files);
+    });
   });
 };

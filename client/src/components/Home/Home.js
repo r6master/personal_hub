@@ -5,6 +5,7 @@ import { FaCrown } from 'react-icons/fa';
 import Fade from 'react-fade-in';
 import FileList from '../FileList/FileList';
 import FileData from '../FileData/FileData';
+import FileUpload from '../FileUpload/FileUpload';
 import { fetchFileList } from '../../actions';
 import styles from './Home.module.css';
 
@@ -51,7 +52,7 @@ class Home extends Component {
     return btnData.map(({ typeId, name }) => (
       <button
         key={typeId}
-        className='btn btn-primary ml-2'
+        className='btn btn-sm btn-primary ml-2'
         onClick={() => this.setState({ typeId })}
       >
         {name}
@@ -71,11 +72,12 @@ class Home extends Component {
         <div className={`jumbotron ${styles.Intro} mt-3`}>
           <h1>{role === 'admin' ? <FaCrown /> : null}</h1>
           <h1>Welcome, {first_name}</h1>
-          <a href='/api/logout' className='btn btn-warning mt-3'>Logout</a>
+          <a href='/api/logout' className='btn btn-sm btn-danger mt-3'>Logout</a>
           <hr className='my-4'></hr>
           <div>
             {this.renderTypeIdBtn()}
           </div>
+          <FileUpload />
         </div>
       </Fade>
     );
