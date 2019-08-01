@@ -42,6 +42,7 @@ const query = {
 
           try {
             const user = await pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, hash, first_name, last_name]);
+
             // Log user in after signup
             req.login(user, err => {
               if (err) {
