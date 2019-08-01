@@ -1,4 +1,5 @@
 const passport = require('passport');
+const bcrypt = require('bcrypt');
 const query = require('../query');
 
 module.exports = app => {
@@ -6,7 +7,48 @@ module.exports = app => {
     res.status(201).send('You have logged in successfully');
   });
 
-  app.post('/api/signup', query.createUser);
+  app.post('/api/signup', async (req, res, next) => {
+    // Create users table if it doesn't exist in the database
+    await query.createUsersTable();
+    const { email, password, first_name, last_name } = req.body;
+    try {
+      // Check if email is already in use
+      const user = await query.getUserByValue('email', email);
+
+      // Create user with encrypted password if email is not in use
+      if (user.rowCount === 0) {
+        bcrypt.hash(password, 8, async (err, hash) => {
+          if (err) {
+            return next(err);
+          }
+
+          try {
+            // Insert user into users table and return its data back
+            const user = await query.createUser(email, hash, first_name, last_name);
+
+            // Log user in after signup
+            req.login(user, err => {
+              if (err) {
+                return next(err);
+              }
+
+              // Redirect user to home route *May have to refactor for xync studio*
+              res.redirect(200, '/home');
+            });
+          } catch (err) {
+            return next(err);
+          }
+        });
+      } else {
+        // Send error if email is already in use
+        const err = new Error('Email is already in use.');
+        err.statusCode = 422;
+        return next(err);
+      }
+    } catch (err) {
+      return next(err);
+    }
+  });
 
   app.get('/api/logout', (req, res) => {
     req.logout();

@@ -5,7 +5,7 @@ const query = require('../query');
 
 passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
   try {
-    const user = await query.userLogin(email);
+    const user = await query.getUserByValue('email', email);
 
     // Send error if email is not found
     if (user.rowCount === 0) {
@@ -38,6 +38,6 @@ passport.serializeUser((user, done) => {
 
 // Find currently logged in user with id, and attach that data to req.user
 passport.deserializeUser(async (id, done) => {
-  const user = await query.deserializeUser(id);
+  const user = await query.getUserByValue('id', id);
   done(null, user.rows[0]);
 });
