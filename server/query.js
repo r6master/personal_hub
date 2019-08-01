@@ -44,7 +44,7 @@ const query = {
           }
 
           try {
-            // Insert user into users table and return it's data back
+            // Insert user into users table and return its data back
             const user = await pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, hash, first_name, last_name]);
 
             // Log user in after signup
