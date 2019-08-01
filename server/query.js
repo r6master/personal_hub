@@ -27,7 +27,10 @@ const query = {
       return res.status(200).send(data.rows);
     });
   },
+  createUsersTable: () => pool.query(`CREATE TABLE IF NOT EXISTS users (id serial PRIMARY KEY, email VARCHAR (255) NOT NULL, password VARCHAR (255) NOT NULL, first_name VARCHAR (255) NOT NULL, last_name VARCHAR (255) NOT NULL, role VARCHAR (255) DEFAULT 'user')`),
   createUser: async (req, res, next) => {
+    // Create users table if it doesn't exist in the database
+    await query.createUsersTable();
     const { email, password, first_name, last_name } = req.body;
     try {
       // Check if email is already in use
@@ -41,6 +44,7 @@ const query = {
           }
 
           try {
+            // Insert user into users table and return it's data back
             const user = await pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, hash, first_name, last_name]);
 
             // Log user in after signup
