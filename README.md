@@ -18,7 +18,9 @@
     module.exports = {
         database: 'YOUR_DATABASE_NAME',
         db_username: 'YOUR_USERNAME',
-        db_password: 'YOUR_PASSWORD'
+        db_password: 'YOUR_PASSWORD',
+        db_host: 'YOUR_HOST',
+        db_port: 'YOUR_PORT'
     };
     ```
 
