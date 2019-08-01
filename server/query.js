@@ -1,8 +1,6 @@
 const Pool = require('pg').Pool;
 const keys = require('../config/keys');
 const bcrypt = require('bcrypt');
-
-// Connect to database
 const pool = new Pool({
   user: keys.db_username,
   host: keys.db_host,
@@ -37,30 +35,29 @@ const query = {
 
       // Create user with encrypted password if email is not in use
       if (user.rowCount === 0) {
-        bcrypt.hash(password, 8, (err, hash) => {
+        bcrypt.hash(password, 8, async (err, hash) => {
           if (err) {
             return next(err);
           }
 
-          const user = pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4)',
-            [email, hash, first_name, last_name], (err, data) => {
+          try {
+            const user = await pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, hash, first_name, last_name]);
+            // Log user in after signup
+            req.login(user, err => {
               if (err) {
                 return next(err);
               }
 
-              // Log user in after signup
-              req.login(user, err => {
-                if (err) {
-                  return next(err);
-                }
-                console.log(data);
-                res.redirect(200, '/home');
-              });
+              // Redirect user to home route **** may have to refactor for xync studio
+              res.redirect(200, '/home');
             });
+          } catch (err) {
+            return next(err);
+          }
         });
       } else {
         // Send error if email is already in use
-        const err = new Error('The provided email is already in use.');
+        const err = new Error('Email is already in use.');
         err.statusCode = 422;
         return next(err);
       }
@@ -70,6 +67,9 @@ const query = {
   },
   userLogin: email => {
     return pool.query('SELECT * FROM users WHERE email = $1', [email]);
+  },
+  deserializeUser: id => {
+    return pool.query('SELECT * FROM users WHERE id = $1', [id]);
   }
 }
 

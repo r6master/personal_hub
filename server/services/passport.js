@@ -3,6 +3,17 @@ const LocalStrategy = require('passport-local');
 const bcrypt = require('bcrypt');
 const query = require('../query');
 
+// Create session for logged in user with user id  
+passport.serializeUser((user, done) => {
+  done(null, user.rows[0].id);
+});
+
+// Find currently logged in user with id, and attach that data to req.user
+passport.deserializeUser(async (id, done) => {
+  const user = await query.deserializeUser(id);
+  done(null, user.rows[0]);
+});
+
 passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
   try {
     const user = await query.userLogin(email);
@@ -30,13 +41,3 @@ passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, passwor
     return done(err);
   }
 }));
-
-// Create session for logged in user  
-passport.serializeUser((user, done) => {
-  done(null, user);
-});
-
-// Attach loggedin user data to req.user
-passport.deserializeUser((user, done) => {
-  done(null, user);
-});
