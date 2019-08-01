@@ -14,7 +14,11 @@ module.exports = app => {
   });
 
   app.get('/api/current_user', (req, res) => {
-    const { id, email, first_name, last_name, role } = req.user;
-    res.status(200).send({ id, email, first_name, last_name, role });
+    if (req.user) {
+      const { id, email, first_name, last_name, role } = req.user;
+      return res.status(200).send({ id, email, first_name, last_name, role });
+    } else {
+      return res.status(401).send('You are not logged in');
+    }
   });
 }
