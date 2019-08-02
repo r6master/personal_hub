@@ -7,7 +7,8 @@
 
 * ### Install Postgresql 
 
-    ##### Instructions on Postgresql installation is in progress.
+    1. Download PostgreSQL [here](https://www.postgresql.org/download/).
+    2. Follow the [instructions](http://www.postgresqltutorial.com/install-postgresql/) to complete the setup.
 
 * ### Configure dev.js file
     1. Inside the `config` folder, create a file named `dev.js`.
@@ -18,7 +19,9 @@
     module.exports = {
         database: 'YOUR_DATABASE_NAME',
         db_username: 'YOUR_USERNAME',
-        db_password: 'YOUR_PASSWORD'
+        db_password: 'YOUR_PASSWORD',
+        db_host: 'YOUR_HOST',
+        db_port: 'YOUR_PORT'
     };
     ```
 

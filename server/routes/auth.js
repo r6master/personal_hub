@@ -1,39 +1,47 @@
 const passport = require('passport');
 const bcrypt = require('bcrypt');
-const User = require('../models/User');
+const query = require('../query');
 
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local'), (req, res) => {
-    const { email } = req.body;
-    res.status(200).send(`You are logged in as ${email}`);
+    res.status(201).send('You have logged in successfully');
   });
 
   app.post('/api/signup', async (req, res, next) => {
+    // Create users table if it doesn't exist in the database
+    await query.createUsersTable();
     const { email, password, first_name, last_name } = req.body;
     try {
-      // Check if email provided by user is already in the DB
-      const existingUser = await User.findAll({ where: { email } });
+      // Check if email is already in use
+      const user = await query.getUserByValue('email', email);
 
-      // Create user with hashed password if email is not taken
-      if (existingUser.length === 0) {
+      // Create user with encrypted password if email is not in use
+      if (user.rowCount === 0) {
         bcrypt.hash(password, 8, async (err, hash) => {
           if (err) {
             return next(err);
           }
-          const user = await User.create({ email, first_name, last_name, password: hash });
 
-          // Log user in after signup
-          req.login(user, err => {
-            if (err) {
-              return next(err);
-            }
-            res.redirect(200, '/home');
-          });
+          try {
+            // Insert user into users table and return its data back
+            const user = await query.createUser(email, hash, first_name, last_name);
+
+            // Log user in after signup
+            req.login(user, err => {
+              if (err) {
+                return next(err);
+              }
+
+              // Redirect user to home route *May have to refactor for xync studio*
+              res.redirect(200, '/home');
+            });
+          } catch (err) {
+            return next(err);
+          }
         });
-
-        // Throw error if email is already taken
       } else {
-        const err = new Error('The provided email is already in use.');
+        // Send error if email is already in use
+        const err = new Error('Email is already in use.');
         err.statusCode = 422;
         return next(err);
       }
@@ -48,6 +56,11 @@ module.exports = app => {
   });
 
   app.get('/api/current_user', (req, res) => {
-    res.status(200).send(req.user);
+    if (req.user) {
+      const { id, email, first_name, last_name, role } = req.user;
+      return res.status(200).send({ id, email, first_name, last_name, role });
+    } else {
+      return res.status(401).send('You are not logged in');
+    }
   });
 }

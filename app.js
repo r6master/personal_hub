@@ -1,7 +1,8 @@
 const express = require('express');
-const cookieSession = require('cookie-session');
 const passport = require('passport');
+const helmet = require('helmet');
 const cors = require('cors');
+const cookieSession = require('cookie-session');
 const PORT = process.env.PORT || 5000;
 
 const app = express();
@@ -15,12 +16,13 @@ app.use(cookieSession({
 }));
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
 require('./server/routes/auth')(app);
 require('./server/routes/files')(app);
-// require('./server/routes/users')(app);
+require('./server/routes/users')(app);
 
 app.use((err, req, res, next) => {
   if (!err.statusCode) {

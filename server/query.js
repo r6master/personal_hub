@@ -1,0 +1,18 @@
+const Pool = require('pg').Pool;
+const keys = require('../config/keys');
+const pool = new Pool({
+  user: keys.db_username,
+  host: keys.db_host,
+  database: keys.database,
+  password: keys.db_password,
+  port: keys.db_port
+});
+
+const query = {
+  getUsers: () => pool.query('SELECT * FROM users'),
+  getUserByValue: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
+  createUsersTable: () => pool.query(`CREATE TABLE IF NOT EXISTS users (id serial PRIMARY KEY, email VARCHAR (255) NOT NULL, password VARCHAR (255) NOT NULL, first_name VARCHAR (255) NOT NULL, last_name VARCHAR (255) NOT NULL, role VARCHAR (255) DEFAULT 'user')`),
+  createUser: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
+}
+
+module.exports = query;

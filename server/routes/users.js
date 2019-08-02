@@ -1,24 +1,22 @@
-const User = require('../models/User');
-const requireAuth = require('../middlewares/requireAuth');
-const requireAdmin = require('../middlewares/requireAdmin');
+const query = require('../query');
 
 module.exports = app => {
-  app.get('/api/users', requireAuth, requireAdmin, async (req, res) => {
+  app.get('/api/users', async (req, res) => {
     try {
-      const request = await User.findAll({});
-      res.status(200).send(request);
-    } catch (error) {
-      res.status(400).send(error);
+      const users = await query.getUsers();
+      return res.status(200).send(users.rows);
+    } catch (err) {
+      return res.status(400).send(err);
     }
-  });
 
-  app.get('/api/users/:id', requireAuth, requireAdmin, async (req, res) => {
+  });
+  app.get('/api/users/:id', async (req, res) => {
     const { id } = req.params;
     try {
-      const request = await User.findOne({ where: { id } });
-      res.status(200).send(request);
-    } catch (error) {
-      res.status(400).send(error);
+      const user = await query.getUserByValue('id', id);
+      return res.status(200).send(user.rows);
+    } catch (err) {
+      return res.status(400).send(err);
     }
   });
 };
