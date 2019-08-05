@@ -3,7 +3,7 @@ import { FETCH_FILE_LIST_REQUEST, FETCH_FILE_DATA_REQUEST, FETCH_FILE_DATA_SUCCE
 const INITIAL_STATE = {
   data: {},
   is_fetching: false,
-  errMsg: ''
+  error_msg: ''
 };
 
 const fileDataReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -13,28 +13,28 @@ const fileDataReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         is_fetching: payload,
         data: {},
-        errMsg: ''
+        error_msg: ''
       };
     case FETCH_FILE_DATA_REQUEST:
       return {
         ...state,
         is_fetching: payload,
         data: {},
-        errMsg: ''
+        error_msg: ''
       };
     case FETCH_FILE_DATA_SUCCESS:
       return {
         ...state,
         is_fetching: false,
         data: payload,
-        errMsg: ''
+        error_msg: ''
       };
     case FETCH_FILE_DATA_FAIL:
       return {
         ...state,
         is_fetching: false,
         data: {},
-        errMsg: payload
+        error_msg: payload
       }
     default:
       return state;

@@ -7,67 +7,67 @@ import styles from './FileUpload.module.css';
 
 class FileUpload extends Component {
   state = {
-    selectedFiles: null,
-    uploadProgress: 0,
-    errorMsg: null,
-    isUploading: false
+    selected_files: null,
+    upload_progress: 0,
+    error_msg: null,
+    is_uploading: false
   }
 
   handleInputChange = e => {
     const filesArray = [...e.target.files].map(file => file);
-    this.setState({ selectedFiles: filesArray });
+    this.setState({ selected_files: filesArray });
   }
 
   handleUpload = async () => {
-    this.setState({ isUploading: true, errorMsg: null });
+    this.setState({ is_uploading: true, error_msg: null });
     try {
       // Create data object to post to upload route
       const data = new FormData();
-      this.state.selectedFiles.forEach(file => data.append('files', file));
+      this.state.selected_files.forEach(file => data.append('files', file));
 
-      // Send data object to post route, calculate upload progress and set it to uploadProgress state
+      // Send data object to post route, calculate upload progress and set it to upload_progress state
       await axios.post('/api/files/upload', data, {
         onUploadProgress: ProgressEvent => {
           this.setState({
-            uploadProgress: (ProgressEvent.loaded / ProgressEvent.total * 100)
+            upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100)
           });
         }
       });
-      this.setState({ isUploading: false });
+      this.setState({ is_uploading: false });
       return toast.success('File has been uploaded successfully!');
     } catch (err) {
-      this.setState({ isUploading: false, errorMsg: err.response.data.message });
-      return toast.error(this.state.errorMsg);
+      this.setState({ is_uploading: false, error_msg: err.response.data.message });
+      return toast.error(this.state.error_msg);
     }
   }
 
   renderUploadProgressbar = () => {
-    const { uploadProgress, isUploading, errorMsg } = this.state;
-    const className = `progress-bar progress-bar-striped mb-3 ${errorMsg ? 'bg-danger' : 'bg-success'} ${isUploading ? 'progress-bar-animated' : ''}`;
+    const { upload_progress, is_uploading, error_msg } = this.state;
+    const className = `progress-bar progress-bar-striped mb-3 ${error_msg ? 'bg-danger' : 'bg-success'} ${is_uploading ? 'progress-bar-animated' : ''}`;
     return (
       <div
         className={className}
-        aria-valuenow='30'
+        aria-valuenow='0'
         aria-valuemin='0'
         aria-valuemax='100'
       >
-        {errorMsg ? '0' : Math.round(uploadProgress, 2)}%
+        {error_msg ? '0' : Math.round(upload_progress, 2)}%
     </div>
     );
   }
 
-  renderSelectedFiles = () => {
-    const { selectedFiles, isUploading } = this.state;
-    if (selectedFiles) {
+  renderselected_files = () => {
+    const { selected_files, is_uploading } = this.state;
+    if (selected_files) {
       return (
         <div>
-          {selectedFiles.map(({ name }) => <li className={styles.FileName} key={name}>{name}</li>)}
+          {selected_files.map(({ name }) => <li className={styles.FileName} key={name}>{name}</li>)}
           {this.renderUploadProgressbar()}
           <button
             className='btn btn-sm btn-primary'
             onClick={this.handleUpload}
           >
-            {isUploading ? 'Please Wait...' : 'Upload'}
+            {is_uploading ? 'Please Wait...' : 'Upload'}
           </button>
         </div>
       );
@@ -102,7 +102,7 @@ class FileUpload extends Component {
             />
           </label>
         </div>
-        {this.renderSelectedFiles()}
+        {this.renderselected_files()}
       </div>
     );
   }

@@ -25,8 +25,8 @@ require('./server/routes/files')(app);
 require('./server/routes/users')(app);
 
 app.use((err, req, res, next) => {
+  // If error code was not provided, default to status code 500
   if (!err.statusCode) {
-    // If error code was not provided, default to 500
     err.statusCode = 500;
   }
   res.status(err.statusCode).send(err.message);

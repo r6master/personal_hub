@@ -16,61 +16,61 @@ const upload = multer({ storage }).array('files');
 module.exports = app => {
   // Route for getting files list
   app.get('/api/files', (req, res) => {
-    const jsonFiles = [];
-    const { typeId } = req.query;
+    const json_files = [];
+    const { type_id } = req.query;
 
     // Function that checks if there are any directories within the root directory
-    const getJsonFiles = dir => {
+    function getJsonFiles(dir) {
       // Read files inside a directory and check for any directories
       fs.readdirSync(dir).forEach(file => {
-        const dirPath = path.join(dir, file);
-        const isDirectory = fs.statSync(dirPath).isDirectory();
-        const sizeInBytes = fs.statSync(dirPath).size;
+        const dir_path = path.join(dir, file);
+        const is_directory = fs.statSync(dir_path).isDirectory();
+        const size_in_bytes = fs.statSync(dir_path).size;
         const extension = path.extname(file);
 
         // If a file is a directory, keep running the getJsonFiles function until there are no more directories left
-        if (isDirectory) {
-          getJsonFiles(dirPath);
+        if (is_directory) {
+          getJsonFiles(dir_path);
         } else {
           // If there are no more directories left, only push JSON file data to jsonFiles array
           if (extension === '.json') {
-            jsonFiles.push({
+            json_files.push({
               name: file,
-              sizeInBytes,
-              dirPath,
-              typeId
+              size_in_bytes,
+              dir_path,
+              type_id
             });
           }
         }
       });
     };
 
-    const createJsonData = (arr, res) => {
+    function createJsonData(arr) {
       try {
-        const jsonData = arr.map(({ name, sizeInBytes, typeId, dirPath }) => {
+        const json_data = arr.map(({ name, size_in_bytes, type_id, dir_path }) => {
           // If file is not emtpy, return the JSON data
-          if (sizeInBytes !== 0) {
+          if (size_in_bytes !== 0) {
             return {
-              sizeInBytes,
-              typeId,
-              fileId: name.split('_')[0], // Get file ID by spliting file name by _
-              meta: JSON.parse(fs.readFileSync(dirPath, 'utf-8')) // Return metadata
+              size_in_bytes,
+              type_id,
+              file_id: name.split('_')[0], // Get file ID by spliting file name by _
+              meta: JSON.parse(fs.readFileSync(dir_path, 'utf-8')) // Return metadata
             }
           }
         });
-        return res.status(200).send(jsonData);
+        return res.status(200).send(json_data);
       } catch (err) {
         return res.status(400).send(err);
       }
     };
 
-    getJsonFiles(`./files/${typeId}`);
-    createJsonData(jsonFiles, res);
+    getJsonFiles(`./files/${type_id}`);
+    createJsonData(json_files);
   });
 
   // Route for uploading files
   app.post('/api/files/upload', (req, res) => {
-    const { typeId } = req.query;
+    const { type_id } = req.query;
 
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
@@ -79,27 +79,38 @@ module.exports = app => {
       }
 
       // Send error if files have not been selected 
-      if (req.files.length === 0) {
+      if (req.files.length === 0 || req.files === undefined) {
         return res.status(400).send({ message: 'You must select a file to upload' });
       }
 
       const { originalname } = req.files[0];
 
       // Remove extension from file name to get file ID
-      const fileId = originalname.split('.')[0];
-      const dir = typeId ? `./files/${typeId}/${fileId}` : `./files/${fileId}`;
+      const file_id = originalname.split('.')[0];
+
+      // If type_id is undefined make a directory under file_id. Otherwise make a directory under type_id/file_id
+      const dir = type_id === undefined ? `./files/${file_id}` : `./files/${type_id}/${file_id}`;
 
       // Make a folder if it doesn't exist
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir);
       }
 
-      // Move each file to '/fileID/file' folder
-      req.files.forEach(({ path, originalname }) => mv(path, `${dir}/${originalname}`, err => {
-        if (err) {
-          return res.status(400).send(err);
+      // Move each file to '/file_id/file' folder
+      req.files.forEach(({ path, originalname, mimetype }) => {
+
+        // Check if file type is .json
+        if (mimetype === 'application/json') {
+          const metadata = fs.readFileSync(path, 'utf-8');
+          console.log(metadata);
         }
-      }));
+
+        mv(path, `${dir}/${originalname}`, err => {
+          if (err) {
+            return res.status(400).send(err);
+          }
+        });
+      });
 
       // Send uploaded files information if all goes well
       return res.status(201).send(req.files);

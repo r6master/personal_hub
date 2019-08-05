@@ -3,7 +3,7 @@ import { FETCH_FILE_LIST_REQUEST, FETCH_FILE_LIST_SUCCESS, FETCH_FILE_LIST_FAIL 
 const INITIAL_STATE = {
   data: [],
   is_fetching: false,
-  errorMsg: ''
+  error_msg: ''
 };
 
 const fileListReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -20,14 +20,14 @@ const fileListReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         is_fetching: false,
         data: payload,
-        errorMsg: ''
+        error_msg: ''
       };
     case FETCH_FILE_LIST_FAIL:
       return {
         ...state,
         is_fetching: false,
         data: [],
-        errorMsg: payload
+        error_msg: payload
       };
     default:
       return state;

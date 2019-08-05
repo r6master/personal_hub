@@ -14,7 +14,9 @@ export default ChildComponent => {
 
     redirectUser() {
       const { is_fetching, data } = this.props.current_user;
-      if (is_fetching === null) return;
+      if (is_fetching === null) {
+        return;
+      }
       if (!is_fetching && typeof data !== 'object') {
         this.props.history.push('/');
       }

@@ -6,7 +6,7 @@ import styles from './FileData.module.css';
 class FileData extends Component {
   renderSelectedFileData() {
     const { is_fetching } = this.props.file_list;
-    const { data, data: { meta, typeId, sizeInBytes, fileId } } = this.props.file_data;
+    const { data, data: { meta, type_id, size_in_bytes, file_id } } = this.props.file_data;
 
     if (is_fetching) {
       return null;
@@ -19,9 +19,9 @@ class FileData extends Component {
             <div className='card-header'><FaFileAlt /> File Info:</div>
             <ul className='list-group'>
               {this.renderMetadata()}
-              <li className='list-group-item'>Size (Bytes): {sizeInBytes}</li>
-              <li className='list-group-item'>File ID: {fileId}</li>
-              <li className='list-group-item'>Type ID: {typeId}</li>
+              <li className='list-group-item'>Size (Bytes): {size_in_bytes}</li>
+              <li className='list-group-item'>File ID: {file_id}</li>
+              <li className='list-group-item'>Type ID: {type_id}</li>
             </ul>
           </div>
         </div>
