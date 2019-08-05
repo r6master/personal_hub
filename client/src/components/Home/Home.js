@@ -42,7 +42,7 @@ class Home extends Component {
     return null;
   }
 
-  rendertype_idBtn() {
+  renderTypeIdBtn() {
     const btnData = [
       { id: 1, name: 'Model List', type_id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8' },
       { id: 2, name: 'Guide List', type_id: '651dfce3-7412-4982-b4de-0fcf27036609' },
@@ -75,7 +75,7 @@ class Home extends Component {
           <a href='/api/logout' className='btn btn-sm btn-danger mt-3'>Logout</a>
           <hr className='my-4'></hr>
           <div>
-            {this.rendertype_idBtn()}
+            {this.renderTypeIdBtn()}
           </div>
           <FileUpload />
         </div>
