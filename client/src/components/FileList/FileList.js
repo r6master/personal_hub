@@ -26,7 +26,7 @@ class FileList extends Component {
 
               return (
                 <li
-                  key={file.fileId}
+                  key={file.file_id}
                   className={`list-group-item ${styles.FileListItem}`}
                   onClick={() => this.props.fetchFileData(file)}
                 >
