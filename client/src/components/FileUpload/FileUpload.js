@@ -27,7 +27,7 @@ class FileUpload extends Component {
 
       // Send data object to post route, calculate upload progress and set it to upload_progress state
       await axios.post('/api/files/upload', data, {
-        onupload_progress: ProgressEvent => {
+        onUploadProgress: ProgressEvent => {
           this.setState({
             upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100)
           });
@@ -41,7 +41,7 @@ class FileUpload extends Component {
     }
   }
 
-  renderupload_progressbar = () => {
+  renderUploadProgressbar = () => {
     const { upload_progress, is_uploading, error_msg } = this.state;
     const className = `progress-bar progress-bar-striped mb-3 ${error_msg ? 'bg-danger' : 'bg-success'} ${is_uploading ? 'progress-bar-animated' : ''}`;
     return (
@@ -62,7 +62,7 @@ class FileUpload extends Component {
       return (
         <div>
           {selected_files.map(({ name }) => <li className={styles.FileName} key={name}>{name}</li>)}
-          {this.renderupload_progressbar()}
+          {this.renderUploadProgressbar()}
           <button
             className='btn btn-sm btn-primary'
             onClick={this.handleUpload}
