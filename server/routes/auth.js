@@ -28,6 +28,7 @@ module.exports = app => {
 
             // Log user in after signup
             req.login(user, err => {
+              // If there is an error while logging in, send error
               if (err) {
                 return next(err);
               }
@@ -56,6 +57,7 @@ module.exports = app => {
   });
 
   app.get('/api/current_user', (req, res) => {
+    // If user is currently logged in, send that data
     if (req.user) {
       const { id, email, first_name, last_name, role } = req.user;
       return res.status(200).send({ id, email, first_name, last_name, role });

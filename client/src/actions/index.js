@@ -43,12 +43,12 @@ export const userLogin = (values, callback) => async dispatch => {
   }
 };
 
-export const fetchFileList = typeId => async dispatch => {
+export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: FETCH_FILE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get('/api/files', {
       params: {
-        typeId
+        type_id
       }
     });
     const { data } = request;

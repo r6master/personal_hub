@@ -1,4 +1,5 @@
 module.exports = (req, res, next) => {
+  // If user is logged in, move on to the next middleware
   if (req.user) {
     next();
   } else {
