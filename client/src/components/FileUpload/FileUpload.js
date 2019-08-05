@@ -47,7 +47,7 @@ class FileUpload extends Component {
     return (
       <div
         className={className}
-        aria-valuenow='30'
+        aria-valuenow='0'
         aria-valuemin='0'
         aria-valuemax='100'
       >

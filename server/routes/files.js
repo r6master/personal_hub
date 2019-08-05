@@ -88,8 +88,8 @@ module.exports = app => {
       // Remove extension from file name to get file ID
       const file_id = originalname.split('.')[0];
 
-      // If type_id is provided, make a directory under that type_id. If not, make a directory under file_id
-      const dir = type_id ? `./files/${type_id}/${file_id}` : `./files/${file_id}`;
+      // If type_id is undefined make a directory under file_id. Otherwise make a directory under type_id/file_id
+      const dir = type_id === undefined ? `./files/${file_id}` : `./files/${type_id}/${file_id}`;
 
       // Make a folder if it doesn't exist
       if (!fs.existsSync(dir)) {
@@ -97,12 +97,20 @@ module.exports = app => {
       }
 
       // Move each file to '/file_id/file' folder
-      req.files.forEach(({ path, originalname }) => mv(path, `${dir}/${originalname}`, err => {
-        // If there are any errors while moving the files, send error
-        if (err) {
-          return res.status(400).send(err);
+      req.files.forEach(({ path, originalname, mimetype }) => {
+
+        // Check if file type is .json
+        if (mimetype === 'application/json') {
+          const metadata = fs.readFileSync(path, 'utf-8');
+          console.log(metadata);
         }
-      }));
+
+        mv(path, `${dir}/${originalname}`, err => {
+          if (err) {
+            return res.status(400).send(err);
+          }
+        });
+      });
 
       // Send uploaded files information if all goes well
       return res.status(201).send(req.files);
