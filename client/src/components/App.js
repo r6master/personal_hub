@@ -1,9 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
+import { Layout } from 'antd';
 import SignupPage from './SignupPage/SignupPage';
 import Home from './Home/Home';
 import LoginPage from './LoginPage/LoginPage';
+import Sidebar from './Sidebar/Sidebar';
+import ContentLayout from './ContentLayout/ContentLayout';
 import { fetchCurrentUserData } from '../actions';
 import requireAuth from '../utils/requireAuth';
 
@@ -15,33 +18,38 @@ class App extends Component {
   render() {
     return (
       <BrowserRouter>
-        <Switch>
-          <Route
-            exact
-            path='/'
-            render={() => {
-              const { data } = this.props.current_user;
-              if (data) {
-                return <Redirect to='/home' />;
-              } else {
-                return <LoginPage />;
-              }
-            }}
-          />
-          <Route
-            exact
-            path='/signup'
-            render={() => {
-              const { data } = this.props.current_user;
-              if (data) {
-                return <Redirect to='/home' />;
-              } else {
-                return <SignupPage />;
-              }
-            }}
-          />
-          <Route exact path='/home' component={requireAuth(Home)} />
-        </Switch>
+        <Layout>
+          <Sidebar />
+          <ContentLayout>
+            <Switch>
+              <Route
+                exact
+                path='/'
+                render={() => {
+                  const { data } = this.props.current_user;
+                  if (data) {
+                    return <Redirect to='/contents' />;
+                  } else {
+                    return <LoginPage />;
+                  }
+                }}
+              />
+              <Route
+                exact
+                path='/signup'
+                render={() => {
+                  const { data } = this.props.current_user;
+                  if (data) {
+                    return <Redirect to='/contents' />;
+                  } else {
+                    return <SignupPage />;
+                  }
+                }}
+              />
+              <Route exact path='/contents' component={requireAuth(Home)} />
+            </Switch>
+          </ContentLayout>
+        </Layout>
       </BrowserRouter>
     );
   }
