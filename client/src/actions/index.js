@@ -47,11 +47,7 @@ export const userLogin = (values, callback) => async dispatch => {
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: FETCH_FILE_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/files', {
-      params: {
-        type_id
-      }
-    });
+    const request = await axios.get(`/api/files?type_id=${type_id}`);
     const { data } = request;
     dispatch({ type: FETCH_FILE_LIST_SUCCESS, payload: data });
   } catch (error) {
