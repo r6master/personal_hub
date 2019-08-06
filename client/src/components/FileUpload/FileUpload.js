@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Icon, Progress, message } from 'antd';
 import axios from 'axios';
+import { fetchFileList } from '../../actions/index';
 import styles from './FileUpload.module.css';
 
 class FileUpload extends Component {
@@ -20,19 +21,23 @@ class FileUpload extends Component {
 
   handleUpload = async () => {
     this.setState({ is_uploading: true, error_msg: null });
+    const { type_id } = this.props.file_data;
     try {
       // Create data object to post to upload route
       const data = new FormData();
       this.state.selected_files.forEach(file => data.append('files', file));
 
       // Send data object to post route, calculate upload progress and set it to upload_progress state
-      await axios.post(`/api/files/upload?type_id=${this.props.file_data.type_id}`, data, {
+      await axios.post(`/api/files/upload?type_id=${type_id}`, data, {
         onUploadProgress: ProgressEvent => {
           this.setState({ upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100) });
         }
       });
+
+      // Set is_uploading state to false, show success message and call fetchFileList function to update the list
       this.setState({ is_uploading: false });
       message.success('File uploaded successfully!');
+      this.props.fetchFileList(type_id);
     } catch (err) {
       this.setState({ is_uploading: false, error_msg: err.response.data.message });
       message.error(this.state.error_msg);
@@ -80,4 +85,4 @@ function mapStateToProps({ file_data }) {
   };
 };
 
-export default connect(mapStateToProps)(FileUpload);
+export default connect(mapStateToProps, { fetchFileList })(FileUpload);
