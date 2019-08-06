@@ -23,21 +23,21 @@ class Sidebar extends Component {
   renderSidebar() {
     const { data } = this.props.current_user;
     const menuItems = [
-      { path: 'contents', icon: 'file', text: 'Contents Management' },
-      { path: 'log', icon: 'form', text: 'Log Management' },
-      { path: 'info', icon: 'info', text: 'Info Management' },
-      { path: 'user', icon: 'user', text: 'User Management' }
+      { path: 'contents', text: 'Contents Management' },
+      { path: 'log', text: 'Log Management' },
+      { path: 'info', text: 'Info Management' },
+      { path: 'user', text: 'User Management' }
     ];
 
     if (data) {
       return (
         <Sider breakpoint='xl' collapsedWidth='0' className={styles.Sidebar}>
-          <Menu mode='inline' theme='dark' defaultSelectedKeys={this.highlightMenu()} className={styles.SidebarMenu}>
-            {menuItems.map(({ path, icon, text }, i) => {
+          <Menu mode='inline' defaultSelectedKeys={this.highlightMenu()}>
+            {menuItems.map(({ path, text }, i) => {
               return (
                 <Menu.Item key={i}>
                   <Link to={`/${path}`}>
-                    <span className={styles.MenuText}>{text}</span>
+                    <span>{text}</span>
                   </Link>
                 </Menu.Item>
               );
