@@ -1,48 +1,41 @@
-import React, { Component, Fragment } from 'react';
+import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { FaFileAlt } from 'react-icons/fa';
+import { Card, Typography } from 'antd';
 import styles from './FileData.module.css';
 
 class FileData extends Component {
   renderSelectedFileData() {
-    const { is_fetching } = this.props.file_list;
-    const { data, data: { meta, type_id, size_in_bytes, file_id } } = this.props.file_data;
-
-    if (is_fetching) {
-      return null;
-    }
+    const { data, data: { meta } } = this.props.file_data;
 
     if (data && meta) {
       return (
-        <div className='col-md-6'>
-          <div className={`card bg-white mb-3 ${styles.FileDataCard}`}>
-            <div className='card-header'><FaFileAlt /> File Info:</div>
-            <ul className='list-group'>
-              {this.renderMetadata()}
-              <li className='list-group-item'>Size (Bytes): {size_in_bytes}</li>
-              <li className='list-group-item'>File ID: {file_id}</li>
-              <li className='list-group-item'>Type ID: {type_id}</li>
-            </ul>
-          </div>
+        <div className={styles.FileDataCard}>
+          <Card
+            title='Preview'
+            cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
+          >
+            {meta.map((item, i) => (
+              <Typography key={i}>
+                {Object.keys(item)}: {Object.values(item)}
+              </Typography>
+            ))}
+          </Card>
         </div>
       );
     }
 
-    return null;
-  }
-
-  renderMetadata() {
-    const { data, data: { meta } } = this.props.file_data;
-
-    if (data && meta) {
-      return meta.map((item, i) => (
-        <Fragment key={i}>
-          <li className='list-group-item'>
-            {Object.keys(item)}: {Object.values(item)}
-          </li>
-        </Fragment>
-      ));
-    }
+    return (
+      <div className={styles.FileDataCard}>
+        <Card
+          title='Preview'
+          cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
+        >
+          <Typography>file_name:</Typography>
+          <Typography>author:</Typography>
+          <Typography>profile:</Typography>
+        </Card>
+      </div>
+    );
   }
 
   render() {

@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Typography } from 'antd';
+import { Typography, Row, Col } from 'antd';
 import { fetchFileList } from '../../actions';
 import FileList from '../FileList/FileList';
+import FileData from '../FileData/FileData';
 
 const { Title } = Typography;
 
@@ -11,7 +12,14 @@ class Home extends Component {
     return (
       <div>
         <Title level={3}>Contents Management</Title>
-        <FileList />
+        <Row gutter={16}>
+          <Col xl={18} lg={18} md={16} sm={12} xs={24}>
+            <FileList />
+          </Col>
+          <Col xl={6} lg={6} md={8} sm={12} xs={12}>
+            <FileData />
+          </Col>
+        </Row>
       </div>
     );
   }

@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import ReactLoading from 'react-loading';
 import { Col, Menu, Icon, Typography } from 'antd';
-import { fetchFileList } from '../../actions';
+import { fetchFileList, fetchFileData } from '../../actions';
 import styles from './FileList.module.css';
 
 const { Item } = Menu;
@@ -52,7 +52,11 @@ class FileList extends Component {
 
   renderMenu() {
     return (
-      <Menu onClick={this.handleMenuClick} selectedKeys={[this.state.selected_menu]} mode='horizontal'>
+      <Menu
+        onClick={this.handleMenuClick}
+        selectedKeys={[this.state.selected_menu]}
+        mode='horizontal'
+      >
         {menu.map(({ name, type_id }) => <Item onClick={() => this.setState({ selected_type_id: type_id })} key={name}>{name}</Item>)}
       </Menu>
     );
@@ -61,10 +65,8 @@ class FileList extends Component {
   renderFileList() {
     const { data } = this.props.file_list;
 
-    // Don't show the list if the data array is empty
     if (data.length > 0) {
       return data.map(file => {
-        // Show file icon if file object is ready
         if (file) {
           return (
             <Col
@@ -75,7 +77,7 @@ class FileList extends Component {
               xs={6}
               key={file.file_id}
               className={styles.FileIconCol}
-              onClick={() => console.log(file)}
+              onClick={() => this.props.fetchFileData(file)}
             >
               <Icon
                 type='file'
@@ -110,4 +112,4 @@ const mapStateToProps = ({ file_list }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchFileList })(FileList);
+export default connect(mapStateToProps, { fetchFileList, fetchFileData })(FileList);
