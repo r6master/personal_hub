@@ -18,7 +18,7 @@ class SignupForm extends Component {
       last_name: last_name.trim()
     };
     this.props.userSignUp(formData, () => {
-      window.location.href = '/home';
+      window.location.href = '/contents';
     });
   }
 

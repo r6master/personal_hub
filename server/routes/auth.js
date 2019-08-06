@@ -34,7 +34,7 @@ module.exports = app => {
               }
 
               // Redirect user to home route *May have to refactor for xync studio*
-              res.redirect(200, '/home');
+              res.redirect(200, '/contents');
             });
           } catch (err) {
             return next(err);

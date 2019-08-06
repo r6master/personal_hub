@@ -1,3 +1,24 @@
-.FileListItem {
+.LoaderContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 30vh;
+}
+
+.FileIconCol {
+  margin: 1em 0 1em 0;
+  text-align: center;
+  padding: 0.2em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
+}
+
+.FileIcon {
+  font-size: 2em;
+}
+
+.FileText {
+  font-size: 0.8em;
 }
