@@ -13,7 +13,8 @@ import {
   USER_LOGIN_FAIL,
   FETCH_CURRENT_USER_REQUEST,
   FETCH_CURRENT_USER_SUCCESS,
-  FETCH_CURRENT_USER_FAIL
+  FETCH_CURRENT_USER_FAIL,
+  FETCH_FILE_TYPE_ID
 } from './types';
 import axios from 'axios';
 
@@ -66,6 +67,11 @@ export const fetchFileData = file => dispatch => {
     dispatch({ type: FETCH_FILE_DATA_FAIL, payload: error });
   }
 };
+
+export const fetchFileTypeId = type_id => ({
+  type: FETCH_FILE_TYPE_ID,
+  payload: type_id
+});
 
 export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: FETCH_CURRENT_USER_REQUEST, payload: true });

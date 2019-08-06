@@ -1,8 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import ReactLoading from 'react-loading';
-import { Col, Menu, Icon, Typography } from 'antd';
-import { fetchFileList, fetchFileData } from '../../actions';
+import { Col, Menu, Icon, Typography, Spin } from 'antd';
+import { fetchFileList, fetchFileData, fetchFileTypeId } from '../../actions';
 import styles from './FileList.module.css';
 
 const { Item } = Menu;
@@ -14,17 +13,17 @@ const menu = [
 
 class FileList extends Component {
   state = {
-    selected_menu: 'CAD',
-    selected_type_id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8'
+    selected_menu: 'CAD'
   };
 
   componentDidMount() {
-    this.props.fetchFileList(this.state.selected_type_id);
+    this.props.fetchFileList(this.props.file_data.type_id);
   }
 
-  componentDidUpdate(prevProps, prevState) {
-    if (prevState.selected_type_id !== this.state.selected_type_id) {
-      this.props.fetchFileList(this.state.selected_type_id);
+  componentDidUpdate(prevProps) {
+    const { type_id } = this.props.file_data;
+    if (prevProps.file_data.type_id !== type_id) {
+      this.props.fetchFileList(type_id);
     }
   }
 
@@ -38,12 +37,7 @@ class FileList extends Component {
     if (is_fetching) {
       return (
         <div className={styles.LoaderContainer}>
-          <ReactLoading
-            type='spinningBubbles'
-            color='black'
-            height={100}
-            width={50}
-          />
+          <Spin indicator={<Icon type='loading' />} />
         </div>
       );
     }
@@ -57,7 +51,7 @@ class FileList extends Component {
         selectedKeys={[this.state.selected_menu]}
         mode='horizontal'
       >
-        {menu.map(({ name, type_id }) => <Item onClick={() => this.setState({ selected_type_id: type_id })} key={name}>{name}</Item>)}
+        {menu.map(({ name, type_id }) => <Item onClick={() => this.props.fetchFileTypeId(type_id)} key={name}>{name}</Item>)}
       </Menu>
     );
   }
@@ -83,7 +77,7 @@ class FileList extends Component {
                 type='file'
                 className={styles.FileIcon}
               />
-              <Typography className={styles.FileText}>{file.meta.map(data => data.file_name)}</Typography>
+              <Typography className={styles.FileText}>{file.meta.map(({ file_name }) => file_name)}</Typography>
             </Col>
           );
         }
@@ -106,10 +100,11 @@ class FileList extends Component {
   }
 }
 
-const mapStateToProps = ({ file_list }) => {
+const mapStateToProps = ({ file_list, file_data }) => {
   return {
-    file_list
+    file_list,
+    file_data
   };
 };
 
-export default connect(mapStateToProps, { fetchFileList, fetchFileData })(FileList);
+export default connect(mapStateToProps, { fetchFileList, fetchFileData, fetchFileTypeId })(FileList);

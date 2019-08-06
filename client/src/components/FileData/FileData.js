@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Card, Typography } from 'antd';
-import styles from './FileData.module.css';
+import FileUpload from '../FileUpload/FileUpload';
 
 class FileData extends Component {
   renderSelectedFileData() {
@@ -9,32 +9,28 @@ class FileData extends Component {
 
     if (data && meta) {
       return (
-        <div className={styles.FileDataCard}>
-          <Card
-            title='Preview'
-            cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
-          >
-            {meta.map((item, i) => (
-              <Typography key={i}>
-                {Object.keys(item)}: {Object.values(item)}
-              </Typography>
-            ))}
-          </Card>
-        </div>
-      );
-    }
-
-    return (
-      <div className={styles.FileDataCard}>
         <Card
           title='Preview'
           cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          <Typography>file_name:</Typography>
-          <Typography>author:</Typography>
-          <Typography>profile:</Typography>
+          {meta.map((item, i) => (
+            <Typography key={i}>
+              {Object.keys(item)}: {Object.values(item)}
+            </Typography>
+          ))}
         </Card>
-      </div>
+      );
+    }
+
+    return (
+      <Card
+        title='Preview'
+        cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
+      >
+        <Typography>file_name:</Typography>
+        <Typography>author:</Typography>
+        <Typography>profile:</Typography>
+      </Card>
     );
   }
 
@@ -42,14 +38,14 @@ class FileData extends Component {
     return (
       <>
         {this.renderSelectedFileData()}
+        <FileUpload />
       </>
     );
   }
 }
 
-const mapStateToProps = ({ file_list, file_data }) => {
+function mapStateToProps({ file_data }) {
   return {
-    file_list,
     file_data
   };
 };
