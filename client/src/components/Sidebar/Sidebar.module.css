@@ -1,4 +1,7 @@
 .Sidebar {
-  background-color: #ffffff !important;
-  border: 1px solid #000000;
+  background-color: #eeeeee !important;
+}
+
+.SidebarMenu {
+  background-color: #eeeeee !important;
 }

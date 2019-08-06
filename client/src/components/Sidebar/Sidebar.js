@@ -19,7 +19,7 @@ class Sidebar extends Component {
     if (data) {
       return (
         <Sider breakpoint='lg' collapsedWidth='0' className={styles.Sidebar}>
-          <Menu mode='inline' defaultSelectedKeys={['0']}>
+          <Menu mode='inline' defaultSelectedKeys={['0']} className={styles.SidebarMenu}>
             {menuItems.map(({ path, text }, i) => {
               return (
                 <Menu.Item key={i}>
