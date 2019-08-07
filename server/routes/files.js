@@ -1,8 +1,7 @@
 const fs = require('fs');
 const mv = require('mv');
 const path = require('path');
-const requireAuth = require('../middlewares/requireAuth'); // add back to each routes after testing
-const query = require('../query');
+const requireAuth = require('../middlewares/requireAuth');
 const multer = require('multer');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -15,12 +14,8 @@ const storage = multer.diskStorage({
 const upload = multer({ storage }).array('files');
 
 module.exports = app => {
-  app.get('/api/test', async (req, res) => {
-    const data = await query.get_guide_data();
-    res.status(200).send(data.rows);
-  });
   // Route for getting files list
-  app.get('/api/files', (req, res) => {
+  app.get('/api/files', requireAuth, (req, res) => {
     const json_files = [];
     const { type_id } = req.query;
 
@@ -74,7 +69,7 @@ module.exports = app => {
   });
 
   // Route for uploading files
-  app.post('/api/files/upload', (req, res) => {
+  app.post('/api/files/upload', requireAuth, (req, res) => {
     const { type_id } = req.query;
 
     upload(req, res, err => {
