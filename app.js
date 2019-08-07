@@ -23,7 +23,6 @@ app.use(express.json());
 require('./server/routes/auth')(app);
 require('./server/routes/files')(app);
 require('./server/routes/users')(app);
-require('./server/routes/test')(app);
 
 app.use((err, req, res, next) => {
   // If error code was not provided, default to status code 500
