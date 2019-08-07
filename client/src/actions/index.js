@@ -8,8 +8,8 @@ export const userSignUp = (values, callback) => async dispatch => {
     const { data } = request;
     dispatch({ type: types.USER_SIGNUP_SUCCESS, payload: data });
     callback();
-  } catch (error) {
-    const { response: { data } } = error;
+  } catch (err) {
+    const { response: { data } } = err;
     dispatch({ type: types.USER_SIGNUP_FAIL, payload: data });
   }
 };
@@ -21,8 +21,8 @@ export const userLogin = (values, callback) => async dispatch => {
     const { data } = request;
     dispatch({ type: types.USER_LOGIN_SUCCESS, payload: data });
     callback();
-  } catch (error) {
-    const { response: { data } } = error;
+  } catch (err) {
+    const { response: { data } } = err;
     dispatch({ type: types.USER_LOGIN_FAIL, payload: data });
   }
 };
@@ -33,8 +33,9 @@ export const fetchFileList = type_id => async dispatch => {
     const request = await axios.get(`/api/files?type_id=${type_id}`);
     const { data } = request;
     dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: data });
-  } catch (error) {
-    dispatch({ type: types.FETCH_FILE_LIST_FAIL, payload: error });
+  } catch (err) {
+    console.log(err);
+    dispatch({ type: types.FETCH_FILE_LIST_FAIL, payload: err });
   }
 };
 
@@ -42,8 +43,8 @@ export const fetchFileData = file => dispatch => {
   dispatch({ type: types.FETCH_FILE_DATA_REQUEST, payload: true });
   try {
     dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: file });
-  } catch (error) {
-    dispatch({ type: types.FETCH_FILE_DATA_FAIL, payload: error });
+  } catch (err) {
+    dispatch({ type: types.FETCH_FILE_DATA_FAIL, payload: err });
   }
 };
 
@@ -58,7 +59,7 @@ export const fetchCurrentUserData = () => async dispatch => {
     const request = await axios.get('/api/current_user');
     const { data } = request;
     dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: data });
-  } catch (error) {
-    dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: error });
+  } catch (err) {
+    dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: err });
   }
 };
