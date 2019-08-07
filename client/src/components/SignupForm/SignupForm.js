@@ -3,6 +3,7 @@ import { compose } from 'redux';
 import { withRouter } from 'react-router-dom';
 import { Field, reduxForm } from 'redux-form';
 import { connect } from 'react-redux';
+import { Button, Form } from 'antd';
 import { userSignUp } from '../../actions';
 import FormField from '../FormField/FormField';
 import styles from './SignupForm.module.css';
@@ -44,17 +45,19 @@ class SignupForm extends Component {
   render() {
     const { handleSubmit, auth_message: { message } } = this.props;
     return (
-      <div className={styles.SignupFormContainer}>
+      <div>
         <h1>Sign Up</h1>
-        <form onSubmit={handleSubmit(this.handleFormSubmit)}>
+        <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
           {this.renderInputItems()}
           <p className={styles.ErrorMessage}>{message}</p>
-          <button
-            className={`btn btn-primary ${styles.SignupButton}`}
+          <Button
+            type='primary'
+            htmlType='submit'
+            className={styles.SignupButton}
           >
             Signup
-        </button>
-        </form>
+        </Button>
+        </Form>
         <p>Already have an account? <a href='/'>Log in</a></p>
       </div>
     );

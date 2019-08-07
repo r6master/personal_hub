@@ -7,7 +7,7 @@ class SignupPage extends Component {
   render() {
     return (
       <Fade>
-        <div className={`${styles.SignupPageContainer} container`}>
+        <div className={styles.SignupPageContainer}>
           <SignupForm />
         </div>
       </Fade>
