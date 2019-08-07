@@ -21,7 +21,7 @@ class FileUpload extends Component {
 
   handleUpload = async () => {
     this.setState({ is_uploading: true, error_msg: null });
-    const { type_id } = this.props.file_data;
+    const { type_id } = this.props.file_list;
     try {
       // Create data object to post to upload route
       const data = new FormData();
@@ -79,9 +79,9 @@ class FileUpload extends Component {
   }
 }
 
-function mapStateToProps({ file_data }) {
+function mapStateToProps({ file_list }) {
   return {
-    file_data
+    file_list
   };
 };
 

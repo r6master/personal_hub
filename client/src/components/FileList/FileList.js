@@ -17,12 +17,12 @@ class FileList extends Component {
   };
 
   componentDidMount() {
-    this.props.fetchFileList(this.props.file_data.type_id);
+    this.props.fetchFileList(this.props.file_list.type_id);
   }
 
   componentDidUpdate(prevProps) {
-    const { type_id } = this.props.file_data;
-    if (prevProps.file_data.type_id !== type_id) {
+    const { type_id } = this.props.file_list;
+    if (prevProps.file_list.type_id !== type_id) {
       this.props.fetchFileList(type_id);
     }
   }
@@ -100,10 +100,9 @@ class FileList extends Component {
   }
 }
 
-const mapStateToProps = ({ file_list, file_data }) => {
+const mapStateToProps = ({ file_list }) => {
   return {
-    file_list,
-    file_data
+    file_list
   };
 };
 
