@@ -34,7 +34,6 @@ export const fetchFileList = type_id => async dispatch => {
     const { data } = request;
     dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: data });
   } catch (err) {
-    console.log(err);
     dispatch({ type: types.FETCH_FILE_LIST_FAIL, payload: err });
   }
 };
