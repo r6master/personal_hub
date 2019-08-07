@@ -7,7 +7,7 @@ class LoginPage extends Component {
   render() {
     return (
       <Fade>
-        <div className={`${styles.LoginPageContainer} container`}>
+        <div className={styles.LoginPageContainer}>
           <LoginForm />
         </div>
       </Fade>

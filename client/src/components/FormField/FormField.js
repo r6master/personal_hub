@@ -1,37 +1,32 @@
 import React from 'react';
-import { MdLock, MdEmail } from 'react-icons/md';
-import { FaRegUserCircle } from 'react-icons/fa';
+import { Input, Icon } from 'antd';
 import styles from './FormField.module.css';
 
-const addIcon = ({ label }) => {
+const icon = label => {
   if (label === 'email') {
-    return <MdEmail />;
+    return 'mail';
   } else if (label === 'password') {
-    return <MdLock />;
+    return 'lock';
   } else {
-    return <FaRegUserCircle />;
+    return 'user';
   }
 };
 
 const FormField = (field) => {
   const { meta: { touched, error } } = field;
-  const className = `form-control ${styles.Input} ${touched && error ? 'is-invalid' : ''}`;
+  const className = `${styles.Input} ${touched && error ? styles.InputError : ''}`;
   return (
-    <div className={`form-group ${styles.Input}`}>
-      <div className='input-group mb-3'>
-        <div className='input-group-prepend'>
-          <span className='input-group-text'>{addIcon(field)}</span>
-        </div>
-        <input
-          {...field.input}
-          type={field.type}
-          placeholder={touched ? error : field.label}
-          className={className}
-          autoComplete='off'
-        />
-        <div className='invalid-feedback'>
-          {error === 'Password must be at least 6 characters' ? error : ''}
-        </div>
+    <div className={styles.Input}>
+      <Input
+        {...field.input}
+        type={field.type}
+        placeholder={touched ? error : field.label}
+        className={className}
+        autoComplete='off'
+        prefix={<Icon type={icon(field.label)} style={{ color: 'rgba(0,0,0,.25)' }} />}
+      />
+      <div className={styles.ErrorMessage}>
+        {error === 'Password must be at least 6 characters' ? error : ''}
       </div>
     </div>
   );

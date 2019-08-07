@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
-import { ToastContainer, toast, Slide } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { MdFileUpload } from 'react-icons/md';
+import { connect } from 'react-redux';
+import { Button, Icon, Progress, message } from 'antd';
 import axios from 'axios';
+import { fetchFileList } from '../../actions/index';
 import styles from './FileUpload.module.css';
 
 class FileUpload extends Component {
@@ -13,99 +13,76 @@ class FileUpload extends Component {
     is_uploading: false
   }
 
-  handleInputChange = e => {
+  handleInputChange = async e => {
     const filesArray = [...e.target.files].map(file => file);
-    this.setState({ selected_files: filesArray });
+    await this.setState({ selected_files: filesArray });
+    this.handleUpload();
   }
 
   handleUpload = async () => {
     this.setState({ is_uploading: true, error_msg: null });
+    const { type_id } = this.props.file_list;
     try {
       // Create data object to post to upload route
       const data = new FormData();
       this.state.selected_files.forEach(file => data.append('files', file));
 
       // Send data object to post route, calculate upload progress and set it to upload_progress state
-      await axios.post('/api/files/upload', data, {
+      await axios.post(`/api/files/upload?type_id=${type_id}`, data, {
         onUploadProgress: ProgressEvent => {
-          this.setState({
-            upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100)
-          });
+          this.setState({ upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100) });
         }
       });
+
+      // Set is_uploading state to false, show success message and call fetchFileList function to update the list
+      await this.props.fetchFileList(type_id);
       this.setState({ is_uploading: false });
-      return toast.success('File has been uploaded successfully!');
+      message.success('File uploaded successfully!');
     } catch (err) {
       this.setState({ is_uploading: false, error_msg: err.response.data.message });
-      return toast.error(this.state.error_msg);
+      message.error(this.state.error_msg);
     }
   }
 
-  renderUploadProgressbar = () => {
-    const { upload_progress, is_uploading, error_msg } = this.state;
-    const className = `progress-bar progress-bar-striped mb-3 ${error_msg ? 'bg-danger' : 'bg-success'} ${is_uploading ? 'progress-bar-animated' : ''}`;
-    return (
-      <div
-        className={className}
-        aria-valuenow='0'
-        aria-valuemin='0'
-        aria-valuemax='100'
-      >
-        {error_msg ? '0' : Math.round(upload_progress, 2)}%
-    </div>
-    );
-  }
-
-  renderselected_files = () => {
-    const { selected_files, is_uploading } = this.state;
-    if (selected_files) {
-      return (
-        <div>
-          {selected_files.map(({ name }) => <li className={styles.FileName} key={name}>{name}</li>)}
-          {this.renderUploadProgressbar()}
-          <button
-            className='btn btn-sm btn-primary'
-            onClick={this.handleUpload}
-          >
-            {is_uploading ? 'Please Wait...' : 'Upload'}
-          </button>
-        </div>
-      );
+  renderProgressbar() {
+    const { is_uploading, upload_progress } = this.state;
+    if (is_uploading) {
+      return <Progress percent={Math.round(upload_progress, 2)} status='active' />;
     }
+
     return null;
   }
 
   render() {
     return (
-      <div className={styles.FileUploadContainer}>
-        <ToastContainer
-          position='top-center'
-          transition={Slide}
-          autoClose={3000}
-          hideProgressBar
-          newestOnTop
-          closeOnClick
-          rtl={false}
-          pauseOnVisibilityChange={false}
-          draggable={false}
-          pauseOnHover={false}
-        />
-        <div>
-          <label className={`${styles.CustomFileUpload} btn btn-success mt-4 mb-3`}>
-            <MdFileUpload /> Browse Files
-          <input
+      <div>
+        {this.renderProgressbar()}
+        <Button
+          type='primary'
+          size='large'
+          shape='circle'
+          className={styles.UploadButton}
+        >
+          <label className={styles.CustomFileUpload}>
+            <Icon type='plus' className={styles.UploadIcon} />
+            <input
               multiple
               type='file'
               name='files'
-              className={`form-control mt-3 ${styles.FileUploadInput}`}
+              className={styles.FileUploadInput}
               onChange={this.handleInputChange}
             />
           </label>
-        </div>
-        {this.renderselected_files()}
+        </Button>
       </div>
     );
   }
 }
 
-export default FileUpload;
+function mapStateToProps({ file_list }) {
+  return {
+    file_list
+  };
+};
+
+export default connect(mapStateToProps, { fetchFileList })(FileUpload);

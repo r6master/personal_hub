@@ -1,14 +1,11 @@
 .SignupButton {
   width: 10em;
-  margin-top: 1em;
+  margin-top: 0.2em;
   margin-bottom: 0.8em;
-}
-
-.SignupFormContainer {
-  width: 30%;
 }
 
 .ErrorMessage {
   color: red;
   font-size: 0.8em;
+  margin-top: 1em;
 }

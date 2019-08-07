@@ -3,6 +3,7 @@ import { compose } from 'redux';
 import { withRouter } from 'react-router-dom';
 import { Field, reduxForm } from 'redux-form';
 import { connect } from 'react-redux';
+import { Button, Form } from 'antd';
 import FormField from '../FormField/FormField';
 import styles from './LoginForm.module.css';
 import { userLogin } from '../../actions';
@@ -16,7 +17,7 @@ class LoginForm extends Component {
       password: password.trim()
     };
     this.props.userLogin(formData, () => {
-      window.location.href = '/home';
+      window.location.href = '/contents';
     });
   };
 
@@ -40,17 +41,19 @@ class LoginForm extends Component {
   render() {
     const { handleSubmit, auth_message: { message } } = this.props;
     return (
-      <div className={styles.LoginFormContainer}>
+      <div>
         <h1>Log In</h1>
-        <form onSubmit={handleSubmit(this.handleFormSubmit)}>
+        <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
           {this.renderInputItems()}
           <p className={styles.ErrorMessage}>{message}</p>
-          <button
-            className={`btn btn-primary ${styles.LoginButton}`}
+          <Button
+            type='primary'
+            htmlType='submit'
+            className={styles.LoginButton}
           >
             Login
-          </button>
-        </form>
+          </Button>
+        </Form>
         <p>Don't have an account? <a href='/signup'>Sign up</a></p>
       </div>
     );
