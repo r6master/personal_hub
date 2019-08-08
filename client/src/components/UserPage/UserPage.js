@@ -1,13 +1,58 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Avatar, Button, Typography } from 'antd';
+import styles from './UserPage.module.css';
+
+const { Title } = Typography;
 
 class UserPage extends Component {
+  renderUserInfo() {
+    const { data } = this.props.current_user;
+
+    // Render user info if user is authenticated
+    if (data) {
+      return (
+        <div className={styles.InfoContainer}>
+          <Title level={4}>Email: {data.email}</Title>
+          <Title level={4}>Name: {data.first_name} {data.last_name}</Title>
+          <Title level={4}>Role: {data.role}</Title>
+          <Button
+            block
+            type='danger'
+            href='/api/logout'
+            className={styles.LogoutBtn}
+          >
+            Logout
+            </Button>
+        </div>
+      );
+    }
+
+    return null;
+  }
+
   render() {
     return (
       <div>
-        <h1>User Page</h1>
+        <Title level={3}>User Management</Title>
+        <div className={styles.UserInfoContainer}>
+          <Avatar
+            size={300}
+            shape='square'
+            icon='user'
+            className={styles.UserAvatar}
+          />
+          {this.renderUserInfo()}
+        </div>
       </div>
     );
   }
 }
 
-export default UserPage;
+function mapStateToProps({ current_user }) {
+  return {
+    current_user
+  };
+};
+
+export default connect(mapStateToProps)(UserPage);

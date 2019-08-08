@@ -1,0 +1,16 @@
+.UserInfoContainer {
+  display: flex;
+}
+
+.UserAvatar {
+  margin-right: 0.2em !important;
+}
+
+.LogoutBtn {
+  position: absolute !important;
+  bottom: 0;
+}
+
+.InfoContainer {
+  position: relative;
+}
