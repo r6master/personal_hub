@@ -2,9 +2,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout } from 'antd';
-import SignupPage from './SignupPage/SignupPage';
 import Home from './Home/Home';
+import UserPage from './UserPage/UserPage';
 import LoginPage from './LoginPage/LoginPage';
+import SignupPage from './SignupPage/SignupPage';
 import Sidebar from './Sidebar/Sidebar';
 import ContentLayout from './ContentLayout/ContentLayout';
 import { fetchCurrentUserData } from '../actions';
@@ -51,6 +52,7 @@ class App extends Component {
                 }}
               />
               <Route exact path='/contents' component={requireAuth(Home)} />
+              <Route exact path='/user' component={requireAuth(UserPage)} />
             </Switch>
           </ContentLayout>
         </Layout>
