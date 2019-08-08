@@ -65,28 +65,24 @@ class FileList extends Component {
     // If file list data is NOT empty, render files as icons
     if (data.length > 0) {
       return data.map(file => {
-        if (file) {
-          return (
-            <Col
-              xl={3}
-              lg={3}
-              md={4}
-              sm={6}
-              xs={6}
-              key={file.file_id}
-              className={styles.FileIconCol}
-              onClick={() => this.props.fetchFileData(file)}
-            >
-              <Icon
-                type='file'
-                className={styles.FileIcon}
-              />
-              <Typography className={styles.FileText}>{file.meta.map(({ file_name }) => file_name)}</Typography>
-            </Col>
-          );
-        }
-
-        return null;
+        return (
+          <Col
+            xl={3}
+            lg={3}
+            md={4}
+            sm={6}
+            xs={6}
+            key={file.resource_id || file.id}
+            className={styles.FileIconCol}
+            onClick={() => this.props.fetchFileData(file)}
+          >
+            <Icon
+              type='file'
+              className={styles.FileIcon}
+            />
+            <Typography className={styles.FileText}>{file.resource_name || file.name}</Typography>
+          </Col>
+        );
       });
     }
 
