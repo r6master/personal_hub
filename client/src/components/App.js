@@ -27,6 +27,8 @@ class App extends Component {
                 path='/'
                 render={() => {
                   const { data } = this.props.current_user;
+
+                  // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the login page
                   if (data) {
                     return <Redirect to='/contents' />;
                   } else {
@@ -39,6 +41,8 @@ class App extends Component {
                 path='/signup'
                 render={() => {
                   const { data } = this.props.current_user;
+
+                  // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the signup page
                   if (data) {
                     return <Redirect to='/contents' />;
                   } else {

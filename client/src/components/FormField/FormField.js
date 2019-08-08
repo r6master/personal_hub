@@ -2,6 +2,7 @@ import React from 'react';
 import { Input, Icon } from 'antd';
 import styles from './FormField.module.css';
 
+// Dynamically render icons for input depending on the label of the input field
 const icon = label => {
   if (label === 'email') {
     return 'mail';

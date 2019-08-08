@@ -12,11 +12,13 @@ class Home extends Component {
     return (
       <div>
         <Title level={3}>Contents Management</Title>
+        {/* Gutter is the space or gap between each columns inside a row */}
         <Row gutter={16}>
+          {/* Out of 24(100%), decide how many columns(%) each component will use to display on each screen sizes. EX) FileList will use 75% (18/24) of the row to render itself on screen sizes that are xl and lg */}
           <Col xl={18} lg={18} md={16} sm={12} xs={24}>
             <FileList />
           </Col>
-          <Col xl={6} lg={6} md={8} sm={12} xs={12}>
+          <Col xl={6} lg={6} md={8} sm={12} xs={24}>
             <FileData />
           </Col>
         </Row>

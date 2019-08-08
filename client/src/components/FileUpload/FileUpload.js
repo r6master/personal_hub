@@ -11,9 +11,10 @@ class FileUpload extends Component {
     upload_progress: 0,
     error_msg: null,
     is_uploading: false
-  }
+  };
 
   handleInputChange = async e => {
+    // Put selected files into an array and set it to selected_files state
     const filesArray = [...e.target.files].map(file => file);
     await this.setState({ selected_files: filesArray });
     this.handleUpload();
@@ -46,6 +47,8 @@ class FileUpload extends Component {
 
   renderProgressbar() {
     const { is_uploading, upload_progress } = this.state;
+
+    // Show upload progress bar while uploading the files
     if (is_uploading) {
       return <Progress percent={Math.round(upload_progress, 2)} status='active' />;
     }

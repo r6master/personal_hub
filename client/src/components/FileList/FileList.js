@@ -22,6 +22,8 @@ class FileList extends Component {
 
   componentDidUpdate(prevProps) {
     const { type_id } = this.props.file_list;
+
+    // Fetch file list again if type_id is changed
     if (prevProps.file_list.type_id !== type_id) {
       this.props.fetchFileList(type_id);
     }
@@ -34,6 +36,7 @@ class FileList extends Component {
   renderLoader() {
     const { is_fetching } = this.props.file_list;
 
+    // Show loading icon while file list is being fetched
     if (is_fetching) {
       return (
         <div className={styles.LoaderContainer}>
@@ -59,6 +62,7 @@ class FileList extends Component {
   renderFileList() {
     const { data } = this.props.file_list;
 
+    // If file list data is NOT empty, render files as icons
     if (data.length > 0) {
       return data.map(file => {
         if (file) {

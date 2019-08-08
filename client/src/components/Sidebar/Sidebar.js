@@ -16,6 +16,7 @@ class Sidebar extends Component {
       { path: 'user', text: 'User Management' }
     ];
 
+    // Only render sidebar component if user is authenticated
     if (data) {
       return (
         <Sider breakpoint='lg' collapsedWidth='0' className={styles.Sidebar}>
@@ -32,9 +33,9 @@ class Sidebar extends Component {
           </Menu>
         </Sider>
       );
-    } else {
-      return null;
     }
+
+    return null;
   }
 
   render() {

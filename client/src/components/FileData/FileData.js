@@ -7,6 +7,7 @@ class FileData extends Component {
   renderSelectedFileData() {
     const { data, data: { meta } } = this.props.file_data;
 
+    // Render preview card only when file data and its metadata are available
     if (data && meta) {
       return (
         <Card
@@ -22,6 +23,7 @@ class FileData extends Component {
       );
     }
 
+    // Return placeholder if file data and its metadata are not available
     return (
       <Card
         title='Preview'
