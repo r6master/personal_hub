@@ -15,7 +15,8 @@ const query = {
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   get_resource_data: () => pool.query('SELECT SC.name, SC.creator_id, RS.id AS resource_id, RS.type_name AS resource_type, RS.name AS resource_name FROM scenario AS SC INNER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id INNER JOIN resource AS RS ON SR.resource_id = RS.id'),
   get_scenario_data: () => pool.query('SELECT * FROM scenario'),
-  get_scenario_per_company: () => pool.query('SELECT SC.id, SC.name, CM.name FROM scenario AS SC LEFT OUTER JOIN scenario_company AS MAP_SC ON SC.id = MAP_SC.scenario_id LEFT OUTER JOIN company AS CM ON CM.id = MAP_SC.company_id WHERE CM.id = (company_id || null)')
+  get_scenario_per_company: () => pool.query('SELECT SC.id, SC.name, CM.name FROM scenario AS SC LEFT OUTER JOIN scenario_company AS MAP_SC ON SC.id = MAP_SC.scenario_id LEFT OUTER JOIN company AS CM ON CM.id = MAP_SC.company_id WHERE CM.id = (company_id || null)'),
+  save_scenario_data: (id, type_name, class_name, name, creator_id) => pool.query('INSERT INTO scenario (id, type_name, class_name, name, creator_id) VALUES ($1, $2, $3, $4, $5) RETURNING *', [id, type_name, class_name, name, creator_id])
 };
 
 module.exports = query;
