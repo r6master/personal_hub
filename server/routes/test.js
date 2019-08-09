@@ -69,6 +69,7 @@ module.exports = app => {
 
         // If uploaded files are resource files, save each file to folder  
       } else {
+        console.log(req.files)
         const { originalname } = req.files[0];
 
         // Remove extension from file name to get file ID
