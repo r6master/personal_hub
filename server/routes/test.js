@@ -69,7 +69,6 @@ module.exports = app => {
 
         // If uploaded files are resource files, save each file to folder  
       } else {
-        console.log(req.files)
         const { originalname } = req.files[0];
 
         // Remove extension from file name to get file ID
@@ -84,19 +83,33 @@ module.exports = app => {
         }
 
         // Move each file to '/file_id/file' folder
-        req.files.forEach(({ path, originalname, mimetype }) => {
+        req.files.forEach(async ({ path, originalname, mimetype }) => {
+          let type_name;
 
           // Check if file type is .json
           if (mimetype === 'application/json') {
-            const metadata = fs.readFileSync(path, 'utf-8');
+            const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
             console.log(metadata);
           }
+
+          if (type_id === 'be3cda23-f2cc-4c33-9e40-10a6ffac5977') {
+            type_name = 'Resource.Image';
+          }
+
+          if (type_id === '9d3447fc-e4b5-4687-9f69-017cdee3a7b8') {
+            type_name = 'Resource.Model'
+          }
+
+          const resource_data = await query.save_resource_data(originalname.split('.')[0], type_name, 'ResourceData', originalname);
 
           mv(path, `${dir}/${originalname}`, err => {
             if (err) {
               return res.status(400).send(err);
             }
           });
+
+          // Send uploaded files information if all goes well
+          return res.status(201).send(resource_data.rows);
         });
 
         // Send uploaded files information if all goes well
