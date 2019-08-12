@@ -63,12 +63,8 @@ module.exports = app => {
 
               // Save resource data to db
               resource.forEach(async ({ id, type_name, class_name, name }) => {
-                try {
-                  await query.save_resource_data(id, type_name, class_name, name);
-                  await query.save_scenario_resource(scenario_json_data.id, id);
-                } catch (err) {
-                  return res.status(400).send(err);
-                }
+                await query.save_resource_data(id, type_name, class_name, name);
+                await query.save_scenario_resource(scenario_json_data.id, id);
               });
 
               // Delete metadata file from files folder since physical file is not needed
