@@ -51,70 +51,44 @@ module.exports = app => {
         return res.status(400).send({ message: 'You must select a file to upload' });
       }
 
-      // If uploaded files are guide files, save each file's json data to db
-      if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-        req.files.forEach(async ({ path }) => {
-          try {
-            const json_data = JSON.parse(fs.readFileSync(path, 'utf-8'));
-            const { ID, TypeName, ClassName, Name } = json_data.Guide;
-            const scenario_data = await query.save_scenario_data(ID, TypeName, ClassName, Name, 'isaac');
+      req.files.forEach(async ({ path, mimetype, originalname }) => {
+        // Check if any of the uploaded files are metadata(.json)
+        if (mimetype === 'application/json') {
+          // Save scenario metadata to scenario table
+          if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
+            try {
+              const json_data = JSON.parse(fs.readFileSync(path, 'utf-8'));
+              const { id, type_name, class_name, name, resource } = json_data;
+              const scenario_metadata = await query.save_scenario_data(id, type_name, class_name, name, req.user.first_name);
 
-            // Delete scenario.json file from files folder since physical file is not needed
-            await fs.unlinkSync(path);
-            return res.status(201).send(scenario_data.rows);
-          } catch (err) {
-            return res.status(400).send(err);
+              // Delete metadata file from files folder since physical file is not needed
+              await fs.unlinkSync(path);
+              return res.status(201).send(scenario_metadata.rows);
+            } catch (err) {
+              return res.status(400).send(err);
+            }
           }
-        });
+          // Save all zip files to a folder  
+        } else {
+          // Remove extension from file name to get file ID
+          const file_id = originalname.split('.')[0];
 
-        // If uploaded files are resource files, save each file to folder  
-      } else {
-        const { originalname } = req.files[0];
+          // If type_id is undefined make a directory under file_id. Otherwise make a directory under type_id/file_id
+          const dir = type_id === undefined ? `./files/${file_id}` : `./files/${type_id}/${file_id}`;
 
-        // Remove extension from file name to get file ID
-        const file_id = originalname.split('.')[0];
-
-        // If type_id is undefined make a directory under file_id. Otherwise make a directory under type_id/file_id
-        const dir = type_id === undefined ? `./files/${file_id}` : `./files/${type_id}/${file_id}`;
-
-        // Make a folder if it doesn't exist
-        if (!fs.existsSync(dir)) {
-          fs.mkdirSync(dir);
-        }
-
-        // Move each file to '/file_id/file' folder
-        req.files.forEach(async ({ path, originalname, mimetype }) => {
-          let type_name;
-
-          // Check if file type is .json
-          if (mimetype === 'application/json') {
-            const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-            console.log(metadata);
+          // Make a folder if it doesn't exist
+          if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir);
           }
 
-          if (type_id === 'be3cda23-f2cc-4c33-9e40-10a6ffac5977') {
-            type_name = 'Resource.Image';
-          }
-
-          if (type_id === '9d3447fc-e4b5-4687-9f69-017cdee3a7b8') {
-            type_name = 'Resource.Model'
-          }
-
-          const resource_data = await query.save_resource_data(originalname.split('.')[0], type_name, 'ResourceData', originalname);
-
+          // Move the file to the created folder
           mv(path, `${dir}/${originalname}`, err => {
             if (err) {
               return res.status(400).send(err);
             }
           });
-
-          // Send uploaded files information if all goes well
-          return res.status(201).send(resource_data.rows);
-        });
-
-        // Send uploaded files information if all goes well
-        return res.status(201).send(req.files);
-      }
+        }
+      });
     });
   });
 };
