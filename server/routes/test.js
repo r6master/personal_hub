@@ -57,9 +57,19 @@ module.exports = app => {
           // Save scenario metadata to scenario table
           if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
             try {
-              const json_data = JSON.parse(fs.readFileSync(path, 'utf-8'));
-              const { id, type_name, class_name, name, resource } = json_data;
+              const scenario_json_data = JSON.parse(fs.readFileSync(path, 'utf-8'));
+              const { id, type_name, class_name, name, resource } = scenario_json_data;
               const scenario_metadata = await query.save_scenario_data(id, type_name, class_name, name, req.user.first_name);
+
+              // Save resource data to db
+              resource.forEach(async ({ id, type_name, class_name, name }) => {
+                try {
+                  await query.save_resource_data(id, type_name, class_name, name);
+                  await query.save_scenario_resource(scenario_json_data.id, id);
+                } catch (err) {
+                  return res.status(400).send(err);
+                }
+              });
 
               // Delete metadata file from files folder since physical file is not needed
               await fs.unlinkSync(path);
