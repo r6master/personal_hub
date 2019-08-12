@@ -22,6 +22,8 @@ class FileList extends Component {
 
   componentDidUpdate(prevProps) {
     const { type_id } = this.props.file_list;
+
+    // Fetch file list again if type_id is changed
     if (prevProps.file_list.type_id !== type_id) {
       this.props.fetchFileList(type_id);
     }
@@ -34,6 +36,7 @@ class FileList extends Component {
   renderLoader() {
     const { is_fetching } = this.props.file_list;
 
+    // Show loading icon while file list is being fetched
     if (is_fetching) {
       return (
         <div className={styles.LoaderContainer}>
@@ -59,30 +62,27 @@ class FileList extends Component {
   renderFileList() {
     const { data } = this.props.file_list;
 
+    // If file list data is NOT empty, render files as icons
     if (data.length > 0) {
       return data.map(file => {
-        if (file) {
-          return (
-            <Col
-              xl={3}
-              lg={3}
-              md={4}
-              sm={6}
-              xs={6}
-              key={file.file_id}
-              className={styles.FileIconCol}
-              onClick={() => this.props.fetchFileData(file)}
-            >
-              <Icon
-                type='file'
-                className={styles.FileIcon}
-              />
-              <Typography className={styles.FileText}>{file.meta.map(({ file_name }) => file_name)}</Typography>
-            </Col>
-          );
-        }
-
-        return null;
+        return (
+          <Col
+            xl={3}
+            lg={3}
+            md={4}
+            sm={6}
+            xs={6}
+            key={file.resource_id || file.id}
+            className={styles.FileIconCol}
+            onClick={() => this.props.fetchFileData(file)}
+          >
+            <Icon
+              type='file'
+              className={styles.FileIcon}
+            />
+            <Typography className={styles.FileText}>{file.resource_name || file.name}</Typography>
+          </Col>
+        );
       });
     }
 

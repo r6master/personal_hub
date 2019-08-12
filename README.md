@@ -17,11 +17,20 @@
     4. For `db_username` & `db_password`, use the credential that you have provided during installation.
     ```
     module.exports = {
-        database: 'YOUR_DATABASE_NAME',
-        db_username: 'YOUR_USERNAME',
-        db_password: 'YOUR_PASSWORD',
-        db_host: 'YOUR_HOST',
-        db_port: 'YOUR_PORT'
+        user: {
+            database: 'YOUR_USER_DB_NAME',
+            db_username: 'YOUR_USER_DB_USERNAME',
+            db_password: 'YOUR_USER_DB_PASSWORD',
+            db_host: 'YOUR_USER_DB_HOST',
+            db_port: 'YOUR_USER_DB_PORT'
+        },
+        content: {
+            database: 'YOUR_CONTENT_DB_NAME',
+            db_username: 'YOUR_CONTENT_DB_USERNAME',
+            db_password: 'YOUR_CONTENT_DB_PASSWORD',
+            db_host: 'YOUR_CONTENT_DB_HOST',
+            db_port: 'YOUR_CONTENT_DB_PORT'
+        }
     };
     ```
 * ### Create files folder with subfolders

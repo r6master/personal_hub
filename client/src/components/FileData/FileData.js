@@ -5,33 +5,22 @@ import FileUpload from '../FileUpload/FileUpload';
 
 class FileData extends Component {
   renderSelectedFileData() {
-    const { data, data: { meta } } = this.props.file_data;
+    const { data } = this.props.file_data;
 
-    if (data && meta) {
+    // Render preview card only when file data and its metadata are available
+    if (data) {
       return (
         <Card
           title='Preview'
           cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          {meta.map((item, i) => (
-            <Typography key={i}>
-              {Object.keys(item)}: {Object.values(item)}
-            </Typography>
-          ))}
+          <Typography>Resource Name: {data.resource_name}</Typography>
+          <Typography>Scenario Name: {data.name}</Typography>
+          <Typography>Creator: {data.creator_id}</Typography>
+          <Typography>ID: {data.resource_id || data.id}</Typography>
         </Card>
       );
     }
-
-    return (
-      <Card
-        title='Preview'
-        cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
-      >
-        <Typography>file_name:</Typography>
-        <Typography>author:</Typography>
-        <Typography>profile:</Typography>
-      </Card>
-    );
   }
 
   render() {

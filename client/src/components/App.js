@@ -2,9 +2,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout } from 'antd';
-import SignupPage from './SignupPage/SignupPage';
 import Home from './Home/Home';
+import UserPage from './UserPage/UserPage';
 import LoginPage from './LoginPage/LoginPage';
+import SignupPage from './SignupPage/SignupPage';
 import Sidebar from './Sidebar/Sidebar';
 import ContentLayout from './ContentLayout/ContentLayout';
 import { fetchCurrentUserData } from '../actions';
@@ -27,6 +28,8 @@ class App extends Component {
                 path='/'
                 render={() => {
                   const { data } = this.props.current_user;
+
+                  // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the login page
                   if (data) {
                     return <Redirect to='/contents' />;
                   } else {
@@ -39,6 +42,8 @@ class App extends Component {
                 path='/signup'
                 render={() => {
                   const { data } = this.props.current_user;
+
+                  // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the signup page
                   if (data) {
                     return <Redirect to='/contents' />;
                   } else {
@@ -47,6 +52,7 @@ class App extends Component {
                 }}
               />
               <Route exact path='/contents' component={requireAuth(Home)} />
+              <Route exact path='/user' component={requireAuth(UserPage)} />
             </Switch>
           </ContentLayout>
         </Layout>

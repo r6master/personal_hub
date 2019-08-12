@@ -7,6 +7,21 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 class Sidebar extends Component {
+  highlightMenu() {
+    const { pathname } = window.location;
+    if (pathname === '/contents') {
+      return ['0'];
+    } else if (pathname === '/log') {
+      return ['1'];
+    } else if (pathname === '/info') {
+      return ['2'];
+    } else if (pathname === '/user') {
+      return ['3'];
+    } else {
+      return ['0'];
+    }
+  };
+
   renderSidebar() {
     const { data } = this.props.current_user;
     const menuItems = [
@@ -16,10 +31,11 @@ class Sidebar extends Component {
       { path: 'user', text: 'User Management' }
     ];
 
+    // Only render sidebar component if user is authenticated
     if (data) {
       return (
         <Sider breakpoint='lg' collapsedWidth='0' className={styles.Sidebar}>
-          <Menu mode='inline' defaultSelectedKeys={['0']} className={styles.SidebarMenu}>
+          <Menu mode='inline' defaultSelectedKeys={this.highlightMenu()} className={styles.SidebarMenu}>
             {menuItems.map(({ path, text }, i) => {
               return (
                 <Menu.Item key={i}>
@@ -32,9 +48,9 @@ class Sidebar extends Component {
           </Menu>
         </Sider>
       );
-    } else {
-      return null;
     }
+
+    return null;
   }
 
   render() {

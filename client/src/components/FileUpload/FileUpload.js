@@ -11,9 +11,10 @@ class FileUpload extends Component {
     upload_progress: 0,
     error_msg: null,
     is_uploading: false
-  }
+  };
 
   handleInputChange = async e => {
+    // Put selected files into an array and set it to selected_files state
     const filesArray = [...e.target.files].map(file => file);
     await this.setState({ selected_files: filesArray });
     this.handleUpload();
@@ -28,7 +29,7 @@ class FileUpload extends Component {
       this.state.selected_files.forEach(file => data.append('files', file));
 
       // Send data object to post route, calculate upload progress and set it to upload_progress state
-      await axios.post(`/api/files/upload?type_id=${type_id}`, data, {
+      await axios.post(`/api/test/upload?type_id=${type_id}`, data, {
         onUploadProgress: ProgressEvent => {
           this.setState({ upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100) });
         }
@@ -46,6 +47,8 @@ class FileUpload extends Component {
 
   renderProgressbar() {
     const { is_uploading, upload_progress } = this.state;
+
+    // Show upload progress bar while uploading the files
     if (is_uploading) {
       return <Progress percent={Math.round(upload_progress, 2)} status='active' />;
     }
