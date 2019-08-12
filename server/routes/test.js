@@ -87,11 +87,15 @@ module.exports = app => {
             fs.mkdirSync(dir);
           }
 
+          const new_path = `${dir}/${originalname}`;
+
           // Move the file to the created folder
-          mv(path, `${dir}/${originalname}`, err => {
+          mv(path, new_path, err => {
             if (err) {
               return res.status(400).send(err);
             }
+
+            return res.status(201).send(req.files);
           });
         }
       });
