@@ -55,12 +55,12 @@ module.exports = app => {
       req.files.forEach(async ({ path, mimetype, originalname }) => {
         // Check if any of the uploaded files are metadata(.json)
         if (mimetype === 'application/json') {
-          // Save scenario metadata to scenario table
+          // Check if file type is scenario
           if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
             try {
               const scenario_json_data = JSON.parse(fs.readFileSync(path, 'utf-8'));
               const { id, type_name, class_name, name, resource } = scenario_json_data;
-              const scenario_metadata = await query.save_scenario_data(id, type_name, class_name, name, req.user.first_name);
+              await query.save_scenario_data(id, type_name, class_name, name, req.user.first_name);
 
               // Save resource data to db
               resource.forEach(async ({ id, type_name, class_name, name }) => {
@@ -70,9 +70,8 @@ module.exports = app => {
 
               // Delete metadata file from files folder since physical file is not needed
               await fs.unlinkSync(path);
-              return res.status(201).send(scenario_metadata.rows);
             } catch (err) {
-              return res.status(400).send(err);
+              console.error(err);
             }
           }
           // Save all zip files to a folder  
@@ -89,16 +88,17 @@ module.exports = app => {
           }
 
           const new_path = `${dir}/${originalname}`;
+
           // Move the file to the created folder
           mv(path, new_path, err => {
             if (err) {
-              return res.status(400).send(err);
+              console.error(err);
             }
-
-            return res.status(201).send({ path: new_path });
           });
         }
       });
+
+      return res.status(201).send({ message: 'File(s) uploaded successfully ', data: req.files });
     });
   });
 };
