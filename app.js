@@ -21,9 +21,9 @@ app.use(cors());
 app.use(express.json());
 
 require('./server/routes/auth')(app);
-require('./server/routes/files')(app);
 require('./server/routes/users')(app);
-require('./server/routes/test')(app);
+require('./server/routes/scenario')(app);
+require('./server/routes/resource')(app);
 
 app.use((err, req, res, next) => {
   // If error code was not provided, default to status code 500

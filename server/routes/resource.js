@@ -1,5 +1,4 @@
 const query = require('../query');
-const requireAuth = require('../middlewares/requireAuth');
 const fs = require('fs');
 const mv = require('mv');
 const multer = require('multer');
@@ -14,7 +13,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage }).array('files');
 
 module.exports = app => {
-  app.get('/api/test', requireAuth, async (req, res) => {
+  app.get('/api/resource', async (req, res) => {
     let resource_type;
     const { type_id } = req.query;
     const data = await query.get_scenario_data();
@@ -38,9 +37,7 @@ module.exports = app => {
     return res.status(200).send(file_list);
   });
 
-  app.post('/api/test/upload', requireAuth, (req, res) => {
-    const { type_id } = req.query;
-
+  app.post('/api/resource', (req, res) => {
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
@@ -53,34 +50,23 @@ module.exports = app => {
       }
 
       req.files.forEach(async ({ path, mimetype, originalname }) => {
-        // Check if any of the uploaded files are metadata(.json)
+        // Check if a file is metadata
         if (mimetype === 'application/json') {
-          // Check if file type is scenario
-          if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-            try {
-              const scenario_json_data = JSON.parse(fs.readFileSync(path, 'utf-8'));
-              const { id, type_name, class_name, name, resource } = scenario_json_data;
-              await query.save_scenario_data(id, type_name, class_name, name, req.user.first_name);
+          // Convert file content to readable JSON object and save it to db
+          const resource_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
+          const { id, type_name, class_name, name } = resource_metadata;
+          try {
+            await query.save_resource_data(id, type_name, class_name, name);
 
-              // Save resource data to db
-              resource.forEach(async ({ id, type_name, class_name, name }) => {
-                await query.save_resource_data(id, type_name, class_name, name);
-                await query.save_scenario_resource(scenario_json_data.id, id);
-              });
-
-              // Delete metadata file from files folder since physical file is not needed
-              await fs.unlinkSync(path);
-            } catch (err) {
-              console.error(err);
-            }
+            // Delete metadata file from files folder since physical file is not needed
+            await fs.unlinkSync(path);
+          } catch (err) {
+            console.error(err);
           }
-          // Save all zip files to a folder  
         } else {
           // Remove extension from file name to get file ID
           const file_id = originalname.split('.')[0];
-
-          // If type_id is undefined make a directory under file_id. Otherwise make a directory under type_id/file_id
-          const dir = type_id === undefined ? `./files/${file_id}` : `./files/${type_id}/${file_id}`;
+          const dir = `./files/${file_id}`;
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
@@ -98,7 +84,7 @@ module.exports = app => {
         }
       });
 
-      return res.status(201).send({ message: 'File(s) uploaded successfully ', data: req.files });
+      return res.status(201).send(req.files);
     });
   });
-};
+}

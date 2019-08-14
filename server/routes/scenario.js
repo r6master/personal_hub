@@ -1,0 +1,80 @@
+const query = require('../query');
+const fs = require('fs');
+const mv = require('mv');
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, './files');
+  },
+  filename: (req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+const upload = multer({ storage }).array('files');
+
+module.exports = app => {
+  app.get('/api/scenario', async (req, res) => {
+    const { id } = req.query;
+    if (id === undefined) {
+      const scenarios = await query.get_scenario_list();
+      return res.status(200).send(scenarios.rows);
+    } else {
+      const scenario = await query.get_scenario_list_by_id(id);
+      return res.status(200).send(scenario.rows);
+    }
+  });
+
+  app.post('/api/scenario', (req, res) => {
+    upload(req, res, err => {
+      // Send error if something goes wrong during uploading process
+      if (err instanceof multer.MulterError) {
+        return res.status(400).send(err);
+      }
+
+      // Send error if files have not been selected 
+      if (req.files === undefined || req.files.length === 0) {
+        return res.status(400).send({ message: 'You must select a file to upload' });
+      }
+
+      req.files.forEach(async ({ path, mimetype, originalname }) => {
+        // Check if a file is metadata
+        if (mimetype === 'application/json') {
+          // Convert file content to readable JSON object and save it to db
+          const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
+          const { id, type_name, class_name, name, resource_id } = scenario_metadata;
+          try {
+            await query.save_scenario_data(id, type_name, class_name, name, req.user.first_name);
+            resource_id.forEach(async id => {
+              await query.save_scenario_resource(scenario_metadata.id, id);
+            });
+
+            // Delete metadata file from files folder since physical file is not needed
+            await fs.unlinkSync(path);
+          } catch (err) {
+            console.error(err);
+          }
+        } else {
+          // Remove extension from file name to get file ID
+          const file_id = originalname.split('.')[0];
+          const dir = `./files/651dfce3-7412-4982-b4de-0fcf27036609/${file_id}`;
+
+          // Make a folder if it doesn't exist
+          if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir);
+          }
+
+          const new_path = `${dir}/${originalname}`;
+
+          // Move the file to the created folder
+          mv(path, new_path, err => {
+            if (err) {
+              console.error(err);
+            }
+          });
+        }
+      });
+
+      return res.status(201).send(req.files);
+    });
+  });
+}
