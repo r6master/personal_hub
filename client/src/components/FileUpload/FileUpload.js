@@ -29,7 +29,7 @@ class FileUpload extends Component {
       this.state.selected_files.forEach(file => data.append('files', file));
 
       // Send data object to post route, calculate upload progress and set it to upload_progress state
-      await axios.post(`/api/${type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : 'resource'}`, data, {
+      await axios.post(`/api/${type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : `resource?type_id=${type_id}`}`, data, {
         onUploadProgress: ProgressEvent => {
           this.setState({ upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100) });
         }

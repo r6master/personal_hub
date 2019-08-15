@@ -38,6 +38,8 @@ module.exports = app => {
   });
 
   app.post('/api/resource', (req, res) => {
+    const { type_id } = req.query;
+
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
@@ -64,9 +66,11 @@ module.exports = app => {
             console.error(err);
           }
         } else {
+          const { originalname } = req.files[0];
+
           // Remove extension from file name to get file ID
           const file_id = originalname.split('.')[0];
-          const dir = `./files/${file_id}`;
+          const dir = type_id === undefined ? `./files/${file_id}` : `./files/${type_id}/${file_id}`;
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
