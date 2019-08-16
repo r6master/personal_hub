@@ -64,6 +64,7 @@ module.exports = app => {
             // Delete metadata file from files folder since physical file is not needed
             await fs.unlinkSync(path);
           } catch (err) {
+            await fs.unlinkSync(path);
             console.error(err);
           }
         } else {
