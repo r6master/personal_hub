@@ -44,7 +44,7 @@ module.exports = app => {
           const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
           const { id, type_name, class_name, name, resource_id } = scenario_metadata;
           try {
-            await query.save_scenario_data(id, type_name, class_name, name, req.user.first_name);
+            await query.save_scenario_data(id, type_name, class_name, name, req.user.id);
             resource_id.forEach(async id => {
               await query.save_scenario_resource(scenario_metadata.id, id);
             });
@@ -52,6 +52,7 @@ module.exports = app => {
             // Delete metadata file from files folder since physical file is not needed
             await fs.unlinkSync(path);
           } catch (err) {
+            await fs.unlinkSync(path);
             console.error(err);
           }
         } else {
