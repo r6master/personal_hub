@@ -4,7 +4,8 @@ const query = require('../query');
 
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local'), (req, res) => {
-    res.status(201).send('You have logged in successfully');
+    const { id, email, first_name, last_name, role } = req.user.rows[0];
+    return res.status(201).send({ id, email, first_name, last_name, role });
   });
 
   app.post('/api/signup', async (req, res, next) => {

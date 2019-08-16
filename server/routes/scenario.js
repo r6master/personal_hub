@@ -1,4 +1,5 @@
 const query = require('../query');
+const requireAuth = require('../middlewares/requireAuth');
 const fs = require('fs');
 const mv = require('mv');
 const multer = require('multer');
@@ -13,7 +14,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage }).array('files');
 
 module.exports = app => {
-  app.get('/api/scenario', async (req, res) => {
+  app.get('/api/scenario', requireAuth, async (req, res) => {
     const { id } = req.query;
     if (id === undefined) {
       const scenarios = await query.get_scenario_list();
@@ -24,7 +25,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/scenario', (req, res) => {
+  app.post('/api/scenario', requireAuth, (req, res) => {
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
