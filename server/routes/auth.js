@@ -6,7 +6,7 @@ const query = require('../query');
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
     const { id, email, first_name, last_name } = req.user.rows[0];
-    jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', (err, token) => {
+    jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
       if (err) {
         return res.status(400).send(err);
       } else {
@@ -32,7 +32,7 @@ module.exports = app => {
               // Insert user into users table and return its data back
               const new_user = await query.create_user(email, hash, first_name, last_name);
               const { id } = new_user;
-              jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', (err, token) => {
+              jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
                 if (err) {
                   return res.status(400).send(err);
                 } else {

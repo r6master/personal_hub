@@ -76,7 +76,7 @@ module.exports = app => {
         }
       });
 
-      return res.status(201).send(req.files);
+      return res.status(201).send(true);
     });
   });
 }
