@@ -7,6 +7,7 @@ export const userSignUp = (values, callback) => async dispatch => {
     const request = await axios.post('/api/signup', values);
     const { data } = request;
     dispatch({ type: types.USER_SIGNUP_SUCCESS, payload: data });
+    localStorage.setItem('token', data.token);
     callback();
   } catch (err) {
     const { response: { data } } = err;

@@ -5,8 +5,8 @@ const query = require('../query');
 
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
-    const { id, email, first_name, last_name, role } = req.user.rows[0];
-    jwt.sign({ id, email, first_name, last_name, role }, 'supersecretkey', (err, token) => {
+    const { id, email, first_name, last_name } = req.user.rows[0];
+    jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', (err, token) => {
       if (err) {
         return res.status(400).send(err);
       } else {
@@ -22,30 +22,26 @@ module.exports = app => {
     try {
       // Check if email is already in use
       const user = await query.get_user_by_value('email', email);
-
       // Create user with encrypted password if email is not in use
       if (user.rowCount === 0) {
         bcrypt.hash(password, 8, async (err, hash) => {
           if (err) {
             return next(err);
-          }
-
-          try {
-            // Insert user into users table and return its data back
-            const user = await query.create_user(email, hash, first_name, last_name);
-
-            // Log user in after signup
-            req.login(user, err => {
-              // If there is an error while logging in, send error
-              if (err) {
-                return next(err);
-              }
-
-              // Redirect user to home route *May have to refactor for xync studio*
-              res.redirect(200, '/contents');
-            });
-          } catch (err) {
-            return next(err);
+          } else {
+            try {
+              // Insert user into users table and return its data back
+              const new_user = await query.create_user(email, hash, first_name, last_name);
+              const { id } = new_user;
+              jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', (err, token) => {
+                if (err) {
+                  return res.status(400).send(err);
+                } else {
+                  return res.status(201).send({ token, iat: new Date().getTime() });
+                }
+              });
+            } catch (err) {
+              return next(err);
+            }
           }
         });
       } else {
