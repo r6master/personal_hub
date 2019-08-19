@@ -1,11 +1,18 @@
 const passport = require('passport');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const query = require('../query');
 
 module.exports = app => {
-  app.post('/api/login', passport.authenticate('local'), (req, res) => {
+  app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
     const { id, email, first_name, last_name, role } = req.user.rows[0];
-    return res.status(201).send({ id, email, first_name, last_name, role });
+    jwt.sign({ id, email, first_name, last_name, role }, 'supersecretkey', (err, token) => {
+      if (err) {
+        return res.status(400).send(err);
+      } else {
+        return res.status(201).send({ token, iat: new Date().getTime() });
+      }
+    });
   });
 
   app.post('/api/signup', async (req, res, next) => {
@@ -54,16 +61,11 @@ module.exports = app => {
 
   app.get('/api/logout', (req, res) => {
     req.logout();
-    res.redirect('/');
+    res.status(200).send('You have successfully logged out');
   });
 
-  app.get('/api/current_user', (req, res) => {
-    // If user is currently logged in, send that data
-    if (req.user) {
-      const { id, email, first_name, last_name, role } = req.user;
-      return res.status(200).send({ id, email, first_name, last_name, role });
-    } else {
-      return res.status(401).send('You are not logged in');
-    }
+  app.get('/api/current_user', passport.authenticate('jwt', { session: false }), (req, res) => {
+    const { id, email, first_name, last_name, role } = req.user;
+    return res.status(200).send({ id, email, first_name, last_name, role });
   });
 }

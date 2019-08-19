@@ -20,6 +20,7 @@ export const userLogin = (values, callback) => async dispatch => {
     const request = await axios.post('/api/login', values);
     const { data } = request;
     dispatch({ type: types.USER_LOGIN_SUCCESS, payload: data });
+    localStorage.setItem('token', data.token);
     callback();
   } catch (err) {
     const { response: { data } } = err;
@@ -27,10 +28,18 @@ export const userLogin = (values, callback) => async dispatch => {
   }
 };
 
+export const userLogout = callback => async dispatch => {
+  dispatch({ type: types.USER_LOGOUT });
+  localStorage.removeItem('token');
+  await axios.get('/api/logout');
+  callback();
+}
+
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/resource?type_id=${type_id}`);
+    const token = localStorage.getItem('token');
+    const request = await axios.get(`/api/resource?type_id=${type_id}`, { headers: { Authorization: `Bearer ${token}` } });
     const { data } = request;
     dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: data });
   } catch (err) {
@@ -55,7 +64,8 @@ export const fetchFileTypeId = type_id => ({
 export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/current_user');
+    const token = localStorage.getItem('token');
+    const request = await axios.get('/api/current_user', { headers: { Authorization: `Bearer ${token}` } });
     const { data } = request;
     dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: data });
   } catch (err) {

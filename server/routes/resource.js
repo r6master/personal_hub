@@ -1,8 +1,8 @@
-const query = require('../query');
-const requireAuth = require('../middlewares/requireAuth');
+const passport = require('passport');
 const fs = require('fs');
 const mv = require('mv');
 const multer = require('multer');
+const query = require('../query');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, './files');
@@ -14,7 +14,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage }).array('files');
 
 module.exports = app => {
-  app.get('/api/resource', requireAuth, async (req, res) => {
+  app.get('/api/resource', passport.authenticate('jwt', { session: false }), async (req, res) => {
     let resource_type;
     const { type_id } = req.query;
     const data = await query.get_scenario_data();
@@ -38,7 +38,7 @@ module.exports = app => {
     return res.status(200).send(file_list);
   });
 
-  app.post('/api/resource', requireAuth, (req, res) => {
+  app.post('/api/resource', passport.authenticate('jwt', { session: false }), (req, res) => {
     const { type_id } = req.query;
 
     upload(req, res, err => {

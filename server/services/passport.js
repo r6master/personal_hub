@@ -1,7 +1,32 @@
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
+const JwtStrategy = require('passport-jwt').Strategy;
+const ExtractJwt = require('passport-jwt').ExtractJwt;
 const bcrypt = require('bcrypt');
 const query = require('../query');
+
+const jwt_options = {
+  jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+  secretOrKey: 'supersecretkey',
+  passReqToCallback: true
+};
+
+passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
+  try {
+    const user = await query.get_user_by_value('email', payload.email);
+
+    if (user.rowCount === 0) {
+      const err = new Error('Provided email is not found.');
+      err.statusCode = 401;
+      return done(err);
+    } else {
+      req.user = user.rows[0];
+      return done(null, req.user);
+    }
+  } catch (err) {
+    return done(err);
+  }
+}));
 
 passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
   try {
@@ -30,14 +55,3 @@ passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, passwor
     return done(err);
   }
 }));
-
-// Create session for logged in user with user id  
-passport.serializeUser((user, done) => {
-  done(null, user.rows[0].id);
-});
-
-// Find currently logged in user with id, and attach that data to req.user
-passport.deserializeUser(async (id, done) => {
-  const user = await query.get_user_by_value('id', id);
-  done(null, user.rows[0]);
-});
