@@ -6,6 +6,8 @@ const query = require('../query');
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
     const { id, email, first_name, last_name } = req.user.rows[0];
+
+    // Issue token after login
     jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
       if (err) {
         return res.status(400).send(err);
@@ -22,6 +24,7 @@ module.exports = app => {
     try {
       // Check if email is already in use
       const user = await query.get_user_by_value('email', email);
+
       // Create user with encrypted password if email is not in use
       if (user.rowCount === 0) {
         bcrypt.hash(password, 8, async (err, hash) => {
@@ -29,9 +32,11 @@ module.exports = app => {
             return next(err);
           } else {
             try {
-              // Insert user into users table and return its data back
+              // Insert user into users table
               const new_user = await query.create_user(email, hash, first_name, last_name);
               const { id } = new_user;
+
+              // Issue token after signup
               jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
                 if (err) {
                   return res.status(400).send(err);

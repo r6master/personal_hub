@@ -44,7 +44,7 @@ class FileUpload extends Component {
       this.setState({ is_uploading: false });
       message.success('File uploaded successfully!');
     } catch (err) {
-      this.setState({ is_uploading: false, error_msg: err.response.data.message });
+      this.setState({ is_uploading: false, error_msg: err.response.data });
       message.error(this.state.error_msg);
     }
   }

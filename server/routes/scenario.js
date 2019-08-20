@@ -34,8 +34,10 @@ module.exports = app => {
 
       // Send error if files have not been selected 
       if (req.files === undefined || req.files.length === 0) {
-        return res.status(400).send({ message: 'You must select a file to upload' });
+        return res.status(400).send('You must select a file to upload');
       }
+
+      const promise_arr = [];
 
       req.files.forEach(async ({ path, mimetype, originalname }) => {
         // Check if a file is metadata
@@ -43,18 +45,13 @@ module.exports = app => {
           // Convert file content to readable JSON object and save it to db
           const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
           const { id, type_name, class_name, name, resource_id } = scenario_metadata;
-          try {
-            await query.save_scenario_data(id, type_name, class_name, name, req.user.id);
-            resource_id.forEach(async id => {
-              await query.save_scenario_resource(scenario_metadata.id, id);
-            });
+          promise_arr.push(query.save_scenario_data(id, type_name, class_name, name, req.user.first_name));
+          resource_id.forEach(async id => {
+            promise_arr.push(query.save_scenario_resource(scenario_metadata.id, id));
+          });
 
-            // Delete metadata file from files folder since physical file is not needed
-            await fs.unlinkSync(path);
-          } catch (err) {
-            await fs.unlinkSync(path);
-            console.error(err);
-          }
+          // Delete metadata file from files folder since physical file is not needed
+          await fs.unlinkSync(path);
         } else {
           // Remove extension from file name to get file ID
           const file_id = originalname.split('.')[0];
@@ -76,7 +73,9 @@ module.exports = app => {
         }
       });
 
-      return res.status(201).send(true);
+      Promise.all(promise_arr)
+        .then(() => res.status(201).send(true))
+        .catch(err => res.status(400).send(err.detail));
     });
   });
 }
