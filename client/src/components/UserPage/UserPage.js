@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Typography } from 'antd';
+import { userLogout } from '../../actions/index';
 import styles from './UserPage.module.css';
 
 const { Title } = Typography;
@@ -19,7 +20,9 @@ class UserPage extends Component {
           <Button
             block
             type='danger'
-            href='/api/logout'
+            onClick={() => this.props.userLogout(() => {
+              window.location.href = '/'
+            })}
             className={styles.LogoutBtn}
           >
             Logout
@@ -55,4 +58,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps)(UserPage);
+export default connect(mapStateToProps, { userLogout })(UserPage);

@@ -1,10 +1,20 @@
 const passport = require('passport');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const query = require('../query');
 
 module.exports = app => {
-  app.post('/api/login', passport.authenticate('local'), (req, res) => {
-    res.status(201).send('You have logged in successfully');
+  app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
+    const { id, email, first_name, last_name } = req.user.rows[0];
+
+    // Issue token after login
+    jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
+      if (err) {
+        return res.status(400).send(err);
+      } else {
+        return res.status(201).send({ token, iat: new Date().getTime() });
+      }
+    });
   });
 
   app.post('/api/signup', async (req, res, next) => {
@@ -20,24 +30,23 @@ module.exports = app => {
         bcrypt.hash(password, 8, async (err, hash) => {
           if (err) {
             return next(err);
-          }
+          } else {
+            try {
+              // Insert user into users table
+              const new_user = await query.create_user(email, hash, first_name, last_name);
+              const { id } = new_user;
 
-          try {
-            // Insert user into users table and return its data back
-            const user = await query.create_user(email, hash, first_name, last_name);
-
-            // Log user in after signup
-            req.login(user, err => {
-              // If there is an error while logging in, send error
-              if (err) {
-                return next(err);
-              }
-
-              // Redirect user to home route *May have to refactor for xync studio*
-              res.redirect(200, '/contents');
-            });
-          } catch (err) {
-            return next(err);
+              // Issue token after signup
+              jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
+                if (err) {
+                  return res.status(400).send(err);
+                } else {
+                  return res.status(201).send({ token, iat: new Date().getTime() });
+                }
+              });
+            } catch (err) {
+              return next(err);
+            }
           }
         });
       } else {
@@ -53,16 +62,11 @@ module.exports = app => {
 
   app.get('/api/logout', (req, res) => {
     req.logout();
-    res.redirect('/');
+    res.status(200).send('You have successfully logged out');
   });
 
-  app.get('/api/current_user', (req, res) => {
-    // If user is currently logged in, send that data
-    if (req.user) {
-      const { id, email, first_name, last_name, role } = req.user;
-      return res.status(200).send({ id, email, first_name, last_name, role });
-    } else {
-      return res.status(401).send('You are not logged in');
-    }
+  app.get('/api/current_user', passport.authenticate('jwt', { session: false }), (req, res) => {
+    const { password, ...without_password } = req.user;
+    return res.status(200).send(without_password);
   });
 }

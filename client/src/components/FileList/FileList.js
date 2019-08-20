@@ -6,14 +6,14 @@ import styles from './FileList.module.css';
 
 const { Item } = Menu;
 const menu = [
-  { name: 'CAD', type_id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8' },
-  { name: 'Guide', type_id: '651dfce3-7412-4982-b4de-0fcf27036609' },
+  { name: 'Scenario', type_id: '651dfce3-7412-4982-b4de-0fcf27036609' },
+  { name: 'Model', type_id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8' },
   { name: 'Image', type_id: 'be3cda23-f2cc-4c33-9e40-10a6ffac5977' }
 ];
 
 class FileList extends Component {
   state = {
-    selected_menu: 'CAD'
+    selected_menu: 'Scenario'
   };
 
   componentDidMount() {
