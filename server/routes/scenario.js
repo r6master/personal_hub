@@ -39,19 +39,19 @@ module.exports = app => {
 
       const promise_arr = [];
 
-      req.files.forEach(async ({ path, mimetype, originalname }) => {
+      req.files.forEach(({ path, mimetype, originalname }) => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
           const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
           const { id, type_name, class_name, name, resource_id } = scenario_metadata;
           promise_arr.push(query.save_scenario_data(id, type_name, class_name, name, req.user.first_name));
-          resource_id.forEach(async id => {
+          resource_id.forEach(id => {
             promise_arr.push(query.save_scenario_resource(scenario_metadata.id, id));
           });
 
           // Delete metadata file from files folder since physical file is not needed
-          await fs.unlinkSync(path);
+          fs.unlinkSync(path);
         } else {
           // Remove extension from file name to get file ID
           const file_id = originalname.split('.')[0];
