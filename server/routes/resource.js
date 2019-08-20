@@ -52,21 +52,18 @@ module.exports = app => {
         return res.status(400).send({ message: 'You must select a file to upload' });
       }
 
+      const promise_arr = [];
+
       req.files.forEach(async ({ path, mimetype, originalname }) => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
           const resource_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
           const { id, type_name, class_name, name } = resource_metadata;
-          try {
-            await query.save_resource_data(id, type_name, class_name, name);
+          promise_arr.push(query.save_resource_data(id, type_name, class_name, name));
 
-            // Delete metadata file from files folder since physical file is not needed
-            await fs.unlinkSync(path);
-          } catch (err) {
-            await fs.unlinkSync(path);
-            console.error(err);
-          }
+          // Delete metadata file from files folder since physical file is not needed
+          await fs.unlinkSync(path);
         } else {
           // Remove extension from file name to get file ID
           const file_id = originalname.split('.')[0];
@@ -88,7 +85,9 @@ module.exports = app => {
         }
       });
 
-      return res.status(201).send(req.files);
+      Promise.all(promise_arr)
+        .then(() => res.status(201).send(true))
+        .catch(err => res.status(400).send(err.detail));
     });
   });
 }
