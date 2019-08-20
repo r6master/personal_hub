@@ -37,7 +37,8 @@ module.exports = app => {
         return res.status(400).send('You must select a file to upload');
       }
 
-      const promise_arr = [];
+      const scenario_promise = [];
+      const scenario_resource_promise = [];
 
       req.files.forEach(({ path, mimetype, originalname }) => {
         // Check if a file is metadata
@@ -45,9 +46,9 @@ module.exports = app => {
           // Convert file content to readable JSON object and save it to db
           const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
           const { id, type_name, class_name, name, resource_id } = scenario_metadata;
-          promise_arr.push(query.save_scenario_data(id, type_name, class_name, name, req.user.first_name));
+          scenario_promise.push({ id, type_name, class_name, name, creator_id: req.user.first_name, fn: query.save_scenario_data });
           resource_id.forEach(id => {
-            promise_arr.push(query.save_scenario_resource(scenario_metadata.id, id));
+            scenario_resource_promise.push({ scenario_id: scenario_metadata.id, resource_id: id, fn: query.save_scenario_resource });
           });
 
           // Delete metadata file from files folder since physical file is not needed
@@ -73,9 +74,11 @@ module.exports = app => {
         }
       });
 
-      Promise.all(promise_arr)
-        .then(() => res.status(201).send(true))
-        .catch(err => res.status(400).send(err.detail));
+      Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id }) => fn(id, type_name, class_name, name, creator_id)))
+        .then(() => Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)))
+          .then(() => res.status(201).send(true))
+          .catch(err => res.status(400).send(err.detail))
+        ).catch(err => res.status(400).send(err.detail));
     });
   });
 }
