@@ -79,7 +79,9 @@ module.exports = app => {
           // Move the file to the created folder
           mv(path, new_path, err => {
             if (err) {
-              console.error(err);
+              console.log(err);
+              fs.unlinkSync(path);
+              return res.status(400).send(err);
             }
           });
         }
