@@ -29,26 +29,28 @@ module.exports = app => {
       const promise_arr = [];
 
       req.files.forEach(({ path, mimetype, originalname, destination }) => {
+        // Remove extension from file name to get file ID
+        const file_id = originalname.split('.')[0];
+
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
           const resource_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const file_id = originalname.split('.')[0];
           const { id, type_name, class_name, name } = resource_metadata;
+          const resource_path = `${destination}/${file_id}/${file_id}.zip`;
+
           promise_arr.push({
             id,
             type_name,
             class_name,
             name,
-            path: `${destination}/${file_id}/${originalname}`,
+            path: resource_path,
             fn: query.save_resource_data
           });
 
           // Delete metadata file from files folder since physical file is not needed
           fs.unlinkSync(path);
-        } else {
-          // Remove extension from file name to get file ID
-          const file_id = originalname.split('.')[0];
+        } else {        
           const dir = `${destination}/${file_id}`;
 
           // Make a folder if it doesn't exist

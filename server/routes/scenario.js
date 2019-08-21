@@ -5,7 +5,7 @@ const multer = require('multer');
 const query = require('../query');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, './files');
+    cb(null, './files/651dfce3-7412-4982-b4de-0fcf27036609');
   },
   filename: (req, file, cb) => {
     cb(null, file.originalname);
@@ -29,13 +29,15 @@ module.exports = app => {
       const scenario_promise = [];
       const scenario_resource_promise = [];
 
-      req.files.forEach(({ path, mimetype, originalname }) => {
+      req.files.forEach(({ path, mimetype, originalname, destination }) => {
+        // Remove extension from file name to get file ID
+        const file_id = originalname.split('.')[0];
+
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
           const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const file_id = originalname.split('.')[0];
-          const scenario_path = `./files/651dfce3-7412-4982-b4de-0fcf27036609/${file_id}`;
+          const scenario_path = `./files/651dfce3-7412-4982-b4de-0fcf27036609/${file_id}/${file_id}.zip`;
           const { id, type_name, class_name, name, resource_id } = scenario_metadata;
           scenario_promise.push({
             id,
@@ -57,9 +59,7 @@ module.exports = app => {
           // Delete metadata file from files folder since physical file is not needed
           fs.unlinkSync(path);
         } else {
-          // Remove extension from file name to get file ID
-          const file_id = originalname.split('.')[0];
-          const dir = `./files/651dfce3-7412-4982-b4de-0fcf27036609/${file_id}`;
+          const dir = `${destination}/${file_id}`;
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
