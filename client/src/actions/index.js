@@ -40,7 +40,7 @@ export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
   try {
     const token = localStorage.getItem('token');
-    const request = await axios.get(`/api/resource?type_id=${type_id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/files?type_id=${type_id}`, { headers: { Authorization: `Bearer ${token}` } });
     const { data } = request;
     dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: data });
   } catch (err) {
