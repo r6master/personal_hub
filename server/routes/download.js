@@ -16,14 +16,10 @@ module.exports = app => {
       if (!filtered_data) {
         return res.status(400).send('File not found from db');
       }
-
-      // TO-DO:
-      // Get path from filtered_data & res.download(path);
-
-      return res.status(200).send(filtered_data);
+      console.log(filtered_data);
+      return res.status(200).download(filtered_data.resource_path);
     } catch (err) {
       return res.status(400).send(err);
     }
   });
-  // ./files/be3cda23-f2cc-4c33-9e40-10a6ffac5977/homer/homer.zip
 }
