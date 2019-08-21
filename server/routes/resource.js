@@ -5,7 +5,7 @@ const multer = require('multer');
 const query = require('../query');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, './files');
+    cb(null, `./files/${req.query.type_id}`);
   },
   filename: (req, file, cb) => {
     cb(null, file.originalname);
@@ -15,8 +15,6 @@ const upload = multer({ storage }).array('files');
 
 module.exports = app => {
   app.post('/api/resource', passport.authenticate('jwt', { session: false }), (req, res) => {
-    const { type_id } = req.query;
-
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
@@ -25,12 +23,12 @@ module.exports = app => {
 
       // Send error if files have not been selected 
       if (req.files === undefined || req.files.length === 0) {
-        return res.status(400).send({ message: 'You must select a file to upload' });
+        return res.status(400).send('You must select a file to upload');
       }
 
       const promise_arr = [];
 
-      req.files.forEach(({ path, mimetype, originalname }) => {
+      req.files.forEach(({ path, mimetype, originalname, destination }) => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
@@ -43,7 +41,7 @@ module.exports = app => {
         } else {
           // Remove extension from file name to get file ID
           const file_id = originalname.split('.')[0];
-          const dir = type_id === undefined ? `./files/${file_id}` : `./files/${type_id}/${file_id}`;
+          const dir = `${destination}/${file_id}`;
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
