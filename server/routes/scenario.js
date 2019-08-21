@@ -79,8 +79,8 @@ module.exports = app => {
       Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id }) => fn(id, type_name, class_name, name, creator_id)))
         .then(() => Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)))
           .then(() => res.status(201).send(true))
-          .catch(err => res.status(400).send(err.detail))
-        ).catch(err => res.status(400).send(err.detail));
+          .catch(err => res.status(400).send(err.detail)))
+        .catch(err => res.status(400).send(err.detail));
     });
   });
 }
