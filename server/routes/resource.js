@@ -36,8 +36,8 @@ module.exports = app => {
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
           const resource_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const { id, type_name, class_name, name } = resource_metadata;
           const resource_path = `${destination}/${file_id}/${file_id}.zip`;
+          const { id, type_name, class_name, name } = resource_metadata;
 
           promise_arr.push({
             id,
@@ -50,7 +50,7 @@ module.exports = app => {
 
           // Delete metadata file from files folder since physical file is not needed
           fs.unlinkSync(path);
-        } else {        
+        } else {
           const dir = `${destination}/${file_id}`;
 
           // Make a folder if it doesn't exist
