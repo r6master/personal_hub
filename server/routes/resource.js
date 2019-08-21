@@ -33,8 +33,16 @@ module.exports = app => {
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
           const resource_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
+          const file_id = originalname.split('.')[0];
           const { id, type_name, class_name, name } = resource_metadata;
-          promise_arr.push({ id, type_name, class_name, name, fn: query.save_resource_data });
+          promise_arr.push({
+            id,
+            type_name,
+            class_name,
+            name,
+            path: `${destination}/${file_id}/${originalname}`,
+            fn: query.save_resource_data
+          });
 
           // Delete metadata file from files folder since physical file is not needed
           fs.unlinkSync(path);
@@ -61,7 +69,7 @@ module.exports = app => {
         }
       });
 
-      Promise.all(promise_arr.map(({ fn, id, type_name, class_name, name }) => fn(id, type_name, class_name, name)))
+      Promise.all(promise_arr.map(({ fn, id, type_name, class_name, name, path }) => fn(id, type_name, class_name, name, path)))
         .then(() => res.status(201).send(true))
         .catch(err => res.status(400).send(err.detail));
     });

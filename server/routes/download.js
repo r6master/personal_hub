@@ -16,7 +16,7 @@ module.exports = app => {
       if (!filtered_data) {
         return res.status(400).send('File not found from db');
       }
-      console.log(filtered_data);
+
       return res.status(200).download(filtered_data.resource_path);
     } catch (err) {
       return res.status(400).send(err);
