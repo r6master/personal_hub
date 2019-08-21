@@ -14,17 +14,6 @@ const storage = multer.diskStorage({
 const upload = multer({ storage }).array('files');
 
 module.exports = app => {
-  app.get('/api/scenario', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { id } = req.query;
-    if (id === undefined) {
-      const scenarios = await query.get_scenario_list();
-      return res.status(200).send(scenarios.rows);
-    } else {
-      const scenario = await query.get_scenario_list_by_id(id);
-      return res.status(200).send(scenario.rows);
-    }
-  });
-
   app.post('/api/scenario', passport.authenticate('jwt', { session: false }), (req, res) => {
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
