@@ -84,6 +84,14 @@ module.exports = app => {
               });
             });
           } else {
+            if (type_name === 'Resource.Model') {
+              type_id = '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
+            }
+
+            if (type_name === 'Resource.Image') {
+              type_id = 'be3cda23-f2cc-4c33-9e40-10a6ffac5977';
+            }
+
             // Push data to resource_promise array to invoke the query function later
             resource_promise.push({
               id,
@@ -101,7 +109,7 @@ module.exports = app => {
           const file_id = originalname.split('.')[0];
 
           // Dynamically create the directory of where the uploaded zip files will be saved.
-          const dir = type_id === undefined ? `${destination}/${file_id}` : `./files/${type_id}/${file_id}`;
+          const dir = `./files/${type_id}/${file_id}`;
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
