@@ -1,4 +1,5 @@
 const passport = require('passport');
+const fs = require('fs');
 const query = require('../query');
 
 module.exports = app => {
@@ -24,5 +25,32 @@ module.exports = app => {
 
     const file_list = data.rows.filter(data => data.resource_type === resource_type);
     return res.status(200).send(file_list);
+  });
+
+  app.get('/api/files/download', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { type_id, id } = req.query;
+
+    if (type_id === undefined) {
+      return res.status(400).send('Please specify the type id of the file you want to download');
+    }
+
+    if (id === undefined) {
+      return res.status(400).send('Please specify the id of the file you want to download');
+    }
+
+    const folder = `./files/${type_id}/${id}`;
+
+    try {
+      const file = await fs.readdirSync(folder, 'utf-8');
+
+      if (file.length === 0) {
+        return res.status(400).send('Folder is empty');
+      }
+
+      const path = `${folder}/${file[0]}`;
+      return res.status(200).download(path);
+    } catch (err) {
+      return res.status(400).send('Folder not found. Please check the type id');
+    }
   });
 }
