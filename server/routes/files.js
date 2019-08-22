@@ -1,0 +1,173 @@
+const passport = require('passport');
+const fs = require('fs');
+const mv = require('mv');
+const multer = require('multer');
+const query = require('../query');
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, './files');
+  },
+  filename: (req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+const upload = multer({ storage }).array('files');
+
+module.exports = app => {
+  app.get('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    let resource_type;
+    const { type_id } = req.query;
+    const data = await query.get_scenario_data();
+
+    switch (type_id) {
+      case 'be3cda23-f2cc-4c33-9e40-10a6ffac5977':
+        resource_type = 'Resource.Image';
+        break;
+      case '9d3447fc-e4b5-4687-9f69-017cdee3a7b8':
+        resource_type = 'Resource.Model';
+        break;
+      case '651dfce3-7412-4982-b4de-0fcf27036609':
+        // If type is guide, fetch file list from scenario table
+        const scenario_data = await query.get_scenario_list();
+        return res.status(200).send(scenario_data.rows);
+      default:
+        return res.status(200).send(data.rows);
+    }
+
+    const file_list = data.rows.filter(data => data.resource_type === resource_type);
+    return res.status(200).send(file_list);
+  });
+
+  app.post('/api/files', passport.authenticate('jwt', { session: false }), (req, res) => {
+    upload(req, res, err => {
+      // Send error if something goes wrong during uploading process
+      if (err instanceof multer.MulterError) {
+        return res.status(400).send(err);
+      }
+
+      // Send error if files have not been selected 
+      if (req.files === undefined || req.files.length === 0) {
+        return res.status(400).send('You must select a file to upload');
+      }
+
+      const scenario_promise = [];
+      const scenario_resource_promise = [];
+      const resource_promise = [];
+      let type_id;
+
+      req.files.forEach(({ path, mimetype, originalname }) => {
+        // Check if a file is metadata
+        if (mimetype === 'application/json') {
+          const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
+          const { id, type_name, class_name, name } = metadata;
+
+          if (type_name === 'Element.Guide') {
+            const { resource_id } = metadata;
+            type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
+
+            // Push data to scenario_promise array to invoke the query function later
+            scenario_promise.push({
+              id,
+              type_name,
+              class_name,
+              name,
+              creator_id: req.user.first_name,
+              fn: query.save_scenario_data
+            });
+
+            // Push data to scenario_resource_promise array to invoke the query function later
+            resource_id.forEach(resource_id => {
+              scenario_resource_promise.push({
+                scenario_id: id,
+                resource_id,
+                fn: query.save_scenario_resource
+              });
+            });
+          } else {
+            if (type_name === 'Resource.Model') {
+              type_id = '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
+            }
+
+            if (type_name === 'Resource.Image') {
+              type_id = 'be3cda23-f2cc-4c33-9e40-10a6ffac5977';
+            }
+
+            // Push data to resource_promise array to invoke the query function later
+            resource_promise.push({
+              id,
+              type_name,
+              class_name,
+              name,
+              fn: query.save_resource_data
+            });
+          }
+
+          // Delete metadata file from files folder
+          fs.unlinkSync(path);
+        } else {
+          // Remove extension from file name to get file ID
+          const file_id = originalname.split('.')[0];
+
+          // Dynamically create the directory of where the uploaded zip files will be saved.
+          const dir = `./files/${type_id}/${file_id}`;
+
+          // Make a folder if it doesn't exist
+          if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir);
+          }
+
+          const new_path = `${dir}/${originalname}`;
+
+          // Move the file to the created folder
+          mv(path, new_path, err => {
+            if (err) {
+              console.log(err);
+              fs.unlinkSync(path);
+              return res.status(400).send(err);
+            }
+          });
+        }
+      });
+
+      // If uploaded file type is scenario, run the promise function that saves scenario data & scenario_resource data
+      if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
+        return Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id, path }) => fn(id, type_name, class_name, name, creator_id, path)))
+          .then(() => Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)))
+            .then(() => res.status(201).send(true))
+            .catch(err => res.status(400).send(err.detail)))
+          .catch(err => res.status(400).send(err.detail));
+      } else {
+        return Promise.all(resource_promise.map(({ fn, id, type_name, class_name, name, path }) => fn(id, type_name, class_name, name, path)))
+          .then(() => res.status(201).send(true))
+          .catch(err => res.status(400).send(err.detail));
+      }
+    });
+  });
+
+  app.get('/api/files/download', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { type_id, id } = req.query;
+
+    if (type_id === undefined) {
+      return res.status(400).send('Please specify the type id of the file you want to download');
+    }
+
+    if (id === undefined) {
+      return res.status(400).send('Please specify the id of the file you want to download');
+    }
+
+    const folder = `./files/${type_id}/${id}`;
+
+    try {
+      const file = await fs.readdirSync(folder, 'utf-8');
+
+      if (file.length === 0) {
+        return res.status(400).send('Folder is empty');
+      }
+
+      const path = `${folder}/${file[0]}`;
+      return res.status(200).download(path);
+    } catch (err) {
+      return res.status(400).send('Folder not found. Please check the type id');
+    }
+  });
+}
