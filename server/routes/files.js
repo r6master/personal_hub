@@ -53,46 +53,33 @@ module.exports = app => {
       const scenario_promise = [];
       const scenario_resource_promise = [];
       const resource_promise = [];
+      let type_id;
 
       req.files.forEach(({ path, mimetype, originalname, destination }) => {
-        // Remove extension from file name to get file ID
-        const file_id = originalname.split('.')[0];
-
         // Check if a file is metadata
         if (mimetype === 'application/json') {
-          // Check if file type is scenario
-          if (req.query.type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-            // Convert file content to readable JSON object and save it to db
-            const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-            const { id, type_name, class_name, name, resource_id } = scenario_metadata;
+          const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
+          const { id, type_name, class_name, name } = metadata;
 
-            if (resource_id) {
-              scenario_promise.push({
-                id,
-                type_name,
-                class_name,
-                name,
-                creator_id: req.user.first_name,
-                fn: query.save_scenario_data
+          if (type_name === 'Element.Guide') {
+            const { resource_id } = metadata;
+            type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
+            scenario_promise.push({
+              id,
+              type_name,
+              class_name,
+              name,
+              creator_id: req.user.first_name,
+              fn: query.save_scenario_data
+            });
+            resource_id.forEach(resource_id => {
+              scenario_resource_promise.push({
+                scenario_id: id,
+                resource_id,
+                fn: query.save_scenario_resource
               });
-              resource_id.forEach(id => {
-                scenario_resource_promise.push({
-                  scenario_id: scenario_metadata.id,
-                  resource_id: id,
-                  fn: query.save_scenario_resource
-                });
-              });
-            } else {
-              return false;
-            }
-
-            // Delete metadata file from files folder since physical file is not needed
-            fs.unlinkSync(path);
+            });
           } else {
-            // Convert file content to readable JSON object and save it to db
-            const resource_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-            const { id, type_name, class_name, name } = resource_metadata;
-
             resource_promise.push({
               id,
               type_name,
@@ -100,12 +87,14 @@ module.exports = app => {
               name,
               fn: query.save_resource_data
             });
-
-            // Delete metadata file from files folder since physical file is not needed
-            fs.unlinkSync(path);
           }
+
+          // Delete metadata file from files folder
+          fs.unlinkSync(path);
         } else {
-          const dir = `${destination}/${file_id}`;
+          // Remove extension from file name to get file ID
+          const file_id = originalname.split('.')[0];
+          const dir = type_id === undefined ? `${destination}/${file_id}` : `./files/${type_id}/${file_id}`;
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
@@ -125,7 +114,7 @@ module.exports = app => {
         }
       });
 
-      if (req.query.type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
+      if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
         return Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id, path }) => fn(id, type_name, class_name, name, creator_id, path)))
           .then(() => Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)))
             .then(() => res.status(201).send(true))
