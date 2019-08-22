@@ -5,7 +5,7 @@ const multer = require('multer');
 const query = require('../query');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, `./files/${req.query.type_id}`);
+    cb(null, './files');
   },
   filename: (req, file, cb) => {
     cb(null, file.originalname);
@@ -55,7 +55,7 @@ module.exports = app => {
       const resource_promise = [];
       let type_id;
 
-      req.files.forEach(({ path, mimetype, originalname, destination }) => {
+      req.files.forEach(({ path, mimetype, originalname }) => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
