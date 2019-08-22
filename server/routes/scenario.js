@@ -37,7 +37,6 @@ module.exports = app => {
         if (mimetype === 'application/json') {
           // Convert file content to readable JSON object and save it to db
           const scenario_metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const scenario_path = `./files/651dfce3-7412-4982-b4de-0fcf27036609/${file_id}/${file_id}.zip`;
           const { id, type_name, class_name, name, resource_id } = scenario_metadata;
           scenario_promise.push({
             id,
@@ -45,7 +44,6 @@ module.exports = app => {
             class_name,
             name,
             creator_id: req.user.first_name,
-            path: scenario_path,
             fn: query.save_scenario_data
           });
           resource_id.forEach(id => {

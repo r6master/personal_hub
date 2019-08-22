@@ -23,12 +23,12 @@ const query = {
   create_role_table: () => user_pool.query('CREATE TABLE role (name VARCHAR(32) PRIMARY KEY NOT NULL, read BOOLEAN NULL, write BOOLEAN NULL, modify BOOLEAN NULL, delete BOOLEAN NULL, description VARCHAR(256) NULL)'),
   create_user_auth_table: () => user_pool.query(`CREATE TABLE user_auth (id integer PRIMARY KEY NOT NULL DEFAULT nextval('user_auth_seq'), user_id INT REFERENCES users(id), company_id int NULL, role VARCHAR(32) REFERENCES role(name))`),
   create_user: (email, password, first_name, last_name) => user_pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
-  get_scenario_data: () => content_pool.query('SELECT SC.name AS scenario_name, SC.creator_id AS creator_id, RS.id AS resource_id, RS.type_name AS resource_type, RS.name AS resource_name, RS.path AS resource_path FROM scenario AS SC INNER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id INNER JOIN resource AS RS ON SR.resource_id = RS.id ORDER BY SC.id, RS.id'),
+  get_scenario_data: () => content_pool.query('SELECT SC.name AS scenario_name, SC.creator_id AS creator_id, RS.id AS resource_id, RS.type_name AS resource_type, RS.name AS resource_name FROM scenario AS SC INNER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id INNER JOIN resource AS RS ON SR.resource_id = RS.id ORDER BY SC.id, RS.id'),
   get_scenario_list: () => content_pool.query('SELECT * FROM scenario'),
   get_scenario_list_by_id: id => content_pool.query('SELECT * FROM scenario WHERE id = $1', [id]),
   get_available_scenario_per_company: () => content_pool.query('SELECT SC.id AS scenario_id, SC.name AS scenario_name, CM.name AS company_name FROM scenario AS SC LEFT OUTER JOIN scenario_company AS MAP_SC ON SC.id = MAP_SC.scenario_id LEFT OUTER JOIN company AS CM ON CM.id = MAP_SC.company_id WHERE CM.id = (company_id || null)'),
-  save_scenario_data: (id, type_name, class_name, name, creator_id, path) => content_pool.query('INSERT INTO scenario (id, type_name, class_name, name, creator_id, path) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [id, type_name, class_name, name, creator_id, path]),
-  save_resource_data: (id, type_name, class_name, name, path) => content_pool.query('INSERT INTO resource (id, type_name, class_name, name, path) VALUES ($1, $2, $3, $4, $5) RETURNING *', [id, type_name, class_name, name, path]),
+  save_scenario_data: (id, type_name, class_name, name, creator_id) => content_pool.query('INSERT INTO scenario (id, type_name, class_name, name, creator_id) VALUES ($1, $2, $3, $4, $5) RETURNING *', [id, type_name, class_name, name, creator_id]),
+  save_resource_data: (id, type_name, class_name, name) => content_pool.query('INSERT INTO resource (id, type_name, class_name, name) VALUES ($1, $2, $3, $4) RETURNING *', [id, type_name, class_name, name]),
   save_scenario_resource: (scenario_id, resource_id) => content_pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id])
 };
 
