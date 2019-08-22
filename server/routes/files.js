@@ -64,6 +64,8 @@ module.exports = app => {
           if (type_name === 'Element.Guide') {
             const { resource_id } = metadata;
             type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
+
+            // Push data to scenario_promise array to invoke the query function later
             scenario_promise.push({
               id,
               type_name,
@@ -72,6 +74,8 @@ module.exports = app => {
               creator_id: req.user.first_name,
               fn: query.save_scenario_data
             });
+
+            // Push data to scenario_resource_promise array to invoke the query function later
             resource_id.forEach(resource_id => {
               scenario_resource_promise.push({
                 scenario_id: id,
@@ -80,6 +84,7 @@ module.exports = app => {
               });
             });
           } else {
+            // Push data to resource_promise array to invoke the query function later
             resource_promise.push({
               id,
               type_name,
@@ -94,6 +99,8 @@ module.exports = app => {
         } else {
           // Remove extension from file name to get file ID
           const file_id = originalname.split('.')[0];
+
+          // Dynamically create the directory of where the uploaded zip files will be saved.
           const dir = type_id === undefined ? `${destination}/${file_id}` : `./files/${type_id}/${file_id}`;
 
           // Make a folder if it doesn't exist
@@ -114,6 +121,7 @@ module.exports = app => {
         }
       });
 
+      // If uploaded file type is scenario, run the promise function that saves scenario data & scenario_resource data
       if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
         return Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id, path }) => fn(id, type_name, class_name, name, creator_id, path)))
           .then(() => Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)))
