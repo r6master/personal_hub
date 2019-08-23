@@ -15,34 +15,51 @@ const upload = multer({ storage }).array('files');
 
 module.exports = app => {
   app.get('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    let resource_type;
     const { type_id } = req.query;
-    const data = await query.get_scenario_data();
+    const file_types = [
+      { id: '651dfce3-7412-4982-b4de-0fcf27036609', name: 'Element.Guide' },
+      { id: 'be3cda23-f2cc-4c33-9e40-10a6ffac5977', name: 'Resource.Image' },
+      { id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8', name: 'Resource.Model' }
+    ];
 
-    switch (type_id) {
-      case 'be3cda23-f2cc-4c33-9e40-10a6ffac5977':
-        resource_type = 'Resource.Image';
-        break;
-      case '9d3447fc-e4b5-4687-9f69-017cdee3a7b8':
-        resource_type = 'Resource.Model';
-        break;
-      case '651dfce3-7412-4982-b4de-0fcf27036609':
-        // If type is guide, fetch file list from scenario table
-        const scenario_data = await query.get_scenario_list();
-        return res.status(200).send(scenario_data.rows);
-      default:
-        return res.status(200).send(data.rows);
+    if (type_id === undefined) {
+      return res.status(400).send('Please specify the type id');
     }
 
-    const file_list = data.rows.filter(data => data.resource_type === resource_type);
-    return res.status(200).send(file_list);
+    // Find the file type from the array that matches the query 
+    const file_data = file_types.find(({ id }) => id === type_id);
+
+    if (!file_data) {
+      return res.status(400).send('Invalid type id. Please check the type id again');
+    }
+
+    // If file type is scenario, execute get_scenario_list query
+    if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
+      try {
+        const scenario_data = await query.get_scenario_list();
+        return res.status(200).send(scenario_data.rows);
+      } catch (err) {
+        return res.status(400).send('Could not fetch scenario list');
+      }
+    } else {
+      try {
+        // Execute get_resource_list query and filter the list by resource type
+        const resource_data = await query.get_resource_list();
+        const filtered_data = resource_data.rows.filter(({ type_name }) => type_name === file_data.name);
+        return res.status(200).send(filtered_data);
+      } catch (err) {
+        return res.status(400).send('Could not fetch resource list');
+      }
+    }
   });
 
   app.post('/api/files', passport.authenticate('jwt', { session: false }), (req, res) => {
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
-        return res.status(400).send(err);
+        return res.status(400).send('Multer error has occured while trying to upload');
+      } else if (err) {
+        return res.status(400).send('Unknown error has occurred while trying to upload');
       }
 
       // Send error if files have not been selected 
