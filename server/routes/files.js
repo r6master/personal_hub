@@ -42,7 +42,9 @@ module.exports = app => {
     upload(req, res, err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
-        return res.status(400).send(err);
+        return res.status(400).send('Multer error has occured while trying to upload');
+      } else if (err) {
+        return res.status(400).send('Unknown error has occurred while trying to upload');
       }
 
       // Send error if files have not been selected 
