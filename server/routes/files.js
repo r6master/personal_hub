@@ -26,12 +26,14 @@ module.exports = app => {
       return res.status(400).send('Please specify the type id');
     }
 
+    // Find the file type from the array that matches the query 
     const file_data = file_types.find(({ id }) => id === type_id);
 
     if (!file_data) {
       return res.status(400).send('Invalid type id. Please check the type id again');
     }
 
+    // If file type is scenario, execute get_scenario_list query
     if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
         const scenario_data = await query.get_scenario_list();
@@ -41,6 +43,7 @@ module.exports = app => {
       }
     } else {
       try {
+        // Execute get_resource_list query and filter the list by resource type
         const resource_data = await query.get_resource_list();
         const filtered_data = resource_data.rows.filter(({ type_name }) => type_name === file_data.name);
         return res.status(200).send(filtered_data);
