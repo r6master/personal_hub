@@ -28,10 +28,10 @@ class FileData extends Component {
           title='Preview'
           cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          <Typography>Resource Name: {data.resource_name}</Typography>
+          <Typography>Resource Name: {data.name}</Typography>
           <Typography>Scenario Name: {data.scenario_name}</Typography>
           <Typography>Creator: {data.creator_id}</Typography>
-          <Typography>ID: {data.resource_id || data.id}</Typography>
+          <Typography>ID: {data.id}</Typography>
         </Card>
       );
     }
