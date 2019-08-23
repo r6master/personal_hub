@@ -38,12 +38,6 @@ class FileUpload extends Component {
           this.setState({ upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100) });
         }
       });
-      // await axios.post(`/api/${type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : `resource?type_id=${type_id}`}`, data, {
-      //   headers: { Authorization: `Bearer ${token}` },
-      //   onUploadProgress: ProgressEvent => {
-      //     this.setState({ upload_progress: (ProgressEvent.loaded / ProgressEvent.total * 100) });
-      //   }
-      // });
 
       // Set is_uploading state to false, show success message and call fetchFileList function to update the list
       this.setState({ is_uploading: false });
