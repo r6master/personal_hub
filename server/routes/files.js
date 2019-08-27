@@ -178,7 +178,7 @@ module.exports = app => {
     try {
       await query.delete_file_data(id, file_type);
     } catch (err) {
-      return res.status(400).send('An error has occurred while trying to remove file data from the database');
+      return res.status(400).send(err);
     }
 
     // Check if the folder you are trying to delete exists
