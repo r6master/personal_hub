@@ -173,25 +173,25 @@ module.exports = app => {
     }
 
     const file_type = type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : 'resource';
-
-    try {
-      await query.delete_file_data(id, file_type);
-    } catch (err) {
-      return res.status(400).send('An error has occurred while trying to remove file data from the database');
-    }
-
     const folder = `./files/${type_id}/${id}`;
 
-    // Check if the folder you are trying to delete exists
-    if (!fs.existsSync(folder)) {
-      return res.status(400).send('Folder does not exist');
+    const file_data = await query.get_file_data(id, file_type);
+
+    if (file_data.rows.length === 0) {
+      return res.status(400).send(`File with ID: ${id} is not in the database`);
     }
 
     try {
-      const file = await fs.readdirSync(folder, 'utf-8');
-      await fs.unlinkSync(`${folder}/${file[0]}`);
-      await fs.rmdirSync(folder);
-      return res.status(200).send(`${id} has been successfully deleted`);
+      // Check if the folder you are trying to delete exists
+      if (!fs.existsSync(folder)) {
+        return res.status(400).send('Folder containing the file does not exist');
+      } else {
+        await query.delete_file_data(id, file_type);
+        const file = await fs.readdirSync(folder, 'utf-8');
+        await fs.unlinkSync(`${folder}/${file[0]}`);
+        await fs.rmdirSync(folder);
+        return res.status(200).send(`${id} has been successfully deleted`);
+      }
     } catch (err) {
       return res.status(400).send(err);
     }
