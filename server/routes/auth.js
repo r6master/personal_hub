@@ -18,8 +18,13 @@ module.exports = app => {
   });
 
   app.post('/api/signup', async (req, res, next) => {
-    // Create users table if it doesn't exist in the database
+    // Create tables if they don't exist in the database
     await query.create_users_table();
+    await query.create_device_sequence();
+    await query.create_device_table();
+    await query.create_role_table();
+    await query.create_user_auth_sequence();
+    await query.create_user_auth_table();
     const { email, password, first_name, last_name } = req.body;
     try {
       // Check if email is already in use
@@ -32,9 +37,12 @@ module.exports = app => {
             return next(err);
           } else {
             try {
-              // Insert user into users table
+              // Create new user into users table
               const new_user = await query.create_user(email, hash, first_name, last_name);
-              const { id } = new_user;
+              const { id } = new_user.rows[0];
+
+              // Assign company id as null and role as viewer
+              await query.create_user_auth(id, null, 'VIEWER');
 
               // Issue token after signup
               jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
