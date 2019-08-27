@@ -27,7 +27,6 @@ const query = {
   create_user_auth_table: () => user_pool.query(`CREATE TABLE IF NOT EXISTS user_auth (id integer PRIMARY KEY NOT NULL DEFAULT nextval('user_auth_seq'), user_id INT REFERENCES users(id), company_id int NULL, role VARCHAR(32) REFERENCES role(name))`),
   create_user: (email, password, first_name, last_name) => user_pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   create_user_auth: (user_id, company_id, role) => user_pool.query(`INSERT INTO user_auth (user_id, company_id, role) VALUES ($1, $2, $3)`, [user_id, company_id, role]),
-  get_file_data: (id, type) => content_pool.query(`SELECT * FROM ${type} WHERE id = $1`, [id]),
   get_scenario_data: () => content_pool.query('SELECT SC.name AS scenario_name, SC.creator_id AS creator_id, RS.id AS resource_id, RS.type_name AS resource_type, RS.name AS resource_name FROM scenario AS SC INNER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id INNER JOIN resource AS RS ON SR.resource_id = RS.id ORDER BY SC.id, RS.id'),
   get_scenario_list: () => content_pool.query('SELECT * FROM scenario'),
   get_scenario_list_by_id: id => content_pool.query('SELECT * FROM scenario WHERE id = $1', [id]),
