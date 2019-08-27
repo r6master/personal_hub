@@ -1,37 +1,43 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Card, Typography } from 'antd';
+import axios from 'axios';
+import { Button, Card, Typography } from 'antd';
+import fileDownload from 'js-file-download';
 import FileUpload from '../FileUpload/FileUpload';
 
 class FileData extends Component {
   renderSelectedFileData() {
     const { data } = this.props.file_data;
+    const { type_id } = this.props.file_list;
+    const token = localStorage.getItem('token');
 
     // Render preview card only when file data is available
     if (data) {
-      // For scenario files, show different data
-      if (this.props.file_list.type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-        return (
-          <Card
-            title='Preview'
-            cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
-          >
-            <Typography>Scenario Name: {data.name}</Typography>
-            <Typography>Creator: {data.creator_id}</Typography>
-            <Typography>ID: {data.resource_id || data.id}</Typography>
-          </Card>
-        );
-      }
-      // For resource files, show different data
       return (
         <Card
           title='Preview'
           cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          <Typography>Resource Name: {data.name}</Typography>
-          <Typography>Scenario Name: {data.scenario_name}</Typography>
+          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? null : <Typography>Resource Name: {data.name}</Typography>}
+          <Typography>Scenario Name: {data.name}</Typography>
           <Typography>Creator: {data.creator_id}</Typography>
           <Typography>ID: {data.id}</Typography>
+          {data.id ? (
+            <>
+              <Button
+                type='primary'
+                icon='download'
+                onClick={async () => {
+                  const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`, { headers: { Authorization: `Bearer ${token}` } });
+                  return fileDownload(request.data, `${data.id}.zip`);
+                }}
+              />
+              <Button
+                type='danger'
+                icon='delete'
+              />
+            </>
+          ) : null}
         </Card>
       );
     }
