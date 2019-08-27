@@ -34,7 +34,8 @@ const query = {
   get_resource_list: () => content_pool.query('SELECT * FROM resource'),
   save_scenario_data: (id, type_name, class_name, name, creator_id) => content_pool.query('INSERT INTO scenario (id, type_name, class_name, name, creator_id) VALUES ($1, $2, $3, $4, $5) RETURNING *', [id, type_name, class_name, name, creator_id]),
   save_resource_data: (id, type_name, class_name, name) => content_pool.query('INSERT INTO resource (id, type_name, class_name, name) VALUES ($1, $2, $3, $4) RETURNING *', [id, type_name, class_name, name]),
-  save_scenario_resource: (scenario_id, resource_id) => content_pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id])
+  save_scenario_resource: (scenario_id, resource_id) => content_pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id]),
+  delete_file_data: (id, type) => content_pool.query(`DELETE FROM ${type} WHERE id = $1`, [id]),
 };
 
 module.exports = query;

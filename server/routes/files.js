@@ -161,8 +161,45 @@ module.exports = app => {
     });
   });
 
+  app.delete('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { type_id, id } = req.query;
+
+    if (type_id === undefined) {
+      return res.status(400).send('Please specify the type id of the file you want to delete');
+    }
+
+    if (id === undefined) {
+      return res.status(400).send('Please specify the id of the file you want to delete');
+    }
+
+    const file_type = type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : 'resource';
+
+    try {
+      await query.delete_file_data(id, file_type);
+    } catch (err) {
+      return res.status(400).send('An error has occurred while trying to remove file data from the database');
+    }
+
+    const folder = `./files/${type_id}/${id}`;
+
+    // Check if the folder you are trying to delete exists
+    if (!fs.existsSync(folder)) {
+      return res.status(400).send('Folder does not exist');
+    }
+
+    try {
+      const file = await fs.readdirSync(folder, 'utf-8');
+      await fs.unlinkSync(`${folder}/${file[0]}`);
+      await fs.rmdirSync(folder);
+      return res.status(200).send(`${id} has been successfully deleted`);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.get('/api/files/download', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { type_id, id } = req.query;
+
     if (type_id === undefined) {
       return res.status(400).send('Please specify the type id of the file you want to download');
     }
