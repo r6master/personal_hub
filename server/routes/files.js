@@ -163,7 +163,6 @@ module.exports = app => {
 
   app.get('/api/files/download', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { type_id, id } = req.query;
-
     if (type_id === undefined) {
       return res.status(400).send('Please specify the type id of the file you want to download');
     }
@@ -182,6 +181,7 @@ module.exports = app => {
       }
 
       const path = `${folder}/${file[0]}`;
+
       return res.status(200).download(path);
     } catch (err) {
       return res.status(400).send('Folder not found. Please check the type id');
