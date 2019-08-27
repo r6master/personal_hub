@@ -3,7 +3,7 @@ const query = require('../query');
 module.exports = app => {
   app.get('/api/users', async (req, res) => {
     try {
-      const users = await query.get_users();
+      const users = await query.get_all_users();
       return res.status(200).send(users.rows);
     } catch (err) {
       return res.status(400).send(err);

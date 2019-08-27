@@ -16,8 +16,9 @@ const content_pool = new Pool({
 });
 
 const query = {
-  get_users: () => user_pool.query('SELECT * FROM users'),
+  get_all_users: () => user_pool.query('SELECT * FROM users'),
   get_user_by_value: (key, value) => user_pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
+  get_user_by_role_company: id => user_pool.query(`SELECT US.id, US.email, UA.company_id, UA.role FROM users AS US INNER JOIN user_auth AS UA ON US.id = UA.user_id WHERE US.id = $1`, [id]),
   create_users_table: () => user_pool.query(`CREATE TABLE IF NOT EXISTS users (id serial PRIMARY KEY, email VARCHAR (255) NOT NULL, password VARCHAR (255) NOT NULL, first_name VARCHAR (255) NOT NULL, last_name VARCHAR (255) NOT NULL, role VARCHAR (255) DEFAULT 'user')`),
   create_device_sequence: () => user_pool.query('CREATE SEQUENCE IF NOT EXISTS device_seq'),
   create_device_table: () => user_pool.query(`CREATE TABLE IF NOT EXISTS device (id integer PRIMARY KEY NOT NULL DEFAULT nextval('device_seq'), user_id INT REFERENCES users(id), mac_address VARCHAR(32) NOT NULL, type VARCHAR(32) NULL, description VARCHAR(256) NULL)`),
