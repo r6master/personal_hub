@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, Typography } from 'antd';
+import { Button, Card, Typography, message } from 'antd';
 import fileDownload from 'js-file-download';
 import FileUpload from '../FileUpload/FileUpload';
 
@@ -28,8 +28,12 @@ class FileData extends Component {
                 type='primary'
                 icon='download'
                 onClick={async () => {
-                  const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`, { headers: { Authorization: `Bearer ${token}` } });
-                  return fileDownload(request.data, `${data.id}.zip`);
+                  try {
+                    const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`, { headers: { Authorization: `Bearer ${token}` } });
+                    return fileDownload(request.data, `${data.id}.zip`);
+                  } catch (err) {
+                    return message.error(err.response.data);
+                  }
                 }}
               />
               <Button
