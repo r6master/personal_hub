@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Button, Card, Typography, message } from 'antd';
 import fileDownload from 'js-file-download';
 import FileUpload from '../FileUpload/FileUpload';
+import { deleteFile, fetchFileList } from '../../actions';
 
 class FileData extends Component {
   renderSelectedFileData() {
@@ -39,14 +40,15 @@ class FileData extends Component {
               <Button
                 type='danger'
                 icon='delete'
-                onClick={async () => {
-                  try {
-                    const request = await axios.delete(`/api/files?type_id=${type_id}&id=${data.id}`, { headers: { Authorization: `Bearer ${token}` } });
-                    return message.success(request.data);
-                  } catch (err) {
-                    return message.error(err.response.data.detail || err.response.data);
+                onClick={() => this.props.deleteFile(type_id, data.id, async () => {
+                  if (this.props.file_list.error_msg) {
+                    message.error(this.props.file_list.error_msg);
+                    return await this.props.fetchFileList(type_id);
+                  } else {
+                    message.success(`${data.id} has been deleted successfully`);
+                    return await this.props.fetchFileList(type_id);
                   }
-                }}
+                })}
               />
             </>
           ) : null}
@@ -72,4 +74,4 @@ function mapStateToProps({ file_data, file_list }) {
   };
 };
 
-export default connect(mapStateToProps)(FileData);
+export default connect(mapStateToProps, { deleteFile, fetchFileList })(FileData);

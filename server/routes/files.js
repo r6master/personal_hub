@@ -183,7 +183,7 @@ module.exports = app => {
 
     // Check if the folder you are trying to delete exists
     if (!fs.existsSync(folder)) {
-      return res.status(400).send('Folder does not exist');
+      return res.status(400).send('Physical file does not exist. Removed file data from the database instead');
     } else {
       try {
         const file = await fs.readdirSync(folder, 'utf-8');
@@ -213,14 +213,14 @@ module.exports = app => {
       const file = await fs.readdirSync(folder, 'utf-8');
 
       if (file.length === 0) {
-        return res.status(400).send('Folder is empty');
+        return res.status(400).send('No file(s) to download inside this folder');
       }
 
       const path = `${folder}/${file[0]}`;
 
       return res.status(200).download(path);
     } catch (err) {
-      return res.status(400).send('Folder not found. Please check the type id');
+      return res.status(400).send('No physical file on server to download');
     }
   });
 }

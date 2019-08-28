@@ -38,8 +38,8 @@ export const userLogout = callback => async dispatch => {
 
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
   try {
-    const token = localStorage.getItem('token');
     const request = await axios.get(`/api/files?type_id=${type_id}`, { headers: { Authorization: `Bearer ${token}` } });
     const { data } = request;
     dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: data });
@@ -64,12 +64,26 @@ export const fetchFileTypeId = type_id => ({
 
 export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
   try {
-    const token = localStorage.getItem('token');
     const request = await axios.get('/api/current_user', { headers: { Authorization: `Bearer ${token}` } });
     const { data } = request;
     dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: data });
   } catch (err) {
     dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: err });
+  }
+};
+
+export const deleteFile = (type_id, id, callback) => async dispatch => {
+  dispatch({ type: types.DELETE_FILE_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
+  try {
+    await axios.delete(`/api/files?type_id=${type_id}&id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+    dispatch({ type: types.DELETE_FILE_SUCCESS, payload: id });
+    callback();
+  } catch (err) {
+    const error_msg = err.response.data.detail || err.response.data;
+    dispatch({ type: types.DELETE_FILE_FAIL, payload: error_msg });
+    callback();
   }
 };
