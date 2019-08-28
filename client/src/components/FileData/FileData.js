@@ -7,10 +7,55 @@ import FileUpload from '../FileUpload/FileUpload';
 import { deleteFile, fetchFileList } from '../../actions';
 
 class FileData extends Component {
-  renderSelectedFileData() {
+  renderButtons() {
     const { data } = this.props.file_data;
     const { type_id } = this.props.file_list;
     const token = localStorage.getItem('token');
+
+    if (data.id) {
+      return (
+        <>
+          <Button
+            type='primary'
+            icon='download'
+            onClick={async () => {
+              try {
+                const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`,
+                  {
+                    headers: { Authorization: `Bearer ${token}` },
+                    dataType: 'binary',
+                    processData: false,
+                    responseType: 'arraybuffer'
+                  });
+                return fileDownload(request.data, `${data.id}.zip`);
+              } catch (err) {
+                return message.error('No physical file on server to download');
+              }
+            }}
+          />
+          <Button
+            type='danger'
+            icon='delete'
+            onClick={() => this.props.deleteFile(type_id, data.id, async () => {
+              if (this.props.file_list.error_msg) {
+                message.error(this.props.file_list.error_msg);
+                return await this.props.fetchFileList(type_id);
+              } else {
+                message.success(`${data.id} has been deleted successfully`);
+                return await this.props.fetchFileList(type_id);
+              }
+            })}
+          />
+        </>
+      );
+    }
+
+    return null;
+  }
+
+  renderSelectedFileData() {
+    const { data } = this.props.file_data;
+    const { type_id } = this.props.file_list;
 
     // Render preview card only when file data is available
     if (data) {
@@ -23,41 +68,7 @@ class FileData extends Component {
           <Typography>Scenario Name: {data.name}</Typography>
           <Typography>Creator: {data.creator_id}</Typography>
           <Typography>ID: {data.id}</Typography>
-          {data.id ? (
-            <>
-              <Button
-                type='primary'
-                icon='download'
-                onClick={async () => {
-                  try {
-                    const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`,
-                      {
-                        headers: { Authorization: `Bearer ${token}` },
-                        dataType: 'binary',
-                        processData: false,
-                        responseType: 'arraybuffer'
-                      });
-                    return fileDownload(request.data, `${data.id}.zip`);
-                  } catch (err) {
-                    return message.error(err.response.data);
-                  }
-                }}
-              />
-              <Button
-                type='danger'
-                icon='delete'
-                onClick={() => this.props.deleteFile(type_id, data.id, async () => {
-                  if (this.props.file_list.error_msg) {
-                    message.error(this.props.file_list.error_msg);
-                    return await this.props.fetchFileList(type_id);
-                  } else {
-                    message.success(`${data.id} has been deleted successfully`);
-                    return await this.props.fetchFileList(type_id);
-                  }
-                })}
-              />
-            </>
-          ) : null}
+          {this.renderButtons()}
         </Card>
       );
     }
