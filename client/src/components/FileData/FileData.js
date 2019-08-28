@@ -30,7 +30,13 @@ class FileData extends Component {
                 icon='download'
                 onClick={async () => {
                   try {
-                    const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`, { headers: { Authorization: `Bearer ${token}` } });
+                    const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`,
+                      {
+                        headers: { Authorization: `Bearer ${token}` },
+                        dataType: 'binary',
+                        processData: false,
+                        responseType: 'arraybuffer'
+                      });
                     return fileDownload(request.data, `${data.id}.zip`);
                   } catch (err) {
                     return message.error(err.response.data);
