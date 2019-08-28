@@ -39,6 +39,14 @@ class FileData extends Component {
               <Button
                 type='danger'
                 icon='delete'
+                onClick={async () => {
+                  try {
+                    const request = await axios.delete(`/api/files?type_id=${type_id}&id=${data.id}`, { headers: { Authorization: `Bearer ${token}` } });
+                    return message.success(request.data);
+                  } catch (err) {
+                    return message.error(err.response.data.detail || err.response.data);
+                  }
+                }}
               />
             </>
           ) : null}
