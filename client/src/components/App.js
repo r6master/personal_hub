@@ -2,8 +2,9 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout } from 'antd';
-import Home from './Home/Home';
-import UserPage from './UserPage/UserPage';
+import Scenario from './Scenario/Scenario';
+import Resource from './Resource/Resource';
+import Profile from './Profile/Profile';
 import LoginPage from './LoginPage/LoginPage';
 import SignupPage from './SignupPage/SignupPage';
 import Sidebar from './Sidebar/Sidebar';
@@ -51,8 +52,9 @@ class App extends Component {
                   }
                 }}
               />
-              <Route exact path='/cms/scenario' component={requireAuth(Home)} />
-              <Route exact path='/user' component={requireAuth(UserPage)} />
+              <Route exact path='/cms/scenario' component={requireAuth(Scenario)} />
+              <Route exact path='/cms/resource' component={requireAuth(Resource)} />
+              <Route exact path='/setting/profile' component={requireAuth(Profile)} />
             </Switch>
           </ContentLayout>
         </Layout>

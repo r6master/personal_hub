@@ -2,11 +2,11 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Typography } from 'antd';
 import { userLogout } from '../../actions/index';
-import styles from './UserPage.module.css';
+import styles from './Profile.module.css';
 
 const { Title } = Typography;
 
-class UserPage extends Component {
+class Profile extends Component {
   renderUserInfo() {
     const { data } = this.props.current_user;
 
@@ -58,4 +58,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { userLogout })(UserPage);
+export default connect(mapStateToProps, { userLogout })(Profile);

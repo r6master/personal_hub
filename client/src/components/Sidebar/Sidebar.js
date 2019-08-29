@@ -8,30 +8,22 @@ const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
 
 class Sidebar extends Component {
-  highlightSubMenu() {
+  handleSubMenuOpen() {
     const { pathname } = window.location;
-    if (pathname === '/cms') {
+    if (pathname.includes('/cms')) {
       return ['CMS'];
-    } else if (pathname === '/maintenance') {
+    } else if (pathname.includes('/maintenance')) {
       return ['Maintenance'];
-    } else if (pathname === '/setting') {
+    } else if (pathname.includes('/setting')) {
       return ['Setting'];
     } else {
       return ['CMS'];
     }
   };
 
-  highlightMenuItem() {
+  highlightMenuItem(menuItems) {
     const { pathname } = window.location;
-    if (pathname === '/cms') {
-      return ['cms-scenario'];
-    } else if (pathname === '/maintenance') {
-      return ['maint-service'];
-    } else if (pathname === '/setting') {
-      return ['setting-company'];
-    } else {
-      return ['cms-scenario'];
-    }
+    return menuItems.flatMap(({ menu }) => menu.map(({ key }) => `/${key}` === pathname ? key : null));
   };
 
   renderSidebar() {
@@ -52,8 +44,8 @@ class Sidebar extends Component {
         >
           <Menu
             mode='inline'
-            defaultOpenKeys={this.highlightSubMenu()}
-            defaultSelectedKeys={this.highlightMenuItem()}
+            defaultOpenKeys={this.handleSubMenuOpen()}
+            defaultSelectedKeys={this.highlightMenuItem(menuItems)}
             className={styles.SidebarMenu}
           >
             {menuItems.map(({ portal, menu }) => (

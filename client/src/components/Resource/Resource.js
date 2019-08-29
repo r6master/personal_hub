@@ -2,21 +2,21 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Typography, Row, Col } from 'antd';
 import { fetchFileList } from '../../actions';
-import FileList from '../FileList/FileList';
+import ResourceFileList from '../ResourceFileList/ResourceFileList';
 import FileData from '../FileData/FileData';
 
 const { Title } = Typography;
 
-class Home extends Component {
+class Resource extends Component {
   render() {
     return (
       <div>
-        <Title level={3}>Contents Management</Title>
+        <Title level={3}>Resource Management</Title>
         {/* Gutter is the space or gap between each columns inside a row */}
         <Row gutter={16}>
           {/* Out of 24(100%), decide how many columns(%) each component will use to display on each screen sizes. EX) FileList will use 75% (18/24) of the row to render itself on screen sizes that are xl and lg */}
           <Col xl={18} lg={18} md={16} sm={12} xs={24}>
-            <FileList />
+            <ResourceFileList />
           </Col>
           <Col xl={6} lg={6} md={8} sm={12} xs={24}>
             <FileData />
@@ -34,4 +34,4 @@ const mapStateToProps = ({ current_user, file_list }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchFileList })(Home);
+export default connect(mapStateToProps, { fetchFileList })(Resource);

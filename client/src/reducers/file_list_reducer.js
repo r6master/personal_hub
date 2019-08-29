@@ -4,7 +4,7 @@ const INITIAL_STATE = {
   data: [],
   is_fetching: false,
   error_msg: '',
-  type_id: '651dfce3-7412-4982-b4de-0fcf27036609'
+  type_id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8'
 };
 
 const fileListReducer = (state = INITIAL_STATE, { type, payload }) => {

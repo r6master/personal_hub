@@ -6,14 +6,13 @@ import styles from './FileList.module.css';
 
 const { Item } = Menu;
 const menu = [
-  { name: 'Scenario', type_id: '651dfce3-7412-4982-b4de-0fcf27036609' },
   { name: 'Model', type_id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8' },
   { name: 'Image', type_id: 'be3cda23-f2cc-4c33-9e40-10a6ffac5977' }
 ];
 
-class FileList extends Component {
+class ResourceFileList extends Component {
   state = {
-    selected_menu: 'Scenario'
+    selected_menu: 'Model'
   };
 
   componentDidMount() {
@@ -106,4 +105,4 @@ const mapStateToProps = ({ file_list }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchFileList, fetchFileData, fetchFileTypeId })(FileList);
+export default connect(mapStateToProps, { fetchFileList, fetchFileData, fetchFileTypeId })(ResourceFileList);
