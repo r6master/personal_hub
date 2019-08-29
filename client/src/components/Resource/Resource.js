@@ -12,6 +12,13 @@ class Resource extends Component {
     this.props.fetchFileTypeId('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
   }
 
+  componentDidUpdate(prevProps) {
+    if (this.props.file_list.type_id !== prevProps.file_list.type_id) {
+      this.props.fetchFileList(this.props.file_list.type_id);
+      this.props.fetchFileTypeId(this.props.file_list.type_id);
+    }
+  }
+
   render() {
     return (
       <div>

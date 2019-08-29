@@ -15,19 +15,6 @@ class ResourceFileList extends Component {
     selected_menu: 'Model'
   };
 
-  componentDidMount() {
-    this.props.fetchFileList(this.props.file_list.type_id);
-  }
-
-  componentDidUpdate(prevProps) {
-    const { type_id } = this.props.file_list;
-
-    // Fetch file list again if type_id is changed
-    if (prevProps.file_list.type_id !== type_id) {
-      this.props.fetchFileList(type_id);
-    }
-  }
-
   handleMenuClick = e => {
     this.setState({ selected_menu: e.key });
   }
