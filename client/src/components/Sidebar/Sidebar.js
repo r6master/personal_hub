@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Layout, Menu } from 'antd';
-import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
@@ -40,13 +39,12 @@ class Sidebar extends Component {
         <Sider
           breakpoint='lg'
           collapsedWidth='0'
-          className={styles.Sidebar}
         >
           <Menu
             mode='inline'
+            theme='dark'
             defaultOpenKeys={this.handleSubMenuOpen()}
             defaultSelectedKeys={this.highlightMenuItem(menuItems)}
-            className={styles.SidebarMenu}
           >
             {menuItems.map(({ portal, menu }) => (
               <SubMenu
