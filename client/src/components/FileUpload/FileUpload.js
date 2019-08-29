@@ -9,7 +9,6 @@ class FileUpload extends Component {
   state = {
     selected_files: null,
     upload_progress: 0,
-    error_msg: null,
     is_uploading: false
   };
 
@@ -40,12 +39,12 @@ class FileUpload extends Component {
       });
 
       // Set is_uploading state to false, show success message and call fetchFileList function to update the list
-      this.setState({ is_uploading: false });
+      this.setState({ is_uploading: false, selected_files: null });
       message.success('File uploaded successfully!');
       await this.props.fetchFileList(type_id);
     } catch (err) {
-      this.setState({ is_uploading: false, error_msg: err.response.data });
-      message.error(this.state.error_msg);
+      this.setState({ is_uploading: false, selected_files: null });
+      message.error(err.response.data);
     }
   }
 
