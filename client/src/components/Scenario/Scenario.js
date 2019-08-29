@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Typography, Row, Col, Spin, Icon } from 'antd';
-import { fetchFileList, fetchFileData } from '../../actions';
+import { fetchFileList, fetchFileData, fetchFileTypeId } from '../../actions';
 import FileData from '../FileData/FileData';
 import styles from './Scenario.module.css';
 
@@ -10,6 +10,7 @@ const { Title } = Typography;
 class Scenario extends Component {
   componentDidMount() {
     this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
+    this.props.fetchFileTypeId('651dfce3-7412-4982-b4de-0fcf27036609');
   }
 
   renderLoader() {
@@ -84,4 +85,4 @@ const mapStateToProps = ({ file_list }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchFileList, fetchFileData })(Scenario);
+export default connect(mapStateToProps, { fetchFileList, fetchFileData, fetchFileTypeId })(Scenario);

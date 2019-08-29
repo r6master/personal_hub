@@ -1,13 +1,17 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Typography, Row, Col } from 'antd';
-import { fetchFileList } from '../../actions';
+import { fetchFileList, fetchFileTypeId } from '../../actions';
 import ResourceFileList from '../ResourceFileList/ResourceFileList';
 import FileData from '../FileData/FileData';
 
 const { Title } = Typography;
 
 class Resource extends Component {
+  componentDidMount() {
+    this.props.fetchFileTypeId('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
+  }
+
   render() {
     return (
       <div>
@@ -34,4 +38,4 @@ const mapStateToProps = ({ current_user, file_list }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchFileList })(Resource);
+export default connect(mapStateToProps, { fetchFileList, fetchFileTypeId })(Resource);
