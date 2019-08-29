@@ -5,46 +5,71 @@ import { Layout, Menu } from 'antd';
 import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
+const { Item, SubMenu } = Menu;
 
 class Sidebar extends Component {
-  highlightMenu() {
+  highlightSubMenu() {
     const { pathname } = window.location;
     if (pathname === '/contents') {
-      return ['0'];
+      return ['CMS'];
     } else if (pathname === '/log') {
-      return ['1'];
+      return ['Maintenance'];
     } else if (pathname === '/info') {
-      return ['2'];
-    } else if (pathname === '/user') {
-      return ['3'];
+      return ['Setting'];
     } else {
-      return ['0'];
+      return ['CMS'];
+    }
+  };
+
+  highlightMenuItem() {
+    const { pathname } = window.location;
+    if (pathname === '/contents') {
+      return ['cms-scenario'];
+    } else if (pathname === '/log') {
+      return ['maint-service'];
+    } else if (pathname === '/info') {
+      return ['setting-company'];
+    } else {
+      return ['cms-scenario'];
     }
   };
 
   renderSidebar() {
     const { data } = this.props.current_user;
     const menuItems = [
-      { path: 'contents', text: 'Contents Management' },
-      { path: 'log', text: 'Log Management' },
-      { path: 'info', text: 'Info Management' },
-      { path: 'user', text: 'User Management' }
+      { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario' }, { item: 'Resource', key: 'cms/resource' }, { item: 'Admin', key: 'cms/admin' }] },
+      { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service' }, { item: 'Admin', key: 'maintenance/admin' }] },
+      { portal: 'Setting', menu: [{ item: 'Company', key: 'setting/company' }, { item: 'Group', key: 'setting/group' }, { item: 'Users', key: 'setting/users' }, { item: 'Profile', key: 'setting/profile' }] }
     ];
 
     // Only render sidebar component if user is authenticated
     if (data) {
       return (
-        <Sider breakpoint='lg' collapsedWidth='0' className={styles.Sidebar}>
-          <Menu mode='inline' defaultSelectedKeys={this.highlightMenu()} className={styles.SidebarMenu}>
-            {menuItems.map(({ path, text }, i) => {
-              return (
-                <Menu.Item key={i}>
-                  <Link to={`/${path}`}>
-                    <span>{text}</span>
-                  </Link>
-                </Menu.Item>
-              );
-            })}
+        <Sider
+          breakpoint='lg'
+          collapsedWidth='0'
+          className={styles.Sidebar}
+        >
+          <Menu
+            mode='inline'
+            defaultOpenKeys={this.highlightSubMenu()}
+            defaultSelectedKeys={this.highlightMenuItem()}
+            className={styles.SidebarMenu}
+          >
+            {menuItems.map(({ portal, menu }) => (
+              <SubMenu
+                key={portal}
+                title={<span>{portal}</span>}
+              >
+                {menu.map(({ item, key }) => (
+                  <Item key={key}>
+                    <Link to={`/${key}`}>
+                      <span>{item}</span>
+                    </Link>
+                  </Item>
+                ))}
+              </SubMenu>
+            ))}
           </Menu>
         </Sider>
       );
