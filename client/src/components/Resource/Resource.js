@@ -9,6 +9,7 @@ const { Title } = Typography;
 
 class Resource extends Component {
   componentDidMount() {
+    this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
     this.props.fetchFileTypeId('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
   }
 
