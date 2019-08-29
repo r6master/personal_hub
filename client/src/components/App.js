@@ -31,7 +31,7 @@ class App extends Component {
 
                   // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the login page
                   if (data) {
-                    return <Redirect to='/contents' />;
+                    return <Redirect to='/cms/scenario' />;
                   } else {
                     return <LoginPage />;
                   }
@@ -45,13 +45,13 @@ class App extends Component {
 
                   // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the signup page
                   if (data) {
-                    return <Redirect to='/contents' />;
+                    return <Redirect to='/cms/scenario' />;
                   } else {
                     return <SignupPage />;
                   }
                 }}
               />
-              <Route exact path='/contents' component={requireAuth(Home)} />
+              <Route exact path='/cms/scenario' component={requireAuth(Home)} />
               <Route exact path='/user' component={requireAuth(UserPage)} />
             </Switch>
           </ContentLayout>

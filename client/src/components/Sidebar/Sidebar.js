@@ -10,11 +10,11 @@ const { Item, SubMenu } = Menu;
 class Sidebar extends Component {
   highlightSubMenu() {
     const { pathname } = window.location;
-    if (pathname === '/contents') {
+    if (pathname === '/cms') {
       return ['CMS'];
-    } else if (pathname === '/log') {
+    } else if (pathname === '/maintenance') {
       return ['Maintenance'];
-    } else if (pathname === '/info') {
+    } else if (pathname === '/setting') {
       return ['Setting'];
     } else {
       return ['CMS'];
@@ -23,11 +23,11 @@ class Sidebar extends Component {
 
   highlightMenuItem() {
     const { pathname } = window.location;
-    if (pathname === '/contents') {
+    if (pathname === '/cms') {
       return ['cms-scenario'];
-    } else if (pathname === '/log') {
+    } else if (pathname === '/maintenance') {
       return ['maint-service'];
-    } else if (pathname === '/info') {
+    } else if (pathname === '/setting') {
       return ['setting-company'];
     } else {
       return ['cms-scenario'];
@@ -37,8 +37,8 @@ class Sidebar extends Component {
   renderSidebar() {
     const { data } = this.props.current_user;
     const menuItems = [
-      { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario' }, { item: 'Resource', key: 'cms/resource' }, { item: 'Admin', key: 'cms/admin' }] },
-      { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service' }, { item: 'Admin', key: 'maintenance/admin' }] },
+      { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario' }, { item: 'Resource', key: 'cms/resource' }] },
+      { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service' }] },
       { portal: 'Setting', menu: [{ item: 'Company', key: 'setting/company' }, { item: 'Group', key: 'setting/group' }, { item: 'Users', key: 'setting/users' }, { item: 'Profile', key: 'setting/profile' }] }
     ];
 
