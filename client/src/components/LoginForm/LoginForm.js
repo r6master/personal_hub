@@ -17,7 +17,7 @@ class LoginForm extends Component {
       password: password.trim()
     };
     this.props.userLogin(formData, () => {
-      window.location.href = '/contents';
+      window.location.href = '/cms/scenario';
     });
   };
 
