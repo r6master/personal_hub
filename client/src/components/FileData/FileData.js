@@ -77,17 +77,39 @@ class FileData extends Component {
     const { data } = this.props.file_data;
     const { type_id } = this.props.file_list;
 
+    if (Object.entries(data).length === 0) {
+      return (
+        <Card title={'Preview'}>
+          <Typography>Please select a file to see its details</Typography>
+        </Card>
+      );
+    }
+
     // Render preview card only when file data is available
     if (data) {
       return (
         <Card
-          title='Preview'
-          cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
+          title={data.name}
+        // cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? null : <Typography>Resource Name: {data.name}</Typography>}
-          <Typography>Scenario Name: {data.name}</Typography>
-          <Typography>Creator: {data.creator_id}</Typography>
           <Typography>ID: {data.id}</Typography>
+          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? null : (
+            <>
+              <Typography>Scenario ID: {data.scenario_id}</Typography>
+              <Typography>File Size: {data.file_size}</Typography>
+            </>
+          )}
+          <Typography>Description: {data.description}</Typography>
+          <Typography>Company: {data.company}</Typography>
+          <Typography>Creator: {data.user_name}</Typography>
+          <Typography>Time Created: {data.time_created}</Typography>
+          <Typography>Resources:
+          {data.resource_id ? (
+              <ul>
+                {data.resource_id.map(item => <li key={item}>{item}</li>)}
+              </ul>
+            ) : null}
+          </Typography>
           {this.renderButtons()}
         </Card>
       );

@@ -18,7 +18,7 @@ class ResourceFileList extends Component {
             md={4}
             sm={6}
             xs={6}
-            key={file.resource_id || file.id}
+            key={file.id}
             className={styles.FileIconCol}
             onClick={() => this.props.fetchFileData(file)}
           >
