@@ -12,7 +12,7 @@ const rootReducer = combineReducers({
   file_data: fileDataReducer,
   current_user: currentUserReducer,
   auth_message: authMessageReducer,
-  company: companyReducer
+  company_list: companyReducer
 });
 
 export default rootReducer;

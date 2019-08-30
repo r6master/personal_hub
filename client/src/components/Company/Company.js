@@ -1,9 +1,15 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
 import { Typography } from 'antd';
+import { fetchCompanyList } from '../../actions';
 
 const { Title } = Typography;
 
 class Company extends Component {
+  componentDidMount() {
+    this.props.fetchCompanyList();
+  }
+
   render() {
     return (
       <div>
@@ -13,4 +19,10 @@ class Company extends Component {
   }
 }
 
-export default Company;
+function mapStateToProps({ company_list }) {
+  return {
+    company_list
+  };
+};
+
+export default connect(mapStateToProps, { fetchCompanyList })(Company);
