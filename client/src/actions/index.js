@@ -87,3 +87,26 @@ export const deleteFile = (type_id, id, callback) => async dispatch => {
     callback();
   }
 };
+
+export const fetchCompanyList = id => async dispatch => {
+  dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
+
+  if (id === undefined) {
+    try {
+      const request = await axios.get('/api/company', { headers: { Authorization: `Bearer ${token}` } });
+      const { data } = request;
+      dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
+    }
+  } else {
+    try {
+      const request = await axios.get(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+      const { data } = request;
+      dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
+    }
+  }
+};
