@@ -38,7 +38,7 @@ class Profile extends Component {
   render() {
     return (
       <div>
-        <Title level={3}>User Management</Title>
+        <Title level={3}>Profile</Title>
         <div className={styles.UserInfoContainer}>
           <Avatar
             size={300}

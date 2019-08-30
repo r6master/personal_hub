@@ -66,7 +66,6 @@ class Company extends Component {
           columns={columns}
           dataSource={data}
           pagination={false}
-          scroll={{ y: 300 }}
         />
       );
     }
