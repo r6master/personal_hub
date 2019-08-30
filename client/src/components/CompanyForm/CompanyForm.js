@@ -1,21 +1,25 @@
 import React, { Component } from 'react';
+import axios from 'axios';
 import { compose } from 'redux';
 import { withRouter } from 'react-router-dom';
 import { Field, reduxForm } from 'redux-form';
 import { connect } from 'react-redux';
 import { Button, Form } from 'antd';
-import { userSignUp } from '../../actions';
+import { fetchCompanyList } from '../../actions';
 import CompanyFormField from './CompanyFormField';
 import styles from './CompanyFormField.module.css';
 
 class CompanyForm extends Component {
-  handleFormSubmit = value => {
-    const { name, description, domain } = value;
-    console.log(value)
+  handleFormSubmit = async value => {
+    const token = localStorage.getItem('token');
+    await axios.post('/api/company', value, { headers: { Authorization: `Bearer ${token}` } });
+    await this.props.reset();
+    await this.props.fetchCompanyList();
   }
 
   renderInputItems() {
     const items = [
+      { name: 'id', type: 'text', icon: 'number' },
       { name: 'name', type: 'text', icon: 'user' },
       { name: 'domain', type: 'text', icon: 'mail' },
       { name: 'description', type: 'textarea', icon: 'edit' }
@@ -63,4 +67,4 @@ function validate(value) {
   return errors;
 };
 
-export default compose(withRouter, connect(null, { userSignUp }), reduxForm({ validate, form: 'value' }))(CompanyForm);
+export default compose(withRouter, connect(null, { fetchCompanyList }), reduxForm({ validate, form: 'value' }))(CompanyForm);

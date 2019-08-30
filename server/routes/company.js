@@ -19,4 +19,15 @@ module.exports = app => {
       }
     }
   });
+
+  app.post('/api/company', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { id, name, domain, description } = req.body;
+
+    try {
+      const new_company = await query.save_company_data(id, name, domain, description);
+      return res.status(201).send(new_company.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
