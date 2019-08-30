@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Typography, Button, Table } from 'antd';
+import CompanyForm from '../CompanyForm/CompanyForm';
 import { fetchCompanyList } from '../../actions';
 
 const { Title } = Typography;
@@ -65,6 +66,7 @@ class Company extends Component {
     return (
       <div>
         <Title level={3}>Company Management</Title>
+        <CompanyForm />
         {this.renderCompanyList()}
       </div>
     );

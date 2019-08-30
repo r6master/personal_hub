@@ -13,7 +13,7 @@ const icon = label => {
   }
 };
 
-const FormField = (field) => {
+const FormField = field => {
   const { meta: { touched, error } } = field;
   const className = `${styles.Input} ${touched && error ? styles.InputError : ''}`;
   return (
