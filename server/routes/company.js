@@ -30,4 +30,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.delete('/api/company', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    try {
+      await query.delete_company_data(req.query.id);
+      return res.status(201).send(`Company ID: ${req.query.id} has been deleted`);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

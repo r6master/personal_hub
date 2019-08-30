@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Typography, Button, Table } from 'antd';
+import axios from 'axios';
+import { Typography, Button, Table, message } from 'antd';
 import CompanyForm from '../CompanyForm/CompanyForm';
 import { fetchCompanyList } from '../../actions';
 
@@ -37,10 +38,19 @@ class Company extends Component {
       {
         title: '',
         key: 'action',
-        render: record => (
+        render: ({ id, name }) => (
           <Button
             type='danger'
-            onClick={() => console.log(record.id)}
+            onClick={async () => {
+              const token = localStorage.getItem('token');
+              try {
+                await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+                await this.props.fetchCompanyList();
+                message.success(`${name} has been deleted successfully`);
+              } catch (err) {
+                message.error(err.response.data);
+              }
+            }}
           >
             Delete
             </Button>
