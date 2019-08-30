@@ -1,10 +1,13 @@
 import React, { Component } from 'react';
+import { Typography } from 'antd';
+
+const { Title } = Typography;
 
 class Group extends Component {
   render() {
     return (
       <div>
-        <h1>Group page</h1>
+        <Title level={3}>Group Management</Title>
       </div>
     );
   }

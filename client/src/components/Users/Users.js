@@ -1,10 +1,13 @@
 import React, { Component } from 'react';
+import { Typography } from 'antd';
+
+const { Title } = Typography;
 
 class Users extends Component {
   render() {
     return (
       <div>
-        <h1>Users page</h1>
+        <Title level={3}>User Management</Title>
       </div>
     );
   }
