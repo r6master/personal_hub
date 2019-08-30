@@ -4,6 +4,9 @@ import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout } from 'antd';
 import Scenario from './Scenario/Scenario';
 import Resource from './Resource/Resource';
+import Company from './Company/Company';
+import Group from './Group/Group';
+import Users from './Users/Users';
 import Profile from './Profile/Profile';
 import LoginPage from './LoginPage/LoginPage';
 import SignupPage from './SignupPage/SignupPage';
@@ -11,6 +14,7 @@ import Sidebar from './Sidebar/Sidebar';
 import ContentLayout from './ContentLayout/ContentLayout';
 import { fetchCurrentUserData } from '../actions';
 import requireAuth from '../utils/requireAuth';
+import requireAdmin from '../utils/requireAdmin';
 
 class App extends Component {
   componentDidMount() {
@@ -54,6 +58,9 @@ class App extends Component {
               />
               <Route exact path='/cms/scenario' component={requireAuth(Scenario)} />
               <Route exact path='/cms/resource' component={requireAuth(Resource)} />
+              <Route exact path='/setting/company' component={requireAdmin(Company)} />
+              <Route exact path='/setting/group' component={requireAdmin(Group)} />
+              <Route exact path='/setting/users' component={requireAdmin(Users)} />
               <Route exact path='/setting/profile' component={requireAuth(Profile)} />
             </Switch>
           </ContentLayout>
