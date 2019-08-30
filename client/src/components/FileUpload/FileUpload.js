@@ -44,7 +44,7 @@ class FileUpload extends Component {
       await this.props.fetchFileList(type_id);
     } catch (err) {
       this.setState({ is_uploading: false, selected_files: null });
-      message.error(err.response.data);
+      message.error(err.response.data || 'Unexpected Error');
     }
   }
 

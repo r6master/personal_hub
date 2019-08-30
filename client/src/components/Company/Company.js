@@ -53,7 +53,7 @@ class Company extends Component {
             }}
           >
             Delete
-            </Button>
+          </Button>
         )
       }
     ];
