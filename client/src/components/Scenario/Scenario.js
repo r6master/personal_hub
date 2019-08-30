@@ -25,6 +25,7 @@ class Scenario extends Component {
         </div>
       );
     }
+
     return null;
   }
 

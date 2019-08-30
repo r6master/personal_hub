@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Typography } from 'antd';
+import { Typography, Button, Table } from 'antd';
 import { fetchCompanyList } from '../../actions';
 
 const { Title } = Typography;
@@ -10,10 +10,62 @@ class Company extends Component {
     this.props.fetchCompanyList();
   }
 
+  renderCompanyList() {
+    const { data, is_fetching } = this.props.company_list;
+    const columns = [
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id'
+      },
+      {
+        title: 'Name',
+        dataIndex: 'name',
+        key: 'name'
+      },
+      {
+        title: 'Description',
+        dataIndex: 'description',
+        key: 'description'
+      },
+      {
+        title: 'Domain',
+        dataIndex: 'domain',
+        key: 'domain'
+      },
+      {
+        title: '',
+        key: 'action',
+        render: record => (
+          <Button
+            onClick={() => console.log(record.id)}
+          >
+            Delete
+            </Button>
+        )
+      }
+    ];
+
+    if (data) {
+      return (
+        <Table
+          loading={is_fetching}
+          rowKey={record => record.id}
+          columns={columns}
+          dataSource={data}
+          pagination={false}
+        />
+      );
+    }
+
+    return null;
+  }
+
   render() {
     return (
       <div>
         <Title level={3}>Company Management</Title>
+        {this.renderCompanyList()}
       </div>
     );
   }
