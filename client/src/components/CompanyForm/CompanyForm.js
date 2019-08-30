@@ -4,7 +4,7 @@ import { compose } from 'redux';
 import { withRouter } from 'react-router-dom';
 import { Field, reduxForm } from 'redux-form';
 import { connect } from 'react-redux';
-import { Button, Form } from 'antd';
+import { Button, Form, message } from 'antd';
 import { fetchCompanyList } from '../../actions';
 import CompanyFormField from './CompanyFormField';
 import styles from './CompanyFormField.module.css';
@@ -12,9 +12,14 @@ import styles from './CompanyFormField.module.css';
 class CompanyForm extends Component {
   handleFormSubmit = async value => {
     const token = localStorage.getItem('token');
-    await axios.post('/api/company', value, { headers: { Authorization: `Bearer ${token}` } });
-    await this.props.reset();
-    await this.props.fetchCompanyList();
+    try {
+      await axios.post('/api/company', value, { headers: { Authorization: `Bearer ${token}` } });
+      await this.props.reset();
+      await this.props.fetchCompanyList();
+      message.success('A new company has been added successfully!');
+    } catch (err) {
+      message.error(err.response.data);
+    }
   }
 
   renderInputItems() {
@@ -58,6 +63,9 @@ class CompanyForm extends Component {
 
 function validate(value) {
   const errors = {};
+  if (!value.id) {
+    errors.id = 'Company ID is required!';
+  }
   if (!value.name) {
     errors.name = 'Company name is required!';
   }

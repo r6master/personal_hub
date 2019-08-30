@@ -39,6 +39,7 @@ class Company extends Component {
         key: 'action',
         render: record => (
           <Button
+            type='danger'
             onClick={() => console.log(record.id)}
           >
             Delete
