@@ -15,6 +15,7 @@ class FileData extends Component {
   renderButtons() {
     const { data } = this.props.file_data;
     const { type_id } = this.props.file_list;
+    const { role } = this.props.current_user.data;
     const token = localStorage.getItem('token');
 
     if (data.id) {
@@ -48,6 +49,7 @@ class FileData extends Component {
           ghost
           type='danger'
           icon='delete'
+          disabled={role === 'VIEWER' ? true : false}
           onClick={() => this.props.deleteFile(type_id, data.id, async () => {
             if (this.props.file_list.error_msg) {
               message.warning(this.props.file_list.error_msg);
@@ -131,8 +133,9 @@ class FileData extends Component {
   }
 }
 
-function mapStateToProps({ file_data, file_list }) {
+function mapStateToProps({ current_user, file_data, file_list }) {
   return {
+    current_user,
     file_data,
     file_list
   };

@@ -59,34 +59,47 @@ class FileUpload extends Component {
     return null;
   }
 
+  renderUploadButton() {
+    const { is_fetching, data: { role } } = this.props.current_user;
+
+    if (is_fetching || role === 'VIEWER') {
+      return null;
+    }
+
+    return (
+      <Button
+        type='primary'
+        size='large'
+        shape='circle'
+        className={styles.UploadButton}
+      >
+        <label className={styles.CustomFileUpload}>
+          <Icon type='plus' className={styles.UploadIcon} />
+          <input
+            multiple
+            type='file'
+            name='files'
+            className={styles.FileUploadInput}
+            onChange={this.handleInputChange}
+          />
+        </label>
+      </Button>
+    );
+  }
+
   render() {
     return (
       <div>
         {this.renderProgressbar()}
-        <Button
-          type='primary'
-          size='large'
-          shape='circle'
-          className={styles.UploadButton}
-        >
-          <label className={styles.CustomFileUpload}>
-            <Icon type='plus' className={styles.UploadIcon} />
-            <input
-              multiple
-              type='file'
-              name='files'
-              className={styles.FileUploadInput}
-              onChange={this.handleInputChange}
-            />
-          </label>
-        </Button>
+        {this.renderUploadButton()}
       </div>
     );
   }
 }
 
-function mapStateToProps({ file_list }) {
+function mapStateToProps({ current_user, file_list }) {
   return {
+    current_user,
     file_list
   };
 };
