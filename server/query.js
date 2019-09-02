@@ -39,7 +39,9 @@ const query = {
   save_company_data: (id, name, description, domain) => content_pool.query('INSERT INTO company (id, name, description, domain) VALUES ($1, $2, $3, $4) RETURNING *', [id, name, description, domain]),
   save_scenario_resource: (scenario_id, resource_id) => content_pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id]),
   save_scenario_company: (scenario_id, company_id) => content_pool.query('INSERT INTO scenario_company (scenario_id, company_id) VALUES ($1, $2) RETURNING *', [scenario_id, company_id]),
-  delete_file_data: (id, type) => content_pool.query(`DELETE FROM ${type} WHERE id = $1`, [id]),
+  delete_scenario_data: id => content_pool.query('DELETE FROM scenario WHERE id = $1', [id]),
+  delete_resource_data: id => content_pool.query(`DELETE FROM resource WHERE id = $1`, [id]),
+  delete_scenario_resource_data: id => content_pool.query('DELETE FROM scenario_resource WHERE scenario_id = $1', [id]),
   delete_company_data: id => content_pool.query('DELETE FROM company WHERE id = $1', [id])
 };
 

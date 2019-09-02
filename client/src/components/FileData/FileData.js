@@ -50,7 +50,7 @@ class FileData extends Component {
           icon='delete'
           onClick={() => this.props.deleteFile(type_id, data.id, async () => {
             if (this.props.file_list.error_msg) {
-              message.error(this.props.file_list.error_msg);
+              message.warning(this.props.file_list.error_msg);
               return await this.props.fetchFileList(type_id);
             } else {
               message.success(`${data.id} has been deleted successfully`);

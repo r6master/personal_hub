@@ -193,10 +193,19 @@ module.exports = app => {
     const file_type = type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : 'resource';
     const folder = `./files/${type_id}/${id}`;
 
-    try {
-      await query.delete_file_data(id, file_type);
-    } catch (err) {
-      return res.status(400).send(err);
+    if (file_type === 'scenario') {
+      try {
+        await query.delete_scenario_data(id);
+        await query.delete_scenario_resource_data(id);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    } else {
+      try {
+        await query.delete_resource_data(id);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
     }
 
     // Check if the folder you are trying to delete exists
