@@ -23,7 +23,7 @@ class ResourceFileList extends Component {
             onClick={() => this.props.fetchFileData(file)}
           >
             <Icon
-              type='file'
+              type='file-zip'
               className={styles.FileIcon}
             />
             <Typography className={styles.FileText}>{file.resource_name || file.name}</Typography>
