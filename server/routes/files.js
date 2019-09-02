@@ -54,7 +54,7 @@ module.exports = app => {
   });
 
   app.post('/api/files', passport.authenticate('jwt', { session: false }), (req, res) => {
-    upload(req, res, err => {
+    upload(req, res, async err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
         return res.status(400).send('Multer error has occured while trying to upload');
@@ -161,15 +161,20 @@ module.exports = app => {
 
       // If uploaded file type is scenario, run the promise function that saves scenario data & scenario_resource data
       if (file_type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-        return Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, user_name, company, time_created, description, resource_id }) => fn(id, type_name, class_name, name, user_name, company, time_created, description, resource_id)))
-          .then(() => Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)))
-            .then(() => res.status(201).send(true))
-            .catch(err => res.status(400).send(err.detail)))
-          .catch(err => res.status(400).send(err.detail));
+        try {
+          await Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, user_name, company, time_created, description, resource_id }) => fn(id, type_name, class_name, name, user_name, company, time_created, description, resource_id)));
+          await Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)));
+          return res.status(201).send(true);
+        } catch (err) {
+          return res.status(400).send(err.detail);
+        }
       } else {
-        return Promise.all(resource_promise.map(({ fn, id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name }) => fn(id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name)))
-          .then(() => res.status(201).send(true))
-          .catch(err => res.status(400).send(err.detail));
+        try {
+          await Promise.all(resource_promise.map(({ fn, id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name }) => fn(id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name)));
+          return res.status(201).send(true);
+        } catch (err) {
+          return res.status(400).send(err.detail);
+        }
       }
     });
   });
