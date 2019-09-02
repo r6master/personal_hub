@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Layout, Menu } from 'antd';
+import { Layout, Menu, Icon } from 'antd';
 
 const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
@@ -28,9 +28,9 @@ class Sidebar extends Component {
   renderSidebar() {
     const { data } = this.props.current_user;
     const menuItems = [
-      { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario' }, { item: 'Resource', key: 'cms/resource' }] },
-      { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service' }] },
-      { portal: 'Setting', menu: [{ item: 'Company', key: 'setting/company' }, { item: 'Group', key: 'setting/group' }, { item: 'Users', key: 'setting/users' }, { item: 'Profile', key: 'setting/profile' }] }
+      { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario', icon: 'file-zip' }, { item: 'Resource', key: 'cms/resource', icon: 'file' }] },
+      { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service', icon: 'customer-service' }] },
+      { portal: 'Setting', menu: [{ item: 'Company', key: 'setting/company', icon: 'apartment' }, { item: 'Group', key: 'setting/group', icon: 'team' }, { item: 'Users', key: 'setting/users', icon: 'user' }, { item: 'Profile', key: 'setting/profile', icon: 'profile' }] }
     ];
 
     // Only render sidebar component if user is authenticated
@@ -51,9 +51,10 @@ class Sidebar extends Component {
                 key={portal}
                 title={<span>{portal}</span>}
               >
-                {menu.map(({ item, key }) => (
+                {menu.map(({ item, key, icon }) => (
                   <Item key={key}>
                     <Link to={`/${key}`}>
+                      <Icon type={icon} />
                       <span>{item}</span>
                     </Link>
                   </Item>
