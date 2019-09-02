@@ -101,7 +101,7 @@ module.exports = app => {
               scenario_resource_promise.push({
                 scenario_id: id,
                 resource_id,
-                fn: query.save_scenario_resource
+                fn: query.save_scenario_resource_data
               });
             });
           } else {
