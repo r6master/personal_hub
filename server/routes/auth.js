@@ -18,13 +18,6 @@ module.exports = app => {
   });
 
   app.post('/api/signup', async (req, res, next) => {
-    // Create tables if they don't exist in the database
-    await query.create_users_table();
-    await query.create_device_sequence();
-    await query.create_device_table();
-    await query.create_role_table();
-    await query.create_user_auth_sequence();
-    await query.create_user_auth_table();
     const { email, password, first_name, last_name } = req.body;
     try {
       // Check if email is already in use

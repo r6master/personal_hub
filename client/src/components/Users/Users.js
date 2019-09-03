@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Typography, Table } from 'antd';
+import { Typography, Table, Button } from 'antd';
 import { fetchUsersList } from '../../actions';
 
 const { Title } = Typography;
@@ -33,27 +33,28 @@ class Users extends Component {
         dataIndex: 'email',
         key: 'email'
       },
-      // {
-      //   title: '',
-      //   key: 'action',
-      //   render: ({ id, name }) => (
-      //     <Button
-      //       type='danger'
-      //       onClick={async () => {
-      //         const token = localStorage.getItem('token');
-      //         try {
-      //           await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
-      //           await this.props.fetchCompanyList();
-      //           message.success(`${name} has been deleted successfully`);
-      //         } catch (err) {
-      //           message.error(err.response.data);
-      //         }
-      //       }}
-      //     >
-      //       Delete
-      //     </Button>
-      //   )
-      // }
+      {
+        title: 'Company ID',
+        dataIndex: 'company_id',
+        key: 'company_id'
+      },
+      {
+        title: 'Role',
+        dataIndex: 'role',
+        key: 'role'
+      },
+      {
+        title: '',
+        key: 'action',
+        render: ({ id }) => (
+          <Button
+            type='danger'
+            onClick={() => console.log(id)}
+          >
+            Delete
+          </Button>
+        )
+      }
     ];
 
     if (data) {
