@@ -110,3 +110,14 @@ export const fetchCompanyList = id => async dispatch => {
     }
   }
 };
+
+export const fetchUsersList = () => async dispatch => {
+  dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
+  try {
+    const request = await axios.get('/api/users');
+    dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
+  }
+};

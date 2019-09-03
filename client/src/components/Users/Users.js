@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
 import { Typography } from 'antd';
 
 const { Title } = Typography;
@@ -11,6 +12,10 @@ class Users extends Component {
       </div>
     );
   }
+}
+
+function mapStateToProps({ users }) {
+
 }
 
 export default Users;
