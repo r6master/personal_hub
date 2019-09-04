@@ -77,10 +77,19 @@ class Users extends Component {
       {
         title: '',
         key: 'action',
-        render: ({ id }) => (
+        render: ({ id, first_name }) => (
           <Button
             type='danger'
-            onClick={() => console.log(id)}
+            onClick={async () => {
+              const token = localStorage.getItem('token');
+              try {
+                await axios.put('/api/users', { company_id: null, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+                await this.props.fetchUsersList();
+                message.success(`Successfully removed ${first_name}'s company ID`);
+              } catch (err) {
+                message.error(err.response.data);
+              }
+            }}
           >
             Remove
           </Button>
