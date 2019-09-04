@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Typography, Table, Button, Select } from 'antd';
+import { Typography, Table, Button, Select, message } from 'antd';
 import { fetchUsersList, fetchCompanyList } from '../../actions';
 import styles from './Users.module.css';
 
@@ -38,29 +38,39 @@ class Users extends Component {
         key: 'email'
       },
       {
-        title: 'Company ID',
-        key: 'company_id',
-        render: ({ id, company_id }) => (
-          <Select defaultValue={company_id} onChange={async company_id => {
-            const token = localStorage.getItem('token');
-            await axios.put('/api/users', { company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
-          }}>
-            {this.props.company_list.data.map(({ id }) => <Option key={id} value={id}>{id}</Option>)}
-          </Select>
-        )
-      },
-      {
         title: 'Role',
         key: 'role',
-        render: ({ id, role, company_id }) => (
+        render: ({ id, role, company_id, first_name }) => (
           <Select defaultValue={role} onChange={async role => {
             const token = localStorage.getItem('token');
-            await axios.put('/api/users', { role, company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+            try {
+              await axios.put('/api/users', { role, company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+              message.success(`Updated ${first_name}'s role to ${role}`);
+            } catch (err) {
+              message.error(err.response.data);
+            }
           }}>
             <Option value='VIEWER'>VIEWER</Option>
             <Option value='CREATOR'>CREATOR</Option>
             <Option value='MANAGER'>MANAGER</Option>
             {this.props.current_user.data.role === 'ADMIN' ? <Option value='ADMIN'>ADMIN</Option> : null}
+          </Select>
+        )
+      },
+      {
+        title: 'Company ID',
+        key: 'company_id',
+        render: ({ id, company_id, first_name }) => (
+          <Select defaultValue={company_id} onChange={async company_id => {
+            const token = localStorage.getItem('token');
+            try {
+              await axios.put('/api/users', { company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+              message.success(`Updated ${first_name}'s company ID to ${company_id}`);
+            } catch (err) {
+              message.error(err.response.data);
+            }
+          }}>
+            {this.props.company_list.data.map(({ id }) => <Option key={id} value={id}>{id}</Option>)}
           </Select>
         )
       },
