@@ -16,8 +16,7 @@ module.exports = app => {
       }
 
       if (req.user.role === 'MANAGER') {
-        const without_admin = without_self.filter(({ role }) => role !== 'ADMIN');
-        const users_in_same_company = without_admin.filter(({ company_id }) => company_id === req.user.company_id);
+        const users_in_same_company = without_self.filter(({ role, company_id }) => role !== 'ADMIN' && company_id === req.user.company_id);
         return res.status(200).send(users_in_same_company);
       }
     } catch (err) {
