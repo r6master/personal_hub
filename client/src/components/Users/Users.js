@@ -71,6 +71,7 @@ class Users extends Component {
         <Modal
           title='Assign User'
           visible={this.state.is_visible}
+          onCancel={() => this.setState({ is_visible: false })}
           footer={
             <Button onClick={() => this.setState({ is_visible: false })}>
               Close
@@ -190,17 +191,29 @@ class Users extends Component {
     return null;
   }
 
+  renderAssignUserBtn() {
+    const { role } = this.props.current_user.data;
+
+    if (role === 'ADMIN') {
+      return null;
+    }
+
+    return (
+      <Button
+        type='primary'
+        className={styles.AssignUserBtn}
+        onClick={() => this.setState({ is_visible: true })}
+      >
+        Assign User
+      </Button>
+    );
+  }
+
   render() {
     return (
       <div>
         <Title level={3}>User Management</Title>
-        <Button
-          type='primary'
-          className={styles.AssignUserBtn}
-          onClick={() => this.setState({ is_visible: true })}
-        >
-          Assign User
-        </Button>
+        {this.renderAssignUserBtn()}
         {this.renderUsersTable()}
         {this.renderUsersModal()}
       </div>
