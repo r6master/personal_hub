@@ -15,48 +15,54 @@ class FileData extends Component {
   renderButtons() {
     const { data } = this.props.file_data;
     const { type_id } = this.props.file_list;
+    const { role } = this.props.current_user.data;
     const token = localStorage.getItem('token');
 
     if (data.id) {
-      return (
-        <>
-          <Button
-            type='primary'
-            icon='download'
-            onClick={async () => {
-              this.setState({ is_downloading: true });
-              try {
-                const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`,
-                  {
-                    headers: { Authorization: `Bearer ${token}` },
-                    onDownloadProgress: ProgressEvent => this.setState({ download_progress: ProgressEvent.loaded / ProgressEvent.total * 100 }),
-                    dataType: 'binary',
-                    processData: false,
-                    responseType: 'arraybuffer'
-                  });
-                this.setState({ is_downloading: false });
-                return fileDownload(request.data, `${data.id}.zip`);
-              } catch (err) {
-                this.setState({ is_downloading: false });
-                return message.error('No physical file on server to download');
-              }
-            }}
-          />
-          <Button
-            type='danger'
-            icon='delete'
-            onClick={() => this.props.deleteFile(type_id, data.id, async () => {
-              if (this.props.file_list.error_msg) {
-                message.error(this.props.file_list.error_msg);
-                return await this.props.fetchFileList(type_id);
-              } else {
-                message.success(`${data.id} has been deleted successfully`);
-                return await this.props.fetchFileList(type_id);
-              }
-            })}
-          />
-        </>
-      );
+      return [
+        <Button
+          ghost
+          type='primary'
+          icon='download'
+          onClick={async () => {
+            this.setState({ is_downloading: true });
+            try {
+              const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`,
+                {
+                  headers: { Authorization: `Bearer ${token}` },
+                  onDownloadProgress: ProgressEvent => this.setState({ download_progress: ProgressEvent.loaded / ProgressEvent.total * 100 }),
+                  dataType: 'binary',
+                  processData: false,
+                  responseType: 'arraybuffer'
+                });
+              this.setState({ is_downloading: false });
+              return fileDownload(request.data, `${data.id}.zip`);
+            } catch (err) {
+              this.setState({ is_downloading: false });
+              return message.error('No physical file on server to download');
+            }
+          }}
+        >
+          Download
+        </Button>,
+        <Button
+          ghost
+          type='danger'
+          icon='delete'
+          disabled={role === 'VIEWER' ? true : false}
+          onClick={() => this.props.deleteFile(type_id, data.id, async () => {
+            if (this.props.file_list.error_msg) {
+              message.warning(this.props.file_list.error_msg);
+              return await this.props.fetchFileList(type_id);
+            } else {
+              message.success(`${data.id} has been deleted successfully`);
+              return await this.props.fetchFileList(type_id);
+            }
+          })}
+        >
+          Delete
+          </Button>
+      ];
     }
 
     return null;
@@ -77,18 +83,40 @@ class FileData extends Component {
     const { data } = this.props.file_data;
     const { type_id } = this.props.file_list;
 
+    if (Object.entries(data).length === 0) {
+      return (
+        <Card title={'Preview'}>
+          <Typography>Please select a file to see its details</Typography>
+        </Card>
+      );
+    }
+
     // Render preview card only when file data is available
     if (data) {
       return (
         <Card
-          title='Preview'
-          cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
+          title={data.name}
+          actions={this.renderButtons()}
+        // cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? null : <Typography>Resource Name: {data.name}</Typography>}
-          <Typography>Scenario Name: {data.name}</Typography>
-          <Typography>Creator: {data.creator_id}</Typography>
           <Typography>ID: {data.id}</Typography>
-          {this.renderButtons()}
+          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? null : (
+            <>
+              <Typography>Scenario ID: {data.scenario_id}</Typography>
+              <Typography>File Size: {data.file_size}</Typography>
+            </>
+          )}
+          <Typography>Description: {data.description}</Typography>
+          <Typography>Company: {data.company}</Typography>
+          <Typography>Creator: {data.user_name}</Typography>
+          <Typography>Time Created: {data.time_created}</Typography>
+          <Typography>Resources:
+          {data.resource_id ? (
+              <ul>
+                {data.resource_id.map(item => <li key={item}>{item}</li>)}
+              </ul>
+            ) : null}
+          </Typography>
         </Card>
       );
     }
@@ -105,8 +133,9 @@ class FileData extends Component {
   }
 }
 
-function mapStateToProps({ file_data, file_list }) {
+function mapStateToProps({ current_user, file_data, file_list }) {
   return {
+    current_user,
     file_data,
     file_list
   };

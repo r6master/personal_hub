@@ -2,14 +2,19 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout } from 'antd';
-import Home from './Home/Home';
-import UserPage from './UserPage/UserPage';
+import Scenario from './Scenario/Scenario';
+import Resource from './Resource/Resource';
+import Company from './Company/Company';
+import Group from './Group/Group';
+import Users from './Users/Users';
+import Profile from './Profile/Profile';
 import LoginPage from './LoginPage/LoginPage';
 import SignupPage from './SignupPage/SignupPage';
 import Sidebar from './Sidebar/Sidebar';
 import ContentLayout from './ContentLayout/ContentLayout';
 import { fetchCurrentUserData } from '../actions';
 import requireAuth from '../utils/requireAuth';
+import requireAdmin from '../utils/requireAdmin';
 
 class App extends Component {
   componentDidMount() {
@@ -31,7 +36,7 @@ class App extends Component {
 
                   // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the login page
                   if (data) {
-                    return <Redirect to='/contents' />;
+                    return <Redirect to='/cms/scenario' />;
                   } else {
                     return <LoginPage />;
                   }
@@ -45,14 +50,18 @@ class App extends Component {
 
                   // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the signup page
                   if (data) {
-                    return <Redirect to='/contents' />;
+                    return <Redirect to='/cms/scenario' />;
                   } else {
                     return <SignupPage />;
                   }
                 }}
               />
-              <Route exact path='/contents' component={requireAuth(Home)} />
-              <Route exact path='/user' component={requireAuth(UserPage)} />
+              <Route exact path='/cms/scenario' component={requireAuth(Scenario)} />
+              <Route exact path='/cms/resource' component={requireAuth(Resource)} />
+              <Route exact path='/setting/company' component={requireAdmin(Company)} />
+              <Route exact path='/setting/group' component={requireAdmin(Group)} />
+              <Route exact path='/setting/users' component={requireAdmin(Users)} />
+              <Route exact path='/setting/profile' component={requireAuth(Profile)} />
             </Switch>
           </ContentLayout>
         </Layout>

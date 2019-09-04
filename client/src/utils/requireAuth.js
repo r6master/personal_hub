@@ -33,5 +33,5 @@ export default ChildComponent => {
     return { current_user };
   };
 
-  return withRouter(connect(mapStateToProps, null)(ComposedComponent));
+  return withRouter(connect(mapStateToProps)(ComposedComponent));
 }

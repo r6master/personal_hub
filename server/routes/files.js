@@ -54,7 +54,7 @@ module.exports = app => {
   });
 
   app.post('/api/files', passport.authenticate('jwt', { session: false }), (req, res) => {
-    upload(req, res, err => {
+    upload(req, res, async err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
         return res.status(400).send('Multer error has occured while trying to upload');
@@ -70,17 +70,17 @@ module.exports = app => {
       const scenario_promise = [];
       const scenario_resource_promise = [];
       const resource_promise = [];
-      let type_id;
+      let file_type_id;
 
       req.files.forEach(({ path, mimetype, originalname }) => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const { id, type_name, class_name, name } = metadata;
+          const { id, type_name, class_name, name, user_name, company, time_created, description } = metadata;
 
           if (type_name === 'Element.Guide') {
             const { resource_id } = metadata;
-            type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
+            file_type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
 
             // Push data to scenario_promise array to invoke the query function later
             scenario_promise.push({
@@ -88,7 +88,11 @@ module.exports = app => {
               type_name,
               class_name,
               name,
-              creator_id: req.user.first_name,
+              user_name,
+              company,
+              time_created,
+              description,
+              resource_id,
               fn: query.save_scenario_data
             });
 
@@ -97,24 +101,33 @@ module.exports = app => {
               scenario_resource_promise.push({
                 scenario_id: id,
                 resource_id,
-                fn: query.save_scenario_resource
+                fn: query.save_scenario_resource_data
               });
             });
           } else {
             if (type_name === 'Resource.Model') {
-              type_id = '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
+              file_type_id = '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
             }
 
             if (type_name === 'Resource.Image') {
-              type_id = 'be3cda23-f2cc-4c33-9e40-10a6ffac5977';
+              file_type_id = 'be3cda23-f2cc-4c33-9e40-10a6ffac5977';
             }
+
+            const { scenario_id, type_id, file_size } = metadata;
 
             // Push data to resource_promise array to invoke the query function later
             resource_promise.push({
               id,
+              scenario_id,
+              type_id,
+              user_name,
               type_name,
               class_name,
+              time_created,
+              description,
               name,
+              file_size,
+              company,
               fn: query.save_resource_data
             });
           }
@@ -126,7 +139,7 @@ module.exports = app => {
           const file_id = originalname.split('.')[0];
 
           // Dynamically create the directory of where the uploaded zip files will be saved.
-          const dir = `./files/${type_id}/${file_id}`;
+          const dir = `./files/${file_type_id}/${file_id}`;
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
@@ -147,16 +160,21 @@ module.exports = app => {
       });
 
       // If uploaded file type is scenario, run the promise function that saves scenario data & scenario_resource data
-      if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-        return Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id, path }) => fn(id, type_name, class_name, name, creator_id, path)))
-          .then(() => Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)))
-            .then(() => res.status(201).send(true))
-            .catch(err => res.status(400).send(err.detail)))
-          .catch(err => res.status(400).send(err.detail));
+      if (file_type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
+        try {
+          await Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, user_name, company, time_created, description, resource_id }) => fn(id, type_name, class_name, name, user_name, company, time_created, description, resource_id)));
+          await Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)));
+          return res.status(201).send(true);
+        } catch (err) {
+          return res.status(400).send(err.detail);
+        }
       } else {
-        return Promise.all(resource_promise.map(({ fn, id, type_name, class_name, name, path }) => fn(id, type_name, class_name, name, path)))
-          .then(() => res.status(201).send(true))
-          .catch(err => res.status(400).send(err.detail));
+        try {
+          await Promise.all(resource_promise.map(({ fn, id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name }) => fn(id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name)));
+          return res.status(201).send(true);
+        } catch (err) {
+          return res.status(400).send(err.detail);
+        }
       }
     });
   });
@@ -175,10 +193,19 @@ module.exports = app => {
     const file_type = type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : 'resource';
     const folder = `./files/${type_id}/${id}`;
 
-    try {
-      await query.delete_file_data(id, file_type);
-    } catch (err) {
-      return res.status(400).send(err);
+    if (file_type === 'scenario') {
+      try {
+        await query.delete_scenario_data(id);
+        await query.delete_scenario_resource_data(id);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    } else {
+      try {
+        await query.delete_resource_data(id);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
     }
 
     // Check if the folder you are trying to delete exists
