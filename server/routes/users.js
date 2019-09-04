@@ -24,7 +24,7 @@ module.exports = app => {
 
     try {
       const users = await query.get_user_by_role_company();
-      const without_self = users.rows.filter(({ id }) => req.user.id !== id);
+      const without_self = users.rows.filter(({ id, role }) => req.user.id !== id && role !== 'ADMIN');
 
       if (req.user.role === 'ADMIN') {
         return res.status(200).send(without_self);
