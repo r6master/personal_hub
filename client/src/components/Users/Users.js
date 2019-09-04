@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import axios from 'axios';
 import { Typography, Table, Button, Select } from 'antd';
 import { fetchUsersList, fetchCompanyList } from '../../actions';
 import styles from './Users.module.css';
@@ -40,7 +41,10 @@ class Users extends Component {
         title: 'Company ID',
         key: 'company_id',
         render: ({ id, company_id }) => (
-          <Select defaultValue={company_id} onChange={value => console.log('COMPANY_ID: ', company_id, 'ID: ', id, 'VALUE: ', value)}>
+          <Select defaultValue={company_id} onChange={async company_id => {
+            const token = localStorage.getItem('token');
+            await axios.put('/api/users', { company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+          }}>
             {this.props.company_list.data.map(({ id }) => <Option key={id} value={id}>{id}</Option>)}
           </Select>
         )
@@ -49,7 +53,10 @@ class Users extends Component {
         title: 'Role',
         key: 'role',
         render: ({ id, role, company_id }) => (
-          <Select defaultValue={role} onChange={value => console.log(value, id, company_id)}>
+          <Select defaultValue={role} onChange={async role => {
+            const token = localStorage.getItem('token');
+            await axios.put('/api/users', { role, company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+          }}>
             <Option value='VIEWER'>VIEWER</Option>
             <Option value='CREATOR'>CREATOR</Option>
             <Option value='MANAGER'>MANAGER</Option>
