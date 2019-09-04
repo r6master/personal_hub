@@ -61,7 +61,7 @@ class Users extends Component {
         title: 'Company ID',
         key: 'company_id',
         render: ({ id, company_id, first_name }) => (
-          <Select defaultValue={company_id} onChange={async company_id => {
+          <Select defaultValue={company_id} disabled={this.props.current_user.data.role !== 'ADMIN'} onChange={async company_id => {
             const token = localStorage.getItem('token');
             try {
               await axios.put('/api/users', { company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
