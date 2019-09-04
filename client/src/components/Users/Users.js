@@ -1,17 +1,94 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Typography, Table, Button, Select, message } from 'antd';
-import { fetchUsersList, fetchCompanyList } from '../../actions';
+import { Typography, Table, Button, Select, message, Modal } from 'antd';
+import { fetchUsersList, fetchCompanyList, fetchUsersListWithoutCompany } from '../../actions';
 import styles from './Users.module.css';
 
 const { Title } = Typography;
 const { Option } = Select;
 
 class Users extends Component {
+  state = {
+    is_visible: false
+  };
+
   componentDidMount() {
     this.props.fetchUsersList();
+    this.props.fetchUsersListWithoutCompany();
     this.props.fetchCompanyList();
+  }
+
+  renderUsersModal() {
+    const { data, is_fetching } = this.props.users_without_company;
+    const columns = [
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id'
+      },
+      {
+        title: 'First Name',
+        dataIndex: 'first_name',
+        key: 'first_name'
+      },
+      {
+        title: 'Last Name',
+        dataIndex: 'last_name',
+        key: 'last_name'
+      },
+      {
+        title: 'Email',
+        dataIndex: 'email',
+        key: 'email'
+      },
+      {
+        title: '',
+        key: 'action',
+        render: ({ id, company_id, first_name }) => (
+          <Button
+            type='danger'
+            onClick={async () => {
+              const token = localStorage.getItem('token');
+              try {
+                await axios.put('/api/users', { company_id: this.props.current_user.data.company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+                await this.props.fetchUsersList();
+                await this.props.fetchUsersListWithoutCompany();
+                message.success(`Successfully assigned ${first_name} to company ID: ${this.props.current_user.data.company_id}`);
+              } catch (err) {
+                message.error(err.response.data);
+              }
+            }}
+          >
+            Assign
+          </Button>
+        )
+      }
+    ];
+
+    if (data) {
+      return (
+        <Modal
+          title='Assign User'
+          visible={this.state.is_visible}
+          footer={
+            <Button onClick={() => this.setState({ is_visible: false })}>
+              Close
+            </Button>
+          }
+        >
+          <Table
+            loading={is_fetching}
+            rowKey={record => record.id}
+            columns={columns}
+            dataSource={data}
+            pagination={false}
+          />
+        </Modal>
+      );
+    }
+
+    return null;
   }
 
   renderUsersTable() {
@@ -85,6 +162,7 @@ class Users extends Component {
               try {
                 await axios.put('/api/users', { company_id: null, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
                 await this.props.fetchUsersList();
+                await this.props.fetchUsersListWithoutCompany();
                 message.success(`Successfully removed ${first_name}'s company ID`);
               } catch (err) {
                 message.error(err.response.data);
@@ -116,19 +194,27 @@ class Users extends Component {
     return (
       <div>
         <Title level={3}>User Management</Title>
-        <Button type='primary' className={styles.AssignUserBtn}>Assign User</Button>
+        <Button
+          type='primary'
+          className={styles.AssignUserBtn}
+          onClick={() => this.setState({ is_visible: true })}
+        >
+          Assign User
+        </Button>
         {this.renderUsersTable()}
+        {this.renderUsersModal()}
       </div>
     );
   }
 }
 
-function mapStateToProps({ users, current_user, company_list }) {
+function mapStateToProps({ users, current_user, company_list, users_without_company }) {
   return {
     users,
+    users_without_company,
     current_user,
     company_list
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList })(Users);
+export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchUsersListWithoutCompany })(Users);

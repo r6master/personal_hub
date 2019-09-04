@@ -121,3 +121,14 @@ export const fetchUsersList = () => async dispatch => {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
   }
 };
+
+export const fetchUsersListWithoutCompany = () => async dispatch => {
+  dispatch({ type: types.FETCH_USERS_LIST_WITHOUT_COMPANY_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
+  try {
+    const request = await axios.get('/api/users/no_company', { headers: { Authorization: `Bearer ${token}` } });
+    dispatch({ type: types.FETCH_USERS_LIST_WITHOUT_COMPANY_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_USERS_LIST_WITHOUT_COMPANY_FAIL, payload: err });
+  }
+};

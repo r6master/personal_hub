@@ -6,6 +6,7 @@ import currentUserReducer from './current_user_reducer';
 import authMessageReducer from './auth_message_reducer';
 import companyReducer from './company_reducer';
 import usersReducer from './users_reducer';
+import usersWithoutCompanyReducer from './users_without_company_reducer';
 
 const rootReducer = combineReducers({
   form: formReducer,
@@ -14,7 +15,8 @@ const rootReducer = combineReducers({
   current_user: currentUserReducer,
   auth_message: authMessageReducer,
   company_list: companyReducer,
-  users: usersReducer
+  users: usersReducer,
+  users_without_company: usersWithoutCompanyReducer
 });
 
 export default rootReducer;
