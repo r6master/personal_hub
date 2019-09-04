@@ -1,17 +1,18 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Typography, Table, Button } from 'antd';
+import { Typography, Table, Button, Select } from 'antd';
 import { fetchUsersList } from '../../actions';
 import styles from './Users.module.css';
 
 const { Title } = Typography;
+const { Option } = Select;
 
 class Users extends Component {
   componentDidMount() {
     this.props.fetchUsersList();
   }
 
-  renderUsersList() {
+  renderUsersTable() {
     const { data, is_fetching } = this.props.users;
     const columns = [
       {
@@ -41,8 +42,15 @@ class Users extends Component {
       },
       {
         title: 'Role',
-        dataIndex: 'role',
-        key: 'role'
+        key: 'role',
+        render: ({ id, role, company_id }) => (
+          <Select defaultValue={role} onChange={value => console.log(value, id, company_id)}>
+            <Option value='VIEWER'>VIEWER</Option>
+            <Option value='CREATOR'>CREATOR</Option>
+            <Option value='MANAGER'>MANAGER</Option>
+            {this.props.current_user.data.role === 'ADMIN' ? <Option value='ADMIN'>ADMIN</Option> : null}
+          </Select>
+        )
       },
       {
         title: '',
@@ -74,20 +82,20 @@ class Users extends Component {
   }
 
   render() {
-    console.log(this.props.users);
     return (
       <div>
         <Title level={3}>User Management</Title>
         <Button type='primary' className={styles.AssignUserBtn}>Assign User</Button>
-        {this.renderUsersList()}
+        {this.renderUsersTable()}
       </div>
     );
   }
 }
 
-function mapStateToProps({ users }) {
+function mapStateToProps({ users, current_user }) {
   return {
-    users
+    users,
+    current_user
   };
 };
 
