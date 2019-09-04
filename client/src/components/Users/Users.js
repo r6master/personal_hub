@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Typography, Table, Button, Select } from 'antd';
-import { fetchUsersList } from '../../actions';
+import { fetchUsersList, fetchCompanyList } from '../../actions';
 import styles from './Users.module.css';
 
 const { Title } = Typography;
@@ -10,6 +10,7 @@ const { Option } = Select;
 class Users extends Component {
   componentDidMount() {
     this.props.fetchUsersList();
+    this.props.fetchCompanyList();
   }
 
   renderUsersTable() {
@@ -37,8 +38,12 @@ class Users extends Component {
       },
       {
         title: 'Company ID',
-        dataIndex: 'company_id',
-        key: 'company_id'
+        key: 'company_id',
+        render: ({ id, company_id }) => (
+          <Select defaultValue={company_id} onChange={value => console.log('COMPANY_ID: ', company_id, 'ID: ', id, 'VALUE: ', value)}>
+            {this.props.company_list.data.map(({ id }) => <Option key={id} value={id}>{id}</Option>)}
+          </Select>
+        )
       },
       {
         title: 'Role',
@@ -92,11 +97,12 @@ class Users extends Component {
   }
 }
 
-function mapStateToProps({ users, current_user }) {
+function mapStateToProps({ users, current_user, company_list }) {
   return {
     users,
-    current_user
+    current_user,
+    company_list
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList })(Users);
+export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList })(Users);
