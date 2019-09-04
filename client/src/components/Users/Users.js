@@ -45,15 +45,15 @@ class Users extends Component {
       {
         title: '',
         key: 'action',
-        render: ({ id, company_id, first_name }) => (
+        render: ({ id, first_name }) => (
           <Button
             type='danger'
             onClick={async () => {
               const token = localStorage.getItem('token');
               try {
                 await axios.put('/api/users', { company_id: this.props.current_user.data.company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
-                await this.props.fetchUsersList();
                 await this.props.fetchUsersListWithoutCompany();
+                await this.props.fetchUsersList();
                 message.success(`Successfully assigned ${first_name} to company ID: ${this.props.current_user.data.company_id}`);
               } catch (err) {
                 message.error(err.response.data);
