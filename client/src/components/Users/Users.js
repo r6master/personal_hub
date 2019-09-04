@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Typography, Table, Button } from 'antd';
 import { fetchUsersList } from '../../actions';
+import styles from './Users.module.css';
 
 const { Title } = Typography;
 
@@ -51,7 +52,7 @@ class Users extends Component {
             type='danger'
             onClick={() => console.log(id)}
           >
-            Delete
+            Remove
           </Button>
         )
       }
@@ -77,6 +78,7 @@ class Users extends Component {
     return (
       <div>
         <Title level={3}>User Management</Title>
+        <Button type='primary' className={styles.AssignUserBtn}>Assign User</Button>
         {this.renderUsersList()}
       </div>
     );

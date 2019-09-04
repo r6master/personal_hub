@@ -1,0 +1,6 @@
+.AssignUserBtn {
+    float: right;
+    position: relative;
+    z-index: 1000;
+    margin-bottom: 1em;
+}
