@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Typography, Table, Button, Select, message, Modal } from 'antd';
-import { fetchUsersList, fetchCompanyList } from '../../actions';
+import { fetchUsersList, fetchCompanyList, resetUserData } from '../../actions';
 import UserSearchForm from '../UserSearchForm/UserSearchForm';
 import styles from './Users.module.css';
 
@@ -19,10 +19,49 @@ class Users extends Component {
     this.props.fetchCompanyList();
   }
 
+  componentWillUnmount() {
+    this.props.resetUserData();
+  }
+
   renderUsersModal() {
+    const { data, is_fetching } = this.props.user;
+    const columns = [
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id'
+      },
+      {
+        title: 'First Name',
+        dataIndex: 'first_name',
+        key: 'first_name'
+      },
+      {
+        title: 'Last Name',
+        dataIndex: 'last_name',
+        key: 'last_name'
+      },
+      {
+        title: 'Email',
+        dataIndex: 'email',
+        key: 'email'
+      },
+      {
+        title: 'Role',
+        dataIndex: 'role',
+        key: 'role'
+      },
+      {
+        title: 'Company ID',
+        dataIndex: 'company_id',
+        key: 'company_id'
+      }
+    ];
+
     return (
       <Modal
         title='Assign User'
+        className={styles.AssignUserModal}
         visible={this.state.is_visible}
         onCancel={() => this.setState({ is_visible: false })}
         footer={
@@ -32,6 +71,15 @@ class Users extends Component {
         }
       >
         <UserSearchForm />
+        {data.length > 0 ? (
+          <Table
+            loading={is_fetching}
+            rowKey={record => record.id}
+            columns={columns}
+            dataSource={data}
+            pagination={false}
+          />
+        ) : null}
       </Modal>
     );
   }
@@ -164,12 +212,13 @@ class Users extends Component {
   }
 }
 
-function mapStateToProps({ users, current_user, company_list }) {
+function mapStateToProps({ user, users, current_user, company_list }) {
   return {
+    user,
     users,
     current_user,
     company_list
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList })(Users);
+export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, resetUserData })(Users);

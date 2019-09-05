@@ -4,11 +4,12 @@ import { withRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
 import { Input } from 'antd';
+import { fetchUser } from '../../actions';
 const { Search } = Input;
 
 class UserSearchForm extends Component {
     formSubmit = ({ email }) => {
-        console.log(email);
+        this.props.fetchUser(email);
         this.props.reset();
     };
 
@@ -26,7 +27,7 @@ class UserSearchForm extends Component {
     render() {
         const { handleSubmit } = this.props;
         return (
-            <form onSubmit={handleSubmit(this.formSubmit)}>
+            <form onSubmit={handleSubmit(this.formSubmit)} style={{ marginBottom: '1em' }}>
                 <Field
                     name='email'
                     component={this.renderInput}
@@ -44,4 +45,4 @@ function validate(value) {
     return errors;
 };
 
-export default compose(withRouter, reduxForm({ validate, form: 'email' }), connect(null))(UserSearchForm);
+export default compose(withRouter, reduxForm({ validate, form: 'email' }), connect(null, { fetchUser }))(UserSearchForm);

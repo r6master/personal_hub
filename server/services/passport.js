@@ -15,7 +15,7 @@ passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
   try {
     // Find user by email from db and get user's company & role
     const user = await query.get_user_by_value('email', payload.email);
-    const user_role_company = await query.get_user_by_role_company_by_id(payload.id);
+    const user_role_company = await query.get_user_by_role_company_by_value('id', payload.id);
 
     // Merge user & user_role_company objects into one
     const user_data = { ...user.rows[0], ...user_role_company.rows[0] };

@@ -2,6 +2,22 @@ const passport = require('passport');
 const query = require('../query');
 
 module.exports = app => {
+  // Get user with matching email
+  app.get('/api/user', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
+    try {
+      const user = await query.get_user_by_role_company_by_value('email', req.query.email);
+      console.log(user.rows);
+      return res.status(200).send(user.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  // Get all users who are not assigned to a company
   app.get('/api/users/no_company', passport.authenticate('jwt', { session: false }), async (req, res) => {
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
@@ -17,6 +33,7 @@ module.exports = app => {
     }
   });
 
+  // Get all users from the database
   app.get('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');

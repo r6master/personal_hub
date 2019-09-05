@@ -1,3 +1,7 @@
 .AssignUserBtn {
     margin-bottom: 1em;
 }
+
+.AssignUserModal {
+    width: 60% !important;
+}
