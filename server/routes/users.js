@@ -9,7 +9,7 @@ module.exports = app => {
     }
 
     try {
-      const user = await query.get_user_by_role_company_by_value('email', req.query.email);
+      const user = await query.get_user_by_value('email', req.query.email);
       return res.status(200).send(user.rows);
     } catch (err) {
       return res.status(400).send(err);

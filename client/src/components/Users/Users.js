@@ -43,16 +43,6 @@ class Users extends Component {
         key: 'email'
       },
       {
-        title: 'Role',
-        dataIndex: 'role',
-        key: 'role'
-      },
-      {
-        title: 'Company ID',
-        dataIndex: 'company_id',
-        key: 'company_id'
-      },
-      {
         title: '',
         key: 'action',
         render: ({ id, first_name }) => (
