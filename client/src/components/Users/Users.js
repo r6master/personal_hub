@@ -64,6 +64,7 @@ class Users extends Component {
               try {
                 await axios.post('/api/user', { company_id, user_id: id, role: 'VIEWER' }, { headers: { Authorization: `Bearer ${token}` } });
                 await this.props.fetchUsersList();
+                this.setState({ is_visible: false });
                 message.success(`Successfully assigned ${first_name} to Company ID: ${company_id}`);
               } catch (err) {
                 message.error(err.response.data);
