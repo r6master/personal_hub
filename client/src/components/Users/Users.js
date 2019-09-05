@@ -19,10 +19,6 @@ class Users extends Component {
     this.props.fetchCompanyList();
   }
 
-  componentWillUnmount() {
-    this.props.resetUserData();
-  }
-
   renderUsersModal() {
     const { data, is_fetching } = this.props.user;
     const columns = [
@@ -55,6 +51,28 @@ class Users extends Component {
         title: 'Company ID',
         dataIndex: 'company_id',
         key: 'company_id'
+      },
+      {
+        title: '',
+        key: 'action',
+        render: ({ id, first_name }) => (
+          <Button
+            type='primary'
+            onClick={async () => {
+              const token = localStorage.getItem('token');
+              const { company_id } = this.props.current_user.data;
+              try {
+                await axios.post('/api/user', { company_id, user_id: id, role: 'VIEWER' }, { headers: { Authorization: `Bearer ${token}` } });
+                await this.props.fetchUsersList();
+                message.success(`Successfully assigned ${first_name} to Company ID: ${company_id}`);
+              } catch (err) {
+                message.error(err.response.data);
+              }
+            }}
+          >
+            Assign
+          </Button>
+        )
       }
     ];
 
@@ -63,12 +81,11 @@ class Users extends Component {
         title='Assign User'
         className={styles.AssignUserModal}
         visible={this.state.is_visible}
-        onCancel={() => this.setState({ is_visible: false })}
-        footer={
-          <Button onClick={() => this.setState({ is_visible: false })}>
-            Close
-          </Button>
-        }
+        onCancel={() => {
+          this.setState({ is_visible: false });
+          this.props.resetUserData();
+        }}
+        footer={null}
       >
         <UserSearchForm />
         {data.length > 0 ? (
