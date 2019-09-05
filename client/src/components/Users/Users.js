@@ -1,13 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Typography, Table, Button, Select, message, Modal, Input } from 'antd';
+import { Typography, Table, Button, Select, message, Modal } from 'antd';
 import { fetchUsersList, fetchCompanyList } from '../../actions';
+import UserSearchForm from '../UserSearchForm/UserSearchForm';
 import styles from './Users.module.css';
 
 const { Title } = Typography;
 const { Option } = Select;
-const { Search } = Input;
 
 class Users extends Component {
   state = {
@@ -31,9 +31,7 @@ class Users extends Component {
           </Button>
         }
       >
-        <Search
-          placeholder='Email Address'
-        />
+        <UserSearchForm />
       </Modal>
     );
   }
