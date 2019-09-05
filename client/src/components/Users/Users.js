@@ -96,9 +96,9 @@ class Users extends Component {
     const { data, is_fetching } = this.props.users;
     const columns = [
       {
-        title: 'ID',
-        dataIndex: 'id',
-        key: 'id'
+        title: 'User ID',
+        dataIndex: 'user_id',
+        key: 'user_id'
       },
       {
         title: 'First Name',
@@ -118,11 +118,11 @@ class Users extends Component {
       {
         title: 'Role',
         key: 'role',
-        render: ({ id, role, company_id, first_name }) => (
+        render: ({ id, user_id, role, company_id, first_name }) => (
           <Select defaultValue={role} onChange={async role => {
             const token = localStorage.getItem('token');
             try {
-              await axios.put('/api/users', { role, company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+              await axios.put('/api/users', { role, company_id, user_id, id }, { headers: { Authorization: `Bearer ${token}` } });
               message.success(`Updated ${first_name}'s role to ${role}`);
             } catch (err) {
               message.error(err.response.data);
@@ -138,11 +138,11 @@ class Users extends Component {
       {
         title: 'Company ID',
         key: 'company_id',
-        render: ({ id, company_id, first_name }) => (
+        render: ({ id, user_id, company_id, first_name }) => (
           <Select defaultValue={company_id} disabled={this.props.current_user.data.role !== 'ADMIN'} onChange={async company_id => {
             const token = localStorage.getItem('token');
             try {
-              await axios.put('/api/users', { company_id, user_id: id }, { headers: { Authorization: `Bearer ${token}` } });
+              await axios.put('/api/users', { company_id, user_id, id }, { headers: { Authorization: `Bearer ${token}` } });
               message.success(`Updated ${first_name}'s company ID to ${company_id}`);
             } catch (err) {
               message.error(err.response.data);

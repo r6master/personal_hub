@@ -18,7 +18,7 @@ const content_pool = new Pool({
 const query = {
   get_all_users: () => user_pool.query('SELECT * FROM users'),
   get_user_by_value: (key, value) => user_pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
-  get_user_by_role_company: () => user_pool.query('SELECT US.id, US.email, US.first_name, US.last_name, UA.company_id, UA.role FROM users AS US INNER JOIN user_auth AS UA ON US.id = UA.user_id'),
+  get_user_by_role_company: () => user_pool.query('SELECT UA.id, US.id as user_id, US.email, US.first_name, US.last_name, UA.company_id, UA.role FROM users AS US INNER JOIN user_auth AS UA ON US.id = UA.user_id'),
   get_user_by_role_company_by_value: (key, value) => user_pool.query(`SELECT US.id, US.email, US.first_name, US.last_name, UA.company_id, UA.role FROM users AS US INNER JOIN user_auth AS UA ON US.id = UA.user_id WHERE US.${key} = $1`, [value]),
   create_users_table: () => user_pool.query(`CREATE TABLE IF NOT EXISTS users (id serial PRIMARY KEY, email VARCHAR (255) NOT NULL, password VARCHAR (255) NOT NULL, first_name VARCHAR (255) NOT NULL, last_name VARCHAR (255) NOT NULL, role VARCHAR (255) DEFAULT 'user')`),
   create_device_sequence: () => user_pool.query('CREATE SEQUENCE IF NOT EXISTS device_seq'),
@@ -44,8 +44,8 @@ const query = {
   delete_resource_data: id => content_pool.query(`DELETE FROM resource WHERE id = $1`, [id]),
   delete_scenario_resource_data: id => content_pool.query('DELETE FROM scenario_resource WHERE scenario_id = $1', [id]),
   delete_company_data: id => content_pool.query('DELETE FROM company WHERE id = $1', [id]),
-  update_user_company_id: (company_id, user_id) => user_pool.query('UPDATE user_auth SET company_id = $1 WHERE user_id = $2', [company_id, user_id]),
-  update_user_role: (role, user_id, company_id) => user_pool.query('UPDATE user_auth SET role = $1 WHERE user_id = $2 AND company_id = $3', [role, user_id, company_id])
+  update_user_company_id: (company_id, user_id, id) => user_pool.query('UPDATE user_auth SET company_id = $1 WHERE user_id = $2 AND id = $3 ', [company_id, user_id, id]),
+  update_user_role: (role, user_id, company_id, id) => user_pool.query('UPDATE user_auth SET role = $1 WHERE user_id = $2 AND company_id = $3 AND id = $4', [role, user_id, company_id, id])
 };
 
 module.exports = query;
