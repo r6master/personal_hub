@@ -5,10 +5,10 @@ const query = require('../query');
 
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
-    const { id, email, first_name, last_name } = req.user.rows[0];
+    const { id, email, first_name, last_name, role, company_id } = req.user.rows[0];
 
     // Issue token after login
-    jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
+    jwt.sign({ id, email, first_name, last_name, role, company_id }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
       if (err) {
         return res.status(400).send(err);
       } else {
@@ -31,14 +31,11 @@ module.exports = app => {
           } else {
             try {
               // Create new user into users table
-              const new_user = await query.create_user(email, hash, first_name, last_name);
-              const { id } = new_user.rows[0];
-
-              // Assign company id as null and role as viewer
-              await query.create_user_auth(id, null, 'VIEWER');
+              const new_user = await query.create_user(email, hash, first_name, last_name, 'VIEWER', null);
+              const { id, role, company_id } = new_user.rows[0];
 
               // Issue token after signup
-              jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
+              jwt.sign({ id, email, first_name, last_name, role, company_id }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
                 if (err) {
                   return res.status(400).send(err);
                 } else {

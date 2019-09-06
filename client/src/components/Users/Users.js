@@ -19,7 +19,7 @@ class Users extends Component {
     this.props.fetchCompanyList();
   }
 
-  renderUsersModal() {
+  renderAssignUsersModal() {
     const { data, is_fetching } = this.props.user;
     const columns = [
       {
@@ -52,12 +52,12 @@ class Users extends Component {
               const token = localStorage.getItem('token');
               const { company_id } = this.props.current_user.data;
               try {
-                await axios.post('/api/user', { company_id, user_id: id, role: 'VIEWER' }, { headers: { Authorization: `Bearer ${token}` } });
+                await axios.put('/api/user', { company_id, id }, { headers: { Authorization: `Bearer ${token}` } });
                 await this.props.fetchUsersList();
                 this.setState({ is_visible: false });
                 message.success(`Successfully assigned ${first_name} to Company ID: ${company_id}`);
               } catch (err) {
-                message.error(err.response.data);
+                message.error(err.response.statusText);
               }
             }}
           >
@@ -96,9 +96,9 @@ class Users extends Component {
     const { data, is_fetching } = this.props.users;
     const columns = [
       {
-        title: 'User ID',
-        dataIndex: 'user_id',
-        key: 'user_id'
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id'
       },
       {
         title: 'First Name',
@@ -118,14 +118,14 @@ class Users extends Component {
       {
         title: 'Role',
         key: 'role',
-        render: ({ id, user_id, role, company_id, first_name }) => (
-          <Select defaultValue={role} onChange={async role => {
+        render: ({ id, role, first_name }) => (
+          <Select defaultValue={role} onChange={async value => {
             const token = localStorage.getItem('token');
             try {
-              await axios.put('/api/users', { role, company_id, user_id, id }, { headers: { Authorization: `Bearer ${token}` } });
-              message.success(`Updated ${first_name}'s role to ${role}`);
+              await axios.put('/api/users', { role: value, id }, { headers: { Authorization: `Bearer ${token}` } });
+              message.success(`Updated ${first_name}'s role to ${value}`);
             } catch (err) {
-              message.error(err.response.data);
+              message.error(err.response.statusText);
             }
           }}>
             <Option value='VIEWER'>VIEWER</Option>
@@ -138,14 +138,14 @@ class Users extends Component {
       {
         title: 'Company ID',
         key: 'company_id',
-        render: ({ id, user_id, company_id, first_name }) => (
-          <Select defaultValue={company_id} disabled={this.props.current_user.data.role !== 'ADMIN'} onChange={async company_id => {
+        render: ({ id, company_id, first_name }) => (
+          <Select defaultValue={company_id} disabled={this.props.current_user.data.role !== 'ADMIN'} onChange={async value => {
             const token = localStorage.getItem('token');
             try {
-              await axios.put('/api/users', { company_id, user_id, id }, { headers: { Authorization: `Bearer ${token}` } });
-              message.success(`Updated ${first_name}'s company ID to ${company_id}`);
+              await axios.put('/api/users', { company_id: value, id }, { headers: { Authorization: `Bearer ${token}` } });
+              message.success(`Updated ${first_name}'s company ID to ${value}`);
             } catch (err) {
-              message.error(err.response.data);
+              message.error(err.response.statusText);
             }
           }}>
             {this.props.company_list.data.map(({ id }) => <Option key={id} value={id}>{id}</Option>)}
@@ -214,7 +214,7 @@ class Users extends Component {
         <Title level={3}>User Management</Title>
         {this.renderAssignUserBtn()}
         {this.renderUsersTable()}
-        {this.renderUsersModal()}
+        {this.renderAssignUsersModal()}
       </div>
     );
   }

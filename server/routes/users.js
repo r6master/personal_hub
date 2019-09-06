@@ -17,15 +17,15 @@ module.exports = app => {
   });
 
   // Update user's company id
-  app.post('/api/user', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { role, company_id, user_id } = req.body;
+  app.put('/api/user', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { company_id, id } = req.body;
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
     }
 
     try {
-      await query.create_user_auth(user_id, company_id, role);
-      return res.status(200).send(`User ID ${user_id}'s company id has been updated`);
+      await query.update_user_company_id(company_id, id);
+      return res.status(200).send(`User ID ${id}'s company id has been updated`);
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -38,7 +38,7 @@ module.exports = app => {
     }
 
     try {
-      const users = await query.get_user_by_role_company();
+      const users = await query.get_all_users();
       const without_self = users.rows.filter(({ id, role }) => req.user.id !== id && role !== 'ADMIN');
 
       if (req.user.role === 'ADMIN') {
@@ -56,20 +56,20 @@ module.exports = app => {
 
   // Update users role and/or company id
   app.put('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { role, company_id, user_id, id } = req.body;
+    const { role, company_id, id } = req.body;
 
     if (req.user.role === 'ADMIN' || req.user.role === 'MANAGER') {
       if (role) {
         try {
-          await query.update_user_role(role, user_id, company_id, id);
-          return res.status(200).send(`User ID ${user_id}'s role has been updated`);
+          await query.update_user_role(role, id);
+          return res.status(200).send(`User ID ${id}'s role has been updated`);
         } catch (err) {
           return res.status(400).send(err);
         }
       } else {
         try {
-          await query.update_user_company_id(company_id, user_id, id);
-          return res.status(200).send(`User ID ${user_id}'s company id has been updated`);
+          await query.update_user_company_id(company_id, id);
+          return res.status(200).send(`User ID ${id}'s company id has been updated`);
         } catch (err) {
           return res.status(400).send(err);
         }

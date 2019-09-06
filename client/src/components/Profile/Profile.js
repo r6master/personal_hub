@@ -14,7 +14,7 @@ class Profile extends Component {
     if (data) {
       return (
         <div className={styles.InfoContainer}>
-          <Title level={4}>User ID: {data.user_id}</Title>
+          <Title level={4}>User ID: {data.id}</Title>
           <Title level={4}>Email: {data.email}</Title>
           <Title level={4}>First Name: {data.first_name}</Title>
           <Title level={4}>Last Name: {data.last_name}</Title>

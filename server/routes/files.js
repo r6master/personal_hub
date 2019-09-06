@@ -76,10 +76,10 @@ module.exports = app => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const { id, type_name, class_name, name, user_name, company, time_created, description } = metadata;
+          const { id, type_name, class_name, name, creator_id, company_id, time_created, description } = metadata;
 
           if (type_name === 'Element.Guide') {
-            const { resource_id } = metadata;
+            const { resource_id, is_public } = metadata;
             file_type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
 
             // Push data to scenario_promise array to invoke the query function later
@@ -88,11 +88,11 @@ module.exports = app => {
               type_name,
               class_name,
               name,
-              user_name,
-              company,
+              creator_id,
               time_created,
               description,
-              resource_id,
+              is_public,
+              company_id,
               fn: query.save_scenario_data
             });
 
@@ -113,21 +113,15 @@ module.exports = app => {
               file_type_id = 'be3cda23-f2cc-4c33-9e40-10a6ffac5977';
             }
 
-            const { scenario_id, type_id, file_size } = metadata;
+            const { type_id } = metadata;
 
             // Push data to resource_promise array to invoke the query function later
             resource_promise.push({
               id,
-              scenario_id,
               type_id,
-              user_name,
               type_name,
               class_name,
-              time_created,
-              description,
               name,
-              file_size,
-              company,
               fn: query.save_resource_data
             });
           }
@@ -162,7 +156,7 @@ module.exports = app => {
       // If uploaded file type is scenario, run the promise function that saves scenario data & scenario_resource data
       if (file_type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
         try {
-          await Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, user_name, company, time_created, description, resource_id }) => fn(id, type_name, class_name, name, user_name, company, time_created, description, resource_id)));
+          await Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id, time_created, description, is_public, company_id }) => fn(id, type_name, class_name, name, creator_id, time_created, description, is_public, company_id)));
           await Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)));
           return res.status(201).send(true);
         } catch (err) {
@@ -170,7 +164,7 @@ module.exports = app => {
         }
       } else {
         try {
-          await Promise.all(resource_promise.map(({ fn, id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name }) => fn(id, type_name, class_name, name, scenario_id, time_created, description, file_size, company, type_id, user_name)));
+          await Promise.all(resource_promise.map(({ fn, id, type_id, type_name, class_name, name }) => fn(id, type_id, type_name, class_name, name)));
           return res.status(201).send(true);
         } catch (err) {
           return res.status(400).send(err.detail);
