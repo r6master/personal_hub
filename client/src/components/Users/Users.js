@@ -8,6 +8,28 @@ import styles from './Users.module.css';
 
 const { Title } = Typography;
 const { Option } = Select;
+const COLUMNS = [
+  {
+    title: 'ID',
+    dataIndex: 'id',
+    key: 'id'
+  },
+  {
+    title: 'First Name',
+    dataIndex: 'first_name',
+    key: 'first_name'
+  },
+  {
+    title: 'Last Name',
+    dataIndex: 'last_name',
+    key: 'last_name'
+  },
+  {
+    title: 'Email',
+    dataIndex: 'email',
+    key: 'email'
+  }
+];
 
 class Users extends Component {
   state = {
@@ -22,26 +44,7 @@ class Users extends Component {
   renderAssignUsersModal() {
     const { data, is_fetching } = this.props.user;
     const columns = [
-      {
-        title: 'ID',
-        dataIndex: 'id',
-        key: 'id'
-      },
-      {
-        title: 'First Name',
-        dataIndex: 'first_name',
-        key: 'first_name'
-      },
-      {
-        title: 'Last Name',
-        dataIndex: 'last_name',
-        key: 'last_name'
-      },
-      {
-        title: 'Email',
-        dataIndex: 'email',
-        key: 'email'
-      },
+      ...COLUMNS,
       {
         title: '',
         key: 'action',
@@ -79,15 +82,13 @@ class Users extends Component {
         footer={null}
       >
         <UserSearchForm />
-        {data.length > 0 ? (
-          <Table
-            loading={is_fetching}
-            rowKey={record => record.id}
-            columns={columns}
-            dataSource={data}
-            pagination={false}
-          />
-        ) : null}
+        <Table
+          loading={is_fetching}
+          rowKey={record => record.id}
+          columns={columns}
+          dataSource={data}
+          pagination={false}
+        />
       </Modal>
     );
   }
@@ -95,26 +96,7 @@ class Users extends Component {
   renderUsersTable() {
     const { data, is_fetching } = this.props.users;
     const columns = [
-      {
-        title: 'ID',
-        dataIndex: 'id',
-        key: 'id'
-      },
-      {
-        title: 'First Name',
-        dataIndex: 'first_name',
-        key: 'first_name'
-      },
-      {
-        title: 'Last Name',
-        dataIndex: 'last_name',
-        key: 'last_name'
-      },
-      {
-        title: 'Email',
-        dataIndex: 'email',
-        key: 'email'
-      },
+      ...COLUMNS,
       {
         title: 'Role',
         key: 'role',
