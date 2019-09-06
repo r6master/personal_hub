@@ -18,6 +18,7 @@ const content_pool = new Pool({
 const query = {
   get_all_users: () => user_pool.query('SELECT * FROM users'),
   get_user_by_value: (key, value) => user_pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
+  get_user_without_company_by_value: (key, value) => user_pool.query(`SELECT * FROM users WHERE ${key} = $1 AND company_id IS NULL`, [value]),
   create_user: (email, password, first_name, last_name, role, company_id) => user_pool.query('INSERT INTO users (email, password, first_name, last_name, role, company_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [email, password, first_name, last_name, role, company_id]),
   get_company_list: () => content_pool.query('SELECT * FROM company'),
   get_company_by_id: id => content_pool.query('SELECT * FROM company WHERE id = $1', [id]),
