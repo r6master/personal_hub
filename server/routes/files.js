@@ -33,18 +33,18 @@ module.exports = app => {
       return res.status(400).send('Invalid type id. Please check the type id again');
     }
 
-    // If file type is scenario, execute get_scenario_list query
+    // If file type is scenario, execute get scenario query
     if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
-        const scenario_data = await query.get_scenario_list();
+        const scenario_data = req.user.role === 'ADMIN' ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.company_id, req.user.id);
         return res.status(200).send(scenario_data.rows);
       } catch (err) {
-        return res.status(400).send('Could not fetch scenario list');
+        return res.status(400).send(err);
       }
     } else {
       try {
-        // Execute get_resource_list query and filter the list by resource type
-        const resource_data = await query.get_resource_list();
+        // Execute get resource query and filter the list by resource type
+        const resource_data = await query.get_all_resource_list();
         const filtered_data = resource_data.rows.filter(({ type_name }) => type_name === file_data.name);
         return res.status(200).send(filtered_data);
       } catch (err) {
