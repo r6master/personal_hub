@@ -100,24 +100,21 @@ class FileData extends Component {
         // cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
           <Typography>ID: {data.id}</Typography>
-          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? null : (
+          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? (
             <>
-              <Typography>Scenario ID: {data.scenario_id}</Typography>
-              <Typography>File Size: {data.file_size}</Typography>
+              <Typography>Description: {data.description}</Typography>
+              <Typography>Company ID: {data.company_id || 'N/A'}</Typography>
+              <Typography>Creator ID: {data.creator_id}</Typography>
+              <Typography>Time Created: {data.time_created}</Typography>
             </>
-          )}
-          <Typography>Description: {data.description}</Typography>
-          <Typography>Company: {data.company}</Typography>
-          <Typography>Creator: {data.user_name}</Typography>
-          <Typography>Time Created: {data.time_created}</Typography>
-          <Typography>Resources:
-          {data.resource_id ? (
-              <ul>
-                {data.resource_id.map(item => <li key={item}>{item}</li>)}
-              </ul>
-            ) : null}
-          </Typography>
-        </Card>
+          ) : (
+              <>
+                <Typography>Type ID: {data.type_id}</Typography>
+                <Typography>Type Name: {data.type_name}</Typography>
+                <Typography>Class Name: {data.class_name}</Typography>
+              </>
+            )}
+        </Card >
       );
     }
   }

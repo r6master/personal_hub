@@ -121,3 +121,18 @@ export const fetchUsersList = () => async dispatch => {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
   }
 };
+
+export const fetchUser = email => async dispatch => {
+  dispatch({ type: types.FETCH_USER_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
+  try {
+    const request = await axios.get(`/api/user?email=${email}`, { headers: { Authorization: `Bearer ${token}` } });
+    dispatch({ type: types.FETCH_USER_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_USER_FAIL, payload: err });
+  }
+};
+
+export const resetUserData = () => ({
+  type: types.RESET_USER_DATA
+});

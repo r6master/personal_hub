@@ -5,6 +5,7 @@ import fileDataReducer from './file_data_reducer';
 import currentUserReducer from './current_user_reducer';
 import authMessageReducer from './auth_message_reducer';
 import companyReducer from './company_reducer';
+import userReducer from './user_reducer';
 import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
@@ -14,7 +15,8 @@ const rootReducer = combineReducers({
   current_user: currentUserReducer,
   auth_message: authMessageReducer,
   company_list: companyReducer,
-  users: usersReducer
+  user: userReducer,
+  users: usersReducer,
 });
 
 export default rootReducer;
