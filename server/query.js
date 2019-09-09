@@ -21,7 +21,7 @@ const query = {
   get_user_without_company_by_value: (key, value) => user_pool.query(`SELECT * FROM users WHERE ${key} = $1 AND company_id IS NULL`, [value]),
   create_user: (email, password, first_name, last_name, role, company_id) => user_pool.query('INSERT INTO users (email, password, first_name, last_name, role, company_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [email, password, first_name, last_name, role, company_id]),
   get_company_list: () => content_pool.query('SELECT * FROM company'),
-  get_company_by_id: id => content_pool.query('SELECT * FROM company WHERE id = $1', [id]),
+  get_company_by_value: (key, value) => content_pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_all_scenario_list: () => content_pool.query('SELECT * FROM scenario'),
   get_accessible_scenario_per_user: (company_id, user_id) => content_pool.query('SELECT SC.id, SC.company_id, SC.name, SC.time_created, SC.description, SC.creator_id FROM scenario AS SC LEFT OUTER JOIN scenario_access AS SA ON SC.id = SA.scenario_id WHERE SC.is_public = TRUE OR (SC.company_id = $1 OR SA.user_id = $2)', [company_id, user_id]),
   get_all_resource_list: () => content_pool.query('SELECT * FROM resource'),

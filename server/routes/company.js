@@ -12,7 +12,7 @@ module.exports = app => {
       }
     } else {
       try {
-        const company = await query.get_company_by_id(req.query.id);
+        const company = await query.get_company_by_value('id', req.query.id);
         return res.status(200).send(company.rows);
       } catch (err) {
         return res.status(400).send(err);
@@ -24,8 +24,13 @@ module.exports = app => {
     const { id, name, description, domain } = req.body;
 
     try {
-      const new_company = await query.save_company_data(id, name, description, domain);
-      return res.status(201).send(new_company.rows);
+      const company = await query.get_company_by_value('name', name);
+      if (company.rowCount > 0) {
+        return res.status(400).send('Company already exists!');
+      } else {
+        const new_company = await query.save_company_data(id, name.toLowerCase(), description, domain.toLowerCase());
+        return res.status(201).send(new_company.rows);
+      }
     } catch (err) {
       return res.status(400).send(err);
     }

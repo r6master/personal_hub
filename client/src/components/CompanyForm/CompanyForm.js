@@ -18,7 +18,8 @@ class CompanyForm extends Component {
       await this.props.fetchCompanyList();
       message.success('A new company has been added successfully!');
     } catch (err) {
-      message.error(err.response.data);
+      const { data } = err.response;
+      message.error(data.detail || data);
     }
   }
 
