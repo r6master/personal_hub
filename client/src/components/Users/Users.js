@@ -12,22 +12,30 @@ const COLUMNS = [
   {
     title: 'ID',
     dataIndex: 'id',
-    key: 'id'
+    key: 'id',
+    defaultSortOrder: 'ascend',
+    sorter: (a, b) => a.id - b.id
   },
   {
     title: 'First Name',
     dataIndex: 'first_name',
-    key: 'first_name'
+    key: 'first_name',
+    defaultSortOrder: 'ascend',
+    sorter: (a, b) => a.first_name > b.first_name ? 1 : -1
   },
   {
     title: 'Last Name',
     dataIndex: 'last_name',
-    key: 'last_name'
+    key: 'last_name',
+    defaultSortOrder: 'ascend',
+    sorter: (a, b) => a.last_name > b.last_name ? 1 : -1
   },
   {
     title: 'Email',
     dataIndex: 'email',
-    key: 'email'
+    key: 'email',
+    defaultSortOrder: 'ascend',
+    sorter: (a, b) => a.email > b.email ? 1 : -1
   }
 ];
 
