@@ -1,15 +1,19 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Typography } from 'antd';
-import { userLogout } from '../../actions/index';
+import { fetchCompanyList, userLogout } from '../../actions/index';
 import styles from './Profile.module.css';
 
 const { Title } = Typography;
 
 class Profile extends Component {
+  componentDidMount() {
+    this.props.fetchCompanyList();
+  }
+
   renderUserInfo() {
     const { data } = this.props.current_user;
-
+    const company_data = this.props.company_list.data.find(company => company.id === data.company_id);
     // Render user info if user is authenticated
     if (data) {
       return (
@@ -19,7 +23,7 @@ class Profile extends Component {
           <Title level={4}>First Name: {data.first_name}</Title>
           <Title level={4}>Last Name: {data.last_name}</Title>
           <Title level={4}>Role: {data.role}</Title>
-          <Title level={4}>Company: {data.company_id || 'N/A'}</Title>
+          <Title level={4}>Company: {company_data ? company_data.name : 'N/A'}</Title>
           <Button
             block
             type='danger'
@@ -55,10 +59,11 @@ class Profile extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user, company_list }) {
   return {
-    current_user
+    current_user,
+    company_list
   };
 };
 
-export default connect(mapStateToProps, { userLogout })(Profile);
+export default connect(mapStateToProps, { userLogout, fetchCompanyList })(Profile);
