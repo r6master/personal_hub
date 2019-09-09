@@ -173,7 +173,7 @@ class Users extends Component {
           rowKey={record => record.id}
           columns={columns}
           dataSource={data}
-          pagination={false}
+          pagination={{ pageSize: 10 }}
         />
       );
     }
