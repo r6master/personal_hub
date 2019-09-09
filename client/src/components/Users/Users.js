@@ -101,15 +101,19 @@ class Users extends Component {
         title: 'Role',
         key: 'role',
         render: ({ id, role, first_name }) => (
-          <Select defaultValue={role} onChange={async value => {
-            const token = localStorage.getItem('token');
-            try {
-              await axios.put('/api/users', { role: value, id }, { headers: { Authorization: `Bearer ${token}` } });
-              message.success(`Updated ${first_name}'s role to ${value}`);
-            } catch (err) {
-              message.error(err.response.statusText);
-            }
-          }}>
+          <Select
+            defaultValue={role}
+            className={styles.RoleSelect}
+            onChange={async value => {
+              const token = localStorage.getItem('token');
+              try {
+                await axios.put('/api/users', { role: value, id }, { headers: { Authorization: `Bearer ${token}` } });
+                message.success(`Updated ${first_name}'s role to ${value}`);
+              } catch (err) {
+                message.error(err.response.statusText);
+              }
+            }}
+          >
             <Option value='VIEWER'>VIEWER</Option>
             <Option value='CREATOR'>CREATOR</Option>
             <Option value='MANAGER'>MANAGER</Option>
@@ -121,15 +125,20 @@ class Users extends Component {
         title: 'Company',
         key: 'company_id',
         render: ({ id, company_id, first_name }) => (
-          <Select defaultValue={company_id} disabled={this.props.current_user.data.role !== 'ADMIN'} onChange={async value => {
-            const token = localStorage.getItem('token');
-            try {
-              await axios.put('/api/users', { company_id: value, id }, { headers: { Authorization: `Bearer ${token}` } });
-              message.success(`Updated ${first_name}'s company ID to ${value}`);
-            } catch (err) {
-              message.error(err.response.statusText);
-            }
-          }}>
+          <Select
+            defaultValue={company_id}
+            className={styles.CompanySelect}
+            disabled={this.props.current_user.data.role !== 'ADMIN'}
+            onChange={async value => {
+              const token = localStorage.getItem('token');
+              try {
+                await axios.put('/api/users', { company_id: value, id }, { headers: { Authorization: `Bearer ${token}` } });
+                message.success(`Updated ${first_name}'s company ID to ${value}`);
+              } catch (err) {
+                message.error(err.response.statusText);
+              }
+            }}
+          >
             {this.props.company_list.data.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>)}
           </Select>
         )
