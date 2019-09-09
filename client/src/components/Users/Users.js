@@ -118,7 +118,7 @@ class Users extends Component {
         )
       },
       {
-        title: 'Company ID',
+        title: 'Company',
         key: 'company_id',
         render: ({ id, company_id, first_name }) => (
           <Select defaultValue={company_id} disabled={this.props.current_user.data.role !== 'ADMIN'} onChange={async value => {
@@ -130,7 +130,7 @@ class Users extends Component {
               message.error(err.response.statusText);
             }
           }}>
-            {this.props.company_list.data.map(({ id }) => <Option key={id} value={id}>{id}</Option>)}
+            {this.props.company_list.data.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>)}
           </Select>
         )
       },
