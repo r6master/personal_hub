@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Layout, Menu, Icon } from 'antd';
+import { Layout, Menu, Icon, Badge } from 'antd';
 
 const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
@@ -51,14 +51,29 @@ class Sidebar extends Component {
                 key={portal}
                 title={<span>{portal}</span>}
               >
-                {menu.map(({ item, key, icon }) => (
-                  <Item key={key}>
-                    <Link to={`/${key}`}>
-                      <Icon type={icon} />
-                      <span>{item}</span>
-                    </Link>
-                  </Item>
-                ))}
+                {menu.map(({ item, key, icon }) => {
+                  if (key === 'setting/profile') {
+                    return (
+                      <Item key={key}>
+                        <Link to={`/${key}`}>
+                          <Badge count={data.invitation ? data.invitation.length : null} offset={[15, 0]}>
+                            <Icon type={icon} />
+                            <span>{item}</span>
+                          </Badge>
+                        </Link>
+                      </Item>
+                    );
+                  } else {
+                    return (
+                      <Item key={key}>
+                        <Link to={`/${key}`}>
+                          <Icon type={icon} />
+                          <span>{item}</span>
+                        </Link>
+                      </Item>
+                    );
+                  }
+                })}
               </SubMenu>
             ))}
           </Menu>
