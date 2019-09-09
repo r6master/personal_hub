@@ -34,7 +34,8 @@ const query = {
   delete_scenario_resource_data: id => content_pool.query('DELETE FROM scenario_resource WHERE scenario_id = $1', [id]),
   delete_company_data: id => content_pool.query('DELETE FROM company WHERE id = $1', [id]),
   update_user_company_id: (company_id, id) => user_pool.query('UPDATE users SET company_id = $1 WHERE id = $2 ', [company_id, id]),
-  update_user_role: (role, id) => user_pool.query('UPDATE users SET role = $1 WHERE id = $2', [role, id])
+  update_user_role: (role, id) => user_pool.query('UPDATE users SET role = $1 WHERE id = $2', [role, id]),
+  update_user_invitation: (id, data) => user_pool.query('UPDATE users SET invitation = array_append(invitation, $2) WHERE id = $1', [id, data])
 };
 
 module.exports = query;

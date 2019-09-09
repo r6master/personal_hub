@@ -24,7 +24,7 @@ class UsersModal extends Component {
         className={styles.AssignUserBtn}
         onClick={() => this.setState({ is_visible: true })}
       >
-        Assign User
+        Invite User
       </Button>
     );
   }
@@ -60,19 +60,19 @@ class UsersModal extends Component {
             type='primary'
             onClick={async () => {
               const token = localStorage.getItem('token');
-              const { company_id } = this.props.current_user.data;
+              const { data } = this.props.current_user;
               try {
-                await axios.put('/api/user', { company_id, id }, { headers: { Authorization: `Bearer ${token}` } });
+                await axios.put('/api/user', { id, company_id: data.company_id, manager_id: data.id, manager_name: data.first_name }, { headers: { Authorization: `Bearer ${token}` } });
                 await this.props.fetchUsersList();
                 this.setState({ is_visible: false });
-                message.success(`Successfully assigned ${first_name} to Company ID: ${company_id}`);
+                message.success(`Invitation sent to ${first_name}`);
               } catch (err) {
-                console.log(err);
+                console.log(err.response)
                 message.error(err.response.statusText);
               }
             }}
           >
-            Assign
+            Invite
           </Button>
         )
       }

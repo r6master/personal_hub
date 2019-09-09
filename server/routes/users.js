@@ -18,14 +18,15 @@ module.exports = app => {
 
   // Update user's company id
   app.put('/api/user', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { company_id, id } = req.body;
+    const { id, ...rest } = req.body
+
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
     }
 
     try {
-      await query.update_user_company_id(company_id, id);
-      return res.status(200).send(`User ID ${id}'s company id has been updated`);
+      await query.update_user_invitation(id, rest);
+      return res.status(200).send(`Invitation sent to user ID ${id}`);
     } catch (err) {
       return res.status(400).send(err);
     }

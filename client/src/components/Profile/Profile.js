@@ -14,6 +14,7 @@ class Profile extends Component {
   renderUserInfo() {
     const { data } = this.props.current_user;
     const company_data = this.props.company_list.data.find(company => company.id === data.company_id);
+
     // Render user info if user is authenticated
     if (data) {
       return (
