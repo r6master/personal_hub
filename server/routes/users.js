@@ -59,24 +59,20 @@ module.exports = app => {
   app.put('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { role, company_id, id } = req.body;
 
-    if (req.user.role === 'ADMIN' || req.user.role === 'MANAGER') {
-      if (role) {
-        try {
-          await query.update_user_role(role, id);
-          return res.status(200).send(`User ID ${id}'s role has been updated`);
-        } catch (err) {
-          return res.status(400).send(err);
-        }
-      } else {
-        try {
-          await query.update_user_company_id(company_id, id);
-          return res.status(200).send(`User ID ${id}'s company id has been updated`);
-        } catch (err) {
-          return res.status(400).send(err);
-        }
+    if (role) {
+      try {
+        await query.update_user_role(role, id);
+        return res.status(200).send(`User ID ${id}'s role has been updated`);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    } else {
+      try {
+        await query.update_user_company_id(company_id, id);
+        return res.status(200).send(`User ID ${id}'s company id has been updated`);
+      } catch (err) {
+        return res.status(400).send(err);
       }
     }
-
-    return res.status(401).send('Unauthorized Route');
   });
 };

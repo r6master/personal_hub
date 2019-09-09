@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Typography } from 'antd';
+import InvitationTable from '../InvitationTable/InvitationTable';
 import { fetchCompanyList, userLogout } from '../../actions/index';
 import styles from './Profile.module.css';
 
@@ -13,7 +14,7 @@ class Profile extends Component {
 
   renderUserInfo() {
     const { data } = this.props.current_user;
-    const company_data = this.props.company_list.data.find(company => company.id === data.company_id);
+    const company_data = this.props.company_list.data.find(({ id }) => id === data.company_id);
 
     // Render user info if user is authenticated
     if (data) {
@@ -55,6 +56,7 @@ class Profile extends Component {
           />
           {this.renderUserInfo()}
         </div>
+        <InvitationTable company_data={this.props.company_list.data} />
       </div>
     );
   }

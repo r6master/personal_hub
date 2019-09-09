@@ -67,7 +67,6 @@ class UsersModal extends Component {
                 this.setState({ is_visible: false });
                 message.success(`Invitation sent to ${first_name}`);
               } catch (err) {
-                console.log(err.response)
                 message.error(err.response.statusText);
               }
             }}
