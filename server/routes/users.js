@@ -16,7 +16,7 @@ module.exports = app => {
     }
   });
 
-  // Update user's company id
+  // Send invitation to user
   app.put('/api/user', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { id, ...rest } = req.body
 
@@ -29,6 +29,29 @@ module.exports = app => {
       return res.status(200).send(`Invitation sent to user ID ${id}`);
     } catch (err) {
       return res.status(400).send(err);
+    }
+  });
+
+  // Accept or decline invitation
+  app.put('/api/user/invite', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { accept } = req.query;
+    const { company_id, id, ...rest } = req.body;
+
+    if (accept === 'true') {
+      try {
+        await query.update_user_company_id(company_id, id);
+        await query.delete_user_invitation(id, { company_id, ...rest });
+        return res.status(200).send(`User ID ${id}'s role has been updated`);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    } else {
+      try {
+        await query.delete_user_invitation(id, { company_id, ...rest });
+        return res.status(200).send(`Invitation to company ID ${company_id} has been declined`);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
     }
   });
 
