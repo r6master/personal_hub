@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Table, Button, message, Modal } from 'antd';
-import { fetchUsersList } from '../../actions';
+import { fetchUsersList, resetUserData } from '../../actions';
 import UserSearchForm from '../UserSearchForm/UserSearchForm';
 import styles from './UsersModal.module.css';
 
@@ -118,4 +118,4 @@ function mapStateToProps({ user, current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList })(UsersModal);
+export default connect(mapStateToProps, { fetchUsersList, resetUserData })(UsersModal);
