@@ -164,6 +164,7 @@ class UsersTable extends Component {
         render: ({ id, user_id, first_name }) => (
           <Popconfirm
             title={`Are you sure you want to remove ${first_name} from the company?`}
+            placement='left'
             okText='Yes'
             cancelText='No'
             icon={<Icon type='question-circle-o' />}
