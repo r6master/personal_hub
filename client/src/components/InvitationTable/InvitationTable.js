@@ -23,15 +23,15 @@ class InvitationTable extends Component {
       {
         title: '',
         key: 'accept',
-        render: ({ manager_name, company_id, manager_id }) => (
+        render: ({ company_name, company_id, manager_name, manager_id }) => (
           <Button
             type='primary'
             onClick={async () => {
               const token = localStorage.getItem('token');
 
               try {
-                await axios.put(`/api/user/invite?accept=true`, { company_id, id, manager_name, manager_id }, { headers: { Authorization: `Bearer ${token}` } });
-                await this.props.fetchCurrentUserData()
+                await axios.put(`/api/user/invite?accept=true`, { company_name, company_id, id, manager_name, manager_id }, { headers: { Authorization: `Bearer ${token}` } });
+                await this.props.fetchCurrentUserData();
                 message.success(`You have accepted ${manager_name}'s invitation`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -45,15 +45,15 @@ class InvitationTable extends Component {
       {
         title: '',
         key: 'decline',
-        render: ({ manager_name, company_id, manager_id }) => (
+        render: ({ company_name, company_id, manager_name, manager_id }) => (
           <Button
             type='danger'
             onClick={async () => {
               const token = localStorage.getItem('token');
 
               try {
-                await axios.put(`/api/user/invite?accept=false`, { company_id, id, manager_name, manager_id }, { headers: { Authorization: `Bearer ${token}` } });
-                await this.props.fetchCurrentUserData()
+                await axios.put(`/api/user/invite?accept=false`, { company_name, company_id, id, manager_name, manager_id }, { headers: { Authorization: `Bearer ${token}` } });
+                await this.props.fetchCurrentUserData();
                 message.success(`You have declined ${manager_name}'s invitation`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -71,19 +71,13 @@ class InvitationTable extends Component {
         return null;
       }
 
-      if (this.props.company_data.length === 0) {
-        return null;
-      }
-
-      const DATA = invitation.map(data => ({ ...data, company_name: this.props.company_data.find(({ id }) => id === data.company_id).name }));
-
       return (
         <>
           <Title level={3}>Pending Invitations</Title>
           <Table
             loading={is_fetching}
             rowKey={record => record.company_id}
-            dataSource={DATA}
+            dataSource={invitation}
             columns={COLUMNS}
           />
         </>
