@@ -132,8 +132,7 @@ class UsersTable extends Component {
           >
             <Option value='VIEWER'>VIEWER</Option>
             <Option value='CREATOR'>CREATOR</Option>
-            <Option value='MANAGER'>MANAGER</Option>
-            {this.props.current_user.data.role === 'ADMIN' ? <Option value='ADMIN'>ADMIN</Option> : null}
+            {this.props.current_user.data.role === 'ADMIN' ? <Option value='MANAGER'>MANAGER</Option> : null}
           </Select>
         )
       },
