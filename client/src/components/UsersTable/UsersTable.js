@@ -170,7 +170,7 @@ class UsersTable extends Component {
               try {
                 await axios.put('/api/users', { company_id: null, user_id, id }, { headers: { Authorization: `Bearer ${token}` } });
                 await this.props.fetchUsersList();
-                message.success(`Successfully removed ${first_name}'s company ID`);
+                message.success(`${first_name} has been removed from the company`);
               } catch (err) {
                 message.error(err.response.data);
               }
