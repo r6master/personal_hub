@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Table, Button, message, Modal } from 'antd';
-import { fetchUsersList, resetUserData } from '../../actions';
+import { resetUserData } from '../../actions';
 import UserSearchForm from '../UserSearchForm/UserSearchForm';
 import styles from './UsersModal.module.css';
 
@@ -10,6 +10,10 @@ class UsersModal extends Component {
   state = {
     visible: false
   };
+
+  componentWillUnmount() {
+    this.props.resetUserData();
+  }
 
   renderAssignUserBtn() {
     const { role } = this.props.current_user.data;
@@ -63,7 +67,6 @@ class UsersModal extends Component {
               const { data } = this.props.current_user;
               try {
                 await axios.put('/api/user', { id, company_id: data.company_id, manager_id: data.id, manager_name: data.first_name }, { headers: { Authorization: `Bearer ${token}` } });
-                await this.props.fetchUsersList();
                 this.setState({ is_visible: false });
                 message.success(`Invitation sent to ${first_name}`);
               } catch (err) {
@@ -117,4 +120,4 @@ function mapStateToProps({ user, current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList, resetUserData })(UsersModal);
+export default connect(mapStateToProps, { resetUserData })(UsersModal);
