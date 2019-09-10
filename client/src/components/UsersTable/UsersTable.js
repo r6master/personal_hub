@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import axios from 'axios';
-import { Table, Button, Select, message, Input, Icon } from 'antd';
+import { Table, Button, Select, message, Input, Icon, Popconfirm } from 'antd';
 import { fetchUsersList, fetchCompanyList, resetUserData } from '../../actions';
 import styles from './UsersTable.module.css';
 
@@ -163,9 +163,11 @@ class UsersTable extends Component {
         title: '',
         key: 'action',
         render: ({ id, user_id, first_name }) => (
-          <Button
-            type='danger'
-            onClick={async () => {
+          <Popconfirm
+            title={`Are you sure you want to remove ${first_name} from the company?`}
+            okText='Yes'
+            cancelText='No'
+            onConfirm={async () => {
               const token = localStorage.getItem('token');
               try {
                 await axios.put('/api/users', { company_id: null, user_id, id }, { headers: { Authorization: `Bearer ${token}` } });
@@ -176,8 +178,8 @@ class UsersTable extends Component {
               }
             }}
           >
-            Remove
-          </Button>
+            <Button type='danger'>Remove</Button>
+          </Popconfirm>
         )
       }
     ];

@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Table, Button, message, Typography } from 'antd';
+import { Table, Button, message, Typography, Popconfirm } from 'antd';
 import { fetchCurrentUserData } from '../../actions';
 
 const { Title } = Typography;
@@ -46,9 +46,11 @@ class InvitationTable extends Component {
         title: '',
         key: 'decline',
         render: ({ company_name, company_id, manager_name, manager_id }) => (
-          <Button
-            type='danger'
-            onClick={async () => {
+          <Popconfirm
+            title={`Are you sure you want to decline ${manager_name}'s invitation?`}
+            okText='Yes'
+            cancelText='No'
+            onConfirm={async () => {
               const token = localStorage.getItem('token');
 
               try {
@@ -60,8 +62,8 @@ class InvitationTable extends Component {
               }
             }}
           >
-            Decline
-          </Button>
+            <Button type='danger'>Decline</Button>
+          </Popconfirm>
         )
       }
     ];
