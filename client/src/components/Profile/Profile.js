@@ -44,6 +44,7 @@ class Profile extends Component {
   }
 
   render() {
+    console.log(this.props.current_user.data);
     return (
       <div>
         <Title level={3}>Profile</Title>
