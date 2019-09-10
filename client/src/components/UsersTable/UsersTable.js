@@ -167,6 +167,7 @@ class UsersTable extends Component {
             title={`Are you sure you want to remove ${first_name} from the company?`}
             okText='Yes'
             cancelText='No'
+            icon={<Icon type='question-circle-o' />}
             onConfirm={async () => {
               const token = localStorage.getItem('token');
               try {

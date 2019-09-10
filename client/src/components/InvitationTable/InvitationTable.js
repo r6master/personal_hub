@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Table, Button, message, Typography, Popconfirm } from 'antd';
+import { Table, Button, message, Typography, Popconfirm, Icon } from 'antd';
 import { fetchCurrentUserData } from '../../actions';
 
 const { Title } = Typography;
@@ -50,6 +50,7 @@ class InvitationTable extends Component {
             title={`Are you sure you want to decline ${manager_name}'s invitation?`}
             okText='Yes'
             cancelText='No'
+            icon={<Icon type='question-circle-o' />}
             onConfirm={async () => {
               const token = localStorage.getItem('token');
 
