@@ -80,7 +80,6 @@ class UsersTable extends Component {
 
   renderUsersTable() {
     const { data, is_fetching } = this.props.users;
-    const users_with_company_id = data.filter(({ company_id }) => company_id !== null);
     const COLUMNS = [
       {
         title: 'ID',
@@ -192,7 +191,7 @@ class UsersTable extends Component {
           loading={is_fetching}
           rowKey={record => record.id}
           columns={COLUMNS}
-          dataSource={users_with_company_id}
+          dataSource={data}
           pagination={{ pageSize: 10 }}
         />
       );
