@@ -7,6 +7,7 @@ import authMessageReducer from './auth_message_reducer';
 import companyReducer from './company_reducer';
 import userReducer from './user_reducer';
 import usersReducer from './users_reducer';
+import socketReducer from './socket_reducer';
 
 const rootReducer = combineReducers({
   form: formReducer,
@@ -17,6 +18,7 @@ const rootReducer = combineReducers({
   company_list: companyReducer,
   user: userReducer,
   users: usersReducer,
+  socket: socketReducer
 });
 
 export default rootReducer;

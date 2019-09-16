@@ -50,6 +50,7 @@ class UsersModal extends Component {
               try {
                 await axios.put('/api/user', { id, company_id: data.company_id, company_name: data.company_name, manager_id: data.id, manager_name: data.first_name }, { headers: { Authorization: `Bearer ${token}` } });
                 this.setState({ is_visible: false });
+                this.props.socket.emit('send invitation', { id, company_id: data.company_id, company_name: data.company_name, manager_id: data.id, manager_name: data.first_name });
                 message.success(`Invitation sent to ${first_name}`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -123,10 +124,11 @@ class UsersModal extends Component {
   }
 }
 
-function mapStateToProps({ user, current_user }) {
+function mapStateToProps({ user, current_user, socket }) {
   return {
     user,
-    current_user
+    current_user,
+    socket
   };
 };
 

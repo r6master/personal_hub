@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
-import io from 'socket.io-client';
 import { Layout } from 'antd';
 import Scenario from './Scenario/Scenario';
 import Resource from './Resource/Resource';
@@ -13,15 +12,31 @@ import LoginPage from './LoginPage/LoginPage';
 import SignupPage from './SignupPage/SignupPage';
 import Sidebar from './Sidebar/Sidebar';
 import ContentLayout from './ContentLayout/ContentLayout';
-import { fetchCurrentUserData } from '../actions';
+import { fetchCurrentUserData, saveWebsocketData } from '../actions';
 import requireAuth from '../utils/requireAuth';
 import requireAdmin from '../utils/requireAdmin';
 
 class App extends Component {
   componentDidMount() {
     this.props.fetchCurrentUserData();
-    io.connect();
+    this.saveWebsocket();
   };
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.current_user.data !== this.props.current_user.data) {
+      return this.saveWebsocket();
+    }
+  }
+
+  saveWebsocket() {
+    const { data } = this.props.current_user;
+
+    if (data) {
+      return this.props.saveWebsocketData();
+    } else {
+      return null;
+    }
+  }
 
   render() {
     return (
@@ -78,4 +93,4 @@ const mapStateToProps = ({ current_user }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData })(App);
+export default connect(mapStateToProps, { fetchCurrentUserData, saveWebsocketData })(App);
