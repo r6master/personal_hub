@@ -7,6 +7,7 @@ const { TextArea } = Input;
 const FormField = field => {
   const { meta: { touched, error } } = field;
   const className = `${styles.Input} ${touched && error ? styles.InputError : ''}`;
+  const capitalize = letter => letter.split('')[0].toUpperCase() + letter.slice(1);
 
   if (field.type === 'textarea') {
     return (
@@ -14,7 +15,7 @@ const FormField = field => {
         <TextArea
           {...field.input}
           type={field.type}
-          placeholder={field.label}
+          placeholder={capitalize(field.label)}
           autoComplete='off'
         />
       </div>
@@ -26,7 +27,7 @@ const FormField = field => {
       <Input
         {...field.input}
         type={field.type}
-        placeholder={touched ? error : field.label}
+        placeholder={touched ? error : capitalize(field.label)}
         className={className}
         autoComplete='off'
         prefix={<Icon type={field.icon} style={{ color: 'rgba(0,0,0,.25)' }} />}
