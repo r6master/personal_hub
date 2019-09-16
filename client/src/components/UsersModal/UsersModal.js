@@ -16,9 +16,13 @@ class UsersModal extends Component {
   }
 
   renderAssignUserBtn() {
-    const { role } = this.props.current_user.data;
+    const { role, company_id } = this.props.current_user.data;
 
     if (role === 'ADMIN') {
+      return null;
+    }
+
+    if (company_id === null) {
       return null;
     }
 
