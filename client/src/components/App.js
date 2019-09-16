@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
+import io from 'socket.io-client';
 import { Layout } from 'antd';
 import Scenario from './Scenario/Scenario';
 import Resource from './Resource/Resource';
@@ -19,6 +20,7 @@ import requireAdmin from '../utils/requireAdmin';
 class App extends Component {
   componentDidMount() {
     this.props.fetchCurrentUserData();
+    io.connect();
   };
 
   render() {

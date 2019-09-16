@@ -2,8 +2,10 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const PORT = process.env.PORT || 5000;
-
 const app = express();
+const server = require('http').createServer(app);
+const io = require('socket.io').listen(server);
+const connections = [];
 
 require('./server/services/passport');
 
@@ -25,6 +27,16 @@ app.use((err, req, res, next) => {
   res.status(err.statusCode).send(err.message);
 });
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server listening on port: ${PORT}`);
+});
+
+io.sockets.on('connection', socket => {
+  connections.push(socket);
+  console.log('Connected: %s sockets connected,', connections.length);
+
+  socket.on('disconnect', data => {
+    connections.splice(connections.indexOf(socket), 1);
+    console.log('Disconnected: %s sockets connected,', connections.length);
+  });
 });
