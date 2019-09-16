@@ -41,6 +41,7 @@ class Company extends Component {
         render: ({ id, name }) => (
           <Button
             type='danger'
+            icon='delete'
             onClick={async () => {
               const token = localStorage.getItem('token');
               try {
@@ -51,9 +52,7 @@ class Company extends Component {
                 message.error(err.response.data);
               }
             }}
-          >
-            Delete
-          </Button>
+          />
         )
       }
     ];
