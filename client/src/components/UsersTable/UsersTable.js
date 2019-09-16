@@ -11,7 +11,7 @@ const { Option } = Select;
 class UsersTable extends Component {
   state = {
     search_text: ''
-  };
+  }
 
   componentDidMount() {
     this.props.fetchUsersList();
@@ -21,12 +21,12 @@ class UsersTable extends Component {
   handleSearch = (selectedKeys, confirm) => {
     confirm();
     this.setState({ search_text: selectedKeys[0] });
-  };
+  }
 
   handleReset = clearFilters => {
     clearFilters();
     this.setState({ search_text: '' });
-  };
+  }
 
   getColumnSearchProps = dataIndex => ({
     filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
@@ -76,7 +76,7 @@ class UsersTable extends Component {
         textToHighlight={text.toString()}
       />
     ),
-  });
+  })
 
   renderUsersTable() {
     const { data, is_fetching } = this.props.users;
