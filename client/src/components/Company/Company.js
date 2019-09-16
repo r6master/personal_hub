@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Typography, Button, Table, message } from 'antd';
+import { Typography, Button, Table, message, Popconfirm, Icon } from 'antd';
 import CompanyForm from '../CompanyForm/CompanyForm';
 import { fetchCompanyList } from '../../actions';
 
@@ -39,10 +39,13 @@ class Company extends Component {
         title: '',
         key: 'action',
         render: ({ id, name }) => (
-          <Button
-            type='danger'
-            icon='delete'
-            onClick={async () => {
+          <Popconfirm
+            title={`Are you sure you want to remove ${name}?`}
+            placement='left'
+            okText='Yes'
+            cancelText='No'
+            icon={<Icon type='question-circle-o' />}
+            onConfirm={async () => {
               const token = localStorage.getItem('token');
               try {
                 await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
@@ -52,7 +55,9 @@ class Company extends Component {
                 message.error(err.response.data);
               }
             }}
-          />
+          >
+            <Button type='danger' icon='delete' />
+          </Popconfirm>
         )
       }
     ];
