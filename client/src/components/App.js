@@ -23,7 +23,7 @@ class App extends Component {
   };
 
   componentDidUpdate(prevProps) {
-    if (prevProps.current_user.data !== this.props.current_user.data) {
+    if (prevProps.current_user.data.id !== this.props.current_user.data.id) {
       return this.saveWebsocket();
     }
   }

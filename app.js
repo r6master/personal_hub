@@ -41,6 +41,6 @@ io.sockets.on('connection', socket => {
   });
 
   socket.on('send invitation', data => {
-    io.sockets.emit('new invitation', data);
+    io.sockets.emit('receive invitation', data);
   });
 });
