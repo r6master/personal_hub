@@ -18,12 +18,16 @@ class Company extends Component {
       {
         title: 'ID',
         dataIndex: 'id',
-        key: 'id'
+        key: 'id',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.id - b.id
       },
       {
         title: 'Name',
         dataIndex: 'name',
-        key: 'name'
+        key: 'name',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.name > b.name ? 1 : -1,
       },
       {
         title: 'Description',
@@ -33,7 +37,9 @@ class Company extends Component {
       {
         title: 'Domain',
         dataIndex: 'domain',
-        key: 'domain'
+        key: 'domain',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.domain > b.domain ? 1 : -1,
       },
       {
         title: '',
