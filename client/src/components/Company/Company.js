@@ -37,7 +37,7 @@ class Company extends Component {
       },
       {
         title: '',
-        key: 'action',
+        key: 'delete',
         render: ({ id, name }) => (
           <Popconfirm
             title={`Are you sure you want to remove ${name}?`}
@@ -69,7 +69,7 @@ class Company extends Component {
           rowKey={record => record.id}
           columns={columns}
           dataSource={data}
-          pagination={false}
+          pagination={{ pageSize: 10 }}
         />
       );
     }
