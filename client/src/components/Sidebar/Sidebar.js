@@ -1,12 +1,30 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Layout, Menu, Icon, Badge } from 'antd';
+import { Layout, Menu, Icon, Badge, message } from 'antd';
 
 const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
 
 class Sidebar extends Component {
+  componentDidUpdate(prevProps) {
+    this.receiveInvitation();
+  }
+
+  receiveInvitation() {
+    if (this.props.current_user.data.role === 'MANAGER' || this.props.current_user.data.role === 'ADMIN') {
+      return null;
+    }
+
+    if (this.props.socket.length === 0) {
+      return null;
+    }
+
+    return this.props.socket.on('receive invitation', data => {
+      message.info(`${data.manager_name} has sent you an invitation`);
+    });
+  }
+
   handleSubMenuOpen() {
     const { pathname } = window.location;
     if (pathname.includes('/cms')) {
@@ -93,8 +111,8 @@ class Sidebar extends Component {
   }
 };
 
-function mapStateToProps({ current_user }) {
-  return { current_user };
+function mapStateToProps({ current_user, socket }) {
+  return { current_user, socket };
 };
 
-export default connect(mapStateToProps, null)(Sidebar);
+export default connect(mapStateToProps)(Sidebar);
