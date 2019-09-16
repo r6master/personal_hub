@@ -35,8 +35,12 @@ io.sockets.on('connection', socket => {
   connections.push(socket);
   console.log('Connected: %s sockets connected,', connections.length);
 
-  socket.on('disconnect', data => {
+  socket.on('disconnect', () => {
     connections.splice(connections.indexOf(socket), 1);
     console.log('Disconnected: %s sockets connected,', connections.length);
+  });
+
+  socket.on('send invitation', data => {
+    io.sockets.emit('new invitation', data);
   });
 });
