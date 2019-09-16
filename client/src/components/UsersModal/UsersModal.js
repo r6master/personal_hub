@@ -15,29 +15,7 @@ class UsersModal extends Component {
     this.props.resetUserData();
   }
 
-  renderAssignUserBtn() {
-    const { role, company_id } = this.props.current_user.data;
-
-    if (role === 'ADMIN') {
-      return null;
-    }
-
-    if (company_id === null) {
-      return null;
-    }
-
-    return (
-      <Button
-        type='primary'
-        className={styles.AssignUserBtn}
-        onClick={() => this.setState({ is_visible: true })}
-      >
-        Invite User
-      </Button>
-    );
-  }
-
-  renderAssignUsersModal() {
+  renderSearchResultTable() {
     const { data, is_fetching } = this.props.user;
     const COLUMNS = [
       {
@@ -85,6 +63,40 @@ class UsersModal extends Component {
     ];
 
     return (
+      <Table
+        loading={is_fetching}
+        rowKey={record => record.id}
+        columns={COLUMNS}
+        dataSource={data}
+        pagination={false}
+      />
+    );
+  }
+
+  renderAssignUserBtn() {
+    const { role, company_id } = this.props.current_user.data;
+
+    if (role === 'ADMIN') {
+      return null;
+    }
+
+    if (company_id === null) {
+      return null;
+    }
+
+    return (
+      <Button
+        type='primary'
+        className={styles.AssignUserBtn}
+        onClick={() => this.setState({ is_visible: true })}
+      >
+        Invite User
+      </Button>
+    );
+  }
+
+  renderAssignUsersModal() {
+    return (
       <Modal
         title='Assign User'
         className={styles.AssignUserModal}
@@ -96,13 +108,7 @@ class UsersModal extends Component {
         footer={null}
       >
         <UserSearchForm />
-        <Table
-          loading={is_fetching}
-          rowKey={record => record.id}
-          columns={COLUMNS}
-          dataSource={data}
-          pagination={false}
-        />
+        {this.renderSearchResultTable()}
       </Modal>
     );
   }
