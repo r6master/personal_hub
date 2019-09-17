@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Layout, Menu, Icon, Badge, message } from 'antd';
+import { Layout, Menu, Icon, Badge } from 'antd';
 import { fetchCurrentUserData } from '../../actions';
 
 const { Sider } = Layout;
@@ -28,8 +28,7 @@ class Sidebar extends Component {
       return null;
     }
 
-    return socket.on('receive invitation', ({ manager_name }) => {
-      message.info(`${manager_name} has sent you an invitation`);
+    return socket.on('receive invitation', () => {
       fetchCurrentUserData();
     });
   }
