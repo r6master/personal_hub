@@ -9,6 +9,7 @@ const { Title } = Typography;
 class InvitationTable extends Component {
   renderInvitationTable() {
     const { data: { invitation, id }, is_fetching } = this.props.current_user;
+    const unique_invitation = invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
     const COLUMNS = [
       {
         title: 'Manager',
@@ -80,7 +81,7 @@ class InvitationTable extends Component {
           <Table
             loading={is_fetching}
             rowKey={record => record.company_id}
-            dataSource={invitation}
+            dataSource={unique_invitation}
             columns={COLUMNS}
           />
         </>
