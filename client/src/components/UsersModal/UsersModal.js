@@ -49,8 +49,8 @@ class UsersModal extends Component {
               const { data } = this.props.current_user;
               try {
                 await axios.put('/api/user', { id, company_id: data.company_id, company_name: data.company_name, manager_id: data.id, manager_name: data.first_name }, { headers: { Authorization: `Bearer ${token}` } });
-                this.setState({ is_visible: false });
                 this.props.socket.emit('send invitation', { id, company_id: data.company_id, company_name: data.company_name, manager_id: data.id, manager_name: data.first_name });
+                this.setState({ is_visible: false });
                 message.success(`Invitation sent to ${first_name}`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -104,6 +104,9 @@ class UsersModal extends Component {
         visible={this.state.is_visible}
         onCancel={() => {
           this.setState({ is_visible: false });
+          this.props.resetUserData();
+        }}
+        onOk={() => {
           this.props.resetUserData();
         }}
         footer={null}

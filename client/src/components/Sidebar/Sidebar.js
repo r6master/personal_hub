@@ -1,8 +1,7 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Layout, Menu, Icon, Badge } from 'antd';
-import { fetchCurrentUserData } from '../../actions';
+import { Layout, Menu, Icon, Badge, notification } from 'antd';
 
 const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
@@ -11,15 +10,19 @@ class Sidebar extends Component {
   componentDidUpdate(prevProps) {
     const { data } = this.props.current_user;
 
-    if (data.invitation) {
-      if (data.invitation.length !== prevProps.current_user.data.invitation) {
+    if (prevProps.current_user.data === '' && this.props.current_user.data.invitation) {
+      this.receiveInvitation();
+    }
+
+    if (data.invitation && prevProps.current_user.data.invitation) {
+      if (data.invitation.length !== prevProps.current_user.data.invitation.length) {
         this.receiveInvitation();
       }
     }
   }
 
   receiveInvitation() {
-    const { current_user: { data: { role } }, socket, fetchCurrentUserData } = this.props;
+    const { current_user: { data: { role } }, socket } = this.props;
     if (role === 'MANAGER' || role === 'ADMIN') {
       return null;
     }
@@ -28,8 +31,12 @@ class Sidebar extends Component {
       return null;
     }
 
-    return socket.on('receive invitation', () => {
-      fetchCurrentUserData();
+    return socket.on('receive invitation', ({ manager_name }) => {
+      notification.info({
+        message: 'New Invitation',
+        description: `You have an invitation from ${manager_name}. Refresh your pending invitations under profile`,
+        duration: 0
+      });
     });
   }
 
@@ -61,6 +68,8 @@ class Sidebar extends Component {
 
     // Only render sidebar component if user is authenticated
     if (data) {
+      const unique_invitation = data.invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
+
       return (
         <Sider
           breakpoint='lg'
@@ -82,7 +91,7 @@ class Sidebar extends Component {
                     return (
                       <Item key={key}>
                         <Link to={`/${key}`}>
-                          <Badge count={data.invitation ? data.invitation.length : null} offset={[15, 0]}>
+                          <Badge count={unique_invitation.length} offset={[15, 0]}>
                             <Icon type={icon} />
                             <span>{item}</span>
                           </Badge>
@@ -123,4 +132,4 @@ function mapStateToProps({ current_user, socket }) {
   return { current_user, socket };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData })(Sidebar);
+export default connect(mapStateToProps)(Sidebar);

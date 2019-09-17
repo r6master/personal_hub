@@ -13,3 +13,11 @@
 .InfoContainer {
   position: relative;
 }
+
+.ReloadContainer {
+  display: flex;
+}
+
+.ReloadButton {
+  margin-left: 1em;
+}

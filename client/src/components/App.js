@@ -21,7 +21,6 @@ const SignupPage = lazy(() => import('./SignupPage/SignupPage'));
 class App extends Component {
   componentDidMount() {
     this.props.fetchCurrentUserData();
-    this.saveWebsocket();
   };
 
   componentDidUpdate(prevProps) {

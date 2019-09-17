@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Typography } from 'antd';
 import InvitationTable from '../InvitationTable/InvitationTable';
-import { userLogout } from '../../actions/index';
+import { userLogout, fetchCurrentUserData } from '../../actions/index';
 import styles from './Profile.module.css';
 
 const { Title } = Typography;
@@ -38,6 +38,27 @@ class Profile extends Component {
     return null;
   }
 
+  renderReloadButton() {
+    const { data: { role } } = this.props.current_user;
+
+    if (role === 'ADMIN' || role === 'MANAGER') {
+      return null;
+    }
+
+    return (
+      <div className={styles.ReloadContainer}>
+        <Title level={3}>Pending Invitations</Title>
+        <Button
+          type='primary'
+          icon='reload'
+          shape='circle'
+          className={styles.ReloadButton}
+          onClick={() => this.props.fetchCurrentUserData()}
+        />
+      </div>
+    );
+  }
+
   render() {
     return (
       <div>
@@ -51,6 +72,7 @@ class Profile extends Component {
           />
           {this.renderUserInfo()}
         </div>
+        {this.renderReloadButton()}
         <InvitationTable />
       </div>
     );
@@ -63,4 +85,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { userLogout })(Profile);
+export default connect(mapStateToProps, { userLogout, fetchCurrentUserData })(Profile);

@@ -1,15 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Table, Button, message, Typography, Popconfirm, Icon } from 'antd';
+import { Table, Button, message, Popconfirm, Icon } from 'antd';
 import { fetchCurrentUserData } from '../../actions';
-
-const { Title } = Typography;
 
 class InvitationTable extends Component {
   renderInvitationTable() {
     const { data: { invitation, id }, is_fetching } = this.props.current_user;
-    const unique_invitation = invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
     const COLUMNS = [
       {
         title: 'Manager',
@@ -75,16 +72,15 @@ class InvitationTable extends Component {
         return null;
       }
 
+      const unique_invitation = invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
+
       return (
-        <>
-          <Title level={3}>Pending Invitations</Title>
-          <Table
-            loading={is_fetching}
-            rowKey={record => record.company_id}
-            dataSource={unique_invitation}
-            columns={COLUMNS}
-          />
-        </>
+        <Table
+          loading={is_fetching}
+          rowKey={record => record.company_id}
+          dataSource={unique_invitation}
+          columns={COLUMNS}
+        />
       );
     }
   }
