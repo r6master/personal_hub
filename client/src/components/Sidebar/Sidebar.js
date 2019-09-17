@@ -2,26 +2,35 @@ import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Layout, Menu, Icon, Badge, message } from 'antd';
+import { fetchCurrentUserData } from '../../actions';
 
 const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
 
 class Sidebar extends Component {
   componentDidUpdate(prevProps) {
-    this.receiveInvitation();
+    const { data } = this.props.current_user;
+
+    if (data.invitation) {
+      if (data.invitation.length !== prevProps.current_user.data.invitation) {
+        this.receiveInvitation();
+      }
+    }
   }
 
   receiveInvitation() {
-    if (this.props.current_user.data.role === 'MANAGER' || this.props.current_user.data.role === 'ADMIN') {
+    const { current_user: { data: { role } }, socket, fetchCurrentUserData } = this.props;
+    if (role === 'MANAGER' || role === 'ADMIN') {
       return null;
     }
 
-    if (this.props.socket.length === 0) {
+    if (socket.length === 0) {
       return null;
     }
 
-    return this.props.socket.on('receive invitation', data => {
-      message.info(`${data.manager_name} has sent you an invitation`);
+    return socket.on('receive invitation', ({ manager_name }) => {
+      message.info(`${manager_name} has sent you an invitation`);
+      fetchCurrentUserData();
     });
   }
 
@@ -115,4 +124,4 @@ function mapStateToProps({ current_user, socket }) {
   return { current_user, socket };
 };
 
-export default connect(mapStateToProps)(Sidebar);
+export default connect(mapStateToProps, { fetchCurrentUserData })(Sidebar);
