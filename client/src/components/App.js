@@ -2,6 +2,7 @@ import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout } from 'antd';
+import Loader from './Loader/Loader';
 import Sidebar from './Sidebar/Sidebar';
 import ContentLayout from './ContentLayout/ContentLayout';
 import { fetchCurrentUserData, saveWebsocketData } from '../actions';
@@ -45,7 +46,7 @@ class App extends Component {
         <Layout>
           <Sidebar />
           <ContentLayout>
-            <Suspense fallback={<div>Loading...</div>}>
+            <Suspense fallback={<Loader />}>
               <Switch>
                 <Route
                   exact
