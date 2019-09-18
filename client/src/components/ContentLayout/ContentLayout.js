@@ -3,6 +3,7 @@
 import React, { Component } from 'react';
 import { Layout } from 'antd';
 import styles from './ContentLayout.module.css';
+
 const { Content } = Layout;
 
 class ContentLayout extends Component {
