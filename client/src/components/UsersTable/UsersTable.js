@@ -200,9 +200,22 @@ class UsersTable extends Component {
     return null;
   }
 
+  renderReloadButton() {
+    return (
+      <Button
+        type='primary'
+        icon='reload'
+        shape='circle'
+        className={styles.ReloadButton}
+        onClick={this.props.fetchUsersList}
+      />
+    );
+  }
+
   render() {
     return (
       <>
+        {this.renderReloadButton()}
         {this.renderUsersTable()}
       </>
     );
