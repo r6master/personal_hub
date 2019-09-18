@@ -41,10 +41,10 @@ io.sockets.on('connection', socket => {
   });
 
   socket.on('send invitation', data => {
-    io.sockets.emit('receive invitation', data);
+    socket.broadcast.emit('receive invitation', data);
   });
 
   socket.on('remove user', data => {
-    io.sockets.emit('user removed', data);
+    socket.broadcast.emit('user removed', data);
   });
 });

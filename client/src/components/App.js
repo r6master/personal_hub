@@ -23,27 +23,19 @@ class App extends Component {
     this.props.fetchCurrentUserData();
   };
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.current_user.data.id !== this.props.current_user.data.id) {
-      return this.saveWebsocket();
+  renderSidebar() {
+    if (this.props.current_user.data) {
+      return <Sidebar />;
     }
-  }
 
-  saveWebsocket() {
-    const { data } = this.props.current_user;
-
-    if (data) {
-      return this.props.saveWebsocketData();
-    } else {
-      return null;
-    }
+    return null;
   }
 
   render() {
     return (
       <BrowserRouter>
         <Layout>
-          <Sidebar />
+          {this.renderSidebar()}
           <ContentLayout>
             <Suspense fallback={<Loader />}>
               <Switch>
@@ -51,10 +43,8 @@ class App extends Component {
                   exact
                   path='/'
                   render={() => {
-                    const { data } = this.props.current_user;
-
-                    // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the login page
-                    if (data) {
+                    // If a user is already authenticated, redirect the user to scenario route since there is no reason for them to visit the login page
+                    if (this.props.current_user.data) {
                       return <Redirect to='/cms/scenario' />;
                     } else {
                       return <LoginPage />;
@@ -65,10 +55,8 @@ class App extends Component {
                   exact
                   path='/signup'
                   render={() => {
-                    const { data } = this.props.current_user;
-
-                    // If a user is already authenticated, redirect the user to /contents route since there is no reason for them to visit the signup page
-                    if (data) {
+                    // If a user is already authenticated, redirect the user to scenario route since there is no reason for them to visit the signup page
+                    if (this.props.current_user.data) {
                       return <Redirect to='/cms/scenario' />;
                     } else {
                       return <SignupPage />;
@@ -90,7 +78,7 @@ class App extends Component {
   }
 }
 
-const mapStateToProps = ({ current_user }) => {
+function mapStateToProps({ current_user }) {
   return {
     current_user
   };
