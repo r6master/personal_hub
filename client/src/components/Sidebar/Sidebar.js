@@ -10,6 +10,7 @@ const { Item, SubMenu } = Menu;
 class Sidebar extends Component {
   async componentDidMount() {
     await this.props.saveWebsocketData();
+    this.props.socket.emit('login', { user_id: this.props.current_user.data.id });
     this.receiveInvitation();
     this.handleUserRemovedFromCompany();
   }

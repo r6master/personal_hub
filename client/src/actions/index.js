@@ -138,7 +138,7 @@ export const resetUserData = () => ({
   type: types.RESET_USER_DATA
 });
 
-export const saveWebsocketData = () => async dispatch => {
+export const saveWebsocketData = () => dispatch => {
   const socket = io.connect();
   dispatch({ type: types.SAVE_WEBSOCKET_DATA, payload: socket });
 };

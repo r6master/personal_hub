@@ -5,7 +5,7 @@ import { Layout } from 'antd';
 import Loader from './Loader/Loader';
 import Sidebar from './Sidebar/Sidebar';
 import ContentLayout from './ContentLayout/ContentLayout';
-import { fetchCurrentUserData, saveWebsocketData } from '../actions';
+import { fetchCurrentUserData } from '../actions';
 import requireAuth from '../utils/requireAuth';
 import requireAdmin from '../utils/requireAdmin';
 
@@ -84,4 +84,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData, saveWebsocketData })(App);
+export default connect(mapStateToProps, { fetchCurrentUserData })(App);

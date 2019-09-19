@@ -6,6 +6,7 @@ const app = express();
 const server = require('http').createServer(app);
 const io = require('socket.io').listen(server);
 const connections = [];
+const clients = [];
 
 require('./server/services/passport');
 
@@ -38,13 +39,31 @@ io.sockets.on('connection', socket => {
   socket.on('disconnect', () => {
     connections.splice(connections.indexOf(socket), 1);
     console.log('Disconnected: %s sockets connected,', connections.length);
+    clients.forEach((client, i) => {
+      if (client.socket_id === socket.id) {
+        clients.splice(i, 1);
+      }
+    });
+  });
+
+  socket.on('login', user_id => {
+    const client_data = { ...user_id, socket_id: socket.id };
+    clients.push(client_data);
   });
 
   socket.on('send invitation', data => {
-    socket.broadcast.emit('receive invitation', data);
+    clients.forEach(({ user_id, socket_id }) => {
+      if (data.id === user_id) {
+        io.to(socket_id).emit('receive invitation', data);
+      }
+    });
   });
 
   socket.on('remove user', data => {
-    socket.broadcast.emit('user removed', data);
+    clients.forEach(({ user_id, socket_id }) => {
+      if (data.id === user_id) {
+        io.to(socket_id).emit('user removed', data);
+      }
+    });
   });
 });
