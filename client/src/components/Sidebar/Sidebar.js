@@ -11,17 +11,19 @@ class Sidebar extends Component {
   async componentDidMount() {
     await this.props.saveWebsocketData();
     this.props.socket.emit('login', { user_id: this.props.current_user.data.id });
-    this.receiveInvitation();
+    this.handleReceiveInvitation();
     this.handleUserRemovedFromCompany();
   }
 
-  receiveInvitation() {
+  handleReceiveInvitation() {
     this.props.socket.on('receive invitation', ({ manager_name }) => {
       notification.info({
         message: 'New invitation',
-        description: `You have an invitation from ${manager_name}. Refresh your pending invitations under profile`,
+        description: `You have an invitation from ${manager_name}. Check your pending invitations under profile`,
         duration: 0
       });
+
+      return this.props.fetchCurrentUserData();
     });
   }
 
