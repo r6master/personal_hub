@@ -123,7 +123,8 @@ class UsersTable extends Component {
             onChange={async value => {
               const token = localStorage.getItem('token');
               try {
-                await axios.put('/api/users', { role: value, id }, { headers: { Authorization: `Bearer ${token}` } });
+                await axios.put('/api/users', { id, role: value }, { headers: { Authorization: `Bearer ${token}` } });
+                await this.props.socket.emit('change role', { id, role: value });
                 message.success(`Updated ${first_name}'s role to ${value}`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -147,7 +148,7 @@ class UsersTable extends Component {
             onChange={async value => {
               const token = localStorage.getItem('token');
               try {
-                await axios.put('/api/users', { company_id: value, id }, { headers: { Authorization: `Bearer ${token}` } });
+                await axios.put('/api/users', { id, company_id: value }, { headers: { Authorization: `Bearer ${token}` } });
                 message.success(`Updated ${first_name}'s company ID to ${value}`);
               } catch (err) {
                 message.error(err.response.statusText);

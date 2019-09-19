@@ -14,6 +14,7 @@ class Sidebar extends Component {
     this.handleReceiveInvitation();
     this.handleAcceptInvitation();
     this.handleDeclineInvitation();
+    this.handleRoleChange();
     this.handleUserRemovedFromCompany();
   }
 
@@ -54,6 +55,18 @@ class Sidebar extends Component {
       notification.warning({
         message: 'Removed from company',
         description: 'You have been removed from the company',
+        duration: 0
+      });
+
+      return this.props.fetchCurrentUserData();
+    });
+  }
+
+  handleRoleChange() {
+    this.props.socket.on('role changed', ({ role }) => {
+      notification.info({
+        message: 'Role updated',
+        description: `Your role has been changed to ${role}`,
         duration: 0
       });
 

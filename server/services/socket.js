@@ -53,5 +53,13 @@ module.exports = server => {
         }
       });
     });
+
+    socket.on('change role', data => {
+      clients.forEach(({ user_id, socket_id }) => {
+        if (data.id === user_id) {
+          io.to(socket_id).emit('role changed', data);
+        }
+      });
+    });
   });
 };
