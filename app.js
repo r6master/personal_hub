@@ -66,4 +66,20 @@ io.sockets.on('connection', socket => {
       }
     });
   });
+
+  socket.on('accept invitation', data => {
+    clients.forEach(({ user_id, socket_id }) => {
+      if (data.manager_id === user_id) {
+        io.to(socket_id).emit('invitation accepted', data);
+      }
+    });
+  });
+
+  socket.on('decline invitation', data => {
+    clients.forEach(({ user_id, socket_id }) => {
+      if (data.manager_id === user_id) {
+        io.to(socket_id).emit('invitation declined', data);
+      }
+    });
+  });
 });

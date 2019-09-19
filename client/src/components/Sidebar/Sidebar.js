@@ -12,6 +12,8 @@ class Sidebar extends Component {
     await this.props.saveWebsocketData();
     this.props.socket.emit('login', { user_id: this.props.current_user.data.id });
     this.handleReceiveInvitation();
+    this.handleAcceptInvitation();
+    this.handleDeclineInvitation();
     this.handleUserRemovedFromCompany();
   }
 
@@ -24,6 +26,26 @@ class Sidebar extends Component {
       });
 
       return this.props.fetchCurrentUserData();
+    });
+  }
+
+  handleAcceptInvitation() {
+    this.props.socket.on('invitation accepted', ({ first_name }) => {
+      notification.info({
+        message: 'Invitation accepted',
+        description: `${first_name} has accepted your invitation`,
+        duration: 0
+      });
+    });
+  }
+
+  handleDeclineInvitation() {
+    this.props.socket.on('invitation declined', ({ first_name }) => {
+      notification.warning({
+        message: 'Invitation declined',
+        description: `${first_name} has declined your invitation`,
+        duration: 0
+      });
     });
   }
 

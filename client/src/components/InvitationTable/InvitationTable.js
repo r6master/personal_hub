@@ -30,6 +30,7 @@ class InvitationTable extends Component {
               try {
                 await axios.put(`/api/user/invite?accept=true`, { company_name, company_id, id, manager_name, manager_id }, { headers: { Authorization: `Bearer ${token}` } });
                 await this.props.fetchCurrentUserData();
+                await this.props.socket.emit('accept invitation', { manager_id, first_name: this.props.current_user.data.first_name });
                 message.success(`You have accepted ${manager_name}'s invitation`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -55,6 +56,7 @@ class InvitationTable extends Component {
               try {
                 await axios.put(`/api/user/invite?accept=false`, { company_name, company_id, id, manager_name, manager_id }, { headers: { Authorization: `Bearer ${token}` } });
                 await this.props.fetchCurrentUserData();
+                await this.props.socket.emit('decline invitation', { manager_id, first_name: this.props.current_user.data.first_name });
                 message.success(`You have declined ${manager_name}'s invitation`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -94,9 +96,10 @@ class InvitationTable extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user, socket }) {
   return {
-    current_user
+    current_user,
+    socket
   };
 };
 
