@@ -102,10 +102,11 @@ class FileData extends Component {
           <Typography>ID: {data.id}</Typography>
           {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? (
             <>
-              <Typography>Description: {data.description}</Typography>
+              <Typography>Description: {data.description || 'N/A'}</Typography>
               <Typography>Company ID: {data.company_id || 'N/A'}</Typography>
-              <Typography>Creator ID: {data.creator_id}</Typography>
-              <Typography>Time Created: {data.time_created}</Typography>
+              <Typography>Creator ID: {data.creator_id || 'N/A'}</Typography>
+              <Typography>Time Created: {data.time_created || 'N/A'}</Typography>
+              <Typography>Parts: {data.parts.length > 0 ? data.parts.map(({ part_id, part_name }) => <li key={part_id}>{part_id} - {part_name}</li>) : 'N/A'}</Typography>
             </>
           ) : (
               <>
