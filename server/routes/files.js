@@ -37,7 +37,10 @@ module.exports = app => {
     if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
         const scenario_data = req.user.role === 'ADMIN' ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.company_id, req.user.id);
-        return res.status(200).send(scenario_data.rows);
+        const part_data_promise = await Promise.all(scenario_data.rows.map(scenario => query.get_scenarios_main_parts(scenario.id)));
+        const part_data = part_data_promise.reduce((acc, curr) => acc.concat(curr.rows), []);
+        const scenario_data_with_parts = scenario_data.rows.map(scenario => ({ ...scenario, parts: part_data.filter(({ scenario_id }) => scenario_id === scenario.id) }));
+        return res.status(200).send(scenario_data_with_parts);
       } catch (err) {
         return res.status(400).send(err);
       }
@@ -48,7 +51,7 @@ module.exports = app => {
         const filtered_data = resource_data.rows.filter(({ type_name }) => type_name === file_data.name);
         return res.status(200).send(filtered_data);
       } catch (err) {
-        return res.status(400).send('Could not fetch resource list');
+        return res.status(400).send(err);
       }
     }
   });
