@@ -21,7 +21,7 @@ const query = {
   get_user_without_company_by_value: (key, value) => user_pool.query(`SELECT * FROM users WHERE ${key} = $1 AND company_id IS NULL`, [value]),
   create_user: (email, password, first_name, last_name, role, company_id) => user_pool.query('INSERT INTO users (email, password, first_name, last_name, role, company_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [email, password, first_name, last_name, role, company_id]),
   get_company_list: () => content_pool.query('SELECT * FROM company'),
-  get_company_by_id: id => content_pool.query('SELECT * FROM company WHERE id = $1', [id]),
+  get_company_by_value: (key, value) => content_pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_all_scenario_list: () => content_pool.query('SELECT * FROM scenario'),
   get_accessible_scenario_per_user: (company_id, user_id) => content_pool.query('SELECT SC.id, SC.company_id, SC.name, SC.time_created, SC.description, SC.creator_id FROM scenario AS SC LEFT OUTER JOIN scenario_access AS SA ON SC.id = SA.scenario_id WHERE SC.is_public = TRUE OR (SC.company_id = $1 OR SA.user_id = $2)', [company_id, user_id]),
   get_all_resource_list: () => content_pool.query('SELECT * FROM resource'),
@@ -29,12 +29,14 @@ const query = {
   save_resource_data: (id, type_id, type_name, class_name, name) => content_pool.query('INSERT INTO resource (id, type_id, type_name, class_name, name) VALUES ($1, $2, $3, $4, $5) RETURNING *', [id, type_id, type_name, class_name, name]),
   save_company_data: (id, name, description, domain) => content_pool.query('INSERT INTO company (id, name, description, domain) VALUES ($1, $2, $3, $4) RETURNING *', [id, name, description, domain]),
   save_scenario_resource_data: (scenario_id, resource_id) => content_pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id]),
+  update_user_company_id: (company_id, id) => user_pool.query('UPDATE users SET company_id = $1 WHERE id = $2 ', [company_id, id]),
+  update_user_role: (role, id) => user_pool.query('UPDATE users SET role = $1 WHERE id = $2', [role, id]),
+  update_user_invitation: (id, data) => user_pool.query('UPDATE users SET invitation = array_append(invitation, $2) WHERE id = $1', [id, data]),
   delete_scenario_data: id => content_pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_resource_data: id => content_pool.query(`DELETE FROM resource WHERE id = $1`, [id]),
   delete_scenario_resource_data: id => content_pool.query('DELETE FROM scenario_resource WHERE scenario_id = $1', [id]),
   delete_company_data: id => content_pool.query('DELETE FROM company WHERE id = $1', [id]),
-  update_user_company_id: (company_id, id) => user_pool.query('UPDATE users SET company_id = $1 WHERE id = $2 ', [company_id, id]),
-  update_user_role: (role, id) => user_pool.query('UPDATE users SET role = $1 WHERE id = $2', [role, id])
+  delete_user_invitation: (id, data) => user_pool.query('UPDATE users SET invitation = array_remove(invitation, $2) WHERE id = $1', [id, data])
 };
 
 module.exports = query;

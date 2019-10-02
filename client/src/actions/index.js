@@ -1,4 +1,5 @@
 import axios from 'axios';
+import io from 'socket.io-client';
 import * as types from './types';
 
 export const userSignUp = (values, callback) => async dispatch => {
@@ -136,3 +137,8 @@ export const fetchUser = email => async dispatch => {
 export const resetUserData = () => ({
   type: types.RESET_USER_DATA
 });
+
+export const saveWebsocketData = () => dispatch => {
+  const socket = io.connect();
+  dispatch({ type: types.SAVE_WEBSOCKET_DATA, payload: socket });
+};

@@ -1,5 +1,5 @@
 const passport = require('passport');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const query = require('../query');
 
@@ -63,8 +63,20 @@ module.exports = app => {
     res.status(200).send('You have successfully logged out');
   });
 
-  app.get('/api/current_user', passport.authenticate('jwt', { session: false }), (req, res) => {
-    const { password, ...without_password } = req.user;
+  app.get('/api/current_user', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    // Find company data with current user's company_id
+    const company = await query.get_company_by_value('id', req.user.company_id);
+    let user_data;
+
+    // If current user's company data is null, set company_name and company_domain to null
+    if (company.rowCount === 0) {
+      user_data = { ...req.user, company_name: null, company_domain: null };
+    } else {
+      const { name, domain } = company.rows[0];
+      user_data = { ...req.user, company_name: name, company_domain: domain };
+    }
+
+    const { password, ...without_password } = user_data;
     return res.status(200).send(without_password);
   });
 }

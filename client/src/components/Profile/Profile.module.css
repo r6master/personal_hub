@@ -6,11 +6,18 @@
   margin-right: 0.2em !important;
 }
 
-/* .LogoutBtn {
-  position: absolute !important;
-  bottom: 0;
-} */
+.LogoutBtn {
+  margin-bottom: 2em;
+}
 
 .InfoContainer {
   position: relative;
+}
+
+.ReloadContainer {
+  display: flex;
+}
+
+.ReloadButton {
+  margin-left: 1em;
 }

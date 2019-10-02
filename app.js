@@ -2,16 +2,18 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const PORT = process.env.PORT || 5000;
-
 const app = express();
+const server = require('http').createServer(app);
 
 require('./server/services/passport');
+require('./server/services/socket')(server);
 
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
 require('./server/routes/auth')(app);
+require('./server/routes/user')(app);
 require('./server/routes/users')(app);
 require('./server/routes/company')(app);
 require('./server/routes/files')(app);
@@ -24,6 +26,6 @@ app.use((err, req, res, next) => {
   res.status(err.statusCode).send(err.message);
 });
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`Server listening on port: ${PORT}`);
 });

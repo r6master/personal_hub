@@ -15,6 +15,7 @@ export default ChildComponent => {
 
     redirectUser() {
       const { is_fetching, data } = this.props.current_user;
+
       if (is_fetching === null) {
         return;
       }
@@ -26,7 +27,12 @@ export default ChildComponent => {
     }
 
     renderResult() {
-      const { role } = this.props.current_user.data;
+      const { data, data: { role } } = this.props.current_user;
+
+      if (data === '') {
+        return null;
+      }
+
       if (window.location.pathname === '/setting/users') {
         if (role === 'ADMIN' || role === 'MANAGER') {
           return <ChildComponent {...this.props} />;
