@@ -3,6 +3,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const PORT = process.env.PORT || 5000;
 const app = express();
+const path = require('path');
 const server = require('http').createServer(app);
 
 require('./server/services/passport');
