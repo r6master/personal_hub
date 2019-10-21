@@ -1,6 +1,7 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const macaddress = require('node-macaddress');
 const query = require('../query');
 
 module.exports = app => {
@@ -12,6 +13,13 @@ module.exports = app => {
       if (err) {
         return res.status(400).send(err);
       } else {
+        macaddress.one((err, mac) => {
+          if (err) {
+            console.log(err);
+          } else {
+            console.log(mac, id);
+          }
+        });
         return res.status(201).send({ token, iat: new Date().getTime() });
       }
     });
