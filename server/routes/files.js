@@ -36,10 +36,15 @@ module.exports = app => {
     // If file type is scenario, execute get scenario query
     if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
+        const company_list = await query.get_company_list();
         const scenario_data = req.user.role === 'ADMIN' ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.company_id, req.user.id);
         const part_data_promise = await Promise.all(scenario_data.rows.map(scenario => query.get_scenarios_main_parts(scenario.id)));
         const part_data = part_data_promise.reduce((acc, curr) => acc.concat(curr.rows), []);
-        const scenario_data_with_parts = scenario_data.rows.map(scenario => ({ ...scenario, parts: part_data.filter(({ scenario_id }) => scenario_id === scenario.id) }));
+        const scenario_data_with_parts = scenario_data.rows.map(scenario => ({
+          ...scenario,
+          parts: part_data.filter(({ scenario_id }) => scenario_id === scenario.id),
+          company: company_list.rows.find(({ id }) => id === scenario.company_id) || scenario.company_id
+        }));
         return res.status(200).send(scenario_data_with_parts);
       } catch (err) {
         return res.status(400).send(err);
