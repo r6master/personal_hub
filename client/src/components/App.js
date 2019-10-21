@@ -21,9 +21,6 @@ const SignupPage = lazy(() => import('./SignupPage/SignupPage'));
 class App extends Component {
   componentDidMount() {
     this.props.fetchCurrentUserData();
-
-    // check if current device is mobile or not
-    console.log((typeof window.orientation !== "undefined") || (navigator.userAgent.indexOf('IEMobile') !== -1));
   };
 
   renderSidebar() {
