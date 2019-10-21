@@ -30,6 +30,7 @@ const query = {
   save_resource_data: (id, type_id, type_name, class_name, name) => content_pool.query('INSERT INTO resource (id, type_id, type_name, class_name, name) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET id = $1, type_id = $2, type_name = $3, class_name = $4, name = $5', [id, type_id, type_name, class_name, name]),
   save_company_data: (id, name, description, domain) => content_pool.query('INSERT INTO company (id, name, description, domain) VALUES ($1, $2, $3, $4) RETURNING *', [id, name, description, domain]),
   save_scenario_resource_data: (scenario_id, resource_id) => content_pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id]),
+  update_scenario_company_id: (company_id, id) => content_pool.query('UPDATE scenario SET company_id = $1 WHERE id = $2', [company_id, id]),
   update_user_company_id: (company_id, id) => user_pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [company_id, id]),
   update_user_role: (role, id) => user_pool.query('UPDATE users SET role = $1 WHERE id = $2', [role, id]),
   update_user_invitation: (id, data) => user_pool.query('UPDATE users SET invitation = array_append(invitation, $2) WHERE id = $1', [id, data]),

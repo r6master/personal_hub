@@ -252,4 +252,19 @@ module.exports = app => {
       return res.status(400).send('No physical file on server to download');
     }
   });
+
+  app.put('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { company_id, id } = req.body;
+
+    if (company_id === undefined || id === undefined) {
+      return res.status(400).send('You must specify the company id and scenario id');
+    }
+
+    try {
+      await query.update_scenario_company_id(company_id, id);
+      return res.status(200).send('Scenario company id has been updated');
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 }

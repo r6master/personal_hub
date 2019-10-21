@@ -1,16 +1,23 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, Typography, message, Progress } from 'antd';
+import { Button, Card, Typography, message, Progress, Select } from 'antd';
 import fileDownload from 'js-file-download';
 import FileUpload from '../FileUpload/FileUpload';
-import { deleteFile, fetchFileList } from '../../actions';
+import { deleteFile, fetchFileList, fetchCompanyList } from '../../actions';
+import styles from './FileData.module.css';
+
+const { Option } = Select;
 
 class FileData extends Component {
   state = {
     is_downloading: false,
     download_progress: 0
   };
+
+  componentDidMount() {
+    this.props.fetchCompanyList();
+  }
 
   renderButtons() {
     const { data } = this.props.file_data;
@@ -79,6 +86,41 @@ class FileData extends Component {
     return null;
   }
 
+  renderCompanyListDropdown() {
+    const { data } = this.props.file_data;
+    const { role } = this.props.current_user.data;
+
+    if (role === 'ADMIN') {
+      return (
+        <div className={styles.CompanyDropdownContainer}>
+          <Typography>Company: </Typography>
+          <Select
+            size='small'
+            value={data.company.name || data.company_id}
+            onChange={async company_id => {
+              const token = localStorage.getItem('token');
+              try {
+                await axios.put('/api/files', { company_id, id: data.id }, { headers: { Authorization: `Bearer ${token}` } });
+                message.success(`Successfully changed company ID`);
+                this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
+              } catch (err) {
+                message.error(err.response.statusText);
+              }
+            }}
+          >
+            {this.props.company_list.data.map(({ id, name }) => (
+              <Option value={id} key={id}>{name}</Option>
+            ))}
+          </Select>
+        </div>
+      );
+    }
+
+    return (
+      <Typography>Company: {data.company.name || data.company_id}</Typography>
+    );
+  }
+
   renderSelectedFileData() {
     const { data } = this.props.file_data;
     const { type_id } = this.props.file_list;
@@ -103,7 +145,7 @@ class FileData extends Component {
           {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? (
             <>
               <Typography>Description: {data.description || 'N/A'}</Typography>
-              <Typography>Company: {data.company.name || data.company_id}</Typography>
+              {this.renderCompanyListDropdown()}
               <Typography>Creator ID: {data.creator_id || 'N/A'}</Typography>
               <Typography>Time Created: {data.time_created || 'N/A'}</Typography>
               <Typography>Parts: {data.parts.length > 0 ? data.parts.map(({ part_id, part_name }) => <li key={part_id}>{part_id} - {part_name}</li>) : 'N/A'}</Typography>
@@ -131,12 +173,13 @@ class FileData extends Component {
   }
 }
 
-function mapStateToProps({ current_user, file_data, file_list }) {
+function mapStateToProps({ current_user, file_data, file_list, company_list }) {
   return {
     current_user,
     file_data,
-    file_list
+    file_list,
+    company_list
   };
 };
 
-export default connect(mapStateToProps, { deleteFile, fetchFileList })(FileData);
+export default connect(mapStateToProps, { deleteFile, fetchFileList, fetchCompanyList })(FileData);
