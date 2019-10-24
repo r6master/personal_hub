@@ -1,6 +1,8 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const macaddress = require('node-macaddress');
+const mobile = require('is-mobile');
 const query = require('../query');
 
 module.exports = app => {
@@ -11,9 +13,17 @@ module.exports = app => {
     jwt.sign({ id, email, first_name, last_name, role, company_id }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
       if (err) {
         return res.status(400).send(err);
-      } else {
-        return res.status(201).send({ token, iat: new Date().getTime() });
       }
+
+      macaddress.one((err, mac) => {
+        if (err) {
+          console.log(err);
+        } else {
+          console.log(`MAC ADDRESS: ${mac}, IS MOBILE: ${mobile()}`);
+        }
+      });
+
+      return res.status(201).send({ token, iat: new Date().getTime() });
     });
   });
 

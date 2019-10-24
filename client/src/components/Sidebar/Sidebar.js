@@ -89,7 +89,7 @@ class Sidebar extends Component {
 
   highlightMenuItem(menuItems) {
     const { pathname } = window.location;
-    return menuItems.flatMap(({ menu }) => menu.map(({ key }) => `/${key}` === pathname ? key : null));
+    return menuItems.map(({ menu }) => menu.map(({ key }) => `/${key}` === pathname ? key : null)).reduce((acc, curr) => acc.concat(curr), []);
   }
 
   renderSidebar() {

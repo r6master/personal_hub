@@ -36,8 +36,16 @@ module.exports = app => {
     // If file type is scenario, execute get scenario query
     if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
+        const company_list = await query.get_company_list();
         const scenario_data = req.user.role === 'ADMIN' ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.company_id, req.user.id);
-        return res.status(200).send(scenario_data.rows);
+        const part_data_promise = await Promise.all(scenario_data.rows.map(scenario => query.get_scenarios_main_parts(scenario.id)));
+        const part_data = part_data_promise.reduce((acc, curr) => acc.concat(curr.rows), []);
+        const scenario_data_with_parts = scenario_data.rows.map(scenario => ({
+          ...scenario,
+          parts: part_data.filter(({ scenario_id }) => scenario_id === scenario.id),
+          company: company_list.rows.find(({ id }) => id === scenario.company_id) || scenario.company_id
+        }));
+        return res.status(200).send(scenario_data_with_parts);
       } catch (err) {
         return res.status(400).send(err);
       }
@@ -48,7 +56,7 @@ module.exports = app => {
         const filtered_data = resource_data.rows.filter(({ type_name }) => type_name === file_data.name);
         return res.status(200).send(filtered_data);
       } catch (err) {
-        return res.status(400).send('Could not fetch resource list');
+        return res.status(400).send(err);
       }
     }
   });
@@ -242,6 +250,21 @@ module.exports = app => {
       return res.status(200).download(path);
     } catch (err) {
       return res.status(400).send('No physical file on server to download');
+    }
+  });
+
+  app.put('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { company_id, id } = req.body;
+
+    if (company_id === undefined || id === undefined) {
+      return res.status(400).send('You must specify the company id and scenario id');
+    }
+
+    try {
+      await query.update_scenario_company_id(company_id, id);
+      return res.status(200).send('Scenario company id has been updated');
+    } catch (err) {
+      return res.status(400).send(err);
     }
   });
 }
