@@ -3,13 +3,19 @@ import { compose } from 'redux';
 import { withRouter } from 'react-router-dom';
 import { Field, reduxForm } from 'redux-form';
 import { connect } from 'react-redux';
-import { Button, Form } from 'antd';
+import { Button, Form, Upload, Icon } from 'antd';
 import { userSignUp } from '../../actions';
 import FormField from '../FormField/FormField';
 import styles from './SignupForm.module.css';
 
 class SignupForm extends Component {
-  handleFormSubmit = value => {
+  constructor(props) {
+    super(props);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.renderInputItems = this.renderInputItems.bind(this);
+  }
+
+  handleFormSubmit(value) {
     const { email, password, first_name, last_name } = value;
     const formData = {
       ...value,
@@ -45,21 +51,32 @@ class SignupForm extends Component {
   render() {
     const { handleSubmit, auth_message: { message } } = this.props;
     return (
-      <div>
-        <h1>Sign Up</h1>
-        <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
-          {this.renderInputItems()}
-          <p className={styles.ErrorMessage}>{message}</p>
-          <Button
-            type='primary'
-            htmlType='submit'
-            className={styles.SignupButton}
-          >
-            Signup
+      <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
+        <div className={styles.FormContainer}>
+          <div>
+            {this.renderInputItems()}
+          </div>
+          <div>
+            <p>Photo</p>
+            <Upload
+              name='avatar'
+              listType='picture-card'
+              showUploadList={false}
+            >
+              <Icon type='plus' />
+            </Upload>
+          </div>
+        </div>
+        <p className={styles.ErrorMessage}>{message}</p>
+        <Button
+          type='primary'
+          htmlType='submit'
+          className={styles.SignupButton}
+        >
+          Create
         </Button>
-        </Form>
-        <p>Already have an account? <a href='/'>Log in</a></p>
-      </div>
+        <Button onClick={this.props.onClose}>Cancel</Button>
+      </Form>
     );
   }
 }

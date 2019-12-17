@@ -15,8 +15,7 @@ const Company = lazy(() => import('./Company/Company'));
 const Group = lazy(() => import('./Group/Group'));
 const Users = lazy(() => import('./Users/Users'));
 const Profile = lazy(() => import('./Profile/Profile'));
-const LoginPage = lazy(() => import('./LoginPage/LoginPage'));
-const SignupPage = lazy(() => import('./SignupPage/SignupPage'));
+const LandingPage = lazy(() => import('./LandingPage'));
 
 class App extends Component {
   componentDidMount() {
@@ -47,19 +46,7 @@ class App extends Component {
                     if (this.props.current_user.data) {
                       return <Redirect to='/cms/scenario' />;
                     } else {
-                      return <LoginPage />;
-                    }
-                  }}
-                />
-                <Route
-                  exact
-                  path='/signup'
-                  render={() => {
-                    // If a user is already authenticated, redirect the user to scenario route since there is no reason for them to visit the signup page
-                    if (this.props.current_user.data) {
-                      return <Redirect to='/cms/scenario' />;
-                    } else {
-                      return <SignupPage />;
+                      return <LandingPage />;
                     }
                   }}
                 />

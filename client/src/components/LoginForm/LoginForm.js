@@ -9,7 +9,13 @@ import styles from './LoginForm.module.css';
 import { userLogin } from '../../actions';
 
 class LoginForm extends Component {
-  handleFormSubmit = value => {
+  constructor(props) {
+    super(props);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.renderInputItems = this.renderInputItems.bind(this);
+  }
+
+  handleFormSubmit(value) {
     const { email, password } = value;
     const formData = {
       ...value,
@@ -41,21 +47,17 @@ class LoginForm extends Component {
   render() {
     const { handleSubmit, auth_message: { message } } = this.props;
     return (
-      <div>
-        <h1>Log In</h1>
-        <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
-          {this.renderInputItems()}
-          <p className={styles.ErrorMessage}>{message}</p>
-          <Button
-            type='primary'
-            htmlType='submit'
-            className={styles.LoginButton}
-          >
-            Login
-          </Button>
-        </Form>
-        <p>Don't have an account? <a href='/signup'>Sign up</a></p>
-      </div>
+      <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
+        {this.renderInputItems()}
+        <p className={styles.ErrorMessage}>{message}</p>
+        <Button
+          type='primary'
+          htmlType='submit'
+          className={styles.LoginButton}
+        >
+          Sign In
+        </Button>
+      </Form>
     );
   }
 }
