@@ -18,6 +18,10 @@ class Sidebar extends Component {
     this.handleUserRemovedFromCompany();
   }
 
+  componentWillUnmount() {
+    this.props.socket.disconnect();
+  }
+
   handleReceiveInvitation() {
     this.props.socket.on('receive invitation', ({ manager_name }) => {
       notification.info({
@@ -148,7 +152,6 @@ class Sidebar extends Component {
   }
 
   render() {
-    console.log(this.props.current_user.data);
     return (
       <>
         {this.renderSidebar()}

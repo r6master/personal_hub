@@ -24,7 +24,7 @@ class App extends Component {
   };
 
   renderSidebar() {
-    if (this.props.current_user.data) {
+    if (this.props.current_user.data && this.props.selected_module !== '') {
       return <Sidebar />;
     }
 
@@ -32,10 +32,11 @@ class App extends Component {
   }
 
   render() {
+    console.log(this.props.selected_module)
     return (
       <BrowserRouter>
         <Layout>
-          {/* {this.renderSidebar()} */}
+          {this.renderSidebar()}
           <ContentLayout>
             <Suspense fallback={<Loader />}>
               <Switch>
@@ -43,7 +44,7 @@ class App extends Component {
                   exact
                   path='/'
                   render={() => {
-                    // If a user is already authenticated, redirect the user to scenario route since there is no reason for them to visit the login page
+                    // If a user is already authenticated, redirect the user to cms route since there is no reason for them to visit the login page
                     if (this.props.current_user.data) {
                       return <Redirect to='/home' />;
                     } else {
@@ -51,9 +52,9 @@ class App extends Component {
                     }
                   }}
                 />
+                <Route exact path='/cms' component={requireAuth(Scenario)} />
                 <Route exact path='/home' component={requireAuth(Home)} />
                 <Route exact path='/profile' component={requireAuth(Profile)} />
-                <Route exact path='/cms/scenario' component={requireAuth(Scenario)} />
                 <Route exact path='/cms/resource' component={requireAuth(Resource)} />
                 <Route exact path='/setting/company' component={Company} />
                 <Route exact path='/setting/group' component={Group} />
@@ -67,9 +68,10 @@ class App extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user, selected_module }) {
   return {
-    current_user
+    current_user,
+    selected_module
   };
 };
 

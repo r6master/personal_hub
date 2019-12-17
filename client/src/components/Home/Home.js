@@ -1,12 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Card, Typography } from 'antd';
+import { selectModule } from '../../actions';
 import styles from './Home.module.css';
 
 const { Meta } = Card;
 const { Title } = Typography;
 const MENU = [
-  { title: 'Contents Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder' },
+  { title: 'Contents Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder', link: '/cms' },
   { title: 'Job Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder' },
   { title: 'Maintenance Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder' },
   { title: 'IoT Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder' }
@@ -18,13 +19,21 @@ class Home extends Component {
     this.renderMenuCard = this.renderMenuCard.bind(this);
   }
 
+  componentDidMount() {
+    this.props.selectModule('');
+  }
+
   renderMenuCard() {
-    return MENU.map(({ title, image }) => (
+    return MENU.map(({ title, image, link }) => (
       <Card
         hoverable
-        cover={<img alt='menu' src={image} />}
-        style={{ width: '20em' }}
         key={title}
+        style={{ width: '20em' }}
+        cover={<img alt='menu' src={image} />}
+        onClick={() => {
+          this.props.selectModule(title);
+          this.props.history.push(link);
+        }}
       >
         <Meta title={title} />
       </Card>
@@ -56,4 +65,4 @@ function mapStateToProps({ current_user }) {
   };
 }
 
-export default connect(mapStateToProps)(Home);
+export default connect(mapStateToProps, { selectModule })(Home);

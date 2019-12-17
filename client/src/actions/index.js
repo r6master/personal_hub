@@ -142,3 +142,8 @@ export const saveWebsocketData = () => dispatch => {
   const socket = io.connect();
   dispatch({ type: types.SAVE_WEBSOCKET_DATA, payload: socket });
 };
+
+export const selectModule = module => ({
+  type: types.SELECT_MODULE,
+  payload: module
+});
