@@ -18,7 +18,7 @@ class ResourceFileList extends Component {
             md={4}
             sm={6}
             xs={6}
-            key={file.id}
+            key={file.scenario_id}
             className={styles.FileIconCol}
             onClick={() => this.props.fetchFileData(file)}
           >
@@ -26,7 +26,7 @@ class ResourceFileList extends Component {
               type='file-zip'
               className={styles.FileIcon}
             />
-            <Typography className={styles.FileText}>{file.resource_name || file.name}</Typography>
+            <Typography className={styles.FileText}>{file.scenario_name}</Typography>
           </Col>
         );
       });
@@ -36,6 +36,7 @@ class ResourceFileList extends Component {
   }
 
   render() {
+    console.log(this.props.file_list.data);
     return (
       <div>
         {this.renderFileIcon()}

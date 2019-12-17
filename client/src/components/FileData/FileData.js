@@ -1,13 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, Typography, message, Progress, Select } from 'antd';
+import { Button, Card, Typography, message, Progress } from 'antd';
 import fileDownload from 'js-file-download';
 import FileUpload from '../FileUpload/FileUpload';
 import { deleteFile, fetchFileList, fetchCompanyList } from '../../actions';
-import styles from './FileData.module.css';
-
-const { Option } = Select;
 
 class FileData extends Component {
   state = {
@@ -86,41 +83,6 @@ class FileData extends Component {
     return null;
   }
 
-  renderCompanyListDropdown() {
-    const { data } = this.props.file_data;
-    const { role } = this.props.current_user.data;
-
-    if (role === 'ADMIN') {
-      return (
-        <div className={styles.CompanyDropdownContainer}>
-          <Typography>Company: </Typography>
-          <Select
-            size='small'
-            value={data.company.name || data.company_id}
-            onChange={async company_id => {
-              const token = localStorage.getItem('token');
-              try {
-                await axios.put('/api/files', { company_id, id: data.id }, { headers: { Authorization: `Bearer ${token}` } });
-                message.success(`Successfully changed company ID`);
-                this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-              } catch (err) {
-                message.error(err.response.statusText);
-              }
-            }}
-          >
-            {this.props.company_list.data.map(({ id, name }) => (
-              <Option value={id} key={id}>{name}</Option>
-            ))}
-          </Select>
-        </div>
-      );
-    }
-
-    return (
-      <Typography>Company: {data.company.name || data.company_id}</Typography>
-    );
-  }
-
   renderSelectedFileData() {
     const { data } = this.props.file_data;
     const { type_id } = this.props.file_list;
@@ -141,14 +103,15 @@ class FileData extends Component {
           actions={this.renderButtons()}
         // cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          <Typography>ID: {data.id}</Typography>
+          <Typography>ID: {data.scenario_id}</Typography>
           {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? (
             <>
+              <Typography>Type: {data.type || 'N/A'}</Typography>
               <Typography>Description: {data.description || 'N/A'}</Typography>
-              {this.renderCompanyListDropdown()}
+              <Typography>Company: {data.company.name || data.company_id}</Typography>
+              <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
               <Typography>Creator ID: {data.creator_id || 'N/A'}</Typography>
               <Typography>Time Created: {data.time_created || 'N/A'}</Typography>
-              <Typography>Parts: {data.parts.length > 0 ? data.parts.map(({ part_id, part_name }) => <li key={part_id}>{part_id} - {part_name}</li>) : 'N/A'}</Typography>
             </>
           ) : (
               <>

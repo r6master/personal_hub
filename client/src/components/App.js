@@ -65,8 +65,8 @@ class App extends Component {
                 />
                 <Route exact path='/cms/scenario' component={requireAuth(Scenario)} />
                 <Route exact path='/cms/resource' component={requireAuth(Resource)} />
-                <Route exact path='/setting/company' component={requireAdmin(Company)} />
-                <Route exact path='/setting/group' component={requireAdmin(Group)} />
+                <Route exact path='/setting/company' component={Company} />
+                <Route exact path='/setting/group' component={Group} />
                 <Route exact path='/setting/users' component={requireAdmin(Users)} />
                 <Route exact path='/setting/profile' component={requireAuth(Profile)} />
               </Switch>

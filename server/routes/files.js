@@ -37,15 +37,12 @@ module.exports = app => {
     if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
         const company_list = await query.get_company_list();
-        const scenario_data = req.user.role === 'ADMIN' ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.company_id, req.user.id);
-        const part_data_promise = await Promise.all(scenario_data.rows.map(scenario => query.get_scenarios_main_parts(scenario.id)));
-        const part_data = part_data_promise.reduce((acc, curr) => acc.concat(curr.rows), []);
-        const scenario_data_with_parts = scenario_data.rows.map(scenario => ({
+        const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
+        const data = scenario_data.rows.map(scenario => ({
           ...scenario,
-          parts: part_data.filter(({ scenario_id }) => scenario_id === scenario.id),
           company: company_list.rows.find(({ id }) => id === scenario.company_id) || scenario.company_id
         }));
-        return res.status(200).send(scenario_data_with_parts);
+        return res.status(200).send(data);
       } catch (err) {
         return res.status(400).send(err);
       }
@@ -84,7 +81,8 @@ module.exports = app => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const { id, type_name, class_name, name, creator_id, company_id, time_created, description } = metadata;
+          console.log(metadata);
+          const { id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level } = metadata;
 
           if (type_name === 'Element.Guide') {
             const { resource_id, is_public } = metadata;

@@ -93,8 +93,8 @@ class Sidebar extends Component {
   }
 
   renderSidebar() {
-    const { data } = this.props.current_user;
-    const unique_invitation = data.invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
+    // const { data } = this.props.current_user;
+    // const unique_invitation = data.invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
     const menuItems = [
       { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario', icon: 'file-zip' }, { item: 'Resource', key: 'cms/resource', icon: 'file-zip' }] },
       { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service', icon: 'customer-service' }] },
@@ -122,10 +122,10 @@ class Sidebar extends Component {
                   return (
                     <Item key={key}>
                       <Link to={`/${key}`}>
-                        <Badge count={unique_invitation.length} offset={[15, 0]}>
-                          <Icon type={icon} />
-                          <span>{item}</span>
-                        </Badge>
+                        {/* <Badge count={unique_invitation.length} offset={[15, 0]}> */}
+                        <Icon type={icon} />
+                        <span>{item}</span>
+                        {/* </Badge> */}
                       </Link>
                     </Item>
                   );
@@ -148,6 +148,7 @@ class Sidebar extends Component {
   }
 
   render() {
+    console.log(this.props.current_user.data);
     return (
       <>
         {this.renderSidebar()}
