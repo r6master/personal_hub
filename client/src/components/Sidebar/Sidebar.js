@@ -100,7 +100,7 @@ class Sidebar extends Component {
     // const { data } = this.props.current_user;
     // const unique_invitation = data.invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
     const menuItems = [
-      { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario', icon: 'file-zip' }, { item: 'Resource', key: 'cms/resource', icon: 'file-zip' }] },
+      { portal: 'Contents', menu: [{ item: 'List', key: 'cms', icon: 'file-zip' }] },
       { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service', icon: 'customer-service' }] },
       { portal: 'Setting', menu: [{ item: 'Company', key: 'setting/company', icon: 'apartment' }, { item: 'Group', key: 'setting/group', icon: 'team' }, { item: 'Users', key: 'setting/users', icon: 'user' }, { item: 'Profile', key: 'setting/profile', icon: 'profile' }] }
     ];

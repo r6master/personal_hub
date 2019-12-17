@@ -9,7 +9,7 @@ import { fetchCurrentUserData } from '../actions';
 import requireAuth from '../utils/requireAuth';
 import requireAdmin from '../utils/requireAdmin';
 
-const Scenario = lazy(() => import('./Scenario/Scenario'));
+const Contents = lazy(() => import('./Contents/Contents'));
 const Resource = lazy(() => import('./Resource/Resource'));
 const Company = lazy(() => import('./Company/Company'));
 const Group = lazy(() => import('./Group/Group'));
@@ -52,7 +52,7 @@ class App extends Component {
                     }
                   }}
                 />
-                <Route exact path='/cms' component={requireAuth(Scenario)} />
+                <Route exact path='/contents' component={requireAuth(Contents)} />
                 <Route exact path='/home' component={requireAuth(Home)} />
                 <Route exact path='/profile' component={requireAuth(Profile)} />
                 <Route exact path='/cms/resource' component={requireAuth(Resource)} />
