@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Typography } from 'antd';
-import InvitationTable from '../InvitationTable/InvitationTable';
 import { userLogout, fetchCurrentUserData } from '../../actions/index';
 import styles from './Profile.module.css';
 
@@ -72,8 +71,7 @@ class Profile extends Component {
           />
           {this.renderUserInfo()}
         </div>
-        {this.renderReloadButton()}
-        <InvitationTable />
+        {/* {this.renderReloadButton()} */}
       </div>
     );
   }

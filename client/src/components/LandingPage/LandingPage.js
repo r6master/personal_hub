@@ -1,9 +1,11 @@
 import React, { Component } from 'react';
 import Fade from 'react-fade-in';
-import { Button, Modal } from 'antd';
-import LoginForm from '../LoginForm/LoginForm';
-import SignupForm from '../SignupForm/SignupForm';
+import { Button, Modal, Typography } from 'antd';
+import LoginForm from '../LoginForm';
+import SignupForm from '../SignupForm';
 import styles from './LandingPage.module.css';
+
+const { Title } = Typography;
 
 class LandingPage extends Component {
   constructor(props) {
@@ -28,7 +30,7 @@ class LandingPage extends Component {
       <Fade>
         <div className={styles.LandingPageContainer}>
           <div>
-            <h1>Intellian Intro Text + Image</h1>
+            <Title level={3}>Intellian Intro Text + Image</Title>
             <LoginForm />
             <Button onClick={this.handleModalOpen}>Sign Up</Button>
           </div>

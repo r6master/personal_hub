@@ -1,0 +1,17 @@
+.HomeContainer {
+  width: 100%;
+}
+
+.Avatar {
+  cursor: pointer;
+  background-color: #00a2ae;
+  float: right;
+}
+
+.CardContainer {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 5em;
+}

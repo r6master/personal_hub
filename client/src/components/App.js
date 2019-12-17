@@ -14,8 +14,9 @@ const Resource = lazy(() => import('./Resource/Resource'));
 const Company = lazy(() => import('./Company/Company'));
 const Group = lazy(() => import('./Group/Group'));
 const Users = lazy(() => import('./Users/Users'));
-const Profile = lazy(() => import('./Profile/Profile'));
+const Profile = lazy(() => import('./Profile'));
 const LandingPage = lazy(() => import('./LandingPage'));
+const Home = lazy(() => import('./Home'));
 
 class App extends Component {
   componentDidMount() {
@@ -34,7 +35,7 @@ class App extends Component {
     return (
       <BrowserRouter>
         <Layout>
-          {this.renderSidebar()}
+          {/* {this.renderSidebar()} */}
           <ContentLayout>
             <Suspense fallback={<Loader />}>
               <Switch>
@@ -44,18 +45,19 @@ class App extends Component {
                   render={() => {
                     // If a user is already authenticated, redirect the user to scenario route since there is no reason for them to visit the login page
                     if (this.props.current_user.data) {
-                      return <Redirect to='/cms/scenario' />;
+                      return <Redirect to='/home' />;
                     } else {
                       return <LandingPage />;
                     }
                   }}
                 />
+                <Route exact path='/home' component={requireAuth(Home)} />
+                <Route exact path='/profile' component={requireAuth(Profile)} />
                 <Route exact path='/cms/scenario' component={requireAuth(Scenario)} />
                 <Route exact path='/cms/resource' component={requireAuth(Resource)} />
                 <Route exact path='/setting/company' component={Company} />
                 <Route exact path='/setting/group' component={Group} />
                 <Route exact path='/setting/users' component={requireAdmin(Users)} />
-                <Route exact path='/setting/profile' component={requireAuth(Profile)} />
               </Switch>
             </Suspense>
           </ContentLayout>
