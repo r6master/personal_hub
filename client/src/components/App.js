@@ -14,7 +14,6 @@ const Contents = lazy(() => import('./Contents'));
 const Company = lazy(() => import('./Company/Company'));
 const Group = lazy(() => import('./Group/Group'));
 const Users = lazy(() => import('./Users/Users'));
-const Profile = lazy(() => import('./Profile'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Home = lazy(() => import('./Home'));
 
@@ -24,7 +23,7 @@ class App extends Component {
   };
 
   renderSidebar() {
-    if (this.props.current_user.data && this.props.selected_module !== '') {
+    if (this.props.current_user.data && !window.location.pathname.includes('/home')) {
       return <Sidebar />;
     }
 
@@ -32,7 +31,7 @@ class App extends Component {
   }
 
   renderNavbar() {
-    if (this.props.current_user.data && this.props.selected_module !== '') {
+    if (this.props.current_user.data && !window.location.pathname.includes('/home')) {
       return <Navbar />;
     }
 
@@ -63,7 +62,6 @@ class App extends Component {
                   />
                   <Route exact path='/contents/list' component={requireAuth(Contents)} />
                   <Route exact path='/home' component={requireAuth(Home)} />
-                  <Route exact path='/profile' component={requireAuth(Profile)} />
                   <Route exact path='/setting/company' component={Company} />
                   <Route exact path='/setting/group' component={Group} />
                   <Route exact path='/setting/users' component={requireAdmin(Users)} />

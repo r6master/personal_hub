@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { Avatar, Layout, Icon } from 'antd';
+import { Avatar, Layout, Icon, Popover } from 'antd';
+import Profile from '../Profile';
 import styles from './Navbar.module.css';
 
 const { Header } = Layout;
@@ -36,13 +37,18 @@ class Navbar extends Component {
             className={styles.HomeButton}
             onClick={() => this.props.history.push('/home')}
           />
-          <Avatar
-            size='large'
-            className={styles.Avatar}
-            onClick={() => this.props.history.push('/profile')}
+          <Popover
+            trigger='click'
+            placement='bottomRight'
+            content={<Profile />}
           >
-            {this.props.current_user.data.first_name}
-          </Avatar>
+            <Avatar
+              size='large'
+              className={styles.Avatar}
+            >
+              {this.props.current_user.data.first_name}
+            </Avatar>
+          </Popover>
         </div>
       </Header>
     );

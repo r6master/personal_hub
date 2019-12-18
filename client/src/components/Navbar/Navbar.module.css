@@ -10,6 +10,11 @@
   cursor: pointer;
   background-color: #32a0fa !important;
   margin-right: 1em !important;
+  transition: transform 0.3s ease-out;
+}
+
+.Avatar:hover {
+  transform: translate(0, -3px);
 }
 
 .HomeButton, .SetupButton {

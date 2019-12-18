@@ -4,7 +4,12 @@
 
 .Avatar {
   cursor: pointer;
-  background-color: #00a2ae;
+  background-color: #32a0fa;
+  transition: transform 0.3s ease-out;
+}
+
+.Avatar:hover {
+  transform: translate(0, -3px);
 }
 
 .CardContainer {

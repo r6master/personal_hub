@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Card, Typography, Icon } from 'antd';
+import { Avatar, Card, Typography, Icon, Popover } from 'antd';
+import Profile from '../Profile';
 import { selectModule } from '../../actions';
 import styles from './Home.module.css';
 
@@ -59,13 +60,18 @@ class Home extends Component {
       <div className={styles.HomeContainer}>
         <div className={styles.IconContainer}>
           {this.renderSetupIcon()}
-          <Avatar
-            size='large'
-            className={styles.Avatar}
-            onClick={() => this.props.history.push('/profile')}
+          <Popover
+            trigger='click'
+            placement='bottomRight'
+            content={<Profile />}
           >
-            {this.props.current_user.data.first_name}
-          </Avatar>
+            <Avatar
+              size='large'
+              className={styles.Avatar}
+            >
+              {this.props.current_user.data.first_name}
+            </Avatar>
+          </Popover>
         </div>
         <Title level={3} style={{ textAlign: 'center' }}>Intellian Intro Text + Image</Title>
         <div className={styles.CardContainer}>
