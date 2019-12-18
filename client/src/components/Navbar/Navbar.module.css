@@ -1,0 +1,28 @@
+.NavbarTitle {
+  color: #ffffff;
+}
+
+.Avatar {
+  cursor: pointer;
+  background-color: #00a2ae !important;
+  margin-right: 1em !important;
+  /* margin-top: 1em !important; */
+}
+
+.HomeButton {
+  cursor: pointer;
+  color: #ffffff !important;
+  margin-right: 1em !important;
+  /* margin-top: 1em !important; */
+  font-size: 2em;
+}
+
+.IconContainer {
+  position: absolute !important;
+  top: 0;
+  right: 0;
+  height: 64px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

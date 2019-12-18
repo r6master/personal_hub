@@ -1,26 +1,40 @@
 import React, { Component } from 'react';
-import { Layout, Menu } from 'antd';
+import { connect } from 'react-redux';
+import { withRouter } from 'react-router-dom';
+import { Avatar, Layout, Button, Icon } from 'antd';
+import styles from './Navbar.module.css';
 
 const { Header } = Layout;
 
 class Navbar extends Component {
   render() {
     return (
-      <Header className="header">
-        <div className="logo" />
-        <Menu
-          theme="dark"
-          mode="horizontal"
-          defaultSelectedKeys={['2']}
-          style={{ lineHeight: '64px' }}
-        >
-          <Menu.Item key="1">nav 1</Menu.Item>
-          <Menu.Item key="2">nav 2</Menu.Item>
-          <Menu.Item key="3">nav 3</Menu.Item>
-        </Menu>
+      <Header className='header'>
+        <h1 className={styles.NavbarTitle}>{this.props.selected_module}</h1>
+        <div className={styles.IconContainer}>
+          <Icon
+            type='table'
+            className={styles.HomeButton}
+            onClick={() => this.props.history.push('/home')}
+          />
+          <Avatar
+            size='large'
+            className={styles.Avatar}
+            onClick={() => this.props.history.push('/profile')}
+          >
+            {this.props.current_user.data.first_name}
+          </Avatar>
+        </div>
       </Header>
     );
   }
 }
 
-export default Navbar;
+function mapStateToProps({ current_user, selected_module }) {
+  return {
+    current_user,
+    selected_module
+  };
+};
+
+export default withRouter(connect(mapStateToProps)(Navbar));
