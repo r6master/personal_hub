@@ -7,11 +7,30 @@ import styles from './Navbar.module.css';
 const { Header } = Layout;
 
 class Navbar extends Component {
+  constructor(props) {
+    super(props);
+    this.renderSetupIcon = this.renderSetupIcon.bind(this);
+  }
+
+  renderSetupIcon() {
+    if (this.props.current_user.data.is_admin) {
+      return (
+        <Icon
+          type='setting'
+          className={styles.SetupButton}
+        />
+      );
+    }
+
+    return null;
+  }
+
   render() {
     return (
       <Header className='header'>
         <h1 className={styles.NavbarTitle}>{this.props.selected_module}</h1>
         <div className={styles.IconContainer}>
+          {this.renderSetupIcon()}
           <Icon
             type='table'
             className={styles.HomeButton}

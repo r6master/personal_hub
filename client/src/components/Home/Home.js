@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Card, Typography } from 'antd';
+import { Avatar, Card, Typography, Icon } from 'antd';
 import { selectModule } from '../../actions';
 import styles from './Home.module.css';
 
@@ -17,6 +17,7 @@ class Home extends Component {
   constructor(props) {
     super(props);
     this.renderMenuCard = this.renderMenuCard.bind(this);
+    this.renderSetupIcon = this.renderSetupIcon.bind(this);
   }
 
   componentDidMount() {
@@ -40,16 +41,32 @@ class Home extends Component {
     ));
   }
 
+  renderSetupIcon() {
+    if (this.props.current_user.data.is_admin) {
+      return (
+        <Icon
+          type='setting'
+          className={styles.SetupButton}
+        />
+      );
+    }
+
+    return null;
+  }
+
   render() {
     return (
       <div className={styles.HomeContainer}>
-        <Avatar
-          size='large'
-          className={styles.Avatar}
-          onClick={() => this.props.history.push('/profile')}
-        >
-          {this.props.current_user.data.first_name}
-        </Avatar>
+        <div className={styles.IconContainer}>
+          {this.renderSetupIcon()}
+          <Avatar
+            size='large'
+            className={styles.Avatar}
+            onClick={() => this.props.history.push('/profile')}
+          >
+            {this.props.current_user.data.first_name}
+          </Avatar>
+        </div>
         <Title level={3} style={{ textAlign: 'center' }}>Intellian Intro Text + Image</Title>
         <div className={styles.CardContainer}>
           {this.renderMenuCard()}
