@@ -23,8 +23,8 @@
 }
 
 .SetupButton:hover {
-  color: #ff4f00 !important;
-  transform: translate(0, -2.5px);
+  color: #32a0fa !important;
+  transform: translate(0, -3px);
 }
 
 .IconContainer {
