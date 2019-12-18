@@ -1,10 +1,14 @@
+.Navbar {
+  background-color: #32a0fa !important;
+}
+
 .NavbarTitle {
   color: #ffffff;
 }
 
 .Avatar {
   cursor: pointer;
-  background-color: #00a2ae !important;
+  background-color: #ff4f00 !important;
   margin-right: 1em !important;
 }
 

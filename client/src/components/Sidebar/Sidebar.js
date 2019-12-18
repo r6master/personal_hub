@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Layout, Menu, Icon, Badge, notification } from 'antd';
+import { Layout, Menu, Icon, notification } from 'antd';
 import { fetchCurrentUserData, saveWebsocketData } from '../../actions';
+import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
 const { Item, SubMenu } = Menu;
@@ -101,28 +102,31 @@ class Sidebar extends Component {
   }
 
   renderSidebar() {
-    // const { data } = this.props.current_user;
-    // const unique_invitation = data.invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
     const menuItems = [
       {
         portal: 'Contents',
-        menu: [{ item: 'List', key: 'contents/list', icon: 'unordered-list' }]
+        icon: 'table',
+        menu: [{ item: 'List', key: 'contents/list' }]
       },
       {
         portal: 'Job',
-        menu: [{ item: 'List', key: 'job/list', icon: 'unordered-list' }, { item: 'Create', key: 'job/create', icon: 'plus' }]
+        icon: 'alert',
+        menu: [{ item: 'List', key: 'job/list' }, { item: 'Create', key: 'job/create' }]
       },
       {
         portal: 'Maintenance',
-        menu: [{ item: 'List', key: 'maintenance/list', icon: 'unordered-list' }, { item: 'Create', key: 'maintenance/create', icon: 'plus' }]
+        icon: 'tool',
+        menu: [{ item: 'List', key: 'maintenance/list' }, { item: 'Create', key: 'maintenance/create' }]
       },
       {
         portal: 'IoT',
-        menu: [{ item: 'List', key: 'iot/list', icon: 'unordered-list' }]
+        icon: 'cluster',
+        menu: [{ item: 'List', key: 'iot/list' }]
       },
       {
         portal: 'Setup',
-        menu: [{ item: 'Group', key: 'setup/group', icon: 'apartment' }, { item: 'Product', key: 'setup/product', icon: 'table' }, { item: 'Users', key: 'setup/users', icon: 'team' }]
+        icon: 'setting',
+        menu: [{ item: 'Group', key: 'setup/group' }, { item: 'Product', key: 'setup/product' }, { item: 'Users', key: 'setup/users' }]
       }
     ];
 
@@ -130,40 +134,32 @@ class Sidebar extends Component {
       <Sider
         breakpoint='lg'
         collapsedWidth='0'
+        className={styles.Sidebar}
       >
         <Menu
           mode='inline'
-          theme='dark'
+          className={styles.SidebarMenu}
           defaultOpenKeys={this.handleSubMenuOpen()}
           defaultSelectedKeys={this.highlightMenuItem(menuItems)}
         >
-          {menuItems.map(({ portal, menu }) => (
+          {menuItems.map(({ portal, menu, icon }) => (
             <SubMenu
               key={portal}
-              title={<span>{portal}</span>}
+              title={
+                <span>
+                  <Icon type={icon} />
+                  <span>{portal}</span>
+                </span>
+              }
             >
-              {menu.map(({ item, key, icon }) => {
-                if (key === 'setting/profile') {
-                  return (
-                    <Item key={key}>
-                      <Link to={`/${key}`}>
-                        {/* <Badge count={unique_invitation.length} offset={[15, 0]}> */}
-                        <Icon type={icon} />
-                        <span>{item}</span>
-                        {/* </Badge> */}
-                      </Link>
-                    </Item>
-                  );
-                } else {
-                  return (
-                    <Item key={key}>
-                      <Link to={`/${key}`}>
-                        <Icon type={icon} />
-                        <span>{item}</span>
-                      </Link>
-                    </Item>
-                  );
-                }
+              {menu.map(({ item, key }) => {
+                return (
+                  <Item key={key}>
+                    <Link to={`/${key}`}>
+                      <span>{item}</span>
+                    </Link>
+                  </Item>
+                );
               })}
             </SubMenu>
           ))}

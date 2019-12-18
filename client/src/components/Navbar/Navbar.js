@@ -27,12 +27,12 @@ class Navbar extends Component {
 
   render() {
     return (
-      <Header className='header'>
+      <Header className={styles.Navbar}>
         <h1 className={styles.NavbarTitle}>{this.props.selected_module}</h1>
         <div className={styles.IconContainer}>
           {this.renderSetupIcon()}
           <Icon
-            type='table'
+            type='appstore'
             className={styles.HomeButton}
             onClick={() => this.props.history.push('/home')}
           />
