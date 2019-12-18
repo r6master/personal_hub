@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, withRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Layout, Menu, Icon, notification } from 'antd';
-import { fetchCurrentUserData, saveWebsocketData } from '../../actions';
+import { fetchCurrentUserData, saveWebsocketData, selectModule } from '../../actions';
 import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
@@ -12,6 +12,7 @@ class Sidebar extends Component {
   async componentDidMount() {
     await this.props.saveWebsocketData();
     this.props.socket.emit('login', { user_id: this.props.current_user.data.id });
+    this.handleRouteChange();
     this.handleReceiveInvitation();
     this.handleAcceptInvitation();
     this.handleDeclineInvitation();
@@ -21,6 +22,22 @@ class Sidebar extends Component {
 
   componentWillUnmount() {
     this.props.socket.disconnect();
+  }
+
+  handleRouteChange() {
+    this.props.history.listen(location => {
+      if (location.pathname.includes('/contents')) {
+        return this.props.selectModule('Contents Manager');
+      } else if (location.pathname.includes('/job')) {
+        return this.props.selectModule('Job Manager');
+      } else if (location.pathname.includes('/maintenance')) {
+        return this.props.selectModule('Maintenance Manager');
+      } else if (location.pathname.includes('/iot')) {
+        return this.props.selectModule('IoT Manager');
+      } else if (location.pathname.includes('/setup')) {
+        return this.props.selectModule('Setup');
+      }
+    });
   }
 
   handleReceiveInvitation() {
@@ -184,4 +201,4 @@ function mapStateToProps({ current_user, socket }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData, saveWebsocketData })(Sidebar);
+export default withRouter(connect(mapStateToProps, { fetchCurrentUserData, saveWebsocketData, selectModule })(Sidebar));

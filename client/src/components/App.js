@@ -23,7 +23,7 @@ class App extends Component {
   };
 
   renderSidebar() {
-    if (this.props.current_user.data && !window.location.pathname.includes('/home')) {
+    if (this.props.current_user.data && this.props.selected_module !== '') {
       return <Sidebar />;
     }
 
@@ -31,7 +31,7 @@ class App extends Component {
   }
 
   renderNavbar() {
-    if (this.props.current_user.data && !window.location.pathname.includes('/home')) {
+    if (this.props.current_user.data && this.props.selected_module !== '') {
       return <Navbar />;
     }
 

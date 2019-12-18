@@ -8,10 +8,10 @@ import styles from './Home.module.css';
 const { Meta } = Card;
 const { Title } = Typography;
 const MENU = [
-  { title: 'Contents Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder', link: '/contents/list' },
-  { title: 'Job Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder', link: '/job/list' },
-  { title: 'Maintenance Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder', link: '/maintenance/list' },
-  { title: 'IoT Manager', image: 'https://via.placeholder.com/600?text=Image+Placeholder', link: '/iot/list' }
+  { title: 'Contents Manager', image: 'https://via.placeholder.com/600/32a0fa/ffffff?text=Image+Placeholder', link: '/contents/list' },
+  { title: 'Job Manager', image: 'https://via.placeholder.com/600/ff4f00/ffffff?text=Image+Placeholder', link: '/job/list' },
+  { title: 'Maintenance Manager', image: 'https://via.placeholder.com/600/000000/ffffff?text=Image+Placeholder', link: '/maintenance/list' },
+  { title: 'IoT Manager', image: 'https://via.placeholder.com/600/ffff00/000000?text=Image+Placeholder', link: '/iot/list' }
 ]
 
 class Home extends Component {
