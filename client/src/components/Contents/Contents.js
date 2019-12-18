@@ -2,8 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Row, Col, Tabs } from 'antd';
 import ContentsTable from '../ContentsTable';
-import { fetchFileList, fetchFileTypeId, selectModule } from '../../actions';
 import FileData from '../FileData';
+import { fetchFileList, fetchFileTypeId, selectModule } from '../../actions';
 
 const { TabPane } = Tabs;
 

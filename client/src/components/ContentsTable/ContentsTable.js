@@ -45,15 +45,20 @@ class ContentsTable extends Component {
             style={{ width: 188, marginBottom: 8, display: 'block' }}
           />
           <Button
-            type='primary'
-            onClick={() => this.handleSearch(selectedKeys, confirm, dataIndex)}
-            icon='search'
             size='small'
+            type='primary'
+            icon='search'
             style={{ width: 90, marginRight: 8 }}
+            onClick={() => this.handleSearch(selectedKeys, confirm, dataIndex)}
           >
             Search
           </Button>
-          <Button onClick={() => this.handleResetSearch(clearFilters)} size='small' style={{ width: 90 }}>
+          <Button
+            size='small'
+            type='danger'
+            style={{ width: 90 }}
+            onClick={() => this.handleResetSearch(clearFilters)}
+          >
             Reset
           </Button>
         </div>
