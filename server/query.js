@@ -13,7 +13,7 @@ const query = {
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query('SELECT * FROM company'),
-  get_all_scenario_list: () => pool.query('SELECT * FROM scenario'),
+  get_all_scenario_list: () => pool.query('SELECT name as scenario_name, id, description, creator_id, company_id, privacy_level, time_created FROM scenario'),
   get_accessible_scenario_per_user: user_id => pool.query(`
     SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, SC.time_created AS time_created, SC.description AS description
       FROM scenario AS SC
