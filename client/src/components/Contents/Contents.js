@@ -1,57 +1,16 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Row, Col, Tabs, Table } from 'antd';
-import { fetchFileList, fetchFileTypeId, fetchFileData, selectModule } from '../../actions';
+import { Row, Col, Tabs } from 'antd';
+import ContentsTable from '../ContentsTable';
+import { fetchFileList, fetchFileTypeId, selectModule } from '../../actions';
 import FileData from '../FileData';
 
 const { TabPane } = Tabs;
-
-const SCENARIOS_COLUMNS = [
-  {
-    title: 'Title',
-    dataIndex: 'scenario_name',
-    key: 'title'
-  },
-  {
-    title: 'Description',
-    dataIndex: 'description',
-    key: 'description'
-  },
-  {
-    title: 'Creator',
-    dataIndex: 'creator_id',
-    key: 'creator'
-  },
-  {
-    title: 'Privacy Level',
-    dataIndex: 'privacy_level',
-    key: 'privacy_level'
-  }
-];
-
-const RESOURCES_COLUMNS = [
-  {
-    title: 'Title',
-    dataIndex: 'name',
-    key: 'title'
-  },
-  {
-    title: 'Type',
-    dataIndex: 'type',
-    key: 'type'
-  },
-  {
-    title: 'Class',
-    dataIndex: 'class',
-    key: 'class'
-  }
-];
 
 class Contents extends Component {
   constructor(props) {
     super(props);
     this.handleTabChange = this.handleTabChange.bind(this);
-    this.renderContentsTable = this.renderContentsTable.bind(this);
   }
 
   componentDidMount() {
@@ -70,22 +29,6 @@ class Contents extends Component {
     }
   }
 
-  renderContentsTable(columns) {
-    return (
-      <Table
-        columns={columns}
-        loading={this.props.file_list.is_fetching}
-        dataSource={this.props.file_list.data}
-        rowKey={record => record.scenario_id || record.id}
-        onRow={record => {
-          return {
-            onClick: () => this.props.fetchFileData(record)
-          };
-        }}
-      />
-    );
-  }
-
   render() {
     return (
       <Row gutter={16}>
@@ -97,10 +40,10 @@ class Contents extends Component {
             onChange={this.handleTabChange}
           >
             <TabPane tab='Scenarios' key='scenarios'>
-              {this.renderContentsTable(SCENARIOS_COLUMNS)}
+              <ContentsTable columns='SCENARIOS_COLUMNS' />
             </TabPane>
             <TabPane tab='Resources' key='resources'>
-              {this.renderContentsTable(RESOURCES_COLUMNS)}
+              <ContentsTable columns='RESOURCES_COLUMNS' />
             </TabPane>
           </Tabs>
         </Col>
@@ -112,10 +55,4 @@ class Contents extends Component {
   }
 }
 
-const mapStateToProps = ({ file_list }) => {
-  return {
-    file_list
-  };
-};
-
-export default connect(mapStateToProps, { fetchFileList, fetchFileTypeId, fetchFileData, selectModule })(Contents);
+export default connect(null, { fetchFileList, fetchFileTypeId, selectModule })(Contents);

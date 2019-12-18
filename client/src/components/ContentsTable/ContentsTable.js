@@ -1,0 +1,156 @@
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Table, Button, Icon, Input } from 'antd';
+import Highlighter from 'react-highlight-words';
+import { fetchFileData } from '../../actions';
+
+class ContentsTable extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      searchText: '',
+      searchedColumn: ''
+    };
+    this.handleSearch = this.handleSearch.bind(this);
+    this.handleResetSearch = this.handleResetSearch.bind(this);
+    this.getColumnSearchProps = this.getColumnSearchProps.bind(this);
+    this.renderContentsTable = this.renderContentsTable.bind(this);
+  }
+
+  handleSearch(selectedKeys, confirm, dataIndex) {
+    confirm();
+    this.setState({
+      searchText: selectedKeys[0],
+      searchedColumn: dataIndex
+    });
+  }
+
+  handleResetSearch(clearFilters) {
+    clearFilters();
+    this.setState({ searchText: '' });
+  }
+
+  getColumnSearchProps(dataIndex) {
+    return {
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            ref={node => {
+              this.searchInput = node;
+            }}
+            placeholder='Search scenario'
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => this.handleSearch(selectedKeys, confirm, dataIndex)}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Button
+            type='primary'
+            onClick={() => this.handleSearch(selectedKeys, confirm, dataIndex)}
+            icon='search'
+            size='small'
+            style={{ width: 90, marginRight: 8 }}
+          >
+            Search
+          </Button>
+          <Button onClick={() => this.handleResetSearch(clearFilters)} size='small' style={{ width: 90 }}>
+            Reset
+          </Button>
+        </div>
+      ),
+      filterIcon: filtered => (
+        <Icon type='search' style={{ color: filtered ? '#1890ff' : undefined }} />
+      ),
+      onFilter: (value, record) => record[dataIndex] ? record[dataIndex].toString().toLowerCase().includes(value.toLowerCase()) : null,
+      onFilterDropdownVisibleChange: visible => {
+        if (visible) {
+          setTimeout(() => this.searchInput.select());
+        }
+      },
+      render: text => this.state.searchedColumn === dataIndex ? (
+        <Highlighter
+          highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }}
+          searchWords={[this.state.searchText]}
+          autoEscape
+          textToHighlight={text ? text.toString() : ''}
+        />
+      ) : text
+    }
+  };
+
+  renderContentsTable() {
+    const columns = this.props.columns === 'SCENARIOS_COLUMNS' ? [
+      {
+        title: 'Title',
+        dataIndex: 'scenario_name',
+        key: 'title',
+        ...this.getColumnSearchProps('scenario_name')
+      },
+      {
+        title: 'Description',
+        dataIndex: 'description',
+        key: 'description'
+      },
+      {
+        title: 'Creator',
+        dataIndex: 'creator_id',
+        key: 'creator'
+      },
+      {
+        title: 'Privacy Level',
+        dataIndex: 'privacy_level',
+        key: 'privacy_level',
+        filters: [
+          { text: 'COMPANY', value: 'COMPANY' },
+          { text: 'GROUP', value: 'GROUP' },
+          { text: 'PUBLIC', value: 'PUBLIC' }
+        ],
+        onFilter: (value, record) => record.privacy_level ? record.privacy_level.indexOf(value) === 0 : null,
+        filterMultiple: false
+      }
+    ] : [
+        {
+          title: 'Title',
+          dataIndex: 'name',
+          key: 'title',
+          ...this.getColumnSearchProps('name')
+        },
+        {
+          title: 'Type',
+          dataIndex: 'type',
+          key: 'type'
+        },
+        {
+          title: 'Class',
+          dataIndex: 'class',
+          key: 'class'
+        }
+      ];
+
+    return (
+      <Table
+        columns={columns}
+        loading={this.props.file_list.is_fetching}
+        dataSource={this.props.file_list.data}
+        rowKey={record => record.scenario_id || record.id}
+        onRow={record => {
+          return {
+            onClick: () => this.props.fetchFileData(record)
+          };
+        }}
+      />
+    );
+  }
+
+  render() {
+    return this.renderContentsTable();
+  }
+}
+
+const mapStateToProps = ({ file_list }) => {
+  return {
+    file_list
+  };
+};
+
+export default connect(mapStateToProps, { fetchFileData })(ContentsTable);

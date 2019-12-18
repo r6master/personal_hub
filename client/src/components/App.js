@@ -10,8 +10,7 @@ import { fetchCurrentUserData } from '../actions';
 import requireAuth from '../utils/requireAuth';
 import requireAdmin from '../utils/requireAdmin';
 
-const Contents = lazy(() => import('./Contents/Contents'));
-const Resource = lazy(() => import('./Resource/Resource'));
+const Contents = lazy(() => import('./Contents'));
 const Company = lazy(() => import('./Company/Company'));
 const Group = lazy(() => import('./Group/Group'));
 const Users = lazy(() => import('./Users/Users'));
