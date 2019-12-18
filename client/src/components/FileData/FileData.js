@@ -7,10 +7,16 @@ import FileUpload from '../FileUpload/FileUpload';
 import { deleteFile, fetchFileList, fetchCompanyList } from '../../actions';
 
 class FileData extends Component {
-  state = {
-    is_downloading: false,
-    download_progress: 0
-  };
+  constructor(props) {
+    super(props);
+    this.state = {
+      is_downloading: false,
+      download_progress: 0
+    };
+    this.renderButtons = this.renderButtons.bind(this);
+    this.renderProgressbar = this.renderProgressbar.bind(this);
+    this.renderSelectedFileData = this.renderSelectedFileData.bind(this);
+  }
 
   componentDidMount() {
     this.props.fetchCompanyList();
@@ -22,33 +28,34 @@ class FileData extends Component {
     const { role } = this.props.current_user.data;
     const token = localStorage.getItem('token');
 
-    if (data.id) {
+    if (data.id || data.scenario_id) {
       return [
-        <Button
-          ghost
-          type='primary'
-          icon='download'
-          onClick={async () => {
-            this.setState({ is_downloading: true });
-            try {
-              const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`,
-                {
-                  headers: { Authorization: `Bearer ${token}` },
-                  onDownloadProgress: ProgressEvent => this.setState({ download_progress: ProgressEvent.loaded / ProgressEvent.total * 100 }),
-                  dataType: 'binary',
-                  processData: false,
-                  responseType: 'arraybuffer'
-                });
-              this.setState({ is_downloading: false });
-              return fileDownload(request.data, `${data.id}.zip`);
-            } catch (err) {
-              this.setState({ is_downloading: false });
-              return message.error('No physical file on server to download');
-            }
-          }}
-        >
-          Download
-        </Button>,
+        // <Button
+        //   ghost
+        //   type='primary'
+        //   icon='download'
+        //   onClick={async () => {
+        //     this.setState({ is_downloading: true });
+        //     try {
+        //       const request = await axios.get(`/api/files/download?type_id=${type_id}&id=${data.id}`,
+        //         {
+        //           headers: { Authorization: `Bearer ${token}` },
+        //           onDownloadProgress: ProgressEvent => this.setState({ download_progress: ProgressEvent.loaded / ProgressEvent.total * 100 }),
+        //           dataType: 'binary',
+        //           processData: false,
+        //           responseType: 'arraybuffer'
+        //         });
+        //       this.setState({ is_downloading: false });
+        //       return fileDownload(request.data, `${data.id}.zip`);
+        //     } catch (err) {
+        //       this.setState({ is_downloading: false });
+        //       return message.error('No physical file on server to download');
+        //     }
+        //   }}
+        // >
+        //   Download
+        // </Button>,
+        <Button ghost type='primary' icon='edit'>Modify</Button>,
         <Button
           ghost
           type='danger'
@@ -89,35 +96,31 @@ class FileData extends Component {
 
     if (Object.entries(data).length === 0) {
       return (
-        <Card title={'Preview'}>
-          <Typography>Please select a file to see its details</Typography>
+        <Card title={'Detail'}>
+          <Typography>Please select a row for detail</Typography>
         </Card>
       );
     }
 
-    // Render preview card only when file data is available
     if (data) {
       return (
         <Card
-          title={data.name}
+          title={'Detail'}
           actions={this.renderButtons()}
-        // cover={<img alt='placeholder' src='https://via.placeholder.com/300?text=Image_Placeholder' />}
         >
-          <Typography>ID: {data.scenario_id}</Typography>
           {type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? (
             <>
-              <Typography>Type: {data.type || 'N/A'}</Typography>
+              <Typography>Title: {data.scenario_name || 'N/A'}</Typography>
               <Typography>Description: {data.description || 'N/A'}</Typography>
-              <Typography>Company: {data.company.name || data.company_id}</Typography>
               <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
               <Typography>Creator ID: {data.creator_id || 'N/A'}</Typography>
               <Typography>Time Created: {data.time_created || 'N/A'}</Typography>
             </>
           ) : (
               <>
-                <Typography>Type ID: {data.type_id}</Typography>
-                <Typography>Type Name: {data.type_name}</Typography>
-                <Typography>Class Name: {data.class_name}</Typography>
+                <Typography>Title: {data.name}</Typography>
+                <Typography>Type: {data.type}</Typography>
+                <Typography>Class: {data.class}</Typography>
               </>
             )}
         </Card >
@@ -130,7 +133,7 @@ class FileData extends Component {
       <>
         {this.renderSelectedFileData()}
         {this.renderProgressbar()}
-        <FileUpload />
+        {/* <FileUpload /> */}
       </>
     );
   }

@@ -36,13 +36,8 @@ module.exports = app => {
     // If file type is scenario, execute get scenario query
     if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
-        const company_list = await query.get_company_list();
         const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
-        const data = scenario_data.rows.map(scenario => ({
-          ...scenario,
-          company: company_list.rows.find(({ id }) => id === scenario.company_id) || scenario.company_id
-        }));
-        return res.status(200).send(data);
+        return res.status(200).send(scenario_data.rows);
       } catch (err) {
         return res.status(400).send(err);
       }
@@ -50,8 +45,7 @@ module.exports = app => {
       try {
         // Execute get resource query and filter the list by resource type
         const resource_data = await query.get_all_resource_list();
-        const filtered_data = resource_data.rows.filter(({ type_name }) => type_name === file_data.name);
-        return res.status(200).send(filtered_data);
+        return res.status(200).send(resource_data.rows);
       } catch (err) {
         return res.status(400).send(err);
       }

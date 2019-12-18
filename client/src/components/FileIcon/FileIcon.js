@@ -36,7 +36,6 @@ class ResourceFileList extends Component {
   }
 
   render() {
-    console.log(this.props.file_list.data);
     return (
       <div>
         {this.renderFileIcon()}
