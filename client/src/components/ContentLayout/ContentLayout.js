@@ -1,12 +1,50 @@
 // Component that wraps its child components in <Layout> so that contents are displayed normally with sidebar
 
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { withRouter } from 'react-router-dom';
 import { Layout } from 'antd';
+import { selectModule } from '../../actions';
 import styles from './ContentLayout.module.css';
 
 const { Content } = Layout;
 
 class ContentLayout extends Component {
+  componentDidMount() {
+    if (window.location.pathname.includes('/contents')) {
+      return this.props.selectModule('Contents Manager');
+    } else if (window.location.pathname.includes('/job')) {
+      return this.props.selectModule('Job Manager');
+    } else if (window.location.pathname.includes('/maintenance')) {
+      return this.props.selectModule('Maintenance Manager');
+    } else if (window.location.pathname.includes('/iot')) {
+      return this.props.selectModule('IoT Manager');
+    } else if (window.location.pathname.includes('/setup')) {
+      return this.props.selectModule('Setup');
+    }
+    this.handleRouteChange();
+  }
+
+  componentDidUpdate() {
+    this.handleRouteChange();
+  }
+
+  handleRouteChange() {
+    this.props.history.listen(location => {
+      if (location.pathname.includes('/contents')) {
+        return this.props.selectModule('Contents Manager');
+      } else if (location.pathname.includes('/job')) {
+        return this.props.selectModule('Job Manager');
+      } else if (location.pathname.includes('/maintenance')) {
+        return this.props.selectModule('Maintenance Manager');
+      } else if (location.pathname.includes('/iot')) {
+        return this.props.selectModule('IoT Manager');
+      } else if (location.pathname.includes('/setup')) {
+        return this.props.selectModule('Setup');
+      }
+    });
+  }
+
   render() {
     return (
       <Layout className={styles.Layout}>
@@ -18,4 +56,4 @@ class ContentLayout extends Component {
   }
 }
 
-export default ContentLayout;
+export default withRouter(connect(null, { selectModule })(ContentLayout));
