@@ -80,14 +80,18 @@ class Sidebar extends Component {
 
   handleSubMenuOpen() {
     const { pathname } = window.location;
-    if (pathname.includes('/cms')) {
-      return ['CMS'];
+    if (pathname.includes('/contents')) {
+      return ['Contents'];
+    } else if (pathname.includes('/job')) {
+      return ['Job'];
     } else if (pathname.includes('/maintenance')) {
       return ['Maintenance'];
-    } else if (pathname.includes('/setting')) {
-      return ['Setting'];
+    } else if (pathname.includes('/iot')) {
+      return ['IoT'];
+    } else if (pathname.includes('/setup')) {
+      return ['Setup'];
     } else {
-      return ['CMS'];
+      return ['Contents'];
     }
   }
 
@@ -100,9 +104,26 @@ class Sidebar extends Component {
     // const { data } = this.props.current_user;
     // const unique_invitation = data.invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
     const menuItems = [
-      { portal: 'Contents', menu: [{ item: 'List', key: 'cms', icon: 'file-zip' }] },
-      { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service', icon: 'customer-service' }] },
-      { portal: 'Setting', menu: [{ item: 'Company', key: 'setting/company', icon: 'apartment' }, { item: 'Group', key: 'setting/group', icon: 'team' }, { item: 'Users', key: 'setting/users', icon: 'user' }, { item: 'Profile', key: 'setting/profile', icon: 'profile' }] }
+      {
+        portal: 'Contents',
+        menu: [{ item: 'List', key: 'contents/list', icon: 'unordered-list' }]
+      },
+      {
+        portal: 'Job',
+        menu: [{ item: 'List', key: 'job/list', icon: 'unordered-list' }, { item: 'Create', key: 'job/create', icon: 'plus' }]
+      },
+      {
+        portal: 'Maintenance',
+        menu: [{ item: 'List', key: 'maintenance/list', icon: 'unordered-list' }, { item: 'Create', key: 'maintenance/create', icon: 'plus' }]
+      },
+      {
+        portal: 'IoT',
+        menu: [{ item: 'List', key: 'iot/list', icon: 'unordered-list' }]
+      },
+      {
+        portal: 'Setup',
+        menu: [{ item: 'Group', key: 'setup/group', icon: 'apartment' }, { item: 'Product', key: 'setup/product', icon: 'table' }, { item: 'Users', key: 'setup/users', icon: 'team' }]
+      }
     ];
 
     return (
