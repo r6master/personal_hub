@@ -27,19 +27,13 @@ export default ChildComponent => {
     }
 
     renderResult() {
-      const { data, data: { role } } = this.props.current_user;
+      const { data, data: { is_admin } } = this.props.current_user;
 
       if (data === '') {
         return null;
       }
 
-      if (window.location.pathname === '/setting/users') {
-        if (role === 'ADMIN' || role === 'MANAGER') {
-          return <ChildComponent {...this.props} />;
-        }
-      }
-
-      if (role === 'ADMIN') {
+      if (is_admin) {
         return <ChildComponent {...this.props} />;
       }
 

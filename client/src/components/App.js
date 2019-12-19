@@ -16,6 +16,7 @@ const Group = lazy(() => import('./Group/Group'));
 const Users = lazy(() => import('./Users/Users'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Home = lazy(() => import('./Home'));
+const Admin = lazy(() => import('./Admin'));
 
 class App extends Component {
   componentDidMount() {
@@ -60,6 +61,7 @@ class App extends Component {
                       }
                     }}
                   />
+                  <Route exact path='/admin' component={requireAdmin(Admin)} />
                   <Route exact path='/contents/list' component={requireAuth(Contents)} />
                   <Route exact path='/home' component={requireAuth(Home)} />
                   <Route exact path='/setting/company' component={Company} />
