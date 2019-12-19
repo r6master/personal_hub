@@ -21,7 +21,7 @@ class UserSearchForm extends Component {
                 placeholder='Email address'
                 onFocus={event => event.target.select()}
             />
-        )
+        );
     };
 
     render() {
