@@ -2,7 +2,21 @@ const passport = require('passport');
 const query = require('../query');
 
 module.exports = app => {
-  app.post('/api/group', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/company_group', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    if (req.query.id === undefined) {
+      return res.status(400).send('You must specify company id');
+    }
+
+    try {
+      const companyGroup = await query.get_company_group(req.query.id);
+      return res.status(200).send(companyGroup.rows);
+    } catch (err) {
+      console.error(err);
+      res.status(400).send(err);
+    }
+  });
+
+  app.post('/api/company_group', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { company, group } = req.body;
 
     try {

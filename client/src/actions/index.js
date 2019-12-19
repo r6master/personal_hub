@@ -147,3 +147,14 @@ export const selectModule = module => ({
   type: types.SELECT_MODULE,
   payload: module
 });
+
+export const fetchCompanyGroup = id => async dispatch => {
+  dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
+  try {
+    const request = await axios.get(`/api/company_group?id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+    dispatch({ type: types.FETCH_COMPANY_GROUP_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_COMPANY_GROUP_FAIL, payload: err });
+  }
+}

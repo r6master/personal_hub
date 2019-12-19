@@ -12,10 +12,11 @@ import requireAdmin from '../utils/requireAdmin';
 
 const Contents = lazy(() => import('./Contents'));
 const Company = lazy(() => import('./Company'));
-const Group = lazy(() => import('./Group'));
+const CompanyGroup = lazy(() => import('./CompanyGroup'));
 const Users = lazy(() => import('./Users'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Home = lazy(() => import('./Home'));
+const GroupSetup = lazy(() => import('./GroupSetup'));
 
 class App extends Component {
   componentDidMount() {
@@ -61,10 +62,11 @@ class App extends Component {
                     }}
                   />
                   <Route exact path='/admin/company' component={requireAdmin(Company)} />
-                  <Route exact path='/admin/group' component={requireAdmin(Group)} />
+                  <Route exact path='/admin/group' component={requireAdmin(CompanyGroup)} />
                   <Route exact path='/admin/users' component={requireAdmin(Users)} />
                   <Route exact path='/contents/list' component={requireAuth(Contents)} />
                   <Route exact path='/home' component={requireAuth(Home)} />
+                  <Route exact path='/setup/group' component={requireAdmin(GroupSetup)} />
                 </Switch>
               </Suspense>
             </ContentLayout>

@@ -17,7 +17,7 @@ const levelNameInput = ({ input }) => (
   />
 );
 
-class Group extends Component {
+class CompanyGroup extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -48,7 +48,7 @@ class Group extends Component {
   async handleFormSubmit(value) {
     const token = localStorage.getItem('token');
     try {
-      await axios.post('/api/group', value, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.post('/api/company_group', value, { headers: { Authorization: `Bearer ${token}` } });
       await this.props.reset();
       message.success('Company group has been added successfully!');
     } catch (err) {
@@ -194,4 +194,4 @@ function validate(value) {
   return errors;
 }
 
-export default compose(reduxForm({ validate, form: 'form' }), connect(mapStateToProps, { fetchCompanyList }))(Group);
+export default compose(reduxForm({ validate, form: 'form' }), connect(mapStateToProps, { fetchCompanyList }))(CompanyGroup);
