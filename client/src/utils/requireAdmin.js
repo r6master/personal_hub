@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { Result } from 'antd';
 
 export default ChildComponent => {
   class ComposedComponent extends Component {
@@ -37,13 +36,7 @@ export default ChildComponent => {
         return <ChildComponent {...this.props} />;
       }
 
-      return (
-        <Result
-          status='403'
-          title='Unauthorized'
-          subTitle='Sorry, you are not authorized to access this page.'
-        />
-      );
+      return this.props.history.goBack();
     }
 
     render() {

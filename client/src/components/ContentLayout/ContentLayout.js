@@ -36,6 +36,8 @@ class ContentLayout extends Component {
       return this.props.selectModule('IoT Manager');
     } else if (window.location.pathname.includes('/setup')) {
       return this.props.selectModule('Setup');
+    } else if (window.location.pathname.includes('/admin')) {
+      return this.props.selectModule('System Admin');
     }
   }
 
@@ -51,6 +53,8 @@ class ContentLayout extends Component {
         return this.props.selectModule('IoT Manager');
       } else if (location.pathname.includes('/setup')) {
         return this.props.selectModule('Setup');
+      } else if (location.pathname.includes('/admin')) {
+        return this.props.selectModule('System Admin');
       }
     });
   }

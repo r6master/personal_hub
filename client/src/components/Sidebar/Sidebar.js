@@ -101,6 +101,11 @@ class Sidebar extends Component {
     return menuItems.map(({ menu }) => menu.map(({ key }) => `/${key}` === pathname ? key : null)).reduce((acc, curr) => acc.concat(curr), []);
   }
 
+  highlightAdminMenuItem(menuItems) {
+    const { pathname } = window.location;
+    return menuItems.map(({ portal }) => `${portal.toLowerCase()}` === pathname ? portal : null);
+  }
+
   renderSidebar() {
     const menuItems = [
       {
@@ -168,19 +173,59 @@ class Sidebar extends Component {
     );
   }
 
-  render() {
+  renderAdminSidebar() {
+    const menuItems = [
+      {
+        portal: 'Company',
+        icon: 'build'
+      },
+      {
+        portal: 'Group',
+        icon: 'team'
+      },
+      {
+        portal: 'Product',
+        icon: 'table'
+      },
+      {
+        portal: 'Users',
+        icon: 'user'
+      }
+    ];
+
     return (
-      <>
-        {this.renderSidebar()}
-      </>
+      <Sider
+        breakpoint='lg'
+        collapsedWidth='0'
+        className={styles.Sidebar}
+      >
+        <Menu
+          mode='inline'
+          className={styles.SidebarMenu}
+          defaultOpenKeys={this.handleSubMenuOpen()}
+          defaultSelectedKeys={this.highlightAdminMenuItem(menuItems)}
+        >
+          {menuItems.map(({ portal, icon }) => (
+            <Item key={portal}>
+              <Icon type={icon} />
+              <span>{portal}</span>
+            </Item>
+          ))}
+        </Menu>
+      </Sider>
     );
+  }
+
+  render() {
+    return this.props.selected_module === 'System Admin' ? this.renderAdminSidebar() : this.renderSidebar();
   }
 };
 
-function mapStateToProps({ current_user, socket }) {
+function mapStateToProps({ current_user, socket, selected_module }) {
   return {
     current_user,
-    socket
+    socket,
+    selected_module
   };
 };
 
