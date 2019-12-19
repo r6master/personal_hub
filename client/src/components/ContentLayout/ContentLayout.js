@@ -10,7 +10,22 @@ import styles from './ContentLayout.module.css';
 const { Content } = Layout;
 
 class ContentLayout extends Component {
+  constructor(props) {
+    super(props);
+    this.handleModuleChange = this.handleModuleChange.bind(this);
+    this.handleRouteChange = this.handleRouteChange.bind(this);
+  }
+
   componentDidMount() {
+    this.handleModuleChange();
+    this.handleRouteChange();
+  }
+
+  componentDidUpdate() {
+    this.handleRouteChange();
+  }
+
+  handleModuleChange() {
     if (window.location.pathname.includes('/contents')) {
       return this.props.selectModule('Contents Manager');
     } else if (window.location.pathname.includes('/job')) {
@@ -22,11 +37,6 @@ class ContentLayout extends Component {
     } else if (window.location.pathname.includes('/setup')) {
       return this.props.selectModule('Setup');
     }
-    this.handleRouteChange();
-  }
-
-  componentDidUpdate() {
-    this.handleRouteChange();
   }
 
   handleRouteChange() {
