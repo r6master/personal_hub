@@ -80,7 +80,7 @@ class ContentsTable extends Component {
           textToHighlight={text ? text.toString() : ''}
         />
       ) : text
-    }
+    };
   };
 
   renderContentsTable() {

@@ -7,9 +7,15 @@ import UserSearchForm from '../UserSearchForm/UserSearchForm';
 import styles from './UsersModal.module.css';
 
 class UsersModal extends Component {
-  state = {
-    visible: false
-  };
+  constructor(props) {
+    super(props);
+    this.state = {
+      visible: false
+    };
+    this.renderSearchResultTable = this.renderSearchResultTable.bind(this);
+    this.renderAssignUserBtn = this.renderAssignUserBtn.bind(this);
+    this.renderAssignUsersModal = this.renderAssignUsersModal.bind(this);
+  }
 
   componentWillUnmount() {
     this.props.resetUserData();

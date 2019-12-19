@@ -11,12 +11,11 @@ import requireAuth from '../utils/requireAuth';
 import requireAdmin from '../utils/requireAdmin';
 
 const Contents = lazy(() => import('./Contents'));
-const Company = lazy(() => import('./Company/Company'));
-const Group = lazy(() => import('./Group/Group'));
-const Users = lazy(() => import('./Users/Users'));
+const Company = lazy(() => import('./Company'));
+const Group = lazy(() => import('./Group'));
+const Users = lazy(() => import('./Users'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Home = lazy(() => import('./Home'));
-const Admin = lazy(() => import('./Admin'));
 
 class App extends Component {
   componentDidMount() {
@@ -61,12 +60,11 @@ class App extends Component {
                       }
                     }}
                   />
-                  <Route exact path='/admin' component={requireAdmin(Admin)} />
+                  <Route exact path='/admin/company' component={requireAdmin(Company)} />
+                  <Route exact path='/admin/group' component={requireAdmin(Group)} />
+                  <Route exact path='/admin/users' component={requireAdmin(Users)} />
                   <Route exact path='/contents/list' component={requireAuth(Contents)} />
                   <Route exact path='/home' component={requireAuth(Home)} />
-                  <Route exact path='/setting/company' component={Company} />
-                  <Route exact path='/setting/group' component={Group} />
-                  <Route exact path='/setting/users' component={requireAdmin(Users)} />
                 </Switch>
               </Suspense>
             </ContentLayout>

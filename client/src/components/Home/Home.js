@@ -48,7 +48,7 @@ class Home extends Component {
         <Icon
           type='setting'
           className={styles.SetupButton}
-          onClick={() => this.props.history.push('/admin')}
+          onClick={() => this.props.history.push('/admin/company')}
         />
       );
     }

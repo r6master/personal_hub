@@ -103,7 +103,7 @@ class Sidebar extends Component {
 
   highlightAdminMenuItem(menuItems) {
     const { pathname } = window.location;
-    return menuItems.map(({ portal }) => `${portal.toLowerCase()}` === pathname ? portal : null);
+    return menuItems.map(({ portal, link }) => link === pathname ? portal : null);
   }
 
   renderSidebar() {
@@ -177,19 +177,23 @@ class Sidebar extends Component {
     const menuItems = [
       {
         portal: 'Company',
-        icon: 'build'
+        icon: 'build',
+        link: '/admin/company'
       },
       {
         portal: 'Group',
-        icon: 'team'
+        icon: 'team',
+        link: '/admin/group'
       },
       {
         portal: 'Product',
-        icon: 'table'
+        icon: 'table',
+        link: '/admin/product'
       },
       {
         portal: 'Users',
-        icon: 'user'
+        icon: 'user',
+        link: '/admin/users'
       }
     ];
 
@@ -205,10 +209,12 @@ class Sidebar extends Component {
           defaultOpenKeys={this.handleSubMenuOpen()}
           defaultSelectedKeys={this.highlightAdminMenuItem(menuItems)}
         >
-          {menuItems.map(({ portal, icon }) => (
+          {menuItems.map(({ portal, icon, link }) => (
             <Item key={portal}>
-              <Icon type={icon} />
-              <span>{portal}</span>
+              <Link to={link}>
+                <Icon type={icon} />
+                <span>{portal}</span>
+              </Link>
             </Item>
           ))}
         </Menu>
