@@ -1,0 +1,22 @@
+const passport = require('passport');
+const query = require('../query');
+
+module.exports = app => {
+  app.post('/api/group', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    const { company, group } = req.body;
+
+    try {
+      const companyList = await query.get_company_list();
+      const selectedCompany = companyList.rows.find(({ name }) => name === company);
+
+      Array.from(Array(group)).forEach(async (_x, index) => {
+        await query.save_company_group(selectedCompany.id, index + 1, req.body[`level${index + 1}`]);
+      });
+
+      res.status(201).send({ msg: 'Company group added successfully', data: req.body });
+    } catch (err) {
+      console.log(err);
+      res.status(400).send(err);
+    }
+  });
+}

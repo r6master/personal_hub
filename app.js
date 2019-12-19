@@ -18,6 +18,7 @@ require('./server/routes/user')(app);
 require('./server/routes/users')(app);
 require('./server/routes/company')(app);
 require('./server/routes/files')(app);
+require('./server/routes/group')(app);
 
 app.use((err, req, res, next) => {
   // If error code was not provided, default to status code 500

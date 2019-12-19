@@ -1,11 +1,21 @@
+import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { change, Field, reduxForm } from 'redux-form';
-import { Button, Select, Form, Input } from 'antd';
+import { Button, Select, Form, Input, message } from 'antd';
 import { fetchCompanyList } from '../../actions';
 
 const { Option } = Select;
+
+const levelNameInput = ({ input }) => (
+  <Input
+    {...input}
+    autoComplete='off'
+    placeholder='Enter name'
+    style={{ width: '15em', marginRight: '2em' }}
+  />
+);
 
 class Group extends Component {
   constructor(props) {
@@ -35,8 +45,16 @@ class Group extends Component {
     }
   }
 
-  handleFormSubmit(value) {
-    console.log(value);
+  async handleFormSubmit(value) {
+    const token = localStorage.getItem('token');
+    try {
+      await axios.post('/api/group', value, { headers: { Authorization: `Bearer ${token}` } });
+      await this.props.reset();
+      message.success('Company group has been added successfully!');
+    } catch (err) {
+      console.error(err);
+      message.error('Unexpected error. Company group cannot be added');
+    }
   }
 
   renderCompanyOptions() {
@@ -82,25 +100,7 @@ class Group extends Component {
       >
         <Field
           name={`level${index + 1}`}
-          component={field => (
-            <Input
-              {...field.input}
-              autoComplete='off'
-              placeholder='Enter name'
-              style={{ width: '15em', marginRight: '2em' }}
-            />
-          )}
-        />
-        <Field
-          name={`description${index + 1}`}
-          component={field => (
-            <Input
-              {...field.input}
-              autoComplete='off'
-              placeholder='Enter optional description'
-              style={{ width: '15em' }}
-            />
-          )}
+          component={levelNameInput}
         />
       </Form.Item>
     ));
