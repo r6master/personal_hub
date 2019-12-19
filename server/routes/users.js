@@ -4,25 +4,25 @@ const query = require('../query');
 module.exports = app => {
   // Get all users from the database
   app.get('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+    if (!req.user.is_admin) {
       return res.status(401).send('Unauthorized Route');
     }
 
     try {
       const users = await query.get_all_users();
-      const without_self = users.rows.filter(({ id, role }) => req.user.id !== id && role !== 'ADMIN');
+      const without_self = users.rows.filter(({ id, is_admin }) => req.user.id !== id && !is_admin);
 
-      if (req.user.role === 'ADMIN') {
+      if (req.user.is_admin) {
         return res.status(200).send(without_self);
       }
 
-      if (req.user.role === 'MANAGER') {
-        if (req.user.company_id === null) {
-          return res.status(400).send('You are not assigned to a company');
-        }
-        const users_in_same_company = without_self.filter(({ role, company_id }) => role !== 'ADMIN' && company_id === req.user.company_id);
-        return res.status(200).send(users_in_same_company);
-      }
+      // if (req.user.role === 'MANAGER') {
+      //   if (req.user.company_id === null) {
+      //     return res.status(400).send('You are not assigned to a company');
+      //   }
+      //   const users_in_same_company = without_self.filter(({ role, company_id }) => role !== 'ADMIN' && company_id === req.user.company_id);
+      //   return res.status(200).send(users_in_same_company);
+      // }
     } catch (err) {
       return res.status(400).send(err);
     }

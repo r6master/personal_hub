@@ -9,8 +9,16 @@ import styles from './UsersTable.module.css';
 const { Option } = Select;
 
 class UsersTable extends Component {
-  state = {
-    search_text: ''
+  constructor(props) {
+    super(props);
+    this.state = {
+      search_text: ''
+    };
+    this.handleSearch = this.handleSearch.bind(this);
+    this.handleReset = this.handleReset.bind(this);
+    this.getColumnSearchProps = this.getColumnSearchProps.bind(this);
+    this.renderUsersTable = this.renderUsersTable.bind(this);
+    this.renderReloadButton = this.renderReloadButton.bind(this);
   }
 
   componentDidMount() {
@@ -18,65 +26,67 @@ class UsersTable extends Component {
     this.props.fetchCompanyList();
   }
 
-  handleSearch = (selectedKeys, confirm) => {
+  handleSearch(selectedKeys, confirm) {
     confirm();
     this.setState({ search_text: selectedKeys[0] });
   }
 
-  handleReset = clearFilters => {
+  handleReset(clearFilters) {
     clearFilters();
     this.setState({ search_text: '' });
   }
 
-  getColumnSearchProps = dataIndex => ({
-    filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-      <div style={{ padding: 8 }}>
-        <Input
-          ref={node => {
-            this.searchInput = node;
-          }}
-          placeholder={`Search ${dataIndex}`}
-          value={selectedKeys[0]}
-          onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-          onPressEnter={() => this.handleSearch(selectedKeys, confirm)}
-          style={{ width: 188, marginBottom: 8, display: 'block' }}
+  getColumnSearchProps(dataIndex) {
+    return {
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            ref={node => {
+              this.searchInput = node;
+            }}
+            placeholder={`Search ${dataIndex}`}
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => this.handleSearch(selectedKeys, confirm)}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Button
+            type='primary'
+            onClick={() => this.handleSearch(selectedKeys, confirm)}
+            icon='search'
+            size='small'
+            style={{ width: 90, marginRight: 8 }}
+          >
+            Search
+          </Button>
+          <Button onClick={() => this.handleReset(clearFilters)} size='small' style={{ width: 90 }}>
+            Reset
+          </Button>
+        </div>
+      ),
+      filterIcon: filtered => (
+        <Icon type='search' style={{ color: filtered ? '#1890ff' : undefined }} />
+      ),
+      onFilter: (value, record) =>
+        record[dataIndex]
+          .toString()
+          .toLowerCase()
+          .includes(value.toLowerCase()),
+      onFilterDropdownVisibleChange: visible => {
+        if (visible) {
+          setTimeout(() => this.searchInput.select());
+        }
+      },
+      render: text => (
+        <Highlighter
+          highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }}
+          searchWords={[this.state.searchText]}
+          autoEscape
+          textToHighlight={text.toString()}
         />
-        <Button
-          type='primary'
-          onClick={() => this.handleSearch(selectedKeys, confirm)}
-          icon='search'
-          size='small'
-          style={{ width: 90, marginRight: 8 }}
-        >
-          Search
-        </Button>
-        <Button onClick={() => this.handleReset(clearFilters)} size='small' style={{ width: 90 }}>
-          Reset
-        </Button>
-      </div>
-    ),
-    filterIcon: filtered => (
-      <Icon type='search' style={{ color: filtered ? '#1890ff' : undefined }} />
-    ),
-    onFilter: (value, record) =>
-      record[dataIndex]
-        .toString()
-        .toLowerCase()
-        .includes(value.toLowerCase()),
-    onFilterDropdownVisibleChange: visible => {
-      if (visible) {
-        setTimeout(() => this.searchInput.select());
-      }
-    },
-    render: text => (
-      <Highlighter
-        highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }}
-        searchWords={[this.state.searchText]}
-        autoEscape
-        textToHighlight={text.toString()}
-      />
-    ),
-  })
+      )
+    }
+  }
 
   renderUsersTable() {
     const { data, is_fetching } = this.props.users;
@@ -138,28 +148,6 @@ class UsersTable extends Component {
         )
       },
       {
-        title: 'Company',
-        key: 'company_id',
-        render: ({ id, company_id, first_name }) => (
-          <Select
-            defaultValue={company_id}
-            className={styles.CompanySelect}
-            disabled={this.props.current_user.data.role !== 'ADMIN'}
-            onChange={async value => {
-              const token = localStorage.getItem('token');
-              try {
-                await axios.put('/api/users', { id, company_id: value }, { headers: { Authorization: `Bearer ${token}` } });
-                message.success(`Updated ${first_name}'s company ID to ${value}`);
-              } catch (err) {
-                message.error(err.response.statusText);
-              }
-            }}
-          >
-            {this.props.company_list.data.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>)}
-          </Select>
-        )
-      },
-      {
         title: '',
         key: 'action',
         render: ({ id, user_id, first_name }) => (
@@ -181,7 +169,11 @@ class UsersTable extends Component {
               }
             }}
           >
-            <Button type='danger'>Remove</Button>
+            <Button
+              type='danger'
+              icon='close'
+              shape='circle'
+            />
           </Popconfirm>
         )
       }
@@ -217,7 +209,7 @@ class UsersTable extends Component {
   render() {
     return (
       <>
-        {this.renderReloadButton()}
+        {/* {this.renderReloadButton()} */}
         {this.renderUsersTable()}
       </>
     );
