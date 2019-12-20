@@ -1,3 +1,8 @@
 .ListTitle {
   cursor: pointer;
 }
+
+.FooterContainer {
+  display: flex;
+  flex-direction: column;
+}

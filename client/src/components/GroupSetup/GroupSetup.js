@@ -1,10 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Card, Typography, Col, Row, Button, List } from 'antd';
+import { Card, Col, Row, Button, List } from 'antd';
 import { fetchCompanyGroup, fetchLevel } from '../../actions';
 import styles from './GroupSetup.module.css';
-
-const { Title } = Typography;
 
 class GroupSetup extends Component {
   constructor(props) {
@@ -19,15 +17,32 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelDetail(level) {
-    if (this.props.level[`level${level}`]) {
+    const data = this.props.level[`level${level}`];
+
+    if (data) {
       return (
         <List
+          footer={
+            <div className={styles.FooterContainer}>
+              <p>{`${data.length} item(s)`}</p>
+              <Button type='primary'>Add</Button>
+            </div>
+          }
           itemLayout='horizontal'
-          dataSource={this.props.level[`level${level}`]}
+          dataSource={data}
           renderItem={item => (
-            <List.Item
-              actions={[<Button shape='circle' icon='question' />]}
-            >
+            <List.Item actions={[
+              <Button
+                shape='circle'
+                icon='question'
+              />,
+              <Button
+                ghost
+                type='danger'
+                shape='circle'
+                icon='delete'
+              />
+            ]}>
               <List.Item.Meta
                 title={item.name}
                 onClick={() => this.props.fetchLevel(item.id, level + 1)}
@@ -53,10 +68,9 @@ class GroupSetup extends Component {
         lg={6}
         xl={6}
       >
-        <Title level={4}>Level {level}</Title>
         <Card
-          title={name}
           bordered={false}
+          title={`Level ${level} - ${name}`}
           style={{ width: '20em' }}
         >
           {this.renderGroupLevelDetail(level)}
