@@ -1,4 +1,4 @@
-import { FETCH_LEVEL_REQUEST, FETCH_LEVEL_SUCCESS, FETCH_LEVEL_FAIL } from '../actions/types';
+import { FETCH_LEVEL_REQUEST, FETCH_LEVEL_SUCCESS, FETCH_LEVEL_FAIL, RESET_LEVEL_DATA } from '../actions/types';
 
 const INITIAL_STATE = {
   is_fetching: false,
@@ -25,6 +25,8 @@ function levelReducer(state = INITIAL_STATE, { type, payload }) {
         is_fetching: false,
         error: payload
       };
+    case RESET_LEVEL_DATA:
+      return INITIAL_STATE;
     default:
       return state;
   }

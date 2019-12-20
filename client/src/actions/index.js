@@ -170,3 +170,7 @@ export const fetchLevel = (id, level) => async dispatch => {
     dispatch({ type: types.FETCH_LEVEL_FAIL, payload: err });
   }
 };
+
+export const resetLevelData = () => ({
+  type: types.RESET_LEVEL_DATA
+});
