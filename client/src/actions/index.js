@@ -157,4 +157,16 @@ export const fetchCompanyGroup = id => async dispatch => {
   } catch (err) {
     dispatch({ type: types.FETCH_COMPANY_GROUP_FAIL, payload: err });
   }
-}
+};
+
+export const fetchLevel = (id, level) => async dispatch => {
+  dispatch({ type: types.FETCH_LEVEL_REQUEST, payload: true });
+  const token = localStorage.getItem('token');
+  try {
+    const request = await axios.get(`/api/level?level=${level}&id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const { data } = request;
+    dispatch({ level, type: types.FETCH_LEVEL_SUCCESS, payload: { data, level } });
+  } catch (err) {
+    dispatch({ type: types.FETCH_LEVEL_FAIL, payload: err });
+  }
+};

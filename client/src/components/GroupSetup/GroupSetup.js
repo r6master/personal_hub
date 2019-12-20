@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Card, Typography, Col, Row } from 'antd';
-import { fetchCompanyGroup } from '../../actions';
+import { Card, Typography, Col, Row, Button, List } from 'antd';
+import { fetchCompanyGroup, fetchLevel } from '../../actions';
+import styles from './GroupSetup.module.css';
 
 const { Title } = Typography;
 
@@ -9,10 +10,36 @@ class GroupSetup extends Component {
   constructor(props) {
     super(props);
     this.renderGroupLevelCard = this.renderGroupLevelCard.bind(this);
+    this.renderGroupLevelDetail = this.renderGroupLevelDetail.bind(this);
   }
 
   componentDidMount() {
     this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
+    this.props.fetchLevel(this.props.current_user.data.company_id, '1');
+  }
+
+  renderGroupLevelDetail(level) {
+    if (this.props.level[`level${level}`]) {
+      return (
+        <List
+          itemLayout='horizontal'
+          dataSource={this.props.level[`level${level}`]}
+          renderItem={item => (
+            <List.Item
+              actions={[<Button shape='circle' icon='question' />]}
+            >
+              <List.Item.Meta
+                title={item.name}
+                onClick={() => this.props.fetchLevel(item.id, level + 1)}
+                className={styles.ListTitle}
+              />
+            </List.Item>
+          )}
+        />
+      );
+    }
+
+    return null;
   }
 
   renderGroupLevelCard() {
@@ -26,15 +53,14 @@ class GroupSetup extends Component {
         lg={6}
         xl={6}
       >
-        <Title level={4}>
-          Level {level}
-        </Title>
+        <Title level={4}>Level {level}</Title>
         <Card
-          hoverable
           title={name}
           bordered={false}
           style={{ width: '20em' }}
-        />
+        >
+          {this.renderGroupLevelDetail(level)}
+        </Card>
       </Col>
     ));
   }
@@ -48,11 +74,12 @@ class GroupSetup extends Component {
   }
 }
 
-function mapStateToProps({ current_user, company_group }) {
+function mapStateToProps({ current_user, company_group, level }) {
   return {
     current_user,
-    company_group
+    company_group,
+    level
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup })(GroupSetup);
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchLevel })(GroupSetup);

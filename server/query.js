@@ -46,7 +46,11 @@ const query = {
   save_scenario_data: (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query('INSERT INTO scenario (id, type, class, name, description, creator_id, company_id, time_created, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO UPDATE SET id = $1. type = $2. class_name = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9', [id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level]),
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
   get_all_users: () => pool.query('SELECT * FROM users'),
-  get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1', [company_id])
+  get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1', [company_id]),
+  get_group_level_1: company_id => pool.query('SELECT * FROM group_l1 WHERE company_id = $1', [company_id]),
+  get_group_level_2: l1_id => pool.query('SELECT * FROM group_l2 WHERE l1_id = $1', [l1_id]),
+  get_group_level_3: l2_id => pool.query('SELECT * FROM group_l3 WHERE l2_id = $1', [l2_id]),
+  get_group_level_4: l3_id => pool.query('SELECT * FROM group_l4 WHERE l3_id = $1', [l3_id])
 };
 
 // const query = {
