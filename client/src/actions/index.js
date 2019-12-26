@@ -198,6 +198,7 @@ export const setGroupLevelItem = data => ({
   payload: data
 });
 
-export const resetLevelData = () => ({
-  type: types.RESET_LEVEL_DATA
+export const resetLevelData = level => ({
+  type: types.RESET_LEVEL_DATA,
+  payload: level
 });

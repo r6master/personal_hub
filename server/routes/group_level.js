@@ -59,6 +59,17 @@ module.exports = app => {
     }
   });
 
+  app.post('/api/group_level', requireAuth, async (req, res) => {
+    const { id, name, description, level } = req.body;
+    try {
+      const data = await query.save_group_level(id, name, description, level);
+      return res.status(201).send(data.rows);
+    } catch (err) {
+      console.error(err);
+      return res.status(400).send(err);
+    }
+  });
+
   app.put('/api/group_level', requireAuth, async (req, res) => {
     const { name, id } = req.body;
     try {
@@ -73,7 +84,7 @@ module.exports = app => {
   app.delete('/api/group_level', requireAuth, async (req, res) => {
     try {
       const data = await query.delete_group_level(req.body.id, req.query.level);
-      return res.status(201).send(data.rows);
+      return res.status(201).send(data.rows[0]);
     } catch (err) {
       console.error(err);
       return res.status(400).send(err);
