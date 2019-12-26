@@ -102,12 +102,11 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelCard() {
-    const levels = Array(this.props.company_group.data.length).fill();
-    return levels.map((_level, index) => (
+    return this.props.company_group.data.map(({ name }, index) => (
       <div key={index + 1}>
         <Card
           hoverable={false}
-          title={`Level ${index + 1}`}
+          title={`Level ${index + 1}: ${name}`}
           style={{ width: '20rem' }}
         >
           {this[`renderGroupLevel${index + 1}Data`]()}
