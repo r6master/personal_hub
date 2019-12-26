@@ -1,5 +1,15 @@
-.ListTitle {
+.Container {
+  display: flex;
+  justify-content: space-around;
+}
+
+.ListItem {
   cursor: pointer;
+  padding: 1rem;
+}
+
+.ActiveItem {
+  background-color: #32a0fa;
 }
 
 .FooterContainer {

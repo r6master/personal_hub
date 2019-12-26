@@ -10,7 +10,7 @@ import usersReducer from './users_reducer';
 import socketReducer from './socket_reducer';
 import moduleReducer from './module_reducer';
 import companyGroupReducer from './company_group_reducer';
-import levelReducer from './level_reducer';
+import groupLevelReducer from './group_level_reducer';
 
 const rootReducer = combineReducers({
   form: formReducer,
@@ -24,7 +24,7 @@ const rootReducer = combineReducers({
   socket: socketReducer,
   selected_module: moduleReducer,
   company_group: companyGroupReducer,
-  level: levelReducer
+  group_level: groupLevelReducer
 });
 
 export default rootReducer;

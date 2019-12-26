@@ -50,7 +50,21 @@ const query = {
   get_group_level_1: company_id => pool.query('SELECT * FROM group_l1 WHERE company_id = $1', [company_id]),
   get_group_level_2: l1_id => pool.query('SELECT * FROM group_l2 WHERE l1_id = $1', [l1_id]),
   get_group_level_3: l2_id => pool.query('SELECT * FROM group_l3 WHERE l2_id = $1', [l2_id]),
-  get_group_level_4: l3_id => pool.query('SELECT * FROM group_l4 WHERE l3_id = $1', [l3_id])
+  get_group_level_4: l3_id => pool.query('SELECT * FROM group_l4 WHERE l3_id = $1', [l3_id]),
+  get_company_group_level_detail: company_id => pool.query(`
+  SELECT COM.id AS company_id, COM.name AS company_name, G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4
+    FROM company AS COM
+    LEFT OUTER JOIN group_l1 AS G1
+    ON COM.id = G1.company_id
+    LEFT OUTER JOIN group_l2 AS G2
+    ON G1.id = G2.l1_id
+    LEFT OUTER JOIN group_l3 AS G3
+    ON G2.id = G3.l2_id
+    LEFT OUTER JOIN group_l4 AS G4
+    ON G3.id = G4.l3_id
+    WHERE company_id = $1
+    ORDER BY COM.id, G1.id, G2.id, G3.id, G4.id
+  `, [company_id])
 };
 
 // const query = {
