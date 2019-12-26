@@ -70,7 +70,7 @@ class Home extends Component {
               size='large'
               className={styles.Avatar}
             >
-              {this.props.current_user.data.first_name}
+              {this.props.current_user.data.first_name.charAt(0)}
             </Avatar>
           </Popover>
         </div>
