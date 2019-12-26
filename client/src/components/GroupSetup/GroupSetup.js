@@ -40,8 +40,9 @@ class GroupSetup extends Component {
     this.renderModal = this.renderModal.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     this.fetchGroupLevelData();
+    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
   }
 
   async handleFormSubmit({ name }) {
@@ -50,6 +51,7 @@ class GroupSetup extends Component {
     try {
       await axios.put(`/api/group_level?level=${level}`, { name, id }, { headers: { Authorization: `Bearer ${token}` } });
       await this.props.reset();
+      await this.fetchGroupLevelData();
       await this.setState({
         modifyModalOpen: false,
         selectedGroupLevel1: 0,
@@ -57,7 +59,6 @@ class GroupSetup extends Component {
         selectedGroupLevel3: 0,
         selectedGroupLevel4: 0
       });
-      await this.fetchGroupLevelData();
       message.success('Group level item has been updated successfully!');
     } catch (err) {
       console.error(err);
@@ -70,7 +71,6 @@ class GroupSetup extends Component {
     const level2Data = await this.props.fetchGroupLevel2Data(level1Data.payload[0].id);
     const level3Data = await this.props.fetchGroupLevel3Data(level2Data.payload[0].id);
     await this.props.fetchGroupLevel4Data(level3Data.payload[0].id);
-    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
   }
 
   renderGroupLevelCard() {
@@ -195,7 +195,7 @@ class GroupSetup extends Component {
   }
 
   renderModal(type) {
-    if (this.props.group_level.selected_group_level_item) {
+    if (this.props.group_level) {
       const { level, name, id } = this.props.group_level.selected_group_level_item;
       const parentId = `l${level - 1}_id`;
       const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
@@ -213,16 +213,12 @@ class GroupSetup extends Component {
           onCancel={() => this.setState({ [`${type}ModalOpen`]: false })}
         >
           <p>Level: {level}</p>
-          {childrenData.length === 0 ? null : (
-            <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-              Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
-            </ul>
-          )}
-          {parentData.length === 0 ? null : (
-            <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-              Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
-            </ul>
-          )}
+          <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+            Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
+          </ul>
+          <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+            Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
+          </ul>
           {type === 'modify' ? (
             <Form onSubmit={this.props.handleSubmit(this.handleFormSubmit)}>
               <Form.Item>
@@ -236,6 +232,7 @@ class GroupSetup extends Component {
                 <Button
                   type='primary'
                   htmlType='submit'
+                  className={styles.ActionButton}
                 >
                   Save
                 </Button>
@@ -249,10 +246,23 @@ class GroupSetup extends Component {
                 <p>Name: {name}</p>
                 <Button
                   type='danger'
-                  onClick={() => {
-                    console.log(`Deleted item id: ${id} from table: groupl${level}`);
-                    childrenData.forEach(({ id }) => console.log(`Deleted children id: ${id} from table: groupl${level + 1}`));
-                    this.setState({ deleteModalOpen: false });
+                  className={styles.ActionButton}
+                  onClick={async () => {
+                    try {
+                      await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${token}` }, data: { id } });
+                      await this.fetchGroupLevelData();
+                      this.setState({
+                        deleteModalOpen: false,
+                        selectedGroupLevel1: 0,
+                        selectedGroupLevel2: 0,
+                        selectedGroupLevel3: 0,
+                        selectedGroupLevel4: 0
+                      });
+                      message.success('Group level item has been deleted successfully!');
+                    } catch (err) {
+                      console.error(err);
+                      message.error('Unexpected error. Group level item cannot be deleted.');
+                    }
                   }}
                 >
                   Delete

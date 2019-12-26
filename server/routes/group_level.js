@@ -69,4 +69,14 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.delete('/api/group_level', requireAuth, async (req, res) => {
+    try {
+      const data = await query.delete_group_level(req.body.id, req.query.level);
+      return res.status(201).send(data.rows);
+    } catch (err) {
+      console.error(err);
+      return res.status(400).send(err);
+    }
+  });
 };

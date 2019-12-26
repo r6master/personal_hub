@@ -12,7 +12,6 @@
   background-color: #32a0fa;
 }
 
-.FooterContainer {
-  display: flex;
-  flex-direction: column;
+.ActionButton {
+  margin-right: 0.5rem;
 }
