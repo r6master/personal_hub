@@ -22,10 +22,10 @@ class GroupSetup extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      selectedGroupLevel1: 0,
-      selectedGroupLevel2: 0,
-      selectedGroupLevel3: 0,
-      selectedGroupLevel4: 0,
+      selectedGroupLevel1: null,
+      selectedGroupLevel2: null,
+      selectedGroupLevel3: null,
+      selectedGroupLevel4: null,
       modifyModalOpen: false,
       deleteModalOpen: false
     };
@@ -61,10 +61,10 @@ class GroupSetup extends Component {
       await this.props.reset();
       await this.fetchGroupLevelData();
       await this.setState({
-        selectedGroupLevel1: 0,
-        selectedGroupLevel2: 0,
-        selectedGroupLevel3: 0,
-        selectedGroupLevel4: 0
+        selectedGroupLevel1: null,
+        selectedGroupLevel2: null,
+        selectedGroupLevel3: null,
+        selectedGroupLevel4: null
       });
       message.success('Group level item has been added successfully!');
     } catch (err) {
@@ -82,10 +82,10 @@ class GroupSetup extends Component {
       await this.fetchGroupLevelData();
       await this.setState({
         modifyModalOpen: false,
-        selectedGroupLevel1: 0,
-        selectedGroupLevel2: 0,
-        selectedGroupLevel3: 0,
-        selectedGroupLevel4: 0
+        selectedGroupLevel1: null,
+        selectedGroupLevel2: null,
+        selectedGroupLevel3: null,
+        selectedGroupLevel4: null
       });
       message.success('Group level item has been updated successfully!');
     } catch (err) {
@@ -96,10 +96,9 @@ class GroupSetup extends Component {
 
   async fetchGroupLevelData() {
     await this.props.fetchGroupLevel1Data(this.props.current_user.data.company_id);
-    await this.props.fetchGroupLevel2Data(this.props.group_level.level_1_data[0].id);
-    await this.props.fetchGroupLevel3Data(this.props.group_level.level_2_data[0].id);
-    await this.props.fetchGroupLevel4Data(this.props.group_level.level_3_data[0].id);
-    await this.props.setGroupLevelItem({ ...this.props.group_level.level_1_data[0], level: 1 });
+    await this.props.resetLevelData(2);
+    await this.props.resetLevelData(3);
+    await this.props.resetLevelData(4);
   }
 
   renderGroupLevelCard() {
@@ -139,16 +138,11 @@ class GroupSetup extends Component {
             actions={this.renderActions(1, index, item)}
             className={this.state.selectedGroupLevel1 === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel1: index, selectedGroupLevel2: 0, selectedGroupLevel3: 0, selectedGroupLevel4: 0 });
+              this.setState({ selectedGroupLevel1: index, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null });
               await this.props.setGroupLevelItem({ ...item, level: 1 });
-              await this.props.fetchGroupLevel2Data(item.id)
-
-              if (this.props.group_level.level_2_data.length === 0) {
-                return this.props.resetLevelData(3), this.props.resetLevelData(4);
-              }
-
-              await this.props.fetchGroupLevel3Data(this.props.group_level.level_2_data[0].id);
-              await this.props.fetchGroupLevel4Data(this.props.group_level.level_3_data[0].id);
+              await this.props.fetchGroupLevel2Data(item.id);
+              await this.props.resetLevelData(3);
+              await this.props.resetLevelData(4);
             }}
           >
             <List.Item.Meta title={item.name} />
@@ -167,15 +161,10 @@ class GroupSetup extends Component {
             actions={this.renderActions(2, index, item)}
             className={this.state.selectedGroupLevel2 === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel2: index, selectedGroupLevel3: 0, selectedGroupLevel4: 0 });
+              this.setState({ selectedGroupLevel2: index, selectedGroupLevel3: null, selectedGroupLevel4: null });
               await this.props.setGroupLevelItem({ ...item, level: 2 });
-              await this.props.fetchGroupLevel3Data(this.props.group_level.level_2_data[0].id);
-
-              if (this.props.group_level.level_3_data.length === 0) {
-                return this.props.resetLevelData(4);
-              }
-
-              await this.props.fetchGroupLevel4Data(this.props.group_level.level_3_data[0].id);
+              await this.props.fetchGroupLevel3Data(item.id);
+              await this.props.resetLevelData(4);
             }}
           >
             <List.Item.Meta title={item.name} />
@@ -194,7 +183,7 @@ class GroupSetup extends Component {
             actions={this.renderActions(3, index, item)}
             className={this.state.selectedGroupLevel3 === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel3: index, selectedGroupLevel4: 0 });
+              this.setState({ selectedGroupLevel3: index, selectedGroupLevel4: null });
               await this.props.setGroupLevelItem({ ...item, level: 3 });
               await this.props.fetchGroupLevel4Data(item.id);
             }}
