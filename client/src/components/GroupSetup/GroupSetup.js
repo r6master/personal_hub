@@ -292,10 +292,10 @@ class GroupSetup extends Component {
                       await this.fetchGroupLevelData();
                       this.setState({
                         deleteModalOpen: false,
-                        selectedGroupLevel1: 0,
-                        selectedGroupLevel2: 0,
-                        selectedGroupLevel3: 0,
-                        selectedGroupLevel4: 0
+                        selectedGroupLevel1: null,
+                        selectedGroupLevel2: null,
+                        selectedGroupLevel3: null,
+                        selectedGroupLevel4: null
                       });
                       message.success('Group level item has been deleted successfully!');
                     } catch (err) {
