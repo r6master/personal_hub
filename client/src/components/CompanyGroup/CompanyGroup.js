@@ -63,10 +63,6 @@ class CompanyGroup extends Component {
   }
 
   renderGroupLevelDropdown() {
-    if (this.state.selectedCompany === '') {
-      return null;
-    }
-
     return (
       <Form.Item
         required
