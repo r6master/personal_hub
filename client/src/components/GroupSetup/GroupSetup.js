@@ -1,8 +1,22 @@
+import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Modal } from 'antd';
-import { fetchCompanyGroup, fetchGroupLevel1Data, fetchGroupLevel2Data, fetchGroupLevel3Data, fetchGroupLevel4Data } from '../../actions';
+import { reduxForm, Field } from 'redux-form';
+import { Button, Card, List, Modal, Form, Input, message, Divider } from 'antd';
+import * as actions from '../../actions';
 import styles from './GroupSetup.module.css';
+
+const levelNameInput = ({ input }) => {
+  return (
+    <Input
+      {...input}
+      autoComplete='off'
+      style={{ width: '10rem' }}
+    />
+  )
+};
+
+const token = localStorage.getItem('token');
 
 class GroupSetup extends Component {
   constructor(props) {
@@ -12,10 +26,11 @@ class GroupSetup extends Component {
       selectedGroupLevel2: 0,
       selectedGroupLevel3: 0,
       selectedGroupLevel4: 0,
-      selectedItem: null,
       modifyModalOpen: false,
       deleteModalOpen: false
     };
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.fetchGroupLevelData = this.fetchGroupLevelData.bind(this);
     this.renderGroupLevelCard = this.renderGroupLevelCard.bind(this);
     this.renderGroupLevel1Data = this.renderGroupLevel1Data.bind(this);
     this.renderGroupLevel2Data = this.renderGroupLevel2Data.bind(this);
@@ -25,7 +40,32 @@ class GroupSetup extends Component {
     this.renderModal = this.renderModal.bind(this);
   }
 
-  async componentDidMount() {
+  componentDidMount() {
+    this.fetchGroupLevelData();
+  }
+
+  async handleFormSubmit({ name }) {
+    const { id, level } = this.props.group_level.selected_group_level_item;
+
+    try {
+      await axios.put(`/api/group_level?level=${level}`, { name, id }, { headers: { Authorization: `Bearer ${token}` } });
+      await this.props.reset();
+      await this.setState({
+        modifyModalOpen: false,
+        selectedGroupLevel1: 0,
+        selectedGroupLevel2: 0,
+        selectedGroupLevel3: 0,
+        selectedGroupLevel4: 0
+      });
+      await this.fetchGroupLevelData();
+      message.success('Group level item has been updated successfully!');
+    } catch (err) {
+      console.error(err);
+      message.error('Unexpected error. Group level item cannot be updated.');
+    }
+  }
+
+  async fetchGroupLevelData() {
     const level1Data = await this.props.fetchGroupLevel1Data(this.props.current_user.data.company_id);
     const level2Data = await this.props.fetchGroupLevel2Data(level1Data.payload[0].id);
     const level3Data = await this.props.fetchGroupLevel3Data(level2Data.payload[0].id);
@@ -44,6 +84,7 @@ class GroupSetup extends Component {
         >
           {this[`renderGroupLevel${index + 1}Data`]()}
         </Card>
+        <Divider />
         <p>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</p>
       </div>
     ));
@@ -134,12 +175,18 @@ class GroupSetup extends Component {
       return [
         <Button
           icon='edit'
-          onClick={() => this.setState({ modifyModalOpen: true, selectedItem: { ...item, level } })}
+          onClick={() => {
+            this.props.setGroupLevelItem({ ...item, level });
+            this.setState({ modifyModalOpen: true });
+          }}
         />,
-        <Button
+        < Button
           icon='delete'
           type='danger'
-          onClick={() => this.setState({ deleteModalOpen: true, selectedItem: { ...item, level } })}
+          onClick={() => {
+            this.props.setGroupLevelItem({ ...item, level });
+            this.setState({ deleteModalOpen: true });
+          }}
         />
       ];
     }
@@ -148,33 +195,24 @@ class GroupSetup extends Component {
   }
 
   renderModal(type) {
-    if (this.state.selectedItem) {
-      const { level, name, id } = this.state.selectedItem;
+    if (this.props.group_level.selected_group_level_item) {
+      const { level, name, id } = this.props.group_level.selected_group_level_item;
       const parentId = `l${level - 1}_id`;
-      const childrenData = this.props.group_level[`level_${level + 1}_data`];
+      const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
       const parentData = this.props.group_level[`level_${level - 1}_data`]
-        ? this.props.group_level[`level_${level - 1}_data`].filter(({ id }) => id === this.state.selectedItem[parentId])
+        ? this.props.group_level[`level_${level - 1}_data`].filter(({ id }) => id === this.props.group_level.selected_group_level_item[parentId])
         : [];
 
       return (
         <Modal
+          destroyOnClose
           title={type}
+          footer={null}
           visible={this.state[`${type}ModalOpen`]}
-          okType={type === 'delete' ? 'danger' : 'primary'}
-          okText={type === 'delete' ? 'Delete' : 'Save'}
-          onOk={() => {
-            if (type === 'modify') {
-              console.log(`Modified item id: ${id} from table: groupl${level}`);
-            } else {
-              console.log(`Deleted item id: ${id} from table: groupl${level}`);
-              childrenData.forEach(({ id }) => console.log(`Deleted children id: ${id} from table: groupl${level + 1}`));
-            }
-            this.setState({ [`${type}ModalOpen`]: false });
-          }}
+          onOk={() => this.setState({ [`${type}ModalOpen`]: false })}
           onCancel={() => this.setState({ [`${type}ModalOpen`]: false })}
         >
           <p>Level: {level}</p>
-          <p>Name: {name}</p>
           {childrenData.length === 0 ? null : (
             <ul style={{ padding: 0, listStylePosition: 'inside' }}>
               Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
@@ -185,6 +223,43 @@ class GroupSetup extends Component {
               Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
             </ul>
           )}
+          {type === 'modify' ? (
+            <Form onSubmit={this.props.handleSubmit(this.handleFormSubmit)}>
+              <Form.Item>
+                <label>Name: </label>
+                <Field
+                  name='name'
+                  component={levelNameInput}
+                />
+              </Form.Item>
+              <Form.Item>
+                <Button
+                  type='primary'
+                  htmlType='submit'
+                >
+                  Save
+                </Button>
+                <Button onClick={() => this.setState({ modifyModalOpen: false })}>
+                  Cancel
+                </Button>
+              </Form.Item>
+            </Form>
+          ) : (
+              <>
+                <p>Name: {name}</p>
+                <Button
+                  type='danger'
+                  onClick={() => {
+                    console.log(`Deleted item id: ${id} from table: groupl${level}`);
+                    childrenData.forEach(({ id }) => console.log(`Deleted children id: ${id} from table: groupl${level + 1}`));
+                    this.setState({ deleteModalOpen: false });
+                  }}
+                >
+                  Delete
+                </Button>
+                <Button onClick={() => this.setState({ deleteModalOpen: false })}>Cancel</Button>
+              </>
+            )}
         </Modal>
       );
     }
@@ -207,8 +282,9 @@ function mapStateToProps({ current_user, company_group, group_level }) {
   return {
     current_user,
     company_group,
-    group_level
+    group_level,
+    initialValues: { name: group_level.selected_group_level_item.name }
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevel1Data, fetchGroupLevel2Data, fetchGroupLevel3Data, fetchGroupLevel4Data })(GroupSetup);
+export default connect(mapStateToProps, actions)(reduxForm({ form: 'form', enableReinitialize: true })(GroupSetup));

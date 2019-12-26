@@ -193,6 +193,11 @@ export const fetchGroupLevel4Data = groupl3_id => async dispatch => {
   }
 };
 
+export const setGroupLevelItem = data => ({
+  type: types.SET_GROUP_LEVEL_ITEM,
+  payload: data
+});
+
 export const resetLevelData = () => ({
   type: types.RESET_LEVEL_DATA
 });

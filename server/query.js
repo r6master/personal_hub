@@ -51,6 +51,7 @@ const query = {
   get_group_level_2: l1_id => pool.query('SELECT * FROM group_l2 WHERE l1_id = $1', [l1_id]),
   get_group_level_3: l2_id => pool.query('SELECT * FROM group_l3 WHERE l2_id = $1', [l2_id]),
   get_group_level_4: l3_id => pool.query('SELECT * FROM group_l4 WHERE l3_id = $1', [l3_id]),
+  update_group_level: (name, id, level) => pool.query(`UPDATE group_l${level} SET name = $1 WHERE id = $2`, [name, id]),
   get_company_group_level_detail: company_id => pool.query(`
   SELECT COM.id AS company_id, COM.name AS company_name, G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4
     FROM company AS COM
