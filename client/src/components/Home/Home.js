@@ -19,6 +19,7 @@ class Home extends Component {
     super(props);
     this.renderMenuCard = this.renderMenuCard.bind(this);
     this.renderSetupIcon = this.renderSetupIcon.bind(this);
+    this.renderAvatar = this.renderAvatar.bind(this);
   }
 
   componentDidMount() {
@@ -56,6 +57,21 @@ class Home extends Component {
     return null;
   }
 
+  renderAvatar() {
+    if (this.props.current_user.data.first_name) {
+      return (
+        <Avatar
+          size='large'
+          className={styles.Avatar}
+        >
+          {this.props.current_user.data.first_name.charAt(0)}
+        </Avatar>
+      );
+    }
+
+    return null;
+  }
+
   render() {
     return (
       <div className={styles.HomeContainer}>
@@ -66,12 +82,7 @@ class Home extends Component {
             placement='bottomRight'
             content={<Profile />}
           >
-            <Avatar
-              size='large'
-              className={styles.Avatar}
-            >
-              {this.props.current_user.data.first_name.charAt(0)}
-            </Avatar>
+            {this.renderAvatar()}
           </Popover>
         </div>
         <Title level={3} style={{ textAlign: 'center' }}>Intellian Intro Text + Image</Title>

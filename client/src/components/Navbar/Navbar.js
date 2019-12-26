@@ -11,6 +11,7 @@ class Navbar extends Component {
   constructor(props) {
     super(props);
     this.renderSetupIcon = this.renderSetupIcon.bind(this);
+    this.renderAvatar = this.renderAvatar.bind(this);
   }
 
   renderSetupIcon() {
@@ -21,6 +22,21 @@ class Navbar extends Component {
           className={styles.SetupButton}
           onClick={() => this.props.history.push('/admin/company')}
         />
+      );
+    }
+
+    return null;
+  }
+
+  renderAvatar() {
+    if (this.props.current_user.data.first_name) {
+      return (
+        <Avatar
+          size='large'
+          className={styles.Avatar}
+        >
+          {this.props.current_user.data.first_name.charAt(0)}
+        </Avatar>
       );
     }
 
@@ -43,12 +59,7 @@ class Navbar extends Component {
             placement='bottomRight'
             content={<Profile />}
           >
-            <Avatar
-              size='large'
-              className={styles.Avatar}
-            >
-              {this.props.current_user.data.first_name.charAt(0)}
-            </Avatar>
+            {this.renderAvatar()}
           </Popover>
         </div>
       </Header>
