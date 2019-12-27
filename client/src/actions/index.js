@@ -2,7 +2,8 @@ import axios from 'axios';
 import io from 'socket.io-client';
 import * as types from './types';
 
-const token = localStorage.getItem('token');
+const TOKEN = localStorage.getItem('token');
+const AUTHORIZATION_HEADER = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 export const userSignUp = (values, callback) => async dispatch => {
   dispatch({ type: types.USER_SIGNUP_REQUEST, payload: true });
@@ -42,7 +43,7 @@ export const userLogout = callback => async dispatch => {
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/files?type_id=${type_id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/files?type_id=${type_id}`, AUTHORIZATION_HEADER);
     const { data } = request;
     dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: data });
   } catch (err) {
@@ -67,7 +68,7 @@ export const fetchFileTypeId = type_id => ({
 export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/current_user', { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get('/api/current_user', AUTHORIZATION_HEADER);
     const { data } = request;
     dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: data });
   } catch (err) {
@@ -78,7 +79,7 @@ export const fetchCurrentUserData = () => async dispatch => {
 export const deleteFile = (type_id, id, callback) => async dispatch => {
   dispatch({ type: types.DELETE_FILE_REQUEST, payload: true });
   try {
-    await axios.delete(`/api/files?type_id=${type_id}&id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+    await axios.delete(`/api/files?type_id=${type_id}&id=${id}`, AUTHORIZATION_HEADER);
     dispatch({ type: types.DELETE_FILE_SUCCESS, payload: id });
     callback();
   } catch (err) {
@@ -92,7 +93,7 @@ export const fetchCompanyList = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
   if (id === undefined) {
     try {
-      const request = await axios.get('/api/company', { headers: { Authorization: `Bearer ${token}` } });
+      const request = await axios.get('/api/company', AUTHORIZATION_HEADER);
       const { data } = request;
       dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
     } catch (err) {
@@ -100,7 +101,7 @@ export const fetchCompanyList = id => async dispatch => {
     }
   } else {
     try {
-      const request = await axios.get(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+      const request = await axios.get(`/api/company?id=${id}`, AUTHORIZATION_HEADER);
       const { data } = request;
       dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
     } catch (err) {
@@ -112,7 +113,7 @@ export const fetchCompanyList = id => async dispatch => {
 export const fetchUsersList = () => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/users', { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get('/api/users', AUTHORIZATION_HEADER);
     dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
@@ -122,7 +123,7 @@ export const fetchUsersList = () => async dispatch => {
 export const fetchUser = email => async dispatch => {
   dispatch({ type: types.FETCH_USER_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/user?email=${email}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/user?email=${email}`, AUTHORIZATION_HEADER);
     dispatch({ type: types.FETCH_USER_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_USER_FAIL, payload: err });
@@ -146,7 +147,7 @@ export const selectModule = module => ({
 export const fetchCompanyGroup = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/company_group?id=${id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/company_group?id=${id}`, AUTHORIZATION_HEADER);
     dispatch({ type: types.FETCH_COMPANY_GROUP_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_COMPANY_GROUP_FAIL, payload: err });
@@ -155,7 +156,7 @@ export const fetchCompanyGroup = id => async dispatch => {
 
 export const fetchGroupLevel1Data = company_id => async dispatch => {
   try {
-    const request = await axios.get(`/api/group_level/1?company_id=${company_id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/group_level/1?company_id=${company_id}`, AUTHORIZATION_HEADER);
     const { data } = request;
     return dispatch({ type: types.FETCH_GROUP_LEVEL_1_DATA, payload: data });
   } catch (err) {
@@ -165,7 +166,7 @@ export const fetchGroupLevel1Data = company_id => async dispatch => {
 
 export const fetchGroupLevel2Data = groupl1_id => async dispatch => {
   try {
-    const request = await axios.get(`/api/group_level/2?group_level_1_id=${groupl1_id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/group_level/2?group_level_1_id=${groupl1_id}`, AUTHORIZATION_HEADER);
     const { data } = request;
     return dispatch({ type: types.FETCH_GROUP_LEVEL_2_DATA, payload: data });
   } catch (err) {
@@ -175,7 +176,7 @@ export const fetchGroupLevel2Data = groupl1_id => async dispatch => {
 
 export const fetchGroupLevel3Data = groupl2_id => async dispatch => {
   try {
-    const request = await axios.get(`/api/group_level/3?group_level_2_id=${groupl2_id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/group_level/3?group_level_2_id=${groupl2_id}`, AUTHORIZATION_HEADER);
     const { data } = request;
     return dispatch({ type: types.FETCH_GROUP_LEVEL_3_DATA, payload: data });
   } catch (err) {
@@ -185,7 +186,7 @@ export const fetchGroupLevel3Data = groupl2_id => async dispatch => {
 
 export const fetchGroupLevel4Data = groupl3_id => async dispatch => {
   try {
-    const request = await axios.get(`/api/group_level/4?group_level_3_id=${groupl3_id}`, { headers: { Authorization: `Bearer ${token}` } });
+    const request = await axios.get(`/api/group_level/4?group_level_3_id=${groupl3_id}`, AUTHORIZATION_HEADER);
     const { data } = request;
     return dispatch({ type: types.FETCH_GROUP_LEVEL_4_DATA, payload: data });
   } catch (err) {

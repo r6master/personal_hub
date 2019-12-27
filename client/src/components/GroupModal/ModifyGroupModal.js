@@ -15,7 +15,6 @@ const levelNameInput = ({ input }) => {
   );
 };
 
-
 const TOKEN = localStorage.getItem('token');
 
 class ModifyGroupModal extends Component {
