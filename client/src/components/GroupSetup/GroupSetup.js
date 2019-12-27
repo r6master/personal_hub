@@ -11,7 +11,6 @@ const levelNameInput = ({ input }) => {
     <Input
       {...input}
       autoComplete='off'
-      placeholder='Name:'
       style={{ width: '10rem' }}
     />
   );
@@ -332,15 +331,26 @@ class GroupSetup extends Component {
               <ul style={{ padding: 0, listStylePosition: 'inside' }}>
                 Parent: {this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`] && this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`].name}
               </ul>
-              <Form
-                layout='inline'
-                onSubmit={this.props.handleSubmit(this.handleNewFormSubmit)}
-              >
-                <Field
-                  name='newLevel'
-                  component={levelNameInput}
-                />
-                <Button htmlType='submit'>Add</Button>
+              <Form onSubmit={this.props.handleSubmit(this.handleNewFormSubmit)}>
+                <Form.Item>
+                  <label>Name: </label>
+                  <Field
+                    name='newLevel'
+                    component={levelNameInput}
+                  />
+                </Form.Item>
+                <Form.Item>
+                  <Button
+                    type='primary'
+                    htmlType='submit'
+                    className={styles.ActionButton}
+                  >
+                    Add
+                </Button>
+                  <Button onClick={() => this.setState({ addModalOpen: false })}>
+                    Cancel
+                </Button>
+                </Form.Item>
               </Form>
             </>
           );
