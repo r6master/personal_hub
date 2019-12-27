@@ -112,29 +112,31 @@ class GroupSetup extends Component {
   renderGroupLevelCard() {
     return this.props.company_group.data.map(({ name }, index) => (
       <div key={index}>
-        <p>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</p>
+        <div className={styles.CardHeaderContainer}>
+          <div>
+            <h3>{`Level ${index + 1}: ${name}`}</h3>
+            <p>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</p>
+          </div>
+          <Tooltip
+            visible={this.state.tooltipVisible && this.state.tooltipIndex === index}
+            title='Please select a parent first'
+          >
+            <Button
+              icon='plus'
+              shape='circle'
+              onClick={() => {
+                if (this.state[`selectedGroupLevel${index}`] === null) {
+                  this.setState({ tooltipVisible: true, tooltipIndex: index });
+                } else {
+                  this.setState({ addModalOpen: true, addModalLevel: index + 1, tooltipVisible: false });
+                }
+              }}
+            />
+          </Tooltip>
+        </div>
         <Card
           hoverable={false}
-          title={`Level ${index + 1}: ${name}`}
-          style={{ width: '20rem', height: '20rem', overflowY: 'scroll' }}
-          extra={
-            <Tooltip
-              visible={this.state.tooltipVisible && this.state.tooltipIndex === index}
-              title='Please select a parent first'
-            >
-              <Button
-                icon='plus'
-                shape='circle'
-                onClick={() => {
-                  if (this.state[`selectedGroupLevel${index}`] === null) {
-                    this.setState({ tooltipVisible: true, tooltipIndex: index });
-                  } else {
-                    this.setState({ addModalOpen: true, addModalLevel: index + 1, tooltipVisible: false });
-                  }
-                }}
-              />
-            </Tooltip>
-          }
+          className={styles.GroupCard}
         >
           {this[`renderGroupLevel${index + 1}Data`]()}
         </Card>

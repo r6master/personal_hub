@@ -15,3 +15,15 @@
 .ActionButton {
   margin-right: 0.5rem;
 }
+
+.CardHeaderContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.GroupCard {
+  width: 20rem;
+  height: 15rem;
+  overflow-y: scroll;
+}
