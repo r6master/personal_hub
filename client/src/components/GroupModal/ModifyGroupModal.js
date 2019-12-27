@@ -48,7 +48,7 @@ class ModifyGroupModal extends Component {
     return (
       <Modal
         destroyOnClose
-        title='Add Item'
+        title='Modify Item'
         footer={null}
         visible={this.props.visible}
         onOk={this.props.onOk}
