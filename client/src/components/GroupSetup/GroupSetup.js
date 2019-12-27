@@ -111,7 +111,10 @@ class GroupSetup extends Component {
 
   renderGroupLevelCard() {
     return this.props.company_group.data.map(({ name }, index) => (
-      <div key={index}>
+      <div
+        key={index}
+        className={styles.CardContainer}
+      >
         <div className={styles.CardHeaderContainer}>
           <div>
             <h3>{`Level ${index + 1}: ${name}`}</h3>

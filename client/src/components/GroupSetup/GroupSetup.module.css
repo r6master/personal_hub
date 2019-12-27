@@ -1,6 +1,6 @@
 .Container {
   display: flex;
-  justify-content: space-around;
+  flex-wrap: wrap;
 }
 
 .ListItem {
@@ -26,4 +26,8 @@
   width: 20rem;
   height: 15rem;
   overflow-y: scroll;
+}
+
+.CardContainer {
+  margin: 1rem;
 }
