@@ -118,7 +118,7 @@ class GroupSetup extends Component {
           extra={
             <Tooltip
               visible={this.state.tooltipVisible && this.state.tooltipIndex === index}
-              title='Please select a parent first!'
+              title='Please select a parent first'
             >
               <Button
                 icon='plus'
@@ -250,14 +250,14 @@ class GroupSetup extends Component {
 
   renderModal(type) {
     if (this.props.group_level) {
-      const { level, name, id } = this.props.group_level.selected_group_level_item;
+      const { level, id } = this.props.group_level.selected_group_level_item;
       const parentId = `l${level - 1}_id`;
       const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
       const parentData = this.props.group_level[`level_${level - 1}_data`]
         ? this.props.group_level[`level_${level - 1}_data`].filter(({ id }) => id === this.props.group_level.selected_group_level_item[parentId])
         : [];
       const modalContent = () => {
-        if (type === 'modify') {
+        if (type === 'modify' || type === 'delete') {
           return (
             <div>
               <p>Level: {level}</p>
@@ -271,70 +271,58 @@ class GroupSetup extends Component {
                   Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
                 </ul>
               ) : null}
-              <Form onSubmit={this.props.handleSubmit(this.handleFormEdit)}>
-                <Form.Item>
-                  <label>Name: </label>
-                  <Field
-                    name='name'
-                    component={levelNameInput}
-                  />
-                </Form.Item>
-                <Form.Item>
-                  <Button
-                    type='primary'
-                    htmlType='submit'
-                    className={styles.ActionButton}
-                  >
-                    Save
-                </Button>
-                  <Button onClick={() => this.setState({ modifyModalOpen: false })}>
-                    Cancel
-                  </Button>
-                </Form.Item>
-              </Form>
-            </div>
-          );
-        }
-
-        if (type === 'delete') {
-          return (
-            <div>
-              <p>Level: {level}</p>
-              {parentData.length > 0 ? (
-                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                  Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
-                </ul>
-              ) : null}
-              {childrenData.length > 0 ? (
-                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                  Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
-                </ul>
-              ) : null}
-              <p>Name: {name}</p>
-              <Button
-                type='danger'
-                className={styles.ActionButton}
-                onClick={async () => {
-                  try {
-                    await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${token}` }, data: { id } });
-                    await this.fetchGroupLevelData();
-                    this.setState({
-                      deleteModalOpen: false,
-                      selectedGroupLevel1: null,
-                      selectedGroupLevel2: null,
-                      selectedGroupLevel3: null,
-                      selectedGroupLevel4: null
-                    });
-                    message.success('Group level item has been deleted successfully!');
-                  } catch (err) {
-                    console.error(err);
-                    message.error('Unexpected error. Group level item cannot be deleted.');
-                  }
-                }}
-              >
-                Delete
-              </Button>
-              <Button onClick={() => this.setState({ deleteModalOpen: false })}>Cancel</Button>
+              {type === 'modify'
+                ? (
+                  <Form onSubmit={this.props.handleSubmit(this.handleFormEdit)}>
+                    <Form.Item>
+                      <label>Name: </label>
+                      <Field
+                        name='name'
+                        component={levelNameInput}
+                      />
+                    </Form.Item>
+                    <Form.Item>
+                      <Button
+                        type='primary'
+                        htmlType='submit'
+                        className={styles.ActionButton}
+                      >
+                        Save
+                    </Button>
+                      <Button onClick={() => this.setState({ modifyModalOpen: false })}>
+                        Cancel
+                    </Button>
+                    </Form.Item>
+                  </Form>
+                )
+                : (
+                  <>
+                    <Button
+                      type='danger'
+                      className={styles.ActionButton}
+                      onClick={async () => {
+                        try {
+                          await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${token}` }, data: { id } });
+                          await this.fetchGroupLevelData();
+                          this.setState({
+                            deleteModalOpen: false,
+                            selectedGroupLevel1: null,
+                            selectedGroupLevel2: null,
+                            selectedGroupLevel3: null,
+                            selectedGroupLevel4: null
+                          });
+                          message.success('Group level item has been deleted successfully!');
+                        } catch (err) {
+                          console.error(err);
+                          message.error('Unexpected error. Group level item cannot be deleted.');
+                        }
+                      }}
+                    >
+                      Delete
+                    </Button>
+                    <Button onClick={() => this.setState({ deleteModalOpen: false })}>Cancel</Button>
+                  </>
+                )}
             </div>
           );
         }
@@ -363,10 +351,10 @@ class GroupSetup extends Component {
                     className={styles.ActionButton}
                   >
                     Add
-                </Button>
+                  </Button>
                   <Button onClick={() => this.setState({ addModalOpen: false })}>
                     Cancel
-                </Button>
+                  </Button>
                 </Form.Item>
               </Form>
             </div>
