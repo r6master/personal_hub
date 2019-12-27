@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { reduxForm, Field } from 'redux-form';
-import { Button, Card, List, Modal, Form, Input, message, Divider } from 'antd';
+import { Button, Card, List, Modal, Form, Input, message, Tooltip } from 'antd';
 import * as actions from '../../actions';
 import styles from './GroupSetup.module.css';
 
@@ -30,7 +30,9 @@ class GroupSetup extends Component {
       addModalLevel: null,
       addModalOpen: false,
       modifyModalOpen: false,
-      deleteModalOpen: false
+      deleteModalOpen: false,
+      tooltipVisible: false,
+      tooltipIndex: null
     };
     this.handleNewFormSubmit = this.handleNewFormSubmit.bind(this);
     this.handleFormEdit = this.handleFormEdit.bind(this);
@@ -109,23 +111,33 @@ class GroupSetup extends Component {
 
   renderGroupLevelCard() {
     return this.props.company_group.data.map(({ name }, index) => (
-      <div key={index + 1}>
+      <div key={index}>
+        <p>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</p>
         <Card
           hoverable={false}
           title={`Level ${index + 1}: ${name}`}
           extra={
-            <Button
-              icon='plus'
-              shape='circle'
-              onClick={() => this.setState({ addModalOpen: true, addModalLevel: index + 1 })}
-            />
+            <Tooltip
+              visible={this.state.tooltipVisible && this.state.tooltipIndex === index}
+              title='Please select a parent first!'
+            >
+              <Button
+                icon='plus'
+                shape='circle'
+                onClick={() => {
+                  if (this.state[`selectedGroupLevel${index}`] === null) {
+                    this.setState({ tooltipVisible: true, tooltipIndex: index });
+                  } else {
+                    this.setState({ addModalOpen: true, addModalLevel: index + 1, tooltipVisible: false });
+                  }
+                }}
+              />
+            </Tooltip>
           }
           style={{ width: '20rem' }}
         >
           {this[`renderGroupLevel${index + 1}Data`]()}
         </Card>
-        <Divider />
-        <p>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</p>
       </div>
     ));
   }
@@ -139,7 +151,7 @@ class GroupSetup extends Component {
             actions={this.renderActions(1, index, item)}
             className={this.state.selectedGroupLevel1 && this.state.selectedGroupLevel1.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel1: { ...item, index }, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null });
+              this.setState({ selectedGroupLevel1: { ...item, index }, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
               await this.props.setGroupLevelItem({ ...item, level: 1 });
               await this.props.fetchGroupLevel2Data(item.id);
               await this.props.resetLevelData(3);
@@ -162,7 +174,7 @@ class GroupSetup extends Component {
             actions={this.renderActions(2, index, item)}
             className={this.state.selectedGroupLevel2 && this.state.selectedGroupLevel2.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel2: { ...item, index }, selectedGroupLevel3: null, selectedGroupLevel4: null });
+              this.setState({ selectedGroupLevel2: { ...item, index }, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
               await this.props.setGroupLevelItem({ ...item, level: 2 });
               await this.props.fetchGroupLevel3Data(item.id);
               await this.props.resetLevelData(4);
@@ -184,7 +196,7 @@ class GroupSetup extends Component {
             actions={this.renderActions(3, index, item)}
             className={this.state.selectedGroupLevel3 && this.state.selectedGroupLevel3.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel3: { ...item, index }, selectedGroupLevel4: null });
+              this.setState({ selectedGroupLevel3: { ...item, index }, selectedGroupLevel4: null, tooltipVisible: false });
               await this.props.setGroupLevelItem({ ...item, level: 3 });
               await this.props.fetchGroupLevel4Data(item.id);
             }}
@@ -205,7 +217,7 @@ class GroupSetup extends Component {
             actions={this.renderActions(4, index, item)}
             className={this.state.selectedGroupLevel4 && this.state.selectedGroupLevel4.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={() => {
-              this.setState({ selectedGroupLevel4: { ...item, index } });
+              this.setState({ selectedGroupLevel4: { ...item, index }, tooltipVisible: false });
               this.props.setGroupLevelItem({ ...item, level: 4 });
             }}
           >
