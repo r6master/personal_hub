@@ -11,6 +11,7 @@ const levelNameInput = ({ input }) => {
     <Input
       {...input}
       autoComplete='off'
+      placeholder='Name:'
       style={{ width: '10rem' }}
     />
   );
@@ -26,6 +27,8 @@ class GroupSetup extends Component {
       selectedGroupLevel2: null,
       selectedGroupLevel3: null,
       selectedGroupLevel4: null,
+      addModalLevel: null,
+      addModalOpen: false,
       modifyModalOpen: false,
       deleteModalOpen: false
     };
@@ -46,21 +49,24 @@ class GroupSetup extends Component {
     await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
   }
 
-  async handleNewFormSubmit(value) {
-    const { name, ...newLevel } = value;
-    const level = parseInt(Object.keys(newLevel)[0]);
-    const levelValue = Object.values(newLevel)[0];
+  async handleNewFormSubmit({ newLevel }) {
+    const { addModalLevel } = this.state;
 
     try {
-      if (level === 1) {
-        await axios.post('/api/group_level', { level, id: this.props.current_user.data.company_id, name: levelValue, description: '' }, { headers: { Authorization: `Bearer ${token}` } });
-      } else {
-        await axios.post('/api/group_level', { level, id: this.props.group_level.selected_group_level_item.id, name: levelValue, description: '' }, { headers: { Authorization: `Bearer ${token}` } });
-      }
-
+      await axios.post(
+        '/api/group_level',
+        {
+          level: addModalLevel,
+          id: addModalLevel === 1 ? this.props.current_user.data.company_id : this.state[`selectedGroupLevel${addModalLevel - 1}`].id,
+          name: newLevel,
+          description: ''
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
       await this.props.reset();
       await this.fetchGroupLevelData();
       await this.setState({
+        addModalOpen: false,
         selectedGroupLevel1: null,
         selectedGroupLevel2: null,
         selectedGroupLevel3: null,
@@ -107,23 +113,19 @@ class GroupSetup extends Component {
         <Card
           hoverable={false}
           title={`Level ${index + 1}: ${name}`}
+          extra={
+            <Button
+              icon='plus'
+              shape='circle'
+              onClick={() => this.setState({ addModalOpen: true, addModalLevel: index + 1 })}
+            />
+          }
           style={{ width: '20rem' }}
         >
           {this[`renderGroupLevel${index + 1}Data`]()}
         </Card>
         <Divider />
         <p>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</p>
-        <Form
-          layout='inline'
-          onSubmit={this.props.handleSubmit(this.handleNewFormSubmit)}
-        >
-          <label>Name: </label>
-          <Field
-            name={`${index + 1}`}
-            component={levelNameInput}
-          />
-          <Button htmlType='submit'>Add</Button>
-        </Form>
       </div>
     ));
   }
@@ -135,9 +137,9 @@ class GroupSetup extends Component {
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(1, index, item)}
-            className={this.state.selectedGroupLevel1 === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            className={this.state.selectedGroupLevel1 && this.state.selectedGroupLevel1.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel1: index, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null });
+              this.setState({ selectedGroupLevel1: { ...item, index }, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null });
               await this.props.setGroupLevelItem({ ...item, level: 1 });
               await this.props.fetchGroupLevel2Data(item.id);
               await this.props.resetLevelData(3);
@@ -158,9 +160,9 @@ class GroupSetup extends Component {
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(2, index, item)}
-            className={this.state.selectedGroupLevel2 === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            className={this.state.selectedGroupLevel2 && this.state.selectedGroupLevel2.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel2: index, selectedGroupLevel3: null, selectedGroupLevel4: null });
+              this.setState({ selectedGroupLevel2: { ...item, index }, selectedGroupLevel3: null, selectedGroupLevel4: null });
               await this.props.setGroupLevelItem({ ...item, level: 2 });
               await this.props.fetchGroupLevel3Data(item.id);
               await this.props.resetLevelData(4);
@@ -180,9 +182,9 @@ class GroupSetup extends Component {
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(3, index, item)}
-            className={this.state.selectedGroupLevel3 === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            className={this.state.selectedGroupLevel3 && this.state.selectedGroupLevel3.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
-              this.setState({ selectedGroupLevel3: index, selectedGroupLevel4: null });
+              this.setState({ selectedGroupLevel3: { ...item, index }, selectedGroupLevel4: null });
               await this.props.setGroupLevelItem({ ...item, level: 3 });
               await this.props.fetchGroupLevel4Data(item.id);
             }}
@@ -201,9 +203,9 @@ class GroupSetup extends Component {
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(4, index, item)}
-            className={this.state.selectedGroupLevel4 === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            className={this.state.selectedGroupLevel4 && this.state.selectedGroupLevel4.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={() => {
-              this.setState({ selectedGroupLevel4: index });
+              this.setState({ selectedGroupLevel4: { ...item, index } });
               this.props.setGroupLevelItem({ ...item, level: 4 });
             }}
           >
@@ -215,7 +217,7 @@ class GroupSetup extends Component {
   }
 
   renderActions(level, index) {
-    if (this.state[`selectedGroupLevel${level}`] === index) {
+    if (this.state[`selectedGroupLevel${level}`] && this.state[`selectedGroupLevel${level}`].index === index) {
       return [
         <Button
           icon='edit'
@@ -240,6 +242,98 @@ class GroupSetup extends Component {
       const parentData = this.props.group_level[`level_${level - 1}_data`]
         ? this.props.group_level[`level_${level - 1}_data`].filter(({ id }) => id === this.props.group_level.selected_group_level_item[parentId])
         : [];
+      const modalContent = () => {
+        if (type === 'modify') {
+          return (
+            <>
+              <p>Level: {level}</p>
+              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
+              </ul>
+              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
+              </ul>
+              <Form onSubmit={this.props.handleSubmit(this.handleFormEdit)}>
+                <Form.Item>
+                  <label>Name: </label>
+                  <Field
+                    name='name'
+                    component={levelNameInput}
+                  />
+                </Form.Item>
+                <Form.Item>
+                  <Button
+                    type='primary'
+                    htmlType='submit'
+                    className={styles.ActionButton}
+                  >
+                    Save
+                </Button>
+                  <Button onClick={() => this.setState({ modifyModalOpen: false })}>
+                    Cancel
+                </Button>
+                </Form.Item>
+              </Form>
+            </>
+          );
+        } else if (type === 'delete') {
+          return (
+            <>
+              <p>Level: {level}</p>
+              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
+              </ul>
+              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
+              </ul>
+              <p>Name: {name}</p>
+              <Button
+                type='danger'
+                className={styles.ActionButton}
+                onClick={async () => {
+                  try {
+                    await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${token}` }, data: { id } });
+                    await this.fetchGroupLevelData();
+                    this.setState({
+                      deleteModalOpen: false,
+                      selectedGroupLevel1: null,
+                      selectedGroupLevel2: null,
+                      selectedGroupLevel3: null,
+                      selectedGroupLevel4: null
+                    });
+                    message.success('Group level item has been deleted successfully!');
+                  } catch (err) {
+                    console.error(err);
+                    message.error('Unexpected error. Group level item cannot be deleted.');
+                  }
+                }}
+              >
+                Delete
+                </Button>
+              <Button onClick={() => this.setState({ deleteModalOpen: false })}>Cancel</Button>
+            </>
+          );
+        } else {
+          return (
+            <>
+              <p>Level: {this.state.addModalLevel}</p>
+              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                Parent: {this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`] && this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`].name}
+              </ul>
+              <Form
+                layout='inline'
+                onSubmit={this.props.handleSubmit(this.handleNewFormSubmit)}
+              >
+                <Field
+                  name='newLevel'
+                  component={levelNameInput}
+                />
+                <Button htmlType='submit'>Add</Button>
+              </Form>
+            </>
+          );
+        }
+      };
 
       return (
         <Modal
@@ -250,64 +344,7 @@ class GroupSetup extends Component {
           onOk={() => this.setState({ [`${type}ModalOpen`]: false })}
           onCancel={() => this.setState({ [`${type}ModalOpen`]: false })}
         >
-          <p>Level: {level}</p>
-          <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-            Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
-          </ul>
-          <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-            Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
-          </ul>
-          {type === 'modify' ? (
-            <Form onSubmit={this.props.handleSubmit(this.handleFormEdit)}>
-              <Form.Item>
-                <label>Name: </label>
-                <Field
-                  name='name'
-                  component={levelNameInput}
-                />
-              </Form.Item>
-              <Form.Item>
-                <Button
-                  type='primary'
-                  htmlType='submit'
-                  className={styles.ActionButton}
-                >
-                  Save
-                </Button>
-                <Button onClick={() => this.setState({ modifyModalOpen: false })}>
-                  Cancel
-                </Button>
-              </Form.Item>
-            </Form>
-          ) : (
-              <>
-                <p>Name: {name}</p>
-                <Button
-                  type='danger'
-                  className={styles.ActionButton}
-                  onClick={async () => {
-                    try {
-                      await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${token}` }, data: { id } });
-                      await this.fetchGroupLevelData();
-                      this.setState({
-                        deleteModalOpen: false,
-                        selectedGroupLevel1: null,
-                        selectedGroupLevel2: null,
-                        selectedGroupLevel3: null,
-                        selectedGroupLevel4: null
-                      });
-                      message.success('Group level item has been deleted successfully!');
-                    } catch (err) {
-                      console.error(err);
-                      message.error('Unexpected error. Group level item cannot be deleted.');
-                    }
-                  }}
-                >
-                  Delete
-                </Button>
-                <Button onClick={() => this.setState({ deleteModalOpen: false })}>Cancel</Button>
-              </>
-            )}
+          {modalContent()}
         </Modal>
       );
     }
@@ -321,6 +358,7 @@ class GroupSetup extends Component {
         {this.renderGroupLevelCard()}
         {this.renderModal('modify')}
         {this.renderModal('delete')}
+        {this.renderModal('add')}
       </div>
     );
   }
