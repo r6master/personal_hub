@@ -10,6 +10,7 @@ const levelNameInput = ({ input }) => {
   return (
     <Input
       {...input}
+      autoFocus
       autoComplete='off'
       style={{ width: '10rem' }}
     />
@@ -115,6 +116,7 @@ class GroupSetup extends Component {
         <Card
           hoverable={false}
           title={`Level ${index + 1}: ${name}`}
+          style={{ width: '20rem', height: '20rem', overflowY: 'scroll' }}
           extra={
             <Tooltip
               visible={this.state.tooltipVisible && this.state.tooltipIndex === index}
@@ -133,7 +135,6 @@ class GroupSetup extends Component {
               />
             </Tooltip>
           }
-          style={{ width: '20rem' }}
         >
           {this[`renderGroupLevel${index + 1}Data`]()}
         </Card>
@@ -250,7 +251,7 @@ class GroupSetup extends Component {
 
   renderModal(type) {
     if (this.props.group_level) {
-      const { level, id } = this.props.group_level.selected_group_level_item;
+      const { level, name, id } = this.props.group_level.selected_group_level_item;
       const parentId = `l${level - 1}_id`;
       const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
       const parentData = this.props.group_level[`level_${level - 1}_data`]
@@ -297,6 +298,7 @@ class GroupSetup extends Component {
                 )
                 : (
                   <>
+                    <p>Name: {name}</p>
                     <Button
                       type='danger'
                       className={styles.ActionButton}
