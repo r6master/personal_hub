@@ -231,10 +231,13 @@ class GroupSetup extends Component {
     if (this.state[`selectedGroupLevel${level}`] && this.state[`selectedGroupLevel${level}`].index === index) {
       return [
         <Button
+          ghost
           icon='edit'
+          type='primary'
           onClick={() => this.setState({ modifyModalOpen: true })}
         />,
         < Button
+          ghost
           icon='delete'
           type='danger'
           onClick={() => this.setState({ deleteModalOpen: true })}
@@ -256,14 +259,18 @@ class GroupSetup extends Component {
       const modalContent = () => {
         if (type === 'modify') {
           return (
-            <>
+            <div>
               <p>Level: {level}</p>
-              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
-              </ul>
-              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
-              </ul>
+              {parentData.length > 0 ? (
+                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                  Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
+                </ul>
+              ) : null}
+              {childrenData.length > 0 ? (
+                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                  Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
+                </ul>
+              ) : null}
               <Form onSubmit={this.props.handleSubmit(this.handleFormEdit)}>
                 <Form.Item>
                   <label>Name: </label>
@@ -282,21 +289,27 @@ class GroupSetup extends Component {
                 </Button>
                   <Button onClick={() => this.setState({ modifyModalOpen: false })}>
                     Cancel
-                </Button>
+                  </Button>
                 </Form.Item>
               </Form>
-            </>
+            </div>
           );
-        } else if (type === 'delete') {
+        }
+
+        if (type === 'delete') {
           return (
-            <>
+            <div>
               <p>Level: {level}</p>
-              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
-              </ul>
-              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
-              </ul>
+              {parentData.length > 0 ? (
+                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                  Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
+                </ul>
+              ) : null}
+              {childrenData.length > 0 ? (
+                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                  Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
+                </ul>
+              ) : null}
               <p>Name: {name}</p>
               <Button
                 type='danger'
@@ -320,17 +333,21 @@ class GroupSetup extends Component {
                 }}
               >
                 Delete
-                </Button>
+              </Button>
               <Button onClick={() => this.setState({ deleteModalOpen: false })}>Cancel</Button>
-            </>
+            </div>
           );
-        } else {
+        }
+
+        if (type === 'add') {
           return (
-            <>
+            <div>
               <p>Level: {this.state.addModalLevel}</p>
-              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                Parent: {this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`] && this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`].name}
-              </ul>
+              {this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`] ? (
+                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+                  Parent: {this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`].name}
+                </ul>
+              ) : null}
               <Form onSubmit={this.props.handleSubmit(this.handleNewFormSubmit)}>
                 <Form.Item>
                   <label>Name: </label>
@@ -352,15 +369,17 @@ class GroupSetup extends Component {
                 </Button>
                 </Form.Item>
               </Form>
-            </>
+            </div>
           );
         }
+
+        return null;
       };
 
       return (
         <Modal
           destroyOnClose
-          title={type}
+          title={`${type} item`}
           footer={null}
           visible={this.state[`${type}ModalOpen`]}
           onOk={() => this.setState({ [`${type}ModalOpen`]: false })}
