@@ -1,23 +1,11 @@
-import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { reduxForm, Field } from 'redux-form';
-import { Button, Card, List, Modal, Form, Input, message, Tooltip } from 'antd';
+import { Button, Card, List, Tooltip } from 'antd';
 import * as actions from '../../actions';
 import styles from './GroupSetup.module.css';
-
-const levelNameInput = ({ input }) => {
-  return (
-    <Input
-      {...input}
-      autoFocus
-      autoComplete='off'
-      style={{ width: '10rem' }}
-    />
-  );
-};
-
-const token = localStorage.getItem('token');
+import AddGroupModal from '../GroupModal/AddGroupModal';
+import DeleteGroupModal from '../GroupModal/DeleteGroupModal';
+import ModifyGroupModal from '../GroupModal/ModifyGroupModal';
 
 class GroupSetup extends Component {
   constructor(props) {
@@ -34,8 +22,6 @@ class GroupSetup extends Component {
       tooltipVisible: false,
       tooltipIndex: null
     };
-    this.handleNewFormSubmit = this.handleNewFormSubmit.bind(this);
-    this.handleFormEdit = this.handleFormEdit.bind(this);
     this.fetchGroupLevelData = this.fetchGroupLevelData.bind(this);
     this.renderGroupLevelCard = this.renderGroupLevelCard.bind(this);
     this.renderGroupLevel1Data = this.renderGroupLevel1Data.bind(this);
@@ -43,63 +29,11 @@ class GroupSetup extends Component {
     this.renderGroupLevel3Data = this.renderGroupLevel3Data.bind(this);
     this.renderGroupLevel4Data = this.renderGroupLevel4Data.bind(this);
     this.renderActions = this.renderActions.bind(this);
-    this.renderModal = this.renderModal.bind(this);
   }
 
   async componentDidMount() {
     this.fetchGroupLevelData();
     await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
-  }
-
-  async handleNewFormSubmit({ newLevel }) {
-    const { addModalLevel } = this.state;
-
-    try {
-      await axios.post(
-        '/api/group_level',
-        {
-          level: addModalLevel,
-          id: addModalLevel === 1 ? this.props.current_user.data.company_id : this.state[`selectedGroupLevel${addModalLevel - 1}`].id,
-          name: newLevel,
-          description: ''
-        },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      await this.props.reset();
-      await this.fetchGroupLevelData();
-      await this.setState({
-        addModalOpen: false,
-        selectedGroupLevel1: null,
-        selectedGroupLevel2: null,
-        selectedGroupLevel3: null,
-        selectedGroupLevel4: null
-      });
-      message.success('Group level item has been added successfully!');
-    } catch (err) {
-      console.error(err);
-      message.error('Unexpected error. Group level item cannot be added.');
-    }
-  }
-
-  async handleFormEdit({ name }) {
-    const { id, level } = this.props.group_level.selected_group_level_item;
-
-    try {
-      await axios.put(`/api/group_level?level=${level}`, { name, id }, { headers: { Authorization: `Bearer ${token}` } });
-      await this.props.reset();
-      await this.fetchGroupLevelData();
-      await this.setState({
-        modifyModalOpen: false,
-        selectedGroupLevel1: null,
-        selectedGroupLevel2: null,
-        selectedGroupLevel3: null,
-        selectedGroupLevel4: null
-      });
-      message.success('Group level item has been updated successfully!');
-    } catch (err) {
-      console.error(err);
-      message.error('Unexpected error. Group level item cannot be updated.');
-    }
   }
 
   async fetchGroupLevelData() {
@@ -254,147 +188,57 @@ class GroupSetup extends Component {
     return null;
   }
 
-  renderModal(type) {
-    if (this.props.group_level) {
-      const { level, name, id } = this.props.group_level.selected_group_level_item;
-      const parentId = `l${level - 1}_id`;
-      const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
-      const parentData = this.props.group_level[`level_${level - 1}_data`]
-        ? this.props.group_level[`level_${level - 1}_data`].filter(({ id }) => id === this.props.group_level.selected_group_level_item[parentId])
-        : [];
-      const modalContent = () => {
-        if (type === 'modify' || type === 'delete') {
-          return (
-            <div>
-              <p>Level: {level}</p>
-              {parentData.length > 0 ? (
-                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                  Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
-                </ul>
-              ) : null}
-              {childrenData.length > 0 ? (
-                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                  Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
-                </ul>
-              ) : null}
-              {type === 'modify'
-                ? (
-                  <Form onSubmit={this.props.handleSubmit(this.handleFormEdit)}>
-                    <Form.Item>
-                      <label>Name: </label>
-                      <Field
-                        name='name'
-                        component={levelNameInput}
-                      />
-                    </Form.Item>
-                    <Form.Item>
-                      <Button
-                        type='primary'
-                        htmlType='submit'
-                        className={styles.ActionButton}
-                      >
-                        Save
-                    </Button>
-                      <Button onClick={() => this.setState({ modifyModalOpen: false })}>
-                        Cancel
-                    </Button>
-                    </Form.Item>
-                  </Form>
-                )
-                : (
-                  <>
-                    <p>Name: {name}</p>
-                    <Button
-                      type='danger'
-                      className={styles.ActionButton}
-                      onClick={async () => {
-                        try {
-                          await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${token}` }, data: { id } });
-                          await this.fetchGroupLevelData();
-                          this.setState({
-                            deleteModalOpen: false,
-                            selectedGroupLevel1: null,
-                            selectedGroupLevel2: null,
-                            selectedGroupLevel3: null,
-                            selectedGroupLevel4: null
-                          });
-                          message.success('Group level item has been deleted successfully!');
-                        } catch (err) {
-                          console.error(err);
-                          message.error('Unexpected error. Group level item cannot be deleted.');
-                        }
-                      }}
-                    >
-                      Delete
-                    </Button>
-                    <Button onClick={() => this.setState({ deleteModalOpen: false })}>Cancel</Button>
-                  </>
-                )}
-            </div>
-          );
-        }
-
-        if (type === 'add') {
-          return (
-            <div>
-              <p>Level: {this.state.addModalLevel}</p>
-              {this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`] ? (
-                <ul style={{ padding: 0, listStylePosition: 'inside' }}>
-                  Parent: {this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`].name}
-                </ul>
-              ) : null}
-              <Form onSubmit={this.props.handleSubmit(this.handleNewFormSubmit)}>
-                <Form.Item>
-                  <label>Name: </label>
-                  <Field
-                    name='newLevel'
-                    component={levelNameInput}
-                  />
-                </Form.Item>
-                <Form.Item>
-                  <Button
-                    type='primary'
-                    htmlType='submit'
-                    className={styles.ActionButton}
-                  >
-                    Add
-                  </Button>
-                  <Button onClick={() => this.setState({ addModalOpen: false })}>
-                    Cancel
-                  </Button>
-                </Form.Item>
-              </Form>
-            </div>
-          );
-        }
-
-        return null;
-      };
-
-      return (
-        <Modal
-          destroyOnClose
-          title={`${type} item`}
-          footer={null}
-          visible={this.state[`${type}ModalOpen`]}
-          onOk={() => this.setState({ [`${type}ModalOpen`]: false })}
-          onCancel={() => this.setState({ [`${type}ModalOpen`]: false })}
-        >
-          {modalContent()}
-        </Modal>
-      );
-    }
-
-    return null;
-  }
-
   render() {
     return (
       <div className={styles.Container}>
         {this.renderGroupLevelCard()}
-        {this.renderModal('modify')}
-        {this.renderModal('delete')}
-        {this.renderModal('add')}
+        <AddGroupModal
+          visible={this.state.addModalOpen}
+          level={this.state.addModalLevel}
+          parentLevel={this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`]}
+          onOk={() => this.setState({ addModalOpen: false })}
+          onCancel={() => this.setState({ addModalOpen: false })}
+          onAddSuccess={() => {
+            this.fetchGroupLevelData();
+            this.setState({
+              addModalOpen: false,
+              selectedGroupLevel1: null,
+              selectedGroupLevel2: null,
+              selectedGroupLevel3: null,
+              selectedGroupLevel4: null
+            });
+          }}
+        />
+        <DeleteGroupModal
+          visible={this.state.deleteModalOpen}
+          onOk={() => this.setState({ deleteModalOpen: false })}
+          onCancel={() => this.setState({ deleteModalOpen: false })}
+          onDeleteSuccess={() => {
+            this.fetchGroupLevelData();
+            this.setState({
+              deleteModalOpen: false,
+              selectedGroupLevel1: null,
+              selectedGroupLevel2: null,
+              selectedGroupLevel3: null,
+              selectedGroupLevel4: null
+            });
+          }}
+        />
+        <ModifyGroupModal
+          visible={this.state.modifyModalOpen}
+          onOk={() => this.setState({ modifyModalOpen: false })}
+          onCancel={() => this.setState({ modifyModalOpen: false })}
+          onModifySuccess={() => {
+            this.fetchGroupLevelData();
+            this.setState({
+              modifyModalOpen: false,
+              selectedGroupLevel1: null,
+              selectedGroupLevel2: null,
+              selectedGroupLevel3: null,
+              selectedGroupLevel4: null
+            });
+          }}
+        />
       </div>
     );
   }
@@ -409,4 +253,4 @@ function mapStateToProps({ current_user, company_group, group_level }) {
   };
 }
 
-export default connect(mapStateToProps, actions)(reduxForm({ form: 'form', enableReinitialize: true })(GroupSetup));
+export default connect(mapStateToProps, actions)(GroupSetup);
