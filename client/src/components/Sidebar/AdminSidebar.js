@@ -1,0 +1,76 @@
+import React, { Component } from 'react';
+import { Link } from 'react-router-dom';
+import { connect } from 'react-redux';
+import { Layout, Menu, Icon } from 'antd';
+import { fetchCurrentUserData } from '../../actions';
+import styles from './Sidebar.module.css';
+
+const { Sider } = Layout;
+const { Item } = Menu;
+const ADMIN_MENU = [
+  {
+    portal: 'Company',
+    icon: 'build',
+    link: '/admin/company'
+  },
+  {
+    portal: 'Group',
+    icon: 'team',
+    link: '/admin/group'
+  },
+  {
+    portal: 'Product',
+    icon: 'table',
+    link: '/admin/product'
+  },
+  {
+    portal: 'Users',
+    icon: 'user',
+    link: '/admin/users'
+  }
+];
+
+class Sidebar extends Component {
+  highlightAdminMenuItem(menuItems) {
+    const { pathname } = window.location;
+    return menuItems.map(({ portal, link }) => link === pathname ? portal : null);
+  }
+
+  renderAdminSidebar() {
+    return (
+      <Sider
+        breakpoint='lg'
+        collapsedWidth='0'
+        className={styles.Sidebar}
+      >
+        <Menu
+          mode='inline'
+          className={styles.SidebarMenu}
+          defaultSelectedKeys={this.highlightAdminMenuItem(ADMIN_MENU)}
+        >
+          {ADMIN_MENU.map(({ portal, icon, link }) => (
+            <Item key={portal}>
+              <Link to={link}>
+                <Icon type={icon} />
+                <span>{portal}</span>
+              </Link>
+            </Item>
+          ))}
+        </Menu>
+      </Sider>
+    );
+  }
+
+  render() {
+    return this.renderAdminSidebar();
+  }
+};
+
+function mapStateToProps({ current_user, selected_module }) {
+  return {
+    current_user,
+    selected_module
+  };
+};
+
+export default connect(mapStateToProps, { fetchCurrentUserData })(Sidebar);

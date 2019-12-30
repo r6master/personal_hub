@@ -3,7 +3,8 @@ import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout } from 'antd';
 import Loader from './Loader';
-import Sidebar from './Sidebar';
+import Sidebar from './Sidebar/Sidebar';
+import AdminSidebar from './Sidebar/AdminSidebar';
 import Navbar from './Navbar';
 import ContentLayout from './ContentLayout';
 import { fetchCurrentUserData } from '../actions';
@@ -25,7 +26,11 @@ class App extends Component {
 
   renderSidebar() {
     if (this.props.current_user.data && this.props.selected_module !== '') {
-      return <Sidebar />;
+      if (this.props.selected_module === 'System Admin') {
+        return <AdminSidebar />;
+      } else {
+        return <Sidebar />;
+      }
     }
 
     return null;
