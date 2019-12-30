@@ -206,7 +206,6 @@ class Sidebar extends Component {
         <Menu
           mode='inline'
           className={styles.SidebarMenu}
-          defaultOpenKeys={this.handleSubMenuOpen()}
           defaultSelectedKeys={this.highlightAdminMenuItem(menuItems)}
         >
           {menuItems.map(({ portal, icon, link }) => (

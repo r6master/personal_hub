@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { change, Field, reduxForm } from 'redux-form';
+import { Field, reduxForm } from 'redux-form';
 import { Button, Select, Form, Input, message } from 'antd';
 import { fetchCompanyList, fetchCompanyGroup } from '../../actions';
 
