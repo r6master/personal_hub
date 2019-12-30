@@ -1,10 +1,9 @@
 import axios from 'axios';
 import React, { Component } from 'react';
-import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { change, Field, reduxForm } from 'redux-form';
 import { Button, Select, Form, Input, message } from 'antd';
-import { fetchCompanyList } from '../../actions';
+import { fetchCompanyList, fetchCompanyGroup } from '../../actions';
 
 const { Option } = Select;
 
@@ -22,7 +21,7 @@ class CompanyGroup extends Component {
     super(props);
     this.state = {
       selectedCompany: '',
-      groupLevel: 0
+      groupLevel: 3
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.renderCompanyOptions = this.renderCompanyOptions.bind(this);
@@ -34,9 +33,14 @@ class CompanyGroup extends Component {
 
   componentDidMount() {
     this.props.fetchCompanyList();
+    this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
   }
 
-  componentDidUpdate(_prevProps, prevState) {
+  componentDidUpdate(prevProps, prevState) {
+    if (prevProps.company_group.data.length !== this.props.company_group.data.length) {
+      this.setState({ groupLevel: this.props.company_group.data.length });
+    }
+
     if (this.state.groupLevel !== prevState.groupLevel) {
       this.props.dispatch(change('form', 'level1', ''));
       this.props.dispatch(change('form', 'level2', ''));
@@ -160,9 +164,19 @@ class CompanyGroup extends Component {
   }
 }
 
-function mapStateToProps({ company_list }) {
+function mapStateToProps({ company_group, company_list, current_user }) {
   return {
-    company_list
+    company_group,
+    company_list,
+    current_user,
+    initialValues: {
+      company: current_user.data.company_name,
+      group: company_group.data.length === 0 ? 3 : company_group.data.length,
+      level1: company_group.data[0] ? company_group.data[0].name : '',
+      level2: company_group.data[1] ? company_group.data[1].name : '',
+      level3: company_group.data[2] ? company_group.data[2].name : '',
+      level4: company_group.data[3] ? company_group.data[3].name : ''
+    }
   };
 }
 
@@ -190,4 +204,4 @@ function validate(value) {
   return errors;
 }
 
-export default compose(reduxForm({ validate, form: 'form' }), connect(mapStateToProps, { fetchCompanyList }))(CompanyGroup);
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(reduxForm({ validate, form: 'form', enableReinitialize: true })(CompanyGroup));
