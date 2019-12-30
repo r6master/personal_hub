@@ -1,34 +1,34 @@
-import { FETCH_GROUP_LEVEL_1_DATA, FETCH_GROUP_LEVEL_2_DATA, FETCH_GROUP_LEVEL_3_DATA, FETCH_GROUP_LEVEL_4_DATA, SET_GROUP_LEVEL_ITEM, RESET_LEVEL_DATA } from '../actions/types';
+import { SET_GROUP_LEVEL_ITEM, RESET_LEVEL_DATA, FETCH_GROUP_LEVEL_DATA_REQUEST, FETCH_GROUP_LEVEL_DATA_SUCCESS, FETCH_GROUP_LEVEL_DATA_FAIL } from '../actions/types';
 
 const INITIAL_STATE = {
   level_1_data: [],
   level_2_data: [],
   level_3_data: [],
   level_4_data: [],
-  selected_group_level_item: []
+  selected_group_level_item: [],
+  is_fetching: false,
+  error_msg: null
 };
 
 function groupLevelReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
-    case FETCH_GROUP_LEVEL_1_DATA:
+    case FETCH_GROUP_LEVEL_DATA_REQUEST:
       return {
         ...state,
-        level_1_data: payload
+        is_fetching: payload
       };
-    case FETCH_GROUP_LEVEL_2_DATA:
+    case FETCH_GROUP_LEVEL_DATA_SUCCESS:
       return {
         ...state,
-        level_2_data: payload
+        is_fetching: false,
+        [`level_${payload.level}_data`]: payload.data,
+        error_msg: null
       };
-    case FETCH_GROUP_LEVEL_3_DATA:
+    case FETCH_GROUP_LEVEL_DATA_FAIL:
       return {
         ...state,
-        level_3_data: payload
-      };
-    case FETCH_GROUP_LEVEL_4_DATA:
-      return {
-        ...state,
-        level_4_data: payload
+        is_fetching: false,
+        error_msg: payload
       };
     case SET_GROUP_LEVEL_ITEM:
       return {

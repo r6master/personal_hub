@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Card, List, Tooltip, Result } from 'antd';
-import * as actions from '../../actions';
+import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import styles from './GroupSetup.module.css';
 import Loader from '../Loader';
 import AddGroupModal from '../GroupModal/AddGroupModal';
@@ -38,7 +38,7 @@ class GroupSetup extends Component {
 
   async fetchGroupLevelData() {
     await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
-    await this.props.fetchGroupLevel1Data(this.props.current_user.data.company_id);
+    await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
     await this.props.resetLevelData(2);
     await this.props.resetLevelData(3);
     await this.props.resetLevelData(4);
@@ -107,7 +107,7 @@ class GroupSetup extends Component {
             onClick={async () => {
               this.setState({ selectedGroupLevel1: { ...item, index }, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
               await this.props.setGroupLevelItem({ ...item, level: 1 });
-              await this.props.fetchGroupLevel2Data(item.id);
+              await this.props.fetchGroupLevelData(2, item.id);
               await this.props.resetLevelData(3);
               await this.props.resetLevelData(4);
             }}
@@ -130,7 +130,7 @@ class GroupSetup extends Component {
             onClick={async () => {
               this.setState({ selectedGroupLevel2: { ...item, index }, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
               await this.props.setGroupLevelItem({ ...item, level: 2 });
-              await this.props.fetchGroupLevel3Data(item.id);
+              await this.props.fetchGroupLevelData(3, item.id);
               await this.props.resetLevelData(4);
             }}
           >
@@ -152,7 +152,7 @@ class GroupSetup extends Component {
             onClick={async () => {
               this.setState({ selectedGroupLevel3: { ...item, index }, selectedGroupLevel4: null, tooltipVisible: false });
               await this.props.setGroupLevelItem({ ...item, level: 3 });
-              await this.props.fetchGroupLevel4Data(item.id);
+              await this.props.fetchGroupLevelData(4, item.id);
             }}
           >
             <List.Item.Meta title={item.name} />
@@ -268,4 +268,4 @@ function mapStateToProps({ current_user, company_group, group_level }) {
   };
 }
 
-export default connect(mapStateToProps, actions)(GroupSetup);
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(GroupSetup);

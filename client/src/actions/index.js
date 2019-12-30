@@ -154,43 +154,20 @@ export const fetchCompanyGroup = id => async dispatch => {
   }
 };
 
-export const fetchGroupLevel1Data = company_id => async dispatch => {
+export const fetchGroupLevelData = (level, id) => async dispatch => {
+  let request;
+  dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/group_level/1?company_id=${company_id}`, AUTHORIZATION_HEADER);
-    const { data } = request;
-    return dispatch({ type: types.FETCH_GROUP_LEVEL_1_DATA, payload: data });
-  } catch (err) {
-    return console.error(err);
-  }
-};
+    if (level === 1) {
+      request = await axios.get(`/api/group_level/1?company_id=${id}`, AUTHORIZATION_HEADER);
+    } else {
+      request = await axios.get(`/api/group_level/${level}?group_level_${level - 1}_id=${id}`, AUTHORIZATION_HEADER);
+    }
 
-export const fetchGroupLevel2Data = groupl1_id => async dispatch => {
-  try {
-    const request = await axios.get(`/api/group_level/2?group_level_1_id=${groupl1_id}`, AUTHORIZATION_HEADER);
     const { data } = request;
-    return dispatch({ type: types.FETCH_GROUP_LEVEL_2_DATA, payload: data });
+    return dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS, payload: { data, level } });
   } catch (err) {
-    return console.error(err);
-  }
-};
-
-export const fetchGroupLevel3Data = groupl2_id => async dispatch => {
-  try {
-    const request = await axios.get(`/api/group_level/3?group_level_2_id=${groupl2_id}`, AUTHORIZATION_HEADER);
-    const { data } = request;
-    return dispatch({ type: types.FETCH_GROUP_LEVEL_3_DATA, payload: data });
-  } catch (err) {
-    return console.error(err);
-  }
-};
-
-export const fetchGroupLevel4Data = groupl3_id => async dispatch => {
-  try {
-    const request = await axios.get(`/api/group_level/4?group_level_3_id=${groupl3_id}`, AUTHORIZATION_HEADER);
-    const { data } = request;
-    return dispatch({ type: types.FETCH_GROUP_LEVEL_4_DATA, payload: data });
-  } catch (err) {
-    console.error(err);
+    return dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_FAIL, payload: err });
   }
 };
 
