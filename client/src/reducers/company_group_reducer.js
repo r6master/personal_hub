@@ -3,7 +3,8 @@ import { FETCH_COMPANY_GROUP_REQUEST, FETCH_COMPANY_GROUP_SUCCESS, FETCH_COMPANY
 const INITIAL_STATE = {
   is_fetching: false,
   data: [],
-  error: null
+  error: null,
+  company_id: null
 };
 
 function companyGroupReducer(state = INITIAL_STATE, { type, payload }) {
@@ -13,13 +14,15 @@ function companyGroupReducer(state = INITIAL_STATE, { type, payload }) {
         ...state,
         is_fetching: payload,
         data: [],
+        company_id: null,
         error: null
       };
     case FETCH_COMPANY_GROUP_SUCCESS:
       return {
         ...state,
         is_fetching: false,
-        data: payload,
+        data: payload.data,
+        company_id: payload.id,
         error: null
       };
     case FETCH_COMPANY_GROUP_FAIL:
@@ -27,6 +30,7 @@ function companyGroupReducer(state = INITIAL_STATE, { type, payload }) {
         ...state,
         is_fetching: false,
         data: [],
+        company_id: null,
         error: payload
       };
     default:

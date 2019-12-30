@@ -20,7 +20,7 @@ class CompanyGroup extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      groupLevel: 3,
+      groupLevel: 0,
       selectedCompanyId: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -138,7 +138,7 @@ class CompanyGroup extends Component {
                 loading={this.props.company_list.is_fetching}
                 onSelect={value => {
                   this.props.fetchCompanyGroup(value);
-                  this.setState({ selectedCompanyId: value });
+                  this.setState({ selectedCompanyId: value, groupLevel: 0 });
                 }}
               >
                 {this.renderCompanyOptions()}
@@ -158,7 +158,7 @@ class CompanyGroup extends Component {
 function mapStateToProps({ company_group, company_list, current_user }) {
   const initialValues = company_group.data.length > 0 && company_list.data.length > 0
     ? {
-      company: company_list.data.find(({ id }) => id === company_group.data[0].company_id).name,
+      company: company_list.data.find(({ id }) => id === company_group.company_id).name,
       group: company_group.data.length,
       level1: company_group.data[0] ? company_group.data[0].name : null,
       level2: company_group.data[1] ? company_group.data[1].name : null,
@@ -199,4 +199,4 @@ function validate(value) {
   return errors;
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(reduxForm({ validate, form: 'form', enableReinitialize: true })(CompanyGroup));
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(reduxForm({ validate, form: 'form', enableReinitialize: true, keepDirtyOnReinitialize: true })(CompanyGroup));
