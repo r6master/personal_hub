@@ -12,6 +12,7 @@ class Navbar extends Component {
     super(props);
     this.renderSetupIcon = this.renderSetupIcon.bind(this);
     this.renderAvatar = this.renderAvatar.bind(this);
+    this.renderMenuIcon = this.renderMenuIcon.bind(this);
   }
 
   renderSetupIcon() {
@@ -43,17 +44,61 @@ class Navbar extends Component {
     return null;
   }
 
+  renderMenuIcon() {
+    if (this.props.selected_module === 'System Admin') {
+      return (
+        <Popover
+          trigger='click'
+          placement='bottomRight'
+          content={(
+            <div>
+              <p
+                className={styles.MenuItem}
+                onClick={() => this.props.history.push('/contents/list')}>
+                <Icon type='table' /> Contents
+              </p>
+              <p
+                className={styles.MenuItem}
+                onClick={() => this.props.history.push('/job/list')}>
+                <Icon type='alert' /> Job
+              </p>
+              <p
+                className={styles.MenuItem}
+                onClick={() => this.props.history.push('/maintenance/list')}>
+                <Icon type='tool' /> Maintenance
+              </p>
+              <p
+                className={styles.MenuItem}
+                onClick={() => this.props.history.push('/iot/list')}>
+                <Icon type='cluster' /> IoT
+              </p>
+            </div>
+          )}
+        >
+          <Icon
+            type='appstore'
+            className={styles.HomeButton}
+          />
+        </Popover>
+      );
+    }
+
+    return (
+      <Icon
+        type='appstore'
+        className={styles.HomeButton}
+        onClick={() => this.props.history.push('/home')}
+      />
+    );
+  }
+
   render() {
     return (
       <Header className={styles.Navbar}>
         <h1 className={styles.NavbarTitle}>{this.props.selected_module}</h1>
         <div className={styles.IconContainer}>
           {this.renderSetupIcon()}
-          <Icon
-            type='appstore'
-            className={styles.HomeButton}
-            onClick={() => this.props.history.push('/home')}
-          />
+          {this.renderMenuIcon()}
           <Popover
             trigger='click'
             placement='bottomRight'
