@@ -24,12 +24,6 @@ class GroupSetup extends Component {
       tooltipIndex: null
     };
     this.fetchGroupLevelData = this.fetchGroupLevelData.bind(this);
-    this.renderGroupLevelCard = this.renderGroupLevelCard.bind(this);
-    this.renderGroupLevel1Data = this.renderGroupLevel1Data.bind(this);
-    this.renderGroupLevel2Data = this.renderGroupLevel2Data.bind(this);
-    this.renderGroupLevel3Data = this.renderGroupLevel3Data.bind(this);
-    this.renderGroupLevel4Data = this.renderGroupLevel4Data.bind(this);
-    this.renderActions = this.renderActions.bind(this);
   }
 
   async componentDidMount() {

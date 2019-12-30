@@ -20,15 +20,9 @@ class CompanyGroup extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      selectedCompany: '',
       groupLevel: 3
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.renderCompanyOptions = this.renderCompanyOptions.bind(this);
-    this.renderGroupLevelDropdown = this.renderGroupLevelDropdown.bind(this);
-    this.renderLevelDetailInput = this.renderLevelDetailInput.bind(this);
-    this.renderSaveButton = this.renderSaveButton.bind(this);
-    this.renderSubmitErrorMsg = this.renderSubmitErrorMsg.bind(this);
   }
 
   componentDidMount() {
@@ -55,8 +49,7 @@ class CompanyGroup extends Component {
   }
 
   renderCompanyOptions() {
-    const COMPANY_NAME_LIST = this.props.company_list.data.map(({ name }) => name);
-    return COMPANY_NAME_LIST.map(company => <Option key={company}>{company}</Option>);
+    return this.props.company_list.data.map(({ id, name }) => <Option key={id}>{name}</Option>);
   }
 
   renderGroupLevelDropdown() {
@@ -141,7 +134,7 @@ class CompanyGroup extends Component {
                 notFoundContent={null}
                 style={{ width: '15em' }}
                 loading={this.props.company_list.is_fetching}
-                onSelect={value => this.setState({ selectedCompany: value })}
+                onSelect={value => this.props.fetchCompanyGroup(value)}
               >
                 {this.renderCompanyOptions()}
               </Select>
@@ -158,18 +151,22 @@ class CompanyGroup extends Component {
 }
 
 function mapStateToProps({ company_group, company_list, current_user }) {
+  const initialValues = company_group.data.length > 0 && company_list.data.length > 0
+    ? {
+      company: company_list.data.find(({ id }) => id === company_group.data[0].company_id).name,
+      group: company_group.data.length,
+      level1: company_group.data[0] ? company_group.data[0].name : null,
+      level2: company_group.data[1] ? company_group.data[1].name : null,
+      level3: company_group.data[2] ? company_group.data[2].name : null,
+      level4: company_group.data[3] ? company_group.data[3].name : null
+    }
+    : null;
+
   return {
     company_group,
     company_list,
     current_user,
-    initialValues: {
-      company: current_user.data.company_name,
-      group: company_group.data.length === 0 ? 3 : company_group.data.length,
-      level1: company_group.data[0] ? company_group.data[0].name : '',
-      level2: company_group.data[1] ? company_group.data[1].name : '',
-      level3: company_group.data[2] ? company_group.data[2].name : '',
-      level4: company_group.data[3] ? company_group.data[3].name : ''
-    }
+    initialValues
   };
 }
 
