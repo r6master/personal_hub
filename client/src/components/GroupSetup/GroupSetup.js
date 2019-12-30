@@ -34,10 +34,10 @@ class GroupSetup extends Component {
 
   async componentDidMount() {
     this.fetchGroupLevelData();
-    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
   }
 
   async fetchGroupLevelData() {
+    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
     await this.props.fetchGroupLevel1Data(this.props.current_user.data.company_id);
     await this.props.resetLevelData(2);
     await this.props.resetLevelData(3);
