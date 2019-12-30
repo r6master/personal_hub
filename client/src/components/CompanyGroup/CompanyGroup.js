@@ -36,16 +36,9 @@ class CompanyGroup extends Component {
     this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
   }
 
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate(prevProps) {
     if (prevProps.company_group.data.length !== this.props.company_group.data.length) {
       this.setState({ groupLevel: this.props.company_group.data.length });
-    }
-
-    if (this.state.groupLevel !== prevState.groupLevel) {
-      this.props.dispatch(change('form', 'level1', ''));
-      this.props.dispatch(change('form', 'level2', ''));
-      this.props.dispatch(change('form', 'level3', ''));
-      this.props.dispatch(change('form', 'level4', ''));
     }
   }
 
