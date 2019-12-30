@@ -45,5 +45,6 @@
 }
 
 .MenuItem:hover {
-  background-color: #e7f7ff
+  background-color: #003365;
+  color: #ffffff;
 }
