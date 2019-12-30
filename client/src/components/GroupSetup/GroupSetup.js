@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Tooltip } from 'antd';
+import { Button, Card, List, Tooltip, Result } from 'antd';
 import * as actions from '../../actions';
 import styles from './GroupSetup.module.css';
 import AddGroupModal from '../GroupModal/AddGroupModal';
@@ -44,6 +44,16 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelCard() {
+    if (this.props.company_group.data.length === 0) {
+      return (
+        <Result
+          status='warning'
+          title='Company group has not been set up. Please contact the system administrator.'
+          style={{ margin: 'auto' }}
+        />
+      );
+    }
+
     return this.props.company_group.data.map(({ name }, index) => (
       <div
         key={index}
