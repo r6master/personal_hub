@@ -100,6 +100,7 @@ class GroupSetup extends Component {
     return (
       <List
         dataSource={this.props.group_level.level_1_data}
+        loading={this.props.group_level.is_fetching_level_1_data}
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(1, index, item)}
@@ -123,6 +124,7 @@ class GroupSetup extends Component {
     return (
       <List
         dataSource={this.props.group_level.level_2_data}
+        loading={this.props.group_level.is_fetching_level_2_data}
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(2, index, item)}
@@ -145,6 +147,7 @@ class GroupSetup extends Component {
     return (
       <List
         dataSource={this.props.group_level.level_3_data}
+        loading={this.props.group_level.is_fetching_level_3_data}
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(3, index, item)}
@@ -166,6 +169,7 @@ class GroupSetup extends Component {
     return (
       <List
         dataSource={this.props.group_level.level_4_data}
+        loading={this.props.group_level.is_fetching_level_4_data}
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(4, index, item)}

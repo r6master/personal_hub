@@ -6,7 +6,10 @@ const INITIAL_STATE = {
   level_3_data: [],
   level_4_data: [],
   selected_group_level_item: [],
-  is_fetching: false,
+  is_fetching_level_1_data: false,
+  is_fetching_level_2_data: false,
+  is_fetching_level_3_data: false,
+  is_fetching_level_4_data: false,
   error_msg: null
 };
 
@@ -15,20 +18,20 @@ function groupLevelReducer(state = INITIAL_STATE, { type, payload }) {
     case FETCH_GROUP_LEVEL_DATA_REQUEST:
       return {
         ...state,
-        is_fetching: payload
+        [`is_fetching_level_${payload.level}_data`]: payload.fetching
       };
     case FETCH_GROUP_LEVEL_DATA_SUCCESS:
       return {
         ...state,
-        is_fetching: false,
+        [`is_fetching_level_${payload.level}_data`]: false,
         [`level_${payload.level}_data`]: payload.data,
         error_msg: null
       };
     case FETCH_GROUP_LEVEL_DATA_FAIL:
       return {
         ...state,
-        is_fetching: false,
-        error_msg: payload
+        [`is_fetching_level_${payload.level}_data`]: false,
+        error_msg: payload.err
       };
     case SET_GROUP_LEVEL_ITEM:
       return {
