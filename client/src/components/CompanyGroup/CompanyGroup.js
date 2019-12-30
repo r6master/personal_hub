@@ -20,7 +20,8 @@ class CompanyGroup extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      groupLevel: 3
+      groupLevel: 3,
+      selectedCompanyId: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -41,6 +42,7 @@ class CompanyGroup extends Component {
     try {
       await axios.post('/api/company_group', value, { headers: { Authorization: `Bearer ${token}` } });
       await this.props.reset();
+      await this.props.fetchCompanyGroup(this.state.selectedCompanyId);
       message.success('Company group has been added successfully!');
     } catch (err) {
       console.error(err);
@@ -134,7 +136,10 @@ class CompanyGroup extends Component {
                 notFoundContent={null}
                 style={{ width: '15em' }}
                 loading={this.props.company_list.is_fetching}
-                onSelect={value => this.props.fetchCompanyGroup(value)}
+                onSelect={value => {
+                  this.props.fetchCompanyGroup(value);
+                  this.setState({ selectedCompanyId: value });
+                }}
               >
                 {this.renderCompanyOptions()}
               </Select>

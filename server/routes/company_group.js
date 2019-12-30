@@ -19,9 +19,15 @@ module.exports = app => {
   app.post('/api/company_group', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { company, group } = req.body;
 
+    if (group > 4) {
+      return res.status(400).send('Maximum number of supported group level is 4');
+    }
+
     try {
       const companyList = await query.get_company_list();
       const selectedCompany = companyList.rows.find(({ name }) => name === company);
+
+      await query.delete_company_group(selectedCompany.id);
 
       Array.from(Array(group)).forEach(async (_x, index) => {
         await query.save_company_group(selectedCompany.id, index + 1, req.body[`level${index + 1}`]);

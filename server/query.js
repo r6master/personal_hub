@@ -45,8 +45,9 @@ const query = {
   get_all_resource_list: () => pool.query('SELECT * FROM resource'),
   save_scenario_data: (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query('INSERT INTO scenario (id, type, class, name, description, creator_id, company_id, time_created, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO UPDATE SET id = $1. type = $2. class_name = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9', [id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level]),
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
+  delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
   get_all_users: () => pool.query('SELECT * FROM users'),
-  get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1', [company_id]),
+  get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1 ORDER BY level ASC', [company_id]),
   get_group_level_1: company_id => pool.query('SELECT * FROM group_l1 WHERE company_id = $1', [company_id]),
   get_group_level_2: l1_id => pool.query('SELECT * FROM group_l2 WHERE l1_id = $1', [l1_id]),
   get_group_level_3: l2_id => pool.query('SELECT * FROM group_l3 WHERE l2_id = $1', [l2_id]),
@@ -61,19 +62,19 @@ const query = {
     }
   },
   get_company_group_level_detail: company_id => pool.query(`
-  SELECT COM.id AS company_id, COM.name AS company_name, G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4
-    FROM company AS COM
-    LEFT OUTER JOIN group_l1 AS G1
-    ON COM.id = G1.company_id
-    LEFT OUTER JOIN group_l2 AS G2
-    ON G1.id = G2.l1_id
-    LEFT OUTER JOIN group_l3 AS G3
-    ON G2.id = G3.l2_id
-    LEFT OUTER JOIN group_l4 AS G4
-    ON G3.id = G4.l3_id
-    WHERE company_id = $1
-    ORDER BY COM.id, G1.id, G2.id, G3.id, G4.id
-  `, [company_id])
+    SELECT COM.id AS company_id, COM.name AS company_name, G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4
+      FROM company AS COM
+      LEFT OUTER JOIN group_l1 AS G1
+      ON COM.id = G1.company_id
+      LEFT OUTER JOIN group_l2 AS G2
+      ON G1.id = G2.l1_id
+      LEFT OUTER JOIN group_l3 AS G3
+      ON G2.id = G3.l2_id
+      LEFT OUTER JOIN group_l4 AS G4
+      ON G3.id = G4.l3_id
+      WHERE company_id = $1
+      ORDER BY COM.id, G1.id, G2.id, G3.id, G4.id
+    `, [company_id])
 };
 
 module.exports = query;
