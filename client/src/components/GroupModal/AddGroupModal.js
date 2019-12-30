@@ -52,6 +52,7 @@ class GroupModal extends Component {
         destroyOnClose
         title='Add Item'
         footer={null}
+        closable={false}
         visible={this.props.visible}
         onOk={this.props.onOk}
         onCancel={this.props.onCancel}
@@ -79,7 +80,7 @@ class GroupModal extends Component {
               >
                 Add
               </Button>
-              <Button onClick={() => this.setState({ addModalOpen: false })}>
+              <Button onClick={this.props.onCancel}>
                 Cancel
               </Button>
             </Form.Item>

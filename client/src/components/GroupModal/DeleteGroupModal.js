@@ -19,6 +19,7 @@ class DeleteGroupModal extends Component {
         destroyOnClose
         title='Delete Item'
         footer={null}
+        closable={false}
         visible={this.props.visible}
         onOk={this.props.onOk}
         onCancel={this.props.onCancel}

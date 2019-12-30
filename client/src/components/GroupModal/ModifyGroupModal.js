@@ -50,6 +50,7 @@ class ModifyGroupModal extends Component {
         destroyOnClose
         title='Modify Item'
         footer={null}
+        closable={false}
         visible={this.props.visible}
         onOk={this.props.onOk}
         onCancel={this.props.onCancel}
@@ -83,7 +84,7 @@ class ModifyGroupModal extends Component {
             >
               Save
             </Button>
-            <Button onClick={() => this.setState({ modifyModalOpen: false })}>
+            <Button onClick={this.props.onCancel}>
               Cancel
             </Button>
           </Form.Item>
