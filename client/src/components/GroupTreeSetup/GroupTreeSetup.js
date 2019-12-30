@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Card, List, Tooltip, Result } from 'antd';
 import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
-import styles from './GroupSetup.module.css';
+import styles from './GroupTreeSetup.module.css';
 import Loader from '../Loader';
 import AddGroupModal from '../GroupModal/AddGroupModal';
 import DeleteGroupModal from '../GroupModal/DeleteGroupModal';
