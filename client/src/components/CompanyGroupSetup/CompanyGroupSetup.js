@@ -16,7 +16,7 @@ const levelNameInput = ({ input }) => (
   />
 );
 
-class CompanyGroup extends Component {
+class CompanyGroupSetup extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -199,4 +199,4 @@ function validate(value) {
   return errors;
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(reduxForm({ validate, form: 'form', enableReinitialize: true, keepDirtyOnReinitialize: true })(CompanyGroup));
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(reduxForm({ validate, form: 'form', enableReinitialize: true, keepDirtyOnReinitialize: true })(CompanyGroupSetup));
