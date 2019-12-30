@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { Button, Card, List, Tooltip, Result } from 'antd';
 import * as actions from '../../actions';
 import styles from './GroupSetup.module.css';
+import Loader from '../Loader';
 import AddGroupModal from '../GroupModal/AddGroupModal';
 import DeleteGroupModal from '../GroupModal/DeleteGroupModal';
 import ModifyGroupModal from '../GroupModal/ModifyGroupModal';
@@ -44,6 +45,10 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelCard() {
+    if (this.props.company_group.is_fetching) {
+      return <Loader />;
+    }
+
     if (this.props.company_group.data.length === 0) {
       return (
         <Result
