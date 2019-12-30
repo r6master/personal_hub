@@ -42,7 +42,7 @@ class CompanyGroupSetup extends Component {
     try {
       await axios.post('/api/company_group', value, { headers: { Authorization: `Bearer ${token}` } });
       await this.props.reset();
-      await this.props.fetchCompanyGroup(this.state.selectedCompanyId);
+      await this.props.fetchCompanyGroup(this.state.selectedCompanyId === null ? this.props.current_user.data.company_id : this.state.selectedCompanyId);
       message.success('Company group has been added successfully!');
     } catch (err) {
       console.error(err);
