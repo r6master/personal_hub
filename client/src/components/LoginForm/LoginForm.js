@@ -33,24 +33,24 @@ class LoginForm extends Component {
       <Form onSubmit={this.handleFormSubmit}>
         <Form.Item>
           {getFieldDecorator('email', {
-            rules: [{ required: true, message: 'Please enter your email!' }],
+            rules: [{ required: true, message: 'Please enter your email!' }]
           })(
             <Input
               type='email'
               placeholder='Email'
               autoComplete='off'
-            />,
+            />
           )}
         </Form.Item>
         <Form.Item>
           {getFieldDecorator('password', {
-            rules: [{ required: true, message: 'Please enter your password!' }],
+            rules: [{ required: true, message: 'Please enter your password!' }]
           })(
             <Input
               type='password'
               placeholder='Password'
               autoComplete='off'
-            />,
+            />
           )}
         </Form.Item>
         <Form.Item>

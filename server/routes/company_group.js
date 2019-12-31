@@ -17,10 +17,10 @@ module.exports = app => {
   });
 
   app.post('/api/company_group', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { company, group } = req.body;
+    const { company, level } = req.body;
 
-    if (group > 4) {
-      return res.status(400).send('Maximum number of supported group level is 4');
+    if (level > 4) {
+      return res.status(400).send('Maximum number of supported level is 4');
     }
 
     try {
@@ -29,7 +29,7 @@ module.exports = app => {
 
       await query.delete_company_group(selectedCompany.id);
 
-      Array.from(Array(group)).forEach(async (_x, index) => {
+      Array.from(Array(level)).forEach(async (_x, index) => {
         await query.save_company_group(selectedCompany.id, index + 1, req.body[`level${index + 1}`]);
       });
 

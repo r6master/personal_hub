@@ -1,20 +1,10 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Field, reduxForm } from 'redux-form';
 import { Button, Select, Form, Input, message } from 'antd';
 import { fetchCompanyList, fetchCompanyGroup } from '../../actions';
 
 const { Option } = Select;
-
-const levelNameInput = ({ input }) => (
-  <Input
-    {...input}
-    autoComplete='off'
-    placeholder='Enter name'
-    style={{ width: '15em', marginRight: '2em' }}
-  />
-);
 
 class CompanyGroupSetup extends Component {
   constructor(props) {
@@ -37,59 +27,90 @@ class CompanyGroupSetup extends Component {
     }
   }
 
-  async handleFormSubmit(value) {
-    const token = localStorage.getItem('token');
-    try {
-      await axios.post('/api/company_group', value, { headers: { Authorization: `Bearer ${token}` } });
-      await this.props.reset();
-      await this.props.fetchCompanyGroup(this.state.selectedCompanyId === null ? this.props.current_user.data.company_id : this.state.selectedCompanyId);
-      message.success('Company group has been added successfully!');
-    } catch (err) {
-      console.error(err);
-      message.error('Unexpected error. Company group cannot be added');
-    }
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        const token = localStorage.getItem('token');
+        try {
+          await axios.post('/api/company_group', value, { headers: { Authorization: `Bearer ${token}` } });
+          await this.props.fetchCompanyGroup(this.state.selectedCompanyId === null ? this.props.current_user.data.company_id : this.state.selectedCompanyId);
+          message.success('Company group has been added successfully!');
+        } catch (err) {
+          console.error(err);
+          message.error('Unexpected error. Company group cannot be added');
+        }
+      }
+    });
+  };
+
+  renderCompanyInputField(getFieldDecorator) {
+    return (
+      <Form.Item label='Company'>
+        {getFieldDecorator('company', {
+          rules: [{ required: true, message: 'Please select a company!' }],
+          initialValue: this.props.current_user.data.company_name
+        })(
+          <Select
+            showSearch
+            showArrow={false}
+            notFoundContent={null}
+            style={{ width: '15em' }}
+            loading={this.props.company_list.is_fetching}
+            onSelect={value => {
+              this.props.fetchCompanyGroup(value);
+              this.setState({ selectedCompanyId: value, groupLevel: 0 });
+            }}
+          >
+            {this.renderCompanyOptions()}
+          </Select>
+        )}
+      </Form.Item>
+    );
   }
 
   renderCompanyOptions() {
     return this.props.company_list.data.map(({ id, name }) => <Option key={id}>{name}</Option>);
   }
 
-  renderGroupLevelDropdown() {
+  renderGroupLevelDropdown(getFieldDecorator) {
     return (
-      <Form.Item
-        required
-        label='Group Level'
-      >
-        <Field
-          name='group'
-          component={field => (
-            <Select
-              {...field.input}
-              style={{ width: '15em' }}
-              onSelect={value => this.setState({ groupLevel: value })}
-            >
-              <Option value={1}>1</Option>
-              <Option value={2}>2</Option>
-              <Option value={3}>3</Option>
-              <Option value={4}>4</Option>
-            </Select>
-          )}
-        />
+      <Form.Item label='Group Level'>
+        {getFieldDecorator('level', {
+          rules: [{ required: true, message: 'Please select a level!' }],
+          initialValue: this.props.company_group.data.length
+        })(
+          <Select
+            style={{ width: '15em' }}
+            onSelect={value => this.setState({ groupLevel: value })}
+          >
+            <Option value={1}>1</Option>
+            <Option value={2}>2</Option>
+            <Option value={3}>3</Option>
+            <Option value={4}>4</Option>
+          </Select>
+        )}
       </Form.Item>
     );
   }
 
-  renderLevelDetailInput() {
+  renderLevelDetailInput(getFieldDecorator) {
     return Array.from(Array(this.state.groupLevel)).map((_x, index) => (
       <Form.Item
-        required
-        label={`Level ${index + 1}`}
         key={index}
+        label={`Level ${index + 1}`}
       >
-        <Field
-          name={`level${index + 1}`}
-          component={levelNameInput}
-        />
+        {getFieldDecorator(`level${index + 1}`, {
+          rules: [{ required: true, message: `Please enter the name of level ${index + 1}` }],
+          initialValue: this.props.company_group.data[index] ? this.props.company_group.data[index].name : ''
+        })(
+          <Input
+            type='text'
+            autoComplete='off'
+            placeholder={`Level ${index + 1} Name`}
+            style={{ width: '15rem ' }}
+          />
+        )}
       </Form.Item>
     ));
   }
@@ -111,44 +132,14 @@ class CompanyGroupSetup extends Component {
     return null;
   }
 
-  renderSubmitErrorMsg() {
-    if (this.props.submitFailed) {
-      return <p style={{ color: 'red', fontWeight: 'bold' }}>* All fields are required</p>;
-    }
-
-    return null;
-  }
-
   render() {
+    const { getFieldDecorator } = this.props.form;
+
     return (
-      <Form onSubmit={this.props.handleSubmit(this.handleFormSubmit)}>
-        <Form.Item
-          required
-          label='Company'
-        >
-          <Field
-            name='company'
-            component={field => (
-              <Select
-                {...field.input}
-                showSearch
-                showArrow={false}
-                notFoundContent={null}
-                style={{ width: '15em' }}
-                loading={this.props.company_list.is_fetching}
-                onSelect={value => {
-                  this.props.fetchCompanyGroup(value);
-                  this.setState({ selectedCompanyId: value, groupLevel: 0 });
-                }}
-              >
-                {this.renderCompanyOptions()}
-              </Select>
-            )}
-          />
-        </Form.Item>
-        {this.renderGroupLevelDropdown()}
-        {this.renderLevelDetailInput()}
-        {this.renderSubmitErrorMsg()}
+      <Form onSubmit={this.handleFormSubmit}>
+        {this.renderCompanyInputField(getFieldDecorator)}
+        {this.renderGroupLevelDropdown(getFieldDecorator)}
+        {this.renderLevelDetailInput(getFieldDecorator)}
         {this.renderSaveButton()}
       </Form>
     );
@@ -156,47 +147,11 @@ class CompanyGroupSetup extends Component {
 }
 
 function mapStateToProps({ company_group, company_list, current_user }) {
-  const initialValues = company_group.data.length > 0 && company_list.data.length > 0
-    ? {
-      company: company_list.data.find(({ id }) => id === company_group.company_id).name,
-      group: company_group.data.length,
-      level1: company_group.data[0] ? company_group.data[0].name : null,
-      level2: company_group.data[1] ? company_group.data[1].name : null,
-      level3: company_group.data[2] ? company_group.data[2].name : null,
-      level4: company_group.data[3] ? company_group.data[3].name : null
-    }
-    : null;
-
   return {
     company_group,
     company_list,
-    current_user,
-    initialValues
+    current_user
   };
 }
 
-function validate(value) {
-  const errors = {};
-  if (!value.company) {
-    errors.company = 'You must select a company';
-  }
-  if (!value.group) {
-    errors.group = 'You must select a group level';
-  }
-  if (!value.level1) {
-    errors.level1 = 'You must enter a name for level 1';
-  }
-  if (!value.level2) {
-    errors.level2 = 'You must enter a name for level 2';
-  }
-  if (!value.level3) {
-    errors.level3 = 'You must enter a name for level 3';
-  }
-  if (!value.level4) {
-    errors.level4 = 'You must enter a name for level 4';
-  }
-
-  return errors;
-}
-
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(reduxForm({ validate, form: 'form', enableReinitialize: true, keepDirtyOnReinitialize: true })(CompanyGroupSetup));
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(Form.create({ name: 'company-group-setup' })(CompanyGroupSetup));
