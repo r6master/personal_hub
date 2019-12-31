@@ -5,13 +5,13 @@ import { Button, Input, Form, Modal, message } from 'antd';
 
 const TOKEN = localStorage.getItem('token');
 
-class GroupModal extends Component {
+class AddGroupModal extends Component {
   constructor(props) {
     super(props);
     this.handleNewFormSubmit = this.handleNewFormSubmit.bind(this);
   }
 
-  async handleNewFormSubmit(e) {
+  handleNewFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, { newLevel }) => {
       if (!err) {
@@ -97,4 +97,4 @@ function mapStateToProps({ current_user }) {
   };
 }
 
-export default connect(mapStateToProps)(Form.create({ name: 'add-group-modal' })(GroupModal));
+export default connect(mapStateToProps)(Form.create({ name: 'add-group-modal' })(AddGroupModal));

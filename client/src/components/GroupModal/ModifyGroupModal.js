@@ -1,43 +1,36 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Field, reduxForm } from 'redux-form';
 import { Button, Input, Form, Modal, message } from 'antd';
 import axios from 'axios';
-
-const levelNameInput = ({ input }) => {
-  return (
-    <Input
-      {...input}
-      autoFocus
-      autoComplete='off'
-      style={{ width: '10rem' }}
-    />
-  );
-};
 
 const TOKEN = localStorage.getItem('token');
 
 class ModifyGroupModal extends Component {
   constructor(props) {
     super(props);
-    this.handleFormEdit = this.handleFormEdit.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
-  async handleFormEdit({ name }) {
-    const { id, level } = this.props.group_level.selected_group_level_item;
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, { name }) => {
+      if (!err) {
+        const { id, level } = this.props.group_level.selected_group_level_item;
 
-    try {
-      await axios.put(`/api/group_level?level=${level}`, { name, id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-      await this.props.reset();
-      this.props.onModifySuccess();
-      message.success('Group level item has been updated successfully!');
-    } catch (err) {
-      console.error(err);
-      message.error('Unexpected error. Group level item cannot be updated.');
-    }
+        try {
+          await axios.put(`/api/group_level?level=${level}`, { name, id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          this.props.onModifySuccess();
+          message.success('Group level item has been updated successfully!');
+        } catch (err) {
+          console.error(err);
+          message.error('Unexpected error. Group level item cannot be updated.');
+        }
+      }
+    });
   }
 
   render() {
+    const { getFieldDecorator } = this.props.form;
     const { level } = this.props.group_level.selected_group_level_item;
     const parentId = `l${level - 1}_id`;
     const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
@@ -56,13 +49,20 @@ class ModifyGroupModal extends Component {
         onCancel={this.props.onCancel}
       >
         <p>Level: {level}</p>
-        <Form onSubmit={this.props.handleSubmit(this.handleFormEdit)}>
+        <Form onSubmit={this.handleFormSubmit}>
           <Form.Item>
-            <label>Name: </label>
-            <Field
-              name='name'
-              component={levelNameInput}
-            />
+            {getFieldDecorator('name', {
+              rules: [{ required: true, message: 'Please enter the name!' }],
+              initialValue: this.props.group_level.selected_group_level_item.name
+            })(
+              <Input
+                autoFocus
+                type='text'
+                placeholder='Name'
+                autoComplete='off'
+                style={{ width: '15rem' }}
+              />
+            )}
           </Form.Item>
           <div>
             {parentData.length > 0 ? (
@@ -96,9 +96,8 @@ class ModifyGroupModal extends Component {
 
 function mapStateToProps({ group_level }) {
   return {
-    group_level,
-    initialValues: { name: group_level.selected_group_level_item.name }
+    group_level
   };
 }
 
-export default connect(mapStateToProps)(reduxForm({ form: 'form', enableReinitialize: true })(ModifyGroupModal));
+export default connect(mapStateToProps)(Form.create({ name: 'add-group-modal' })(ModifyGroupModal));
