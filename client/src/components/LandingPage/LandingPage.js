@@ -39,9 +39,8 @@ class LandingPage extends Component {
           centered
           destroyOnClose
           closable={false}
-          okText='Create'
-          title='Create Account'
           footer={null}
+          title='Create Account'
           visible={this.state.modalVisible}
           onCancel={this.handleModalClose}
         >

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Icon, Input } from 'antd';
+import { Button, Form, Input } from 'antd';
 import { userLogin } from '../../actions';
 
 class LoginForm extends Component {
@@ -30,13 +30,13 @@ class LoginForm extends Component {
     const { getFieldDecorator } = this.props.form;
 
     return (
-      <Form onSubmit={this.handleFormSubmit} className='login-form'>
+      <Form onSubmit={this.handleFormSubmit}>
         <Form.Item>
           {getFieldDecorator('email', {
             rules: [{ required: true, message: 'Please enter your email!' }],
           })(
             <Input
-              prefix={<Icon type='user' style={{ color: 'rgba(0,0,0,.25)' }} />}
+              type='email'
               placeholder='Email'
               autoComplete='off'
             />,
@@ -47,7 +47,6 @@ class LoginForm extends Component {
             rules: [{ required: true, message: 'Please enter your password!' }],
           })(
             <Input
-              prefix={<Icon type='lock' style={{ color: 'rgba(0,0,0,.25)' }} />}
               type='password'
               placeholder='Password'
               autoComplete='off'
@@ -55,7 +54,10 @@ class LoginForm extends Component {
           )}
         </Form.Item>
         <Form.Item>
-          <Button type='primary' htmlType='submit'>
+          <Button
+            type='primary'
+            htmlType='submit'
+          >
             Log in
           </Button>
         </Form.Item>
