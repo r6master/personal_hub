@@ -17,7 +17,7 @@ module.exports = app => {
   });
 
   app.post('/api/company_group', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { company, level } = req.body;
+    const { company_id, level } = req.body;
 
     if (level > 4) {
       return res.status(400).send('Maximum number of supported level is 4');
@@ -25,7 +25,7 @@ module.exports = app => {
 
     try {
       const companyList = await query.get_company_list();
-      const selectedCompany = companyList.rows.find(({ name }) => name === company);
+      const selectedCompany = companyList.rows.find(({ id }) => id === parseInt(company_id));
 
       await query.delete_company_group(selectedCompany.id);
 

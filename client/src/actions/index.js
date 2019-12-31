@@ -150,7 +150,7 @@ export const fetchCompanyGroup = id => async dispatch => {
   try {
     const request = await axios.get(`/api/company_group?id=${id}`, AUTHORIZATION_HEADER);
     const { data } = request;
-    dispatch({ type: types.FETCH_COMPANY_GROUP_SUCCESS, payload: { data, id: parseInt(id) } });
+    dispatch({ type: types.FETCH_COMPANY_GROUP_SUCCESS, payload: { data, id } });
   } catch (err) {
     dispatch({ type: types.FETCH_COMPANY_GROUP_FAIL, payload: err });
   }
