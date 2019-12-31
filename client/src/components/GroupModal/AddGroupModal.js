@@ -1,19 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Field, reduxForm } from 'redux-form';
 import axios from 'axios';
 import { Button, Input, Form, Modal, message } from 'antd';
-
-const levelNameInput = ({ input }) => {
-  return (
-    <Input
-      {...input}
-      autoFocus
-      autoComplete='off'
-      style={{ width: '10rem' }}
-    />
-  );
-};
 
 const TOKEN = localStorage.getItem('token');
 
@@ -23,30 +11,36 @@ class GroupModal extends Component {
     this.handleNewFormSubmit = this.handleNewFormSubmit.bind(this);
   }
 
-  async handleNewFormSubmit({ newLevel }) {
-    const { current_user: { data: { company_id } }, level, parentLevel } = this.props;
+  async handleNewFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, { newLevel }) => {
+      if (!err) {
+        const { current_user: { data: { company_id } }, level, parentLevel } = this.props;
 
-    try {
-      await axios.post(
-        '/api/group_level',
-        {
-          level,
-          id: level === 1 ? company_id : parentLevel.id,
-          name: newLevel,
-          description: ''
-        },
-        { headers: { Authorization: `Bearer ${TOKEN}` } }
-      );
-      await this.props.reset();
-      this.props.onAddSuccess();
-      message.success('Group level item has been added successfully!');
-    } catch (err) {
-      console.error(err);
-      message.error('Unexpected error. Group level item cannot be added.');
-    }
+        try {
+          await axios.post(
+            '/api/group_level',
+            {
+              level,
+              id: level === 1 ? company_id : parentLevel.id,
+              name: newLevel,
+              description: ''
+            },
+            { headers: { Authorization: `Bearer ${TOKEN}` } }
+          );
+          this.props.onAddSuccess();
+          message.success('Group level item has been added successfully!');
+        } catch (err) {
+          console.error(err);
+          message.error('Unexpected error. Group level item cannot be added.');
+        }
+      }
+    });
   }
 
   render() {
+    const { getFieldDecorator } = this.props.form;
+
     return (
       <Modal
         destroyOnClose
@@ -64,13 +58,19 @@ class GroupModal extends Component {
               Parent: {this.props.parentLevel.name}
             </ul>
           ) : null}
-          <Form onSubmit={this.props.handleSubmit(this.handleNewFormSubmit)}>
+          <Form onSubmit={this.handleNewFormSubmit}>
             <Form.Item>
-              <label>Name: </label>
-              <Field
-                name='newLevel'
-                component={levelNameInput}
-              />
+              {getFieldDecorator('newLevel', {
+                rules: [{ required: true, message: 'Please enter the name!' }]
+              })(
+                <Input
+                  autoFocus
+                  type='text'
+                  placeholder='Name'
+                  autoComplete='off'
+                  style={{ width: '15rem' }}
+                />
+              )}
             </Form.Item>
             <Form.Item>
               <Button
@@ -97,4 +97,4 @@ function mapStateToProps({ current_user }) {
   };
 }
 
-export default connect(mapStateToProps)(reduxForm({ form: 'form' })(GroupModal));
+export default connect(mapStateToProps)(Form.create({ name: 'add-group-modal' })(GroupModal));
