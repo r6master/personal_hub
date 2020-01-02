@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, withRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Layout, Menu, Icon } from 'antd';
 import { fetchCurrentUserData } from '../../actions';
@@ -32,7 +32,7 @@ const ADMIN_MENU = [
 
 class Sidebar extends Component {
   highlightAdminMenuItem(menuItems) {
-    const { pathname } = window.location;
+    const { pathname } = this.props.location;
     return menuItems.map(({ portal, link }) => link === pathname ? portal : null);
   }
 
@@ -46,7 +46,7 @@ class Sidebar extends Component {
         <Menu
           mode='inline'
           className={styles.SidebarMenu}
-          defaultSelectedKeys={this.highlightAdminMenuItem(ADMIN_MENU)}
+          selectedKeys={this.highlightAdminMenuItem(ADMIN_MENU)}
         >
           {ADMIN_MENU.map(({ portal, icon, link }) => (
             <Item key={portal}>
@@ -73,4 +73,4 @@ function mapStateToProps({ current_user, selected_module }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData })(Sidebar);
+export default withRouter(connect(mapStateToProps, { fetchCurrentUserData })(Sidebar));
