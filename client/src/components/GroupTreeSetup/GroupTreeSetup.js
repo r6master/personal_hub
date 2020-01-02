@@ -192,7 +192,7 @@ class GroupSetup extends Component {
           ghost
           icon='delete'
           type='danger'
-          onClick={() => this.setState({ deleteModalOpen: true })}
+          onClick={() => this.setState({ currentlyOpenLevel: level, deleteModalOpen: true })}
         />
       ];
     }
@@ -201,9 +201,9 @@ class GroupSetup extends Component {
   }
 
   render() {
-    const parentLevel = this.state[`selectedGroupLevel${this.state.currentlyOpenLevel - 1}`];
     const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
     const { company_id } = this.props.current_user.data;
+    const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}`];
 
     return (
       <div className={styles.Container}>
@@ -228,7 +228,25 @@ class GroupSetup extends Component {
           onOk={() => this.setState({ deleteModalOpen: false })}
           onCancel={() => this.setState({ deleteModalOpen: false })}
           onDeleteSuccess={() => {
-            this.fetchGroupData();
+            if (currentlyOpenLevel === 1) {
+              this.fetchGroupData();
+            }
+
+            if (currentlyOpenLevel === 2) {
+              this.props.fetchGroupLevelData(2, parentLevel.id);
+              this.props.resetLevelData(3);
+              this.props.resetLevelData(4);
+            }
+
+            if (currentlyOpenLevel === 3) {
+              this.props.fetchGroupLevelData(3, parentLevel.id);
+              this.props.resetLevelData(4);
+            }
+
+            if (currentlyOpenLevel === 4) {
+              this.props.fetchGroupLevelData(4, parentLevel.id);
+            }
+
             this.setState({ deleteModalOpen: false });
           }}
         />
@@ -254,8 +272,7 @@ function mapStateToProps({ current_user, company_group, group_level }) {
   return {
     current_user,
     company_group,
-    group_level,
-    initialValues: { name: group_level.selected_group_level_item.name }
+    group_level
   };
 }
 
