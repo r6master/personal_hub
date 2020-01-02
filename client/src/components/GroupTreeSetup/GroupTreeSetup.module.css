@@ -38,12 +38,35 @@
   align-items: center;
 }
 
+.CardContainer {
+  margin: 1rem;
+}
+
 .GroupCard {
   width: 20rem;
   height: 15rem;
   overflow-y: scroll;
 }
 
-.CardContainer {
-  margin: 1rem;
+.GroupCard::-webkit-scrollbar {
+    -webkit-appearance: none;
 }
+
+.GroupCard::-webkit-scrollbar:vertical {
+    width: 11px;
+}
+
+.GroupCard::-webkit-scrollbar:horizontal {
+    height: 11px;
+}
+
+.GroupCard::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    border: 2px solid white;
+    background-color: rgba(0, 0, 0, .5);
+}
+
+.GroupCard::-webkit-scrollbar-track { 
+    background-color: #fff; 
+    border-radius: 8px; 
+} 
