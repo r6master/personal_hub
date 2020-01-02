@@ -137,7 +137,7 @@ class GroupSetup extends Component {
       const level3 = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
       const level4 = level3.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
       this.setState({
-        selectedGroupLevel2Item: { ...data.payload.data[0], index: 0 },
+        selectedGroupLevel2Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null,
         selectedGroupLevel3Item: level3.payload.data.length > 0 ? { ...level3.payload.data[0], index: 0 } : null,
         selectedGroupLevel4Item: level4.payload.data.length > 0 ? { ...level4.payload.data[0], index: 0 } : null
       });
