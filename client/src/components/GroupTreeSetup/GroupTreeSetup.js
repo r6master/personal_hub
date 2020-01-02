@@ -35,9 +35,9 @@ class GroupSetup extends Component {
   async fetchGroupData() {
     await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
     const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
-    const level2Data = await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id);
-    const level3Data = await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id);
-    const level4Data = await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id);
+    const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
+    const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+    const level4Data = level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
     this.setState({
       selectedGroupLevel1Item: { ...level1Data.payload.data[0], index: 0 },
       selectedGroupLevel2Item: { ...level2Data.payload.data[0], index: 0 },

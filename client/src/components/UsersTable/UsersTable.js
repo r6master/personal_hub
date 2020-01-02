@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import axios from 'axios';
 import { Table, Button, Select, message, Input, Icon, Popconfirm } from 'antd';
-import { fetchUsersList, fetchCompanyList, resetUserData } from '../../actions';
+import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData } from '../../actions';
 import styles from './UsersTable.module.css';
 
 const { Option } = Select;
@@ -14,15 +14,11 @@ class UsersTable extends Component {
     this.state = {
       search_text: ''
     };
-    this.handleSearch = this.handleSearch.bind(this);
-    this.handleReset = this.handleReset.bind(this);
-    this.getColumnSearchProps = this.getColumnSearchProps.bind(this);
-    this.renderUsersTable = this.renderUsersTable.bind(this);
-    this.renderReloadButton = this.renderReloadButton.bind(this);
   }
 
   componentDidMount() {
-    this.props.fetchUsersList();
+    this.props.fetchUsersList(this.props.current_user.data.company_id);
+    this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
     this.props.fetchCompanyList();
   }
 
@@ -88,6 +84,18 @@ class UsersTable extends Component {
     }
   }
 
+  renderGroupColumn() {
+    return Array.from(Array(this.props.company_group.data.length)).map((_x, index) => {
+      return {
+        title: `Group L${index + 1}`,
+        dataIndex: `group_l${index + 1}`,
+        key: `group_l${index + 1}`,
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a[`group_l${index + 1}`] > b[`group_l${index + 1}`] ? 1 : -1
+      };
+    });
+  }
+
   renderUsersTable() {
     const { data, is_fetching } = this.props.users;
     const COLUMNS = [
@@ -96,8 +104,7 @@ class UsersTable extends Component {
         dataIndex: 'id',
         key: 'id',
         defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.id - b.id,
-        ...this.getColumnSearchProps('id')
+        sorter: (a, b) => a.id - b.id
       },
       {
         title: 'First Name',
@@ -122,6 +129,14 @@ class UsersTable extends Component {
         defaultSortOrder: 'ascend',
         sorter: (a, b) => a.email > b.email ? 1 : -1,
         ...this.getColumnSearchProps('email')
+      },
+      this.renderGroupColumn(),
+      {
+        title: 'Module',
+        dataIndex: 'module_name',
+        key: 'module_name',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.module_name > b.module_name ? 1 : -1
       },
       {
         title: 'Role',
@@ -180,11 +195,13 @@ class UsersTable extends Component {
     ];
 
     if (data) {
+      const COLUMNS_WITH_GROUP_LEVEL = COLUMNS.reduce((acc, curr) => acc.concat(curr), []);
+
       return (
         <Table
           loading={is_fetching}
           rowKey={record => record.id}
-          columns={COLUMNS}
+          columns={COLUMNS_WITH_GROUP_LEVEL}
           dataSource={data}
           pagination={{ pageSize: 10 }}
         />
@@ -216,13 +233,13 @@ class UsersTable extends Component {
   }
 }
 
-function mapStateToProps({ users, current_user, company_list, socket }) {
+function mapStateToProps({ users, current_user, company_list, company_group }) {
   return {
     users,
     current_user,
     company_list,
-    socket
+    company_group
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, resetUserData })(UsersTable);
+export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData })(UsersTable);

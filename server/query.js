@@ -46,7 +46,31 @@ const query = {
   save_scenario_data: (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query('INSERT INTO scenario (id, type, class, name, description, creator_id, company_id, time_created, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO UPDATE SET id = $1. type = $2. class_name = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9', [id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level]),
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
   delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
-  get_all_users: () => pool.query('SELECT * FROM users'),
+  get_all_users: company_id => pool.query(`
+    SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, 
+      CASE WHEN USR.is_admin THEN 'ADMIN' ELSE RL.name END AS role,
+      G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3,
+      COM.id AS company_id, G1.id AS g1_id, G2.id AS g2_id, G3.id AS g3_id, G4.id AS g4_id
+      FROM users AS USR
+      LEFT OUTER JOIN user_group_role AS UGR
+        ON USR.id = UGR.user_id
+      LEFT OUTER JOIN company AS COM
+        ON UGR.company_id = COM.id
+      LEFT OUTER JOIN module AS MD
+        ON UGR.module_id = MD.id
+      LEFT OUTER JOIN role AS RL
+        ON UGR.role_id = RL.id
+      LEFT OUTER JOIN group_l1 AS G1
+        ON UGR.group_l1 = G1.id
+      LEFT OUTER JOIN group_l2 AS G2
+        ON UGR.group_l2 = G2.id
+      LEFT OUTER JOIN group_l3 AS G3
+        ON UGR.group_l3 = G3.id
+      LEFT OUTER JOIN group_l4 AS G4
+        ON UGR.group_l4 = G4.id
+      WHERE USR.company_id = $1
+      ORDER BY UGR.company_id, UGR.module_id, USR.id
+  `, [company_id]),
   get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1 ORDER BY level ASC', [company_id]),
   get_group_level_1: company_id => pool.query('SELECT * FROM group_l1 WHERE company_id = $1 ORDER BY id ASC', [company_id]),
   get_group_level_2: l1_id => pool.query('SELECT * FROM group_l2 WHERE l1_id = $1 ORDER BY id ASC', [l1_id]),

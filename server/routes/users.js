@@ -9,12 +9,9 @@ module.exports = app => {
     }
 
     try {
-      const users = await query.get_all_users();
-      const without_self = users.rows.filter(({ id, is_admin }) => req.user.id !== id && !is_admin);
+      const users = await query.get_all_users(req.query.company_id);
 
-      if (req.user.is_admin) {
-        return res.status(200).send(without_self);
-      }
+      return res.status(200).send(users.rows);
 
       // if (req.user.role === 'MANAGER') {
       //   if (req.user.company_id === null) {
