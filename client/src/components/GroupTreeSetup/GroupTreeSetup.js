@@ -185,55 +185,50 @@ class GroupSetup extends Component {
             actions={this.renderActions(level, index, item)}
             className={isActive(index) ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
             onClick={async () => {
+              this.setState({
+                [`selectedGroupLevel${level}Item`]: { ...item, index },
+                tooltipVisible: false
+              });
+
+              if (level === 4) {
+                return this.props.setGroupLevelItem({ ...item, level: 4 });
+              }
+
+              const data = await this.props.fetchGroupLevelData(level + 1, item.id);
+
               if (level === 1) {
-                const level2Data = await this.props.fetchGroupLevelData(2, item.id);
-                const level3Data = level2Data.payload.data.length > 0
-                  ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id)
+                const level3Data = data.payload.data.length > 0
+                  ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id)
                   : await this.props.fetchGroupLevelData(3, null);
                 const level4Data = level3Data.payload.data.length > 0
                   ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
                   : await this.props.fetchGroupLevelData(4, null);
-                this.props.setGroupLevelItem({ ...item, level: 1 });
                 this.setState({
-                  selectedGroupLevel1Item: { ...item, index },
-                  selectedGroupLevel2Item: { ...level2Data.payload.data[0], index: 0 },
+                  selectedGroupLevel2Item: { ...data.payload.data[0], index: 0 },
                   selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
-                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null,
-                  tooltipVisible: false
+                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null
                 });
               }
 
               if (level === 2) {
-                const level3Data = await this.props.fetchGroupLevelData(3, item.id);
-                const level4Data = level3Data.payload.data.length > 0
-                  ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
+                const level4Data = data.payload.data.length > 0
+                  ? await this.props.fetchGroupLevelData(4, data.payload.data[0].id)
                   : await this.props.fetchGroupLevelData(4, null);
                 this.props.setGroupLevelItem({ ...item, level: 2 });
                 this.setState({
-                  selectedGroupLevel2Item: { ...item, index },
-                  selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
-                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null,
-                  tooltipVisible: false
+                  selectedGroupLevel3Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null,
+                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null
                 });
               }
 
               if (level === 3) {
-                const level4Data = await this.props.fetchGroupLevelData(4, item.id);
                 this.props.setGroupLevelItem({ ...item, level: 3 });
                 this.setState({
-                  selectedGroupLevel3Item: { ...item, index },
-                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null,
-                  tooltipVisible: false
+                  selectedGroupLevel4Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null
                 });
               }
 
-              if (level === 4) {
-                this.props.setGroupLevelItem({ ...item, level: 4 });
-                this.setState({
-                  selectedGroupLevel4Item: { ...item, index },
-                  tooltipVisible: false
-                });
-              }
+              await this.props.setGroupLevelItem({ ...item, level });
             }}
           >
             <List.Item.Meta title={item.name} />
