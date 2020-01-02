@@ -6,10 +6,26 @@
 .ListItem {
   cursor: pointer;
   padding: 0.8rem;
+  width: 100%;
+}
+
+.ListContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.ButtonContainer {
+  margin-left: 1rem;
+  display: flex;
+  align-items: center;
 }
 
 .ActiveItem {
   background-color: #e7f7ff;
+  color: #32a0fa;
+  font-weight: bold;
+  width: 100%;
 }
 
 .ActionButton {

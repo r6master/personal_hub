@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Tooltip, Result } from 'antd';
+import { Button, Card, List, Tooltip, Result, Divider } from 'antd';
 import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import styles from './GroupTreeSetup.module.css';
 import Loader from '../Loader';
@@ -121,6 +121,43 @@ class GroupSetup extends Component {
     this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
   }
 
+  async handleListOnClick(index, item, level) {
+    this.setState({
+      [`selectedGroupLevel${level}Item`]: { ...item, index },
+      tooltipVisible: false
+    });
+
+    if (level === 4) {
+      return this.props.setGroupLevelItem({ ...item, level: 4 });
+    }
+
+    const data = await this.props.fetchGroupLevelData(level + 1, item.id);
+
+    if (level === 1) {
+      const level3 = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+      const level4 = level3.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+      this.setState({
+        selectedGroupLevel2Item: { ...data.payload.data[0], index: 0 },
+        selectedGroupLevel3Item: level3.payload.data.length > 0 ? { ...level3.payload.data[0], index: 0 } : null,
+        selectedGroupLevel4Item: level4.payload.data.length > 0 ? { ...level4.payload.data[0], index: 0 } : null
+      });
+    }
+
+    if (level === 2) {
+      const level4 = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+      this.setState({
+        selectedGroupLevel3Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null,
+        selectedGroupLevel4Item: level4.payload.data.length > 0 ? { ...level4.payload.data[0], index: 0 } : null
+      });
+    }
+
+    if (level === 3) {
+      this.setState({ selectedGroupLevel4Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null });
+    }
+
+    await this.props.setGroupLevelItem({ ...item, level });
+  }
+
   renderGroupLevelCard() {
     if (this.props.company_group.is_fetching) {
       return <Loader />;
@@ -181,81 +218,57 @@ class GroupSetup extends Component {
         dataSource={this.props.group_level[`level_${level}_data`]}
         loading={this.props.group_level[`is_fetching_level_${level}_data`]}
         renderItem={(item, index) => (
-          <List.Item
-            actions={this.renderActions(level, index, item)}
-            className={isActive(index) ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
-            onClick={async () => {
-              this.setState({
-                [`selectedGroupLevel${level}Item`]: { ...item, index },
-                tooltipVisible: false
-              });
-
-              if (level === 4) {
-                return this.props.setGroupLevelItem({ ...item, level: 4 });
-              }
-
-              const data = await this.props.fetchGroupLevelData(level + 1, item.id);
-
-              if (level === 1) {
-                const level3Data = data.payload.data.length > 0
-                  ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id)
-                  : await this.props.fetchGroupLevelData(3, null);
-                const level4Data = level3Data.payload.data.length > 0
-                  ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
-                  : await this.props.fetchGroupLevelData(4, null);
-                this.setState({
-                  selectedGroupLevel2Item: { ...data.payload.data[0], index: 0 },
-                  selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
-                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null
-                });
-              }
-
-              if (level === 2) {
-                const level4Data = data.payload.data.length > 0
-                  ? await this.props.fetchGroupLevelData(4, data.payload.data[0].id)
-                  : await this.props.fetchGroupLevelData(4, null);
-                this.props.setGroupLevelItem({ ...item, level: 2 });
-                this.setState({
-                  selectedGroupLevel3Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null,
-                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null
-                });
-              }
-
-              if (level === 3) {
-                this.props.setGroupLevelItem({ ...item, level: 3 });
-                this.setState({
-                  selectedGroupLevel4Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null
-                });
-              }
-
-              await this.props.setGroupLevelItem({ ...item, level });
-            }}
-          >
-            <List.Item.Meta title={item.name} />
-          </List.Item>
+          <div className={styles.ListContainer}>
+            <p
+              className={isActive(index) ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+              onClick={() => this.handleListOnClick(index, item, level)}
+            >
+              {item.name}
+            </p>
+            {this.renderActions(index, item, level)}
+          </div>
         )}
       />
     );
   }
 
-  renderActions(level, index) {
+  renderActions(index, item, level) {
     const isActive = this.state[`selectedGroupLevel${level}Item`] && this.state[`selectedGroupLevel${level}Item`].index === index;
 
     if (isActive) {
-      return [
-        <Button
-          ghost
-          icon='edit'
-          type='primary'
-          onClick={() => this.setState({ currentlyOpenLevel: level, modifyModalOpen: true })}
-        />,
-        < Button
-          ghost
-          icon='delete'
-          type='danger'
-          onClick={() => this.setState({ currentlyOpenLevel: level, deleteModalOpen: true })}
-        />
-      ];
+      return (
+        <div className={styles.ButtonContainer}>
+          <Button
+            ghost
+            icon='edit'
+            type='primary'
+            onClick={() => {
+              this.props.setGroupLevelItem({ ...item, level });
+              this.setState({
+                currentlyOpenLevel: level,
+                modifyModalOpen: true,
+                tooltipVisible: false,
+                [`selectedGroupLevel${level}Item`]: { ...item, index }
+              });
+            }}
+          />
+          <Divider type='vertical' />
+          < Button
+            ghost
+            icon='delete'
+            type='danger'
+            onClick={() => {
+              this.props.setGroupLevelItem({ ...item, level });
+              this.setState({
+                currentlyOpenLevel: level,
+                deleteModalOpen: true,
+                tooltipVisible: false,
+                [`selectedGroupLevel${level}Item`]: { ...item, index }
+              });
+            }}
+          />
+        </div>
+      );
     }
 
     return null;
