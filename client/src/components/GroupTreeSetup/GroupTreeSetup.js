@@ -12,25 +12,24 @@ class GroupSetup extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      addModalOpen: false,
+      currentlyOpenLevel: null,
+      deleteModalOpen: false,
+      modifyModalOpen: false,
       selectedGroupLevel1: null,
       selectedGroupLevel2: null,
       selectedGroupLevel3: null,
       selectedGroupLevel4: null,
-      addModalLevel: null,
-      addModalOpen: false,
-      modifyModalOpen: false,
-      deleteModalOpen: false,
       tooltipVisible: false,
       tooltipIndex: null
     };
-    this.fetchGroupLevelData = this.fetchGroupLevelData.bind(this);
   }
 
   async componentDidMount() {
-    this.fetchGroupLevelData();
+    this.fetchGroupData();
   }
 
-  async fetchGroupLevelData() {
+  async fetchGroupData() {
     await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
     await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
     await this.props.resetLevelData(2);
@@ -74,7 +73,7 @@ class GroupSetup extends Component {
                 if (this.state[`selectedGroupLevel${index}`] === null) {
                   this.setState({ tooltipVisible: true, tooltipIndex: index });
                 } else {
-                  this.setState({ addModalOpen: true, addModalLevel: index + 1, tooltipVisible: false });
+                  this.setState({ addModalOpen: true, currentlyOpenLevel: index + 1, tooltipVisible: false });
                 }
               }}
             />
@@ -187,7 +186,7 @@ class GroupSetup extends Component {
           ghost
           icon='edit'
           type='primary'
-          onClick={() => this.setState({ modifyModalOpen: true })}
+          onClick={() => this.setState({ currentlyOpenLevel: level, modifyModalOpen: true })}
         />,
         < Button
           ghost
@@ -202,54 +201,48 @@ class GroupSetup extends Component {
   }
 
   render() {
+    const parentLevel = this.state[`selectedGroupLevel${this.state.currentlyOpenLevel - 1}`];
+    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
+    const { company_id } = this.props.current_user.data;
+
     return (
       <div className={styles.Container}>
         {this.renderGroupLevelCard()}
         <AddGroupModal
-          visible={this.state.addModalOpen}
-          level={this.state.addModalLevel}
-          parentLevel={this.state[`selectedGroupLevel${this.state.addModalLevel - 1}`]}
+          visible={addModalOpen}
+          level={currentlyOpenLevel}
+          parentLevel={parentLevel}
           onOk={() => this.setState({ addModalOpen: false })}
           onCancel={() => this.setState({ addModalOpen: false })}
           onAddSuccess={() => {
-            this.fetchGroupLevelData();
-            this.setState({
-              addModalOpen: false,
-              selectedGroupLevel1: null,
-              selectedGroupLevel2: null,
-              selectedGroupLevel3: null,
-              selectedGroupLevel4: null
-            });
+            if (currentlyOpenLevel === 1) {
+              this.props.fetchGroupLevelData(1, company_id);
+            } else {
+              this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
+            }
+            this.setState({ addModalOpen: false });
           }}
         />
         <DeleteGroupModal
-          visible={this.state.deleteModalOpen}
+          visible={deleteModalOpen}
           onOk={() => this.setState({ deleteModalOpen: false })}
           onCancel={() => this.setState({ deleteModalOpen: false })}
           onDeleteSuccess={() => {
-            this.fetchGroupLevelData();
-            this.setState({
-              deleteModalOpen: false,
-              selectedGroupLevel1: null,
-              selectedGroupLevel2: null,
-              selectedGroupLevel3: null,
-              selectedGroupLevel4: null
-            });
+            this.fetchGroupData();
+            this.setState({ deleteModalOpen: false });
           }}
         />
         <ModifyGroupModal
-          visible={this.state.modifyModalOpen}
+          visible={modifyModalOpen}
           onOk={() => this.setState({ modifyModalOpen: false })}
           onCancel={() => this.setState({ modifyModalOpen: false })}
           onModifySuccess={() => {
-            this.fetchGroupLevelData();
-            this.setState({
-              modifyModalOpen: false,
-              selectedGroupLevel1: null,
-              selectedGroupLevel2: null,
-              selectedGroupLevel3: null,
-              selectedGroupLevel4: null
-            });
+            if (currentlyOpenLevel === 1) {
+              this.props.fetchGroupLevelData(1, company_id);
+            } else {
+              this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
+            }
+            this.setState({ modifyModalOpen: false });
           }}
         />
       </div>
