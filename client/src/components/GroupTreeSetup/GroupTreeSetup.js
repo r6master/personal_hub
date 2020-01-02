@@ -98,17 +98,15 @@ class GroupSetup extends Component {
           <List.Item
             actions={this.renderActions(1, index, item)}
             className={this.state.selectedGroupLevel1 && this.state.selectedGroupLevel1.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            onClick={async () => {
+              this.setState({ selectedGroupLevel1: { ...item, index }, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
+              await this.props.setGroupLevelItem({ ...item, level: 1 });
+              await this.props.fetchGroupLevelData(2, item.id);
+              await this.props.resetLevelData(3);
+              await this.props.resetLevelData(4);
+            }}
           >
-            <List.Item.Meta
-              title={item.name}
-              onClick={async () => {
-                this.setState({ selectedGroupLevel1: { ...item, index }, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
-                await this.props.setGroupLevelItem({ ...item, level: 1 });
-                await this.props.fetchGroupLevelData(2, item.id);
-                await this.props.resetLevelData(3);
-                await this.props.resetLevelData(4);
-              }}
-            />
+            <List.Item.Meta title={item.name} />
           </List.Item>
         )}
       />
@@ -124,16 +122,14 @@ class GroupSetup extends Component {
           <List.Item
             actions={this.renderActions(2, index, item)}
             className={this.state.selectedGroupLevel2 && this.state.selectedGroupLevel2.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            onClick={async () => {
+              this.setState({ selectedGroupLevel2: { ...item, index }, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
+              await this.props.setGroupLevelItem({ ...item, level: 2 });
+              await this.props.fetchGroupLevelData(3, item.id);
+              await this.props.resetLevelData(4);
+            }}
           >
-            <List.Item.Meta
-              title={item.name}
-              onClick={async () => {
-                this.setState({ selectedGroupLevel2: { ...item, index }, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
-                await this.props.setGroupLevelItem({ ...item, level: 2 });
-                await this.props.fetchGroupLevelData(3, item.id);
-                await this.props.resetLevelData(4);
-              }}
-            />
+            <List.Item.Meta title={item.name} />
           </List.Item>
         )}
       />
@@ -149,15 +145,13 @@ class GroupSetup extends Component {
           <List.Item
             actions={this.renderActions(3, index, item)}
             className={this.state.selectedGroupLevel3 && this.state.selectedGroupLevel3.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            onClick={async () => {
+              this.setState({ selectedGroupLevel3: { ...item, index }, selectedGroupLevel4: null, tooltipVisible: false });
+              await this.props.setGroupLevelItem({ ...item, level: 3 });
+              await this.props.fetchGroupLevelData(4, item.id);
+            }}
           >
-            <List.Item.Meta
-              title={item.name}
-              onClick={async () => {
-                this.setState({ selectedGroupLevel3: { ...item, index }, selectedGroupLevel4: null, tooltipVisible: false });
-                await this.props.setGroupLevelItem({ ...item, level: 3 });
-                await this.props.fetchGroupLevelData(4, item.id);
-              }}
-            />
+            <List.Item.Meta title={item.name} />
           </List.Item>
         )}
       />
@@ -173,14 +167,12 @@ class GroupSetup extends Component {
           <List.Item
             actions={this.renderActions(4, index, item)}
             className={this.state.selectedGroupLevel4 && this.state.selectedGroupLevel4.index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            onClick={() => {
+              this.setState({ selectedGroupLevel4: { ...item, index }, tooltipVisible: false });
+              this.props.setGroupLevelItem({ ...item, level: 4 });
+            }}
           >
-            <List.Item.Meta
-              title={item.name}
-              onClick={() => {
-                this.setState({ selectedGroupLevel4: { ...item, index }, tooltipVisible: false });
-                this.props.setGroupLevelItem({ ...item, level: 4 });
-              }}
-            />
+            <List.Item.Meta title={item.name} />
           </List.Item>
         )}
       />
