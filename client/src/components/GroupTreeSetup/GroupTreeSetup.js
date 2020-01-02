@@ -28,7 +28,7 @@ class GroupSetup extends Component {
     this.handleDeleteSuccess = this.handleDeleteSuccess.bind(this);
   }
 
-  async componentDidMount() {
+  componentDidMount() {
     this.fetchGroupData();
   }
 
