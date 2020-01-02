@@ -16,13 +16,16 @@ class GroupSetup extends Component {
       currentlyOpenLevel: null,
       deleteModalOpen: false,
       modifyModalOpen: false,
-      selectedGroupLevel1: null,
-      selectedGroupLevel2: null,
-      selectedGroupLevel3: null,
-      selectedGroupLevel4: null,
+      selectedGroupLevel1Item: null,
+      selectedGroupLevel2Item: null,
+      selectedGroupLevel3Item: null,
+      selectedGroupLevel4Item: null,
       tooltipVisible: false,
       tooltipIndex: null
     };
+    this.handleAddSuccess = this.handleAddSuccess.bind(this);
+    this.handleModifySuccess = this.handleModifySuccess.bind(this);
+    this.handleDeleteSuccess = this.handleDeleteSuccess.bind(this);
   }
 
   async componentDidMount() {
@@ -31,10 +34,91 @@ class GroupSetup extends Component {
 
   async fetchGroupData() {
     await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
-    await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
-    await this.props.resetLevelData(2);
-    await this.props.resetLevelData(3);
-    await this.props.resetLevelData(4);
+    const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
+    const level2Data = await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id);
+    const level3Data = await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id);
+    const level4Data = await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id);
+    this.setState({
+      selectedGroupLevel1Item: { ...level1Data.payload.data[0], index: 0 },
+      selectedGroupLevel2Item: { ...level2Data.payload.data[0], index: 0 },
+      selectedGroupLevel3Item: { ...level3Data.payload.data[0], index: 0 },
+      selectedGroupLevel4Item: { ...level4Data.payload.data[0], index: 0 }
+    });
+  }
+
+  async handleAddSuccess(company_id, currentlyOpenLevel, parentLevel) {
+    let data;
+    if (currentlyOpenLevel === 1) {
+      data = await this.props.fetchGroupLevelData(1, company_id);
+    } else {
+      data = await this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
+    }
+
+    const lastIndex = [data.payload.data.length - 1];
+
+    this.setState({
+      [`selectedGroupLevel${currentlyOpenLevel}Item`]: { ...data.payload.data[lastIndex], index: lastIndex[0] },
+      addModalOpen: false
+    });
+
+    if (currentlyOpenLevel === 1) {
+      this.props.resetLevelData(2);
+      this.props.resetLevelData(3);
+      this.props.resetLevelData(4);
+    }
+
+    if (currentlyOpenLevel === 2) {
+      this.props.resetLevelData(3);
+      this.props.resetLevelData(4);
+    }
+
+    if (currentlyOpenLevel === 3) {
+      this.props.resetLevelData(4);
+    }
+  }
+
+  async handleModifySuccess(company_id, currentlyOpenLevel, parentLevel) {
+    let data;
+    if (currentlyOpenLevel === 1) {
+      data = await this.props.fetchGroupLevelData(1, company_id);
+    } else {
+      data = await this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
+    }
+
+    const modifiedData = data.payload.data.find(({ id }) => id === this.state[`selectedGroupLevel${currentlyOpenLevel}Item`].id);
+    const index = data.payload.data.findIndex(({ id }) => id === modifiedData.id);
+    this.setState({
+      [`selectedGroupLevel${currentlyOpenLevel}Item`]: { ...modifiedData, index },
+      modifyModalOpen: false
+    });
+  }
+
+  handleDeleteSuccess(currentlyOpenLevel, parentLevel) {
+    this.setState({ deleteModalOpen: false });
+
+    if (currentlyOpenLevel === 1) {
+      return this.fetchGroupData();
+    }
+
+    if (currentlyOpenLevel === 2) {
+      this.props.resetLevelData(2);
+      this.props.resetLevelData(3);
+      this.props.resetLevelData(4);
+      this.setState({ selectedGroupLevel2Item: null, selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
+    }
+
+    if (currentlyOpenLevel === 3) {
+      this.props.resetLevelData(3);
+      this.props.resetLevelData(4);
+      this.setState({ selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
+    }
+
+    if (currentlyOpenLevel === 4) {
+      this.props.resetLevelData(4);
+      this.setState({ selectedGroupLevel4Item: null });
+    }
+
+    this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
   }
 
   renderGroupLevelCard() {
@@ -70,7 +154,7 @@ class GroupSetup extends Component {
               icon='plus'
               shape='circle'
               onClick={() => {
-                if (this.state[`selectedGroupLevel${index}`] === null) {
+                if (this.state[`selectedGroupLevel${index}Item`] === null) {
                   this.setState({ tooltipVisible: true, tooltipIndex: index });
                 } else {
                   this.setState({ addModalOpen: true, currentlyOpenLevel: index + 1, tooltipVisible: false });
@@ -90,6 +174,8 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelData(level) {
+    const isActive = index => this.state[`selectedGroupLevel${level}Item`] && this.state[`selectedGroupLevel${level}Item`].index === index;
+
     return (
       <List
         dataSource={this.props.group_level[`level_${level}_data`]}
@@ -97,32 +183,56 @@ class GroupSetup extends Component {
         renderItem={(item, index) => (
           <List.Item
             actions={this.renderActions(level, index, item)}
-            className={this.state[`selectedGroupLevel${level}`] && this.state[`selectedGroupLevel${level}`].index === index ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
-            onClick={() => {
+            className={isActive(index) ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
+            onClick={async () => {
               if (level === 1) {
-                this.setState({ selectedGroupLevel1: { ...item, index }, selectedGroupLevel2: null, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
+                const level2Data = await this.props.fetchGroupLevelData(2, item.id);
+                const level3Data = level2Data.payload.data.length > 0
+                  ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id)
+                  : await this.props.fetchGroupLevelData(3, null);
+                const level4Data = level3Data.payload.data.length > 0
+                  ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
+                  : await this.props.fetchGroupLevelData(4, null);
                 this.props.setGroupLevelItem({ ...item, level: 1 });
-                this.props.fetchGroupLevelData(2, item.id);
-                this.props.resetLevelData(3);
-                this.props.resetLevelData(4);
+                this.setState({
+                  selectedGroupLevel1Item: { ...item, index },
+                  selectedGroupLevel2Item: { ...level2Data.payload.data[0], index: 0 },
+                  selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
+                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null,
+                  tooltipVisible: false
+                });
               }
 
               if (level === 2) {
-                this.setState({ selectedGroupLevel2: { ...item, index }, selectedGroupLevel3: null, selectedGroupLevel4: null, tooltipVisible: false });
+                const level3Data = await this.props.fetchGroupLevelData(3, item.id);
+                const level4Data = level3Data.payload.data.length > 0
+                  ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
+                  : await this.props.fetchGroupLevelData(4, null);
                 this.props.setGroupLevelItem({ ...item, level: 2 });
-                this.props.fetchGroupLevelData(3, item.id);
-                this.props.resetLevelData(4);
+                this.setState({
+                  selectedGroupLevel2Item: { ...item, index },
+                  selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
+                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null,
+                  tooltipVisible: false
+                });
               }
 
               if (level === 3) {
-                this.setState({ selectedGroupLevel3: { ...item, index }, selectedGroupLevel4: null, tooltipVisible: false });
+                const level4Data = await this.props.fetchGroupLevelData(4, item.id);
                 this.props.setGroupLevelItem({ ...item, level: 3 });
-                this.props.fetchGroupLevelData(4, item.id);
+                this.setState({
+                  selectedGroupLevel3Item: { ...item, index },
+                  selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null,
+                  tooltipVisible: false
+                });
               }
 
               if (level === 4) {
-                this.setState({ selectedGroupLevel4: { ...item, index }, tooltipVisible: false });
                 this.props.setGroupLevelItem({ ...item, level: 4 });
+                this.setState({
+                  selectedGroupLevel4Item: { ...item, index },
+                  tooltipVisible: false
+                });
               }
             }}
           >
@@ -134,7 +244,9 @@ class GroupSetup extends Component {
   }
 
   renderActions(level, index) {
-    if (this.state[`selectedGroupLevel${level}`] && this.state[`selectedGroupLevel${level}`].index === index) {
+    const isActive = this.state[`selectedGroupLevel${level}Item`] && this.state[`selectedGroupLevel${level}Item`].index === index;
+
+    if (isActive) {
       return [
         <Button
           ghost
@@ -157,7 +269,7 @@ class GroupSetup extends Component {
   render() {
     const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
     const { company_id } = this.props.current_user.data;
-    const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}`];
+    const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
 
     return (
       <div className={styles.Container}>
@@ -168,54 +280,19 @@ class GroupSetup extends Component {
           parentLevel={parentLevel}
           onOk={() => this.setState({ addModalOpen: false })}
           onCancel={() => this.setState({ addModalOpen: false })}
-          onAddSuccess={() => {
-            if (currentlyOpenLevel === 1) {
-              this.props.fetchGroupLevelData(1, company_id);
-            } else {
-              this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
-            }
-            this.setState({ addModalOpen: false });
-          }}
-        />
-        <DeleteGroupModal
-          visible={deleteModalOpen}
-          onOk={() => this.setState({ deleteModalOpen: false })}
-          onCancel={() => this.setState({ deleteModalOpen: false })}
-          onDeleteSuccess={() => {
-            if (currentlyOpenLevel === 1) {
-              this.fetchGroupData();
-            }
-
-            if (currentlyOpenLevel === 2) {
-              this.props.fetchGroupLevelData(2, parentLevel.id);
-              this.props.resetLevelData(3);
-              this.props.resetLevelData(4);
-            }
-
-            if (currentlyOpenLevel === 3) {
-              this.props.fetchGroupLevelData(3, parentLevel.id);
-              this.props.resetLevelData(4);
-            }
-
-            if (currentlyOpenLevel === 4) {
-              this.props.fetchGroupLevelData(4, parentLevel.id);
-            }
-
-            this.setState({ deleteModalOpen: false });
-          }}
+          onAddSuccess={() => this.handleAddSuccess(company_id, currentlyOpenLevel, parentLevel)}
         />
         <ModifyGroupModal
           visible={modifyModalOpen}
           onOk={() => this.setState({ modifyModalOpen: false })}
           onCancel={() => this.setState({ modifyModalOpen: false })}
-          onModifySuccess={() => {
-            if (currentlyOpenLevel === 1) {
-              this.props.fetchGroupLevelData(1, company_id);
-            } else {
-              this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
-            }
-            this.setState({ modifyModalOpen: false });
-          }}
+          onModifySuccess={() => this.handleModifySuccess(company_id, currentlyOpenLevel, parentLevel)}
+        />
+        <DeleteGroupModal
+          visible={deleteModalOpen}
+          onOk={() => this.setState({ deleteModalOpen: false })}
+          onCancel={() => this.setState({ deleteModalOpen: false })}
+          onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
         />
       </div>
     );
