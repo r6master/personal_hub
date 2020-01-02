@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import { Table, Button, message, Modal } from 'antd';
 import { resetUserData } from '../../actions';
-import UserSearchForm from '../UserSearchForm/UserSearchForm';
+// import UserSearchForm from '../UserSearchForm/UserSearchForm';
 import styles from './UsersModal.module.css';
 
 class UsersModal extends Component {
@@ -117,7 +117,7 @@ class UsersModal extends Component {
         }}
         footer={null}
       >
-        <UserSearchForm />
+        {/* <UserSearchForm /> */}
         {this.renderSearchResultTable()}
       </Modal>
     );

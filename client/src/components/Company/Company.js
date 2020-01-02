@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import axios from 'axios';
 import { Button, Table, message, Popconfirm, Icon, Input } from 'antd';
-import CompanyForm from '../CompanyForm/CompanyForm';
+// import CompanyForm from '../CompanyForm/CompanyForm';
 import { fetchCompanyList } from '../../actions';
 
 class Company extends Component {
