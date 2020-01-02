@@ -4,9 +4,9 @@ import { Button, Card, List, Tooltip, Result, Divider } from 'antd';
 import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import styles from './GroupTreeSetup.module.css';
 import Loader from '../Loader';
-import AddGroupModal from '../GroupModal/AddGroupModal';
-import DeleteGroupModal from '../GroupModal/DeleteGroupModal';
-import ModifyGroupModal from '../GroupModal/ModifyGroupModal';
+import AddGroupModal from '../Modal/AddGroupModal';
+import DeleteGroupModal from '../Modal/DeleteGroupModal';
+import ModifyGroupModal from '../Modal/ModifyGroupModal';
 
 class GroupSetup extends Component {
   constructor(props) {

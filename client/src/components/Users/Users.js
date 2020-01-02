@@ -1,12 +1,12 @@
 import React from 'react';
 import UsersTable from '../UsersTable/UsersTable';
-import UsersModal from '../UsersModal/UsersModal';
+import AddUserModal from '../Modal/AddUserModal';
 
 const Users = () => {
   return (
     <>
-      <UsersModal />
       <UsersTable />
+      <AddUserModal />
     </>
   );
 };
