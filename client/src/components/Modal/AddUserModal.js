@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, message, Modal } from 'antd';
+import { Button, Form, message, Modal } from 'antd';
 
 class AddUserModal extends Component {
   state = {
@@ -30,6 +30,8 @@ class AddUserModal extends Component {
   }
 
   render() {
+    const { getFieldDecorator } = this.props.form;
+
     return (
       <>
         {this.renderAddUserBtn()}
@@ -58,10 +60,11 @@ class AddUserModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ company_list, current_user }) {
   return {
+    company_list,
     current_user
   };
 };
 
-export default connect(mapStateToProps)(AddUserModal);
+export default connect(mapStateToProps)(Form.create({ name: 'add-user' })(AddUserModal));

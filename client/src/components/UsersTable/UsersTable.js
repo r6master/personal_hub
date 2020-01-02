@@ -1,8 +1,8 @@
+import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
-import axios from 'axios';
-import { Table, Button, Select, message, Input, Icon, Popconfirm } from 'antd';
+import { Table, Button, Select, Form, message, Input, Icon, Popconfirm } from 'antd';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData } from '../../actions';
 import styles from './UsersTable.module.css';
 
@@ -82,6 +82,27 @@ class UsersTable extends Component {
         />
       )
     }
+  }
+
+  renderCompanyInputField() {
+    return (
+      <Form.Item label='Company'>
+        {this.props.form.getFieldDecorator('company_id', {
+          initialValue: this.props.current_user.data.company_name
+        })(
+          <Select
+            showSearch
+            showArrow={false}
+            notFoundContent={null}
+            style={{ width: '15em' }}
+            loading={this.props.company_list.is_fetching}
+            onSelect={value => this.props.fetchUsersList(value)}
+          >
+            {this.props.company_list.data.map(({ id, name }) => <Option key={id}>{name}</Option>)}
+          </Select>
+        )}
+      </Form.Item>
+    );
   }
 
   renderGroupColumn() {
@@ -211,22 +232,10 @@ class UsersTable extends Component {
     return null;
   }
 
-  renderReloadButton() {
-    return (
-      <Button
-        type='primary'
-        icon='reload'
-        shape='circle'
-        className={styles.ReloadButton}
-        onClick={this.props.fetchUsersList}
-      />
-    );
-  }
-
   render() {
     return (
       <>
-        {/* {this.renderReloadButton()} */}
+        {this.renderCompanyInputField()}
         {this.renderUsersTable()}
       </>
     );
@@ -242,4 +251,4 @@ function mapStateToProps({ users, current_user, company_list, company_group }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData })(UsersTable);
+export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData })(Form.create({ name: 'company-list' })(UsersTable));
