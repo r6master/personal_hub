@@ -20,7 +20,7 @@ module.exports = app => {
 
   // Update user's company id
   app.put('/api/user', AUTHENTICATE, async (req, res) => {
-    const { company_id, user_id } = req.body;
+    const { company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4 } = req.body;
 
     if (user_id === undefined) {
       return res.status(400).send('Cannot update this user. User Id is not provided');
@@ -28,7 +28,7 @@ module.exports = app => {
 
     try {
       await query.update_user_company_id(company_id, user_id);
-      await query.create_user_group_role(company_id, user_id);
+      await query.create_user_group_role(company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4);
       return res.status(201).send(`Added user ${user_id} to company ${company_id}`);
     } catch (err) {
       return res.status(400).send(err);

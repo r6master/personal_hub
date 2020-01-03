@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import { Table, Button, Select, Form, message, Input, Icon, Popconfirm, Divider } from 'antd';
-import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData } from '../../actions';
+import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
 import AddUserModal from '../Modal/AddUserModal';
 import styles from './Users.module.css';
 
@@ -17,10 +17,14 @@ class Users extends Component {
     companyId: this.props.current_user.data.company_id
   }
 
-  componentDidMount() {
-    this.props.fetchUsersList();
-    this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
-    this.props.fetchCompanyList();
+  async componentDidMount() {
+    await this.props.fetchUsersList();
+    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
+    await this.props.fetchCompanyList();
+    const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
+    const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
+    const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+    level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
   }
 
   handleSearch(selectedKeys, confirm) {
@@ -97,7 +101,15 @@ class Users extends Component {
             notFoundContent={null}
             style={{ width: '15em' }}
             loading={this.props.company_list.is_fetching}
-            onSelect={value => this.setState({ companyId: parseInt(value) })}
+            onSelect={value => {
+              this.setState({ companyId: parseInt(value) }, async () => {
+                this.props.fetchCompanyGroup(this.state.companyId);
+                const level1Data = await this.props.fetchGroupLevelData(1, this.state.companyId);
+                const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
+                const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+                level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+              });
+            }}
           >
             {this.props.company_list.data.map(({ id, name }) => <Option key={id}>{name}</Option>)}
           </Select>
@@ -247,10 +259,10 @@ class Users extends Component {
       <>
         {this.renderCompanyInputField()}
         {this.renderUsersTable()}
-        <AddUserModal 
-        companyId={this.state.companyId}
-        onSuccess={this.props.fetchUsersList}
-         />
+        <AddUserModal
+          companyId={this.state.companyId}
+          onSuccess={this.props.fetchUsersList}
+        />
       </>
     );
   }
@@ -265,4 +277,4 @@ function mapStateToProps({ users, current_user, company_list, company_group }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData })(Form.create({ name: 'company-list' })(Users));
+export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData })(Form.create({ name: 'company-list' })(Users));
