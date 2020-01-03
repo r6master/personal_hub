@@ -43,6 +43,7 @@ module.exports = app => {
 
     try {
       await query.remove_user_from_company(req.body.id);
+      await query.remove_user_from_user_group_role(req.body.id);
       return res.status(201).send(`User ${req.body.id} deleted successfully`);
     } catch (err) {
       return res.status(400).send(err);
