@@ -9,17 +9,8 @@ module.exports = app => {
     }
 
     try {
-      const users = await query.get_all_users(req.query.company_id);
-
+      const users = await query.get_all_users();
       return res.status(200).send(users.rows);
-
-      // if (req.user.role === 'MANAGER') {
-      //   if (req.user.company_id === null) {
-      //     return res.status(400).send('You are not assigned to a company');
-      //   }
-      //   const users_in_same_company = without_self.filter(({ role, company_id }) => role !== 'ADMIN' && company_id === req.user.company_id);
-      //   return res.status(200).send(users_in_same_company);
-      // }
     } catch (err) {
       return res.status(400).send(err);
     }

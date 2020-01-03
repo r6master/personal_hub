@@ -1,14 +1,268 @@
-import React from 'react';
-import UsersTable from '../UsersTable/UsersTable';
+import axios from 'axios';
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import Highlighter from 'react-highlight-words';
+import { Table, Button, Select, Form, message, Input, Icon, Popconfirm, Divider } from 'antd';
+import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData } from '../../actions';
 import AddUserModal from '../Modal/AddUserModal';
+import styles from './Users.module.css';
 
-const Users = () => {
-  return (
-    <>
-      <UsersTable />
-      <AddUserModal />
-    </>
-  );
+const { Option } = Select;
+
+const TOKEN = localStorage.getItem('token');
+
+class Users extends Component {
+  state = {
+    search_text: '',
+    companyId: this.props.current_user.data.company_id
+  }
+
+  componentDidMount() {
+    this.props.fetchUsersList();
+    this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
+    this.props.fetchCompanyList();
+  }
+
+  handleSearch(selectedKeys, confirm) {
+    confirm();
+    this.setState({ search_text: selectedKeys[0] });
+  }
+
+  handleReset(clearFilters) {
+    clearFilters();
+    this.setState({ search_text: '' });
+  }
+
+  getColumnSearchProps(dataIndex) {
+    return {
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            ref={node => {
+              this.searchInput = node;
+            }}
+            placeholder={`Search ${dataIndex}`}
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => this.handleSearch(selectedKeys, confirm)}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Button
+            type='primary'
+            onClick={() => this.handleSearch(selectedKeys, confirm)}
+            icon='search'
+            size='small'
+            style={{ width: 90, marginRight: 8 }}
+          >
+            Search
+          </Button>
+          <Button onClick={() => this.handleReset(clearFilters)} size='small' style={{ width: 90 }}>
+            Reset
+          </Button>
+        </div>
+      ),
+      filterIcon: filtered => (
+        <Icon type='search' style={{ color: filtered ? '#1890ff' : undefined }} />
+      ),
+      onFilter: (value, record) =>
+        record[dataIndex]
+          .toString()
+          .toLowerCase()
+          .includes(value.toLowerCase()),
+      onFilterDropdownVisibleChange: visible => {
+        if (visible) {
+          setTimeout(() => this.searchInput.select());
+        }
+      },
+      render: text => (
+        <Highlighter
+          highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }}
+          searchWords={[this.state.searchText]}
+          autoEscape
+          textToHighlight={text.toString()}
+        />
+      )
+    }
+  }
+
+  renderCompanyInputField() {
+    return (
+      <Form.Item label='Company'>
+        {this.props.form.getFieldDecorator('company_id', {
+          initialValue: this.props.current_user.data.company_name
+        })(
+          <Select
+            showSearch
+            showArrow={false}
+            notFoundContent={null}
+            style={{ width: '15em' }}
+            loading={this.props.company_list.is_fetching}
+            onSelect={value => this.setState({ companyId: parseInt(value) })}
+          >
+            {this.props.company_list.data.map(({ id, name }) => <Option key={id}>{name}</Option>)}
+          </Select>
+        )}
+      </Form.Item>
+    );
+  }
+
+  renderGroupColumn() {
+    return Array.from(Array(this.props.company_group.data.length)).map((_x, index) => {
+      return {
+        title: `Group L${index + 1}`,
+        dataIndex: `group_l${index + 1}`,
+        key: `group_l${index + 1}`,
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a[`group_l${index + 1}`] > b[`group_l${index + 1}`] ? 1 : -1
+      };
+    });
+  }
+
+  renderUsersTable() {
+    const { data, is_fetching } = this.props.users;
+    const COLUMNS = [
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.id - b.id
+      },
+      {
+        title: 'First Name',
+        dataIndex: 'first_name',
+        key: 'first_name',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.first_name > b.first_name ? 1 : -1,
+        ...this.getColumnSearchProps('first_name')
+      },
+      {
+        title: 'Last Name',
+        dataIndex: 'last_name',
+        key: 'last_name',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.last_name > b.last_name ? 1 : -1,
+        ...this.getColumnSearchProps('last_name')
+      },
+      {
+        title: 'Email',
+        dataIndex: 'email',
+        key: 'email',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.email > b.email ? 1 : -1,
+        ...this.getColumnSearchProps('email')
+      },
+      this.renderGroupColumn(),
+      {
+        title: 'Module',
+        dataIndex: 'module_name',
+        key: 'module_name',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.module_name > b.module_name ? 1 : -1
+      },
+      {
+        title: 'Role',
+        key: 'role',
+        render: ({ id, role, first_name }) => (
+          <Select
+            defaultValue={role}
+            className={styles.RoleSelect}
+            onChange={async value => {
+              try {
+                await axios.put('/api/users', { id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                await this.props.socket.emit('change role', { id, role: value });
+                message.success(`Updated ${first_name}'s role to ${value}`);
+              } catch (err) {
+                message.error(err.response.statusText);
+              }
+            }}
+          >
+            <Option value='VIEWER'>VIEWER</Option>
+            <Option value='CREATOR'>CREATOR</Option>
+            {this.props.current_user.data.role === 'ADMIN' ? <Option value='MANAGER'>MANAGER</Option> : null}
+          </Select>
+        )
+      },
+      {
+        title: '',
+        key: 'action',
+        render: ({ id, first_name }) => (
+          <>
+            <Button
+              ghost
+              type='primary'
+              icon='edit'
+              shape='circle'
+            />
+            <Divider type='vertical' />
+            <Popconfirm
+              title={`Are you sure you want to remove ${first_name} from the company?`}
+              placement='left'
+              okText='Yes'
+              cancelText='No'
+              icon={<Icon type='question-circle-o' />}
+              onConfirm={async () => {
+                try {
+                  await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id } });
+                  await this.props.fetchUsersList(this.props.current_user.data.company_id);
+                  message.success(`${first_name} has been removed from the company`);
+                } catch (err) {
+                  console.error(err);
+                  message.error(err.response.data);
+                }
+              }}
+            >
+              <Button
+                ghost
+                type='danger'
+                icon='close'
+                shape='circle'
+              />
+            </Popconfirm>
+          </>
+        )
+      }
+    ];
+
+    if (data) {
+      const COLUMNS_WITH_GROUP_LEVEL = COLUMNS.reduce((acc, curr) => acc.concat(curr), []);
+      const USERS_IN_COMPANY = data.filter(({ company_id }) => company_id === this.state.companyId);
+
+      return (
+        <Table
+          loading={is_fetching}
+          rowKey={record => `${record.id}-${record.module_name}`}
+          columns={COLUMNS_WITH_GROUP_LEVEL}
+          dataSource={USERS_IN_COMPANY}
+          pagination={{ pageSize: 10 }}
+        />
+      );
+    }
+
+    return null;
+  }
+
+  render() {
+    return (
+      <>
+        {this.renderCompanyInputField()}
+        {this.renderUsersTable()}
+        <AddUserModal 
+        companyId={this.state.companyId}
+        onSuccess={this.props.fetchUsersList}
+         />
+      </>
+    );
+  }
+}
+
+function mapStateToProps({ users, current_user, company_list, company_group }) {
+  return {
+    users,
+    current_user,
+    company_list,
+    company_group
+  };
 };
 
-export default Users;
+export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData })(Form.create({ name: 'company-list' })(Users));

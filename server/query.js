@@ -11,7 +11,10 @@ const pool = new Pool({
 const query = {
   get_user_by_value: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
-  delete_user: id => pool.query('DELETE FROM users WHERE id = $1', [id]),
+  remove_user_from_company: id => pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
+  update_user_company_id: (company_id, id) => pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [company_id, id]),
+  update_user_group_role: (company_id, user_id) => pool.query('UPDATE user_group_role SET company_id = $1 WHERE user_id = $2', [company_id, user_id]),
+  create_user_group_role: (company_id, user_id) => pool.query('INSERT INTO user_group_role (company_id, user_id) VALUES ($1, $2) RETURNING *', [company_id, user_id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query('SELECT * FROM company'),
   get_all_scenario_list: () => pool.query('SELECT name as scenario_name, id, description, creator_id, company_id, privacy_level, time_created FROM scenario'),
@@ -47,7 +50,7 @@ const query = {
   save_scenario_data: (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query('INSERT INTO scenario (id, type, class, name, description, creator_id, company_id, time_created, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO UPDATE SET id = $1. type = $2. class_name = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9', [id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level]),
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
   delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
-  get_all_users: company_id => pool.query(`
+  get_all_users: () => pool.query(`
     SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, 
       CASE WHEN USR.is_admin THEN 'ADMIN' ELSE RL.name END AS role,
       G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3,
@@ -69,9 +72,8 @@ const query = {
         ON UGR.group_l3 = G3.id
       LEFT OUTER JOIN group_l4 AS G4
         ON UGR.group_l4 = G4.id
-      WHERE USR.company_id = $1
       ORDER BY UGR.company_id, UGR.module_id, USR.id
-  `, [company_id]),
+  `),
   get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1 ORDER BY level ASC', [company_id]),
   get_group_level_1: company_id => pool.query('SELECT * FROM group_l1 WHERE company_id = $1 ORDER BY id ASC', [company_id]),
   get_group_level_2: l1_id => pool.query('SELECT * FROM group_l2 WHERE l1_id = $1 ORDER BY id ASC', [l1_id]),
