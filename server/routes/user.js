@@ -16,6 +16,20 @@ module.exports = app => {
     }
   });
 
+  //Delete user
+  app.delete('/api/user', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    if (req.body.id === undefined) {
+      return res.status(400).send('Cannot delete this user. User Id is not found');
+    }
+
+    try {
+      await query.delete_user(req.body.id);
+      return res.status(201).send('User deleted');
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   // Send invitation to user
   app.put('/api/user', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { id, ...rest } = req.body

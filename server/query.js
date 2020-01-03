@@ -11,6 +11,7 @@ const pool = new Pool({
 const query = {
   get_user_by_value: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
+  delete_user: id => pool.query('DELETE FROM users WHERE id = $1', [id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query('SELECT * FROM company'),
   get_all_scenario_list: () => pool.query('SELECT name as scenario_name, id, description, creator_id, company_id, privacy_level, time_created FROM scenario'),

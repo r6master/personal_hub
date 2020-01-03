@@ -2,11 +2,13 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
-import { Table, Button, Select, Form, message, Input, Icon, Popconfirm } from 'antd';
+import { Table, Button, Select, Form, message, Input, Icon, Popconfirm, Divider } from 'antd';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, resetUserData } from '../../actions';
 import styles from './UsersTable.module.css';
 
 const { Option } = Select;
+
+const TOKEN = localStorage.getItem('token');
 
 class UsersTable extends Component {
   constructor(props) {
@@ -167,9 +169,8 @@ class UsersTable extends Component {
             defaultValue={role}
             className={styles.RoleSelect}
             onChange={async value => {
-              const token = localStorage.getItem('token');
               try {
-                await axios.put('/api/users', { id, role: value }, { headers: { Authorization: `Bearer ${token}` } });
+                await axios.put('/api/users', { id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
                 await this.props.socket.emit('change role', { id, role: value });
                 message.success(`Updated ${first_name}'s role to ${value}`);
               } catch (err) {
@@ -186,31 +187,40 @@ class UsersTable extends Component {
       {
         title: '',
         key: 'action',
-        render: ({ id, user_id, first_name }) => (
-          <Popconfirm
-            title={`Are you sure you want to remove ${first_name} from the company?`}
-            placement='left'
-            okText='Yes'
-            cancelText='No'
-            icon={<Icon type='question-circle-o' />}
-            onConfirm={async () => {
-              const token = localStorage.getItem('token');
-              try {
-                await axios.put('/api/users', { company_id: null, user_id, id }, { headers: { Authorization: `Bearer ${token}` } });
-                await this.props.fetchUsersList();
-                await this.props.socket.emit('remove user', { id });
-                message.success(`${first_name} has been removed from the company`);
-              } catch (err) {
-                message.error(err.response.data);
-              }
-            }}
-          >
+        render: ({ id, first_name }) => (
+          <>
             <Button
-              type='danger'
-              icon='close'
+              ghost
+              type='primary'
+              icon='edit'
               shape='circle'
             />
-          </Popconfirm>
+            <Divider type='vertical' />
+            <Popconfirm
+              title={`Are you sure you want to remove ${first_name} from the company?`}
+              placement='left'
+              okText='Yes'
+              cancelText='No'
+              icon={<Icon type='question-circle-o' />}
+              onConfirm={async () => {
+                try {
+                  await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id } });
+                  await this.props.fetchUsersList(this.props.current_user.data.company_id);
+                  message.success(`${first_name} has been removed from the company`);
+                } catch (err) {
+                  console.error(err);
+                  message.error(err.response.data);
+                }
+              }}
+            >
+              <Button
+                ghost
+                type='danger'
+                icon='close'
+                shape='circle'
+              />
+            </Popconfirm>
+          </>
         )
       }
     ];
