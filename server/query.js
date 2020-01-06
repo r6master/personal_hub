@@ -54,7 +54,7 @@ const query = {
   get_all_users: () => pool.query(`
     SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, 
       CASE WHEN USR.is_admin THEN 'ADMIN' ELSE RL.name END AS role,
-      G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3,
+      G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4,
       COM.id AS company_id, G1.id AS g1_id, G2.id AS g2_id, G3.id AS g3_id, G4.id AS g4_id
       FROM users AS USR
       LEFT OUTER JOIN user_group_role AS UGR

@@ -12,11 +12,7 @@ class AddUserModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      addUserModalVisible: false,
-      // selectedLevel1ItemIndex: [],
-      // selectedLevel2ItemIndex: [],
-      // selectedLevel3ItemIndex: [],
-      // selectedLevel4ItemIndex: []
+      addUserModalVisible: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -24,13 +20,13 @@ class AddUserModal extends Component {
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
+      console.log(value);
       if (!err) {
         try {
-          console.log(value)
-          // await axios.put('/api/user', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-          // await this.setState({ addUserModalVisible: false });
-          // this.props.onSuccess();
-          // message.success('User has been added to the company');
+          await axios.put('/api/user', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          await this.setState({ addUserModalVisible: false });
+          this.props.onSuccess();
+          message.success('User has been added to the company');
         } catch (err) {
           console.error(err);
           await this.setState({ addUserModalVisible: false });
@@ -40,42 +36,25 @@ class AddUserModal extends Component {
     });
   }
 
-  async handleGroupLevelDropdownSelect(level, id, key) {
-    // const index = parseInt(key);
+  async handleGroupLevelDropdownSelect(level, id) {
+    const { fetchGroupLevelData, form: { resetFields } } = this.props;
 
     if (level === 4) {
-      return;
-      // return this.setState({ selectedLevel4ItemIndex: index });
+      return resetFields('group_l4');
     }
 
-    const data = await this.props.fetchGroupLevelData(level + 1, id);
+    const data = await fetchGroupLevelData(level + 1, id);
 
     if (level === 1) {
-      const level3Data = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
-      level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
-      // this.setState({
-      //   selectedLevel1ItemIndex: index,
-      //   selectedLevel2ItemIndex: [],
-      //   selectedLevel3ItemIndex: [],
-      //   selectedLevel4ItemIndex: []
-      // });
+      const level3Data = data.payload.data.length > 0 ? await fetchGroupLevelData(3, data.payload.data[0].id) : await fetchGroupLevelData(3, null);
+      level3Data.payload.data.length > 0 ? await fetchGroupLevelData(4, level3Data.payload.data[0].id) : await fetchGroupLevelData(4, null);
     }
 
     if (level === 2) {
-      data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
-      // this.setState({
-      //   selectedLevel2ItemIndex: index,
-      //   selectedLevel3ItemIndex: [],
-      //   selectedLevel4ItemIndex: []
-      // });
+      data.payload.data.length > 0 ? await fetchGroupLevelData(4, data.payload.data[0].id) : await fetchGroupLevelData(4, null);
     }
 
-    // if (level === 3) {
-    //   this.setState({
-    //     selectedLevel3ItemIndex: index,
-    //     selectedLevel4ItemIndex: []
-    //   });
-    // }
+    resetFields(`group_l${level + 1}`);
   }
 
   renderUserInputField(getFieldDecorator) {
@@ -119,26 +98,24 @@ class AddUserModal extends Component {
   }
 
   renderGroupLevelDropdown(getFieldDecorator) {
-    return this.props.company_group.data.map(({ name }, index) => {
-      return (
-        <Form.Item
-          key={index}
-          label={`Group L${index + 1} - ${name}`}
-        >
-          {getFieldDecorator(`group_l${index + 1}`, {
-            initialValue: this.props.group_level[`level_${index + 1}_data`].length > 0 ? this.props.group_level[`level_${index + 1}_data`][0].id : null
-          })(
-            <Select
-              notFoundContent={null}
-              style={{ width: '15em' }}
-              onSelect={(value, { key }) => this.handleGroupLevelDropdownSelect(index + 1, value, key)}
-            >
-              {this.props.group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option value={id} key={index}>{name}</Option>)}
-            </Select>
-          )}
-        </Form.Item>
-      );
-    });
+    return this.props.company_group.data.map(({ name }, index) => (
+      <Form.Item
+        key={index}
+        label={`Group L${index + 1} - ${name}`}
+      >
+        {getFieldDecorator(`group_l${index + 1}`, {
+          initialValue: this.props.group_level[`level_${index + 1}_data`].length > 0 ? this.props.group_level[`level_${index + 1}_data`][0].id : null
+        })(
+          <Select
+            notFoundContent={null}
+            style={{ width: '15em' }}
+            onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
+          >
+            {this.props.group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option value={id} key={index}>{name}</Option>)}
+          </Select>
+        )}
+      </Form.Item>
+    ));
   }
 
   render() {
@@ -183,11 +160,9 @@ class AddUserModal extends Component {
   }
 }
 
-function mapStateToProps({ company_group, company_list, current_user, group_level, users }) {
+function mapStateToProps({ company_group, group_level, users }) {
   return {
     company_group,
-    company_list,
-    current_user,
     group_level,
     users
   };
