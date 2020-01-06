@@ -72,6 +72,7 @@ class App extends Component {
                   <Route exact path='/contents/list' component={requireAuth(Contents)} />
                   <Route exact path='/home' component={requireAuth(Home)} />
                   <Route exact path='/setup/group' component={requireAdmin(GroupTreeSetup)} />
+                  <Route exact path='/setup/users' component={requireAdmin(Users)} />
                 </Switch>
               </Suspense>
             </ContentLayout>

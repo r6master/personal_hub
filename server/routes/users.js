@@ -3,7 +3,7 @@ const query = require('../query');
 
 module.exports = app => {
   app.get('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    if (!req.user.is_admin) {
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
     }
 

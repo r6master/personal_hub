@@ -36,29 +36,37 @@ class Sidebar extends Component {
     return menuItems.map(({ portal, link }) => link === pathname ? portal : null);
   }
 
+  renderAdminSidebarMenu() {
+    return ADMIN_MENU.map(({ portal, icon, link }) => (
+      <Item key={portal}>
+        <Link to={link}>
+          <Icon type={icon} />
+          <span>{portal}</span>
+        </Link>
+      </Item>
+    ));
+  }
+
   renderAdminSidebar() {
-    return (
-      <Sider
-        breakpoint='lg'
-        collapsedWidth='0'
-        className={styles.Sidebar}
-      >
-        <Menu
-          mode='inline'
-          className={styles.SidebarMenu}
-          selectedKeys={this.highlightAdminMenuItem(ADMIN_MENU)}
+    if (this.props.current_user.data.role === 'ADMIN') {
+      return (
+        <Sider
+          breakpoint='lg'
+          collapsedWidth='0'
+          className={styles.Sidebar}
         >
-          {ADMIN_MENU.map(({ portal, icon, link }) => (
-            <Item key={portal}>
-              <Link to={link}>
-                <Icon type={icon} />
-                <span>{portal}</span>
-              </Link>
-            </Item>
-          ))}
-        </Menu>
-      </Sider>
-    );
+          <Menu
+            mode='inline'
+            className={styles.SidebarMenu}
+            selectedKeys={this.highlightAdminMenuItem(ADMIN_MENU)}
+          >
+            {this.renderAdminSidebarMenu()}
+          </Menu>
+        </Sider>
+      );
+    }
+
+    return null;
   }
 
   render() {

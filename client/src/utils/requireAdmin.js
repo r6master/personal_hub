@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
+import { Button, Result } from 'antd';
 
 export default ChildComponent => {
   class ComposedComponent extends Component {
@@ -26,25 +27,42 @@ export default ChildComponent => {
     }
 
     renderResult() {
-      const { data, data: { is_admin } } = this.props.current_user;
+      const { data, data: { role } } = this.props.current_user;
 
       if (data === '') {
         return null;
       }
 
-      if (is_admin) {
+      if (window.location.pathname.includes('/setup')) {
+        if (role === 'ADMIN' || role === 'MANAGER') {
+          return <ChildComponent {...this.props} />;
+        }
+      }
+
+      if (role === 'ADMIN') {
         return <ChildComponent {...this.props} />;
       }
 
-      return this.props.history.goBack();
+      return (
+        <Result
+          status='403'
+          title='Unauthorized'
+          subTitle='Sorry, you are not authorized to access this page.'
+          extra={
+            <Button
+              icon='home'
+              type='primary'
+              onClick={() => this.props.history.push('/')}
+            >
+              Back to Home
+            </Button>
+          }
+        />
+      );
     }
 
     render() {
-      return (
-        <>
-          {this.renderResult()}
-        </>
-      )
+      return this.renderResult();
     }
   }
 

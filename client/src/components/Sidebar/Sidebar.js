@@ -58,6 +58,61 @@ class Sidebar extends Component {
     return menuItems.map(({ menu }) => menu.map(({ key }) => `/${key}` === pathname ? key : null)).reduce((acc, curr) => acc.concat(curr), []);
   }
 
+  renderSidebarMenu() {
+    const { data } = this.props.current_user;
+    const MENU_WITHOUT_SETUP = MENU.filter(({ portal }) => portal !== 'Setup');
+
+    if (data.role === 'ADMIN' || data.role === 'MANAGER') {
+      return MENU.map(({ portal, menu, icon }) => {
+        return (
+          <SubMenu
+            key={portal}
+            title={
+              <span>
+                <Icon type={icon} />
+                <span>{portal}</span>
+              </span>
+            }
+          >
+            {menu.map(({ item, key }) => {
+              return (
+                <Item key={key}>
+                  <Link to={`/${key}`}>
+                    <span>{item}</span>
+                  </Link>
+                </Item>
+              );
+            })}
+          </SubMenu>
+        );
+      });
+    } else {
+      return MENU_WITHOUT_SETUP.map(({ portal, menu, icon }) => {
+        return (
+          <SubMenu
+            key={portal}
+            title={
+              <span>
+                <Icon type={icon} />
+                <span>{portal}</span>
+              </span>
+            }
+          >
+            {menu.map(({ item, key }) => {
+              return (
+                <Item key={key}>
+                  <Link to={`/${key}`}>
+                    <span>{item}</span>
+                  </Link>
+                </Item>
+              );
+            })}
+          </SubMenu>
+        );
+      });
+    }
+  }
+
   renderSidebar() {
     return (
       <Sider
@@ -71,27 +126,7 @@ class Sidebar extends Component {
           defaultOpenKeys={this.handleSubMenuOpen()}
           selectedKeys={this.highlightMenuItem(MENU)}
         >
-          {MENU.map(({ portal, menu, icon }) => (
-            <SubMenu
-              key={portal}
-              title={
-                <span>
-                  <Icon type={icon} />
-                  <span>{portal}</span>
-                </span>
-              }
-            >
-              {menu.map(({ item, key }) => {
-                return (
-                  <Item key={key}>
-                    <Link to={`/${key}`}>
-                      <span>{item}</span>
-                    </Link>
-                  </Item>
-                );
-              })}
-            </SubMenu>
-          ))}
+          {this.renderSidebarMenu()}
         </Menu>
       </Sider>
     );

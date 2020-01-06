@@ -22,6 +22,10 @@ module.exports = app => {
   app.put('/api/user/add', AUTHENTICATE, async (req, res) => {
     const { company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4 } = req.body;
 
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
     if (user_id === undefined) {
       return res.status(400).send('Cannot update this user. User Id is not provided');
     }
@@ -38,6 +42,10 @@ module.exports = app => {
   // Update user_group_role table
   app.put('/api/user/modify', AUTHENTICATE, async (req, res) => {
     const { user_id, module_id, role_id, group_l1, group_l2, group_l3, group_l4 } = req.body;
+
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
 
     if (user_id === undefined) {
       return res.status(400).send('Cannot update this user. User Id is not provided');
@@ -56,6 +64,10 @@ module.exports = app => {
   app.put('/api/user/role', AUTHENTICATE, async (req, res) => {
     const { user_id, role_id } = req.body;
 
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
     if (user_id === undefined) {
       return res.status(400).send('Cannot update this user. User Id is not provided');
     }
@@ -70,6 +82,10 @@ module.exports = app => {
 
   //Remove user from group
   app.delete('/api/user', AUTHENTICATE, async (req, res) => {
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
     if (req.body.id === undefined) {
       return res.status(400).send('Cannot delete this user. User Id is not provided');
     }

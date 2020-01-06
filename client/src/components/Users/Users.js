@@ -112,6 +112,7 @@ class Users extends Component {
           initialValue: this.props.current_user.data.company_name
         })(
           <Select
+            disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
             showSearch
             showArrow={false}
             notFoundContent={null}
@@ -193,6 +194,7 @@ class Users extends Component {
         key: 'role',
         render: ({ id, role, first_name }) => (
           <Select
+            disabled={role === 'ADMIN' ? true : false}
             defaultValue={role}
             className={styles.RoleSelect}
             onSelect={async value => {
