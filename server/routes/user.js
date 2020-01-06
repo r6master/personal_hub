@@ -18,8 +18,8 @@ module.exports = app => {
     }
   });
 
-  // Update user's company id
-  app.put('/api/user', AUTHENTICATE, async (req, res) => {
+  // Update user's company id & add to user_group_role table
+  app.put('/api/user/add', AUTHENTICATE, async (req, res) => {
     const { company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4 } = req.body;
 
     if (user_id === undefined) {
@@ -31,6 +31,23 @@ module.exports = app => {
       await query.create_user_group_role(company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4);
       return res.status(201).send(`Added user ${user_id} to company ${company_id}`);
     } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  // Update user_group_role table
+  app.put('/api/user/modify', AUTHENTICATE, async (req, res) => {
+    const { user_id, module_id, role_id, group_l1, group_l2, group_l3, group_l4 } = req.body;
+
+    if (user_id === undefined) {
+      return res.status(400).send('Cannot update this user. User Id is not provided');
+    }
+
+    try {
+      await query.update_user_group_role(user_id, module_id, role_id, group_l1, group_l2, group_l3, group_l4);
+      return res.status(201).send(`Modified user ${user_id}'s information`);
+    } catch (err) {
+      console.error(err);
       return res.status(400).send(err);
     }
   });

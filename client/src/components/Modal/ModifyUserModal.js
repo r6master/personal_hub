@@ -18,17 +18,16 @@ class ModifyUserModal extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        console.log(value)
-        // try {
-        //   await axios.put('/api/user', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-        //   await this.setState({ addUserModalVisible: false });
-        //   this.props.onSuccess();
-        //   message.success('User has been added to the company');
-        // } catch (err) {
-        //   console.error(err);
-        //   await this.setState({ addUserModalVisible: false });
-        //   message.error('Unexpected error. User info could not be updated');
-        // }
+        try {
+          await axios.put('/api/user/modify', value, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          this.props.onSuccess();
+          this.props.onOk();
+          message.success('User infomation has been updated');
+        } catch (err) {
+          console.error(err);
+          this.props.onCancel();
+          message.error('Unexpected error. User info could not be updated');
+        }
       }
     });
   }

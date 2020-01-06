@@ -198,6 +198,7 @@ class Users extends Component {
             onSelect={async value => {
               try {
                 await axios.put('/api/user/role', { user_id: id, role_id: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                await this.props.fetchUsersList();
                 message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
                 message.error(err.response.statusText);
@@ -281,8 +282,9 @@ class Users extends Component {
         />
         <ModifyUserModal
           data={this.state.modifyItemData}
-          onOk={this.handleModifyModalOk}
           onCancel={this.handleModifyModalCancel}
+          onOk={this.handleModifyModalOk}
+          onSuccess={this.props.fetchUsersList}
           visible={this.state.modifyModalVisible}
         />
       </>

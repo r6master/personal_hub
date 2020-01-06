@@ -22,7 +22,7 @@ class AddUserModal extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         try {
-          await axios.put('/api/user', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          await axios.put('/api/user/add', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
           await this.setState({ addUserModalVisible: false });
           this.props.onSuccess();
           message.success('User has been added to the company');
