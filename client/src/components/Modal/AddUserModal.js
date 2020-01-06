@@ -12,9 +12,18 @@ class AddUserModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      addUserModalVisible: false
+      visible: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+  }
+
+  async componentDidUpdate(_prevProps, prevState) {
+    if (prevState.visible === false && this.state.visible === true) {
+      const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
+      const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
+      const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+      level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+    }
   }
 
   handleFormSubmit(e) {
@@ -23,12 +32,12 @@ class AddUserModal extends Component {
       if (!err) {
         try {
           await axios.put('/api/user/add', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-          await this.setState({ addUserModalVisible: false });
+          await this.setState({ visible: false });
           this.props.onSuccess();
           message.success('User has been added to the company');
         } catch (err) {
           console.error(err);
-          await this.setState({ addUserModalVisible: false });
+          await this.setState({ visible: false });
           message.error('Unexpected error. User info could not be updated');
         }
       }
@@ -130,7 +139,7 @@ class AddUserModal extends Component {
       <>
         <Button
           type='primary'
-          onClick={() => this.setState({ addUserModalVisible: true })}
+          onClick={() => this.setState({ visible: true })}
         >
           Add User
         </Button>
@@ -138,9 +147,9 @@ class AddUserModal extends Component {
           destroyOnClose
           footer={null}
           title='Add User'
-          visible={this.state.addUserModalVisible}
-          onCancel={() => this.setState({ addUserModalVisible: false })}
-          onOk={() => this.setState({ addUserModalVisible: false })}
+          visible={this.state.visible}
+          onCancel={() => this.setState({ visible: false })}
+          onOk={() => this.setState({ visible: false })}
         >
           <Form onSubmit={this.handleFormSubmit}>
             {this.renderUserInputField(getFieldDecorator)}
@@ -154,7 +163,7 @@ class AddUserModal extends Component {
               >
                 Add
               </Button>
-              <Button onClick={() => this.setState({ addUserModalVisible: false })}>
+              <Button onClick={() => this.setState({ visible: false })}>
                 Cancel
               </Button>
             </Form.Item>

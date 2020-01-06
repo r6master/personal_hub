@@ -14,6 +14,15 @@ class ModifyUserModal extends Component {
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
+  componentDidUpdate(prevProps) {
+    if (prevProps.visible === false && this.props.visible === true) {
+      this.props.fetchGroupLevelData(1, this.props.data.company_id);
+      this.props.fetchGroupLevelData(2, this.props.data.g1_id);
+      this.props.fetchGroupLevelData(3, this.props.data.g2_id);
+      this.props.fetchGroupLevelData(4, this.props.data.g3_id);
+    }
+  }
+
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
@@ -30,15 +39,6 @@ class ModifyUserModal extends Component {
         }
       }
     });
-  }
-
-  componentDidUpdate(prevProps) {
-    if (prevProps.visible === false && this.props.visible === true) {
-      this.props.fetchGroupLevelData(1, this.props.data.company_id);
-      this.props.fetchGroupLevelData(2, this.props.data.g1_id);
-      this.props.fetchGroupLevelData(3, this.props.data.g2_id);
-      this.props.fetchGroupLevelData(4, this.props.data.g3_id);
-    }
   }
 
   async handleGroupLevelDropdownSelect(level, id) {
