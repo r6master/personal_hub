@@ -74,16 +74,13 @@ module.exports = app => {
   });
 
   app.get('/api/current_user', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    // Find company data with current user's company_id
-    const company = await query.get_company_by_value('id', req.user.company_id);
+    const currentUserData = await query.get_single_user(req.user.id);
     let user_data;
 
-    // If current user's company data is null, set company_name and company_domain to null
-    if (company.rowCount === 0) {
-      user_data = { ...req.user, company_name: null, company_domain: null };
+    if (currentUserData.rowCount === 0) {
+      user_data = { ...req.user };
     } else {
-      const { name, domain } = company.rows[0];
-      user_data = { ...req.user, company_name: name, company_domain: domain };
+      user_data = { ...req.user, ...currentUserData.rows[0] };
     }
 
     const { password, ...without_password } = user_data;

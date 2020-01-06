@@ -20,7 +20,6 @@ class AddUserModal extends Component {
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
-      console.log(value);
       if (!err) {
         try {
           await axios.put('/api/user', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
@@ -120,7 +119,7 @@ class AddUserModal extends Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
-
+    console.log(this.props.current_user.data);
     return (
       <>
         <Button
@@ -160,9 +159,10 @@ class AddUserModal extends Component {
   }
 }
 
-function mapStateToProps({ company_group, group_level, users }) {
+function mapStateToProps({ company_group, current_user, group_level, users }) {
   return {
     company_group,
+    current_user,
     group_level,
     users
   };
