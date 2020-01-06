@@ -39,7 +39,7 @@ class AddUserModal extends Component {
     const { fetchGroupLevelData, form: { resetFields } } = this.props;
 
     if (level === 4) {
-      return resetFields('group_l4');
+      return;
     }
 
     const data = await fetchGroupLevelData(level + 1, id);
@@ -53,7 +53,9 @@ class AddUserModal extends Component {
       data.payload.data.length > 0 ? await fetchGroupLevelData(4, data.payload.data[0].id) : await fetchGroupLevelData(4, null);
     }
 
-    resetFields(`group_l${level + 1}`);
+    for (let i = level + 1; i <= 4; i++) {
+      resetFields(`group_l${i}`);
+    }
   }
 
   renderUserInputField(getFieldDecorator) {
@@ -98,20 +100,22 @@ class AddUserModal extends Component {
   }
 
   renderGroupLevelDropdown(getFieldDecorator) {
-    return this.props.company_group.data.map(({ name }, index) => (
+    const { company_group, group_level } = this.props;
+
+    return company_group.data.map(({ name }, index) => (
       <Form.Item
         key={index}
         label={`Group L${index + 1} - ${name}`}
       >
         {getFieldDecorator(`group_l${index + 1}`, {
-          initialValue: this.props.group_level[`level_${index + 1}_data`].length > 0 ? this.props.group_level[`level_${index + 1}_data`][0].id : null
+          initialValue: group_level[`level_${index + 1}_data`].length > 0 ? group_level[`level_${index + 1}_data`][0].id : null
         })(
           <Select
             notFoundContent={null}
             style={{ width: '15em' }}
             onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
           >
-            {this.props.group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option value={id} key={index}>{name}</Option>)}
+            {group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option value={id} key={index}>{name}</Option>)}
           </Select>
         )}
       </Form.Item>
@@ -120,6 +124,7 @@ class AddUserModal extends Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
+
     return (
       <>
         <Button
@@ -130,8 +135,8 @@ class AddUserModal extends Component {
         </Button>
         <Modal
           destroyOnClose
-          title='Add User'
           footer={null}
+          title='Add User'
           visible={this.state.addUserModalVisible}
           onCancel={() => this.setState({ addUserModalVisible: false })}
           onOk={() => this.setState({ addUserModalVisible: false })}

@@ -5,6 +5,7 @@ import Highlighter from 'react-highlight-words';
 import { Table, Button, Select, Form, message, Input, Icon, Popconfirm, Divider } from 'antd';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
 import AddUserModal from '../Modal/AddUserModal';
+import ModifyUserModal from '../Modal/ModifyUserModal';
 import styles from './Users.module.css';
 
 const { Option } = Select;
@@ -12,9 +13,16 @@ const { Option } = Select;
 const TOKEN = localStorage.getItem('token');
 
 class Users extends Component {
-  state = {
-    search_text: '',
-    companyId: this.props.current_user.data.company_id
+  constructor(props) {
+    super(props);
+    this.state = {
+      companyId: this.props.current_user.data.company_id,
+      modifyItemData: null,
+      modifyModalVisible: false,
+      search_text: ''
+    };
+    this.handleModifyModalOk = this.handleModifyModalOk.bind(this);
+    this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
   }
 
   async componentDidMount() {
@@ -35,6 +43,14 @@ class Users extends Component {
   handleReset(clearFilters) {
     clearFilters();
     this.setState({ search_text: '' });
+  }
+
+  handleModifyModalOk() {
+    this.setState({ modifyModalVisible: false });
+  }
+
+  handleModifyModalCancel() {
+    this.setState({ modifyModalVisible: false });
   }
 
   getColumnSearchProps(dataIndex) {
@@ -197,26 +213,27 @@ class Users extends Component {
       {
         title: '',
         key: 'action',
-        render: ({ id, first_name }) => (
+        render: data => (
           <>
             <Button
               ghost
               type='primary'
               icon='edit'
               shape='circle'
+              onClick={() => this.setState({ modifyModalVisible: true, modifyItemData: data })}
             />
             <Divider type='vertical' />
             <Popconfirm
-              title={`Are you sure you want to remove ${first_name} from the company?`}
+              title={`Are you sure you want to remove ${data.first_name} from the company?`}
               placement='left'
               okText='Yes'
               cancelText='No'
               icon={<Icon type='question-circle-o' />}
               onConfirm={async () => {
                 try {
-                  await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id } });
+                  await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
                   await this.props.fetchUsersList(this.props.current_user.data.company_id);
-                  message.success(`${first_name} has been removed from the company`);
+                  message.success(`${data.first_name} has been removed from the company`);
                 } catch (err) {
                   console.error(err);
                   message.error(err.response.data);
@@ -261,6 +278,12 @@ class Users extends Component {
         <AddUserModal
           companyId={this.state.companyId}
           onSuccess={this.props.fetchUsersList}
+        />
+        <ModifyUserModal
+          data={this.state.modifyItemData}
+          onOk={this.handleModifyModalOk}
+          onCancel={this.handleModifyModalCancel}
+          visible={this.state.modifyModalVisible}
         />
       </>
     );
