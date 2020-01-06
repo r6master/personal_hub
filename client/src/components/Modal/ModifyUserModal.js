@@ -96,9 +96,12 @@ class ModifyUserModal extends Component {
         <Form.Item label='Role'>
           {getFieldDecorator('role_id', {
             rules: [{ required: true, message: 'Please choose a role!' }],
-            initialValue: data.role === 'VIEWER' ? 4 : data.role === 'CREATOR' ? 3 : data.role === 'MANAGER' ? 2 : 4
+            initialValue: data.role === 'VIEWER' ? 4 : data.role === 'CREATOR' ? 3 : data.role === 'MANAGER' ? 2 : 'ADMIN'
           })(
-            <Select style={{ width: '15em' }}>
+            <Select
+              disabled={this.props.data.role === 'ADMIN' ? true : false}
+              style={{ width: '15em' }}
+            >
               {current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
               <Option value={3}>CREATOR</Option>
               <Option value={4}>VIEWER</Option>
@@ -127,6 +130,7 @@ class ModifyUserModal extends Component {
               initialValue: levelData ? levelData.id : null
             })(
               <Select
+                disabled={this.props.data.role === 'ADMIN' ? true : false}
                 notFoundContent={null}
                 onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
                 style={{ width: '15em' }}
@@ -143,9 +147,26 @@ class ModifyUserModal extends Component {
     return null;
   }
 
+  renderSaveButton() {
+    const { data } = this.props;
+
+    if (data && data.role === 'ADMIN') {
+      return null;
+    }
+
+    return (
+      <Button
+        htmlType='submit'
+        style={{ marginRight: '0.5rem' }}
+        type='primary'
+      >
+        Save
+      </Button>
+    );
+  }
+
   render() {
     const { getFieldDecorator } = this.props.form;
-
     return (
       <Modal
         destroyOnClose
@@ -160,16 +181,10 @@ class ModifyUserModal extends Component {
           {this.renderRoleDropdown(getFieldDecorator)}
           {this.renderGroupLevelDropdown(getFieldDecorator)}
           <Form.Item>
-            <Button
-              type='primary'
-              htmlType='submit'
-              style={{ marginRight: '0.5rem' }}
-            >
-              Save
-              </Button>
+            {this.renderSaveButton()}
             <Button onClick={this.props.onCancel}>
               Cancel
-              </Button>
+            </Button>
           </Form.Item>
         </Form>
       </Modal>
