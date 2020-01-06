@@ -142,6 +142,7 @@ class Users extends Component {
         dataIndex: `group_l${index + 1}`,
         key: `group_l${index + 1}`,
         defaultSortOrder: 'ascend',
+        width: '7%',
         sorter: (a, b) => a[`group_l${index + 1}`] > b[`group_l${index + 1}`] ? 1 : -1
       };
     });
@@ -155,6 +156,7 @@ class Users extends Component {
         dataIndex: 'id',
         key: 'id',
         defaultSortOrder: 'ascend',
+        width: '2%',
         sorter: (a, b) => a.id - b.id
       },
       {
@@ -162,6 +164,7 @@ class Users extends Component {
         dataIndex: 'first_name',
         key: 'first_name',
         defaultSortOrder: 'ascend',
+        width: '5%',
         sorter: (a, b) => a.first_name > b.first_name ? 1 : -1,
         ...this.getColumnSearchProps('first_name')
       },
@@ -170,6 +173,7 @@ class Users extends Component {
         dataIndex: 'last_name',
         key: 'last_name',
         defaultSortOrder: 'ascend',
+        width: '5%',
         sorter: (a, b) => a.last_name > b.last_name ? 1 : -1,
         ...this.getColumnSearchProps('last_name')
       },
@@ -178,6 +182,7 @@ class Users extends Component {
         dataIndex: 'email',
         key: 'email',
         defaultSortOrder: 'ascend',
+        width: '5%',
         sorter: (a, b) => a.email > b.email ? 1 : -1,
         ...this.getColumnSearchProps('email')
       },
@@ -187,11 +192,13 @@ class Users extends Component {
         dataIndex: 'module_name',
         key: 'module_name',
         defaultSortOrder: 'ascend',
+        width: '5%',
         sorter: (a, b) => a.module_name > b.module_name ? 1 : -1
       },
       {
         title: 'Role',
         key: 'role',
+        width: '5%',
         render: ({ id, role, first_name }) => (
           <Select
             disabled={role === 'ADMIN' ? true : false}
@@ -216,6 +223,7 @@ class Users extends Component {
       {
         title: '',
         key: 'action',
+        width: '5%',
         render: data => (
           <>
             <Button
@@ -261,11 +269,13 @@ class Users extends Component {
 
       return (
         <Table
-          loading={is_fetching}
-          rowKey={record => `${record.id}-${record.module_name}`}
           columns={COLUMNS_WITH_GROUP_LEVEL}
           dataSource={USERS_IN_COMPANY}
+          loading={is_fetching}
           pagination={{ pageSize: 10 }}
+          rowKey={record => `${record.id}-${record.module_name}`}
+          size='middle'
+          tableLayout={undefined}
         />
       );
     }
