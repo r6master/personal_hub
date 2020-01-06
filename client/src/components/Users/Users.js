@@ -179,19 +179,18 @@ class Users extends Component {
           <Select
             defaultValue={role}
             className={styles.RoleSelect}
-            onChange={async value => {
+            onSelect={async value => {
               try {
-                await axios.put('/api/users', { id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-                await this.props.socket.emit('change role', { id, role: value });
-                message.success(`Updated ${first_name}'s role to ${value}`);
+                await axios.put('/api/user/role', { user_id: id, role_id: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
                 message.error(err.response.statusText);
               }
             }}
           >
-            <Option value='VIEWER'>VIEWER</Option>
-            <Option value='CREATOR'>CREATOR</Option>
-            {this.props.current_user.data.role === 'ADMIN' ? <Option value='MANAGER'>MANAGER</Option> : null}
+            {this.props.current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
+            <Option value={3}>CREATOR</Option>
+            <Option value={4}>VIEWER</Option>
           </Select>
         )
       },

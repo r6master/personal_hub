@@ -35,6 +35,22 @@ module.exports = app => {
     }
   });
 
+  //Update user's role
+  app.put('/api/user/role', AUTHENTICATE, async (req, res) => {
+    const { user_id, role_id } = req.body;
+
+    if (user_id === undefined) {
+      return res.status(400).send('Cannot update this user. User Id is not provided');
+    }
+
+    try {
+      await query.update_user_role(user_id, role_id);
+      return res.status(201).send(`Updated user ${user_id}' role`);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   //Remove user from group
   app.delete('/api/user', AUTHENTICATE, async (req, res) => {
     if (req.body.id === undefined) {

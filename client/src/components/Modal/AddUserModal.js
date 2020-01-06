@@ -88,6 +88,7 @@ class AddUserModal extends Component {
             notFoundContent={null}
             style={{ width: '15em' }}
           >
+            {this.props.current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
             <Option value={3}>CREATOR</Option>
             <Option value={4}>VIEWER</Option>
           </Select>
@@ -119,7 +120,6 @@ class AddUserModal extends Component {
 
   render() {
     const { getFieldDecorator } = this.props.form;
-    console.log(this.props.current_user.data);
     return (
       <>
         <Button

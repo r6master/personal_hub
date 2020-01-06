@@ -2,7 +2,6 @@ const passport = require('passport');
 const query = require('../query');
 
 module.exports = app => {
-  // Get all users from the database
   app.get('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
     if (!req.user.is_admin) {
       return res.status(401).send('Unauthorized Route');
@@ -13,27 +12,6 @@ module.exports = app => {
       return res.status(200).send(users.rows);
     } catch (err) {
       return res.status(400).send(err);
-    }
-  });
-
-  // Update users role and/or company id
-  app.put('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { role, company_id, id } = req.body;
-
-    if (role) {
-      try {
-        await query.update_user_role(role, id);
-        return res.status(200).send(`User ID ${id}'s role has been updated`);
-      } catch (err) {
-        return res.status(400).send(err);
-      }
-    } else {
-      try {
-        await query.update_user_company_id(company_id, id);
-        return res.status(200).send(`User ID ${id}'s company id has been updated`);
-      } catch (err) {
-        return res.status(400).send(err);
-      }
     }
   });
 };
