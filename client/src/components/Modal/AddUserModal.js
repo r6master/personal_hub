@@ -115,6 +115,7 @@ class AddUserModal extends Component {
             style={{ width: '15em' }}
             onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
           >
+            <Option value={null}>None</Option>
             {group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option value={id} key={index}>{name}</Option>)}
           </Select>
         )}

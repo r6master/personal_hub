@@ -125,7 +125,6 @@ class ModifyUserModal extends Component {
             label={`Group L${index + 1} - ${name}`}
           >
             {getFieldDecorator(`group_l${index + 1}`, {
-              // initialValue: levelData ? levelData.id : group_level[`level_${index + 1}_data`].length > 0 ? group_level[`level_${index + 1}_data`][0].id : null
               initialValue: levelData ? levelData.id : null
             })(
               <Select
@@ -133,6 +132,7 @@ class ModifyUserModal extends Component {
                 onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
                 style={{ width: '15em' }}
               >
+                <Option value={null}>None</Option>
                 {group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option key={index} value={id}>{name}</Option>)}
               </Select>
             )}
