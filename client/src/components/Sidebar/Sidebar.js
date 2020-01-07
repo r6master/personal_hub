@@ -61,56 +61,31 @@ class Sidebar extends Component {
   renderSidebarMenu() {
     const { data } = this.props.current_user;
     const MENU_WITHOUT_SETUP = MENU.filter(({ portal }) => portal !== 'Setup');
+    const DYNAMIC_MENU = data.role === 'ADMIN' || data.role === 'MANAGER' ? MENU : MENU_WITHOUT_SETUP;
 
-    if (data.role === 'ADMIN' || data.role === 'MANAGER') {
-      return MENU.map(({ portal, menu, icon }) => {
-        return (
-          <SubMenu
-            key={portal}
-            title={
-              <span>
-                <Icon type={icon} />
-                <span>{portal}</span>
-              </span>
-            }
-          >
-            {menu.map(({ item, key }) => {
-              return (
-                <Item key={key}>
-                  <Link to={`/${key}`}>
-                    <span>{item}</span>
-                  </Link>
-                </Item>
-              );
-            })}
-          </SubMenu>
-        );
-      });
-    } else {
-      return MENU_WITHOUT_SETUP.map(({ portal, menu, icon }) => {
-        return (
-          <SubMenu
-            key={portal}
-            title={
-              <span>
-                <Icon type={icon} />
-                <span>{portal}</span>
-              </span>
-            }
-          >
-            {menu.map(({ item, key }) => {
-              return (
-                <Item key={key}>
-                  <Link to={`/${key}`}>
-                    <span>{item}</span>
-                  </Link>
-                </Item>
-              );
-            })}
-          </SubMenu>
-        );
-      });
-    }
+    return DYNAMIC_MENU.map(({ portal, menu, icon }) => {
+      return (
+        <SubMenu
+          key={portal}
+          title={
+            <span>
+              <Icon type={icon} />
+              <span>{portal}</span>
+            </span>
+          }
+        >
+          {menu.map(({ item, key }) => {
+            return (
+              <Item key={key}>
+                <Link to={`/${key}`}>
+                  <span>{item}</span>
+                </Link>
+              </Item>
+            );
+          })}
+        </SubMenu>
+      );
+    });
   }
 
   renderSidebar() {
