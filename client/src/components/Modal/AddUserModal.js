@@ -79,9 +79,10 @@ class AddUserModal extends Component {
             showArrow={false}
             notFoundContent={null}
             style={{ width: '15rem', marginRight: '1rem' }}
+            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             loading={this.props.users.is_fetching}
           >
-            {this.props.users.data.filter(({ company_id }) => company_id === null).map(({ id, email }) => <Option key={id}>{email}</Option>)}
+            {this.props.users.data.filter(({ company_id }) => company_id === null).map(({ id, email }) => <Option key={email} value={id}>{email}</Option>)}
           </Select>
         )}
       </Form.Item>

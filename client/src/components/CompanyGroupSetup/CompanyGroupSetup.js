@@ -64,12 +64,13 @@ class CompanyGroupSetup extends Component {
             notFoundContent={null}
             style={{ width: '15em' }}
             loading={this.props.company_list.is_fetching}
+            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             onSelect={value => {
               this.props.fetchCompanyGroup(value);
               this.setState({ selectedCompanyId: value, groupLevel: 0 });
             }}
           >
-            {this.props.company_list.data.map(({ id, name }) => <Option key={id}>{name}</Option>)}
+            {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
         )}
       </Form.Item>

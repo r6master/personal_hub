@@ -118,6 +118,7 @@ class Users extends Component {
             notFoundContent={null}
             style={{ width: '15em' }}
             loading={this.props.company_list.is_fetching}
+            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             onSelect={value => {
               this.setState({ companyId: parseInt(value) }, async () => {
                 this.props.fetchCompanyGroup(this.state.companyId);
@@ -128,7 +129,7 @@ class Users extends Component {
               });
             }}
           >
-            {this.props.company_list.data.map(({ id, name }) => <Option key={id}>{name}</Option>)}
+            {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
         )}
       </Form.Item>
