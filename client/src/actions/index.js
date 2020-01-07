@@ -6,7 +6,6 @@ const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION_HEADER = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 export const userSignup = (values, callback) => async dispatch => {
-  console.log(values);
   dispatch({ type: types.USER_SIGNUP_REQUEST, payload: true });
   try {
     const request = await axios.post('/api/signup', values);

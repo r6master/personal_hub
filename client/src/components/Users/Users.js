@@ -121,10 +121,10 @@ class Users extends Component {
             onSelect={value => {
               this.setState({ companyId: parseInt(value) }, async () => {
                 this.props.fetchCompanyGroup(this.state.companyId);
-                const level1Data = await this.props.fetchGroupLevelData(1, this.state.companyId);
-                const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
-                const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
-                level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+                const l1Data = await this.props.fetchGroupLevelData(1, this.state.companyId);
+                const l2Data = l1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, l1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
+                const l3Data = l2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, l2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+                l3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, l3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
               });
             }}
           >
@@ -265,12 +265,12 @@ class Users extends Component {
 
     if (data) {
       const COLUMNS_WITH_GROUP_LEVEL = COLUMNS.reduce((acc, curr) => acc.concat(curr), []);
-      const USERS_IN_COMPANY = data.filter(({ company_id }) => company_id === this.state.companyId);
+      const USERS_IN_COMPANY_EXCLUDING_SELF = data.filter(({ company_id }) => company_id === this.state.companyId).filter(({ id }) => id !== this.props.current_user.data.id);
 
       return (
         <Table
           columns={COLUMNS_WITH_GROUP_LEVEL}
-          dataSource={USERS_IN_COMPANY}
+          dataSource={USERS_IN_COMPANY_EXCLUDING_SELF}
           loading={is_fetching}
           pagination={{ pageSize: 10 }}
           rowKey={record => `${record.id}-${record.module_name}`}
