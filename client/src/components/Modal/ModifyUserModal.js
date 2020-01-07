@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, message, Modal, Select } from 'antd';
 import { fetchGroupLevelData } from '../../actions';
+import styles from './Modal.module.css';
 
 const { Option } = Select;
 
@@ -76,7 +77,7 @@ class ModifyUserModal extends Component {
             <Select
               disabled
               showArrow={false}
-              style={{ width: '15em' }}
+              style={{ width: '15rem', marginRight: '1rem' }}
             >
               <Option value={data.id}>{data.email}</Option>
             </Select>
@@ -100,7 +101,7 @@ class ModifyUserModal extends Component {
           })(
             <Select
               disabled={this.props.data.role === 'ADMIN' ? true : false}
-              style={{ width: '15em' }}
+              style={{ width: '15rem' }}
             >
               {current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
               <Option value={3}>CREATOR</Option>
@@ -133,7 +134,7 @@ class ModifyUserModal extends Component {
                 disabled={this.props.data.role === 'ADMIN' ? true : false}
                 notFoundContent={null}
                 onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
-                style={{ width: '15em' }}
+                style={{ width: '15rem', marginRight: '1rem' }}
               >
                 <Option value={null}>None</Option>
                 {group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option key={index} value={id}>{name}</Option>)}
@@ -175,11 +176,16 @@ class ModifyUserModal extends Component {
         visible={this.props.visible}
         onCancel={this.props.onCancel}
         onOk={this.props.onOk}
+        width='40rem'
       >
         <Form onSubmit={this.handleFormSubmit}>
-          {this.renderUserInputField(getFieldDecorator)}
-          {this.renderRoleDropdown(getFieldDecorator)}
-          {this.renderGroupLevelDropdown(getFieldDecorator)}
+          <div className={styles.FormContainer}>
+            {this.renderUserInputField(getFieldDecorator)}
+            {this.renderRoleDropdown(getFieldDecorator)}
+          </div>
+          <div className={styles.FormContainer}>
+            {this.renderGroupLevelDropdown(getFieldDecorator)}
+          </div>
           <Form.Item>
             {this.renderSaveButton()}
             <Button onClick={this.props.onCancel}>

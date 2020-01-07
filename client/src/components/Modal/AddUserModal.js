@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, message, Modal, Select } from 'antd';
 import { fetchGroupLevelData } from '../../actions';
+import styles from './Modal.module.css';
 
 const { Option } = Select;
 
@@ -77,7 +78,7 @@ class AddUserModal extends Component {
             showSearch
             showArrow={false}
             notFoundContent={null}
-            style={{ width: '15em' }}
+            style={{ width: '15rem', marginRight: '1rem' }}
             loading={this.props.users.is_fetching}
           >
             {this.props.users.data.filter(({ company_id }) => company_id === null).map(({ id, email }) => <Option key={id}>{email}</Option>)}
@@ -97,7 +98,7 @@ class AddUserModal extends Component {
           <Select
             showSearch
             notFoundContent={null}
-            style={{ width: '15em' }}
+            style={{ width: '15rem' }}
           >
             {this.props.current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
             <Option value={3}>CREATOR</Option>
@@ -121,7 +122,7 @@ class AddUserModal extends Component {
         })(
           <Select
             notFoundContent={null}
-            style={{ width: '15em' }}
+            style={{ width: '15rem', marginRight: '1rem' }}
             onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
           >
             <Option value={null}>None</Option>
@@ -150,11 +151,16 @@ class AddUserModal extends Component {
           visible={this.state.visible}
           onCancel={() => this.setState({ visible: false })}
           onOk={() => this.setState({ visible: false })}
+          width='40rem'
         >
           <Form onSubmit={this.handleFormSubmit}>
-            {this.renderUserInputField(getFieldDecorator)}
-            {this.renderRoleDropdown(getFieldDecorator)}
-            {this.renderGroupLevelDropdown(getFieldDecorator)}
+            <div className={styles.FormContainer}>
+              {this.renderUserInputField(getFieldDecorator)}
+              {this.renderRoleDropdown(getFieldDecorator)}
+            </div>
+            <div className={styles.FormContainer}>
+              {this.renderGroupLevelDropdown(getFieldDecorator)}
+            </div>
             <Form.Item>
               <Button
                 type='primary'
