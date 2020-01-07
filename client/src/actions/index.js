@@ -157,19 +157,13 @@ export const fetchCompanyGroup = id => async dispatch => {
 };
 
 export const fetchGroupLevelData = (level, id) => async dispatch => {
-  let request;
   dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_REQUEST, payload: { level, fetching: true } });
   try {
     if (id === null) {
       return dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS, payload: { level, data: [] } });
     }
 
-    if (level === 1) {
-      request = await axios.get(`/api/group_level/1?company_id=${id}`, AUTHORIZATION_HEADER);
-    } else {
-      request = await axios.get(`/api/group_level/${level}?group_level_${level - 1}_id=${id}`, AUTHORIZATION_HEADER);
-    }
-
+    const request = await axios.get(`/api/group_level?level=${level}&g${level - 1}_id=${id}`, AUTHORIZATION_HEADER);
     const { data } = request;
     return dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS, payload: { data, level } });
   } catch (err) {
