@@ -98,7 +98,7 @@ class ContentsTable extends Component {
       },
       {
         title: 'Creator',
-        dataIndex: 'creator_id',
+        dataIndex: 'creator_name',
         key: 'creator'
       },
       {
