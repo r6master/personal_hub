@@ -20,7 +20,7 @@ class AddUserModal extends Component {
 
   async componentDidUpdate(_prevProps, prevState) {
     if (prevState.visible === false && this.state.visible === true) {
-      const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
+      const level1Data = await this.props.fetchGroupLevelData(1, this.props.company_group.company_id);
       const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
       const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
       level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
