@@ -41,7 +41,7 @@ module.exports = app => {
 
   // Update user_group_role table
   app.put('/api/user/modify', AUTHENTICATE, async (req, res) => {
-    const { user_id, module_id, role_id, group_l1, group_l2, group_l3, group_l4 } = req.body;
+    const { user_id, role_id, group_l1, group_l2, group_l3, group_l4 } = req.body;
 
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
@@ -52,7 +52,7 @@ module.exports = app => {
     }
 
     try {
-      await query.update_user_group_role(user_id, module_id, role_id, group_l1, group_l2, group_l3, group_l4);
+      await query.update_user_group_role(user_id, role_id, group_l1, group_l2, group_l3, group_l4);
       return res.status(201).send(`Modified user ${user_id}'s information`);
     } catch (err) {
       console.error(err);

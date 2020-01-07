@@ -14,7 +14,7 @@ const query = {
   remove_user_from_company: id => pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
   update_user_company_id: (company_id, id) => pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [company_id, id]),
   update_user_role: (user_id, role_id) => pool.query('UPDATE user_group_role SET role_id = $2 WHERE user_id = $1', [user_id, role_id]),
-  update_user_group_role: (user_id, module_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('UPDATE user_group_role SET module_id = $2, role_id = $3, group_l1 = $4, group_l2 = $5, group_l3 = $6, group_l4 = $7 WHERE user_id = $1', [user_id, module_id, role_id, group_l1, group_l2, group_l3, group_l4]),
+  update_user_group_role: (user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('UPDATE user_group_role SET role_id = $2, group_l1 = $3, group_l2 = $4, group_l3 = $5, group_l4 = $6 WHERE user_id = $1', [user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
   create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
   remove_user_from_user_group_role: user_id => pool.query('DELETE FROM user_group_role WHERE user_id = $1', [user_id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
