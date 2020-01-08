@@ -38,7 +38,7 @@ class ContentsTable extends Component {
             ref={node => {
               this.searchInput = node;
             }}
-            placeholder='Search scenario'
+            placeholder='Search'
             value={selectedKeys[0]}
             onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
             onPressEnter={() => this.handleSearch(selectedKeys, confirm, dataIndex)}
@@ -99,7 +99,8 @@ class ContentsTable extends Component {
       {
         title: 'Creator',
         dataIndex: 'creator_name',
-        key: 'creator'
+        key: 'creator',
+        ...this.getColumnSearchProps('creator_name')
       },
       {
         title: 'Privacy Level',

@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Row, Col, Tabs } from 'antd';
 import ContentsTable from '../ContentsTable';
-import FileData from '../FileData';
+import ContentDetail from '../ContentDetail';
 import { fetchFileList, fetchFileTypeId } from '../../actions';
 
 const { TabPane } = Tabs;
@@ -47,7 +47,7 @@ class Contents extends Component {
           </Tabs>
         </Col>
         <Col xl={6} lg={6} md={8} sm={12} xs={24}>
-          <FileData />
+          <ContentDetail />
         </Col>
       </Row>
     );
