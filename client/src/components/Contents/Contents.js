@@ -14,7 +14,7 @@ class Contents extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
+    this.props.fetchFileList(this.props.file_list.type_id);
   }
 
   handleTabChange(type) {
@@ -32,7 +32,7 @@ class Contents extends Component {
           <Tabs
             type='card'
             animated={false}
-            defaultActiveKey='scenarios'
+            defaultActiveKey={this.props.file_list.type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenarios' : 'resources'}
             onChange={this.handleTabChange}
           >
             <TabPane tab='Scenarios' key='scenarios'>
@@ -51,4 +51,10 @@ class Contents extends Component {
   }
 }
 
-export default connect(null, { fetchFileList })(Contents);
+function mapStateToProps({ file_list }) {
+  return {
+    file_list
+  };
+}
+
+export default connect(mapStateToProps, { fetchFileList })(Contents);

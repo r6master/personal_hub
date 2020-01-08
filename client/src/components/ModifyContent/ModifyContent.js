@@ -31,13 +31,14 @@ class ModifyContent extends Component {
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
-      const { data } = this.props.file_data;
+      const { file_data: { data }, file_list: { type_id } } = this.props;
       const id = data.scenario_id || data.id;
       const type = data.scenario_id ? 'scenario' : 'resource';
 
       if (!err) {
         try {
           await axios.put('/api/files', { ...value, id, type }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          await this.props.fetchFileList(type_id);
           this.props.history.push('/contents/list');
           message.success('Content successfully updated');
         } catch (err) {
@@ -49,7 +50,7 @@ class ModifyContent extends Component {
   }
 
   render() {
-    const { file_data: { data }, form: { getFieldDecorator } } = this.props;
+    const { file_data: { data }, form: { getFieldDecorator }, match: { params: { type } } } = this.props;
 
     if (data) {
       return (
@@ -70,12 +71,13 @@ class ModifyContent extends Component {
               })(
                 <Input
                   autoComplete='off'
+                  autoFocus
                   type='text'
                   style={{ width: '20rem' }}
                 />
               )}
             </Form.Item>
-            {data.description ? (
+            {type === 'scenario' ? (
               <Form.Item label='Description'>
                 {getFieldDecorator('description', {
                   initialValue: data.description

@@ -49,7 +49,7 @@ export const fetchFileList = type_id => async dispatch => {
   try {
     const request = await axios.get(`/api/files?type_id=${type_id}`, AUTHORIZATION_HEADER);
     const { data } = request;
-    dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: data });
+    dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: { data, type_id } });
   } catch (err) {
     dispatch({ type: types.FETCH_FILE_LIST_FAIL, payload: err });
   }
