@@ -11,14 +11,14 @@ class CompanyGroupSetup extends Component {
     super(props);
     this.state = {
       groupLevel: 0,
-      selectedCompanyId: null
+      selectedCompanyId: this.props.current_user.data.company_id || 1
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
   componentDidMount() {
     this.props.fetchCompanyList();
-    this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
+    this.props.fetchCompanyGroup(this.props.current_user.data.company_id || 1);
   }
 
   componentDidUpdate(prevProps) {
@@ -33,15 +33,15 @@ class CompanyGroupSetup extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         const token = localStorage.getItem('token');
-        const ID = this.state.selectedCompanyId === null ? this.props.current_user.data.company_id : this.state.selectedCompanyId
+        const company_id = this.props.current_user.data.company_id === null ? this.state.selectedCompanyId : this.props.current_user.data.company_id
         const formData = {
           ...value,
-          company_id: ID
+          company_id
         };
 
         try {
           await axios.post('/api/company_group', formData, { headers: { Authorization: `Bearer ${token}` } });
-          await this.props.fetchCompanyGroup(ID);
+          await this.props.fetchCompanyGroup(company_id);
           message.success('Company group has been added successfully!');
         } catch (err) {
           console.error(err);
@@ -52,11 +52,12 @@ class CompanyGroupSetup extends Component {
   };
 
   renderCompanyInputField(getFieldDecorator) {
+    const { company_list, current_user } = this.props;
     return (
       <Form.Item label='Company'>
         {getFieldDecorator('company_id', {
           rules: [{ required: true, message: 'Please select a company!' }],
-          initialValue: this.props.current_user.data.company_name
+          initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
         })(
           <Select
             showSearch
@@ -81,7 +82,8 @@ class CompanyGroupSetup extends Component {
     return (
       <Form.Item label='Group Level'>
         {getFieldDecorator('level', {
-          rules: [{ required: true, message: 'Please select a level!' }]
+          rules: [{ required: true, message: 'Please select a level!' }],
+          initialValue: this.props.company_group.data.length
         })(
           <Select
             style={{ width: '15em' }}

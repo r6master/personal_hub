@@ -15,11 +15,12 @@ const query = {
   update_user_company_id: (company_id, id) => pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [company_id, id]),
   update_user_role: (user_id, role_id) => pool.query('UPDATE user_group_role SET role_id = $2 WHERE user_id = $1', [user_id, role_id]),
   update_user_group_role: (user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('UPDATE user_group_role SET role_id = $2, group_l1 = $3, group_l2 = $4, group_l3 = $5, group_l4 = $6 WHERE user_id = $1', [user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
-  create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
+  create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2,group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
   remove_user_from_user_group_role: user_id => pool.query('DELETE FROM user_group_role WHERE user_id = $1', [user_id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query('SELECT * FROM company'),
-  get_all_scenario_list: () => pool.query('SELECT name as scenario_name, id, description, creator_id, company_id, privacy_level, time_created FROM scenario'),
+  get_all_scenario_list: () => pool.query(`SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.creator_id AS creator_id, USR.first_name AS creator_name,
+  SC.company_id AS company_id, SC.privacy_level AS privacy_level FROM scenario AS SC LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id ORDER BY SC.id`),
   get_accessible_scenario_per_user: user_id => pool.query(`
     SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description
       FROM scenario AS SC
