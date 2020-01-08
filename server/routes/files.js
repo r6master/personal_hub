@@ -246,15 +246,20 @@ module.exports = app => {
   });
 
   app.put('/api/files', requireAuth, async (req, res) => {
-    const { company_id, id } = req.body;
+    const { name, description, id, type } = req.body
 
-    if (company_id === undefined || id === undefined) {
-      return res.status(400).send('You must specify the company id and scenario id');
+    if (!id) {
+      return res.status(400).send('You must specify the content id');
     }
 
     try {
-      await query.update_scenario_company_id(company_id, id);
-      return res.status(200).send('Scenario company id has been updated');
+      if (type === 'scenario') {
+        await query.modify_scenario(id, name, description);
+      } else {
+        await query.modify_resource(id, name);
+      }
+
+      return res.status(200).send('Content has been modified');
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -1,9 +1,11 @@
+import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input, Form } from 'antd';
+import { Button, Input, Form, message } from 'antd';
 import { fetchFileList, fetchFileData } from '../../actions';
 
 const { TextArea } = Input;
+const TOKEN = localStorage.getItem('token');
 
 class ModifyContent extends Component {
   constructor(props) {
@@ -34,7 +36,14 @@ class ModifyContent extends Component {
       const type = data.scenario_id ? 'scenario' : 'resource';
 
       if (!err) {
-        console.log({ ...value, id, type })
+        try {
+          await axios.put('/api/files', { ...value, id, type }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          this.props.history.push('/contents/list');
+          message.success('Content successfully updated');
+        } catch (err) {
+          console.error(err);
+          message.error('Something went wrong! Content could not be modified');
+        }
       }
     });
   }
