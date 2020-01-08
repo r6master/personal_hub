@@ -33,7 +33,7 @@ class LoginForm extends Component {
       <Form onSubmit={this.handleFormSubmit}>
         <Form.Item>
           {getFieldDecorator('email', {
-            rules: [{ required: true, message: 'Please enter your email!' }]
+            rules: [{ required: true, message: 'Please Enter Your Email' }]
           })(
             <Input
               type='email'
@@ -44,7 +44,7 @@ class LoginForm extends Component {
         </Form.Item>
         <Form.Item>
           {getFieldDecorator('password', {
-            rules: [{ required: true, message: 'Please enter your password!' }]
+            rules: [{ required: true, message: 'Please Enter Your Password' }]
           })(
             <Input
               type='password'
@@ -55,6 +55,7 @@ class LoginForm extends Component {
         </Form.Item>
         <Form.Item>
           <Button
+            block
             type='primary'
             htmlType='submit'
           >

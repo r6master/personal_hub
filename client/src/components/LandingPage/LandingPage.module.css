@@ -4,3 +4,13 @@
   align-items: center;
   height: 90vh;
 }
+
+.SignupButton, .SignupButton:hover, .SignupButton:focus {
+  background-color: #ff4f00;
+  color: white;
+  border-color: white;
+}
+
+.SignupButton:hover, .SignupButton:focus {
+  opacity: 0.7;
+}

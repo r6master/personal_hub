@@ -32,7 +32,13 @@ class LandingPage extends Component {
           <div>
             <Title level={3}>Intellian Intro Text + Image</Title>
             <LoginForm />
-            <Button onClick={this.handleModalOpen}>Sign Up</Button>
+            <Button
+              block
+              className={styles.SignupButton}
+              onClick={this.handleModalOpen}
+            >
+              Sign Up
+            </Button>
           </div>
         </div>
         <Modal
