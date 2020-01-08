@@ -40,6 +40,10 @@ export const userLogout = callback => async dispatch => {
   callback();
 }
 
+export const resetAuthMessage = () => ({
+  type: types.RESET_AUTH_MESSAGE
+});
+
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
   try {

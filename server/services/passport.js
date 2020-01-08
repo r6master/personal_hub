@@ -38,7 +38,7 @@ passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, passwor
 
     // Send error if user is not found
     if (user.rowCount === 0) {
-      const err = new Error('Provided email is not found.');
+      const err = new Error('Email is incorrect');
       err.statusCode = 401;
       return done(err);
     }
@@ -52,7 +52,7 @@ passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, passwor
     }
 
     // Send error if password provided by user is incorrect
-    const err = new Error('The password provided is incorrect.');
+    const err = new Error('Password is incorrect');
     err.statusCode = 401;
     return done(err);
   } catch (err) {

@@ -1,7 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, Input } from 'antd';
-import { userLogin } from '../../actions';
+import { userLogin, resetAuthMessage } from '../../actions';
+
+const FIELDS = [
+  { name: 'email', placeholder: 'Email' },
+  { name: 'password', placeholder: 'Password' },
+];
 
 class LoginForm extends Component {
   constructor(props) {
@@ -26,33 +31,39 @@ class LoginForm extends Component {
     });
   };
 
+  renderFormItem(getFieldDecorator, getFieldError) {
+    return FIELDS.map(({ name, placeholder }) => (
+      <Form.Item
+        hasFeedback
+        help={this.props.auth_message[name] || getFieldError(name)}
+        key={name}
+        validateStatus={this.props.auth_message[name] || getFieldError(name) ? 'error' : ''}
+      >
+        {getFieldDecorator(name, {
+          rules: [{ required: true, message: `Please Enter Your ${placeholder}` }]
+        })(
+          <Input
+            autoComplete='off'
+            onFocus={event => event.target.select()}
+            placeholder={placeholder}
+            type={name}
+          />
+        )}
+      </Form.Item>
+    ));
+  }
+
   render() {
-    const { getFieldDecorator } = this.props.form;
+    const { getFieldDecorator, getFieldError, isFieldTouched } = this.props.form;
+    FIELDS.forEach(({ name }) => {
+      if (isFieldTouched(name) && getFieldError(name)) {
+        this.props.resetAuthMessage();
+      }
+    });
 
     return (
       <Form onSubmit={this.handleFormSubmit}>
-        <Form.Item>
-          {getFieldDecorator('email', {
-            rules: [{ required: true, message: 'Please Enter Your Email' }]
-          })(
-            <Input
-              type='email'
-              placeholder='Email'
-              autoComplete='off'
-            />
-          )}
-        </Form.Item>
-        <Form.Item>
-          {getFieldDecorator('password', {
-            rules: [{ required: true, message: 'Please Enter Your Password' }]
-          })(
-            <Input
-              type='password'
-              placeholder='Password'
-              autoComplete='off'
-            />
-          )}
-        </Form.Item>
+        {this.renderFormItem(getFieldDecorator, getFieldError)}
         <Form.Item>
           <Button
             block
@@ -67,4 +78,10 @@ class LoginForm extends Component {
   }
 }
 
-export default connect(null, { userLogin })(Form.create({ name: 'login' })(LoginForm));
+function mapStateToProps({ auth_message }) {
+  return {
+    auth_message
+  };
+}
+
+export default connect(mapStateToProps, { userLogin, resetAuthMessage })(Form.create({ name: 'login' })(LoginForm));
