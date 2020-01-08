@@ -16,7 +16,7 @@ class Users extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      companyId: this.props.current_user.data.company_id,
+      companyId: this.props.current_user.data.company_id || 1,
       modifyItemData: null,
       modifyModalVisible: false,
       search_text: ''
@@ -27,7 +27,7 @@ class Users extends Component {
 
   async componentDidMount() {
     await this.props.fetchUsersList();
-    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
+    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id || 1);
     await this.props.fetchCompanyList();
     const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
     const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
@@ -106,10 +106,11 @@ class Users extends Component {
   }
 
   renderCompanyInputField() {
+    const { company_list, current_user } = this.props;
     return (
       <Form.Item label='Company'>
         {this.props.form.getFieldDecorator('company_id', {
-          initialValue: this.props.current_user.data.company_name
+          initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
         })(
           <Select
             disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
