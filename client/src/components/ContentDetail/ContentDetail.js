@@ -31,6 +31,7 @@ class FileData extends Component {
     const { data } = this.props.file_data;
     const { role } = this.props.current_user.data;
     const id = data.scenario_id || data.id;
+    const type = data.scenario_id ? 'scenario' : 'resource';
 
     if (data.id || data.scenario_id) {
       if (role === 'VIEWER') {
@@ -40,7 +41,7 @@ class FileData extends Component {
           <Button
             ghost
             type='primary'
-            onClick={() => this.props.history.push(`/contents/modify/${id}`)}
+            onClick={() => this.props.history.push(`/contents/modify/${type}/${id}`)}
           >
             Modify
           </Button>,
@@ -61,7 +62,7 @@ class FileData extends Component {
   renderSelectedContentData() {
     const { data } = this.props.file_data;
 
-    if (Object.entries(data).length === 0) {
+    if (!data || Object.entries(data).length === 0) {
       return (
         <Card title={'Detail'}>
           <Typography>Please select a row for detail</Typography>

@@ -1,13 +1,109 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Button, Input, Form } from 'antd';
+import { fetchFileList, fetchFileData } from '../../actions';
+
+const { TextArea } = Input;
 
 class ModifyContent extends Component {
+  constructor(props) {
+    super(props);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+  }
+
+  async componentDidMount() {
+    let selectedContent;
+    const { id, type } = this.props.match.params;
+
+    if (type === 'scenario') {
+      await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
+      selectedContent = this.props.file_list.data.find(({ scenario_id }) => scenario_id === id);
+    } else {
+      await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
+      selectedContent = this.props.file_list.data.find(content => content.id === id);
+    }
+
+    this.props.fetchFileData(selectedContent);
+  }
+
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      const { data } = this.props.file_data;
+      const id = data.scenario_id || data.id;
+      const type = data.scenario_id ? 'scenario' : 'resource';
+
+      if (!err) {
+        console.log({ ...value, id, type })
+      }
+    });
+  }
+
   render() {
-    return (
-      <div>
-        <h1>Modify Content</h1>
-      </div>
-    );
+    const { file_data: { data }, form: { getFieldDecorator } } = this.props;
+
+    if (data) {
+      return (
+        <div>
+          <Button
+            ghost
+            icon='arrow-left'
+            onClick={() => this.props.history.push('/contents/list')}
+            style={{ marginBottom: '1rem' }}
+            type='primary'
+          >
+            List
+          </Button>
+          <Form onSubmit={this.handleFormSubmit}>
+            <Form.Item label='Name'>
+              {getFieldDecorator('name', {
+                initialValue: data.scenario_name || data.name
+              })(
+                <Input
+                  autoComplete='off'
+                  type='text'
+                  style={{ width: '20rem' }}
+                />
+              )}
+            </Form.Item>
+            {data.description ? (
+              <Form.Item label='Description'>
+                {getFieldDecorator('description', {
+                  initialValue: data.description
+                })(
+                  <TextArea
+                    autoComplete='off'
+                    style={{ width: '20rem' }}
+                    type='text'
+                  />
+                )}
+              </Form.Item>
+            ) : null}
+            <Form.Item>
+              <Button
+                ghost
+                htmlType='submit'
+                style={{ marginRight: '0.5rem' }}
+                type='primary'
+              >
+                Save
+              </Button>
+              <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
+            </Form.Item>
+          </Form>
+        </div>
+      );
+    }
+
+    return null;
   }
 }
 
-export default ModifyContent;
+function mapStateToProps({ file_data, file_list }) {
+  return {
+    file_data,
+    file_list
+  };
+}
+
+export default connect(mapStateToProps, { fetchFileList, fetchFileData })(Form.create({ name: 'modify-content' })(ModifyContent));
