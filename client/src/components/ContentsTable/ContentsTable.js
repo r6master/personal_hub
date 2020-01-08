@@ -84,7 +84,12 @@ class ContentsTable extends Component {
   };
 
   renderContentsTable() {
-    const columns = this.props.columns === 'SCENARIOS_COLUMNS' ? [
+    const SCENARIO_COLUMN = [
+      {
+        title: 'ID',
+        dataIndex: 'scenario_id',
+        key: 'id'
+      },
       {
         title: 'Title',
         dataIndex: 'scenario_name',
@@ -103,6 +108,11 @@ class ContentsTable extends Component {
         ...this.getColumnSearchProps('creator_name')
       },
       {
+        title: 'Type',
+        dataIndex: 'scenario_type',
+        key: 'scenario_type'
+      },
+      {
         title: 'Privacy Level',
         dataIndex: 'privacy_level',
         key: 'privacy_level',
@@ -111,27 +121,34 @@ class ContentsTable extends Component {
           { text: 'GROUP', value: 'GROUP' },
           { text: 'PUBLIC', value: 'PUBLIC' }
         ],
-        onFilter: (value, record) => record.privacy_level ? record.privacy_level.indexOf(value) === 0 : null,
-        filterMultiple: false
+        filterMultiple: false,
+        onFilter: (value, { privacy_level }) => privacy_level ? privacy_level.indexOf(value) === 0 : null
       }
-    ] : [
-        {
-          title: 'Title',
-          dataIndex: 'name',
-          key: 'title',
-          ...this.getColumnSearchProps('name')
-        },
-        {
-          title: 'Type',
-          dataIndex: 'type',
-          key: 'type'
-        },
-        {
-          title: 'Class',
-          dataIndex: 'class',
-          key: 'class'
-        }
-      ];
+    ];
+    const RESOURCE_COLUMN = [
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id'
+      },
+      {
+        title: 'Title',
+        dataIndex: 'name',
+        key: 'title',
+        ...this.getColumnSearchProps('name')
+      },
+      {
+        title: 'Type',
+        dataIndex: 'type',
+        key: 'type'
+      },
+      {
+        title: 'Class',
+        dataIndex: 'class',
+        key: 'class'
+      }
+    ];
+    const columns = this.props.columns === 'SCENARIOS_COLUMN' ? SCENARIO_COLUMN : RESOURCE_COLUMN;
 
     return (
       <Table

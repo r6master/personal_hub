@@ -36,10 +36,10 @@ class Contents extends Component {
             onChange={this.handleTabChange}
           >
             <TabPane tab='Scenarios' key='scenarios'>
-              <ContentsTable columns='SCENARIOS_COLUMNS' />
+              <ContentsTable columns='SCENARIOS_COLUMN' />
             </TabPane>
             <TabPane tab='Resources' key='resources'>
-              <ContentsTable columns='RESOURCES_COLUMNS' />
+              <ContentsTable columns='RESOURCES_COLUMN' />
             </TabPane>
           </Tabs>
         </Col>
