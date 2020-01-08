@@ -1,4 +1,4 @@
-import { FETCH_FILE_LIST_REQUEST, FETCH_FILE_LIST_SUCCESS, FETCH_FILE_LIST_FAIL, FETCH_FILE_TYPE_ID, DELETE_FILE_SUCCESS, DELETE_FILE_FAIL } from '../actions/types';
+import { FETCH_FILE_LIST_REQUEST, FETCH_FILE_LIST_SUCCESS, FETCH_FILE_LIST_FAIL, FETCH_FILE_TYPE_ID } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -33,18 +33,6 @@ const fileListReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         is_fetching: false,
         data: [],
-        error_msg: payload
-      };
-    case DELETE_FILE_SUCCESS:
-      return {
-        ...state,
-        is_fetching: false,
-        error_msg: null
-      };
-    case DELETE_FILE_FAIL:
-      return {
-        ...state,
-        is_fetching: false,
         error_msg: payload
       };
     default:

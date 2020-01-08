@@ -19,7 +19,7 @@ const query = {
   remove_user_from_user_group_role: user_id => pool.query('DELETE FROM user_group_role WHERE user_id = $1', [user_id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query('SELECT * FROM company'),
-  get_all_scenario_list: () => pool.query(`SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.creator_id AS creator_id, USR.first_name AS creator_name,
+  get_all_scenario_list: () => pool.query(`SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.description AS description, SC.creator_id AS creator_id, USR.first_name AS creator_name,
   SC.company_id AS company_id, SC.privacy_level AS privacy_level FROM scenario AS SC LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id ORDER BY SC.id`),
   get_accessible_scenario_per_user: user_id => pool.query(`
     SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description
@@ -54,6 +54,7 @@ const query = {
   get_all_resource_list: () => pool.query('SELECT * FROM resource'),
   save_scenario_data: (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query('INSERT INTO scenario (id, type, class, name, description, creator_id, company_id, time_created, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO UPDATE SET id = $1. type = $2. class_name = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9', [id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level]),
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
+  delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
   get_all_users: () => pool.query(`
     SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, 

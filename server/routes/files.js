@@ -4,17 +4,18 @@ const mv = require('mv');
 const multer = require('multer');
 const query = require('../query');
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
+  destination: (_req, _file, cb) => {
     cb(null, './files');
   },
-  filename: (req, file, cb) => {
+  filename: (_req, file, cb) => {
     cb(null, file.originalname);
   }
 });
 const upload = multer({ storage }).array('files');
+const requireAuth = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/files', requireAuth, async (req, res) => {
     const { type_id } = req.query;
     const file_types = [
       { id: '651dfce3-7412-4982-b4de-0fcf27036609', name: 'Element.Guide' },
@@ -52,7 +53,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/files', passport.authenticate('jwt', { session: false }), (req, res) => {
+  app.post('/api/files', requireAuth, (req, res) => {
     upload(req, res, async err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
@@ -173,15 +174,15 @@ module.exports = app => {
     });
   });
 
-  app.delete('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const { type_id, id } = req.query;
+  app.delete('/api/files', requireAuth, async (req, res) => {
+    const { id, type_id } = req.body;
 
-    if (type_id === undefined) {
-      return res.status(400).send('Please specify the type id of the file you want to delete');
+    if (!id) {
+      return res.status(400).send('Please specify the id of the file you want to delete');
     }
 
-    if (id === undefined) {
-      return res.status(400).send('Please specify the id of the file you want to delete');
+    if (!type_id) {
+      return res.status(400).send('Please specify the type id of the file you want to delete');
     }
 
     const file_type = type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : 'resource';
@@ -189,8 +190,7 @@ module.exports = app => {
 
     if (file_type === 'scenario') {
       try {
-        await query.delete_scenario_data(id);
-        await query.delete_scenario_resource_data(id);
+        await query.delete_scenario(id);
       } catch (err) {
         return res.status(400).send(err);
       }
@@ -204,7 +204,7 @@ module.exports = app => {
 
     // Check if the folder you are trying to delete exists
     if (!fs.existsSync(folder)) {
-      return res.status(400).send('Physical file does not exist. Removed file data from the database instead');
+      return res.status(200).send('Scenario has been removed from the database');
     } else {
       try {
         const file = await fs.readdirSync(folder, 'utf-8');
@@ -217,7 +217,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/files/download', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/files/download', requireAuth, async (req, res) => {
     const { type_id, id } = req.query;
 
     if (type_id === undefined) {
@@ -245,7 +245,7 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/files', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.put('/api/files', requireAuth, async (req, res) => {
     const { company_id, id } = req.body;
 
     if (company_id === undefined || id === undefined) {

@@ -80,19 +80,6 @@ export const fetchCurrentUserData = () => async dispatch => {
   }
 };
 
-export const deleteFile = (type_id, id, callback) => async dispatch => {
-  dispatch({ type: types.DELETE_FILE_REQUEST, payload: true });
-  try {
-    await axios.delete(`/api/files?type_id=${type_id}&id=${id}`, AUTHORIZATION_HEADER);
-    dispatch({ type: types.DELETE_FILE_SUCCESS, payload: id });
-    callback();
-  } catch (err) {
-    const error_msg = err.response.data.detail || err.response.data;
-    dispatch({ type: types.DELETE_FILE_FAIL, payload: error_msg });
-    callback();
-  }
-};
-
 export const fetchCompanyList = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
   if (id === undefined) {
