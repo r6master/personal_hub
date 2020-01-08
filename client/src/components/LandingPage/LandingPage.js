@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
 import Fade from 'react-fade-in';
 import { Button, Modal, Typography } from 'antd';
+import { resetAuthMessage } from '../../actions';
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
 import styles from './LandingPage.module.css';
@@ -23,6 +25,7 @@ class LandingPage extends Component {
 
   handleModalClose() {
     this.setState({ modalVisible: false });
+    this.props.resetAuthMessage();
   }
 
   render() {
@@ -57,4 +60,4 @@ class LandingPage extends Component {
   }
 }
 
-export default LandingPage;
+export default connect(null, { resetAuthMessage })(LandingPage);

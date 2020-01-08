@@ -44,7 +44,7 @@ class LoginForm extends Component {
         })(
           <Input
             autoComplete='off'
-            onFocus={event => event.target.select()}
+            onFocus={e => e.target.select()}
             placeholder={placeholder}
             type={name}
           />

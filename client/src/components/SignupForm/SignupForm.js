@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, Input } from 'antd';
-import { userSignup } from '../../actions';
+import { userSignup, resetAuthMessage } from '../../actions';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
@@ -36,11 +36,14 @@ class SignupForm extends Component {
     });
   };
 
-  renderInputFields() {
-    const { getFieldDecorator } = this.props.form;
-
+  renderInputFields(getFieldDecorator, getFieldError) {
     return FIELDS.map(({ type, placeholder, name }) => (
-      <Form.Item key={name}>
+      <Form.Item
+        hasFeedback
+        help={this.props.auth_message[name] || getFieldError(name)}
+        key={name}
+        validateStatus={this.props.auth_message[name] || getFieldError(name) ? 'error' : ''}
+      >
         {getFieldDecorator(name, {
           rules: [{ required: true, message: `Please Enter Your ${placeholder}` }]
         })(
@@ -48,6 +51,7 @@ class SignupForm extends Component {
             type={type}
             autoComplete='off'
             className={styles.Input}
+            onFocus={e => e.target.select()}
             placeholder={placeholder}
           />
         )}
@@ -56,9 +60,16 @@ class SignupForm extends Component {
   }
 
   render() {
+    const { getFieldDecorator, getFieldError, isFieldTouched } = this.props.form;
+    FIELDS.forEach(({ name }) => {
+      if (isFieldTouched(name) && getFieldError(name)) {
+        this.props.resetAuthMessage();
+      }
+    });
+
     return (
       <Form onSubmit={this.handleFormSubmit}>
-        {this.renderInputFields()}
+        {this.renderInputFields(getFieldDecorator, getFieldError)}
         <Form.Item>
           <Button
             type='primary'
@@ -74,4 +85,10 @@ class SignupForm extends Component {
   }
 }
 
-export default connect(null, { userSignup })(Form.create({ name: 'signup' })(SignupForm));
+function mapStateToProps({ auth_message }) {
+  return {
+    auth_message
+  };
+}
+
+export default connect(mapStateToProps, { userSignup, resetAuthMessage })(Form.create({ name: 'signup' })(SignupForm));

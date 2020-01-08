@@ -24,10 +24,10 @@ const authMessageReducer = (state = INITIAL_STATE, { type, payload }) => {
         status: 401
       };
     case USER_SIGNUP_FAIL:
-      console.log(payload);
       return {
         ...state,
-        message: payload,
+        email: payload,
+        password: '',
         status: 422
       };
     case RESET_AUTH_MESSAGE:
