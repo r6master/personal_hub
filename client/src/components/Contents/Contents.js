@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Row, Col, Tabs } from 'antd';
 import ContentsTable from '../ContentsTable';
 import ContentDetail from '../ContentDetail';
-import { fetchFileList, fetchFileTypeId } from '../../actions';
+import { fetchFileList } from '../../actions';
 
 const { TabPane } = Tabs;
 
@@ -15,16 +15,13 @@ class Contents extends Component {
 
   componentDidMount() {
     this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-    this.props.fetchFileTypeId('651dfce3-7412-4982-b4de-0fcf27036609');
   }
 
   handleTabChange(type) {
     if (type === 'scenarios') {
       this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-      this.props.fetchFileTypeId('651dfce3-7412-4982-b4de-0fcf27036609');
     } else {
       this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
-      this.props.fetchFileTypeId('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
     }
   }
 
@@ -54,4 +51,4 @@ class Contents extends Component {
   }
 }
 
-export default connect(null, { fetchFileList, fetchFileTypeId })(Contents);
+export default connect(null, { fetchFileList })(Contents);

@@ -4,37 +4,38 @@ import { connect } from 'react-redux';
 import { Button, Icon, Modal, message } from 'antd';
 import { fetchFileList } from '../../actions';
 
-const SCENARIO_TYPE_ID = '651dfce3-7412-4982-b4de-0fcf27036609';
 const TOKEN = localStorage.getItem('token');
 
 class DeleteContentModal extends Component {
   render() {
     const { fetchFileList, file_data: { data }, visible, onOk, onCancel } = this.props;
+    const id = data.scenario_id || data.id;
+    const type_id = data.scenario_id ? '651dfce3-7412-4982-b4de-0fcf27036609' : '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
 
     return (
       <Modal
         destroyOnClose
-        title='Delete Scenario'
+        title='Delete Content'
         footer={null}
         closable={false}
         visible={visible}
         onOk={onOk}
         onCancel={onCancel}
       >
-        <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this scenario? This action is irreversible</p>
-        <p>Name: {data.scenario_name}</p>
+        <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
+        <p>Name: {data.scenario_name || data.name}</p>
         <Button
           type='danger'
           style={{ marginRight: '0.5rem' }}
           onClick={async () => {
             try {
-              await axios.delete('/api/files', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.scenario_id, type_id: SCENARIO_TYPE_ID } });
+              await axios.delete('/api/files', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id, type_id } });
               onOk();
-              fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-              message.success('Scenario has been deleted successfully');
+              fetchFileList(type_id);
+              message.success('Content has been deleted successfully');
             } catch (err) {
               onCancel();
-              message.error('Something went wrong! Scenario could not be deleted');
+              message.error('Something went wrong! Content could not be deleted');
             }
           }}
         >

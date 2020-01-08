@@ -64,11 +64,6 @@ export const fetchFileData = file => dispatch => {
   }
 };
 
-export const fetchFileTypeId = type_id => ({
-  type: types.FETCH_FILE_TYPE_ID,
-  payload: type_id
-});
-
 export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
   try {

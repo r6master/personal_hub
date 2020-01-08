@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import { withRouter } from 'react-router';
 import { Button, Card, Typography } from 'antd';
 import { fetchFileList, fetchCompanyList } from '../../actions';
 import DeleteContentModal from '../Modal/DeleteContentModal';
@@ -29,6 +30,7 @@ class FileData extends Component {
   renderButtons() {
     const { data } = this.props.file_data;
     const { role } = this.props.current_user.data;
+    const id = data.scenario_id || data.id;
 
     if (data.id || data.scenario_id) {
       if (role === 'VIEWER') {
@@ -38,6 +40,7 @@ class FileData extends Component {
           <Button
             ghost
             type='primary'
+            onClick={() => this.props.history.push(`/contents/modify/${id}`)}
           >
             Modify
           </Button>,
@@ -57,7 +60,6 @@ class FileData extends Component {
 
   renderSelectedContentData() {
     const { data } = this.props.file_data;
-    const { type_id } = this.props.file_list;
 
     if (Object.entries(data).length === 0) {
       return (
@@ -73,7 +75,7 @@ class FileData extends Component {
           title={'Detail'}
           actions={this.renderButtons()}
         >
-          {type_id === '651dfce3-7412-4982-b4de-0fcf27036609'
+          {data.scenario_id
             ? (
               <>
                 <Typography>Title: {data.scenario_name || 'N/A'}</Typography>
@@ -109,13 +111,11 @@ class FileData extends Component {
   }
 }
 
-function mapStateToProps({ current_user, file_data, file_list, company_list }) {
+function mapStateToProps({ current_user, file_data }) {
   return {
     current_user,
-    file_data,
-    file_list,
-    company_list
+    file_data
   };
 };
 
-export default connect(mapStateToProps, { fetchFileList, fetchCompanyList })(FileData);
+export default withRouter(connect(mapStateToProps, { fetchFileList, fetchCompanyList })(FileData));

@@ -196,7 +196,7 @@ module.exports = app => {
       }
     } else {
       try {
-        await query.delete_resource_data(id);
+        await query.delete_resource(id);
       } catch (err) {
         return res.status(400).send(err);
       }
@@ -204,7 +204,7 @@ module.exports = app => {
 
     // Check if the folder you are trying to delete exists
     if (!fs.existsSync(folder)) {
-      return res.status(200).send('Scenario has been removed from the database');
+      return res.status(200).send('Content has been removed from the database');
     } else {
       try {
         const file = await fs.readdirSync(folder, 'utf-8');
