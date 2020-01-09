@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input, Form, message, Modal, Select } from 'antd';
+import { Button, Input, Form, message, Modal, Select, Table } from 'antd';
 import { fetchCompanyGroup, fetchFileList, fetchFileData } from '../../actions';
 
 const { Option } = Select;
@@ -13,6 +13,7 @@ class ModifyContent extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      companyGroupDetail: [],
       isSubmitting: false,
       isVisible: false,
       privacyLevel: []
@@ -25,8 +26,6 @@ class ModifyContent extends Component {
   async componentDidMount() {
     let selectedContent;
     const { id, type } = this.props.match.params;
-    const request = await axios.get('/api/privacy_level', AUTHORIZATION);
-    this.setState({ privacyLevel: request.data });
 
     if (type === 'scenario') {
       await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
@@ -36,8 +35,18 @@ class ModifyContent extends Component {
       selectedContent = this.props.file_list.data.find(content => content.id === id);
     }
 
-    await this.props.fetchFileData(selectedContent);
-    await this.props.fetchCompanyGroup(this.props.file_data.data.company_id);
+    try {
+      this.props.fetchFileData(selectedContent);
+      this.props.fetchCompanyGroup(this.props.file_data.data.company_id);
+      const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
+      const companyGroupDetail = await axios.get(`/api/company_group_level?id=${this.props.file_data.data.company_id}`, AUTHORIZATION);
+      this.setState({
+        companyGroupDetail: companyGroupDetail.data,
+        privacyLevel: privacyLevel.data
+      });
+    } catch (err) {
+      return console.error(err);
+    }
   }
 
   handleFormSubmit(e) {
@@ -105,6 +114,39 @@ class ModifyContent extends Component {
     }
   }
 
+  renderGroupColumn() {
+    return this.props.company_group.data.map(({ level, name }) => (
+      {
+        title: name,
+        dataIndex: `group_l${level}`,
+        key: `group_l${level}`,
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a[`group_l${level}`] > b[`group_l${level}`] ? 1 : -1
+      }
+    ));
+  }
+
+  renderGroupLevelTable() {
+    const COLUMNS = this.renderGroupColumn();
+    const rowSelection = {
+      onChange: (_x, selectedRows) => {
+        console.log('selectedRows: ', selectedRows);
+      }
+    };
+
+    return (
+      <Table
+        columns={COLUMNS}
+        dataSource={this.state.companyGroupDetail}
+        pagination={{ pageSize: 10 }}
+        rowKey={record => `${record.id}-${record.group_l1}-${record.group_l2}-${record.group_l3}-${record.group_l4}`}
+        rowSelection={rowSelection}
+        size='middle'
+        tableLayout={undefined}
+      />
+    );
+  }
+
   renderModal() {
     if (this.state.isVisible) {
       return (
@@ -118,7 +160,7 @@ class ModifyContent extends Component {
           onCancel={this.handleOnCancel}
         >
           <p>Select Groups</p>
-          {console.log(this.props.company_group.data)}
+          {this.renderGroupLevelTable()}
           <Button onClick={this.handleOnCancel}>Close</Button>
         </Modal>
       );
