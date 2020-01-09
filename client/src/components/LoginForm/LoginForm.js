@@ -11,12 +11,19 @@ const FIELDS = [
 class LoginForm extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      isSubmitting: false
+    };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+  }
+
+  componentWillUnmount() {
+    this.setState({ isSubmitting: false });
   }
 
   handleFormSubmit(e) {
     e.preventDefault();
-    this.props.form.validateFields((err, value) => {
+    this.props.form.validateFields(async (err, value) => {
       if (!err) {
         const { email, password } = value;
         const formData = {
@@ -24,7 +31,8 @@ class LoginForm extends Component {
           email: email.toLowerCase().trim(),
           password: password.trim()
         };
-        this.props.userLogin(formData, () => {
+        this.setState({ isSubmitting: true });
+        await this.props.userLogin(formData, () => {
           window.location.href = '/home';
         });
       }
@@ -67,8 +75,9 @@ class LoginForm extends Component {
         <Form.Item>
           <Button
             block
-            type='primary'
             htmlType='submit'
+            loading={this.state.isSubmitting}
+            type='primary'
           >
             Log in
           </Button>

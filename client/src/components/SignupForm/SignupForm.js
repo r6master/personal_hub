@@ -14,12 +14,19 @@ const FIELDS = [
 class SignupForm extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      isSubmitting: false
+    };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+  }
+
+  componentWillUnmount() {
+    this.setState({ isSubmitting: false });
   }
 
   handleFormSubmit(e) {
     e.preventDefault();
-    this.props.form.validateFields((err, value) => {
+    this.props.form.validateFields(async (err, value) => {
       if (!err) {
         const { email, password, first_name, last_name } = value;
         const formData = {
@@ -29,6 +36,7 @@ class SignupForm extends Component {
           first_name: first_name.trim(),
           last_name: last_name.trim()
         };
+        this.setState({ isSubmitting: true });
         this.props.userSignup(formData, () => {
           window.location.href = '/home';
         });
@@ -72,8 +80,9 @@ class SignupForm extends Component {
         {this.renderInputFields(getFieldDecorator, getFieldError)}
         <Form.Item>
           <Button
-            type='primary'
             htmlType='submit'
+            loading={this.state.isSubmitting}
+            type='primary'
             className={styles.SignupButton}
           >
             Signup
