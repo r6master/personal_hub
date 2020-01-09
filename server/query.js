@@ -19,8 +19,7 @@ const query = {
   remove_user_from_user_group_role: user_id => pool.query('DELETE FROM user_group_role WHERE user_id = $1', [user_id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query('SELECT * FROM company'),
-  get_all_scenario_list: () => pool.query(`SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.description AS description, SC.creator_id AS creator_id, USR.first_name AS creator_name,
-  SC.company_id AS company_id, SC.privacy_level AS privacy_level FROM scenario AS SC LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id ORDER BY SC.id`),
+  get_all_scenario_list: () => pool.query(`SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description FROM scenario AS SC LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id ORDER BY SC.id`),
   get_accessible_scenario_per_user: user_id => pool.query(`
     SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description
       FROM scenario AS SC
