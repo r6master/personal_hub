@@ -1,10 +1,11 @@
 const passport = require('passport');
 const query = require('../query');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/company_group', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/company_group', AUTHENTICATE, async (req, res) => {
     if (req.query.id === undefined) {
-      return res.status(400).send('You must specify company id');
+      return res.status(400).send('Company ID is required');
     }
 
     try {
@@ -12,11 +13,26 @@ module.exports = app => {
       return res.status(200).send(companyGroup.rows);
     } catch (err) {
       console.error(err);
-      res.status(400).send(err);
+      return res.status(400).send(err);
     }
   });
 
-  app.post('/api/company_group', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/company_group_level', AUTHENTICATE, async (req, res) => {
+    const { id } = req.query;
+
+    if (!id) {
+      return res.status(400).send('Company ID is required');
+    }
+
+    try {
+      const data = await query.get_company_group_level_detail(id);
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.post('/api/company_group', AUTHENTICATE, async (req, res) => {
     const { company_id, level } = req.body;
 
     if (level > 4) {
@@ -33,10 +49,9 @@ module.exports = app => {
         await query.save_company_group(selectedCompany.id, index + 1, req.body[`level${index + 1}`]);
       });
 
-      res.status(201).send({ msg: 'Company group added successfully', data: req.body });
+      return res.status(201).send({ msg: 'Company group added successfully', data: req.body });
     } catch (err) {
-      console.log(err);
-      res.status(400).send(err);
+      return res.status(400).send(err);
     }
   });
 }
