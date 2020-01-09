@@ -7,6 +7,10 @@ import { fetchFileList } from '../../actions';
 const TOKEN = localStorage.getItem('token');
 
 class DeleteContentModal extends Component {
+  state = {
+    isDeleting: false
+  };
+
   render() {
     const { fetchFileList, file_data: { data }, visible, onOk, onCancel } = this.props;
     const id = data.scenario_id || data.id;
@@ -25,15 +29,19 @@ class DeleteContentModal extends Component {
         <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
         <p>Name: {data.scenario_name || data.name}</p>
         <Button
+          loading={this.state.isDeleting}
           type='danger'
           style={{ marginRight: '0.5rem' }}
           onClick={async () => {
             try {
+              this.setState({ isDeleting: true });
               await axios.delete('/api/files', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id, type_id } });
+              this.setState({ isDeleting: false });
               onOk();
               fetchFileList(type_id);
               message.success('Content has been deleted successfully');
             } catch (err) {
+              this.setState({ isDeleting: false });
               onCancel();
               message.error('Something went wrong! Content could not be deleted');
             }
