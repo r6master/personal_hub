@@ -85,7 +85,7 @@ class SignupForm extends Component {
             type='primary'
             className={styles.SignupButton}
           >
-            Signup
+            Sign Up
           </Button>
           <Button onClick={this.props.onClose}>Cancel</Button>
         </Form.Item>

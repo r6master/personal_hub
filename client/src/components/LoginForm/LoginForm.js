@@ -77,6 +77,7 @@ class LoginForm extends Component {
             block
             htmlType='submit'
             loading={this.state.isSubmitting}
+            size='large'
             type='primary'
           >
             Log in

@@ -39,6 +39,7 @@ class LandingPage extends Component {
               block
               className={styles.SignupButton}
               onClick={this.handleModalOpen}
+              size='large'
             >
               Sign Up
             </Button>
