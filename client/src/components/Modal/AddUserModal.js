@@ -13,6 +13,7 @@ class AddUserModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSubmitting: false,
       visible: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -32,13 +33,14 @@ class AddUserModal extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         try {
+          this.setState({ isSubmitting: true });
           await axios.put('/api/user/add', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-          await this.setState({ visible: false });
           this.props.onSuccess();
+          this.setState({ isSubmitting: false, visible: false });
           message.success('User has been added to the company');
         } catch (err) {
           console.error(err);
-          await this.setState({ visible: false });
+          this.setState({ isSubmitting: false, visible: false });
           message.error('Unexpected error. User info could not be updated');
         }
       }
@@ -164,8 +166,9 @@ class AddUserModal extends Component {
             </div>
             <Form.Item>
               <Button
-                type='primary'
                 htmlType='submit'
+                loading={this.state.isSubmitting}
+                type='primary'
                 style={{ marginRight: '0.5rem' }}
               >
                 Add

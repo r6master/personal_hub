@@ -12,6 +12,9 @@ const TOKEN = localStorage.getItem('token');
 class ModifyUserModal extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      isSubmitting: false
+    };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
@@ -29,13 +32,16 @@ class ModifyUserModal extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         try {
+          this.setState({ isSubmitting: true });
           await axios.put('/api/user/modify', value, { headers: { Authorization: `Bearer ${TOKEN}` } });
           this.props.onSuccess();
           this.props.onOk();
+          this.setState({ isSubmitting: false });
           message.success('User infomation has been updated');
         } catch (err) {
           console.error(err);
           this.props.onCancel();
+          this.setState({ isSubmitting: false });
           message.error('Unexpected error. User info could not be updated');
         }
       }
@@ -158,6 +164,7 @@ class ModifyUserModal extends Component {
     return (
       <Button
         htmlType='submit'
+        loading={this.state.isSubmitting}
         style={{ marginRight: '0.5rem' }}
         type='primary'
       >
