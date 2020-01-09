@@ -173,9 +173,7 @@ class AddUserModal extends Component {
               >
                 Add
               </Button>
-              <Button onClick={() => this.setState({ visible: false })}>
-                Cancel
-              </Button>
+              <Button onClick={() => this.setState({ visible: false })}>Cancel</Button>
             </Form.Item>
           </Form>
         </Modal>

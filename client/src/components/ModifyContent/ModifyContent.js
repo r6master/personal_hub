@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input, Form, message, Select } from 'antd';
+import { Button, Input, Form, message, Modal, Select } from 'antd';
 import { fetchFileList, fetchFileData } from '../../actions';
 
 const { Option } = Select;
@@ -14,9 +14,12 @@ class ModifyContent extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
+      isVisible: false,
       privacyLevel: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleOnOk = this.handleOnOk.bind(this);
+    this.handleOnCancel = this.handleOnCancel.bind(this);
   }
 
   async componentDidMount() {
@@ -60,6 +63,14 @@ class ModifyContent extends Component {
     });
   }
 
+  handleOnOk() {
+    this.setState({ isVisible: false });
+  }
+
+  handleOnCancel() {
+    this.setState({ isVisible: false });
+  }
+
   renderFieldsForScenario(getFieldDecorator, type, data) {
     if (type === 'scenario') {
       return (
@@ -82,6 +93,7 @@ class ModifyContent extends Component {
               <Select
                 notFoundContent={null}
                 style={{ width: '20rem', marginRight: '1rem' }}
+                onSelect={value => value === 'GROUP' ? this.setState({ isVisible: true }) : null}
               >
                 {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
               </Select>
@@ -90,6 +102,27 @@ class ModifyContent extends Component {
         </>
       )
     }
+  }
+
+  renderModal() {
+    if (this.state.isVisible) {
+      return (
+        <Modal
+          destroyOnClose
+          title='Assign Group'
+          footer={null}
+          closable={false}
+          visible={this.state.isVisible}
+          onOk={this.handleOnOk}
+          onCancel={this.handleOnCancel}
+        >
+          <p>Select Groups</p>
+          <Button onClick={this.handleOnCancel}>Close</Button>
+        </Modal>
+      );
+    }
+
+    return null;
   }
 
   render() {
@@ -134,6 +167,7 @@ class ModifyContent extends Component {
               <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
             </Form.Item>
           </Form>
+          {this.renderModal()}
         </div>
       );
     }

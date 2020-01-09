@@ -185,9 +185,7 @@ class ModifyUserModal extends Component {
             >
               Save
             </Button>
-            <Button onClick={this.props.onCancel}>
-              Cancel
-            </Button>
+            <Button onClick={this.props.onCancel}>Cancel</Button>
           </Form.Item>
         </Form>
       </Modal>
