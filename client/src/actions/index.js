@@ -57,6 +57,11 @@ export const fetchFileList = type_id => async dispatch => {
 
 export const fetchFileData = file => dispatch => {
   dispatch({ type: types.FETCH_FILE_DATA_REQUEST, payload: true });
+
+  if (file === null) {
+    dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: file });
+  }
+
   try {
     dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: file });
   } catch (err) {

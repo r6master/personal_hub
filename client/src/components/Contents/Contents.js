@@ -7,10 +7,19 @@ import { fetchFileList } from '../../actions';
 
 const { TabPane } = Tabs;
 
+const TABPANE = [
+  { tab: 'Scenarios', key: 'scenarios', columns: 'SCENARIOS_COLUMN' },
+  { tab: 'Resources', key: 'resources', columns: 'RESOURCES_COLUMN' },
+];
+
 class Contents extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      selectedRow: null
+    };
     this.handleTabChange = this.handleTabChange.bind(this);
+    this.handleOnRowSelect = this.handleOnRowSelect.bind(this);
   }
 
   componentDidMount() {
@@ -18,11 +27,16 @@ class Contents extends Component {
   }
 
   handleTabChange(type) {
+    this.setState({ selectedRow: null });
     if (type === 'scenarios') {
       this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
     } else {
       this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
     }
+  }
+
+  handleOnRowSelect(index) {
+    this.setState({ selectedRow: index });
   }
 
   render() {
@@ -35,12 +49,15 @@ class Contents extends Component {
             defaultActiveKey={this.props.file_list.type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenarios' : 'resources'}
             onChange={this.handleTabChange}
           >
-            <TabPane tab='Scenarios' key='scenarios'>
-              <ContentsTable columns='SCENARIOS_COLUMN' />
-            </TabPane>
-            <TabPane tab='Resources' key='resources'>
-              <ContentsTable columns='RESOURCES_COLUMN' />
-            </TabPane>
+            {TABPANE.map(({ tab, key, columns }) => (
+              <TabPane tab={tab} key={key}>
+                <ContentsTable
+                  columns={columns}
+                  onRowSelect={this.handleOnRowSelect}
+                  selectedRow={this.state.selectedRow}
+                />
+              </TabPane>
+            ))}
           </Tabs>
         </Col>
         <Col xl={6} lg={6} md={8} sm={12} xs={24}>

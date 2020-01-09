@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Table, Button, Icon, Input } from 'antd';
 import Highlighter from 'react-highlight-words';
+import { Table, Button, Icon, Input } from 'antd';
 import { fetchFileData } from '../../actions';
+import styles from './ContentsTable.module.css';
 
 class ContentsTable extends Component {
   constructor(props) {
@@ -129,23 +130,27 @@ class ContentsTable extends Component {
       {
         title: 'ID',
         dataIndex: 'id',
-        key: 'id'
+        key: 'id',
+        width: '2%'
       },
       {
         title: 'Title',
         dataIndex: 'name',
         key: 'title',
+        width: '5%',
         ...this.getColumnSearchProps('name')
       },
       {
         title: 'Type',
         dataIndex: 'type',
-        key: 'type'
+        key: 'type',
+        width: '5%'
       },
       {
         title: 'Class',
         dataIndex: 'class',
-        key: 'class'
+        key: 'class',
+        width: '5%',
       }
     ];
     const columns = this.props.columns === 'SCENARIOS_COLUMN' ? SCENARIO_COLUMN : RESOURCE_COLUMN;
@@ -156,9 +161,17 @@ class ContentsTable extends Component {
         loading={this.props.file_list.is_fetching}
         dataSource={this.props.file_list.data}
         rowKey={record => record.scenario_id || record.id}
-        onRow={record => {
+        rowClassName={(_x, index) => this.props.selectedRow === index ? styles.SelectedRow : ''}
+        onChange={() => {
+          this.props.onRowSelect(null);
+          this.props.fetchFileData(null);
+        }}
+        onRow={(record, index) => {
           return {
-            onClick: () => this.props.fetchFileData(record)
+            onClick: () => {
+              this.props.onRowSelect(index);
+              this.props.fetchFileData(record);
+            }
           };
         }}
       />

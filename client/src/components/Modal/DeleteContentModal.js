@@ -13,45 +13,50 @@ class DeleteContentModal extends Component {
 
   render() {
     const { fetchFileList, file_data: { data }, visible, onOk, onCancel } = this.props;
-    const id = data.scenario_id || data.id;
-    const type_id = data.scenario_id ? '651dfce3-7412-4982-b4de-0fcf27036609' : '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
 
-    return (
-      <Modal
-        destroyOnClose
-        title='Delete Content'
-        footer={null}
-        closable={false}
-        visible={visible}
-        onOk={onOk}
-        onCancel={onCancel}
-      >
-        <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
-        <p>Name: {data.scenario_name || data.name}</p>
-        <Button
-          loading={this.state.isDeleting}
-          type='danger'
-          style={{ marginRight: '0.5rem' }}
-          onClick={async () => {
-            try {
-              this.setState({ isDeleting: true });
-              await axios.delete('/api/files', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id, type_id } });
-              this.setState({ isDeleting: false });
-              onOk();
-              fetchFileList(type_id);
-              message.success('Content has been deleted successfully');
-            } catch (err) {
-              this.setState({ isDeleting: false });
-              onCancel();
-              message.error('Something went wrong! Content could not be deleted');
-            }
-          }}
+    if (data) {
+      const id = data.scenario_id || data.id;
+      const type_id = data.scenario_id ? '651dfce3-7412-4982-b4de-0fcf27036609' : '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
+
+      return (
+        <Modal
+          destroyOnClose
+          title='Delete Content'
+          footer={null}
+          closable={false}
+          visible={visible}
+          onOk={onOk}
+          onCancel={onCancel}
         >
-          Delete
-        </Button>
-        <Button onClick={onCancel}>Cancel</Button>
-      </Modal >
-    );
+          <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
+          <p>Name: {data.scenario_name || data.name}</p>
+          <Button
+            loading={this.state.isDeleting}
+            type='danger'
+            style={{ marginRight: '0.5rem' }}
+            onClick={async () => {
+              try {
+                this.setState({ isDeleting: true });
+                await axios.delete('/api/files', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id, type_id } });
+                this.setState({ isDeleting: false });
+                onOk();
+                fetchFileList(type_id);
+                message.success('Content has been deleted successfully');
+              } catch (err) {
+                this.setState({ isDeleting: false });
+                onCancel();
+                message.error('Something went wrong! Content could not be deleted');
+              }
+            }}
+          >
+            Delete
+          </Button>
+          <Button onClick={onCancel}>Cancel</Button>
+        </Modal >
+      );
+    }
+
+    return null;
   }
 }
 
