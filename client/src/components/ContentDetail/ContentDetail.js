@@ -34,7 +34,7 @@ class FileData extends Component {
     const type = data.scenario_id ? 'scenario' : 'resource';
 
     if (data.id || data.scenario_id) {
-      if (role === 'VIEWER') {
+      if (!role || role === 'VIEWER') {
         return null;
       } else {
         return [
