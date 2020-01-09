@@ -75,7 +75,7 @@ class ModifyContent extends Component {
               />
             )}
           </Form.Item>
-          <Form.Item label='Privacy Type'>
+          <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
               initialValue: data.privacy_level
             })(
@@ -115,8 +115,8 @@ class ModifyContent extends Component {
                 <Input
                   autoComplete='off'
                   autoFocus
-                  type='text'
                   style={{ width: '20rem' }}
+                  type='text'
                 />
               )}
             </Form.Item>
