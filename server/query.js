@@ -42,7 +42,8 @@ const query = {
             AND SC.company_id IN (SELECT company_id FROM users WHERE id = $1) 
             AND SA.l1_id IN (SELECT group_l1 FROM user_group_role WHERE user_id = $1) 
             AND SA.l2_id IN (SELECT group_l2 FROM user_group_role WHERE user_id = $1) 
-            AND SA.l3_id IN (SELECT group_l3 FROM user_group_role WHERE user_id = $1))
+            AND SA.l3_id IN (SELECT group_l3 FROM user_group_role WHERE user_id = $1)
+            AND SA.l4_id IN (SELECT group_l4 FROM user_group_role WHERE user_id = $1))
         )
         OR
         (
