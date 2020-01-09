@@ -10,6 +10,9 @@ const TOKEN = localStorage.getItem('token');
 class ModifyContent extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      isSubmitting: false
+    };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
@@ -37,12 +40,15 @@ class ModifyContent extends Component {
 
       if (!err) {
         try {
+          this.setState({ isSubmitting: true });
           await axios.put('/api/files', { ...value, id, type }, { headers: { Authorization: `Bearer ${TOKEN}` } });
           await this.props.fetchFileList(type_id);
+          this.setState({ isSubmitting: false });
           this.props.history.push('/contents/list');
           message.success('Content successfully updated');
         } catch (err) {
           console.error(err);
+          this.setState({ isSubmitting: false });
           message.error('Something went wrong! Content could not be modified');
         }
       }
@@ -94,6 +100,7 @@ class ModifyContent extends Component {
               <Button
                 ghost
                 htmlType='submit'
+                loading={this.state.isSubmitting}
                 style={{ marginRight: '0.5rem' }}
                 type='primary'
               >
