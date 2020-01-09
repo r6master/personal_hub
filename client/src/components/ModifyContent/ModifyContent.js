@@ -56,8 +56,7 @@ class ModifyContent extends Component {
   }
 
   render() {
-    const { file_data: { data }, form: { getFieldDecorator }, match: { params: { type } } } = this.props;
-
+    const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { type } } } = this.props;
     if (data) {
       return (
         <div>
@@ -98,6 +97,7 @@ class ModifyContent extends Component {
             ) : null}
             <Form.Item>
               <Button
+                disabled={!isFieldsTouched()}
                 ghost
                 htmlType='submit'
                 loading={this.state.isSubmitting}

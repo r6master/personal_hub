@@ -106,7 +106,7 @@ class ModifyUserModal extends Component {
             initialValue: data.role === 'VIEWER' ? 4 : data.role === 'CREATOR' ? 3 : data.role === 'MANAGER' ? 2 : 'ADMIN'
           })(
             <Select
-              disabled={this.props.data.role === 'ADMIN' ? true : false}
+              disabled={data.role === 'ADMIN'}
               style={{ width: '15rem' }}
             >
               {current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
@@ -137,7 +137,7 @@ class ModifyUserModal extends Component {
               initialValue: levelData ? levelData.id : null
             })(
               <Select
-                disabled={this.props.data.role === 'ADMIN' ? true : false}
+                disabled={data.role === 'ADMIN'}
                 notFoundContent={null}
                 onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
                 style={{ width: '15rem', marginRight: '1rem' }}
@@ -154,27 +154,9 @@ class ModifyUserModal extends Component {
     return null;
   }
 
-  renderSaveButton() {
-    const { data } = this.props;
-
-    if (data && data.role === 'ADMIN') {
-      return null;
-    }
-
-    return (
-      <Button
-        htmlType='submit'
-        loading={this.state.isSubmitting}
-        style={{ marginRight: '0.5rem' }}
-        type='primary'
-      >
-        Save
-      </Button>
-    );
-  }
-
   render() {
-    const { getFieldDecorator } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+
     return (
       <Modal
         destroyOnClose
@@ -194,7 +176,15 @@ class ModifyUserModal extends Component {
             {this.renderGroupLevelDropdown(getFieldDecorator)}
           </div>
           <Form.Item>
-            {this.renderSaveButton()}
+            <Button
+              disabled={!isFieldsTouched()}
+              htmlType='submit'
+              loading={this.state.isSubmitting}
+              style={{ marginRight: '0.5rem' }}
+              type='primary'
+            >
+              Save
+            </Button>
             <Button onClick={this.props.onCancel}>
               Cancel
             </Button>

@@ -126,11 +126,17 @@ class CompanyGroupSetup extends Component {
     ));
   }
 
-  renderSaveButton() {
-    if (this.state.groupLevel > 0) {
-      return (
+  render() {
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+
+    return (
+      <Form onSubmit={this.handleFormSubmit}>
+        {this.renderCompanyInputField(getFieldDecorator)}
+        {this.renderGroupLevelDropdown(getFieldDecorator)}
+        {this.renderLevelDetailInput(getFieldDecorator)}
         <Form.Item>
           <Button
+            disabled={!isFieldsTouched(['level', 'level1', 'level2', 'level3', 'level4'])}
             htmlType='submit'
             loading={this.state.isSubmitting}
             type='primary'
@@ -138,21 +144,6 @@ class CompanyGroupSetup extends Component {
             Save
         </Button>
         </Form.Item>
-      );
-    }
-
-    return null;
-  }
-
-  render() {
-    const { getFieldDecorator } = this.props.form;
-
-    return (
-      <Form onSubmit={this.handleFormSubmit}>
-        {this.renderCompanyInputField(getFieldDecorator)}
-        {this.renderGroupLevelDropdown(getFieldDecorator)}
-        {this.renderLevelDetailInput(getFieldDecorator)}
-        {this.renderSaveButton()}
       </Form>
     );
   }

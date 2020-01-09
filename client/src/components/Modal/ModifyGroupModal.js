@@ -36,7 +36,7 @@ class ModifyGroupModal extends Component {
   }
 
   render() {
-    const { getFieldDecorator } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
     const { level } = this.props.group_level.selected_group_level_item;
     const parentId = `l${level - 1}_id`;
     const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
@@ -84,6 +84,7 @@ class ModifyGroupModal extends Component {
           </div>
           <Form.Item>
             <Button
+              disabled={!isFieldsTouched()}
               htmlType='submit'
               loading={this.state.isSubmitting}
               type='primary'
