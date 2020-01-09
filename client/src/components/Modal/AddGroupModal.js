@@ -8,6 +8,9 @@ const TOKEN = localStorage.getItem('token');
 class AddGroupModal extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      isSubmitting: false
+    };
     this.handleNewFormSubmit = this.handleNewFormSubmit.bind(this);
   }
 
@@ -18,6 +21,7 @@ class AddGroupModal extends Component {
         const { current_user: { data: { company_id } }, level, parentLevel } = this.props;
 
         try {
+          this.setState({ isSubmitting: true });
           await axios.post(
             '/api/group_level',
             {
@@ -29,9 +33,11 @@ class AddGroupModal extends Component {
             { headers: { Authorization: `Bearer ${TOKEN}` } }
           );
           this.props.onAddSuccess();
+          this.setState({ isSubmitting: false });
           message.success('Group level item has been added successfully!');
         } catch (err) {
           console.error(err);
+          this.setState({ isSubmitting: false });
           message.error('Unexpected error. Group level item cannot be added.');
         }
       }
@@ -74,8 +80,9 @@ class AddGroupModal extends Component {
             </Form.Item>
             <Form.Item>
               <Button
-                type='primary'
                 htmlType='submit'
+                loading={this.state.isSubmitting}
+                type='primary'
                 style={{ marginRight: '0.5rem' }}
               >
                 Add

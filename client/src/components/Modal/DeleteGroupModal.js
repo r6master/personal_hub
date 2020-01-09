@@ -6,6 +6,10 @@ import axios from 'axios';
 const TOKEN = localStorage.getItem('token');
 
 class DeleteGroupModal extends Component {
+  state = {
+    isDeleting: false
+  };
+
   render() {
     const { level, name, id } = this.props.group_level.selected_group_level_item;
     const parentId = `l${level - 1}_id`;
@@ -37,15 +41,19 @@ class DeleteGroupModal extends Component {
           </ul>
         ) : null}
         <Button
+          loading={this.state.isDeleting}
           type='danger'
           style={{ marginRight: '0.5rem' }}
           onClick={async () => {
             try {
+              this.setState({ isDeleting: true });
               await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id } });
               this.props.onDeleteSuccess();
+              this.setState({ isDeleting: false });
               message.success('Group level item has been deleted successfully!');
             } catch (err) {
               console.error(err);
+              this.setState({ isDeleting: false });
               message.error('Unexpected error. Group level item cannot be deleted.');
             }
           }}

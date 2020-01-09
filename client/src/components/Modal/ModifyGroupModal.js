@@ -8,6 +8,9 @@ const TOKEN = localStorage.getItem('token');
 class ModifyGroupModal extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      isSubmitting: false
+    };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
@@ -18,11 +21,14 @@ class ModifyGroupModal extends Component {
         const { id, level } = this.props.group_level.selected_group_level_item;
 
         try {
+          this.setState({ isSubmitting: true });
           await axios.put(`/api/group_level?level=${level}`, { name, id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
           this.props.onModifySuccess();
+          this.setState({ isSubmitting: false });
           message.success('Group level item has been updated successfully!');
         } catch (err) {
           console.error(err);
+          this.setState({ isSubmitting: false });
           message.error('Unexpected error. Group level item cannot be updated.');
         }
       }
@@ -78,8 +84,9 @@ class ModifyGroupModal extends Component {
           </div>
           <Form.Item>
             <Button
-              type='primary'
               htmlType='submit'
+              loading={this.state.isSubmitting}
+              type='primary'
               style={{ marginRight: '0.5rem' }}
             >
               Save
