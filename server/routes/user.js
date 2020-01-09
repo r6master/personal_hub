@@ -6,13 +6,10 @@ module.exports = app => {
 
   // Get user with matching email
   app.get('/api/user', AUTHENTICATE, async (req, res) => {
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
-    }
-
     try {
-      const user = await query.get_user_without_company_by_value('email', req.query.email);
-      return res.status(200).send(user.rows);
+      const user = await query.get_user_by_value('id', req.query.id);
+      const { password, ...without_password } = user.rows[0];
+      return res.status(200).send(without_password);
     } catch (err) {
       return res.status(400).send(err);
     }
