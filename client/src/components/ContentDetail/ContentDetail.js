@@ -82,7 +82,7 @@ class FileData extends Component {
                 <Typography>Title: {data.scenario_name || 'N/A'}</Typography>
                 <Typography>Description: {data.description || 'N/A'}</Typography>
                 <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
-                <Typography>Creator ID: {data.creator_id || 'N/A'}</Typography>
+                <Typography>Creator: {data.creator_name || 'N/A'}</Typography>
                 <Typography>Time Created: {data.time_created || 'N/A'}</Typography>
               </>
             )
