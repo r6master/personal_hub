@@ -56,7 +56,7 @@ const query = {
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
   delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
-  modify_scenario: (id, name, description) => pool.query('UPDATE scenario SET name = $2, description = $3 WHERE id = $1', [id, name, description]),
+  modify_scenario: (id, name, description, privacy_level) => pool.query('UPDATE scenario SET name = $2, description = $3, privacy_level = $4 WHERE id = $1', [id, name, description, privacy_level]),
   modify_resource: (id, name) => pool.query('UPDATE resource SET name = $2 WHERE id = $1', [id, name]),
   delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
   get_all_users: () => pool.query(`
@@ -135,7 +135,8 @@ const query = {
       ON G3.id = G4.l3_id
       WHERE company_id = $1
       ORDER BY COM.id, G1.id, G2.id, G3.id, G4.id
-    `, [company_id])
+    `, [company_id]),
+  get_privacy_level: () => pool.query('SELECT * FROM privacy_level')
 };
 
 module.exports = query;

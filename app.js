@@ -20,6 +20,7 @@ require('./server/routes/company')(app);
 require('./server/routes/files')(app);
 require('./server/routes/company_group')(app);
 require('./server/routes/group_level')(app);
+require('./server/routes/privacy_level')(app);
 
 app.use((err, req, res, next) => {
   // If error code was not provided, default to status code 500

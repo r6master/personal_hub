@@ -1,17 +1,20 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input, Form, message } from 'antd';
+import { Button, Input, Form, message, Select } from 'antd';
 import { fetchFileList, fetchFileData } from '../../actions';
 
+const { Option } = Select;
 const { TextArea } = Input;
 const TOKEN = localStorage.getItem('token');
+const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class ModifyContent extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isSubmitting: false
+      isSubmitting: false,
+      privacyLevel: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -19,6 +22,8 @@ class ModifyContent extends Component {
   async componentDidMount() {
     let selectedContent;
     const { id, type } = this.props.match.params;
+    const request = await axios.get('/api/privacy_level', AUTHORIZATION);
+    this.setState({ privacyLevel: request.data });
 
     if (type === 'scenario') {
       await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
@@ -41,7 +46,7 @@ class ModifyContent extends Component {
       if (!err) {
         try {
           this.setState({ isSubmitting: true });
-          await axios.put('/api/files', { ...value, id, type }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
           await this.props.fetchFileList(type_id);
           this.setState({ isSubmitting: false });
           this.props.history.push('/contents/list');
@@ -55,8 +60,41 @@ class ModifyContent extends Component {
     });
   }
 
+  renderFieldsForScenario(getFieldDecorator, type, data) {
+    if (type === 'scenario') {
+      return (
+        <>
+          <Form.Item label='Description'>
+            {getFieldDecorator('description', {
+              initialValue: data.description
+            })(
+              <TextArea
+                autoComplete='off'
+                style={{ width: '20rem' }}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Privacy Type'>
+            {getFieldDecorator('privacy_level', {
+              initialValue: data.privacy_level
+            })(
+              <Select
+                notFoundContent={null}
+                style={{ width: '20rem', marginRight: '1rem' }}
+              >
+                {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
+              </Select>
+            )}
+          </Form.Item>
+        </>
+      )
+    }
+  }
+
   render() {
     const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { type } } } = this.props;
+
     if (data) {
       return (
         <div>
@@ -82,23 +120,10 @@ class ModifyContent extends Component {
                 />
               )}
             </Form.Item>
-            {type === 'scenario' ? (
-              <Form.Item label='Description'>
-                {getFieldDecorator('description', {
-                  initialValue: data.description
-                })(
-                  <TextArea
-                    autoComplete='off'
-                    style={{ width: '20rem' }}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-            ) : null}
+            {this.renderFieldsForScenario(getFieldDecorator, type, data)}
             <Form.Item>
               <Button
                 disabled={!isFieldsTouched()}
-                ghost
                 htmlType='submit'
                 loading={this.state.isSubmitting}
                 style={{ marginRight: '0.5rem' }}

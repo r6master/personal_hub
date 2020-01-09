@@ -246,7 +246,7 @@ module.exports = app => {
   });
 
   app.put('/api/files', requireAuth, async (req, res) => {
-    const { name, description, id, type } = req.body
+    const { name, description, id, type, privacy_level } = req.body
 
     if (!id) {
       return res.status(400).send('You must specify the content id');
@@ -254,7 +254,7 @@ module.exports = app => {
 
     try {
       if (type === 'scenario') {
-        await query.modify_scenario(id, name, description);
+        await query.modify_scenario(id, name, description, privacy_level);
       } else {
         await query.modify_resource(id, name);
       }
