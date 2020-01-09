@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Input, Form, message, Modal, Select } from 'antd';
-import { fetchFileList, fetchFileData } from '../../actions';
+import { fetchCompanyGroup, fetchFileList, fetchFileData } from '../../actions';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -36,7 +36,8 @@ class ModifyContent extends Component {
       selectedContent = this.props.file_list.data.find(content => content.id === id);
     }
 
-    this.props.fetchFileData(selectedContent);
+    await this.props.fetchFileData(selectedContent);
+    await this.props.fetchCompanyGroup(this.props.file_data.data.company_id);
   }
 
   handleFormSubmit(e) {
@@ -117,6 +118,7 @@ class ModifyContent extends Component {
           onCancel={this.handleOnCancel}
         >
           <p>Select Groups</p>
+          {console.log(this.props.company_group.data)}
           <Button onClick={this.handleOnCancel}>Close</Button>
         </Modal>
       );
@@ -176,11 +178,12 @@ class ModifyContent extends Component {
   }
 }
 
-function mapStateToProps({ file_data, file_list }) {
+function mapStateToProps({ company_group, file_data, file_list }) {
   return {
+    company_group,
     file_data,
     file_list
   };
 }
 
-export default connect(mapStateToProps, { fetchFileList, fetchFileData })(Form.create({ name: 'modify-content' })(ModifyContent));
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData })(Form.create({ name: 'modify-content' })(ModifyContent));
