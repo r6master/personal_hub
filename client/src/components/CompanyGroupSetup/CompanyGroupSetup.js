@@ -11,6 +11,7 @@ class CompanyGroupSetup extends Component {
     super(props);
     this.state = {
       groupLevel: 0,
+      isSubmitting: false,
       selectedCompanyId: this.props.current_user.data.company_id || 1
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -40,11 +41,14 @@ class CompanyGroupSetup extends Component {
         };
 
         try {
+          this.setState({ isSubmitting: true });
           await axios.post('/api/company_group', formData, { headers: { Authorization: `Bearer ${token}` } });
           await this.props.fetchCompanyGroup(company_id);
+          this.setState({ isSubmitting: false });
           message.success('Company group has been added successfully!');
         } catch (err) {
           console.error(err);
+          this.setState({ isSubmitting: false });
           message.error('Unexpected error. Company group cannot be added');
         }
       }
@@ -127,8 +131,9 @@ class CompanyGroupSetup extends Component {
       return (
         <Form.Item>
           <Button
-            type='primary'
             htmlType='submit'
+            loading={this.state.isSubmitting}
+            type='primary'
           >
             Save
         </Button>
