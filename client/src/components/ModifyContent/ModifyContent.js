@@ -40,7 +40,8 @@ class ModifyContent extends Component {
         this.setState({
           companyGroupDetail: companyGroupDetail.data,
           privacyLevel: privacyLevel.data,
-          scenarioAuth: scenarioAuth.data
+          scenarioAuth: scenarioAuth.data,
+          selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
         });
       } else {
         await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
@@ -131,10 +132,8 @@ class ModifyContent extends Component {
 
   renderGroupLevelTable() {
     const COLUMNS = this.renderGroupColumn();
-    const defaultSelectedRowKeys = this.state.scenarioAuth.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`);
-    const selectedRowKeys = [...defaultSelectedRowKeys, ...this.state.selectedRowKeys];
     const rowSelection = {
-      selectedRowKeys,
+      selectedRowKeys: this.state.selectedRowKeys,
       onChange: selectedRowKeys => {
         this.setState({ selectedRowKeys });
       },
@@ -150,13 +149,14 @@ class ModifyContent extends Component {
           scenario_id
         };
 
-        console.log(formData)
         if (selected) {
           // await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
           console.log('add this item to scenario_auth table');
+          message.success('Scenario has been assigned to this group');
         } else {
           // await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
           console.log('remove this item from scenario_auth table');
+          message.info('Scenario has been removed from this group');
         }
       },
       onSelectAll: (selected, selectedRows, changedRows) => {
@@ -165,9 +165,11 @@ class ModifyContent extends Component {
         if (selected) {
           selectedRows.forEach(({ company_id, l1_id, l2_id, l3_id, l4_id }) => console.log({ company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }));
           console.log('add all items to scenario_auth table');
+          message.success('All scenarios have been assigned to this group');
         } else {
           changedRows.forEach(({ company_id, l1_id, l2_id, l3_id, l4_id }) => console.log({ company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }));
           console.log('remove all items from scenario_auth table');
+          message.info('All scenarios have been removed from this group');
         }
       }
     };
