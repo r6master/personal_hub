@@ -47,7 +47,7 @@ const query = {
         SC.privacy_level = 'PUBLIC'
         OR
         (
-          (SC.privacy_level = 'COMPANY' OR SC.privacy_level = 'GROUP') 
+          (SC.privacy_level = 'COMPANY') 
           AND SC.company_id IN (SELECT company_id FROM users WHERE id = $1)
         )
         OR
