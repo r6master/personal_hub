@@ -16,7 +16,9 @@ class ModifyContent extends Component {
       companyGroupDetail: [],
       isSubmitting: false,
       isVisible: false,
-      privacyLevel: []
+      privacyLevel: [],
+      scenarioAuth: [],
+      selectedRowKeys: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -24,26 +26,27 @@ class ModifyContent extends Component {
   }
 
   async componentDidMount() {
-    let selectedContent;
     const { id, type } = this.props.match.params;
 
-    if (type === 'scenario') {
-      await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-      selectedContent = this.props.file_list.data.find(({ scenario_id }) => scenario_id === id);
-    } else {
-      await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
-      selectedContent = this.props.file_list.data.find(content => content.id === id);
-    }
-
     try {
-      this.props.fetchFileData(selectedContent);
-      this.props.fetchCompanyGroup(this.props.file_data.data.company_id);
       const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
-      const companyGroupDetail = await axios.get(`/api/company_group_level?id=${this.props.file_data.data.company_id}`, AUTHORIZATION);
-      this.setState({
-        companyGroupDetail: companyGroupDetail.data,
-        privacyLevel: privacyLevel.data
-      });
+      if (type === 'scenario') {
+        const fileList = await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
+        const currentScenarioData = fileList.payload.data.find(({ scenario_id }) => scenario_id === id);
+        this.props.fetchFileData(currentScenarioData);
+        await this.props.fetchCompanyGroup(currentScenarioData.company_id);
+        const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.company_id}`, AUTHORIZATION);
+        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.scenario_id}`, AUTHORIZATION);
+        this.setState({
+          companyGroupDetail: companyGroupDetail.data,
+          privacyLevel: privacyLevel.data,
+          scenarioAuth: scenarioAuth.data
+        });
+      } else {
+        await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
+        const currentScenarioData = this.props.file_list.data.find(resource => resource.id === id);
+        this.props.fetchFileData(currentScenarioData);
+      }
     } catch (err) {
       return console.error(err);
     }
@@ -128,9 +131,44 @@ class ModifyContent extends Component {
 
   renderGroupLevelTable() {
     const COLUMNS = this.renderGroupColumn();
+    const defaultSelectedRowKeys = this.state.scenarioAuth.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`);
+    const selectedRowKeys = [...defaultSelectedRowKeys, ...this.state.selectedRowKeys];
     const rowSelection = {
-      onChange: (_x, selectedRows) => {
-        console.log('selectedRows: ', selectedRows);
+      selectedRowKeys,
+      onChange: selectedRowKeys => {
+        this.setState({ selectedRowKeys });
+      },
+      onSelect: async (record, selected) => {
+        const { company_id, l1_id, l2_id, l3_id, l4_id } = record;
+        const { scenario_id } = this.props.file_data.data;
+        const formData = {
+          company_id,
+          l1_id,
+          l2_id,
+          l3_id,
+          l4_id,
+          scenario_id
+        };
+
+        console.log(formData)
+        if (selected) {
+          // await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
+          console.log('add this item to scenario_auth table');
+        } else {
+          // await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+          console.log('remove this item from scenario_auth table');
+        }
+      },
+      onSelectAll: (selected, selectedRows, changedRows) => {
+        const { scenario_id } = this.props.file_data.data;
+
+        if (selected) {
+          selectedRows.forEach(({ company_id, l1_id, l2_id, l3_id, l4_id }) => console.log({ company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }));
+          console.log('add all items to scenario_auth table');
+        } else {
+          changedRows.forEach(({ company_id, l1_id, l2_id, l3_id, l4_id }) => console.log({ company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }));
+          console.log('remove all items from scenario_auth table');
+        }
       }
     };
 
@@ -139,7 +177,7 @@ class ModifyContent extends Component {
         columns={COLUMNS}
         dataSource={this.state.companyGroupDetail}
         pagination={{ pageSize: 10 }}
-        rowKey={record => `${record.id}-${record.group_l1}-${record.group_l2}-${record.group_l3}-${record.group_l4}`}
+        rowKey={record => `${record.l1_id}${record.l2_id}${record.l3_id}${record.l4_id}`}
         rowSelection={rowSelection}
         size='middle'
         tableLayout={undefined}
