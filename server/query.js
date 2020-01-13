@@ -22,6 +22,7 @@ const query = {
   get_custom_scenario_auth: id => pool.query('SELECT scenario_id, user_id, role, email, first_name, last_name FROM custom_scenario_auth AS CS LEFT OUTER JOIN users AS USR ON USR.id = CS.user_id WHERE scenario_id = $1', [id]),
   create_custom_scenario_auth: (scenario_id, user_id, role) => pool.query('INSERT INTO custom_scenario_auth (scenario_id, user_id, role) VALUES ($1, $2, $3)', [scenario_id, user_id, role]),
   delete_custom_scenario_auth: (scenario_id, user_id) => pool.query('DELETE FROM custom_scenario_auth WHERE scenario_id = $1 AND user_id = $2', [scenario_id, user_id]),
+  modify_custom_scenario_auth_role: (scenario_id, user_id, role) => pool.query('UPDATE custom_scenario_auth SET role = $3 WHERE scenario_id = $1 AND user_id = $2', [scenario_id, user_id, role]),
   get_scenario_auth: id => pool.query('SELECT * FROM scenario_auth WHERE scenario_id = $1', [id]),
   create_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) => pool.query('INSERT INTO scenario_auth (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) VALUES ($1, $2, $3, $4, $5, $6)', [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   delete_scenario_auth: (scenario_id, company_id) => pool.query('DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2', [scenario_id, company_id]),
@@ -35,18 +36,17 @@ const query = {
     AND (l4_id = $6 OR l4_id IS NULL)
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_all_scenario_list: () => pool.query(`
-    SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, group_l1, group_l2, group_l3, group_l4 
+    SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, l1_id, l2_id, l3_id, l4_id 
     FROM scenario AS SC 
+    LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
     LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id 
-    LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id
     ORDER BY SC.id`),
   get_accessible_scenario_per_user: user_id => pool.query(`
-    SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, group_l1, group_l2, group_l3, group_l4
+    SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, l1_id, l2_id, l3_id, l4_id
       FROM scenario AS SC
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
       LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id  
-      LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id  
       WHERE
         SC.privacy_level = 'PUBLIC'
         OR

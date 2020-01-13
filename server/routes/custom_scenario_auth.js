@@ -32,6 +32,22 @@ module.exports = app => {
     }
   });
 
+  app.put('/api/custom_scenario_auth', AUTHENTICATE, async (req, res) => {
+    const { scenario_id, user_id, role } = req.body;
+
+    if (!scenario_id) {
+      return res.status(400).send('Scenario ID is required');
+    }
+
+    try {
+      await query.modify_custom_scenario_auth_role(scenario_id, user_id, role);
+      return res.status(200).send('Custom auth has been modified');
+    } catch (err) {
+      console.error(err)
+      return res.status(400).send(err);
+    }
+  });
+
   app.delete('/api/custom_scenario_auth', AUTHENTICATE, async (req, res) => {
     const { scenario_id, user_id } = req.body;
 

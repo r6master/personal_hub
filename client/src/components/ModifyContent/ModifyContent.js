@@ -189,7 +189,29 @@ class ModifyContent extends Component {
       { title: 'First Name', dataIndex: 'first_name', key: 'first_name' },
       { title: 'Last Name', dataIndex: 'last_name', key: 'last_name' },
       { title: 'Email', dataIndex: 'email', key: 'email' },
-      { title: 'Role', dataIndex: 'role', key: 'role' },
+      {
+        title: 'Role',
+        key: 'role',
+        width: '5%',
+        render: ({ user_id, first_name, role }) => (
+          <Select
+            defaultValue={role}
+            style={{ width: '8rem' }}
+            onSelect={async value => {
+              try {
+                await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.scenario_id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                message.success(`Successfully updated ${first_name}'s role`);
+              } catch (err) {
+                console.error(err);
+                message.error(err.response.statusText);
+              }
+            }}
+          >
+            <Option value='CREATOR'>CREATOR</Option>
+            <Option value='VIEWER'>VIEWER</Option>
+          </Select>
+        )
+      },
       {
         title: '',
         key: 'action',
