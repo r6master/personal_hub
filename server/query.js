@@ -34,18 +34,19 @@ const query = {
     AND (l3_id = $5 OR l3_id IS NULL)
     AND (l4_id = $6 OR l4_id IS NULL)
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
-  get_all_scenario_list: () => pool.query(`SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description FROM scenario AS SC LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id ORDER BY SC.id`),
+  get_all_scenario_list: () => pool.query(`
+    SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, group_l1, group_l2, group_l3, group_l4 
+    FROM scenario AS SC 
+    LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id 
+    LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id
+    ORDER BY SC.id`),
   get_accessible_scenario_per_user: user_id => pool.query(`
     SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, group_l1, group_l2, group_l3, group_l4
       FROM scenario AS SC
-      LEFT OUTER JOIN scenario_auth AS SA
-        ON SC.id = SA.scenario_id
-      LEFT OUTER JOIN custom_scenario_auth AS CA
-        ON SC.id = CA.scenario_id
-      LEFT OUTER JOIN users AS USR
-        ON SC.creator_id::integer = USR.id  
-      LEFT OUTER JOIN user_group_role AS UGR	
-	      ON USR.id = UGR.user_id  
+      LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
+      LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
+      LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id  
+      LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id  
       WHERE
         SC.privacy_level = 'PUBLIC'
         OR
