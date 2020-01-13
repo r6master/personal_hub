@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input, Form, message, Modal, Select, Table } from 'antd';
+import { Button, Icon, Input, Form, message, Modal, Popconfirm, Select, Table } from 'antd';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
 
 const { Option } = Select;
@@ -14,6 +14,7 @@ class ModifyContent extends Component {
     super(props);
     this.state = {
       companyGroupDetail: [],
+      customScenarioAuth: [],
       isSubmitting: false,
       isVisible: false,
       privacyLevel: [],
@@ -38,8 +39,10 @@ class ModifyContent extends Component {
         await this.props.fetchCompanyGroup(currentScenarioData.company_id);
         const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.company_id}`, AUTHORIZATION);
         const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.scenario_id}`, AUTHORIZATION);
+        const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.scenario_id}`, AUTHORIZATION);
         this.setState({
           companyGroupDetail: companyGroupDetail.data,
+          customScenarioAuth: customScenarioAuth.data,
           privacyLevel: privacyLevel.data,
           scenarioAuth: scenarioAuth.data,
           selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
@@ -128,6 +131,7 @@ class ModifyContent extends Component {
                 filterOption={(input, option) => option.key.includes(input.toLowerCase())}
                 loading={this.props.users.is_fetching}
                 notFoundContent={null}
+                onSelect={value => console.log(value)}
                 placeholder='Search Email'
                 showSearch
                 showArrow={false}
@@ -145,19 +149,53 @@ class ModifyContent extends Component {
 
   renderCustomAuthUsersTable() {
     const COLUMNS = [
-      { title: 'ID', dataIndex: 'id', key: 'id' },
+      { title: 'User ID', dataIndex: 'user_id', key: 'user_id' },
       { title: 'First Name', dataIndex: 'first_name', key: 'first_name' },
       { title: 'Last Name', dataIndex: 'last_name', key: 'last_name' },
       { title: 'Email', dataIndex: 'email', key: 'email' },
-      { title: 'Role', dataIndex: 'role', key: 'role' }
+      { title: 'Role', dataIndex: 'role', key: 'role' },
+      {
+        title: '',
+        key: 'action',
+        width: '5%',
+        render: data => {
+          return (
+            <Popconfirm
+              title={`Are you sure you want to remove this user from custom auth?`}
+              placement='left'
+              okText='Yes'
+              cancelText='No'
+              icon={<Icon type='question-circle-o' />}
+              onConfirm={() => console.log(data)}
+            // onConfirm={async () => {
+            //   try {
+            //     await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
+            //     await this.props.fetchUsersList(this.props.current_user.data.company_id);
+            //     message.success(`${data.first_name} has been removed from the company`);
+            //   } catch (err) {
+            //     console.error(err);
+            //     message.error(err.response.data);
+            //   }
+            // }}
+            >
+              <Button
+                ghost
+                type='danger'
+                icon='close'
+                shape='circle'
+              />
+            </Popconfirm>
+          );
+        }
+      }
     ];
 
     return (
       <Table
         columns={COLUMNS}
-        dataSource={this.props.users.data}
+        dataSource={this.state.customScenarioAuth}
         pagination={{ pageSize: 10 }}
-        rowKey={record => record.id}
+        rowKey={record => record.user_id}
         size='middle'
         tableLayout={undefined}
       />

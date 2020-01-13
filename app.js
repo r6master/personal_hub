@@ -22,6 +22,7 @@ require('./server/routes/company_group')(app);
 require('./server/routes/group_level')(app);
 require('./server/routes/privacy_level')(app);
 require('./server/routes/scenario_auth')(app);
+require('./server/routes/custom_scenario_auth')(app);
 
 app.use((err, req, res, next) => {
   // If error code was not provided, default to status code 500
