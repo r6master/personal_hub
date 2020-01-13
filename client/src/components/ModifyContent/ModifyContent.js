@@ -150,25 +150,30 @@ class ModifyContent extends Component {
         };
 
         if (selected) {
-          // await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
-          console.log('add this item to scenario_auth table');
+          await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
           message.success('Scenario has been assigned to this group');
         } else {
-          // await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
-          console.log('remove this item from scenario_auth table');
+          await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
           message.info('Scenario has been removed from this group');
         }
       },
-      onSelectAll: (selected, selectedRows, changedRows) => {
+      onSelectAll: (selected, _selectedRows, changedRows) => {
         const { scenario_id } = this.props.file_data.data;
 
         if (selected) {
-          selectedRows.forEach(({ company_id, l1_id, l2_id, l3_id, l4_id }) => console.log({ company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }));
-          console.log('add all items to scenario_auth table');
+          changedRows.forEach(async ({ company_id, l1_id, l2_id, l3_id, l4_id }) => {
+            await axios.post('/api/scenario_auth', { company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }, AUTHORIZATION);
+          });
           message.success('All scenarios have been assigned to this group');
         } else {
-          changedRows.forEach(({ company_id, l1_id, l2_id, l3_id, l4_id }) => console.log({ company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }));
-          console.log('remove all items from scenario_auth table');
+          changedRows.forEach(async ({ company_id, l1_id, l2_id, l3_id, l4_id }) => {
+            await axios.delete(
+              '/api/scenario_auth',
+              {
+                headers: { Authorization: `Bearer ${TOKEN}` },
+                data: { formData: { company_id, l1_id, l2_id, l3_id, l4_id, scenario_id } }
+              });
+          });
           message.info('All scenarios have been removed from this group');
         }
       }

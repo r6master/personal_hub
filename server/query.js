@@ -21,18 +21,15 @@ const query = {
   get_company_list: () => pool.query('SELECT * FROM company'),
   get_scenario_auth: id => pool.query('SELECT * FROM scenario_auth WHERE scenario_id = $1', [id]),
   create_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) => pool.query('INSERT INTO scenario_auth (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) VALUES ($1, $2, $3, $4, $5, $6)', [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
-  // delete_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) => pool.query(`
-  // DO $$
-  // BEGIN
-  //   IF ($3 = NULL) THEN DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2
-  //   ELSIF ($4 IS NULL) THEN DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2 AND l1_id = $3
-  //   ELSIF ($5 IS NULL) THEN DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2 AND l1_id = $3 AND l2_id = $4
-  //   ELSIF ($6 IS NULL) THEN DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2 AND l1_id = $3 AND l2_id = $4 AND l3_id = $5
-  //   ELSE DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2 AND l1_id = $3 AND l2_id = $4 AND l3_id = $5 AND l4_id = $6;
-  //   END IF;
-  // END
-  // $$  
-  // `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
+  delete_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) => pool.query(`
+    DELETE FROM scenario_auth
+    WHERE scenario_id = $1
+    AND company_id = $2
+    AND (l1_id = $3 OR l1_id IS NULL)
+    AND (l2_id = $4 OR l2_id IS NULL)
+    AND (l3_id = $5 OR l3_id IS NULL)
+    AND (l4_id = $6 OR l4_id IS NULL)
+  `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_all_scenario_list: () => pool.query(`SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description FROM scenario AS SC LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id ORDER BY SC.id`),
   get_accessible_scenario_per_user: user_id => pool.query(`
     SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description
