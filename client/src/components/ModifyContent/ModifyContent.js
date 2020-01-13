@@ -1,8 +1,9 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input, Form, message, Modal, Select } from 'antd';
-import { fetchCompanyGroup, fetchFileList, fetchFileData } from '../../actions';
+import { Button, Icon, Input, Form, message, Modal, Popconfirm, Select, Table } from 'antd';
+import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
+import Loader from '../Loader';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -13,9 +14,14 @@ class ModifyContent extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      companyGroupDetail: [],
+      customScenarioAuth: [],
+      isFetching: false,
       isSubmitting: false,
       isVisible: false,
-      privacyLevel: []
+      privacyLevel: [],
+      scenarioAuth: [],
+      selectedRowKeys: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -23,21 +29,36 @@ class ModifyContent extends Component {
   }
 
   async componentDidMount() {
-    let selectedContent;
     const { id, type } = this.props.match.params;
-    const request = await axios.get('/api/privacy_level', AUTHORIZATION);
-    this.setState({ privacyLevel: request.data });
+    this.setState({ isFetching: true });
 
-    if (type === 'scenario') {
-      await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-      selectedContent = this.props.file_list.data.find(({ scenario_id }) => scenario_id === id);
-    } else {
-      await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
-      selectedContent = this.props.file_list.data.find(content => content.id === id);
+    try {
+      await this.props.fetchUsersList();
+      const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
+      if (type === 'scenario') {
+        const fileList = await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
+        const currentScenarioData = fileList.payload.data.find(({ scenario_id }) => scenario_id === id);
+        this.props.fetchFileData(currentScenarioData);
+        await this.props.fetchCompanyGroup(currentScenarioData.company_id);
+        const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.company_id}`, AUTHORIZATION);
+        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.scenario_id}`, AUTHORIZATION);
+        const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.scenario_id}`, AUTHORIZATION);
+        this.setState({
+          companyGroupDetail: companyGroupDetail.data,
+          customScenarioAuth: customScenarioAuth.data,
+          isFetching: false,
+          privacyLevel: privacyLevel.data,
+          scenarioAuth: scenarioAuth.data,
+          selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
+        });
+      } else {
+        await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
+        const currentScenarioData = this.props.file_list.data.find(resource => resource.id === id);
+        this.props.fetchFileData(currentScenarioData);
+      }
+    } catch (err) {
+      return console.error(err);
     }
-
-    await this.props.fetchFileData(selectedContent);
-    await this.props.fetchCompanyGroup(this.props.file_data.data.company_id);
   }
 
   handleFormSubmit(e) {
@@ -49,6 +70,14 @@ class ModifyContent extends Component {
 
       if (!err) {
         try {
+          if (value.privacy_level === 'PUBLIC' || value.privacy_level === 'COMPANY') {
+            await axios.delete(
+              '/api/scenario_auth',
+              {
+                headers: { Authorization: `Bearer ${TOKEN}` },
+                data: { formData: { company_id: data.company_id, scenario_id: data.scenario_id } }
+              });
+          }
           this.setState({ isSubmitting: true });
           await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
           await this.props.fetchFileList(type_id);
@@ -100,9 +129,184 @@ class ModifyContent extends Component {
               </Select>
             )}
           </Form.Item>
+          <Form.Item label='Custom Auth Users'>
+            {getFieldDecorator('custom_auth_users', {})(
+              <Select
+                filterOption={(input, option) => option.key.includes(input.toLowerCase())}
+                loading={this.props.users.is_fetching}
+                notFoundContent={null}
+                onSelect={async (value, { props }) => {
+                  this.setState({ isFetching: true });
+                  try {
+                    await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.scenario_id, user_id: value, role: 'VIEWER' }, AUTHORIZATION);
+                    this.setState({
+                      customScenarioAuth: [
+                        ...this.state.customScenarioAuth,
+                        {
+                          scenario_id: this.props.file_data.data.scenario_id,
+                          user_id: value,
+                          role: 'VIEWER',
+                          email: props.children,
+                          first_name: props.firstname,
+                          last_name: props.lastname
+                        }
+                      ],
+                      isFetching: false
+                    });
+                    message.success('Custom auth has been added to this user');
+                  } catch (err) {
+                    console.error(err);
+                    message.error('Something went wrong! Custom auth could not be added to this user');
+                  }
+                }}
+                placeholder='Search Email'
+                showSearch
+                showArrow={false}
+                style={{ width: '20rem', marginRight: '1rem' }}
+              >
+                {this.props.users.data.filter(({ role }) => role !== 'ADMIN').map(({ id, email, first_name, last_name }) => (
+                  <Option
+                    firstname={first_name}
+                    key={email}
+                    lastname={last_name}
+                    value={id}
+                  >
+                    {email}
+                  </Option>
+                ))}
+              </Select>
+            )}
+          </Form.Item>
+          {this.renderCustomAuthUsersTable()}
         </>
       )
     }
+  }
+
+  renderCustomAuthUsersTable() {
+    const COLUMNS = [
+      { title: 'User ID', dataIndex: 'user_id', key: 'user_id' },
+      { title: 'First Name', dataIndex: 'first_name', key: 'first_name' },
+      { title: 'Last Name', dataIndex: 'last_name', key: 'last_name' },
+      { title: 'Email', dataIndex: 'email', key: 'email' },
+      { title: 'Role', dataIndex: 'role', key: 'role' },
+      {
+        title: '',
+        key: 'action',
+        width: '5%',
+        render: data => {
+          return (
+            <Popconfirm
+              title={`Are you sure you want to remove this user from custom auth?`}
+              placement='left'
+              okText='Yes'
+              cancelText='No'
+              icon={<Icon type='question-circle-o' />}
+              onConfirm={async () => {
+                this.setState({ isFetching: true });
+                try {
+                  await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
+                  this.setState({
+                    customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
+                    isFetching: false
+                  });
+                  message.success(`${data.first_name} has been removed from the company`);
+                } catch (err) {
+                  console.error(err);
+                  message.error(err.response.data);
+                }
+              }}
+            >
+              <Button
+                ghost
+                type='danger'
+                icon='close'
+                shape='circle'
+              />
+            </Popconfirm>
+          );
+        }
+      }
+    ];
+
+    return (
+      <Table
+        columns={COLUMNS}
+        dataSource={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
+        loading={this.state.isFetching}
+        pagination={{ pageSize: 10 }}
+        rowKey={record => record.user_id}
+        size='middle'
+        tableLayout={undefined}
+      />
+    )
+  }
+
+  renderGroupColumn() {
+    return this.props.company_group.data.map(({ level, name }) => (
+      {
+        title: name,
+        dataIndex: `group_l${level}`,
+        key: `group_l${level}`,
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a[`group_l${level}`] > b[`group_l${level}`] ? 1 : -1
+      }
+    ));
+  }
+
+  renderGroupLevelTable() {
+    const COLUMNS = this.renderGroupColumn();
+    const rowSelection = {
+      selectedRowKeys: this.state.selectedRowKeys,
+      onChange: selectedRowKeys => {
+        this.setState({ selectedRowKeys });
+      },
+      onSelect: async (record, selected) => {
+        const { company_id, l1_id, l2_id, l3_id, l4_id } = record;
+        const { scenario_id } = this.props.file_data.data;
+        const formData = { company_id, l1_id, l2_id, l3_id, l4_id, scenario_id };
+
+        if (selected) {
+          await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
+          message.success('Scenario has been assigned to this group');
+        } else {
+          await axios.delete('/api/scenario_auth_group', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+          message.info('Scenario has been removed from this group');
+        }
+      },
+      onSelectAll: (selected, _selectedRows, changedRows) => {
+        const { scenario_id } = this.props.file_data.data;
+
+        if (selected) {
+          changedRows.forEach(async ({ company_id, l1_id, l2_id, l3_id, l4_id }) => {
+            await axios.post('/api/scenario_auth', { company_id, l1_id, l2_id, l3_id, l4_id, scenario_id }, AUTHORIZATION);
+          });
+          message.success('All scenarios have been assigned to this group');
+        } else {
+          changedRows.forEach(async ({ company_id, l1_id, l2_id, l3_id, l4_id }) => {
+            await axios.delete(
+              '/api/scenario_auth_group',
+              {
+                headers: { Authorization: `Bearer ${TOKEN}` },
+                data: { formData: { company_id, l1_id, l2_id, l3_id, l4_id, scenario_id } }
+              });
+          });
+          message.info('All scenarios have been removed from this group');
+        }
+      }
+    };
+
+    return (
+      <Table
+        columns={COLUMNS}
+        dataSource={this.state.companyGroupDetail}
+        pagination={{ pageSize: 10 }}
+        rowKey={record => `${record.l1_id}${record.l2_id}${record.l3_id}${record.l4_id}`}
+        rowSelection={rowSelection}
+        size='middle'
+        tableLayout={undefined}
+      />
+    );
   }
 
   renderModal() {
@@ -118,7 +322,7 @@ class ModifyContent extends Component {
           onCancel={this.handleOnCancel}
         >
           <p>Select Groups</p>
-          {console.log(this.props.company_group.data)}
+          {this.renderGroupLevelTable()}
           <Button onClick={this.handleOnCancel}>Close</Button>
         </Modal>
       );
@@ -129,6 +333,9 @@ class ModifyContent extends Component {
 
   render() {
     const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { type } } } = this.props;
+    if (this.props.users.is_fetching) {
+      return <Loader />;
+    }
 
     if (data) {
       return (
@@ -174,16 +381,30 @@ class ModifyContent extends Component {
       );
     }
 
-    return null;
+    return (
+      <div>
+        <Button
+          ghost
+          icon='arrow-left'
+          onClick={() => this.props.history.push('/contents/list')}
+          style={{ marginBottom: '1rem' }}
+          type='primary'
+        >
+          List
+        </Button>
+        <h1>You don't have access to this content</h1>
+      </div>
+    );
   }
 }
 
-function mapStateToProps({ company_group, file_data, file_list }) {
+function mapStateToProps({ company_group, file_data, file_list, users }) {
   return {
     company_group,
     file_data,
-    file_list
+    file_list,
+    users
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData })(Form.create({ name: 'modify-content' })(ModifyContent));
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList })(Form.create({ name: 'modify-content' })(ModifyContent));

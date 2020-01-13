@@ -35,6 +35,7 @@ class LoginForm extends Component {
         await this.props.userLogin(formData, () => {
           window.location.href = '/home';
         });
+        this.setState({ isSubmitting: false });
       }
     });
   };
