@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Icon, Input, Form, message, Modal, Popconfirm, Select, Table } from 'antd';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
+import Loader from '../Loader';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -15,6 +16,7 @@ class ModifyContent extends Component {
     this.state = {
       companyGroupDetail: [],
       customScenarioAuth: [],
+      isFetching: false,
       isSubmitting: false,
       isVisible: false,
       privacyLevel: [],
@@ -28,6 +30,7 @@ class ModifyContent extends Component {
 
   async componentDidMount() {
     const { id, type } = this.props.match.params;
+    this.setState({ isFetching: true });
 
     try {
       await this.props.fetchUsersList();
@@ -43,6 +46,7 @@ class ModifyContent extends Component {
         this.setState({
           companyGroupDetail: companyGroupDetail.data,
           customScenarioAuth: customScenarioAuth.data,
+          isFetching: false,
           privacyLevel: privacyLevel.data,
           scenarioAuth: scenarioAuth.data,
           selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
@@ -131,13 +135,45 @@ class ModifyContent extends Component {
                 filterOption={(input, option) => option.key.includes(input.toLowerCase())}
                 loading={this.props.users.is_fetching}
                 notFoundContent={null}
-                onSelect={value => console.log(value)}
+                onSelect={async (value, { props }) => {
+                  this.setState({ isFetching: true });
+                  try {
+                    await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.scenario_id, user_id: value, role: 'VIEWER' }, AUTHORIZATION);
+                    this.setState({
+                      customScenarioAuth: [
+                        ...this.state.customScenarioAuth,
+                        {
+                          scenario_id: this.props.file_data.data.scenario_id,
+                          user_id: value,
+                          role: 'VIEWER',
+                          email: props.children,
+                          first_name: props.firstname,
+                          last_name: props.lastname
+                        }
+                      ],
+                      isFetching: false
+                    });
+                    message.success('Custom auth has been added to this user');
+                  } catch (err) {
+                    console.error(err);
+                    message.error('Something went wrong! Custom auth could not be added to this user');
+                  }
+                }}
                 placeholder='Search Email'
                 showSearch
                 showArrow={false}
                 style={{ width: '20rem', marginRight: '1rem' }}
               >
-                {this.props.users.data.filter(({ company_id, role }) => company_id !== null && role !== 'ADMIN').map(({ id, email }) => <Option key={email} value={id}>{email}</Option>)}
+                {this.props.users.data.filter(({ company_id, role }) => company_id !== null && role !== 'ADMIN').map(({ id, email, first_name, last_name }) => (
+                  <Option
+                    firstname={first_name}
+                    key={email}
+                    lastname={last_name}
+                    value={id}
+                  >
+                    {email}
+                  </Option>
+                ))}
               </Select>
             )}
           </Form.Item>
@@ -166,17 +202,20 @@ class ModifyContent extends Component {
               okText='Yes'
               cancelText='No'
               icon={<Icon type='question-circle-o' />}
-              onConfirm={() => console.log(data)}
-            // onConfirm={async () => {
-            //   try {
-            //     await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
-            //     await this.props.fetchUsersList(this.props.current_user.data.company_id);
-            //     message.success(`${data.first_name} has been removed from the company`);
-            //   } catch (err) {
-            //     console.error(err);
-            //     message.error(err.response.data);
-            //   }
-            // }}
+              onConfirm={async () => {
+                this.setState({ isFetching: true });
+                try {
+                  await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
+                  this.setState({
+                    customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
+                    isFetching: false
+                  });
+                  message.success(`${data.first_name} has been removed from the company`);
+                } catch (err) {
+                  console.error(err);
+                  message.error(err.response.data);
+                }
+              }}
             >
               <Button
                 ghost
@@ -193,7 +232,8 @@ class ModifyContent extends Component {
     return (
       <Table
         columns={COLUMNS}
-        dataSource={this.state.customScenarioAuth}
+        dataSource={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
+        loading={this.state.isFetching}
         pagination={{ pageSize: 10 }}
         rowKey={record => record.user_id}
         size='middle'
@@ -293,6 +333,9 @@ class ModifyContent extends Component {
 
   render() {
     const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { type } } } = this.props;
+    if (this.props.users.is_fetching) {
+      return <Loader />;
+    }
 
     if (data) {
       return (
@@ -338,7 +381,20 @@ class ModifyContent extends Component {
       );
     }
 
-    return null;
+    return (
+      <div>
+        <Button
+          ghost
+          icon='arrow-left'
+          onClick={() => this.props.history.push('/contents/list')}
+          style={{ marginBottom: '1rem' }}
+          type='primary'
+        >
+          List
+        </Button>
+        <h1>You don't have access to this content</h1>
+      </div>
+    );
   }
 }
 
