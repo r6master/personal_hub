@@ -62,6 +62,14 @@ class ModifyContent extends Component {
 
       if (!err) {
         try {
+          if (value.privacy_level === 'PUBLIC' || value.privacy_level === 'COMPANY') {
+            await axios.delete(
+              '/api/scenario_auth',
+              {
+                headers: { Authorization: `Bearer ${TOKEN}` },
+                data: { formData: { company_id: data.company_id, scenario_id: data.scenario_id } }
+              });
+          }
           this.setState({ isSubmitting: true });
           await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
           await this.props.fetchFileList(type_id);
@@ -140,20 +148,13 @@ class ModifyContent extends Component {
       onSelect: async (record, selected) => {
         const { company_id, l1_id, l2_id, l3_id, l4_id } = record;
         const { scenario_id } = this.props.file_data.data;
-        const formData = {
-          company_id,
-          l1_id,
-          l2_id,
-          l3_id,
-          l4_id,
-          scenario_id
-        };
+        const formData = { company_id, l1_id, l2_id, l3_id, l4_id, scenario_id };
 
         if (selected) {
           await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
           message.success('Scenario has been assigned to this group');
         } else {
-          await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+          await axios.delete('/api/scenario_auth_group', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
           message.info('Scenario has been removed from this group');
         }
       },
@@ -168,7 +169,7 @@ class ModifyContent extends Component {
         } else {
           changedRows.forEach(async ({ company_id, l1_id, l2_id, l3_id, l4_id }) => {
             await axios.delete(
-              '/api/scenario_auth',
+              '/api/scenario_auth_group',
               {
                 headers: { Authorization: `Bearer ${TOKEN}` },
                 data: { formData: { company_id, l1_id, l2_id, l3_id, l4_id, scenario_id } }

@@ -21,7 +21,8 @@ const query = {
   get_company_list: () => pool.query('SELECT * FROM company'),
   get_scenario_auth: id => pool.query('SELECT * FROM scenario_auth WHERE scenario_id = $1', [id]),
   create_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) => pool.query('INSERT INTO scenario_auth (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) VALUES ($1, $2, $3, $4, $5, $6)', [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
-  delete_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) => pool.query(`
+  delete_scenario_auth: (scenario_id, company_id) => pool.query('DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2', [scenario_id, company_id]),
+  delete_scenario_auth_group: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) => pool.query(`
     DELETE FROM scenario_auth
     WHERE scenario_id = $1
     AND company_id = $2
