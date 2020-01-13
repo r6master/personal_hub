@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Input, Form, message, Modal, Select, Table } from 'antd';
-import { fetchCompanyGroup, fetchFileList, fetchFileData } from '../../actions';
+import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -29,6 +29,7 @@ class ModifyContent extends Component {
     const { id, type } = this.props.match.params;
 
     try {
+      await this.props.fetchUsersList();
       const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
       if (type === 'scenario') {
         const fileList = await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
@@ -121,9 +122,46 @@ class ModifyContent extends Component {
               </Select>
             )}
           </Form.Item>
+          <Form.Item label='Custom Auth Users'>
+            {getFieldDecorator('custom_auth_users', {})(
+              <Select
+                filterOption={(input, option) => option.key.includes(input.toLowerCase())}
+                loading={this.props.users.is_fetching}
+                notFoundContent={null}
+                placeholder='Search Email'
+                showSearch
+                showArrow={false}
+                style={{ width: '20rem', marginRight: '1rem' }}
+              >
+                {this.props.users.data.filter(({ company_id, role }) => company_id !== null && role !== 'ADMIN').map(({ id, email }) => <Option key={email} value={id}>{email}</Option>)}
+              </Select>
+            )}
+          </Form.Item>
+          {this.renderCustomAuthUsersTable()}
         </>
       )
     }
+  }
+
+  renderCustomAuthUsersTable() {
+    const COLUMNS = [
+      { title: 'ID', dataIndex: 'id', key: 'id' },
+      { title: 'First Name', dataIndex: 'first_name', key: 'first_name' },
+      { title: 'Last Name', dataIndex: 'last_name', key: 'last_name' },
+      { title: 'Email', dataIndex: 'email', key: 'email' },
+      { title: 'Role', dataIndex: 'role', key: 'role' }
+    ];
+
+    return (
+      <Table
+        columns={COLUMNS}
+        dataSource={this.props.users.data}
+        pagination={{ pageSize: 10 }}
+        rowKey={record => record.id}
+        size='middle'
+        tableLayout={undefined}
+      />
+    )
   }
 
   renderGroupColumn() {
@@ -266,12 +304,13 @@ class ModifyContent extends Component {
   }
 }
 
-function mapStateToProps({ company_group, file_data, file_list }) {
+function mapStateToProps({ company_group, file_data, file_list, users }) {
   return {
     company_group,
     file_data,
-    file_list
+    file_list,
+    users
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData })(Form.create({ name: 'modify-content' })(ModifyContent));
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList })(Form.create({ name: 'modify-content' })(ModifyContent));
