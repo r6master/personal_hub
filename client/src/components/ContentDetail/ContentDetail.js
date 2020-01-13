@@ -99,6 +99,7 @@ class FileData extends Component {
   }
 
   render() {
+    console.log(this.props.file_data.data)
     return (
       <>
         {this.renderSelectedContentData()}
