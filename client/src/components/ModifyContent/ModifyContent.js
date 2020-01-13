@@ -164,7 +164,7 @@ class ModifyContent extends Component {
                 showArrow={false}
                 style={{ width: '20rem', marginRight: '1rem' }}
               >
-                {this.props.users.data.filter(({ company_id, role }) => company_id !== null && role !== 'ADMIN').map(({ id, email, first_name, last_name }) => (
+                {this.props.users.data.filter(({ role }) => role !== 'ADMIN').map(({ id, email, first_name, last_name }) => (
                   <Option
                     firstname={first_name}
                     key={email}
