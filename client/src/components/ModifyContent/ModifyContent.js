@@ -21,6 +21,7 @@ class ModifyContent extends Component {
       isVisible: false,
       privacyLevel: [],
       scenarioAuth: [],
+      scenarioAuthChanged: false,
       selectedRowKeys: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -293,7 +294,7 @@ class ModifyContent extends Component {
     const COLUMNS = this.renderGroupColumn();
     const rowSelection = {
       selectedRowKeys: this.state.selectedRowKeys,
-      onChange: selectedRowKeys => this.setState({ selectedRowKeys }),
+      onChange: selectedRowKeys => this.setState({ selectedRowKeys, scenarioAuthChanged: true }),
       onSelect: (_record, _selected, selectedRows) => this.setState({ scenarioAuth: selectedRows }),
       onSelectAll: (_selected, selectedRows) => this.setState({ scenarioAuth: selectedRows })
     };
@@ -367,7 +368,7 @@ class ModifyContent extends Component {
             {this.renderFieldsForScenario(getFieldDecorator, type, data)}
             <Form.Item>
               <Button
-                disabled={!isFieldsTouched()}
+                disabled={!this.state.scenarioAuthChanged && !isFieldsTouched()}
                 htmlType='submit'
                 loading={this.state.isSubmitting}
                 style={{ marginRight: '0.5rem' }}
