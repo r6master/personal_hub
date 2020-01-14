@@ -67,17 +67,21 @@ class ModifyContent extends Component {
       const { file_data: { data }, file_list: { type_id } } = this.props;
       const id = data.scenario_id || data.id;
       const type = data.scenario_id ? 'scenario' : 'resource';
+      const formData = { company_id: data.company_id, scenario_id: data.scenario_id };
 
       if (!err) {
         try {
-          if (value.privacy_level === 'PUBLIC' || value.privacy_level === 'COMPANY') {
-            await axios.delete(
-              '/api/scenario_auth',
-              {
-                headers: { Authorization: `Bearer ${TOKEN}` },
-                data: { formData: { company_id: data.company_id, scenario_id: data.scenario_id } }
-              });
+          await axios.delete('/api/scenario_auth_group', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+
+          if (value.privacy_level === 'PUBLIC') {
+            await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
           }
+
+          if (value.privacy_level === 'COMPANY') {
+            await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+            await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
+          }
+
           this.setState({ isSubmitting: true });
           await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
           await this.props.fetchFileList(type_id);
