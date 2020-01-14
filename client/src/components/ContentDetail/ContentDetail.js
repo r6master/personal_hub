@@ -89,8 +89,8 @@ class FileData extends Component {
             : (
               <>
                 <Typography>Title: {data.name}</Typography>
-                <Typography>Type: {data.type}</Typography>
-                <Typography>Class: {data.class}</Typography>
+                <Typography>Type: {data.type_name}</Typography>
+                <Typography>Classname: {data.class_name}</Typography>
               </>
             )}
         </Card >

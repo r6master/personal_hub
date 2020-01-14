@@ -103,6 +103,8 @@ class ModifyContent extends Component {
 
   renderFieldsForScenario(getFieldDecorator, type, data) {
     if (type === 'scenario') {
+      const customScenarioAuthUserId = this.state.customScenarioAuth.map(({ user_id }) => user_id);
+      const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) => role !== 'ADMIN' && customScenarioAuthUserId.indexOf(id) < 0);
       return (
         <>
           <Form.Item label='Description'>
@@ -164,7 +166,7 @@ class ModifyContent extends Component {
                 showArrow={false}
                 style={{ width: '20rem', marginRight: '1rem' }}
               >
-                {this.props.users.data.filter(({ role }) => role !== 'ADMIN').map(({ id, email, first_name, last_name }) => (
+                {AVAILABLE_USERS.map(({ id, email, first_name, last_name }) => (
                   <Option
                     firstname={first_name}
                     key={email}

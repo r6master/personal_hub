@@ -142,14 +142,14 @@ class ContentsTable extends Component {
       },
       {
         title: 'Type',
-        dataIndex: 'type',
-        key: 'type',
+        dataIndex: 'type_name',
+        key: 'type_name',
         width: '5%'
       },
       {
-        title: 'Class',
-        dataIndex: 'class',
-        key: 'class',
+        title: 'Classname',
+        dataIndex: 'class_name',
+        key: 'class_name',
         width: '5%',
       }
     ];

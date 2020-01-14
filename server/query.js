@@ -45,7 +45,7 @@ const query = {
     ORDER BY SC.id
   `),
   get_accessible_scenario_per_user: user_id => pool.query(`
-    SELECT SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, l1_id, l2_id, l3_id, l4_id
+    SELECT DISTINCT ON (SC.id) SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, l1_id, l2_id, l3_id, l4_id
       FROM scenario AS SC
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
@@ -74,7 +74,13 @@ const query = {
     ORDER BY SC.id
   `, [user_id]),
   get_all_resource_list: () => pool.query('SELECT * FROM resource'),
-  save_scenario_data: (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query('INSERT INTO scenario (id, type, class, name, description, creator_id, company_id, time_created, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (id) DO UPDATE SET id = $1. type = $2. class_name = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9', [id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level]),
+  save_scenario_data: (id, type_name, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query(`
+    INSERT INTO scenario (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) 
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
+    ON CONFLICT (id) DO UPDATE SET id = $1, type = $2, class_name = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9
+    `, [id, type_name, class_name, name, description, creator_id, company_id, time_created, privacy_level]),
+  save_resource_data: (id, type_name, class_name, name, type_id) => pool.query('INSERT INTO resource (id, type_name, class_name, name, type_id) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET id = $1, type_name = $2, class_name = $3, name = $4, type_id = $5', [id, type_name, class_name, name, type_id]),
+  save_scenario_resource_data: (scenario_id, resource_id) => pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id]),
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
   delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),

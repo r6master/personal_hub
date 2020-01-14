@@ -76,11 +76,10 @@ module.exports = app => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          console.log(metadata);
-          const { id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level } = metadata;
+          const { id, type_name, class_name, name, description, creator_id, company_id, time_created, privacy_level } = metadata;
 
           if (type_name === 'Element.Guide') {
-            const { resource_id, is_public } = metadata;
+            const { resource_id } = metadata;
             file_type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
 
             // Push data to scenario_promise array to invoke the query function later
@@ -89,11 +88,11 @@ module.exports = app => {
               type_name,
               class_name,
               name,
-              creator_id,
-              time_created,
               description,
-              is_public,
+              creator_id,
               company_id,
+              time_created,
+              privacy_level,
               fn: query.save_scenario_data
             });
 
@@ -157,7 +156,7 @@ module.exports = app => {
       // If uploaded file type is scenario, run the promise function that saves scenario data & scenario_resource data
       if (file_type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
         try {
-          await Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, creator_id, time_created, description, is_public, company_id }) => fn(id, type_name, class_name, name, creator_id, time_created, description, is_public, company_id)));
+          await Promise.all(scenario_promise.map(({ fn, id, type_name, class_name, name, description, creator_id, company_id, time_created, privacy_level }) => fn(id, type_name, class_name, name, description, creator_id, company_id, time_created, privacy_level)));
           await Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)));
           return res.status(201).send(true);
         } catch (err) {
@@ -220,11 +219,11 @@ module.exports = app => {
   app.get('/api/files/download', requireAuth, async (req, res) => {
     const { type_id, id } = req.query;
 
-    if (type_id === undefined) {
+    if (!type_id) {
       return res.status(400).send('Please specify the type id of the file you want to download');
     }
 
-    if (id === undefined) {
+    if (!id) {
       return res.status(400).send('Please specify the id of the file you want to download');
     }
 
@@ -237,7 +236,7 @@ module.exports = app => {
         return res.status(400).send('No file(s) to download inside this folder');
       }
 
-      const path = `${folder}/${file[0]}`;
+      const path = `${folder}/${file.filter(file => file.includes('.zip'))[0]}`;
 
       return res.status(200).download(path);
     } catch (err) {
