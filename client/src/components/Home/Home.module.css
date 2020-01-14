@@ -8,8 +8,12 @@
   transition: transform 0.3s ease-out;
 }
 
-.Avatar:hover {
+.Avatar:hover, .Card:hover, .SetupButton:hover {
   transform: translate(0, -3px);
+}
+
+.Card {
+  transition: transform 0.3s ease-out;
 }
 
 .CardContainer {
@@ -29,7 +33,6 @@
 
 .SetupButton:hover {
   color: #32a0fa !important;
-  transform: translate(0, -3px);
 }
 
 .IconContainer {
