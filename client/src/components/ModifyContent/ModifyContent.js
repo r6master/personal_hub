@@ -38,12 +38,12 @@ class ModifyContent extends Component {
       const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
       if (type === 'scenario') {
         const fileList = await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-        const currentScenarioData = fileList.payload.data.find(({ scenario_id }) => scenario_id === id);
+        const currentScenarioData = fileList.payload.data.find(file => file.id === id);
         this.props.fetchFileData(currentScenarioData);
         await this.props.fetchCompanyGroup(currentScenarioData.company_id);
         const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.company_id}`, AUTHORIZATION);
-        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.scenario_id}`, AUTHORIZATION);
-        const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.scenario_id}`, AUTHORIZATION);
+        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.id}`, AUTHORIZATION);
+        const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.id}`, AUTHORIZATION);
         this.setState({
           companyGroupDetail: companyGroupDetail.data,
           customScenarioAuth: customScenarioAuth.data,
@@ -66,9 +66,9 @@ class ModifyContent extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       const { file_data: { data }, file_list: { type_id } } = this.props;
-      const id = data.scenario_id || data.id;
-      const type = data.scenario_id ? 'scenario' : 'resource';
-      const formData = { company_id: data.company_id, scenario_id: data.scenario_id };
+      const { id } = data;
+      const type = data.class_name === 'Guide' ? 'scenario' : 'resource';
+      const formData = { company_id: data.company_id, scenario_id: id };
 
       if (!err) {
         try {
@@ -152,12 +152,12 @@ class ModifyContent extends Component {
                 onSelect={async (value, { props }) => {
                   this.setState({ isFetching: true });
                   try {
-                    await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.scenario_id, user_id: value, role: 'VIEWER' }, AUTHORIZATION);
+                    await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: value, role: 'VIEWER' }, AUTHORIZATION);
                     this.setState({
                       customScenarioAuth: [
                         ...this.state.customScenarioAuth,
                         {
-                          scenario_id: this.props.file_data.data.scenario_id,
+                          scenario_id: this.props.file_data.data.id,
                           user_id: value,
                           role: 'VIEWER',
                           email: props.children,
@@ -213,7 +213,7 @@ class ModifyContent extends Component {
             style={{ width: '8rem' }}
             onSelect={async value => {
               try {
-                await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.scenario_id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
                 message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
                 console.error(err);
@@ -230,38 +230,36 @@ class ModifyContent extends Component {
         title: '',
         key: 'action',
         width: '5%',
-        render: data => {
-          return (
-            <Popconfirm
-              title={`Are you sure you want to remove this user from custom auth?`}
-              placement='left'
-              okText='Yes'
-              cancelText='No'
-              icon={<Icon type='question-circle-o' />}
-              onConfirm={async () => {
-                this.setState({ isFetching: true });
-                try {
-                  await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
-                  this.setState({
-                    customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
-                    isFetching: false
-                  });
-                  message.success(`${data.first_name} has been removed from the company`);
-                } catch (err) {
-                  console.error(err);
-                  message.error(err.response.data);
-                }
-              }}
-            >
-              <Button
-                ghost
-                type='danger'
-                icon='close'
-                shape='circle'
-              />
-            </Popconfirm>
-          );
-        }
+        render: data => (
+          <Popconfirm
+            title='Are you sure you want to remove this user from custom auth?'
+            placement='left'
+            okText='Yes'
+            cancelText='No'
+            icon={<Icon type='question-circle-o' />}
+            onConfirm={async () => {
+              this.setState({ isFetching: true });
+              try {
+                await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
+                this.setState({
+                  customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
+                  isFetching: false
+                });
+                message.success(`${data.first_name} has been removed from the company`);
+              } catch (err) {
+                console.error(err);
+                message.error(err.response.data);
+              }
+            }}
+          >
+            <Button
+              ghost
+              type='danger'
+              icon='close'
+              shape='circle'
+            />
+          </Popconfirm>
+        )
       }
     ];
 

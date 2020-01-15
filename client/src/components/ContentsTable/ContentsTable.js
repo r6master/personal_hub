@@ -88,14 +88,14 @@ class ContentsTable extends Component {
     const SCENARIO_COLUMN = [
       {
         title: 'ID',
-        dataIndex: 'scenario_id',
+        dataIndex: 'id',
         key: 'id'
       },
       {
-        title: 'Title',
-        dataIndex: 'scenario_name',
-        key: 'title',
-        ...this.getColumnSearchProps('scenario_name')
+        title: 'Name',
+        dataIndex: 'name',
+        key: 'name',
+        ...this.getColumnSearchProps('name')
       },
       {
         title: 'Description',
@@ -110,8 +110,8 @@ class ContentsTable extends Component {
       },
       {
         title: 'Type',
-        dataIndex: 'scenario_type',
-        key: 'scenario_type'
+        dataIndex: 'type_name',
+        key: 'type_name'
       },
       {
         title: 'Privacy Level',
@@ -134,9 +134,9 @@ class ContentsTable extends Component {
         width: '2%'
       },
       {
-        title: 'Title',
+        title: 'Name',
         dataIndex: 'name',
-        key: 'title',
+        key: 'name',
         width: '5%',
         ...this.getColumnSearchProps('name')
       },
@@ -160,7 +160,7 @@ class ContentsTable extends Component {
         columns={columns}
         loading={this.props.file_list.is_fetching}
         dataSource={this.props.file_list.data}
-        rowKey={record => record.scenario_id || record.id}
+        rowKey={record => record.id}
         rowClassName={(_x, index) => this.props.selectedRow === index ? styles.SelectedRow : ''}
         onChange={() => {
           this.props.onRowSelect(null);

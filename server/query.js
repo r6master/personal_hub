@@ -36,7 +36,7 @@ const query = {
     AND (l4_id = $6 OR l4_id IS NULL)
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_all_scenario_list: () => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, l1_id, l2_id, l3_id, l4_id 
+    SELECT DISTINCT ON (SC.id) SC.id, SC.type type_name, SC.class_name, SC.name, SC.company_id, SC.privacy_level, SC.creator_id, USR.first_name creator_name, SC.time_created, SC.description, l1_id, l2_id, l3_id, l4_id 
       FROM scenario AS SC 
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
@@ -45,7 +45,7 @@ const query = {
     ORDER BY SC.id
   `),
   get_accessible_scenario_per_user: user_id => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id scenario_id, SC.type scenario_type, SC.name AS scenario_name, SC.company_id AS company_id, SC.privacy_level AS privacy_level, SC.creator_id AS creator_id, USR.first_name AS creator_name, SC.time_created AS time_created, SC.description AS description, l1_id, l2_id, l3_id, l4_id
+    SELECT DISTINCT ON (SC.id) SC.id, SC.type type_name, SC.class_name, SC.name, SC.company_id, SC.privacy_level, SC.creator_id, USR.first_name creator_name, SC.time_created, SC.description, l1_id, l2_id, l3_id, l4_id
       FROM scenario AS SC
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id

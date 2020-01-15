@@ -44,7 +44,7 @@ module.exports = app => {
       }
     } else {
       try {
-        // Execute get resource query and filter the list by resource type
+        // Execute get resource query
         const resource_data = await query.get_all_resource_list();
         return res.status(200).send(resource_data.rows);
       } catch (err) {

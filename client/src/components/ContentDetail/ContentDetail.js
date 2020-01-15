@@ -30,10 +30,9 @@ class FileData extends Component {
   renderButtons() {
     const { data } = this.props.file_data;
     const { role } = this.props.current_user.data;
-    const id = data.scenario_id || data.id;
-    const type = data.scenario_id ? 'scenario' : 'resource';
+    const type = data.class_name === 'Guide' ? 'scenario' : 'resource';
 
-    if (data.id || data.scenario_id) {
+    if (data.id) {
       if (!role || role === 'VIEWER') {
         return null;
       } else {
@@ -41,7 +40,7 @@ class FileData extends Component {
           <Button
             ghost
             type='primary'
-            onClick={() => this.props.history.push(`/contents/modify/${type}/${id}`)}
+            onClick={() => this.props.history.push(`/contents/modify/${type}/${data.id}`)}
           >
             Modify
           </Button>,
@@ -76,10 +75,10 @@ class FileData extends Component {
           title={'Detail'}
           actions={this.renderButtons()}
         >
-          {data.scenario_id
+          {data.class_name === 'Guide'
             ? (
               <>
-                <Typography>Title: {data.scenario_name || 'N/A'}</Typography>
+                <Typography>Name: {data.name || 'N/A'}</Typography>
                 <Typography>Description: {data.description || 'N/A'}</Typography>
                 <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
                 <Typography>Creator: {data.creator_name || 'N/A'}</Typography>
@@ -88,7 +87,7 @@ class FileData extends Component {
             )
             : (
               <>
-                <Typography>Title: {data.name}</Typography>
+                <Typography>Name: {data.name}</Typography>
                 <Typography>Type: {data.type_name}</Typography>
                 <Typography>Classname: {data.class_name}</Typography>
               </>
