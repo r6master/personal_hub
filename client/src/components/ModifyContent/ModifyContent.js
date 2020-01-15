@@ -367,7 +367,7 @@ class ModifyContent extends Component {
             {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
               ? null
               : (
-                <Form.Item>
+                <Form.Item style={{ marginTop: '1rem' }}>
                   <Button
                     htmlType='submit'
                     loading={this.state.isSubmitting}
