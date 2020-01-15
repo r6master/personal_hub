@@ -333,7 +333,7 @@ class ModifyContent extends Component {
     if (data) {
       return (
         <div>
-          <Breadcrumb style={{ marginBottom: '1rem' }}>
+          <Breadcrumb style={{ fontSize: '1rem', marginBottom: '1rem' }}>
             <Breadcrumb.Item>
               <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
             </Breadcrumb.Item>
