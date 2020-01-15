@@ -370,9 +370,8 @@ class ModifyContent extends Component {
   }
 }
 
-function mapStateToProps({ company_group, file_data, file_list, users }) {
+function mapStateToProps({ file_data, file_list, users }) {
   return {
-    company_group,
     file_data,
     file_list,
     users
