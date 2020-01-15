@@ -71,10 +71,13 @@ class ModifyContent extends Component {
       const formData = { company_id: data.company_id, scenario_id: id };
 
       if (!err) {
+        console.log(this.state.scenarioAuth);
         try {
           if (type === 'scenario') {
-            if (value.privacy_level === 'GROUP' && this.state.scenarioAuth.length === 0) {
-              return message.error('You must select at least one group for this scenario');
+            if (value.privacy_level === 'GROUP') {
+              if (this.state.scenarioAuth.length === 0 || this.state.scenarioAuth.every(({ l1_id }) => !l1_id)) {
+                return message.error('You must select at least one group for this scenario');
+              }
             }
 
             await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
@@ -245,7 +248,7 @@ class ModifyContent extends Component {
                   customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
                   isFetching: false
                 });
-                message.success(`${data.first_name} has been removed from the company`);
+                message.info(`${data.first_name} has been removed from the company`);
               } catch (err) {
                 console.error(err);
                 message.error(err.response.data);
@@ -364,18 +367,21 @@ class ModifyContent extends Component {
               )}
             </Form.Item>
             {this.renderFieldsForScenario(getFieldDecorator, type, data)}
-            <Form.Item>
-              <Button
-                disabled={!this.state.scenarioAuthChanged && !isFieldsTouched()}
-                htmlType='submit'
-                loading={this.state.isSubmitting}
-                style={{ marginRight: '0.5rem' }}
-                type='primary'
-              >
-                Save
-              </Button>
-              <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
-            </Form.Item>
+            {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
+              ? null
+              : (
+                <Form.Item>
+                  <Button
+                    htmlType='submit'
+                    loading={this.state.isSubmitting}
+                    style={{ marginRight: '0.5rem' }}
+                    type='primary'
+                  >
+                    Save
+                  </Button>
+                  <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
+                </Form.Item>
+              )}
           </Form>
           {this.renderModal()}
         </div>
