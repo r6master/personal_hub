@@ -164,7 +164,7 @@ module.exports = app => {
         }
       } else {
         try {
-          await Promise.all(resource_promise.map(({ fn, id, type_id, type_name, name, description }) => fn(id, type_id, type_name, name, description)));
+          await Promise.all(resource_promise.map(({ fn, id, type_name, name, type_id, description }) => fn(id, type_name, name, type_id, description)));
           return res.status(201).send(true);
         } catch (err) {
           return res.status(400).send(err.detail);
