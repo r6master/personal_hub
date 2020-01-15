@@ -1,7 +1,8 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Icon, Input, Form, message, Modal, Popconfirm, Select, Table } from 'antd';
+import { Link } from 'react-router-dom';
+import { Breadcrumb, Button, Icon, Input, Form, message, Modal, Popconfirm, Select, Table } from 'antd';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
 import Loader from '../Loader';
 
@@ -71,7 +72,6 @@ class ModifyContent extends Component {
       const formData = { company_id: data.company_id, scenario_id: id };
 
       if (!err) {
-        console.log(this.state.scenarioAuth);
         try {
           if (type === 'scenario') {
             if (value.privacy_level === 'GROUP') {
@@ -325,7 +325,7 @@ class ModifyContent extends Component {
   }
 
   render() {
-    const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { type } } } = this.props;
+    const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
     if (this.props.users.is_fetching) {
       return <Loader />;
     }
@@ -333,15 +333,12 @@ class ModifyContent extends Component {
     if (data) {
       return (
         <div>
-          <Button
-            ghost
-            icon='arrow-left'
-            onClick={() => this.props.history.push('/contents/list')}
-            style={{ marginBottom: '1rem' }}
-            type='primary'
-          >
-            List
-          </Button>
+          <Breadcrumb style={{ marginBottom: '1rem' }}>
+            <Breadcrumb.Item>
+              <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
+          </Breadcrumb>
           <Form onSubmit={this.handleFormSubmit}>
             <Form.Item label='Name'>
               {getFieldDecorator('name', {
