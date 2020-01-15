@@ -18,7 +18,6 @@ module.exports = app => {
 
   app.post('/api/scenario_auth', AUTHENTICATE, async (req, res) => {
     const { scenario_id, company_id, l1_id, l2_id, l3_id, l4_id } = req.body;
-
     if (!scenario_id) {
       return res.status(400).send('Scenario ID is required');
     }

@@ -31,6 +31,7 @@ class Home extends Component {
       <Card
         hoverable
         key={title}
+        className={styles.Card}
         style={{ width: '20em' }}
         cover={<img alt='menu' src={image} />}
         onClick={() => {
