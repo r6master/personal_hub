@@ -67,7 +67,7 @@ class ModifyContent extends Component {
     this.props.form.validateFields(async (err, value) => {
       const { file_data: { data }, file_list: { type_id } } = this.props;
       const { id } = data;
-      const type = data.class_name === 'Guide' ? 'scenario' : 'resource';
+      const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
       const formData = { company_id: data.company_id, scenario_id: id };
 
       if (!err) {
@@ -122,17 +122,6 @@ class ModifyContent extends Component {
       const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) => role !== 'ADMIN' && customScenarioAuthUserId.indexOf(id) < 0);
       return (
         <>
-          <Form.Item label='Description'>
-            {getFieldDecorator('description', {
-              initialValue: data.description
-            })(
-              <TextArea
-                autoComplete='off'
-                style={{ width: '20rem' }}
-                type='text'
-              />
-            )}
-          </Form.Item>
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
               initialValue: data.privacy_level
@@ -361,6 +350,17 @@ class ModifyContent extends Component {
                 <Input
                   autoComplete='off'
                   autoFocus
+                  style={{ width: '20rem' }}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Description'>
+              {getFieldDecorator('description', {
+                initialValue: data.description
+              })(
+                <TextArea
+                  autoComplete='off'
                   style={{ width: '20rem' }}
                   type='text'
                 />

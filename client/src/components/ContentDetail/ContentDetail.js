@@ -30,7 +30,7 @@ class FileData extends Component {
   renderButtons() {
     const { data } = this.props.file_data;
     const { role } = this.props.current_user.data;
-    const type = data.class_name === 'Guide' ? 'scenario' : 'resource';
+    const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
 
     if (data.id) {
       if (!role || role === 'VIEWER') {
@@ -75,7 +75,7 @@ class FileData extends Component {
           title={'Detail'}
           actions={this.renderButtons()}
         >
-          {data.class_name === 'Guide'
+          {data.type_name === 'Element.Guide'
             ? (
               <>
                 <Typography>Name: {data.name || 'N/A'}</Typography>
@@ -89,7 +89,6 @@ class FileData extends Component {
               <>
                 <Typography>Name: {data.name}</Typography>
                 <Typography>Type: {data.type_name}</Typography>
-                <Typography>Classname: {data.class_name}</Typography>
               </>
             )}
         </Card >

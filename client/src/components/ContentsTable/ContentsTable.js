@@ -110,8 +110,8 @@ class ContentsTable extends Component {
       },
       {
         title: 'Type',
-        dataIndex: 'type_name',
-        key: 'type_name'
+        dataIndex: 'scenario_type',
+        key: 'scenario_type'
       },
       {
         title: 'Privacy Level',
@@ -141,16 +141,16 @@ class ContentsTable extends Component {
         ...this.getColumnSearchProps('name')
       },
       {
+        title: 'Description',
+        dataIndex: 'description',
+        key: 'description',
+        width: '5%'
+      },
+      {
         title: 'Type',
         dataIndex: 'type_name',
         key: 'type_name',
         width: '5%'
-      },
-      {
-        title: 'Classname',
-        dataIndex: 'class_name',
-        key: 'class_name',
-        width: '5%',
       }
     ];
     const columns = this.props.columns === 'SCENARIOS_COLUMN' ? SCENARIO_COLUMN : RESOURCE_COLUMN;

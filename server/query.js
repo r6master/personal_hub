@@ -36,21 +36,23 @@ const query = {
     AND (l4_id = $6 OR l4_id IS NULL)
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_all_scenario_list: () => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id, SC.type type_name, SC.class_name, SC.name, SC.company_id, SC.privacy_level, SC.creator_id, USR.first_name creator_name, SC.time_created, SC.description, l1_id, l2_id, l3_id, l4_id 
+    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.class_name scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SR.resource_id resources, SC.description, l1_id, l2_id, l3_id, l4_id 
       FROM scenario AS SC 
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
       LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id
       LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id 
+      LEFT OUTER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id
     ORDER BY SC.id
   `),
   get_accessible_scenario_per_user: user_id => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id, SC.type type_name, SC.class_name, SC.name, SC.company_id, SC.privacy_level, SC.creator_id, USR.first_name creator_name, SC.time_created, SC.description, l1_id, l2_id, l3_id, l4_id
+    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.class_name scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SR.resource_id resources, SC.description, l1_id, l2_id, l3_id, l4_id 
       FROM scenario AS SC
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
       LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
       LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id  
+      LEFT OUTER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id
       WHERE
         SC.privacy_level = 'PUBLIC'
         OR
@@ -73,7 +75,7 @@ const query = {
         )
     ORDER BY SC.id
   `, [user_id]),
-  get_all_resource_list: () => pool.query('SELECT * FROM resource'),
+  get_all_resource_list: () => pool.query('SELECT * FROM resource ORDER BY id'),
   save_scenario_data: (id, type_name, class_name, name, description, creator_id, company_id, time_created, privacy_level) => pool.query(`
     INSERT INTO scenario (id, type, class_name, name, description, creator_id, company_id, time_created, privacy_level) 
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
@@ -85,7 +87,7 @@ const query = {
   delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
   modify_scenario: (id, name, description, privacy_level) => pool.query('UPDATE scenario SET name = $2, description = $3, privacy_level = $4 WHERE id = $1', [id, name, description, privacy_level]),
-  modify_resource: (id, name) => pool.query('UPDATE resource SET name = $2 WHERE id = $1', [id, name]),
+  modify_resource: (id, name, description) => pool.query('UPDATE resource SET name = $2, description = $3 WHERE id = $1', [id, name, description]),
   delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
   get_all_users: () => pool.query(`
     SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, 

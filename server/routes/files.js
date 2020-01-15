@@ -255,7 +255,7 @@ module.exports = app => {
       if (type === 'scenario') {
         await query.modify_scenario(id, name, description, privacy_level);
       } else {
-        await query.modify_resource(id, name);
+        await query.modify_resource(id, name, description);
       }
 
       return res.status(200).send('Content has been modified');

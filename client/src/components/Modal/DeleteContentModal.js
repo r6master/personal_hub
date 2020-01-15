@@ -15,8 +15,11 @@ class DeleteContentModal extends Component {
     const { fetchFileList, file_data: { data }, visible, onOk, onCancel } = this.props;
 
     if (data) {
-      const id = data.scenario_id || data.id;
-      const type_id = data.scenario_id ? '651dfce3-7412-4982-b4de-0fcf27036609' : '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
+      const { id } = data;
+      const type_id = data.type_name === 'Element.Guide' ? '651dfce3-7412-4982-b4de-0fcf27036609' : '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
+      const error_message = data.type_name === 'Element.Guide'
+        ? 'This scenario is being referenced by other resource(s) and therefore cannot be deleted'
+        : 'This resource is being referenced by other scenario(s) and therefore cannot be deleted';
 
       return (
         <Modal
@@ -29,7 +32,7 @@ class DeleteContentModal extends Component {
           onCancel={onCancel}
         >
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
-          <p>Name: {data.scenario_name || data.name}</p>
+          <p>Name: {data.name}</p>
           <Button
             loading={this.state.isDeleting}
             type='danger'
@@ -43,9 +46,10 @@ class DeleteContentModal extends Component {
                 fetchFileList(type_id);
                 message.success('Content has been deleted successfully');
               } catch (err) {
+                console.error(err);
                 this.setState({ isDeleting: false });
                 onCancel();
-                message.error('Something went wrong! Content could not be deleted');
+                message.error(error_message);
               }
             }}
           >
