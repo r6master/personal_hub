@@ -36,23 +36,21 @@ const query = {
     AND (l4_id = $6 OR l4_id IS NULL)
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_all_scenario_list: () => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.class_name scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SR.resource_id resources, SC.description, l1_id, l2_id, l3_id, l4_id 
+    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.class_name scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SC.description, l1_id, l2_id, l3_id, l4_id 
       FROM scenario AS SC 
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
       LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id
-      LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id 
-      LEFT OUTER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id
+      LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id
     ORDER BY SC.id
   `),
   get_accessible_scenario_per_user: user_id => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.class_name scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SR.resource_id resources, SC.description, l1_id, l2_id, l3_id, l4_id 
+    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.class_name scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SC.description, l1_id, l2_id, l3_id, l4_id 
       FROM scenario AS SC
       LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
       LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
       LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
-      LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id  
-      LEFT OUTER JOIN scenario_resource AS SR ON SC.id = SR.scenario_id
+      LEFT OUTER JOIN user_group_role AS UGR ON USR.id = UGR.user_id
       WHERE
         SC.privacy_level = 'PUBLIC'
         OR
