@@ -255,6 +255,10 @@ class ModifyContent extends Component {
       }
     ];
 
+    if (this.state.customScenarioAuth.length === 0) {
+      return null;
+    }
+
     return (
       <Table
         columns={COLUMNS}
