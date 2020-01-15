@@ -1,8 +1,10 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Icon, Input, Form, message, Modal, Popconfirm, Select, Table } from 'antd';
+import { Link } from 'react-router-dom';
+import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Table } from 'antd';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
+import AssignGroupModal from '../Modal/AssignGroupModal';
 import Loader from '../Loader';
 
 const { Option } = Select;
@@ -25,8 +27,10 @@ class ModifyContent extends Component {
       selectedRowKeys: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.handleOnChange = this.handleOnChange.bind(this);
+    this.handleOnOk = this.handleOnOk.bind(this);
+    this.handleOnSelect = this.handleOnSelect.bind(this);
   }
 
   async componentDidMount() {
@@ -71,7 +75,6 @@ class ModifyContent extends Component {
       const formData = { company_id: data.company_id, scenario_id: id };
 
       if (!err) {
-        console.log(this.state.scenarioAuth);
         try {
           if (type === 'scenario') {
             if (value.privacy_level === 'GROUP') {
@@ -114,6 +117,14 @@ class ModifyContent extends Component {
 
   handleOnCancel() {
     this.setState({ isVisible: false });
+  }
+
+  handleOnSelect(selectedRows) {
+    this.setState({ scenarioAuth: selectedRows });
+  }
+
+  handleOnChange(selectedRowKeys) {
+    this.setState({ selectedRowKeys, scenarioAuthChanged: true });
   }
 
   renderFieldsForScenario(getFieldDecorator, type, data) {
@@ -255,6 +266,10 @@ class ModifyContent extends Component {
       }
     ];
 
+    if (this.state.customScenarioAuth.length === 0) {
+      return null;
+    }
+
     return (
       <Table
         columns={COLUMNS}
@@ -268,64 +283,9 @@ class ModifyContent extends Component {
     )
   }
 
-  renderGroupColumn() {
-    return this.props.company_group.data.map(({ level, name }) => (
-      {
-        title: name,
-        dataIndex: `group_l${level}`,
-        key: `group_l${level}`,
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a[`group_l${level}`] > b[`group_l${level}`] ? 1 : -1
-      }
-    ));
-  }
-
-  renderGroupLevelTable() {
-    const COLUMNS = this.renderGroupColumn();
-    const rowSelection = {
-      selectedRowKeys: this.state.selectedRowKeys,
-      onChange: selectedRowKeys => this.setState({ selectedRowKeys, scenarioAuthChanged: true }),
-      onSelect: (_record, _selected, selectedRows) => this.setState({ scenarioAuth: selectedRows }),
-      onSelectAll: (_selected, selectedRows) => this.setState({ scenarioAuth: selectedRows })
-    };
-
-    return (
-      <Table
-        columns={COLUMNS}
-        dataSource={this.state.companyGroupDetail}
-        pagination={{ pageSize: 10 }}
-        rowKey={record => `${record.l1_id}${record.l2_id}${record.l3_id}${record.l4_id}`}
-        rowSelection={rowSelection}
-        size='middle'
-        tableLayout={undefined}
-      />
-    );
-  }
-
-  renderModal() {
-    if (this.state.isVisible) {
-      return (
-        <Modal
-          destroyOnClose
-          title='Assign Group'
-          footer={null}
-          closable={false}
-          visible={this.state.isVisible}
-          onOk={this.handleOnOk}
-          onCancel={this.handleOnCancel}
-        >
-          <p>Select Groups</p>
-          {this.renderGroupLevelTable()}
-          <Button onClick={this.handleOnCancel}>Close</Button>
-        </Modal>
-      );
-    }
-
-    return null;
-  }
-
   render() {
-    const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { type } } } = this.props;
+    const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
+
     if (this.props.users.is_fetching) {
       return <Loader />;
     }
@@ -333,15 +293,12 @@ class ModifyContent extends Component {
     if (data) {
       return (
         <div>
-          <Button
-            ghost
-            icon='arrow-left'
-            onClick={() => this.props.history.push('/contents/list')}
-            style={{ marginBottom: '1rem' }}
-            type='primary'
-          >
-            List
-          </Button>
+          <Breadcrumb style={{ fontSize: '1rem', marginBottom: '1rem' }}>
+            <Breadcrumb.Item>
+              <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
+          </Breadcrumb>
           <Form onSubmit={this.handleFormSubmit}>
             <Form.Item label='Name'>
               {getFieldDecorator('name', {
@@ -370,7 +327,7 @@ class ModifyContent extends Component {
             {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
               ? null
               : (
-                <Form.Item>
+                <Form.Item style={{ marginTop: '1rem' }}>
                   <Button
                     htmlType='submit'
                     loading={this.state.isSubmitting}
@@ -383,7 +340,15 @@ class ModifyContent extends Component {
                 </Form.Item>
               )}
           </Form>
-          {this.renderModal()}
+          <AssignGroupModal
+            companyGroupDetail={this.state.companyGroupDetail}
+            handleOnCancel={this.handleOnCancel}
+            handleOnChange={this.handleOnChange}
+            handleOnOk={this.handleOnOk}
+            handleOnSelect={this.handleOnSelect}
+            isVisible={this.state.isVisible}
+            selectedRowKeys={this.state.selectedRowKeys}
+          />
         </div>
       );
     }
@@ -405,9 +370,8 @@ class ModifyContent extends Component {
   }
 }
 
-function mapStateToProps({ company_group, file_data, file_list, users }) {
+function mapStateToProps({ file_data, file_list, users }) {
   return {
-    company_group,
     file_data,
     file_list,
     users

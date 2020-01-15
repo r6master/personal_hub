@@ -78,16 +78,17 @@ class FileData extends Component {
           {data.type_name === 'Element.Guide'
             ? (
               <>
-                <Typography>Name: {data.name || 'N/A'}</Typography>
+                <Typography>Name: {data.name}</Typography>
                 <Typography>Description: {data.description || 'N/A'}</Typography>
                 <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
                 <Typography>Creator: {data.creator_name || 'N/A'}</Typography>
-                <Typography>Time Created: {data.time_created || 'N/A'}</Typography>
+                <Typography>Time Created: {data.time_created}</Typography>
               </>
             )
             : (
               <>
                 <Typography>Name: {data.name}</Typography>
+                <Typography>Description: {data.description || 'N/A'}</Typography>
                 <Typography>Type: {data.type_name}</Typography>
               </>
             )}
