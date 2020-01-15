@@ -34,9 +34,9 @@ class ModifyContent extends Component {
     this.setState({ isFetching: true });
 
     try {
-      await this.props.fetchUsersList();
-      const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
       if (type === 'scenario') {
+        await this.props.fetchUsersList();
+        const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
         const fileList = await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
         const currentScenarioData = fileList.payload.data.find(file => file.id === id);
         this.props.fetchFileData(currentScenarioData);
@@ -54,8 +54,8 @@ class ModifyContent extends Component {
         });
       } else {
         await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
-        const currentScenarioData = this.props.file_list.data.find(resource => resource.id === id);
-        this.props.fetchFileData(currentScenarioData);
+        const currentResourceData = this.props.file_list.data.find(resource => resource.id === id);
+        this.props.fetchFileData(currentResourceData);
       }
     } catch (err) {
       return console.error(err);
