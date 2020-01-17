@@ -37,38 +37,34 @@ const query = {
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_all_scenario_list: () => pool.query(`
     SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SC.description, l1_id, l2_id, l3_id, l4_id 
-      FROM scenario AS SC 
-      LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
-      LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
-      LEFT OUTER JOIN users as USR ON SC.creator_id::integer = USR.id
+    FROM scenario AS SC
+    LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
+    LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
+    LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
     ORDER BY SC.id
   `),
   get_accessible_scenario_per_user: user_id => pool.query(`
     SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, SC.description, l1_id, l2_id, l3_id, l4_id 
-      FROM scenario AS SC
-      LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
-      LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
-      LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
-      WHERE
-        SC.privacy_level = 'PUBLIC'
-        OR
-        (
-          (SC.privacy_level = 'COMPANY') 
-          AND SC.company_id IN (SELECT company_id FROM users WHERE id = $1)
+    FROM scenario AS SC
+    LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
+    LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
+    LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
+    WHERE 
+      SC.privacy_level = 'PUBLIC'
+      OR
+      (SC.privacy_level = 'COMPANY' AND 
+        SC.company_id IN (SELECT company_id FROM users WHERE id = $1)
+      )
+      OR
+      (SC.privacy_level = 'GROUP' AND 
+        CONCAT(SA.l1_id, SA.l2_id, SA.l3_id, SA.l4_id) IN (
+          SELECT CONCAT(UG.group_l1, UG.group_l2, UG.group_l3, UG.group_l4)
+          FROM users AS USR
+          LEFT OUTER JOIN user_group_role AS UG
+          ON USR.id = UG.user_id
+          WHERE USR.id = $1
         )
-        OR
-        (
-          (SC.privacy_level = 'GROUP' 
-            AND SC.company_id IN (SELECT company_id FROM users WHERE id = $1) 
-            AND SA.l1_id IN (SELECT group_l1 FROM user_group_role WHERE user_id = $1) 
-            AND SA.l2_id IN (SELECT group_l2 FROM user_group_role WHERE user_id = $1) 
-            AND SA.l3_id IN (SELECT group_l3 FROM user_group_role WHERE user_id = $1)
-            AND SA.l4_id IN (SELECT group_l4 FROM user_group_role WHERE user_id = $1))
-        )
-        OR
-        (
-          CA.user_id = $1
-        )
+      )
     ORDER BY SC.id
   `, [user_id]),
   get_all_resource_list: () => pool.query('SELECT * FROM resource ORDER BY id'),
