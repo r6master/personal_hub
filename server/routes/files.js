@@ -189,12 +189,14 @@ module.exports = app => {
 
     if (file_type === 'scenario') {
       try {
+        await query.delete_scenario_resource('scenario_id', id);
         await query.delete_scenario(id);
       } catch (err) {
         return res.status(400).send(err);
       }
     } else {
       try {
+        await query.delete_scenario_resource('resource_id', id);
         await query.delete_resource(id);
       } catch (err) {
         return res.status(400).send(err);
