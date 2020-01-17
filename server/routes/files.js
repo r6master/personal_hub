@@ -164,7 +164,7 @@ module.exports = app => {
         }
       } else {
         try {
-          await Promise.all(resource_promise.map(({ fn, id, type_id, type_name, name, description }) => fn(id, type_id, type_name, name, description)));
+          await Promise.all(resource_promise.map(({ fn, id, type_name, name, type_id, description }) => fn(id, type_name, name, type_id, description)));
           return res.status(201).send(true);
         } catch (err) {
           return res.status(400).send(err.detail);
@@ -189,12 +189,14 @@ module.exports = app => {
 
     if (file_type === 'scenario') {
       try {
+        await query.delete_scenario_resource('scenario_id', id);
         await query.delete_scenario(id);
       } catch (err) {
         return res.status(400).send(err);
       }
     } else {
       try {
+        await query.delete_scenario_resource('resource_id', id);
         await query.delete_resource(id);
       } catch (err) {
         return res.status(400).send(err);

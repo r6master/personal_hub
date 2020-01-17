@@ -31,27 +31,50 @@ class FileData extends Component {
     const { data } = this.props.file_data;
     const { role } = this.props.current_user.data;
     const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
+    const BUTTONS = [
+      <Button
+        ghost
+        type='primary'
+        onClick={() => this.props.history.push(`/contents/modify/${type}/${data.id}`)}
+      >
+        Modify
+      </Button>,
+      <Button
+        ghost
+        type='danger'
+        onClick={() => this.setState({ deleteContentModalVisible: true })}
+      >
+        Delete
+      </Button>
+    ];
 
     if (data.id) {
-      if (!role || role === 'VIEWER') {
+      const { custom_scenario_auth_role } = data;
+
+      if (!role) {
         return null;
-      } else {
-        return [
-          <Button
-            ghost
-            type='primary'
-            onClick={() => this.props.history.push(`/contents/modify/${type}/${data.id}`)}
-          >
-            Modify
-          </Button>,
-          <Button
-            ghost
-            type='danger'
-            onClick={() => this.setState({ deleteContentModalVisible: true })}
-          >
-            Delete
-          </Button>
-        ];
+      }
+
+      if (role === 'ADMIN' || role === 'MANAGER') {
+        return BUTTONS;
+      }
+
+      if (role === 'CREATOR') {
+        if (custom_scenario_auth_role === 'VIEWER') {
+          return null;
+        }
+
+        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'CREATOR') {
+          return BUTTONS;
+        }
+      }
+
+      if (role === 'VIEWER') {
+        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'VIEWER') {
+          return null;
+        } else {
+          return BUTTONS;
+        }
       }
     }
 
@@ -98,7 +121,6 @@ class FileData extends Component {
   }
 
   render() {
-    console.log(this.props.file_data.data)
     return (
       <>
         {this.renderSelectedContentData()}
