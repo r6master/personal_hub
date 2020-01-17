@@ -65,6 +65,10 @@ const query = {
           WHERE USR.id = $1
         )
       )
+      OR
+      (
+        CA.user_id = 11
+      )
     ORDER BY SC.id
   `, [user_id]),
   get_all_resource_list: () => pool.query('SELECT * FROM resource ORDER BY id'),
