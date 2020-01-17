@@ -78,7 +78,7 @@ const query = {
     ON CONFLICT (id) DO UPDATE SET id = $1, type = $2, scenario_type = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9
     `, [id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level]),
   save_resource_data: (id, type_name, name, type_id, description) => pool.query('INSERT INTO resource (id, type_name, name, type_id, description) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET id = $1, type_name = $2, name = $3, type_id = $4, description = $5', [id, type_name, name, type_id, description]),
-  save_scenario_resource_data: (scenario_id, resource_id) => pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) RETURNING *', [scenario_id, resource_id]),
+  save_scenario_resource_data: (scenario_id, resource_id) => pool.query('INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2) ON CONFLICT (scenario_id, resource_id) DO UPDATE SET scenario_id = $1, resource_id = $2 RETURNING *', [scenario_id, resource_id]),
   save_company_group: (company_id, level, name) => pool.query('INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)', [company_id, level, name]),
   delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
