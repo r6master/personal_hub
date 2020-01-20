@@ -30,8 +30,7 @@ class ModulesTable extends Component {
           await axios.delete('/api/module', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { company_id: this.props.selectedCompanyId, module_id: record.id } });
           message.info(`Removed module ${record.name}`);
         }
-      },
-      onSelectAll: (_selected, selectedRows) => console.log(selectedRows)
+      }
     };
 
     return (

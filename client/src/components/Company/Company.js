@@ -253,12 +253,19 @@ class Company extends Component {
   render() {
     return (
       <div>
-        <p>Company List</p>
-        <Button onClick={() => this.setState({ addModalVisible: true })}>Add</Button>
+        <h3>Company List</h3>
+        <Button
+          ghost
+          className={styles.AddBtn}
+          onClick={() => this.setState({ addModalVisible: true })}
+          type='primary'
+        >
+          Add
+        </Button>
         {this.renderCompanyTable()}
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-            <p>Modules</p>
+            <h3>Modules</h3>
             <ModulesTable
               onModulesChange={this.handleModulesChange}
               selectedCompanyId={this.state.selectedCompanyId}
@@ -266,7 +273,7 @@ class Company extends Component {
             />
           </Col>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-            <p>Managers</p>
+            <h3>Managers</h3>
             <ManagersTable
               managersData={this.state.managersData}
               onManagerDelete={this.handleManagerDelete}

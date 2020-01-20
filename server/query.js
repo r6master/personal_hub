@@ -18,7 +18,7 @@ const query = {
   create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2,group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
   remove_user_from_user_group_role: user_id => pool.query('DELETE FROM user_group_role WHERE user_id = $1', [user_id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
-  get_company_list: () => pool.query('SELECT * FROM company'),
+  get_company_list: () => pool.query('SELECT * FROM company ORDER BY id'),
   get_custom_scenario_auth: id => pool.query('SELECT scenario_id, user_id, role, email, first_name, last_name FROM custom_scenario_auth AS CS LEFT OUTER JOIN users AS USR ON USR.id = CS.user_id WHERE scenario_id = $1', [id]),
   create_custom_scenario_auth: (scenario_id, user_id, role) => pool.query('INSERT INTO custom_scenario_auth (scenario_id, user_id, role) VALUES ($1, $2, $3)', [scenario_id, user_id, role]),
   delete_custom_scenario_auth: (scenario_id, user_id) => pool.query('DELETE FROM custom_scenario_auth WHERE scenario_id = $1 AND user_id = $2', [scenario_id, user_id]),
