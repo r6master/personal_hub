@@ -15,10 +15,10 @@ const MENU = [
     menu: [{ item: 'List', key: 'contents/list' }]
   },
   {
-    portal: 'Job',
-    icon: 'alert',
-    name: 'ToDo',
-    menu: [{ item: 'List', key: 'job/list' }, { item: 'Create', key: 'job/create' }]
+    portal: 'IoT',
+    icon: 'cluster',
+    name: 'IoT',
+    menu: [{ item: 'List', key: 'iot/list' }]
   },
   {
     portal: 'Maintenance',
@@ -27,10 +27,10 @@ const MENU = [
     menu: [{ item: 'List', key: 'maintenance/list' }, { item: 'Create', key: 'maintenance/create' }]
   },
   {
-    portal: 'IoT',
-    icon: 'cluster',
-    name: 'IoT',
-    menu: [{ item: 'List', key: 'iot/list' }]
+    portal: 'Job',
+    icon: 'alert',
+    name: 'ToDo',
+    menu: [{ item: 'List', key: 'job/list' }, { item: 'Create', key: 'job/create' }]
   },
   {
     portal: 'Setup',

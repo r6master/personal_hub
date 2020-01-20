@@ -27,13 +27,13 @@ class ContentLayout extends Component {
 
   handleModuleChange() {
     if (window.location.pathname.includes('/contents')) {
-      return this.props.selectModule('Contents Manager');
+      return this.props.selectModule('CMS');
     } else if (window.location.pathname.includes('/job')) {
-      return this.props.selectModule('Job Manager');
+      return this.props.selectModule('ToDo');
     } else if (window.location.pathname.includes('/maintenance')) {
-      return this.props.selectModule('Maintenance Manager');
+      return this.props.selectModule('Maintenance');
     } else if (window.location.pathname.includes('/iot')) {
-      return this.props.selectModule('IoT Manager');
+      return this.props.selectModule('IoT');
     } else if (window.location.pathname.includes('/setup')) {
       return this.props.selectModule('Setup');
     } else if (window.location.pathname.includes('/admin')) {
@@ -44,13 +44,13 @@ class ContentLayout extends Component {
   handleRouteChange() {
     this.props.history.listen(location => {
       if (location.pathname.includes('/contents')) {
-        return this.props.selectModule('Contents Manager');
+        return this.props.selectModule('CMS');
       } else if (location.pathname.includes('/job')) {
-        return this.props.selectModule('Job Manager');
+        return this.props.selectModule('ToDo');
       } else if (location.pathname.includes('/maintenance')) {
-        return this.props.selectModule('Maintenance Manager');
+        return this.props.selectModule('Maintenance');
       } else if (location.pathname.includes('/iot')) {
-        return this.props.selectModule('IoT Manager');
+        return this.props.selectModule('IoT');
       } else if (location.pathname.includes('/setup')) {
         return this.props.selectModule('Setup');
       } else if (location.pathname.includes('/admin')) {
