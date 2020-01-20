@@ -1,8 +1,9 @@
 const passport = require('passport');
 const query = require('../query');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/users', AUTHENTICATE, async (req, res) => {
     try {
       const users = await query.get_all_users();
       return res.status(200).send(users.rows);
@@ -11,7 +12,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/managers', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/managers', AUTHENTICATE, async (req, res) => {
     if (!req.user.is_admin) {
       return res.status(401).send('Unauthorized Route');
     }

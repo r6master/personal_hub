@@ -23,6 +23,7 @@ class Company extends Component {
     };
     this.handleManagerDelete = this.handleManagerDelete.bind(this);
     this.handleModulesChange = this.handleModulesChange.bind(this);
+    this.handleManagerAdd = this.handleManagerAdd.bind(this);
   }
 
   async componentDidMount() {
@@ -47,6 +48,10 @@ class Company extends Component {
 
   handleManagerDelete(id) {
     this.setState({ managersData: this.state.managersData.filter(manager => manager.id !== id) });
+  }
+
+  handleManagerAdd(data) {
+    this.setState({ managersData: [...this.state.managersData, data] });
   }
 
   handleModulesChange(selectedModules) {
@@ -214,9 +219,9 @@ class Company extends Component {
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <p>Modules</p>
             <ModulesTable
+              onModulesChange={this.handleModulesChange}
               selectedCompanyId={this.state.selectedCompanyId}
               selectedModules={this.state.selectedModules}
-              onModulesChange={this.handleModulesChange}
             />
           </Col>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
@@ -224,6 +229,8 @@ class Company extends Component {
             <ManagersTable
               managersData={this.state.managersData}
               onManagerDelete={this.handleManagerDelete}
+              onManagerAdd={this.handleManagerAdd}
+              selectedCompanyId={this.state.selectedCompanyId}
             />
           </Col>
         </Row>

@@ -1,8 +1,9 @@
 const passport = require('passport');
 const query = require('../query');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/module', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/module', AUTHENTICATE, async (req, res) => {
     if (req.query.id === undefined) {
       return res.status(400).send('Company ID is required');
     }
@@ -14,7 +15,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/module', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.post('/api/module', AUTHENTICATE, async (req, res) => {
     const { company_id, module_id } = req.body;
 
     try {
@@ -25,7 +26,7 @@ module.exports = app => {
     }
   });
 
-  app.delete('/api/module', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.delete('/api/module', AUTHENTICATE, async (req, res) => {
     const { company_id, module_id } = req.body;
 
     try {

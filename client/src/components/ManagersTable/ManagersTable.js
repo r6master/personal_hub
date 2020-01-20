@@ -1,13 +1,20 @@
 import axios from 'axios';
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
-import { Button, Icon, Input, message, Popconfirm, Table } from 'antd';
+import { Button, Icon, Input, message, Popconfirm, Table, Form, Select } from 'antd';
+import { fetchUsersList } from '../../actions';
 
 const TOKEN = localStorage.getItem('token');
+const { Option } = Select;
 
 class ManagersTable extends Component {
   state = {
     searchText: ''
+  }
+
+  componentDidMount() {
+    this.props.fetchUsersList();
   }
 
   handleSearch(selectedKeys, confirm) {
@@ -149,9 +156,69 @@ class ManagersTable extends Component {
     );
   }
 
+  renderUserInputField() {
+    return (
+      <Form.Item>
+        {this.props.form.getFieldDecorator('user_id', {
+        })(
+          <Select
+            showSearch
+            showArrow={false}
+            notFoundContent={null}
+            style={{ width: '15rem' }}
+            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
+            loading={this.props.users.is_fetching}
+            onSelect={async (value, { props }) => {
+              try {
+                await axios.put('/api/user/role', { user_id: value, role_id: 2 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                this.props.onManagerAdd({
+                  company_id: this.props.selectedCompanyId,
+                  email: props.children,
+                  first_name: props.firstname,
+                  id: value,
+                  last_name: props.lastname,
+                  role_id: 2
+                });
+                message.success('User has been added successfully');
+              } catch (err) {
+                console.error(err);
+                message.error('Something went wrong! User cannot be added');
+              }
+            }}
+          >
+            {
+              this.props.users.data.filter(({ company_id, role }) => company_id === this.props.selectedCompanyId && (role === 'VIEWER' || role === 'CREATOR')).map(({ id, email, first_name, last_name }) =>
+                (
+                  <Option
+                    key={email}
+                    value={id}
+                    firstname={first_name}
+                    lastname={last_name}
+                  >
+                    {email}
+                  </Option>
+                )
+              )}
+          </Select>
+        )}
+      </Form.Item>
+    );
+  }
+
   render() {
-    return this.renderManagersTable();
+    return (
+      <>
+        {this.renderUserInputField()}
+        {this.renderManagersTable()}
+      </>
+    );
   }
 }
 
-export default ManagersTable;
+function mapStateToProps({ users }) {
+  return {
+    users
+  };
+}
+
+export default connect(mapStateToProps, { fetchUsersList })(Form.create({ name: 'add-user' })(ManagersTable));
