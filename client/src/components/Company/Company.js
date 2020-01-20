@@ -17,6 +17,7 @@ class Company extends Component {
       managersData: [],
       modulesData: [],
       searchText: '',
+      selectedCompanyId: null,
       selectedModules: [],
       selectedRow: 0
     };
@@ -28,6 +29,7 @@ class Company extends Component {
     await this.props.fetchCompanyList();
     await this.fetchManagers(this.props.company_list.data[0].id);
     await this.fetchModules(this.props.company_list.data[0].id);
+    this.setState({ selectedCompanyId: this.props.company_list.data[0].id });
   }
 
   async fetchManagers(company_id) {
@@ -190,7 +192,7 @@ class Company extends Component {
           onRow={({ id }, index) => {
             return {
               onClick: () => {
-                this.setState({ selectedRow: index });
+                this.setState({ selectedCompanyId: id, selectedRow: index });
                 this.fetchManagers(id);
                 this.fetchModules(id);
               }
@@ -212,6 +214,7 @@ class Company extends Component {
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <p>Modules</p>
             <ModulesTable
+              selectedCompanyId={this.state.selectedCompanyId}
               selectedModules={this.state.selectedModules}
               onModulesChange={this.handleModulesChange}
             />

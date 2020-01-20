@@ -174,7 +174,9 @@ const query = {
   SELECT CM.id, company_id, MD.name, MD.id module_id, MD.description FROM company_module AS CM
   LEFT OUTER JOIN module AS MD ON CM.module_id = MD.id
   WHERE company_id = $1
-  `, [company_id])
+  `, [company_id]),
+  create_company_module: (company_id, module_id) => pool.query('INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)', [company_id, module_id]),
+  delete_company_module: (company_id, module_id) => pool.query('DELETE FROM company_module WHERE company_id = $1 AND module_id = $2', [company_id, module_id])
 };
 
 module.exports = query;
