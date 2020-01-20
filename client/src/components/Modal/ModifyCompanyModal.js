@@ -19,6 +19,7 @@ class ModifyCompanyModal extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const formData = { ...value, company_id: this.props.modifyCompanyData.id };
         try {
           await axios.put('/api/company', formData, { headers: { Authorization: `Bearer ${TOKEN}` } });
@@ -26,10 +27,11 @@ class ModifyCompanyModal extends Component {
           this.props.onOk();
           this.props.onSuccess();
         } catch (error) {
-          console.error(err);
           message.error('Something went wrong! Company info could not be modified');
           this.props.onCancel();
         }
+
+        this.setState({ isSubmitting: false });
       }
     });
   }
@@ -70,7 +72,6 @@ class ModifyCompanyModal extends Component {
             })(
               <Input
                 autoComplete='off'
-                autoFocus
                 style={{ width: '20rem' }}
                 type='text'
               />

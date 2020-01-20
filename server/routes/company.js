@@ -29,7 +29,7 @@ module.exports = app => {
       if (company.rowCount > 0) {
         return res.status(400).send('Company already exists!');
       } else {
-        const new_company = await query.save_company_data(id, name.toLowerCase(), description, domain.toLowerCase());
+        const new_company = await query.create_company(name.toLowerCase(), domain.toLowerCase(), description);
         return res.status(201).send(new_company.rows);
       }
     } catch (err) {

@@ -7,6 +7,7 @@ import { fetchCompanyList } from '../../actions';
 import ManagersTable from '../ManagersTable';
 import ModulesTable from '../ModulesTable';
 import styles from './Company.module.css';
+import AddCompanyModal from '../Modal/AddCompanyModal';
 import ModifyCompanyModal from '../Modal/ModifyCompanyModal';
 
 const TOKEN = localStorage.getItem('token');
@@ -15,6 +16,7 @@ class Company extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      addModalVisible: false,
       managersData: [],
       modifyCompanyData: [],
       modulesData: [],
@@ -24,6 +26,8 @@ class Company extends Component {
       selectedModules: [],
       selectedRow: 0
     };
+    this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
+    this.handleAddModalOk = this.handleAddModalOk.bind(this);
     this.handleManagerAdd = this.handleManagerAdd.bind(this);
     this.handleManagerDelete = this.handleManagerDelete.bind(this);
     this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
@@ -61,6 +65,14 @@ class Company extends Component {
 
   handleModulesChange(selectedModules) {
     this.setState({ selectedModules });
+  }
+
+  handleAddModalOk() {
+    this.setState({ addModalVisible: false });
+  }
+
+  handleAddModalCancel() {
+    this.setState({ addModalVisible: false });
   }
 
   handleModifyModalOk() {
@@ -242,6 +254,7 @@ class Company extends Component {
     return (
       <div>
         <p>Company List</p>
+        <Button onClick={() => this.setState({ addModalVisible: true })}>Add</Button>
         {this.renderCompanyTable()}
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
@@ -262,10 +275,16 @@ class Company extends Component {
             />
           </Col>
         </Row>
+        <AddCompanyModal
+          onCancel={this.handleAddModalCancel}
+          onOk={this.handleAddModalOk}
+          onSuccess={this.props.fetchCompanyList}
+          visible={this.state.addModalVisible}
+        />
         <ModifyCompanyModal
           modifyCompanyData={this.state.modifyCompanyData}
-          onOk={this.handleModifyModalOk}
           onCancel={this.handleModifyModalCancel}
+          onOk={this.handleModifyModalOk}
           onSuccess={this.props.fetchCompanyList}
           visible={this.state.modifyModalVisible}
         />
