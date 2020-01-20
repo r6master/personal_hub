@@ -55,8 +55,18 @@ class FileData extends Component {
         return null;
       }
 
-      if (role === 'ADMIN' || role === 'MANAGER') {
+      if (role === 'ADMIN') {
         return BUTTONS;
+      }
+
+      if (role === 'MANAGER') {
+        if (custom_scenario_auth_role === 'VIEWER') {
+          return null;
+        }
+
+        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'CREATOR') {
+          return BUTTONS;
+        }
       }
 
       if (role === 'CREATOR') {
