@@ -264,7 +264,7 @@ class Company extends Component {
         </Button>
         {this.renderCompanyTable()}
         <Row gutter={24}>
-          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+          <Col xs={24} sm={24} md={24} lg={10} xl={10}>
             <h3>Modules</h3>
             <ModulesTable
               onModulesChange={this.handleModulesChange}
@@ -272,7 +272,7 @@ class Company extends Component {
               selectedModules={this.state.selectedModules}
             />
           </Col>
-          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+          <Col xs={24} sm={24} md={24} lg={14} xl={14}>
             <h3>Managers</h3>
             <ManagersTable
               managersData={this.state.managersData}
