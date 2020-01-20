@@ -2,8 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
-import { Button, Table, message, Popconfirm, Icon, Input } from 'antd';
-// import CompanyForm from '../CompanyForm/CompanyForm';
+import { Button, Table, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
 import { fetchCompanyList } from '../../actions';
 import styles from './Company.module.css';
 
@@ -144,7 +143,12 @@ class Company extends Component {
               }
             }}
           >
-            <Button type='danger' icon='delete' />
+            <Button
+              ghost
+              type='danger'
+              icon='close'
+              shape='circle'
+            />
           </Popconfirm>
         )
       }
@@ -174,12 +178,96 @@ class Company extends Component {
     return null;
   }
 
+  renderManagersTable() {
+    const columns = [
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.id - b.id,
+        ...this.getColumnSearchProps('id')
+      },
+      {
+        title: 'First Name',
+        dataIndex: 'first_name',
+        key: 'first_name',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.first_name > b.first_name ? 1 : -1,
+        ...this.getColumnSearchProps('first_name')
+      },
+      {
+        title: 'Last Name',
+        dataIndex: 'last_name',
+        key: 'last_name',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.last_name > b.last_name ? 1 : -1,
+        ...this.getColumnSearchProps('last_name')
+      },
+      {
+        title: 'Email',
+        dataIndex: 'email',
+        key: 'email',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.email > b.email ? 1 : -1,
+        ...this.getColumnSearchProps('email')
+      },
+      {
+        title: '',
+        key: 'delete',
+        render: ({ id, first_name }) => (
+          <Popconfirm
+            title={`Are you sure you want to remove ${first_name}?`}
+            placement='left'
+            okText='Yes'
+            cancelText='No'
+            icon={<Icon type='question-circle-o' />}
+            onConfirm={async () => {
+              try {
+                await axios.put('/api/user/role', { user_id: id, role_id: 4 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                this.setState({ managersData: this.state.managersData.filter(manager => manager.id !== id) });
+                message.success(`${first_name} is no longer a manager`);
+              } catch (err) {
+                console.error(err);
+                message.error('Something went wrong! Company could not be deleted');
+              }
+            }}
+          >
+            <Button
+              ghost
+              type='danger'
+              icon='close'
+              shape='circle'
+            />
+          </Popconfirm>
+        )
+      }
+    ];
+
+    return (
+      <Table
+        rowKey={({ id }) => id}
+        columns={columns}
+        dataSource={this.state.managersData}
+        pagination={{ pageSize: 10 }}
+      />
+    );
+  }
+
   render() {
-    console.log(this.state.managersData)
     return (
       <div>
-        {/* <CompanyForm /> */}
+        <p>Company List</p>
         {this.renderCompanyTable()}
+        <Row gutter={24}>
+          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+            <p>Modules</p>
+          </Col>
+          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+            <p>Managers</p>
+            {this.renderManagersTable()}
+          </Col>
+        </Row>
       </div>
     );
   }
