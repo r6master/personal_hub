@@ -4,6 +4,8 @@ import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import { Button, Table, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
 import { fetchCompanyList } from '../../actions';
+import ManagersTable from '../ManagersTable';
+import ModulesTable from '../ModulesTable';
 import styles from './Company.module.css';
 
 const TOKEN = localStorage.getItem('token');
@@ -18,6 +20,8 @@ class Company extends Component {
       selectedModules: [],
       selectedRow: 0
     };
+    this.handleManagerDelete = this.handleManagerDelete.bind(this);
+    this.handleModulesChange = this.handleModulesChange.bind(this);
   }
 
   async componentDidMount() {
@@ -37,6 +41,14 @@ class Company extends Component {
       modulesData: modulesData.data,
       selectedModules: modulesData.data.map(({ module_id }) => module_id)
     });
+  }
+
+  handleManagerDelete(id) {
+    this.setState({ managersData: this.state.managersData.filter(manager => manager.id !== id) });
+  }
+
+  handleModulesChange(selectedModules) {
+    this.setState({ selectedModules });
   }
 
   handleSearch(selectedKeys, confirm) {
@@ -191,116 +203,6 @@ class Company extends Component {
     return null;
   }
 
-  renderManagersTable() {
-    const COLUMNS = [
-      {
-        title: 'ID',
-        dataIndex: 'id',
-        key: 'id',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.id - b.id,
-        ...this.getColumnSearchProps('id')
-      },
-      {
-        title: 'First Name',
-        dataIndex: 'first_name',
-        key: 'first_name',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.first_name > b.first_name ? 1 : -1,
-        ...this.getColumnSearchProps('first_name')
-      },
-      {
-        title: 'Last Name',
-        dataIndex: 'last_name',
-        key: 'last_name',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.last_name > b.last_name ? 1 : -1,
-        ...this.getColumnSearchProps('last_name')
-      },
-      {
-        title: 'Email',
-        dataIndex: 'email',
-        key: 'email',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.email > b.email ? 1 : -1,
-        ...this.getColumnSearchProps('email')
-      },
-      {
-        title: '',
-        key: 'delete',
-        render: ({ id, first_name }) => (
-          <Popconfirm
-            title={`Are you sure you want to remove ${first_name}?`}
-            placement='left'
-            okText='Yes'
-            cancelText='No'
-            icon={<Icon type='question-circle-o' />}
-            onConfirm={async () => {
-              try {
-                await axios.put('/api/user/role', { user_id: id, role_id: 4 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-                this.setState({ managersData: this.state.managersData.filter(manager => manager.id !== id) });
-                message.success(`${first_name} is no longer a manager`);
-              } catch (err) {
-                console.error(err);
-                message.error('Something went wrong! Company could not be deleted');
-              }
-            }}
-          >
-            <Button
-              ghost
-              type='danger'
-              icon='close'
-              shape='circle'
-            />
-          </Popconfirm>
-        )
-      }
-    ];
-
-    return (
-      <Table
-        rowKey={({ id }) => id}
-        columns={COLUMNS}
-        dataSource={this.state.managersData}
-        pagination={{ pageSize: 10 }}
-        size='middle'
-      />
-    );
-  }
-
-  renderModulesTable() {
-    const COLUMNS = [
-      {
-        title: 'Name',
-        dataIndex: 'name',
-        key: 'name',
-      }
-    ];
-    const MODULES = [
-      { id: 1, name: 'Maintenance' },
-      { id: 2, name: 'IoT' },
-      { id: 3, name: 'ToDo' },
-      { id: 4, name: 'CMS' }
-    ]
-    const rowSelection = {
-      selectedRowKeys: this.state.selectedModules,
-      onChange: selectedModules => this.setState({ selectedModules }),
-      onSelect: (_record, _selected, selectedRows) => console.log(selectedRows),
-      onSelectAll: (_selected, selectedRows) => console.log(selectedRows)
-    };
-
-    return (
-      <Table
-        columns={COLUMNS}
-        pagination={false}
-        dataSource={MODULES}
-        rowKey={({ id }) => id}
-        rowSelection={rowSelection}
-        size='middle'
-      />
-    );
-  }
-
   render() {
     return (
       <div>
@@ -309,11 +211,17 @@ class Company extends Component {
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <p>Modules</p>
-            {this.renderModulesTable()}
+            <ModulesTable
+              selectedModules={this.state.selectedModules}
+              onModulesChange={this.handleModulesChange}
+            />
           </Col>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <p>Managers</p>
-            {this.renderManagersTable()}
+            <ManagersTable
+              managersData={this.state.managersData}
+              onManagerDelete={this.handleManagerDelete}
+            />
           </Col>
         </Row>
       </div>
