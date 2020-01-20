@@ -13,7 +13,9 @@ class Company extends Component {
     super(props);
     this.state = {
       managersData: [],
-      search_text: '',
+      modulesData: [],
+      searchText: '',
+      selectedModules: [],
       selectedRow: 0
     };
   }
@@ -21,6 +23,7 @@ class Company extends Component {
   async componentDidMount() {
     await this.props.fetchCompanyList();
     await this.fetchManagers(this.props.company_list.data[0].id);
+    await this.fetchModules(this.props.company_list.data[0].id);
   }
 
   async fetchManagers(company_id) {
@@ -28,14 +31,22 @@ class Company extends Component {
     this.setState({ managersData: managersData.data });
   }
 
+  async fetchModules(company_id) {
+    const modulesData = await axios.get(`/api/module?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+    this.setState({
+      modulesData: modulesData.data,
+      selectedModules: modulesData.data.map(({ module_id }) => module_id)
+    });
+  }
+
   handleSearch(selectedKeys, confirm) {
     confirm();
-    this.setState({ search_text: selectedKeys[0] });
+    this.setState({ searchText: selectedKeys[0] });
   }
 
   handleReset(clearFilters) {
     clearFilters();
-    this.setState({ search_text: '' });
+    this.setState({ searchText: '' });
   }
 
   getColumnSearchProps(dataIndex) {
@@ -92,7 +103,7 @@ class Company extends Component {
 
   renderCompanyTable() {
     const { data, is_fetching } = this.props.company_list;
-    const columns = [
+    const COLUMNS = [
       {
         title: 'ID',
         dataIndex: 'id',
@@ -159,15 +170,17 @@ class Company extends Component {
         <Table
           loading={is_fetching}
           rowKey={({ id }) => id}
-          columns={columns}
+          columns={COLUMNS}
           dataSource={data}
           pagination={{ pageSize: 10 }}
           rowClassName={(_x, index) => this.state.selectedRow === index ? styles.SelectedRow : ''}
+          size='middle'
           onRow={({ id }, index) => {
             return {
               onClick: () => {
                 this.setState({ selectedRow: index });
                 this.fetchManagers(id);
+                this.fetchModules(id);
               }
             };
           }}
@@ -179,7 +192,7 @@ class Company extends Component {
   }
 
   renderManagersTable() {
-    const columns = [
+    const COLUMNS = [
       {
         title: 'ID',
         dataIndex: 'id',
@@ -247,9 +260,43 @@ class Company extends Component {
     return (
       <Table
         rowKey={({ id }) => id}
-        columns={columns}
+        columns={COLUMNS}
         dataSource={this.state.managersData}
         pagination={{ pageSize: 10 }}
+        size='middle'
+      />
+    );
+  }
+
+  renderModulesTable() {
+    const COLUMNS = [
+      {
+        title: 'Name',
+        dataIndex: 'name',
+        key: 'name',
+      }
+    ];
+    const MODULES = [
+      { id: 1, name: 'Maintenance' },
+      { id: 2, name: 'IoT' },
+      { id: 3, name: 'ToDo' },
+      { id: 4, name: 'CMS' }
+    ]
+    const rowSelection = {
+      selectedRowKeys: this.state.selectedModules,
+      onChange: selectedModules => this.setState({ selectedModules }),
+      onSelect: (_record, _selected, selectedRows) => console.log(selectedRows),
+      onSelectAll: (_selected, selectedRows) => console.log(selectedRows)
+    };
+
+    return (
+      <Table
+        columns={COLUMNS}
+        pagination={false}
+        dataSource={MODULES}
+        rowKey={({ id }) => id}
+        rowSelection={rowSelection}
+        size='middle'
       />
     );
   }
@@ -262,6 +309,7 @@ class Company extends Component {
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <p>Modules</p>
+            {this.renderModulesTable()}
           </Col>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <p>Managers</p>

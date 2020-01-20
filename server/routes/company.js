@@ -20,6 +20,18 @@ module.exports = app => {
     }
   });
 
+  app.get('/api/module', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    if (req.query.id === undefined) {
+      return res.status(400).send('Company ID is required');
+    }
+    try {
+      const module = await query.get_company_module(req.query.id);
+      return res.status(200).send(module.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.post('/api/company', passport.authenticate('jwt', { session: false }), async (req, res) => {
     const { id, name, description, domain } = req.body;
 

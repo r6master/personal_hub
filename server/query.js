@@ -169,6 +169,11 @@ const query = {
   SELECT USR.id, USR.first_name, USR.last_name, USR.email, UGR.company_id, UGR.role_id FROM user_group_role AS UGR
   LEFT OUTER JOIN users AS USR ON USR.id = UGR.user_id
   WHERE UGR.company_id = $1 AND UGR.role_id = 2
+  `, [company_id]),
+  get_company_module: company_id => pool.query(`
+  SELECT CM.id, company_id, MD.name, MD.id module_id, MD.description FROM company_module AS CM
+  LEFT OUTER JOIN module AS MD ON CM.module_id = MD.id
+  WHERE company_id = $1
   `, [company_id])
 };
 
