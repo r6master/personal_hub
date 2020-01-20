@@ -1,8 +1,9 @@
 const passport = require('passport');
 const query = require('../query');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/company', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.get('/api/company', AUTHENTICATE, async (req, res) => {
     if (req.query.id === undefined) {
       try {
         const company = await query.get_company_list();
@@ -20,7 +21,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/company', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.post('/api/company', AUTHENTICATE, async (req, res) => {
     const { id, name, description, domain } = req.body;
 
     try {
@@ -36,7 +37,18 @@ module.exports = app => {
     }
   });
 
-  app.delete('/api/company', passport.authenticate('jwt', { session: false }), async (req, res) => {
+  app.put('/api/company', AUTHENTICATE, async (req, res) => {
+    const { company_id, name, domain, description } = req.body;
+
+    try {
+      await query.modify_company(company_id, name, domain, description);
+      return res.status(200).send('Company info has been modified');
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/company', AUTHENTICATE, async (req, res) => {
     try {
       await query.delete_company(req.query.id);
       return res.status(201).send(`Company ID: ${req.query.id} has been deleted`);

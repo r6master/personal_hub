@@ -7,6 +7,7 @@ import { fetchCompanyList } from '../../actions';
 import ManagersTable from '../ManagersTable';
 import ModulesTable from '../ModulesTable';
 import styles from './Company.module.css';
+import ModifyCompanyModal from '../Modal/ModifyCompanyModal';
 
 const TOKEN = localStorage.getItem('token');
 
@@ -15,15 +16,19 @@ class Company extends Component {
     super(props);
     this.state = {
       managersData: [],
+      modifyCompanyData: [],
       modulesData: [],
+      modifyModalVisible: false,
       searchText: '',
       selectedCompanyId: null,
       selectedModules: [],
       selectedRow: 0
     };
-    this.handleManagerDelete = this.handleManagerDelete.bind(this);
-    this.handleModulesChange = this.handleModulesChange.bind(this);
     this.handleManagerAdd = this.handleManagerAdd.bind(this);
+    this.handleManagerDelete = this.handleManagerDelete.bind(this);
+    this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
+    this.handleModifyModalOk = this.handleModifyModalOk.bind(this);
+    this.handleModulesChange = this.handleModulesChange.bind(this);
   }
 
   async componentDidMount() {
@@ -56,6 +61,14 @@ class Company extends Component {
 
   handleModulesChange(selectedModules) {
     this.setState({ selectedModules });
+  }
+
+  handleModifyModalOk() {
+    this.setState({ modifyModalVisible: false });
+  }
+
+  handleModifyModalCancel() {
+    this.setState({ modifyModalVisible: false });
   }
 
   handleSearch(selectedKeys, confirm) {
@@ -140,11 +153,6 @@ class Company extends Component {
         ...this.getColumnSearchProps('name')
       },
       {
-        title: 'Description',
-        dataIndex: 'description',
-        key: 'description'
-      },
-      {
         title: 'Domain',
         dataIndex: 'domain',
         key: 'domain',
@@ -153,9 +161,14 @@ class Company extends Component {
         ...this.getColumnSearchProps('domain')
       },
       {
+        title: 'Description',
+        dataIndex: 'description',
+        key: 'description'
+      },
+      {
         title: '',
         key: 'action',
-        render: ({ id, name }, _x, index) => {
+        render: ({ id, name }, data, index) => {
           if (this.state.selectedRow === index) {
             return (
               <>
@@ -164,7 +177,7 @@ class Company extends Component {
                   type='primary'
                   icon='edit'
                   shape='circle'
-                  onClick={() => this.setState({ modifyModalVisible: true, modifyItemData: data })}
+                  onClick={() => this.setState({ modifyModalVisible: true, modifyCompanyData: data })}
                 />
                 <Divider type='vertical' />
                 <Popconfirm
@@ -249,6 +262,13 @@ class Company extends Component {
             />
           </Col>
         </Row>
+        <ModifyCompanyModal
+          modifyCompanyData={this.state.modifyCompanyData}
+          onOk={this.handleModifyModalOk}
+          onCancel={this.handleModifyModalCancel}
+          onSuccess={this.props.fetchCompanyList}
+          visible={this.state.modifyModalVisible}
+        />
       </div>
     );
   }

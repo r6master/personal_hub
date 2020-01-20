@@ -166,17 +166,18 @@ const query = {
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
   delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id]),
   get_all_managers: company_id => pool.query(`
-  SELECT USR.id, USR.first_name, USR.last_name, USR.email, UGR.company_id, UGR.role_id FROM user_group_role AS UGR
-  LEFT OUTER JOIN users AS USR ON USR.id = UGR.user_id
-  WHERE UGR.company_id = $1 AND UGR.role_id = 2
+    SELECT USR.id, USR.first_name, USR.last_name, USR.email, UGR.company_id, UGR.role_id FROM user_group_role AS UGR
+    LEFT OUTER JOIN users AS USR ON USR.id = UGR.user_id
+    WHERE UGR.company_id = $1 AND UGR.role_id = 2
   `, [company_id]),
   get_company_module: company_id => pool.query(`
-  SELECT CM.id, company_id, MD.name, MD.id module_id, MD.description FROM company_module AS CM
-  LEFT OUTER JOIN module AS MD ON CM.module_id = MD.id
-  WHERE company_id = $1
+    SELECT CM.id, company_id, MD.name, MD.id module_id, MD.description FROM company_module AS CM
+    LEFT OUTER JOIN module AS MD ON CM.module_id = MD.id
+    WHERE company_id = $1
   `, [company_id]),
   create_company_module: (company_id, module_id) => pool.query('INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)', [company_id, module_id]),
-  delete_company_module: (company_id, module_id) => pool.query('DELETE FROM company_module WHERE company_id = $1 AND module_id = $2', [company_id, module_id])
+  delete_company_module: (company_id, module_id) => pool.query('DELETE FROM company_module WHERE company_id = $1 AND module_id = $2', [company_id, module_id]),
+  modify_company: (company_id, name, domain, description) => pool.query('UPDATE company SET name = $2, domain = $3, description = $4 WHERE id = $1', [company_id, name, domain, description])
 };
 
 module.exports = query;

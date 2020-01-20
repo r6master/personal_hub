@@ -1,0 +1,108 @@
+import axios from 'axios';
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Button, Form, message, Modal, Input } from 'antd';
+
+const TOKEN = localStorage.getItem('token');
+const TextArea = Input;
+
+class ModifyCompanyModal extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isSubmitting: false
+    };
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+  }
+
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        const formData = { ...value, company_id: this.props.modifyCompanyData.id };
+        try {
+          await axios.put('/api/company', formData, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          message.success('Company info has been modified');
+          this.props.onOk();
+          this.props.onSuccess();
+        } catch (error) {
+          console.error(err);
+          message.error('Something went wrong! Company info could not be modified');
+          this.props.onCancel();
+        }
+      }
+    });
+  }
+
+  render() {
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+
+    if (this.props.modifyCompanyData.length === 0) {
+      return null;
+    }
+
+    return (
+      <Modal
+        destroyOnClose
+        footer={null}
+        title='Modify Company'
+        visible={this.props.visible}
+        onCancel={this.props.onCancel}
+        onOk={this.props.onOk}
+        width='40rem'
+      >
+        <Form onSubmit={this.handleFormSubmit}>
+          <Form.Item label='Name'>
+            {getFieldDecorator('name', {
+              initialValue: this.props.modifyCompanyData.name
+            })(
+              <Input
+                autoComplete='off'
+                autoFocus
+                style={{ width: '20rem' }}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Domain'>
+            {getFieldDecorator('domain', {
+              initialValue: this.props.modifyCompanyData.domain
+            })(
+              <Input
+                autoComplete='off'
+                autoFocus
+                style={{ width: '20rem' }}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Description'>
+            {getFieldDecorator('description', {
+              initialValue: this.props.modifyCompanyData.description
+            })(
+              <TextArea
+                autoComplete='off'
+                style={{ width: '20rem' }}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item>
+            <Button
+              disabled={!isFieldsTouched()}
+              htmlType='submit'
+              loading={this.state.isSubmitting}
+              style={{ marginRight: '0.5rem' }}
+              type='primary'
+            >
+              Save
+            </Button>
+            <Button onClick={this.props.onCancel}>Cancel</Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+    );
+  }
+}
+
+export default connect(null)(Form.create({ name: 'modify-company' })(ModifyCompanyModal));
