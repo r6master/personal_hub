@@ -36,10 +36,10 @@ class Company extends Component {
   }
 
   async componentDidMount() {
-    await this.props.fetchCompanyList();
-    await this.fetchManagers(this.props.company_list.data[0].id);
-    await this.fetchModules(this.props.company_list.data[0].id);
-    this.setState({ selectedCompanyId: this.props.company_list.data[0].id });
+    const companyData = await this.props.fetchCompanyList();
+    await this.fetchManagers(companyData.payload[0].id);
+    await this.fetchModules(companyData.payload[0].id);
+    this.setState({ selectedCompanyId: companyData.payload[0].id });
   }
 
   async fetchManagers(company_id) {
@@ -48,10 +48,10 @@ class Company extends Component {
   }
 
   async fetchModules(company_id) {
-    const modulesData = await this.props.fetchCompanyModules(company_id);
+    const modulesData = await axios.get(`/api/module?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
     this.setState({
-      modulesData: modulesData.payload,
-      selectedModules: modulesData.payload.map(({ module_id }) => module_id)
+      modulesData: modulesData.data,
+      selectedModules: modulesData.data.map(({ module_id }) => module_id)
     });
   }
 

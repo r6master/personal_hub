@@ -86,9 +86,9 @@ export const fetchCompanyList = id => async dispatch => {
     try {
       const request = await axios.get('/api/company', AUTHORIZATION_HEADER);
       const { data } = request;
-      dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
+      return dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
     } catch (err) {
-      dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
+      return dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
     }
   } else {
     try {
@@ -171,7 +171,7 @@ export const resetLevelData = level => ({
   payload: level
 });
 
-export const fetchCompanyModules = (company_id) => async dispatch => {
+export const fetchCompanyModules = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/module?id=${company_id}`, AUTHORIZATION_HEADER);
