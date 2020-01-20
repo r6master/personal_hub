@@ -163,7 +163,8 @@ const query = {
       WHERE company_id = $1
       ORDER BY COM.id, G1.id, G2.id, G3.id, G4.id
     `, [company_id]),
-  get_privacy_level: () => pool.query('SELECT * FROM privacy_level')
+  get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
+  delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id])
 };
 
 module.exports = query;

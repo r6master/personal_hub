@@ -5,12 +5,14 @@ import axios from 'axios';
 import { Button, Table, message, Popconfirm, Icon, Input } from 'antd';
 // import CompanyForm from '../CompanyForm/CompanyForm';
 import { fetchCompanyList } from '../../actions';
+import styles from './Company.module.css';
 
 class Company extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      search_text: ''
+      search_text: '',
+      selectedRow: null
     };
     this.handleSearch = this.handleSearch.bind(this);
     this.handleReset = this.handleReset.bind(this);
@@ -25,12 +27,12 @@ class Company extends Component {
   handleSearch(selectedKeys, confirm) {
     confirm();
     this.setState({ search_text: selectedKeys[0] });
-  };
+  }
 
   handleReset(clearFilters) {
     clearFilters();
     this.setState({ search_text: '' });
-  };
+  }
 
   getColumnSearchProps(dataIndex) {
     return {
@@ -82,7 +84,7 @@ class Company extends Component {
         />
       )
     };
-  };
+  }
 
   renderCompanyList() {
     const { data, is_fetching } = this.props.company_list;
@@ -133,7 +135,8 @@ class Company extends Component {
                 await this.props.fetchCompanyList();
                 message.success(`${name} has been deleted successfully`);
               } catch (err) {
-                message.error(err.response.data);
+                console.error(err);
+                message.error('Something went wrong! Company could not be deleted');
               }
             }}
           >
@@ -151,6 +154,15 @@ class Company extends Component {
           columns={columns}
           dataSource={data}
           pagination={{ pageSize: 10 }}
+          rowClassName={(_x, index) => this.state.selectedRow === index ? styles.SelectedRow : ''}
+          onRow={(record, index) => {
+            return {
+              onClick: () => {
+                this.setState({ selectedRow: index });
+                console.log(record, index)
+              }
+            };
+          }}
         />
       );
     }
