@@ -67,7 +67,7 @@ const query = {
       )
       OR
       (
-        CA.user_id = 11
+        CA.user_id = $1
       )
     ORDER BY SC.id
   `, [user_id]),
