@@ -3,13 +3,22 @@ const query = require('../query');
 
 module.exports = app => {
   app.get('/api/users', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+    try {
+      const users = await query.get_all_users();
+      return res.status(200).send(users.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/managers', passport.authenticate('jwt', { session: false }), async (req, res) => {
+    if (!req.user.is_admin) {
       return res.status(401).send('Unauthorized Route');
     }
 
     try {
-      const users = await query.get_all_users();
-      return res.status(200).send(users.rows);
+      const managers = await query.get_all_managers(req.query.id);
+      return res.status(200).send(managers.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
