@@ -139,11 +139,16 @@ class ManagersTable extends Component {
               type='danger'
               icon='close'
               shape='circle'
+              size='small'
             />
           </Popconfirm>
         )
       }
     ];
+
+    if (this.props.managersData.length === 0) {
+      return null;
+    }
 
     return (
       <Table
@@ -164,6 +169,7 @@ class ManagersTable extends Component {
           <Select
             showSearch
             showArrow={false}
+            placeholder='Search email'
             notFoundContent={null}
             style={{ width: '15rem' }}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}

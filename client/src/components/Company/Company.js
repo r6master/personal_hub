@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
-import { Button, Table, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
+import { Button, Divider, Table, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
 import { fetchCompanyList } from '../../actions';
 import ManagersTable from '../ManagersTable';
 import ModulesTable from '../ModulesTable';
@@ -154,33 +154,49 @@ class Company extends Component {
       },
       {
         title: '',
-        key: 'delete',
-        render: ({ id, name }) => (
-          <Popconfirm
-            title={`Are you sure you want to remove ${name}?`}
-            placement='left'
-            okText='Yes'
-            cancelText='No'
-            icon={<Icon type='question-circle-o' />}
-            onConfirm={async () => {
-              try {
-                await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
-                await this.props.fetchCompanyList();
-                message.success(`${name} has been deleted successfully`);
-              } catch (err) {
-                console.error(err);
-                message.error('Something went wrong! Company could not be deleted');
-              }
-            }}
-          >
-            <Button
-              ghost
-              type='danger'
-              icon='close'
-              shape='circle'
-            />
-          </Popconfirm>
-        )
+        key: 'action',
+        render: ({ id, name }, _x, index) => {
+          if (this.state.selectedRow === index) {
+            return (
+              <>
+                <Button
+                  ghost
+                  type='primary'
+                  icon='edit'
+                  shape='circle'
+                  onClick={() => this.setState({ modifyModalVisible: true, modifyItemData: data })}
+                />
+                <Divider type='vertical' />
+                <Popconfirm
+                  title={`Are you sure you want to remove ${name}?`}
+                  placement='left'
+                  okText='Yes'
+                  cancelText='No'
+                  icon={<Icon type='question-circle-o' />}
+                  onConfirm={async () => {
+                    try {
+                      await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                      await this.props.fetchCompanyList();
+                      message.success(`${name} has been deleted successfully`);
+                    } catch (err) {
+                      console.error(err);
+                      message.error('Something went wrong! Company could not be deleted');
+                    }
+                  }}
+                >
+                  <Button
+                    ghost
+                    type='danger'
+                    icon='close'
+                    shape='circle'
+                  />
+                </Popconfirm>
+              </>
+            );
+          }
+
+          return null;
+        }
       }
     ];
 
@@ -193,7 +209,6 @@ class Company extends Component {
           dataSource={data}
           pagination={{ pageSize: 10 }}
           rowClassName={(_x, index) => this.state.selectedRow === index ? styles.SelectedRow : ''}
-          size='middle'
           onRow={({ id }, index) => {
             return {
               onClick: () => {
