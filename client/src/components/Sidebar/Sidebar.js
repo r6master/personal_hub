@@ -64,11 +64,15 @@ class Sidebar extends Component {
 
   renderSidebarMenu() {
     const { data } = this.props.current_user;
-    const MENU_WITHOUT_SETUP = MENU.filter(({ portal }) => portal !== 'Setup');
-    const DYNAMIC_MENU = data.role === 'ADMIN' || data.role === 'MANAGER' ? MENU : MENU_WITHOUT_SETUP;
-    const MERGED_MENU = this.props.modules.data.map(module => ({ ...module, ...DYNAMIC_MENU.find(item => item.name === module.name) }));
+    const MERGED_MENU_WITHOUT_SETUP = this.props.modules.data.map(module => ({ ...module, ...MENU.find(item => item.name === module.name) }));
+    const MERGED_MENU_WITH_SETUP = [...MERGED_MENU_WITHOUT_SETUP, {
+      portal: 'Setup',
+      icon: 'setting',
+      menu: [{ item: 'Group', key: 'setup/group' }, { item: 'Product', key: 'setup/product' }, { item: 'Users', key: 'setup/users' }]
+    }];
+    const DYNAMIC_MENU = data.role === 'ADMIN' || data.role === 'MANAGER' ? MERGED_MENU_WITH_SETUP : MERGED_MENU_WITHOUT_SETUP;
 
-    return MERGED_MENU.map(({ portal, menu, icon }) => {
+    return DYNAMIC_MENU.map(({ portal, menu, icon }) => {
       return (
         <SubMenu
           key={portal}
