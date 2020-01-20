@@ -170,3 +170,13 @@ export const resetLevelData = level => ({
   type: types.RESET_LEVEL_DATA,
   payload: level
 });
+
+export const fetchCompanyModules = (company_id) => async dispatch => {
+  dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/module?id=${company_id}`, AUTHORIZATION_HEADER);
+    return dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_SUCCESS, payload: request.data });
+  } catch (err) {
+    return dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_FAIL, payload: err });
+  }
+}

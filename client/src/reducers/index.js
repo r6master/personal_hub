@@ -10,6 +10,7 @@ import socketReducer from './socket_reducer';
 import moduleReducer from './module_reducer';
 import companyGroupReducer from './company_group_reducer';
 import groupLevelReducer from './group_level_reducer';
+import modulesReducer from './modules_reducer';
 
 const rootReducer = combineReducers({
   auth_message: authMessageReducer,
@@ -19,6 +20,7 @@ const rootReducer = combineReducers({
   file_data: fileDataReducer,
   file_list: fileListReducer,
   group_level: groupLevelReducer,
+  modules: modulesReducer,
   selected_module: moduleReducer,
   socket: socketReducer,
   user: userReducer,

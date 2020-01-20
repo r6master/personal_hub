@@ -7,7 +7,7 @@ import Sidebar from './Sidebar/Sidebar';
 import AdminSidebar from './Sidebar/AdminSidebar';
 import Navbar from './Navbar';
 import ContentLayout from './ContentLayout';
-import { fetchCurrentUserData } from '../actions';
+import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 import requireAuth from '../utils/requireAuth';
 import requireAdmin from '../utils/requireAdmin';
 
@@ -21,8 +21,9 @@ const GroupTreeSetup = lazy(() => import('./GroupTreeSetup'));
 const ModifyContent = lazy(() => import('./ModifyContent'));
 
 class App extends Component {
-  componentDidMount() {
-    this.props.fetchCurrentUserData();
+  async componentDidMount() {
+    await this.props.fetchCurrentUserData();
+    await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
   };
 
   renderSidebar() {
@@ -92,4 +93,4 @@ function mapStateToProps({ current_user, selected_module }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData })(App);
+export default connect(mapStateToProps, { fetchCurrentUserData, fetchCompanyModules })(App);

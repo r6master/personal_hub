@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import { Button, Divider, Table, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
-import { fetchCompanyList } from '../../actions';
+import { fetchCompanyList, fetchCompanyModules } from '../../actions';
 import ManagersTable from '../ManagersTable';
 import ModulesTable from '../ModulesTable';
 import styles from './Company.module.css';
@@ -48,10 +48,10 @@ class Company extends Component {
   }
 
   async fetchModules(company_id) {
-    const modulesData = await axios.get(`/api/module?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+    const modulesData = await this.props.fetchCompanyModules(company_id);
     this.setState({
-      modulesData: modulesData.data,
-      selectedModules: modulesData.data.map(({ module_id }) => module_id)
+      modulesData: modulesData.payload,
+      selectedModules: modulesData.payload.map(({ module_id }) => module_id)
     });
   }
 
@@ -306,4 +306,4 @@ function mapStateToProps({ company_list }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCompanyList })(Company);
+export default connect(mapStateToProps, { fetchCompanyList, fetchCompanyModules })(Company);

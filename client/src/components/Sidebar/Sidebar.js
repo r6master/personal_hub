@@ -11,21 +11,25 @@ const MENU = [
   {
     portal: 'Contents',
     icon: 'table',
+    name: 'CMS',
     menu: [{ item: 'List', key: 'contents/list' }]
   },
   {
     portal: 'Job',
     icon: 'alert',
+    name: 'ToDo',
     menu: [{ item: 'List', key: 'job/list' }, { item: 'Create', key: 'job/create' }]
   },
   {
     portal: 'Maintenance',
     icon: 'tool',
+    name: 'Maintenance',
     menu: [{ item: 'List', key: 'maintenance/list' }, { item: 'Create', key: 'maintenance/create' }]
   },
   {
     portal: 'IoT',
     icon: 'cluster',
+    name: 'IoT',
     menu: [{ item: 'List', key: 'iot/list' }]
   },
   {
@@ -62,8 +66,9 @@ class Sidebar extends Component {
     const { data } = this.props.current_user;
     const MENU_WITHOUT_SETUP = MENU.filter(({ portal }) => portal !== 'Setup');
     const DYNAMIC_MENU = data.role === 'ADMIN' || data.role === 'MANAGER' ? MENU : MENU_WITHOUT_SETUP;
+    const MERGED_MENU = this.props.modules.data.map(module => ({ ...module, ...DYNAMIC_MENU.find(item => item.name === module.name) }));
 
-    return DYNAMIC_MENU.map(({ portal, menu, icon }) => {
+    return MERGED_MENU.map(({ portal, menu, icon }) => {
       return (
         <SubMenu
           key={portal}
@@ -112,9 +117,10 @@ class Sidebar extends Component {
   }
 };
 
-function mapStateToProps({ current_user, selected_module }) {
+function mapStateToProps({ current_user, modules, selected_module }) {
   return {
     current_user,
+    modules,
     selected_module
   };
 };

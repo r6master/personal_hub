@@ -8,10 +8,10 @@ import styles from './Home.module.css';
 const { Meta } = Card;
 const { Title } = Typography;
 const MENU = [
-  { title: 'Contents Manager', image: 'https://via.placeholder.com/600/32a0fa/ffffff?text=Image+Placeholder', link: '/contents/list' },
-  { title: 'Job Manager', image: 'https://via.placeholder.com/600/ff4f00/ffffff?text=Image+Placeholder', link: '/job/list' },
-  { title: 'Maintenance Manager', image: 'https://via.placeholder.com/600/000000/ffffff?text=Image+Placeholder', link: '/maintenance/list' },
-  { title: 'IoT Manager', image: 'https://via.placeholder.com/600/ffff00/000000?text=Image+Placeholder', link: '/iot/list' }
+  { title: 'Contents Manager', image: 'https://via.placeholder.com/600/32a0fa/ffffff?text=Image+Placeholder', link: '/contents/list', name: 'CMS' },
+  { title: 'Job Manager', image: 'https://via.placeholder.com/600/ff4f00/ffffff?text=Image+Placeholder', link: '/job/list', name: 'ToDo' },
+  { title: 'Maintenance Manager', image: 'https://via.placeholder.com/600/000000/ffffff?text=Image+Placeholder', link: '/maintenance/list', name: 'Maintenance' },
+  { title: 'IoT Manager', image: 'https://via.placeholder.com/600/ffff00/000000?text=Image+Placeholder', link: '/iot/list', name: 'IoT' }
 ]
 
 class Home extends Component {
@@ -27,7 +27,9 @@ class Home extends Component {
   }
 
   renderMenuCard() {
-    return MENU.map(({ title, image, link }) => (
+    const MERGED_MENU = this.props.modules.data.map(module => ({ ...module, ...MENU.find(item => item.name === module.name) }));
+
+    return MERGED_MENU.map(({ title, image, link }) => (
       <Card
         hoverable
         key={title}
@@ -95,9 +97,10 @@ class Home extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user, modules }) {
   return {
-    current_user
+    current_user,
+    modules
   };
 }
 
