@@ -55,14 +55,17 @@ class FileData extends Component {
         return null;
       }
 
+      // Admin can edit & delete all scenario files
       if (role === 'ADMIN') {
         return BUTTONS;
       }
 
+      // Logic for making public scenario files modifiable only for users who have same company_id as scenario's
       if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
         return null;
       }
 
+      // Managers with custom scenario auth can edit scenarios 
       if (role === 'MANAGER') {
         if (custom_scenario_auth_role === 'VIEWER') {
           return null;
@@ -73,6 +76,7 @@ class FileData extends Component {
         }
       }
 
+      // Creators with custom scenario auth can edit scenarios
       if (role === 'CREATOR') {
         if (custom_scenario_auth_role === 'VIEWER') {
           return null;
@@ -83,6 +87,7 @@ class FileData extends Component {
         }
       }
 
+      // Viewers with custom scenario auth can edit scenarios
       if (role === 'VIEWER') {
         if (!custom_scenario_auth_role || custom_scenario_auth_role === 'VIEWER') {
           return null;
