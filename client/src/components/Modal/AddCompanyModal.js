@@ -50,7 +50,9 @@ class ModifyCompanyModal extends Component {
       >
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Name'>
-            {getFieldDecorator('name')(
+            {getFieldDecorator('name', {
+              rules: [{ required: true, message: 'Company name is required' }]
+            })(
               <Input
                 autoComplete='off'
                 autoFocus
@@ -60,7 +62,9 @@ class ModifyCompanyModal extends Component {
             )}
           </Form.Item>
           <Form.Item label='Domain'>
-            {getFieldDecorator('domain')(
+            {getFieldDecorator('domain', {
+              rules: [{ required: true, message: 'Company domain is required' }]
+            })(
               <Input
                 autoComplete='off'
                 style={{ width: '20rem' }}
