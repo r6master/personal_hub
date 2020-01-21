@@ -29,7 +29,7 @@ class FileData extends Component {
 
   renderButtons() {
     const { data } = this.props.file_data;
-    const { role } = this.props.current_user.data;
+    const { company_id, role } = this.props.current_user.data;
     const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
     const BUTTONS = [
       <Button
@@ -57,6 +57,10 @@ class FileData extends Component {
 
       if (role === 'ADMIN') {
         return BUTTONS;
+      }
+
+      if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
+        return null;
       }
 
       if (role === 'MANAGER') {
