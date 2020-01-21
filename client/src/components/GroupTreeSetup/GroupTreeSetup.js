@@ -29,7 +29,11 @@ class GroupSetup extends Component {
   }
 
   componentDidMount() {
-    this.fetchGroupData();
+    if (this.props.current_user.data.is_admin && !this.props.current_user.data.company_id) {
+      return;
+    } else {
+      this.fetchGroupData();
+    }
   }
 
   async fetchGroupData() {
@@ -159,11 +163,23 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelCard() {
-    if (this.props.company_group.is_fetching) {
+    const { company_group: { data, is_fetching }, current_user: { data: { is_admin, company_id } } } = this.props;
+
+    if (is_fetching) {
       return <Loader />;
     }
 
-    if (this.props.company_group.data.length === 0) {
+    if (is_admin && !company_id) {
+      return (
+        <Result
+          status='warning'
+          title='Your company id is not found. If you are a system administrator, please assign yourself a company id.'
+          style={{ margin: 'auto' }}
+        />
+      );
+    }
+
+    if (data.length === 0) {
       return (
         <Result
           status='warning'
@@ -173,7 +189,7 @@ class GroupSetup extends Component {
       );
     }
 
-    return this.props.company_group.data.map(({ name }, index) => (
+    return data.map(({ name }, index) => (
       <div
         key={index}
         className={styles.CardContainer}

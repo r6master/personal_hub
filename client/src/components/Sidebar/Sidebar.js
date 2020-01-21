@@ -70,7 +70,7 @@ class Sidebar extends Component {
       icon: 'setting',
       menu: [{ item: 'Group', key: 'setup/group' }, { item: 'Product', key: 'setup/product' }, { item: 'Users', key: 'setup/users' }]
     }];
-    const DYNAMIC_MENU = data.role === 'ADMIN' || data.role === 'MANAGER' ? MERGED_MENU_WITH_SETUP : MERGED_MENU_WITHOUT_SETUP;
+    const DYNAMIC_MENU = data.role === 'ADMIN' ? MENU : data.role === 'MANAGER' ? MERGED_MENU_WITH_SETUP : MERGED_MENU_WITHOUT_SETUP;
 
     return DYNAMIC_MENU.map(({ portal, menu, icon }) => {
       return (

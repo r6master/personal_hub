@@ -15,6 +15,10 @@ export default ChildComponent => {
     redirectUser() {
       const { data, is_fetching } = this.props.modules;
 
+      if (this.props.current_user.data.is_admin) {
+        return <ChildComponent {...this.props} />;
+      }
+
       if (is_fetching === null) {
         return null;
       }
@@ -29,8 +33,9 @@ export default ChildComponent => {
     }
   }
 
-  const mapStateToProps = ({ modules, selected_module }) => {
+  const mapStateToProps = ({ current_user, modules, selected_module }) => {
     return {
+      current_user,
       modules,
       selected_module
     };

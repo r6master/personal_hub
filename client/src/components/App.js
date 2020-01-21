@@ -27,7 +27,12 @@ const Maintenance = lazy(() => import('./Maintenance'));
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
-    await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
+
+    if (this.props.current_user.data.is_admin) {
+      return;
+    } else {
+      await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
+    }
   };
 
   renderSidebar() {

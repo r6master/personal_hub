@@ -28,8 +28,9 @@ class Home extends Component {
 
   renderMenuCard() {
     const MERGED_MENU = this.props.modules.data.map(module => ({ ...module, ...MENU.find(item => item.name === module.name) }));
+    const DYNAMIC_MENU = this.props.current_user.data.is_admin ? MENU : MERGED_MENU;
 
-    return MERGED_MENU.map(({ image, link, name }) => (
+    return DYNAMIC_MENU.map(({ image, link, name }) => (
       <Card
         hoverable
         key={name}
