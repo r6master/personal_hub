@@ -2,8 +2,6 @@
   margin-bottom: 0.8em;
 }
 
-.ErrorMessage {
-  color: red;
-  font-size: 0.8em;
-  margin-top: 1em;
+.Input {
+  width: 15rem;
 }

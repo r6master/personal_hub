@@ -1,5 +1,6 @@
 .HomeContainer {
   width: 100%;
+  text-align: center;
 }
 
 .Avatar {
@@ -36,7 +37,14 @@
 }
 
 .IconContainer {
-  float: right;
+  position: absolute;
+  right: 2rem;
   display: flex;
+  align-items: center;
+}
+
+.LogoContainer {
+  display: flex;
+  flex-direction: column;
   align-items: center;
 }

@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Table } from 'antd';
+import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Result, Table } from 'antd';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
 import AssignGroupModal from '../Modal/AssignGroupModal';
 import Loader from '../Loader';
@@ -348,18 +348,19 @@ class ModifyContent extends Component {
 
   renderNotAllowedContent() {
     return (
-      <div>
-        <Button
-          ghost
-          icon='arrow-left'
-          onClick={() => this.props.history.push('/contents/list')}
-          style={{ marginBottom: '1rem' }}
-          type='primary'
-        >
-          List
-            </Button>
-        <h1>You don't have access to this content</h1>
-      </div>
+      <Result
+        status='error'
+        title='You do not have access to modify this content. Please go back to the list'
+        style={{ margin: 'auto' }}
+        extra={
+          <Button
+            icon='arrow-left'
+            onClick={() => this.props.history.push('/contents/list')}
+          >
+            Back to List
+          </Button>
+        }
+      />
     );
   }
 

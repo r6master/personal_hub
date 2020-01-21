@@ -1,13 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Fade from 'react-fade-in';
-import { Button, Modal, Typography } from 'antd';
+import { Button, Modal } from 'antd';
 import { resetAuthMessage } from '../../actions';
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
 import styles from './LandingPage.module.css';
-
-const { Title } = Typography;
+import logo from '../../assets/logo.png';
 
 class LandingPage extends Component {
   constructor(props) {
@@ -32,17 +31,22 @@ class LandingPage extends Component {
     return (
       <Fade>
         <div className={styles.LandingPageContainer}>
-          <div>
-            <Title level={3}>Intellian Intro Text + Image</Title>
+          <div className={styles.LogoInputContainer}>
+            <img alt='logo' src={logo} />
+            <h1 className={styles.Header}>Make Workforce Smarter</h1>
             <LoginForm />
             <Button
               block
               className={styles.SignupButton}
               onClick={this.handleModalOpen}
-              size='large'
             >
               Sign Up
             </Button>
+          </div>
+          <div className={styles.CopyrightContainer}>
+            <h3>Intellian</h3>
+            <h5>Powered by Zinnotech</h5>
+            <h5>©2020 Zinnotech, Inc. All rights reserved.</h5>
           </div>
         </div>
         <Modal

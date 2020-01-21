@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Card, Typography, Icon, Popover } from 'antd';
+import { Avatar, Card, Icon, Popover, Result } from 'antd';
 import Profile from '../Profile';
 import { selectModule } from '../../actions';
+import logo from '../../assets/logo.png';
 import styles from './Home.module.css';
 
 const { Meta } = Card;
-const { Title } = Typography;
 const MENU = [
   { image: 'https://via.placeholder.com/600/32a0fa/ffffff?text=Image+Placeholder', link: '/contents/list', name: 'CMS' },
   { image: 'https://via.placeholder.com/600/ff4f00/ffffff?text=Image+Placeholder', link: '/job/list', name: 'ToDo' },
@@ -29,6 +29,20 @@ class Home extends Component {
   renderMenuCard() {
     const MERGED_MENU = this.props.modules.data.map(module => ({ ...module, ...MENU.find(item => item.name === module.name) }));
     const DYNAMIC_MENU = this.props.current_user.data.is_admin ? MENU : MERGED_MENU;
+
+    if (this.props.modules.is_fetching) {
+      return null;
+    }
+
+    if (!this.props.current_user.data.is_admin && this.props.modules.data.length === 0) {
+      return (
+        <Result
+          status='warning'
+          title='No modules were found. Please contact your system administrator'
+          style={{ margin: 'auto' }}
+        />
+      );
+    }
 
     return DYNAMIC_MENU.map(({ image, link, name }) => (
       <Card
@@ -89,7 +103,13 @@ class Home extends Component {
             {this.renderAvatar()}
           </Popover>
         </div>
-        <Title level={3} style={{ textAlign: 'center' }}>Intellian Intro Text + Image</Title>
+        <div className={styles.LogoContainer}>
+          <img
+            alt='logo'
+            src={logo}
+          />
+          <h1 className={styles.Header}>Make Workforce Smarter</h1>
+        </div>
         <div className={styles.CardContainer}>
           {this.renderMenuCard()}
         </div>

@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, Input } from 'antd';
 import { userLogin, resetAuthMessage } from '../../actions';
+import styles from './LoginForm.module.css';
 
 const FIELDS = [
   { name: 'email', placeholder: 'Email' },
@@ -53,6 +54,7 @@ class LoginForm extends Component {
         })(
           <Input
             autoComplete='off'
+            className={styles.Input}
             onFocus={e => e.target.select()}
             placeholder={placeholder}
             type={name}
@@ -78,7 +80,6 @@ class LoginForm extends Component {
             block
             htmlType='submit'
             loading={this.state.isSubmitting}
-            size='large'
             type='primary'
           >
             Log in
