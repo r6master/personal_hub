@@ -57,7 +57,7 @@ class ModifyContent extends Component {
           selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
         });
       } else {
-        await this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
+        await this.props.fetchFileList('resources');
         const currentResourceData = this.props.file_list.data.find(resource => resource.id === id);
         this.props.fetchFileData(currentResourceData);
       }
@@ -103,7 +103,6 @@ class ModifyContent extends Component {
           this.props.history.push('/contents/list');
           message.success('Content successfully updated');
         } catch (err) {
-          console.error(err);
           this.setState({ isSubmitting: false });
           message.error('Something went wrong! Content could not be modified');
         }

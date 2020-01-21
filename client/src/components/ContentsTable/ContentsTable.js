@@ -150,7 +150,13 @@ class ContentsTable extends Component {
         title: 'Type',
         dataIndex: 'type_name',
         key: 'type_name',
-        width: '5%'
+        width: '5%',
+        filters: [
+          { text: 'Resource.Model', value: 'Resource.Model' },
+          { text: 'Resource.Image', value: 'Resource.Image' },
+        ],
+        filterMultiple: false,
+        onFilter: (value, { type_name }) => type_name ? type_name.indexOf(value) === 0 : null
       }
     ];
     const columns = this.props.columns === 'SCENARIOS_COLUMN' ? SCENARIO_COLUMN : RESOURCE_COLUMN;

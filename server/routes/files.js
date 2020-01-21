@@ -17,43 +17,40 @@ const requireAuth = passport.authenticate('jwt', { session: false });
 module.exports = app => {
   app.get('/api/files', requireAuth, async (req, res) => {
     const { type_id } = req.query;
-    const file_types = [
-      { id: '651dfce3-7412-4982-b4de-0fcf27036609', name: 'Element.Guide' },
-      { id: 'be3cda23-f2cc-4c33-9e40-10a6ffac5977', name: 'Resource.Image' },
-      { id: '9d3447fc-e4b5-4687-9f69-017cdee3a7b8', name: 'Resource.Model' }
-    ];
 
     if (type_id === undefined) {
       return res.status(400).send('Please specify the type id');
     }
 
-    // Find the file type from the array that matches the query 
-    const file_data = file_types.find(({ id }) => id === type_id);
-
-    if (!file_data) {
-      return res.status(400).send('Invalid type id. Please check the type id again');
-    }
-
-    // If file type is scenario, execute get scenario query
-    if (file_data.id === '651dfce3-7412-4982-b4de-0fcf27036609') {
+    if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
       try {
         const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
         return res.status(200).send(scenario_data.rows);
       } catch (err) {
         return res.status(400).send(err);
       }
-    } else {
+    }
+
+    if (type_id === 'resources') {
       try {
-        // Execute get resource query
         const resource_data = await query.get_all_resource_list();
         return res.status(200).send(resource_data.rows);
       } catch (err) {
         return res.status(400).send(err);
       }
     }
+
+    try {
+      const resource_data = await query.get_resource_by_type(type_id);
+      return res.status(200).send(resource_data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
   });
 
   app.post('/api/files', requireAuth, (req, res) => {
+    const { file_type_id } = req.query;
+
     upload(req, res, async err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
@@ -70,7 +67,6 @@ module.exports = app => {
       const scenario_promise = [];
       const scenario_resource_promise = [];
       const resource_promise = [];
-      let file_type_id;
 
       req.files.forEach(({ path, mimetype, originalname }) => {
         // Check if a file is metadata
@@ -80,7 +76,6 @@ module.exports = app => {
 
           if (type_name === 'Element.Guide') {
             const { resources } = metadata;
-            file_type_id = '651dfce3-7412-4982-b4de-0fcf27036609';
 
             // Push data to scenario_promise array to invoke the query function later
             scenario_promise.push({
@@ -105,14 +100,6 @@ module.exports = app => {
               });
             });
           } else {
-            if (type_name === 'Resource.Model') {
-              file_type_id = '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
-            }
-
-            if (type_name === 'Resource.Image') {
-              file_type_id = 'be3cda23-f2cc-4c33-9e40-10a6ffac5977';
-            }
-
             const { type_id } = metadata;
 
             // Push data to resource_promise array to invoke the query function later
@@ -125,7 +112,6 @@ module.exports = app => {
               fn: query.save_resource_data
             });
           }
-
           // Delete metadata file from files folder
           fs.unlinkSync(path);
         } else {

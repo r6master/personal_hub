@@ -31,7 +31,7 @@ class Contents extends Component {
     if (type === 'scenarios') {
       this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
     } else {
-      this.props.fetchFileList('9d3447fc-e4b5-4687-9f69-017cdee3a7b8');
+      this.props.fetchFileList('resources');
     }
   }
 

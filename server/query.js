@@ -73,6 +73,7 @@ const query = {
     ORDER BY SC.id
   `, [user_id]),
   get_all_resource_list: () => pool.query('SELECT * FROM resource ORDER BY id'),
+  get_resource_by_type: type_id => pool.query('SELECT * FROM resource WHERE type_id = $1 ORDER BY id', [type_id]),
   save_scenario_data: (id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) => pool.query(`
     INSERT INTO scenario (id, type, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) 
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
