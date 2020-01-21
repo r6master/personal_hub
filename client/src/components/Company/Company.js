@@ -253,7 +253,7 @@ class Company extends Component {
   render() {
     return (
       <div>
-        <h3>Company List</h3>
+        <h4>Company List</h4>
         <Button
           ghost
           className={styles.AddBtn}
@@ -265,7 +265,7 @@ class Company extends Component {
         {this.renderCompanyTable()}
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <h3>Modules</h3>
+            <h4>Modules</h4>
             <ModulesTable
               onModulesChange={this.handleModulesChange}
               selectedCompanyId={this.state.selectedCompanyId}
@@ -273,7 +273,7 @@ class Company extends Component {
             />
           </Col>
           <Col xs={24} sm={24} md={24} lg={14} xl={14}>
-            <h3>Managers</h3>
+            <h4>Managers</h4>
             <ManagersTable
               managersData={this.state.managersData}
               onManagerDelete={this.handleManagerDelete}
