@@ -48,8 +48,8 @@ const query = {
     SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, SC.time_created, SC.privacy_level, CA.role custom_scenario_auth_role, SC.description, SC.description, l1_id, l2_id, l3_id, l4_id
     FROM scenario AS SC
     LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
-    LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
     LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
+    LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id AND CA.user_id = $1
     WHERE 
       SC.privacy_level = 'PUBLIC'
       OR

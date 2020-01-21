@@ -366,44 +366,62 @@ class ModifyContent extends Component {
   render() {
     const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
 
-    if (this.props.users.is_fetching) {
+    if (this.props.file_data.is_fetching) {
       return <Loader />;
     }
 
     if (data) {
+      if (data.type_name !== 'Element.Guide' && role !== 'VIEWER') {
+        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+      }
+
+      if (!role) {
+        if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {
+          return this.renderNotAllowedContent();
+        } else {
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        }
+      }
+
       if (is_admin) {
         return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
-      }
-
-      if (data.custom_scenario_auth_role === 'CREATOR') {
-        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
-      }
-
-      if (data.custom_scenario_auth_role === 'VIEWER') {
-        return this.renderNotAllowedContent();
       }
 
       if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
         return this.renderNotAllowedContent();
       }
 
-      if (data.privacy_level === 'PUBLIC' && (!role || role === 'VIEWER')) {
-        return this.renderNotAllowedContent();
+      if (role === 'MANAGER') {
+        if (data.custom_scenario_auth_role === 'VIEWER') {
+          return this.renderNotAllowedContent();
+        }
+
+        if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'CREATOR') {
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        }
       }
 
-      if (data.privacy_level === 'COMPANY' && (!role || role === 'VIEWER')) {
-        return this.renderNotAllowedContent();
+      if (role === 'CREATOR') {
+        if (data.custom_scenario_auth_role === 'VIEWER') {
+          return this.renderNotAllowedContent();
+        }
+
+        if (data.custom_scenario_auth_role === 'CREATOR' || parseInt(data.creator_id) === this.props.current_user.data.id) {
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        }
       }
 
-      if (data.privacy_level === 'GROUP' && (!role || role === 'VIEWER')) {
-        return this.renderNotAllowedContent();
-      }
+      if (role === 'VIEWER') {
+        if (data.custom_scenario_auth_role === 'CREATOR') {
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        }
 
-      if (!data.privacy_level && (!role || role === 'VIEWER')) {
-        return this.renderNotAllowedContent();
-      }
+        if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {
+          return this.renderNotAllowedContent();
+        }
 
-      return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        return null;
+      }
     }
 
     return this.renderNotAllowedContent();

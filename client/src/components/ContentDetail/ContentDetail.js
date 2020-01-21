@@ -29,7 +29,7 @@ class FileData extends Component {
 
   renderButtons() {
     const { data } = this.props.file_data;
-    const { company_id, role } = this.props.current_user.data;
+    const { company_id, id, role } = this.props.current_user.data;
     const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
     const BUTTONS = [
       <Button
@@ -51,53 +51,53 @@ class FileData extends Component {
     if (data.id) {
       const { custom_scenario_auth_role } = data;
 
-      // Users without role can edit the content if custom scenario auth is given ex) 총판 
+      if (data.type_name !== 'Element.Guide' && role !== 'VIEWER') {
+        return BUTTONS;
+      }
+
       if (!role) {
-        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'VIEWER') {
+        if (custom_scenario_auth_role === null || custom_scenario_auth_role === 'VIEWER') {
           return null;
         } else {
           return BUTTONS;
         }
       }
 
-      // Admin can edit & delete all scenario files
       if (role === 'ADMIN') {
         return BUTTONS;
       }
 
-      // Logic for making public scenario files modifiable only for users who have same company_id as scenario's
       if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
         return null;
       }
 
-      // Managers with custom scenario auth can edit scenarios 
       if (role === 'MANAGER') {
         if (custom_scenario_auth_role === 'VIEWER') {
           return null;
         }
 
-        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'CREATOR') {
+        if (custom_scenario_auth_role === null || custom_scenario_auth_role === 'CREATOR') {
           return BUTTONS;
         }
       }
 
-      // Creators with custom scenario auth can edit scenarios
       if (role === 'CREATOR') {
         if (custom_scenario_auth_role === 'VIEWER') {
           return null;
         }
 
-        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'CREATOR') {
+        if (custom_scenario_auth_role === 'CREATOR' || id === parseInt(data.creator_id)) {
           return BUTTONS;
         }
       }
 
-      // Viewers with custom scenario auth can edit scenarios
       if (role === 'VIEWER') {
-        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'VIEWER') {
-          return null;
-        } else {
+        if (data.custom_scenario_auth_role === 'CREATOR') {
           return BUTTONS;
+        }
+
+        if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {
+          return null;
         }
       }
     }
