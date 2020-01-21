@@ -291,66 +291,83 @@ class ModifyContent extends Component {
     }
 
     if (data) {
-      return (
-        <div>
-          <Breadcrumb style={{ fontSize: '1rem', marginBottom: '1rem' }}>
-            <Breadcrumb.Item>
-              <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
-          </Breadcrumb>
-          <Form onSubmit={this.handleFormSubmit}>
-            <Form.Item label='Name'>
-              {getFieldDecorator('name', {
-                initialValue: data.scenario_name || data.name
-              })(
-                <Input
-                  autoComplete='off'
-                  autoFocus
-                  style={{ width: '20rem' }}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator('description', {
-                initialValue: data.description
-              })(
-                <TextArea
-                  autoComplete='off'
-                  style={{ width: '20rem' }}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            {this.renderFieldsForScenario(getFieldDecorator, type, data)}
-            {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
-              ? null
-              : (
-                <Form.Item style={{ marginTop: '1rem' }}>
-                  <Button
-                    htmlType='submit'
-                    loading={this.state.isSubmitting}
-                    style={{ marginRight: '0.5rem' }}
-                    type='primary'
-                  >
-                    Save
-                  </Button>
-                  <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
-                </Form.Item>
-              )}
-          </Form>
-          <AssignGroupModal
-            companyGroupDetail={this.state.companyGroupDetail}
-            handleOnCancel={this.handleOnCancel}
-            handleOnChange={this.handleOnChange}
-            handleOnOk={this.handleOnOk}
-            handleOnSelect={this.handleOnSelect}
-            isVisible={this.state.isVisible}
-            selectedRowKeys={this.state.selectedRowKeys}
-          />
-        </div>
-      );
+      if (data.privacy_level === 'PUBLIC' && (data.company_id !== this.props.current_user.data.company_id)) {
+        return (
+          <div>
+            <Button
+              ghost
+              icon='arrow-left'
+              onClick={() => this.props.history.push('/contents/list')}
+              style={{ marginBottom: '1rem' }}
+              type='primary'
+            >
+              List
+            </Button>
+            <h1>You don't have access to this content</h1>
+          </div>
+        );
+      } else {
+        return (
+          <div>
+            <Breadcrumb style={{ fontSize: '1rem', marginBottom: '1rem' }}>
+              <Breadcrumb.Item>
+                <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
+            </Breadcrumb>
+            <Form onSubmit={this.handleFormSubmit}>
+              <Form.Item label='Name'>
+                {getFieldDecorator('name', {
+                  initialValue: data.name
+                })(
+                  <Input
+                    autoComplete='off'
+                    autoFocus
+                    style={{ width: '20rem' }}
+                    type='text'
+                  />
+                )}
+              </Form.Item>
+              <Form.Item label='Description'>
+                {getFieldDecorator('description', {
+                  initialValue: data.description
+                })(
+                  <TextArea
+                    autoComplete='off'
+                    style={{ width: '20rem' }}
+                    type='text'
+                  />
+                )}
+              </Form.Item>
+              {this.renderFieldsForScenario(getFieldDecorator, type, data)}
+              {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
+                ? null
+                : (
+                  <Form.Item style={{ marginTop: '1rem' }}>
+                    <Button
+                      htmlType='submit'
+                      loading={this.state.isSubmitting}
+                      style={{ marginRight: '0.5rem' }}
+                      type='primary'
+                    >
+                      Save
+                    </Button>
+                    <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
+                  </Form.Item>
+                )}
+            </Form>
+            <AssignGroupModal
+              companyGroupDetail={this.state.companyGroupDetail}
+              handleOnCancel={this.handleOnCancel}
+              handleOnChange={this.handleOnChange}
+              handleOnOk={this.handleOnOk}
+              handleOnSelect={this.handleOnSelect}
+              isVisible={this.state.isVisible}
+              selectedRowKeys={this.state.selectedRowKeys}
+            />
+          </div>
+        );
+      }
     }
 
     return (
@@ -370,8 +387,9 @@ class ModifyContent extends Component {
   }
 }
 
-function mapStateToProps({ file_data, file_list, users }) {
+function mapStateToProps({ current_user, file_data, file_list, users }) {
   return {
+    current_user,
     file_data,
     file_list,
     users
