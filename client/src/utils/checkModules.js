@@ -13,13 +13,13 @@ export default ChildComponent => {
     }
 
     redirectUser() {
-      const { data } = this.props.modules;
+      const { data, is_fetching } = this.props.modules;
 
-      if (this.props.modules.is_fetching === null) {
+      if (is_fetching === null) {
         return null;
       }
 
-      if (!this.props.modules.is_fetching && data.find(({ name }) => name === this.props.selected_module) === undefined) {
+      if (!is_fetching && data.find(({ name }) => name === this.props.selected_module) === undefined) {
         return this.props.history.push('/');
       }
     }
