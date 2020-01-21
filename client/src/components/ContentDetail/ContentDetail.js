@@ -51,8 +51,13 @@ class FileData extends Component {
     if (data.id) {
       const { custom_scenario_auth_role } = data;
 
+      // Users without role can edit the content if custom scenario auth is given ex) 총판 
       if (!role) {
-        return null;
+        if (!custom_scenario_auth_role || custom_scenario_auth_role === 'VIEWER') {
+          return null;
+        } else {
+          return BUTTONS;
+        }
       }
 
       // Admin can edit & delete all scenario files

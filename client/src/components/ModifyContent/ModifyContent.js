@@ -283,93 +283,70 @@ class ModifyContent extends Component {
     )
   }
 
-  render() {
-    const { file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
-
-    if (this.props.users.is_fetching) {
-      return <Loader />;
-    }
-
-    if (data) {
-      if (data.privacy_level === 'PUBLIC' && (data.company_id !== this.props.current_user.data.company_id)) {
-        return (
-          <div>
-            <Button
-              ghost
-              icon='arrow-left'
-              onClick={() => this.props.history.push('/contents/list')}
-              style={{ marginBottom: '1rem' }}
-              type='primary'
-            >
-              List
-            </Button>
-            <h1>You don't have access to this content</h1>
-          </div>
-        );
-      } else {
-        return (
-          <div>
-            <Breadcrumb style={{ fontSize: '1rem', marginBottom: '1rem' }}>
-              <Breadcrumb.Item>
-                <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
-              </Breadcrumb.Item>
-              <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
-            </Breadcrumb>
-            <Form onSubmit={this.handleFormSubmit}>
-              <Form.Item label='Name'>
-                {getFieldDecorator('name', {
-                  initialValue: data.name
-                })(
-                  <Input
-                    autoComplete='off'
-                    autoFocus
-                    style={{ width: '20rem' }}
-                    type='text'
-                  />
-                )}
+  renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type) {
+    return (
+      <div>
+        <Breadcrumb style={{ fontSize: '1rem', marginBottom: '1rem' }}>
+          <Breadcrumb.Item>
+            <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
+        </Breadcrumb>
+        <Form onSubmit={this.handleFormSubmit}>
+          <Form.Item label='Name'>
+            {getFieldDecorator('name', {
+              initialValue: data.name
+            })(
+              <Input
+                autoComplete='off'
+                autoFocus
+                style={{ width: '20rem' }}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Description'>
+            {getFieldDecorator('description', {
+              initialValue: data.description
+            })(
+              <TextArea
+                autoComplete='off'
+                style={{ width: '20rem' }}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          {this.renderFieldsForScenario(getFieldDecorator, type, data)}
+          {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
+            ? null
+            : (
+              <Form.Item style={{ marginTop: '1rem' }}>
+                <Button
+                  htmlType='submit'
+                  loading={this.state.isSubmitting}
+                  style={{ marginRight: '0.5rem' }}
+                  type='primary'
+                >
+                  Save
+                </Button>
+                <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
               </Form.Item>
-              <Form.Item label='Description'>
-                {getFieldDecorator('description', {
-                  initialValue: data.description
-                })(
-                  <TextArea
-                    autoComplete='off'
-                    style={{ width: '20rem' }}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-              {this.renderFieldsForScenario(getFieldDecorator, type, data)}
-              {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
-                ? null
-                : (
-                  <Form.Item style={{ marginTop: '1rem' }}>
-                    <Button
-                      htmlType='submit'
-                      loading={this.state.isSubmitting}
-                      style={{ marginRight: '0.5rem' }}
-                      type='primary'
-                    >
-                      Save
-                    </Button>
-                    <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
-                  </Form.Item>
-                )}
-            </Form>
-            <AssignGroupModal
-              companyGroupDetail={this.state.companyGroupDetail}
-              handleOnCancel={this.handleOnCancel}
-              handleOnChange={this.handleOnChange}
-              handleOnOk={this.handleOnOk}
-              handleOnSelect={this.handleOnSelect}
-              isVisible={this.state.isVisible}
-              selectedRowKeys={this.state.selectedRowKeys}
-            />
-          </div>
-        );
-      }
-    }
+            )}
+        </Form>
+        <AssignGroupModal
+          companyGroupDetail={this.state.companyGroupDetail}
+          handleOnCancel={this.handleOnCancel}
+          handleOnChange={this.handleOnChange}
+          handleOnOk={this.handleOnOk}
+          handleOnSelect={this.handleOnSelect}
+          isVisible={this.state.isVisible}
+          selectedRowKeys={this.state.selectedRowKeys}
+        />
+      </div>
+    );
+  }
 
+  renderNotAllowedContent() {
     return (
       <div>
         <Button
@@ -380,10 +357,56 @@ class ModifyContent extends Component {
           type='primary'
         >
           List
-        </Button>
+            </Button>
         <h1>You don't have access to this content</h1>
       </div>
     );
+  }
+
+  render() {
+    const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
+
+    if (this.props.users.is_fetching) {
+      return <Loader />;
+    }
+
+    if (data) {
+      if (is_admin) {
+        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+      }
+
+      if (data.custom_scenario_auth_role === 'CREATOR') {
+        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+      }
+
+      if (data.custom_scenario_auth_role === 'VIEWER') {
+        return this.renderNotAllowedContent();
+      }
+
+      if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
+        return this.renderNotAllowedContent();
+      }
+
+      if (data.privacy_level === 'PUBLIC' && (!role || role === 'VIEWER')) {
+        return this.renderNotAllowedContent();
+      }
+
+      if (data.privacy_level === 'COMPANY' && (!role || role === 'VIEWER')) {
+        return this.renderNotAllowedContent();
+      }
+
+      if (data.privacy_level === 'GROUP' && (!role || role === 'VIEWER')) {
+        return this.renderNotAllowedContent();
+      }
+
+      if (!data.privacy_level && (!role || role === 'VIEWER')) {
+        return this.renderNotAllowedContent();
+      }
+
+      return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+    }
+
+    return this.renderNotAllowedContent();
   }
 }
 
