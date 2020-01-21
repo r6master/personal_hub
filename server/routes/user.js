@@ -57,6 +57,26 @@ module.exports = app => {
     }
   });
 
+  //Create user's role
+  app.post('/api/user/role', AUTHENTICATE, async (req, res) => {
+    const { user_id, company_id, role_id } = req.body;
+
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
+    if (user_id === undefined) {
+      return res.status(400).send('Cannot update this user. User Id is not provided');
+    }
+
+    try {
+      await query.create_user_role(user_id, company_id, role_id);
+      return res.status(201).send(`Updated user ${user_id}' role`);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   //Update user's role
   app.put('/api/user/role', AUTHENTICATE, async (req, res) => {
     const { user_id, role_id } = req.body;

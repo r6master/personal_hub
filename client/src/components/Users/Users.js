@@ -193,14 +193,18 @@ class Users extends Component {
         title: 'Role',
         key: 'role',
         width: '5%',
-        render: ({ id, role, first_name }) => (
+        render: ({ id, role, first_name, company_id }) => (
           <Select
             disabled={role === 'ADMIN'}
             defaultValue={role}
             className={styles.RoleSelect}
             onSelect={async value => {
               try {
-                await axios.put('/api/user/role', { user_id: id, role_id: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                if (!role) {
+                  await axios.post('/api/user/role', { user_id: id, company_id, role_id: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                } else {
+                  await axios.put('/api/user/role', { user_id: id, role_id: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                }
                 await this.props.fetchUsersList();
                 message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
