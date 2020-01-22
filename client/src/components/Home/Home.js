@@ -30,7 +30,7 @@ class Home extends Component {
     const MERGED_MENU = this.props.modules.data.map(module => ({ ...module, ...MENU.find(item => item.name === module.name) }));
     const DYNAMIC_MENU = this.props.current_user.data.is_admin ? MENU : MERGED_MENU;
 
-    if (this.props.modules.is_fetching) {
+    if (this.props.modules.is_fetching === null || this.props.modules.is_fetching) {
       return null;
     }
 
