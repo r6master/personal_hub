@@ -27,12 +27,7 @@ const Maintenance = lazy(() => import('./Maintenance'));
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
-
-    if (this.props.current_user.data.is_admin) {
-      return;
-    } else {
-      await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
-    }
+    await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
   };
 
   renderSidebar() {
@@ -80,8 +75,16 @@ class App extends Component {
                   <Route exact path='/admin/company' component={requireAdmin(Company)} />
                   <Route exact path='/admin/group' component={requireAdmin(CompanyGroupSetup)} />
                   <Route exact path='/admin/users' component={requireAdmin(Users)} />
-                  <Route exact path='/contents/list' component={checkModules(requireAuth(Contents))} />
-                  <Route exact path='/contents/modify/:type/:id' component={checkModules(requireAuth(ModifyContent))} />
+                  <Route
+                    exact
+                    path='/contents/list'
+                    render={props => <Contents {...props} />}
+                  />
+                  <Route
+                    exact
+                    path='/contents/modify/:type/:id'
+                    render={props => <ModifyContent {...props} />}
+                  />
                   <Route exact path='/home' component={requireAuth(Home)} />
                   <Route exact path='/job/list' component={checkModules(requireAuth(Job))} />
                   <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />

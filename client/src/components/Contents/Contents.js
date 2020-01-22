@@ -3,7 +3,9 @@ import { connect } from 'react-redux';
 import { Row, Col, Tabs } from 'antd';
 import ContentsTable from '../ContentsTable';
 import ContentDetail from '../ContentDetail';
-import { fetchFileList } from '../../actions';
+import { fetchFileList, resetFileData } from '../../actions';
+import checkModules from '../../utils/checkModules';
+import requireAuth from '../../utils/requireAuth';
 
 const { TabPane } = Tabs;
 
@@ -23,14 +25,17 @@ class Contents extends Component {
   }
 
   componentDidMount() {
+    this.props.resetFileData();
     this.props.fetchFileList(this.props.file_list.type_id);
   }
 
   handleTabChange(type) {
     this.setState({ selectedRow: null });
     if (type === 'scenarios') {
+      this.props.resetFileData();
       this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
     } else {
+      this.props.resetFileData();
       this.props.fetchFileList('resources');
     }
   }
@@ -74,4 +79,4 @@ function mapStateToProps({ file_list }) {
   };
 }
 
-export default connect(mapStateToProps, { fetchFileList })(Contents);
+export default checkModules(requireAuth(connect(mapStateToProps, { fetchFileList, resetFileData })(Contents)));

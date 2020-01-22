@@ -12,10 +12,7 @@ function companyGroupReducer(state = INITIAL_STATE, { type, payload }) {
     case FETCH_COMPANY_GROUP_REQUEST:
       return {
         ...state,
-        is_fetching: payload,
-        data: [],
-        company_id: null,
-        error: null
+        is_fetching: payload
       };
     case FETCH_COMPANY_GROUP_SUCCESS:
       return {

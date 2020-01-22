@@ -4,8 +4,9 @@ import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Result, Table } from 'antd';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
+import checkModules from '../../utils/checkModules';
+import requireAuth from '../../utils/requireAuth';
 import AssignGroupModal from '../Modal/AssignGroupModal';
-import Loader from '../Loader';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -39,7 +40,7 @@ class ModifyContent extends Component {
 
     try {
       if (type === 'scenario') {
-        await this.props.fetchUsersList();
+        this.props.fetchUsersList();
         const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
         const fileList = await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
         const currentScenarioData = fileList.payload.data.find(file => file.id === id);
@@ -366,10 +367,6 @@ class ModifyContent extends Component {
   render() {
     const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
 
-    if (this.props.file_data.is_fetching) {
-      return <Loader />;
-    }
-
     if (data) {
       if (data.type_name !== 'Element.Guide' && role !== 'VIEWER') {
         return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
@@ -402,12 +399,12 @@ class ModifyContent extends Component {
       }
 
       if (role === 'CREATOR') {
-        if (data.custom_scenario_auth_role === 'VIEWER') {
-          return this.renderNotAllowedContent();
-        }
-
         if (data.custom_scenario_auth_role === 'CREATOR' || parseInt(data.creator_id) === this.props.current_user.data.id) {
           return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        }
+
+        if (data.custom_scenario_auth_role === 'VIEWER') {
+          return this.renderNotAllowedContent();
         }
       }
 
@@ -437,4 +434,4 @@ function mapStateToProps({ current_user, file_data, file_list, users }) {
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList })(Form.create({ name: 'modify-content' })(ModifyContent));
+export default checkModules(requireAuth(connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList })(Form.create({ name: 'modify-content' })(ModifyContent))));

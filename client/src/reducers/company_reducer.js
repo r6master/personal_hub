@@ -11,9 +11,7 @@ const companyReducer = (state = INITIAL_STATE, { type, payload }) => {
     case FETCH_COMPANY_LIST_REQUEST:
       return {
         ...state,
-        data: [],
-        is_fetching: payload,
-        error_msg: null
+        data: []
       };
     case FETCH_COMPANY_LIST_SUCCESS:
       return {

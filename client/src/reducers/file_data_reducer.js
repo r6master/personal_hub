@@ -1,4 +1,4 @@
-import { FETCH_FILE_LIST_REQUEST, FETCH_FILE_DATA_REQUEST, FETCH_FILE_DATA_SUCCESS, FETCH_FILE_DATA_FAIL } from '../actions/types';
+import { FETCH_FILE_DATA_REQUEST, FETCH_FILE_DATA_SUCCESS, FETCH_FILE_DATA_FAIL, RESET_FILE_DATA } from '../actions/types';
 
 const INITIAL_STATE = {
   data: {},
@@ -8,19 +8,10 @@ const INITIAL_STATE = {
 
 const fileDataReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
-    case FETCH_FILE_LIST_REQUEST:
-      return {
-        ...state,
-        is_fetching: payload,
-        data: {},
-        error_msg: ''
-      };
     case FETCH_FILE_DATA_REQUEST:
       return {
         ...state,
-        is_fetching: payload,
-        data: {},
-        error_msg: ''
+        is_fetching: payload
       };
     case FETCH_FILE_DATA_SUCCESS:
       return {
@@ -36,6 +27,8 @@ const fileDataReducer = (state = INITIAL_STATE, { type, payload }) => {
         data: {},
         error_msg: payload
       }
+    case RESET_FILE_DATA:
+      return INITIAL_STATE;
     default:
       return state;
   }

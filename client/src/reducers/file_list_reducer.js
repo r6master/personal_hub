@@ -13,10 +13,7 @@ const fileListReducer = (state = INITIAL_STATE, { type, payload }) => {
     case FETCH_FILE_LIST_REQUEST:
       return {
         ...state,
-        is_fetching: payload,
-        data: [],
-        type_id: SCENARIO_TYPE_ID,
-        errMsg: ''
+        is_fetching: payload
       };
     case FETCH_FILE_LIST_SUCCESS:
       return {

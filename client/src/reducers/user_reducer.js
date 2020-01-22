@@ -11,9 +11,7 @@ const userReducer = (state = INITIAL_STATE, { type, payload }) => {
     case FETCH_USER_REQUEST:
       return {
         ...state,
-        data: [],
-        is_fetching: payload,
-        error_msg: null
+        data: []
       };
     case FETCH_USER_SUCCESS:
       return {

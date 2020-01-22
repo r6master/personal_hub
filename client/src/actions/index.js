@@ -57,7 +57,6 @@ export const fetchFileList = type_id => async dispatch => {
 
 export const fetchFileData = file => dispatch => {
   dispatch({ type: types.FETCH_FILE_DATA_REQUEST, payload: true });
-
   if (file === null) {
     dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: file });
   }
@@ -68,6 +67,10 @@ export const fetchFileData = file => dispatch => {
     dispatch({ type: types.FETCH_FILE_DATA_FAIL, payload: err });
   }
 };
+
+export const resetFileData = () => ({
+  type: types.RESET_FILE_DATA
+});
 
 export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
