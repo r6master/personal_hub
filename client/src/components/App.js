@@ -9,7 +9,6 @@ import Navbar from './Navbar';
 import ContentLayout from './ContentLayout';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 import checkModules from '../utils/checkModules';
-import requireAdmin from '../utils/requireAdmin';
 import requireAuth from '../utils/requireAuth';
 
 const Contents = lazy(() => import('./Contents'));
@@ -72,9 +71,21 @@ class App extends Component {
                       }
                     }}
                   />
-                  <Route exact path='/admin/company' component={requireAdmin(Company)} />
-                  <Route exact path='/admin/group' component={requireAdmin(CompanyGroupSetup)} />
-                  <Route exact path='/admin/users' component={requireAdmin(Users)} />
+                  <Route
+                    exact
+                    path='/admin/company'
+                    render={props => <Company {...props} />}
+                  />
+                  <Route
+                    exact
+                    path='/admin/group'
+                    render={props => <CompanyGroupSetup {...props} />}
+                  />
+                  <Route
+                    exact
+                    path='/admin/users'
+                    render={props => <Users {...props} />}
+                  />
                   <Route
                     exact
                     path='/contents/list'
@@ -85,12 +96,24 @@ class App extends Component {
                     path='/contents/modify/:type/:id'
                     render={props => <ModifyContent {...props} />}
                   />
-                  <Route exact path='/home' component={requireAuth(Home)} />
+                  <Route
+                    exact
+                    path='/home'
+                    render={props => <Home {...props} />}
+                  />
                   <Route exact path='/job/list' component={checkModules(requireAuth(Job))} />
                   <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
                   <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
-                  <Route exact path='/setup/group' component={requireAdmin(GroupTreeSetup)} />
-                  <Route exact path='/setup/users' component={requireAdmin(Users)} />
+                  <Route
+                    exact
+                    path='/setup/group'
+                    render={props => <GroupTreeSetup {...props} />}
+                  />
+                  <Route
+                    exact
+                    path='/setup/users'
+                    render={props => <Users {...props} />}
+                  />
                 </Switch>
               </Suspense>
             </ContentLayout>

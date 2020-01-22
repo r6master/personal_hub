@@ -160,7 +160,7 @@ module.exports = app => {
   });
 
   app.delete('/api/files', requireAuth, async (req, res) => {
-    const { id, type_id } = req.body;
+    const { id, company_id, type_id } = req.body;
 
     if (!id) {
       return res.status(400).send('Please specify the id of the file you want to delete');
@@ -176,6 +176,7 @@ module.exports = app => {
     if (file_type === 'scenario') {
       try {
         await query.delete_scenario_resource('scenario_id', id);
+        await query.delete_scenario_auth(id, company_id);
         await query.delete_scenario(id);
       } catch (err) {
         return res.status(400).send(err);

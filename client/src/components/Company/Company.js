@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import { Button, Divider, Table, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
 import { fetchCompanyList, fetchCompanyModules } from '../../actions';
+import requireAdmin from '../../utils/requireAdmin';
 import ManagersTable from '../ManagersTable';
 import ModulesTable from '../ModulesTable';
 import styles from './Company.module.css';
@@ -306,4 +307,4 @@ function mapStateToProps({ company_list }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCompanyList, fetchCompanyModules })(Company);
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyList, fetchCompanyModules })(Company));

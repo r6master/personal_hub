@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Card, List, Tooltip, Result, Divider } from 'antd';
 import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
+import requireAdmin from '../../utils/requireAdmin';
 import styles from './GroupTreeSetup.module.css';
 import Loader from '../Loader';
 import AddGroupModal from '../Modal/AddGroupModal';
@@ -331,4 +332,4 @@ function mapStateToProps({ current_user, company_group, group_level }) {
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(GroupSetup);
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(GroupSetup));

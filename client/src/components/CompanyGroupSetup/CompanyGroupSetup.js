@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Select, Form, Input, message } from 'antd';
 import { fetchCompanyList, fetchCompanyGroup } from '../../actions';
+import requireAdmin from '../../utils/requireAdmin';
 
 const { Option } = Select;
 
@@ -157,4 +158,4 @@ function mapStateToProps({ company_group, company_list, current_user }) {
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(Form.create({ name: 'company-group-setup' })(CompanyGroupSetup));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList })(Form.create({ name: 'company-group-setup' })(CompanyGroupSetup)));

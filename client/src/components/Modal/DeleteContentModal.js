@@ -15,7 +15,7 @@ class DeleteContentModal extends Component {
     const { fetchFileList, file_data: { data }, visible, onOk, onCancel } = this.props;
 
     if (data) {
-      const { id } = data;
+      const { id, company_id } = data;
       const type_id = data.type_name === 'Element.Guide' ? '651dfce3-7412-4982-b4de-0fcf27036609' : '9d3447fc-e4b5-4687-9f69-017cdee3a7b8';
       const error_message = data.type_name === 'Element.Guide'
         ? 'This scenario is being referenced by other resource(s) and therefore cannot be deleted'
@@ -40,7 +40,7 @@ class DeleteContentModal extends Component {
             onClick={async () => {
               try {
                 this.setState({ isDeleting: true });
-                await axios.delete('/api/files', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id, type_id } });
+                await axios.delete('/api/files', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id, company_id, type_id } });
                 this.setState({ isDeleting: false });
                 onOk();
                 fetchFileList(type_id);

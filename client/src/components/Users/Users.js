@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
 import { Table, Button, Select, Form, message, Input, Icon, Popconfirm, Divider } from 'antd';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
+import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modal/AddUserModal';
 import ModifyUserModal from '../Modal/ModifyUserModal';
 import styles from './Users.module.css';
@@ -317,4 +318,4 @@ function mapStateToProps({ users, current_user, company_list, company_group }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData })(Form.create({ name: 'company-list' })(Users));
+export default requireAdmin(connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData })(Form.create({ name: 'company-list' })(Users)));

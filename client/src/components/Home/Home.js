@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { Avatar, Card, Icon, Popover, Result } from 'antd';
 import Profile from '../Profile';
 import { selectModule } from '../../actions';
+import requireAuth from '../../utils/requireAuth';
 import logo from '../../assets/logo.png';
 import styles from './Home.module.css';
 
@@ -125,4 +126,4 @@ function mapStateToProps({ current_user, modules }) {
   };
 }
 
-export default connect(mapStateToProps, { selectModule })(Home);
+export default requireAuth(connect(mapStateToProps, { selectModule })(Home));
