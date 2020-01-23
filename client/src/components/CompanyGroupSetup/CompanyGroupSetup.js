@@ -35,7 +35,7 @@ class CompanyGroupSetup extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         const token = localStorage.getItem('token');
-        const company_id = this.props.current_user.data.company_id === null ? this.state.selectedCompanyId : this.props.current_user.data.company_id
+        const company_id = this.state.selectedCompanyId;
         const formData = {
           ...value,
           company_id
