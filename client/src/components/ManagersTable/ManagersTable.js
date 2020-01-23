@@ -2,11 +2,11 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
-import { Button, Icon, Input, message, Popconfirm, Table, Form, Select } from 'antd';
+import { Button, Icon, Input, message, Popconfirm, Table, Form } from 'antd';
 import { fetchUsersList } from '../../actions';
 
 const TOKEN = localStorage.getItem('token');
-const { Option } = Select;
+const { Search } = Input;
 
 class ManagersTable extends Component {
   state = {
@@ -162,46 +162,34 @@ class ManagersTable extends Component {
       <Form.Item>
         {this.props.form.getFieldDecorator('user_id', {
         })(
-          <Select
-            showSearch
-            showArrow={false}
+          <Search
             placeholder='Search email'
-            notFoundContent={null}
             style={{ width: '15rem' }}
-            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
-            loading={this.props.users.is_fetching}
-            onSelect={async (value, { props }) => {
-              try {
-                await axios.put('/api/user/role', { user_id: value, role_id: 2 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-                this.props.onManagerAdd({
-                  company_id: this.props.selectedCompanyId,
-                  email: props.children,
-                  first_name: props.firstname,
-                  id: value,
-                  last_name: props.lastname,
-                  role_id: 2
-                });
-                message.success('User has been added successfully');
-              } catch (err) {
-                console.error(err);
-                message.error('Something went wrong! User cannot be added');
+            onSearch={async value => {
+              const users = this.props.users.data.filter(({ company_id, role }) => company_id === this.props.selectedCompanyId && (role === 'VIEWER' || role === 'CREATOR'));
+              const matchingUser = users.find(({ email }) => email === value);
+
+              if (matchingUser) {
+                const { company_id, email, id, first_name, last_name } = matchingUser;
+                try {
+                  await axios.put('/api/user/role', { user_id: id, role_id: 2 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                  this.props.onManagerAdd({
+                    company_id,
+                    email,
+                    first_name,
+                    id,
+                    last_name,
+                    role_id: 2
+                  });
+                  message.success('Manager added successfully');
+                } catch (err) {
+                  message.error('Something went wrong! User cannot be added');
+                }
+              } else {
+                message.error('User not found');
               }
             }}
-          >
-            {
-              this.props.users.data.filter(({ company_id, role }) => company_id === this.props.selectedCompanyId && (role === 'VIEWER' || role === 'CREATOR')).map(({ id, email, first_name, last_name }) =>
-                (
-                  <Option
-                    key={email}
-                    value={id}
-                    firstname={first_name}
-                    lastname={last_name}
-                  >
-                    {email}
-                  </Option>
-                )
-              )}
-          </Select>
+          />
         )}
       </Form.Item>
     );
