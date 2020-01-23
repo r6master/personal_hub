@@ -9,7 +9,7 @@ import requireAuth from '../../utils/requireAuth';
 import AssignGroupModal from '../Modal/AssignGroupModal';
 
 const { Option } = Select;
-const { TextArea } = Input;
+const { Search, TextArea } = Input;
 const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
@@ -148,50 +148,41 @@ class ModifyContent extends Component {
           </Form.Item>
           <Form.Item label='Custom Auth Users'>
             {getFieldDecorator('custom_auth_users', {})(
-              <Select
-                filterOption={(input, option) => option.key.includes(input.toLowerCase())}
-                loading={this.props.users.is_fetching}
-                notFoundContent={null}
-                onSelect={async (value, { props }) => {
-                  this.setState({ isFetching: true });
-                  try {
-                    await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: value, role: 'VIEWER' }, AUTHORIZATION);
-                    this.setState({
-                      customScenarioAuth: [
-                        ...this.state.customScenarioAuth,
-                        {
-                          scenario_id: this.props.file_data.data.id,
-                          user_id: value,
-                          role: 'VIEWER',
-                          email: props.children,
-                          first_name: props.firstname,
-                          last_name: props.lastname
-                        }
-                      ],
-                      isFetching: false
-                    });
-                    message.success('Custom auth has been added to this user');
-                  } catch (err) {
-                    console.error(err);
-                    message.error('Something went wrong! Custom auth could not be added to this user');
+              <Search
+                autoComplete='off'
+                placeholder='Search email'
+                style={{ width: '15rem' }}
+                onFocus={e => e.target.select()}
+                onSearch={async value => {
+                  const matchingUser = AVAILABLE_USERS.find(({ email }) => email === value);
+
+                  if (matchingUser) {
+                    const { email, id, first_name, last_name } = matchingUser;
+                    try {
+                      await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: id, role: 'VIEWER' }, AUTHORIZATION);
+                      this.setState({
+                        customScenarioAuth: [
+                          ...this.state.customScenarioAuth,
+                          {
+                            scenario_id: this.props.file_data.data.id,
+                            user_id: id,
+                            role: 'VIEWER',
+                            email,
+                            first_name,
+                            last_name
+                          }
+                        ],
+                        isFetching: false
+                      });
+                      message.success('Custom auth user added');
+                    } catch (err) {
+                      message.error('Something went wrong! User cannot be added');
+                    }
+                  } else {
+                    message.error('User not found');
                   }
                 }}
-                placeholder='Search Email'
-                showSearch
-                showArrow={false}
-                style={{ width: '20rem', marginRight: '1rem' }}
-              >
-                {AVAILABLE_USERS.map(({ id, email, first_name, last_name }) => (
-                  <Option
-                    firstname={first_name}
-                    key={email}
-                    lastname={last_name}
-                    value={id}
-                  >
-                    {email}
-                  </Option>
-                ))}
-              </Select>
+              />
             )}
           </Form.Item>
           {this.renderCustomAuthUsersTable()}

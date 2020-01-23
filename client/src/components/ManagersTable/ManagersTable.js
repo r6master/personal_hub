@@ -163,8 +163,10 @@ class ManagersTable extends Component {
         {this.props.form.getFieldDecorator('user_id', {
         })(
           <Search
+            autoComplete='off'
             placeholder='Search email'
             style={{ width: '15rem' }}
+            onFocus={e => e.target.select()}
             onSearch={async value => {
               const users = this.props.users.data.filter(({ company_id, role }) => company_id === this.props.selectedCompanyId && (role === 'VIEWER' || role === 'CREATOR'));
               const matchingUser = users.find(({ email }) => email === value);
