@@ -1,13 +1,14 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Tooltip, Result, Divider } from 'antd';
-import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
+import { Button, Card, List, Icon, Tooltip, Result, Divider, Form, Select, Spin } from 'antd';
+import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './GroupTreeSetup.module.css';
-import Loader from '../Loader';
 import AddGroupModal from '../Modal/AddGroupModal';
 import DeleteGroupModal from '../Modal/DeleteGroupModal';
 import ModifyGroupModal from '../Modal/ModifyGroupModal';
+
+const { Option } = Select;
 
 class GroupSetup extends Component {
   constructor(props) {
@@ -33,13 +34,14 @@ class GroupSetup extends Component {
     if (this.props.current_user.data.is_admin && !this.props.current_user.data.company_id) {
       return;
     } else {
-      this.fetchGroupData();
+      this.fetchGroupData(this.props.current_user.data.company_id);
+      this.props.fetchCompanyList();
     }
   }
 
-  async fetchGroupData() {
-    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id);
-    const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
+  async fetchGroupData(company_id) {
+    await this.props.fetchCompanyGroup(company_id);
+    const level1Data = await this.props.fetchGroupLevelData(1, company_id);
     const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
     const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
     const level4Data = level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
@@ -167,7 +169,17 @@ class GroupSetup extends Component {
     const { company_group: { data, is_fetching }, current_user: { data: { is_admin, company_id } } } = this.props;
 
     if (is_fetching) {
-      return <Loader />;
+      return (
+        <Spin
+          indicator={(
+            <Icon
+              spin
+              type='loading'
+            />
+          )}
+          style={{ margin: 'auto' }}
+        />
+      );
     }
 
     if (is_admin && !company_id) {
@@ -291,45 +303,72 @@ class GroupSetup extends Component {
     return null;
   }
 
+  renderCompanyInputField() {
+    const { company_list, current_user } = this.props;
+    return (
+      <Form.Item label='Company'>
+        {this.props.form.getFieldDecorator('company_id', {
+          initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
+        })(
+          <Select
+            disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
+            showSearch
+            notFoundContent={null}
+            style={{ width: '15em' }}
+            loading={this.props.company_list.is_fetching}
+            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
+            onSelect={company_id => this.fetchGroupData(company_id)}
+          >
+            {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+          </Select>
+        )}
+      </Form.Item>
+    );
+  }
+
   render() {
     const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
     const { company_id } = this.props.current_user.data;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
 
     return (
-      <div className={styles.Container}>
-        {this.renderGroupLevelCard()}
-        <AddGroupModal
-          visible={addModalOpen}
-          level={currentlyOpenLevel}
-          parentLevel={parentLevel}
-          onOk={() => this.setState({ addModalOpen: false })}
-          onCancel={() => this.setState({ addModalOpen: false })}
-          onAddSuccess={() => this.handleAddSuccess(company_id, currentlyOpenLevel, parentLevel)}
-        />
-        <ModifyGroupModal
-          visible={modifyModalOpen}
-          onOk={() => this.setState({ modifyModalOpen: false })}
-          onCancel={() => this.setState({ modifyModalOpen: false })}
-          onModifySuccess={() => this.handleModifySuccess(company_id, currentlyOpenLevel, parentLevel)}
-        />
-        <DeleteGroupModal
-          visible={deleteModalOpen}
-          onOk={() => this.setState({ deleteModalOpen: false })}
-          onCancel={() => this.setState({ deleteModalOpen: false })}
-          onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
-        />
-      </div>
+      <>
+        {this.renderCompanyInputField()}
+        <div className={styles.Container}>
+          {this.renderGroupLevelCard()}
+          <AddGroupModal
+            visible={addModalOpen}
+            level={currentlyOpenLevel}
+            parentLevel={parentLevel}
+            onOk={() => this.setState({ addModalOpen: false })}
+            onCancel={() => this.setState({ addModalOpen: false })}
+            onAddSuccess={() => this.handleAddSuccess(company_id, currentlyOpenLevel, parentLevel)}
+          />
+          <ModifyGroupModal
+            visible={modifyModalOpen}
+            onOk={() => this.setState({ modifyModalOpen: false })}
+            onCancel={() => this.setState({ modifyModalOpen: false })}
+            onModifySuccess={() => this.handleModifySuccess(company_id, currentlyOpenLevel, parentLevel)}
+          />
+          <DeleteGroupModal
+            visible={deleteModalOpen}
+            onOk={() => this.setState({ deleteModalOpen: false })}
+            onCancel={() => this.setState({ deleteModalOpen: false })}
+            onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
+          />
+        </div>
+      </>
     );
   }
 }
 
-function mapStateToProps({ current_user, company_group, group_level }) {
+function mapStateToProps({ company_list, current_user, company_group, group_level }) {
   return {
+    company_list,
     current_user,
     company_group,
     group_level
   };
 }
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(GroupSetup));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(Form.create({ name: 'company-list' })(GroupSetup)));

@@ -116,7 +116,6 @@ class Users extends Component {
           <Select
             disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
             showSearch
-            showArrow={false}
             notFoundContent={null}
             style={{ width: '15em' }}
             loading={this.props.company_list.is_fetching}
