@@ -146,10 +146,6 @@ class ManagersTable extends Component {
       }
     ];
 
-    if (this.props.managersData.length === 0) {
-      return null;
-    }
-
     return (
       <Table
         rowKey={({ id }) => id}
