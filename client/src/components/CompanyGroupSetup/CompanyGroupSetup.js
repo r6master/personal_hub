@@ -66,7 +66,6 @@ class CompanyGroupSetup extends Component {
         })(
           <Select
             showSearch
-            showArrow={false}
             notFoundContent={null}
             style={{ width: '15em' }}
             loading={this.props.company_list.is_fetching}
