@@ -65,7 +65,7 @@ class Contents extends Component {
             ))}
           </Tabs>
         </Col>
-        <Col xl={6} lg={6} md={8} sm={12} xs={24}>
+        <Col xl={6} lg={6} md={8} sm={12} xs={24} style={{ position: 'sticky', top: '1.5rem' }}>
           <ContentDetail />
         </Col>
       </Row>
