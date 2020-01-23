@@ -19,19 +19,9 @@ module.exports = app => {
     const { company_id, module_id } = req.body;
 
     try {
-      await query.create_company_module(company_id, module_id);
+      await query.delete_company_module(company_id);
+      module_id.forEach(async id => await query.create_company_module(company_id, id));
       return res.status(201).send(`Module ${module_id} has been added to company ${company_id}`);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.delete('/api/module', AUTHENTICATE, async (req, res) => {
-    const { company_id, module_id } = req.body;
-
-    try {
-      await query.delete_company_module(company_id, module_id);
-      return res.status(201).send(`Removed module ${module_id} from company ${company_id}`);
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -1,10 +1,27 @@
 import axios from 'axios';
 import React, { Component } from 'react';
-import { Table, message } from 'antd';
+import { Button, Table, message } from 'antd';
 
 const TOKEN = localStorage.getItem('token');
+const AUTHENTICATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class ModulesTable extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      disabled: true,
+      loading: false
+    };
+    this.handleSave = this.handleSave.bind(this);
+  }
+
+  async handleSave() {
+    this.setState({ loading: true });
+    await axios.post('/api/module', { company_id: this.props.selectedCompanyId, module_id: this.props.selectedModules }, AUTHENTICATION);
+    this.setState({ loading: false });
+    message.success('Modules have been saved successfully');
+  }
+
   renderModulesTable() {
     const COLUMNS = [
       {
@@ -22,15 +39,8 @@ class ModulesTable extends Component {
     const rowSelection = {
       selectedRowKeys: this.props.selectedModules,
       onChange: selectedModules => this.props.onModulesChange(selectedModules),
-      onSelect: async (record, selected) => {
-        if (selected) {
-          await axios.post('/api/module', { company_id: this.props.selectedCompanyId, module_id: record.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-          message.success(`Added module ${record.name}`);
-        } else {
-          await axios.delete('/api/module', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { company_id: this.props.selectedCompanyId, module_id: record.id } });
-          message.info(`Removed module ${record.name}`);
-        }
-      }
+      onSelect: () => this.setState({ disabled: false }),
+      onSelectAll: () => this.setState({ disabled: false })
     };
 
     return (
@@ -41,13 +51,26 @@ class ModulesTable extends Component {
         rowKey={({ id }) => id}
         rowSelection={rowSelection}
         size='middle'
-        style={{ width: '90%' }}
+        style={{ marginBottom: '0.5rem', width: '90%' }}
       />
     );
   }
 
   render() {
-    return this.renderModulesTable();
+    return (
+      <>
+        {this.renderModulesTable()}
+        <Button
+          disabled={this.state.disabled || this.state.loading}
+          loading={this.state.loading}
+          ghost
+          type='primary'
+          onClick={this.handleSave}
+        >
+          Save
+        </Button>
+      </>
+    );
   }
 }
 
