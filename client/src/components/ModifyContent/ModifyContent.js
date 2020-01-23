@@ -146,6 +146,7 @@ class ModifyContent extends Component {
               </Select>
             )}
           </Form.Item>
+          {this.renderGroupLevelTable()}
           <Form.Item label='Custom Auth Users'>
             {getFieldDecorator('custom_auth_users', {})(
               <Search
@@ -355,6 +356,35 @@ class ModifyContent extends Component {
     );
   }
 
+  renderGroupLevelTable() {
+    const COLUMNS = this.props.company_group.data.map(({ level, name }) => (
+      {
+        title: name,
+        dataIndex: `group_l${level}`,
+        key: `group_l${level}`,
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a[`group_l${level}`] > b[`group_l${level}`] ? 1 : -1
+      }
+    ));
+    const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.state.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
+
+    if (currentGroup.length === 0) {
+      return null;
+    }
+
+    return (
+      <Table
+        columns={COLUMNS}
+        dataSource={currentGroup}
+        pagination={{ pageSize: 10 }}
+        rowKey={record => `${record.l1_id}${record.l2_id}${record.l3_id}${record.l4_id}`}
+        size='middle'
+        style={{ width: '40rem' }}
+        tableLayout={undefined}
+      />
+    );
+  }
+
   render() {
     const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
 
@@ -416,8 +446,9 @@ class ModifyContent extends Component {
   }
 }
 
-function mapStateToProps({ current_user, file_data, file_list, users }) {
+function mapStateToProps({ company_group, current_user, file_data, file_list, users }) {
   return {
+    company_group,
     current_user,
     file_data,
     file_list,
