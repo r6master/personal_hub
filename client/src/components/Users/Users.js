@@ -151,7 +151,8 @@ class Users extends Component {
   }
 
   renderUsersTable() {
-    const { data, is_fetching } = this.props.users;
+    const { data } = this.props.users;
+    const { is_fetching } = this.props.company_group;
     const COLUMNS = [
       {
         title: 'ID',
