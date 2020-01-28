@@ -46,8 +46,9 @@ class ModulesTable extends Component {
     return (
       <Table
         columns={COLUMNS}
-        pagination={false}
         dataSource={MODULES}
+        loading={this.props.isFetching}
+        pagination={false}
         rowKey={({ id }) => id}
         rowSelection={rowSelection}
         size='middle'

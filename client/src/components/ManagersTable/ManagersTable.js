@@ -148,10 +148,11 @@ class ManagersTable extends Component {
 
     return (
       <Table
-        rowKey={({ id }) => id}
         columns={COLUMNS}
         dataSource={this.props.managersData}
+        loading={this.props.isFetching}
         pagination={{ pageSize: 10 }}
+        rowKey={({ id }) => id}
         size='middle'
       />
     );

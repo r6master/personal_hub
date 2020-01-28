@@ -18,6 +18,7 @@ class Company extends Component {
     super(props);
     this.state = {
       addModalVisible: false,
+      isFetching: false,
       managersData: [],
       modifyCompanyData: [],
       modulesData: [],
@@ -44,13 +45,19 @@ class Company extends Component {
   }
 
   async fetchManagers(company_id) {
+    this.setState({ isFetching: true });
     const managersData = await axios.get(`/api/managers?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
-    this.setState({ managersData: managersData.data });
+    this.setState({
+      isFetching: false,
+      managersData: managersData.data
+    });
   }
 
   async fetchModules(company_id) {
+    this.setState({ isFetching: true });
     const modulesData = await axios.get(`/api/module?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
     this.setState({
+      isFetching: false,
       modulesData: modulesData.data,
       selectedModules: modulesData.data.map(({ module_id }) => module_id)
     });
@@ -268,6 +275,7 @@ class Company extends Component {
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
             <h4>Modules</h4>
             <ModulesTable
+              isFetching={this.state.isFetching}
               onModulesChange={this.handleModulesChange}
               selectedCompanyId={this.state.selectedCompanyId}
               selectedModules={this.state.selectedModules}
@@ -276,6 +284,7 @@ class Company extends Component {
           <Col xs={24} sm={24} md={24} lg={14} xl={14}>
             <h4>Managers</h4>
             <ManagersTable
+              isFetching={this.state.isFetching}
               managersData={this.state.managersData}
               onManagerDelete={this.handleManagerDelete}
               onManagerAdd={this.handleManagerAdd}
