@@ -166,7 +166,7 @@ class ContentsTable extends Component {
         columns={columns}
         dataSource={this.props.file_list.data}
         loading={this.props.file_list.is_fetching}
-        pagination={{ pageSize: 15 }}
+        pagination={{ pageSize: 10 }}
         rowKey={record => record.id}
         rowClassName={(_x, index) => this.props.selectedRow === index ? styles.SelectedRow : ''}
         onChange={() => {

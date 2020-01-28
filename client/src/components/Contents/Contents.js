@@ -46,7 +46,7 @@ class Contents extends Component {
 
   render() {
     return (
-      <Row gutter={16}>
+      <Row gutter={24}>
         <Col xl={18} lg={18} md={16} sm={12} xs={24}>
           <Tabs
             type='card'
