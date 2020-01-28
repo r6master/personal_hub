@@ -57,13 +57,12 @@ class App extends Component {
           <Layout>
             {this.renderSidebar()}
             <ContentLayout>
-              <Suspense fallback={<Loader />}>
+              <Suspense fallback={<Loader height={'90vh'} />}>
                 <Switch>
                   <Route
                     exact
                     path='/'
                     render={() => {
-                      // If a user is already authenticated, redirect the user to cms route since there is no reason for them to visit the login page
                       if (this.props.current_user.data) {
                         return <Redirect to='/home' />;
                       } else {

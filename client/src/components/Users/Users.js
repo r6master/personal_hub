@@ -7,6 +7,7 @@ import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelDat
 import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modal/AddUserModal';
 import ModifyUserModal from '../Modal/ModifyUserModal';
+import Loader from '../Loader';
 import styles from './Users.module.css';
 
 const { Option } = Select;
@@ -18,15 +19,17 @@ class Users extends Component {
     super(props);
     this.state = {
       companyId: this.props.current_user.data.company_id || 1,
+      isFetching: false,
       modifyItemData: null,
       modifyModalVisible: false,
-      search_text: ''
+      searchText: ''
     };
     this.handleModifyModalOk = this.handleModifyModalOk.bind(this);
     this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
   }
 
   async componentDidMount() {
+    this.setState({ isFetching: true });
     await this.props.fetchUsersList();
     await this.props.fetchCompanyGroup(this.props.current_user.data.company_id || 1);
     await this.props.fetchCompanyList();
@@ -34,16 +37,17 @@ class Users extends Component {
     const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
     const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
     level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+    this.setState({ isFetching: false });
   }
 
   handleSearch(selectedKeys, confirm) {
     confirm();
-    this.setState({ search_text: selectedKeys[0] });
+    this.setState({ searchText: selectedKeys[0] });
   }
 
   handleReset(clearFilters) {
     clearFilters();
-    this.setState({ search_text: '' });
+    this.setState({ searchText: '' });
   }
 
   handleModifyModalOk() {
@@ -118,16 +122,15 @@ class Users extends Component {
             showSearch
             notFoundContent={null}
             style={{ width: '15em' }}
-            loading={this.props.company_list.is_fetching}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
-            onSelect={value => {
-              this.setState({ companyId: parseInt(value) }, async () => {
-                this.props.fetchCompanyGroup(this.state.companyId);
-                const l1Data = await this.props.fetchGroupLevelData(1, this.state.companyId);
-                const l2Data = l1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, l1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
-                const l3Data = l2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, l2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
-                l3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, l3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
-              });
+            onSelect={async value => {
+              this.setState({ companyId: parseInt(value), isFetching: true });
+              this.props.fetchCompanyGroup(parseInt(value));
+              const l1Data = await this.props.fetchGroupLevelData(1, parseInt(value));
+              const l2Data = l1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, l1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
+              const l3Data = l2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, l2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+              l3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, l3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+              this.setState({ isFetching: false });
             }}
           >
             {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
@@ -152,7 +155,6 @@ class Users extends Component {
 
   renderUsersTable() {
     const { data } = this.props.users;
-    const { is_fetching } = this.props.company_group;
     const COLUMNS = [
       {
         title: 'ID',
@@ -268,6 +270,10 @@ class Users extends Component {
       }
     ];
 
+    if (this.state.isFetching) {
+      return <Loader height={'75vh'} />;
+    }
+
     if (data) {
       const COLUMNS_WITH_GROUP_LEVEL = COLUMNS.reduce((acc, curr) => acc.concat(curr), []);
       const USERS_IN_COMPANY_EXCLUDING_SELF = data.filter(({ company_id }) => company_id === this.state.companyId).filter(({ id }) => id !== this.props.current_user.data.id);
@@ -276,7 +282,6 @@ class Users extends Component {
         <Table
           columns={COLUMNS_WITH_GROUP_LEVEL}
           dataSource={USERS_IN_COMPANY_EXCLUDING_SELF}
-          loading={is_fetching}
           pagination={{ pageSize: 10 }}
           rowKey={record => `${record.id}-${record.module_name}`}
           size='middle'
@@ -293,10 +298,14 @@ class Users extends Component {
       <>
         {this.renderCompanyInputField()}
         {this.renderUsersTable()}
-        <AddUserModal
-          companyId={this.state.companyId}
-          onSuccess={this.props.fetchUsersList}
-        />
+        {this.state.isFetching
+          ? null
+          : (
+            <AddUserModal
+              companyId={this.state.companyId}
+              onSuccess={this.props.fetchUsersList}
+            />
+          )}
         <ModifyUserModal
           data={this.state.modifyItemData}
           onCancel={this.handleModifyModalCancel}

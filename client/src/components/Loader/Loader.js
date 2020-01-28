@@ -2,15 +2,16 @@ import React from 'react';
 import { Icon, Spin } from 'antd';
 import classes from './Loader.module.css';
 
-const Loader = () => {
+function Loader({ height }) {
   return (
-    <div className={classes.LoaderContainer}>
-      <Spin indicator={
-        <Icon
-          type='loading'
-          className={classes.LoaderIcon}
-        />
-      }
+    <div
+      className={classes.LoaderContainer}
+      style={{ height }}
+    >
+      <Spin
+        delay={500}
+        indicator={<Icon type='loading' />}
+        size='large'
       />
     </div>
   );

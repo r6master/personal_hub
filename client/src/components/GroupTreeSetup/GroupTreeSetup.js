@@ -1,12 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Icon, Tooltip, Result, Divider, Form, Select, Spin } from 'antd';
+import { Button, Card, List, Tooltip, Result, Divider, Form, Select } from 'antd';
 import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './GroupTreeSetup.module.css';
 import AddGroupModal from '../Modal/AddGroupModal';
 import DeleteGroupModal from '../Modal/DeleteGroupModal';
 import ModifyGroupModal from '../Modal/ModifyGroupModal';
+import Loader from '../Loader';
 
 const { Option } = Select;
 
@@ -17,6 +18,7 @@ class GroupSetup extends Component {
       addModalOpen: false,
       currentlyOpenLevel: null,
       deleteModalOpen: false,
+      isFetching: false,
       modifyModalOpen: false,
       selectedGroupLevel1Item: null,
       selectedGroupLevel2Item: null,
@@ -40,12 +42,14 @@ class GroupSetup extends Component {
   }
 
   async fetchGroupData(company_id) {
+    this.setState({ isFetching: true });
     await this.props.fetchCompanyGroup(company_id);
     const level1Data = await this.props.fetchGroupLevelData(1, company_id);
     const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
     const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
     const level4Data = level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
     this.setState({
+      isFetching: false,
       selectedGroupLevel1Item: { ...level1Data.payload.data[0], index: 0 },
       selectedGroupLevel2Item: { ...level2Data.payload.data[0], index: 0 },
       selectedGroupLevel3Item: { ...level3Data.payload.data[0], index: 0 },
@@ -166,20 +170,10 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelCard() {
-    const { company_group: { data, is_fetching }, current_user: { data: { is_admin, company_id } } } = this.props;
+    const { company_group: { data }, current_user: { data: { is_admin, company_id } } } = this.props;
 
-    if (is_fetching) {
-      return (
-        <Spin
-          indicator={(
-            <Icon
-              spin
-              type='loading'
-            />
-          )}
-          style={{ margin: 'auto' }}
-        />
-      );
+    if (this.state.isFetching) {
+      return <Loader height={'73vh'} />;
     }
 
     if (is_admin && !company_id) {
@@ -245,7 +239,6 @@ class GroupSetup extends Component {
     return (
       <List
         dataSource={this.props.group_level[`level_${level}_data`]}
-        loading={this.props.group_level[`is_fetching_level_${level}_data`]}
         renderItem={(item, index) => (
           <div className={styles.ListContainer}>
             <p
@@ -311,13 +304,12 @@ class GroupSetup extends Component {
           initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
         })(
           <Select
-            disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
             showSearch
-            notFoundContent={null}
-            style={{ width: '15em' }}
-            loading={this.props.company_list.is_fetching}
+            disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
+            notFoundContent={null}
             onSelect={company_id => this.fetchGroupData(company_id)}
+            style={{ width: '15em' }}
           >
             {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
