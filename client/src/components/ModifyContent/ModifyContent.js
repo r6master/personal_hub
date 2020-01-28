@@ -7,6 +7,7 @@ import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from 
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import AssignGroupModal from '../Modal/AssignGroupModal';
+import Loader from '../Loader';
 
 const { Option } = Select;
 const { Search, TextArea } = Input;
@@ -61,9 +62,10 @@ class ModifyContent extends Component {
         await this.props.fetchFileList('resources');
         const currentResourceData = this.props.file_list.data.find(resource => resource.id === id);
         this.props.fetchFileData(currentResourceData);
+        this.setState({ isFetching: false });
       }
     } catch (err) {
-      return console.error(err);
+      return err;
     }
   }
 
@@ -211,7 +213,6 @@ class ModifyContent extends Component {
                 await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
                 message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
-                console.error(err);
                 message.error(err.response.statusText);
               }
             }}
@@ -387,6 +388,10 @@ class ModifyContent extends Component {
 
   render() {
     const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
+
+    if (this.state.isFetching) {
+      return <Loader />;
+    }
 
     if (data) {
       if (data.type_name !== 'Element.Guide' && role !== 'VIEWER') {
