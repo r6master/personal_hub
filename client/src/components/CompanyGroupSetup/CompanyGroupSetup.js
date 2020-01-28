@@ -48,7 +48,6 @@ class CompanyGroupSetup extends Component {
           this.setState({ isSubmitting: false });
           message.success('Company group has been added successfully!');
         } catch (err) {
-          console.error(err);
           this.setState({ isSubmitting: false });
           message.error('Unexpected error. Company group cannot be added');
         }
@@ -72,7 +71,7 @@ class CompanyGroupSetup extends Component {
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             onSelect={value => {
               this.props.fetchCompanyGroup(value);
-              this.setState({ selectedCompanyId: value, groupLevel: 0 });
+              this.setState({ selectedCompanyId: value });
             }}
           >
             {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
