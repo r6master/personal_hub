@@ -4,6 +4,7 @@ import { withRouter } from 'react-router';
 import { Button, Card, Typography } from 'antd';
 import { fetchFileList, fetchCompanyList } from '../../actions';
 import DeleteContentModal from '../Modal/DeleteContentModal';
+import styles from './ContentDetail.module.css';
 
 class FileData extends Component {
   constructor(props) {
@@ -110,7 +111,10 @@ class FileData extends Component {
 
     if (!data || Object.entries(data).length === 0) {
       return (
-        <Card title={'Detail'}>
+        <Card
+          className={styles.DetailCard}
+          title={'Detail'}
+        >
           <Typography>Please select a row for detail</Typography>
         </Card>
       );
@@ -119,8 +123,9 @@ class FileData extends Component {
     if (data) {
       return (
         <Card
-          title={'Detail'}
           actions={this.renderButtons()}
+          className={styles.DetailCard}
+          title={'Detail'}
         >
           {data.type_name === 'Element.Guide'
             ? (

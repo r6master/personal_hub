@@ -144,7 +144,7 @@ class Users extends Component {
         dataIndex: `group_l${index + 1}`,
         key: `group_l${index + 1}`,
         defaultSortOrder: 'ascend',
-        width: '7%',
+        width: '5%',
         sorter: (a, b) => a[`group_l${index + 1}`] > b[`group_l${index + 1}`] ? 1 : -1
       };
     });
@@ -185,7 +185,7 @@ class Users extends Component {
         dataIndex: 'email',
         key: 'email',
         defaultSortOrder: 'ascend',
-        width: '5%',
+        width: '7%',
         sorter: (a, b) => a.email > b.email ? 1 : -1,
         ...this.getColumnSearchProps('email')
       },
