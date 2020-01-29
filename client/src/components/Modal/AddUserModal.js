@@ -102,7 +102,6 @@ class AddUserModal extends Component {
             notFoundContent={null}
             style={{ width: '15rem' }}
           >
-            {this.props.current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
             <Option value={3}>CREATOR</Option>
             <Option value={4}>VIEWER</Option>
           </Select>
