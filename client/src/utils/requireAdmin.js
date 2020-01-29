@@ -45,16 +45,18 @@ export default ChildComponent => {
 
       return (
         <Result
-          status='403'
-          title='Unauthorized'
-          subTitle='Sorry, you are not authorized to access this page.'
+          status='error'
+          title='Access Denied'
+          subTitle='You are not authorized to access this page.'
+          style={{ margin: 'auto' }}
           extra={
             <Button
-              icon='home'
+              ghost
               type='primary'
-              onClick={() => this.props.history.push('/')}
+              icon='arrow-left'
+              onClick={() => this.props.history.push('/home')}
             >
-              Back to Home
+              Back to home
             </Button>
           }
         />

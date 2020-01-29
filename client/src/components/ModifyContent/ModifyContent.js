@@ -343,10 +343,13 @@ class ModifyContent extends Component {
     return (
       <Result
         status='error'
-        title='You do not have access to modify this content. Please go back to the list'
+        title='Access Denied'
+        subTitle='You do not have access to modify this content. Please go back to the list'
         style={{ margin: 'auto' }}
         extra={
           <Button
+            ghost
+            type='primary'
             icon='arrow-left'
             onClick={() => this.props.history.push('/contents/list')}
           >
