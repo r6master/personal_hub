@@ -1,6 +1,7 @@
 .Sidebar {
   background-color: #fafafa !important;
   box-shadow: 2px 0 5px -2px #888 !important;
+  margin-top: 64px;
 }
 
 .SidebarMenu {
