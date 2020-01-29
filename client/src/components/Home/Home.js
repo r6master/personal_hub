@@ -5,15 +5,19 @@ import Profile from '../Profile';
 import { selectModule } from '../../actions';
 import requireAuth from '../../utils/requireAuth';
 import logo from '../../assets/logo.png';
+import cms from '../../assets/cms.png';
+import todo from '../../assets/todo.png';
+import maintenance from '../../assets/maintenance.png';
+import iot from '../../assets/iot.png';
 import styles from './Home.module.css';
 
 const { Meta } = Card;
 const MENU = [
-  { image: 'https://via.placeholder.com/600/32a0fa/ffffff?text=Image+Placeholder', link: '/contents/list', name: 'CMS' },
-  { image: 'https://via.placeholder.com/600/ff4f00/ffffff?text=Image+Placeholder', link: '/job/list', name: 'ToDo' },
-  { image: 'https://via.placeholder.com/600/000000/ffffff?text=Image+Placeholder', link: '/maintenance/list', name: 'Maintenance' },
-  { image: 'https://via.placeholder.com/600/ffff00/000000?text=Image+Placeholder', link: '/iot/list', name: 'IoT' }
-]
+  { image: cms, link: '/contents/list', name: 'CMS' },
+  { image: iot, link: '/iot/list', name: 'IoT' },
+  { image: maintenance, link: '/maintenance/list', name: 'Maintenance' },
+  { image: todo, link: '/job/list', name: 'ToDo' }
+];
 
 class Home extends Component {
   constructor(props) {
@@ -50,7 +54,7 @@ class Home extends Component {
         hoverable
         key={name}
         className={styles.Card}
-        cover={<img alt='menu' src={image} />}
+        cover={<img alt='menu' src={image} width={260} height={260} style={{ objectFit: 'contain' }} />}
         onClick={() => {
           this.props.selectModule(name);
           this.props.history.push(link);
