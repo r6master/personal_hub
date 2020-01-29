@@ -60,9 +60,11 @@ class ContentLayout extends Component {
   }
 
   render() {
+    const style = window.location.pathname === '/' || window.location.pathname === '/home' ? { marginTop: 0 } : { marginTop: '64px' };
+
     return (
       <Layout className={styles.Layout}>
-        <Content className={styles.Content}>
+        <Content className={styles.Content} style={style}>
           {this.props.children}
         </Content>
       </Layout>
