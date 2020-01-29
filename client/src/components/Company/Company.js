@@ -165,6 +165,13 @@ class Company extends Component {
     const { data, is_fetching } = this.props.company_list;
     const COLUMNS = [
       {
+        title: 'ID',
+        dataIndex: 'id',
+        key: 'id',
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a.id - b.id
+      },
+      {
         title: 'Name',
         dataIndex: 'name',
         key: 'name',
