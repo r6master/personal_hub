@@ -43,7 +43,7 @@ class DeleteGroupModal extends Component {
         <Button
           loading={this.state.isDeleting}
           type='danger'
-          style={{ marginRight: '0.5rem' }}
+          style={{ marginRight: '0.5em' }}
           onClick={async () => {
             try {
               this.setState({ isDeleting: true });

@@ -83,7 +83,7 @@ class AddGroupModal extends Component {
                 htmlType='submit'
                 loading={this.state.isSubmitting}
                 type='primary'
-                style={{ marginRight: '0.5rem' }}
+                style={{ marginRight: '0.5em' }}
               >
                 Add
               </Button>

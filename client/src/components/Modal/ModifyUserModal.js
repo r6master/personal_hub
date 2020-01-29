@@ -180,7 +180,7 @@ class ModifyUserModal extends Component {
               disabled={!isFieldsTouched()}
               htmlType='submit'
               loading={this.state.isSubmitting}
-              style={{ marginRight: '0.5rem' }}
+              style={{ marginRight: '0.5em' }}
               type='primary'
             >
               Save

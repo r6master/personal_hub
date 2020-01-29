@@ -54,23 +54,27 @@ class Navbar extends Component {
             <div>
               <p
                 className={styles.MenuItem}
-                onClick={() => this.props.history.push('/contents/list')}>
+                onClick={() => this.props.history.push('/contents/list')}
+              >
                 <Icon type='table' /> Contents
               </p>
               <p
                 className={styles.MenuItem}
-                onClick={() => this.props.history.push('/job/list')}>
-                <Icon type='alert' /> Job
+                onClick={() => this.props.history.push('/iot/list')}
+              >
+                <Icon type='cluster' /> IoT
               </p>
               <p
                 className={styles.MenuItem}
-                onClick={() => this.props.history.push('/maintenance/list')}>
+                onClick={() => this.props.history.push('/maintenance/list')}
+              >
                 <Icon type='tool' /> Maintenance
               </p>
               <p
                 className={styles.MenuItem}
-                onClick={() => this.props.history.push('/iot/list')}>
-                <Icon type='cluster' /> IoT
+                onClick={() => this.props.history.push('/job/list')}
+              >
+                <Icon type='alert' /> Job
               </p>
             </div>
           )}
