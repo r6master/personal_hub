@@ -54,7 +54,15 @@ class Home extends Component {
         hoverable
         key={name}
         className={styles.Card}
-        cover={<img alt='menu' src={image} width={260} height={260} style={{ objectFit: 'contain' }} />}
+        cover={(
+          <img
+            alt='menu'
+            src={image}
+            width={260}
+            height={260}
+            style={{ objectFit: 'contain' }}
+          />
+        )}
         onClick={() => {
           this.props.selectModule(name);
           this.props.history.push(link);
@@ -111,6 +119,7 @@ class Home extends Component {
           <img
             alt='logo'
             src={logo}
+            style={{ mixBlendMode: 'multiply' }}
           />
           <h1 className={styles.Header}>Make Workforce Smarter</h1>
         </div>

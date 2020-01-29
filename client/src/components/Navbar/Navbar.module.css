@@ -1,5 +1,5 @@
 .Navbar {
-  background-color: #202020 !important;
+  background-color: #121212 !important;
   position: fixed;
   z-index: 999;
   width: 100%;
@@ -52,7 +52,7 @@
 }
 
 .MenuItem:hover {
-  background-color: #202020;
+  background-color: #121212;
   color: #ffffff !important;
   cursor: pointer;
 }
