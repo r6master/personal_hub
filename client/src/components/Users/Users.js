@@ -198,7 +198,7 @@ class Users extends Component {
         width: '5%',
         render: ({ id, role, first_name, company_id }) => (
           <Select
-            disabled={role === 'ADMIN'}
+            disabled={role === 'ADMIN' || role === 'MANAGER'}
             defaultValue={role}
             className={styles.RoleSelect}
             onSelect={async value => {
@@ -215,7 +215,6 @@ class Users extends Component {
               }
             }}
           >
-            {this.props.current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
             <Option value={3}>CREATOR</Option>
             <Option value={4}>VIEWER</Option>
           </Select>
