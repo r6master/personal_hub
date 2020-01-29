@@ -199,7 +199,7 @@ class Users extends Component {
         render: ({ id, role, first_name, company_id }) => (
           <Select
             disabled={role === 'ADMIN' || role === 'MANAGER'}
-            defaultValue={role}
+            value={role}
             className={styles.RoleSelect}
             onSelect={async value => {
               try {

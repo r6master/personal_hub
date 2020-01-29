@@ -34,12 +34,11 @@ class ModifyUserModal extends Component {
         try {
           this.setState({ isSubmitting: true });
           await axios.put('/api/user/modify', value, { headers: { Authorization: `Bearer ${TOKEN}` } });
-          this.props.onSuccess();
+          await this.props.onSuccess();
           this.props.onOk();
           this.setState({ isSubmitting: false });
           message.success('User infomation has been updated');
         } catch (err) {
-          console.error(err);
           this.props.onCancel();
           this.setState({ isSubmitting: false });
           message.error('Unexpected error. User info could not be updated');
@@ -96,7 +95,7 @@ class ModifyUserModal extends Component {
   }
 
   renderRoleDropdown(getFieldDecorator) {
-    const { current_user, data } = this.props;
+    const { data } = this.props;
 
     if (data) {
       return (
@@ -106,10 +105,9 @@ class ModifyUserModal extends Component {
             initialValue: data.role === 'VIEWER' ? 4 : data.role === 'CREATOR' ? 3 : data.role === 'MANAGER' ? 2 : 'ADMIN'
           })(
             <Select
-              disabled={data.role === 'ADMIN'}
+              disabled={data.role === 'ADMIN' || data.role === 'MANAGER'}
               style={{ width: '15rem' }}
             >
-              {current_user.data.role === 'ADMIN' ? <Option value={2}>MANAGER</Option> : null}
               <Option value={3}>CREATOR</Option>
               <Option value={4}>VIEWER</Option>
             </Select>
