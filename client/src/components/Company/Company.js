@@ -33,6 +33,7 @@ class Company extends Component {
     };
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
     this.handleAddModalOk = this.handleAddModalOk.bind(this);
+    this.handleAddCompanySuccess = this.handleAddCompanySuccess.bind(this);
     this.handleManagerAdd = this.handleManagerAdd.bind(this);
     this.handleManagerDelete = this.handleManagerDelete.bind(this);
     this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
@@ -85,6 +86,17 @@ class Company extends Component {
 
   handleAddModalCancel() {
     this.setState({ addModalVisible: false });
+  }
+
+  async handleAddCompanySuccess() {
+    const companyData = await this.props.fetchCompanyList();
+    const lastIndex = companyData.payload.length - 1;
+    this.setState({
+      selectedCompanyId: companyData.payload[lastIndex].id,
+      selectedRow: lastIndex
+    });
+    this.fetchManagers(companyData.payload[lastIndex].id);
+    this.fetchModules(companyData.payload[lastIndex].id);
   }
 
   handleModifyModalOk() {
@@ -332,7 +344,7 @@ class Company extends Component {
         <AddCompanyModal
           onCancel={this.handleAddModalCancel}
           onOk={this.handleAddModalOk}
-          onSuccess={this.props.fetchCompanyList}
+          onSuccess={this.handleAddCompanySuccess}
           visible={this.state.addModalVisible}
         />
         <ModifyCompanyModal
