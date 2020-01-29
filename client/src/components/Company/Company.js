@@ -320,7 +320,7 @@ class Company extends Component {
 
   render() {
     return (
-      <div>
+      <div className={styles.Container}>
         {this.renderCompanyTable()}
         {this.renderModulesManagerstable()}
         <AddCompanyModal
