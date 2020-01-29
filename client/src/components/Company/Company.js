@@ -205,7 +205,10 @@ class Company extends Component {
                   type='primary'
                   icon='edit'
                   shape='circle'
-                  onClick={() => this.setState({ modifyModalVisible: true, modifyCompanyData: data })}
+                  onClick={e => {
+                    e.stopPropagation();
+                    this.setState({ modifyModalVisible: true, modifyCompanyData: data });
+                  }}
                 />
                 <Divider type='vertical' />
                 <Popconfirm
@@ -214,13 +217,13 @@ class Company extends Component {
                   okText='Yes'
                   cancelText='No'
                   icon={<Icon type='question-circle-o' />}
+                  onCancel={e => e.stopPropagation()}
                   onConfirm={async () => {
                     try {
                       await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
                       await this.props.fetchCompanyList();
                       message.success(`${name} has been deleted successfully`);
                     } catch (err) {
-                      console.error(err);
                       message.error('Something went wrong! Company could not be deleted');
                     }
                   }}
@@ -230,6 +233,7 @@ class Company extends Component {
                     type='danger'
                     icon='close'
                     shape='circle'
+                    onClick={e => e.stopPropagation()}
                   />
                 </Popconfirm>
               </>
