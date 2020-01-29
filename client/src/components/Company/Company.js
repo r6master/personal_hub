@@ -221,7 +221,10 @@ class Company extends Component {
                   onConfirm={async () => {
                     try {
                       await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
-                      await this.props.fetchCompanyList();
+                      const companyData = await this.props.fetchCompanyList();
+                      this.fetchManagers(companyData.payload[0].id);
+                      this.fetchModules(companyData.payload[0].id);
+                      this.setState({ selectedCompanyId: companyData.payload[0].id, selectedRow: 0 });
                       message.success(`${name} has been deleted successfully`);
                     } catch (err) {
                       message.error('Something went wrong! Company could not be deleted');
