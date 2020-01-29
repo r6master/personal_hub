@@ -39,8 +39,8 @@ class ModulesTable extends Component {
     const rowSelection = {
       selectedRowKeys: this.props.selectedModules,
       onChange: selectedModules => this.props.onModulesChange(selectedModules),
-      onSelect: () => this.setState({ disabled: false }),
-      onSelectAll: () => this.setState({ disabled: false })
+      onSelect: this.props.onSaveBtn,
+      onSelectAll: this.props.onSaveBtn
     };
 
     return (
@@ -62,7 +62,7 @@ class ModulesTable extends Component {
       <>
         {this.renderModulesTable()}
         <Button
-          disabled={this.state.disabled || this.state.loading}
+          disabled={this.props.disabled || this.state.loading}
           loading={this.state.loading}
           ghost
           type='primary'

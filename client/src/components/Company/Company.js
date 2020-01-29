@@ -23,6 +23,7 @@ class Company extends Component {
       modifyCompanyData: [],
       modulesData: [],
       modifyModalVisible: false,
+      saveBtnDisabled: true,
       searchText: '',
       selectedCompanyId: null,
       selectedModules: [],
@@ -35,6 +36,7 @@ class Company extends Component {
     this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
     this.handleModifyModalOk = this.handleModifyModalOk.bind(this);
     this.handleModulesChange = this.handleModulesChange.bind(this);
+    this.handleSaveBtn = this.handleSaveBtn.bind(this);
   }
 
   async componentDidMount() {
@@ -99,6 +101,10 @@ class Company extends Component {
   handleReset(clearFilters) {
     clearFilters();
     this.setState({ searchText: '' });
+  }
+
+  handleSaveBtn() {
+    this.setState({ saveBtnDisabled: false });
   }
 
   getColumnSearchProps(dataIndex) {
@@ -245,7 +251,11 @@ class Company extends Component {
           onRow={({ id }, index) => {
             return {
               onClick: () => {
-                this.setState({ selectedCompanyId: id, selectedRow: index });
+                this.setState({
+                  saveBtnDisabled: true,
+                  selectedCompanyId: id,
+                  selectedRow: index
+                });
                 this.fetchManagers(id);
                 this.fetchModules(id);
               }
@@ -275,8 +285,10 @@ class Company extends Component {
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
             <h4>Modules</h4>
             <ModulesTable
+              disabled={this.state.saveBtnDisabled}
               isFetching={this.state.isFetching}
               onModulesChange={this.handleModulesChange}
+              onSaveBtn={this.handleSaveBtn}
               selectedCompanyId={this.state.selectedCompanyId}
               selectedModules={this.state.selectedModules}
             />
