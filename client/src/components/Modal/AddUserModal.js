@@ -39,7 +39,6 @@ class AddUserModal extends Component {
           this.setState({ isSubmitting: false, visible: false });
           message.success('User has been added to the company');
         } catch (err) {
-          console.error(err);
           this.setState({ isSubmitting: false, visible: false });
           message.error('Unexpected error. User info could not be updated');
         }
