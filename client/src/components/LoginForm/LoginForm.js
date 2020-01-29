@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input } from 'antd';
+import { Button, Form, Icon, Input } from 'antd';
 import { userLogin, resetAuthMessage } from '../../actions';
 import styles from './LoginForm.module.css';
 
 const FIELDS = [
-  { name: 'email', placeholder: 'Email' },
-  { name: 'password', placeholder: 'Password' },
+  { icon: 'mail', name: 'email', placeholder: 'Email' },
+  { icon: 'lock', name: 'password', placeholder: 'Password' },
 ];
 
 class LoginForm extends Component {
@@ -42,7 +42,7 @@ class LoginForm extends Component {
   };
 
   renderFormItem(getFieldDecorator, getFieldError) {
-    return FIELDS.map(({ name, placeholder }) => (
+    return FIELDS.map(({ icon, name, placeholder }) => (
       <Form.Item
         hasFeedback
         help={this.props.auth_message[name] || getFieldError(name)}
@@ -57,6 +57,7 @@ class LoginForm extends Component {
             className={styles.Input}
             onFocus={e => e.target.select()}
             placeholder={placeholder}
+            prefix={<Icon type={icon} />}
             type={name}
           />
         )}

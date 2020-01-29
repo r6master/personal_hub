@@ -1,14 +1,14 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input } from 'antd';
+import { Button, Form, Icon, Input } from 'antd';
 import { userSignup, resetAuthMessage } from '../../actions';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
-  { type: 'email', placeholder: 'Email', name: 'email' },
-  { type: 'password', placeholder: 'Password', name: 'password' },
-  { type: 'text', placeholder: 'First Name', name: 'first_name' },
-  { type: 'text', placeholder: 'Last Name', name: 'last_name' }
+  { type: 'email', placeholder: 'Email', name: 'email', icon: 'mail' },
+  { type: 'password', placeholder: 'Password', name: 'password', icon: 'lock' },
+  { type: 'text', placeholder: 'First Name', name: 'first_name', icon: 'user' },
+  { type: 'text', placeholder: 'Last Name', name: 'last_name', icon: 'user' }
 ];
 
 class SignupForm extends Component {
@@ -45,7 +45,7 @@ class SignupForm extends Component {
   };
 
   renderInputFields(getFieldDecorator, getFieldError) {
-    return FIELDS.map(({ type, placeholder, name }) => (
+    return FIELDS.map(({ type, placeholder, name, icon }) => (
       <Form.Item
         hasFeedback
         help={this.props.auth_message[name] || getFieldError(name)}
@@ -61,6 +61,7 @@ class SignupForm extends Component {
             className={styles.Input}
             onFocus={e => e.target.select()}
             placeholder={placeholder}
+            prefix={<Icon type={icon} />}
           />
         )}
       </Form.Item>
