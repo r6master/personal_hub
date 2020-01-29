@@ -271,7 +271,7 @@ class Users extends Component {
     ];
 
     if (this.state.isFetching) {
-      return <Loader height={'75vh'} />;
+      return <Loader height={'75vh'} delay={500} />;
     }
 
     if (data) {

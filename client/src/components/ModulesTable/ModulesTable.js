@@ -8,10 +8,7 @@ const AUTHENTICATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 class ModulesTable extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      disabled: true,
-      loading: false
-    };
+    this.state = { loading: false };
     this.handleSave = this.handleSave.bind(this);
   }
 
@@ -47,7 +44,6 @@ class ModulesTable extends Component {
       <Table
         columns={COLUMNS}
         dataSource={MODULES}
-        loading={this.props.isFetching}
         pagination={false}
         rowKey={({ id }) => id}
         rowSelection={rowSelection}

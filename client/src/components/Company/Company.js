@@ -10,6 +10,7 @@ import ModulesTable from '../ModulesTable';
 import styles from './Company.module.css';
 import AddCompanyModal from '../Modal/AddCompanyModal';
 import ModifyCompanyModal from '../Modal/ModifyCompanyModal';
+import Loader from '../Loader';
 
 const TOKEN = localStorage.getItem('token');
 
@@ -18,7 +19,8 @@ class Company extends Component {
     super(props);
     this.state = {
       addModalVisible: false,
-      isFetching: false,
+      isFetchingManagers: false,
+      isFetchingModules: false,
       managersData: [],
       modifyCompanyData: [],
       modulesData: [],
@@ -41,25 +43,25 @@ class Company extends Component {
 
   async componentDidMount() {
     const companyData = await this.props.fetchCompanyList();
-    await this.fetchManagers(companyData.payload[0].id);
-    await this.fetchModules(companyData.payload[0].id);
+    this.fetchManagers(companyData.payload[0].id);
+    this.fetchModules(companyData.payload[0].id);
     this.setState({ selectedCompanyId: companyData.payload[0].id });
   }
 
   async fetchManagers(company_id) {
-    this.setState({ isFetching: true });
+    this.setState({ isFetchingManagers: true });
     const managersData = await axios.get(`/api/managers?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
     this.setState({
-      isFetching: false,
+      isFetchingManagers: false,
       managersData: managersData.data
     });
   }
 
   async fetchModules(company_id) {
-    this.setState({ isFetching: true });
+    this.setState({ isFetchingModules: true });
     const modulesData = await axios.get(`/api/module?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
     this.setState({
-      isFetching: false,
+      isFetchingModules: false,
       modulesData: modulesData.data,
       selectedModules: modulesData.data.map(({ module_id }) => module_id)
     });
@@ -239,71 +241,88 @@ class Company extends Component {
       }
     ];
 
+    if (is_fetching) {
+      return <Loader height={'35vh'} delay={1000} />;
+    }
+
     if (data) {
       return (
-        <Table
-          loading={is_fetching}
-          rowKey={({ id }) => id}
-          columns={COLUMNS}
-          dataSource={data}
-          pagination={{ pageSize: 10 }}
-          rowClassName={(_x, index) => this.state.selectedRow === index ? styles.SelectedRow : ''}
-          onRow={({ id }, index) => {
-            return {
-              onClick: () => {
-                this.setState({
-                  saveBtnDisabled: true,
-                  selectedCompanyId: id,
-                  selectedRow: index
-                });
-                this.fetchManagers(id);
-                this.fetchModules(id);
-              }
-            };
-          }}
-        />
+        <>
+          <h4>Company List</h4>
+          <Button
+            ghost
+            className={styles.AddBtn}
+            onClick={() => this.setState({ addModalVisible: true })}
+            type='primary'
+          >
+            Add
+          </Button>
+          <Table
+            columns={COLUMNS}
+            dataSource={data}
+            pagination={{ pageSize: 10 }}
+            rowKey={({ id }) => id}
+            rowClassName={(_x, index) => this.state.selectedRow === index ? styles.SelectedRow : ''}
+            onRow={({ id }, index) => {
+              return {
+                onClick: () => {
+                  this.setState({
+                    saveBtnDisabled: true,
+                    selectedCompanyId: id,
+                    selectedRow: index
+                  });
+                  this.fetchManagers(id);
+                  this.fetchModules(id);
+                }
+              };
+            }}
+          />
+        </>
       );
     }
 
     return null;
   }
 
+  renderModulesManagerstable() {
+    if (this.props.company_list.is_fetching) {
+      return null;
+    }
+
+    if (this.state.isFetchingManagers || this.state.isFetchingModules) {
+      return <Loader height={'25vh'} delay={1000} />;
+    }
+
+    return (
+      <Row gutter={24}>
+        <Col xs={24} sm={24} md={24} lg={10} xl={10}>
+          <h4>Modules</h4>
+          <ModulesTable
+            disabled={this.state.saveBtnDisabled}
+            onModulesChange={this.handleModulesChange}
+            onSaveBtn={this.handleSaveBtn}
+            selectedCompanyId={this.state.selectedCompanyId}
+            selectedModules={this.state.selectedModules}
+          />
+        </Col>
+        <Col xs={24} sm={24} md={24} lg={14} xl={14}>
+          <h4>Managers</h4>
+          <ManagersTable
+            managersData={this.state.managersData}
+            onManagerDelete={this.handleManagerDelete}
+            onManagerAdd={this.handleManagerAdd}
+            selectedCompanyId={this.state.selectedCompanyId}
+          />
+        </Col>
+      </Row>
+    );
+  }
+
   render() {
     return (
       <div>
-        <h4>Company List</h4>
-        <Button
-          ghost
-          className={styles.AddBtn}
-          onClick={() => this.setState({ addModalVisible: true })}
-          type='primary'
-        >
-          Add
-        </Button>
         {this.renderCompanyTable()}
-        <Row gutter={24}>
-          <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <h4>Modules</h4>
-            <ModulesTable
-              disabled={this.state.saveBtnDisabled}
-              isFetching={this.state.isFetching}
-              onModulesChange={this.handleModulesChange}
-              onSaveBtn={this.handleSaveBtn}
-              selectedCompanyId={this.state.selectedCompanyId}
-              selectedModules={this.state.selectedModules}
-            />
-          </Col>
-          <Col xs={24} sm={24} md={24} lg={14} xl={14}>
-            <h4>Managers</h4>
-            <ManagersTable
-              isFetching={this.state.isFetching}
-              managersData={this.state.managersData}
-              onManagerDelete={this.handleManagerDelete}
-              onManagerAdd={this.handleManagerAdd}
-              selectedCompanyId={this.state.selectedCompanyId}
-            />
-          </Col>
-        </Row>
+        {this.renderModulesManagerstable()}
         <AddCompanyModal
           onCancel={this.handleAddModalCancel}
           onOk={this.handleAddModalOk}

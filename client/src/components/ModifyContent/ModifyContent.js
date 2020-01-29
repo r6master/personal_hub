@@ -390,7 +390,7 @@ class ModifyContent extends Component {
     const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
 
     if (this.state.isFetching) {
-      return <Loader height={'90vh'} />;
+      return <Loader height={'90vh'} delay={500} />;
     }
 
     if (data) {

@@ -57,7 +57,7 @@ class App extends Component {
           <Layout>
             {this.renderSidebar()}
             <ContentLayout>
-              <Suspense fallback={<Loader height={'90vh'} />}>
+              <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
                 <Switch>
                   <Route
                     exact

@@ -173,7 +173,7 @@ class GroupSetup extends Component {
     const { company_group: { data }, current_user: { data: { is_admin, company_id } } } = this.props;
 
     if (this.state.isFetching) {
-      return <Loader height={'73vh'} />;
+      return <Loader height={'73vh'} delay={500} />;
     }
 
     if (is_admin && !company_id) {

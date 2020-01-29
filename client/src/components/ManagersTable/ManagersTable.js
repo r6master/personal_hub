@@ -9,9 +9,7 @@ const TOKEN = localStorage.getItem('token');
 const { Search } = Input;
 
 class ManagersTable extends Component {
-  state = {
-    searchText: ''
-  }
+  state = { searchText: '' }
 
   componentDidMount() {
     this.props.fetchUsersList();
@@ -150,7 +148,6 @@ class ManagersTable extends Component {
       <Table
         columns={COLUMNS}
         dataSource={this.props.managersData}
-        loading={this.props.isFetching}
         pagination={{ pageSize: 10 }}
         rowKey={({ id }) => id}
         size='middle'
