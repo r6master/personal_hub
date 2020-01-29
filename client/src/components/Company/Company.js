@@ -226,7 +226,7 @@ class Company extends Component {
                       this.setState({ selectedCompanyId: companyData.payload[0].id, selectedRow: 0 });
                       message.success(`${name} has been deleted successfully`);
                     } catch (err) {
-                      message.error('Something went wrong! Company could not be deleted');
+                      message.error('Company cannot be deleted. You must remove all users in this company first!');
                     }
                   }}
                 >
