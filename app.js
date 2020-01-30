@@ -1,10 +1,16 @@
 const express = require('express');
 const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 const PORT = process.env.PORT || 5000;
 const app = express();
 const path = require('path');
 const server = require('http').createServer(app);
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 Minutes
+  max: 100 // 100 login attempts
+});
 
 require('./server/services/passport');
 require('./server/services/socket')(server);
@@ -13,6 +19,7 @@ app.use(helmet());
 app.use(helmet.frameguard({ action: 'deny' }));
 app.use(cors());
 app.use(express.json());
+app.use('/api/login', apiLimiter);
 
 require('./server/routes/auth')(app);
 require('./server/routes/user')(app);
