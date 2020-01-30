@@ -1,185 +1,92 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import Highlighter from 'react-highlight-words';
-import { Table, Button, Icon, Input } from 'antd';
+import MaterialTable from 'material-table';
 import { fetchFileData } from '../../actions';
-import styles from './ContentsTable.module.css';
 
 class ContentsTable extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      searchText: '',
-      searchedColumn: ''
-    };
-    this.handleSearch = this.handleSearch.bind(this);
-    this.handleResetSearch = this.handleResetSearch.bind(this);
-    this.getColumnSearchProps = this.getColumnSearchProps.bind(this);
-    this.renderContentsTable = this.renderContentsTable.bind(this);
-  }
-
-  handleSearch(selectedKeys, confirm, dataIndex) {
-    confirm();
-    this.setState({
-      searchText: selectedKeys[0],
-      searchedColumn: dataIndex
-    });
-  }
-
-  handleResetSearch(clearFilters) {
-    clearFilters();
-    this.setState({ searchText: '' });
-  }
-
-  getColumnSearchProps(dataIndex) {
-    return {
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            ref={node => {
-              this.searchInput = node;
-            }}
-            placeholder='Search'
-            value={selectedKeys[0]}
-            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => this.handleSearch(selectedKeys, confirm, dataIndex)}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <Button
-            size='small'
-            type='primary'
-            icon='search'
-            style={{ width: 90, marginRight: 8 }}
-            onClick={() => this.handleSearch(selectedKeys, confirm, dataIndex)}
-          >
-            Search
-          </Button>
-          <Button
-            size='small'
-            type='danger'
-            style={{ width: 90 }}
-            onClick={() => this.handleResetSearch(clearFilters)}
-          >
-            Reset
-          </Button>
-        </div>
-      ),
-      filterIcon: filtered => (
-        <Icon type='search' style={{ color: filtered ? '#1890ff' : undefined }} />
-      ),
-      onFilter: (value, record) => record[dataIndex] ? record[dataIndex].toString().toLowerCase().includes(value.toLowerCase()) : null,
-      onFilterDropdownVisibleChange: visible => {
-        if (visible) {
-          setTimeout(() => this.searchInput.select());
-        }
-      },
-      render: text => this.state.searchedColumn === dataIndex ? (
-        <Highlighter
-          highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }}
-          searchWords={[this.state.searchText]}
-          autoEscape
-          textToHighlight={text ? text.toString() : ''}
-        />
-      ) : text
-    };
-  };
-
   renderContentsTable() {
     const SCENARIO_COLUMN = [
       {
         title: 'ID',
-        dataIndex: 'id',
-        key: 'id'
+        field: 'id',
+        searchable: false
       },
       {
         title: 'Name',
-        dataIndex: 'name',
-        key: 'name',
-        ...this.getColumnSearchProps('name')
+        field: 'name'
       },
       {
         title: 'Description',
-        dataIndex: 'description',
-        key: 'description'
+        field: 'description',
+        searchable: false
       },
       {
         title: 'Creator',
-        dataIndex: 'creator_name',
-        key: 'creator',
-        ...this.getColumnSearchProps('creator_name')
+        field: 'creator_name',
+        searchable: false
       },
       {
         title: 'Type',
-        dataIndex: 'scenario_type',
-        key: 'scenario_type'
+        field: 'scenario_type',
+        searchable: false
       },
       {
         title: 'Privacy Level',
-        dataIndex: 'privacy_level',
-        key: 'privacy_level',
-        filters: [
-          { text: 'COMPANY', value: 'COMPANY' },
-          { text: 'GROUP', value: 'GROUP' },
-          { text: 'PUBLIC', value: 'PUBLIC' }
-        ],
-        filterMultiple: false,
-        onFilter: (value, { privacy_level }) => privacy_level ? privacy_level.indexOf(value) === 0 : null
+        field: 'privacy_level',
+        searchable: false
       }
     ];
     const RESOURCE_COLUMN = [
       {
         title: 'ID',
-        dataIndex: 'id',
-        key: 'id',
-        width: '2%'
+        field: 'id',
+        searchable: false
       },
       {
         title: 'Name',
-        dataIndex: 'name',
-        key: 'name',
-        width: '5%',
-        ...this.getColumnSearchProps('name')
+        field: 'name'
       },
       {
         title: 'Description',
-        dataIndex: 'description',
-        key: 'description',
-        width: '5%'
+        field: 'description',
+        searchable: false
       },
       {
         title: 'Type',
-        dataIndex: 'type_name',
-        key: 'type_name',
-        width: '5%',
-        filters: [
-          { text: 'Resource.Model', value: 'Resource.Model' },
-          { text: 'Resource.Image', value: 'Resource.Image' },
-        ],
-        filterMultiple: false,
-        onFilter: (value, { type_name }) => type_name ? type_name.indexOf(value) === 0 : null
+        field: 'type_name',
+        searchable: false
       }
     ];
     const columns = this.props.columns === 'SCENARIOS_COLUMN' ? SCENARIO_COLUMN : RESOURCE_COLUMN;
 
     return (
-      <Table
+      <MaterialTable
         columns={columns}
-        dataSource={this.props.file_list.data}
-        loading={this.props.file_list.is_fetching}
-        pagination={{ pageSize: 10 }}
-        rowKey={record => record.id}
-        rowClassName={(_x, index) => this.props.selectedRow === index ? styles.SelectedRow : ''}
-        onChange={() => {
+        data={this.props.file_list.data}
+        isLoading={this.props.file_list.is_fetching}
+        localization={{
+          toolbar: {
+            searchPlaceholder: 'Search Email'
+          }
+        }}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#f5f5f5' },
+          pageSize: 10,
+          paginationType: 'stepped',
+          rowStyle: rowData => ({
+            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e7f7ff' : '#ffffff'
+          }),
+          search: true,
+          showTitle: false
+        }}
+        onChangePage={() => {
           this.props.onRowSelect(null);
           this.props.fetchFileData(null);
         }}
-        onRow={(record, index) => {
-          return {
-            onClick: () => {
-              this.props.onRowSelect(index);
-              this.props.fetchFileData(record);
-            }
-          };
+        onRowClick={(_e, data) => {
+          this.props.onRowSelect(data.tableData.id);
+          this.props.fetchFileData(data);
         }}
       />
     );

@@ -12,15 +12,12 @@ const TOKEN = localStorage.getItem('token');
 class AddUserModal extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      isSubmitting: false,
-      visible: false
-    };
+    this.state = { isSubmitting: false };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
   async componentDidUpdate(_prevProps, prevState) {
-    if (prevState.visible === false && this.state.visible === true) {
+    if (prevState.visible === false && this.props.visible === true) {
       const level1Data = await this.props.fetchGroupLevelData(1, this.props.company_group.company_id);
       const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
       const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
@@ -35,11 +32,13 @@ class AddUserModal extends Component {
         try {
           this.setState({ isSubmitting: true });
           await axios.put('/api/user/add', { ...value, company_id: this.props.companyId }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          this.props.onOk('add');
           this.props.onSuccess();
-          this.setState({ isSubmitting: false, visible: false });
+          this.setState({ isSubmitting: false });
           message.success('User has been added to the company');
         } catch (err) {
-          this.setState({ isSubmitting: false, visible: false });
+          this.props.onOk('add');
+          this.setState({ isSubmitting: false });
           message.error('Unexpected error. User info could not be updated');
         }
       }
@@ -138,44 +137,36 @@ class AddUserModal extends Component {
     const { getFieldDecorator } = this.props.form;
 
     return (
-      <>
-        <Button
-          type='primary'
-          onClick={() => this.setState({ visible: true })}
-        >
-          Add User
-        </Button>
-        <Modal
-          destroyOnClose
-          footer={null}
-          title='Add User'
-          visible={this.state.visible}
-          onCancel={() => this.setState({ visible: false })}
-          onOk={() => this.setState({ visible: false })}
-          width='40rem'
-        >
-          <Form onSubmit={this.handleFormSubmit}>
-            <div className={styles.FormContainer}>
-              {this.renderUserInputField(getFieldDecorator)}
-              {this.renderRoleDropdown(getFieldDecorator)}
-            </div>
-            <div className={styles.FormContainer}>
-              {this.renderGroupLevelDropdown(getFieldDecorator)}
-            </div>
-            <Form.Item>
-              <Button
-                htmlType='submit'
-                loading={this.state.isSubmitting}
-                type='primary'
-                style={{ marginRight: '0.5em' }}
-              >
-                Add
+      <Modal
+        destroyOnClose
+        footer={null}
+        title='Add User'
+        visible={this.props.visible}
+        onCancel={() => this.props.onCancel('add')}
+        onOk={() => this.props.onOk('add')}
+        width='40rem'
+      >
+        <Form onSubmit={this.handleFormSubmit}>
+          <div className={styles.FormContainer}>
+            {this.renderUserInputField(getFieldDecorator)}
+            {this.renderRoleDropdown(getFieldDecorator)}
+          </div>
+          <div className={styles.FormContainer}>
+            {this.renderGroupLevelDropdown(getFieldDecorator)}
+          </div>
+          <Form.Item>
+            <Button
+              htmlType='submit'
+              loading={this.state.isSubmitting}
+              type='primary'
+              style={{ marginRight: '0.5em' }}
+            >
+              Add
               </Button>
-              <Button onClick={() => this.setState({ visible: false })}>Cancel</Button>
-            </Form.Item>
-          </Form>
-        </Modal>
-      </>
+            <Button onClick={() => this.props.onCancel('add')}>Cancel</Button>
+          </Form.Item>
+        </Form>
+      </Modal>
     );
   }
 }

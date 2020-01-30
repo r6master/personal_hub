@@ -52,7 +52,6 @@ class DeleteGroupModal extends Component {
               this.setState({ isDeleting: false });
               message.success('Group level item has been deleted successfully!');
             } catch (err) {
-              console.error(err);
               this.setState({ isDeleting: false });
               message.error('Unexpected error. Group level item cannot be deleted.');
             }

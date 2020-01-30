@@ -2,7 +2,8 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Result, Table } from 'antd';
+import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Result, Row, Col } from 'antd';
+import MaterialTable from 'material-table';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -135,78 +136,79 @@ class ModifyContent extends Component {
       const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) => role !== 'ADMIN' && customScenarioAuthUserId.indexOf(id) < 0);
 
       return (
-        <>
-          <Form.Item label='Privacy Level'>
-            {getFieldDecorator('privacy_level', {
-              initialValue: data.privacy_level
-            })(
-              <Select
-                notFoundContent={null}
-                style={{ width: '20rem', marginRight: '1rem' }}
-                onSelect={value => value === 'GROUP' ? this.setState({ isVisible: true }) : null}
-              >
-                {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
-              </Select>
-            )}
-          </Form.Item>
-          {this.renderGroupLevelTable()}
-          <Form.Item label='Custom Auth Users'>
-            {getFieldDecorator('custom_auth_users', {})(
-              <Search
-                autoComplete='off'
-                enterButton={<Button ghost type='primary'>Add</Button>}
-                placeholder='Type email'
-                prefix={<Icon type='mail' />}
-                style={{ width: '15rem' }}
-                onFocus={e => e.target.select()}
-                onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
-                onSearch={async value => {
-                  const matchingUser = AVAILABLE_USERS.find(({ email }) => email === value);
+        <Row gutter={24}>
+          <Col xs={24} sm={24} md={24} lg={10} xl={10}>
+            <Form.Item label='Privacy Level'>
+              {getFieldDecorator('privacy_level', {
+                initialValue: data.privacy_level
+              })(
+                <Select
+                  notFoundContent={null}
+                  style={{ width: '20rem', marginRight: '1rem' }}
+                  onSelect={value => value === 'GROUP' ? this.setState({ isVisible: true }) : null}
+                >
+                  {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
+                </Select>
+              )}
+            </Form.Item>
+            {this.renderGroupLevelTable()}
+          </Col>
+          <Col xs={24} sm={24} md={24} lg={10} xl={10}>
+            <Form.Item label='Custom Auth Users'>
+              {getFieldDecorator('custom_auth_users', {})(
+                <Search
+                  autoComplete='off'
+                  enterButton={<Button ghost type='primary'>Add</Button>}
+                  placeholder='Type email'
+                  prefix={<Icon type='mail' />}
+                  style={{ width: '15rem' }}
+                  onFocus={e => e.target.select()}
+                  onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
+                  onSearch={async value => {
+                    const matchingUser = AVAILABLE_USERS.find(({ email }) => email === value);
 
-                  if (matchingUser) {
-                    const { email, id, first_name, last_name } = matchingUser;
-                    try {
-                      await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: id, role: 'VIEWER' }, AUTHORIZATION);
-                      this.setState({
-                        customScenarioAuth: [
-                          ...this.state.customScenarioAuth,
-                          {
-                            scenario_id: this.props.file_data.data.id,
-                            user_id: id,
-                            role: 'VIEWER',
-                            email,
-                            first_name,
-                            last_name
-                          }
-                        ],
-                        isFetching: false
-                      });
-                      message.success('Custom auth user added');
-                      this.props.form.resetFields('custom_auth_users');
-                    } catch (err) {
-                      message.error('Something went wrong! User cannot be added');
+                    if (matchingUser) {
+                      const { email, id, first_name, last_name } = matchingUser;
+                      try {
+                        await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: id, role: 'VIEWER' }, AUTHORIZATION);
+                        this.setState({
+                          customScenarioAuth: [
+                            ...this.state.customScenarioAuth,
+                            {
+                              scenario_id: this.props.file_data.data.id,
+                              user_id: id,
+                              role: 'VIEWER',
+                              email,
+                              first_name,
+                              last_name
+                            }
+                          ],
+                          isFetching: false
+                        });
+                        message.success('Custom auth user added');
+                        this.props.form.resetFields('custom_auth_users');
+                      } catch (err) {
+                        message.error('Something went wrong! User cannot be added');
+                      }
+                    } else {
+                      message.error('User not found');
                     }
-                  } else {
-                    message.error('User not found');
-                  }
-                }}
-              />
-            )}
-          </Form.Item>
-          {this.renderCustomAuthUsersTable()}
-        </>
-      )
+                  }}
+                />
+              )}
+            </Form.Item>
+            {this.renderCustomAuthUsersTable()}
+          </Col>
+        </Row>
+      );
     }
   }
 
   renderGroupLevelTable() {
-    const COLUMNS = this.props.company_group.data.map(({ level, name }) => (
+    const columns = this.props.company_group.data.map(({ level, name }) => (
       {
         title: name,
-        dataIndex: `group_l${level}`,
-        key: `group_l${level}`,
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a[`group_l${level}`] > b[`group_l${level}`] ? 1 : -1
+        field: `group_l${level}`
       }
     ));
     const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.state.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
@@ -216,28 +218,30 @@ class ModifyContent extends Component {
     }
 
     return (
-      <Table
-        columns={COLUMNS}
-        dataSource={currentGroup}
-        pagination={{ pageSize: 5 }}
-        rowKey={record => `${record.l1_id}${record.l2_id}${record.l3_id}${record.l4_id}`}
-        size='middle'
-        style={{ width: '40rem' }}
-        tableLayout={undefined}
+      <MaterialTable
+        columns={columns}
+        data={currentGroup}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#f5f5f5' },
+          search: false,
+          showTitle: false,
+          toolbar: false,
+          paginationType: 'stepped'
+        }}
       />
     );
   }
 
   renderCustomAuthUsersTable() {
-    const COLUMNS = [
-      { title: 'User ID', dataIndex: 'user_id', key: 'user_id' },
-      { title: 'First Name', dataIndex: 'first_name', key: 'first_name' },
-      { title: 'Last Name', dataIndex: 'last_name', key: 'last_name' },
-      { title: 'Email', dataIndex: 'email', key: 'email' },
+    const columns = [
+      { title: 'ID', field: 'user_id' },
+      { title: 'First Name', field: 'first_name' },
+      { title: 'Last Name', field: 'last_name' },
+      { title: 'Email', field: 'email' },
       {
         title: 'Role',
         key: 'role',
-        width: '5%',
         render: ({ user_id, first_name, role }) => (
           <Select
             defaultValue={role}
@@ -259,7 +263,6 @@ class ModifyContent extends Component {
       {
         title: '',
         key: 'action',
-        width: '5%',
         render: data => (
           <Popconfirm
             title='Are you sure you want to remove this user from custom auth?'
@@ -277,7 +280,6 @@ class ModifyContent extends Component {
                 });
                 message.info(`${data.first_name} has been removed from the company`);
               } catch (err) {
-                console.error(err);
                 message.error(err.response.data);
               }
             }}
@@ -287,6 +289,7 @@ class ModifyContent extends Component {
               type='danger'
               icon='close'
               shape='circle'
+              size='small'
             />
           </Popconfirm>
         )
@@ -298,15 +301,19 @@ class ModifyContent extends Component {
     }
 
     return (
-      <Table
-        columns={COLUMNS}
-        dataSource={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
-        pagination={{ pageSize: 5 }}
-        rowKey={record => record.user_id}
-        size='middle'
-        tableLayout={undefined}
+      <MaterialTable
+        columns={columns}
+        data={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#f5f5f5' },
+          search: false,
+          showTitle: false,
+          toolbar: false,
+          paginationType: 'stepped'
+        }}
       />
-    )
+    );
   }
 
   renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type) {
@@ -321,7 +328,8 @@ class ModifyContent extends Component {
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Name'>
             {getFieldDecorator('name', {
-              initialValue: data.name
+              initialValue: data.name,
+              rules: [{ required: true, message: 'Content name cannot be blank' }]
             })(
               <Input
                 autoComplete='off'

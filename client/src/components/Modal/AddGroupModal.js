@@ -36,7 +36,6 @@ class AddGroupModal extends Component {
           this.setState({ isSubmitting: false });
           message.success('Group level item has been added successfully!');
         } catch (err) {
-          console.error(err);
           this.setState({ isSubmitting: false });
           message.error('Unexpected error. Group level item cannot be added.');
         }

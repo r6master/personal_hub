@@ -1,114 +1,35 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import Highlighter from 'react-highlight-words';
-import { Button, Icon, Input, message, Popconfirm, Table, Form } from 'antd';
+import MaterialTable from 'material-table';
+import { Button, Icon, Input, message, Popconfirm, Form } from 'antd';
 import { fetchUsersList } from '../../actions';
 
 const TOKEN = localStorage.getItem('token');
 const { Search } = Input;
 
 class ManagersTable extends Component {
-  state = { searchText: '' }
-
   componentDidMount() {
     this.props.fetchUsersList();
   }
 
-  handleSearch(selectedKeys, confirm) {
-    confirm();
-    this.setState({ searchText: selectedKeys[0] });
-  }
-
-  handleReset(clearFilters) {
-    clearFilters();
-    this.setState({ searchText: '' });
-  }
-
-  getColumnSearchProps(dataIndex) {
-    return {
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            ref={node => {
-              this.searchInput = node;
-            }}
-            placeholder={`Search ${dataIndex}`}
-            value={selectedKeys[0]}
-            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => this.handleSearch(selectedKeys, confirm)}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <Button
-            type='primary'
-            onClick={() => this.handleSearch(selectedKeys, confirm)}
-            icon='search'
-            size='small'
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => this.handleReset(clearFilters)} size='small' style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-      ),
-      filterIcon: filtered => (
-        <Icon type='search' style={{ color: filtered ? '#1890ff' : undefined }} />
-      ),
-      onFilter: (value, record) =>
-        record[dataIndex]
-          .toString()
-          .toLowerCase()
-          .includes(value.toLowerCase()),
-      onFilterDropdownVisibleChange: visible => {
-        if (visible) {
-          setTimeout(() => this.searchInput.select());
-        }
-      },
-      render: text => (
-        <Highlighter
-          highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }}
-          searchWords={[this.state.searchText]}
-          autoEscape
-          textToHighlight={text.toString()}
-        />
-      )
-    };
-  }
-
   renderManagersTable() {
-    const COLUMNS = [
+    const columns = [
       {
         title: 'ID',
-        dataIndex: 'id',
-        key: 'id',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.id - b.id
+        field: 'id'
       },
       {
         title: 'First Name',
-        dataIndex: 'first_name',
-        key: 'first_name',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.first_name > b.first_name ? 1 : -1,
-        ...this.getColumnSearchProps('first_name')
+        field: 'first_name'
       },
       {
         title: 'Last Name',
-        dataIndex: 'last_name',
-        key: 'last_name',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.last_name > b.last_name ? 1 : -1,
-        ...this.getColumnSearchProps('last_name')
+        field: 'last_name'
       },
       {
         title: 'Email',
-        dataIndex: 'email',
-        key: 'email',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.email > b.email ? 1 : -1,
-        ...this.getColumnSearchProps('email')
+        field: 'email'
       },
       {
         title: '',
@@ -144,13 +65,16 @@ class ManagersTable extends Component {
     ];
 
     return (
-      <Table
-        columns={COLUMNS}
-        dataSource={this.props.managersData}
-        loading={this.props.users.is_fetching}
-        pagination={{ pageSize: 10 }}
-        rowKey={({ id }) => id}
-        size='middle'
+      <MaterialTable
+        columns={columns}
+        data={this.props.managersData}
+        isLoading={this.props.users.is_fetching}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#f5f5f5' },
+          paginationType: 'stepped',
+          toolbar: false
+        }}
       />
     );
   }

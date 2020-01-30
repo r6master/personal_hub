@@ -1,8 +1,8 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import Highlighter from 'react-highlight-words';
-import { Table, Button, Select, Form, message, Input, Icon, Popconfirm, Divider } from 'antd';
+import { Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
+import MaterialTable from 'material-table';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modal/AddUserModal';
@@ -18,14 +18,14 @@ class Users extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      addModalVisible: false,
       companyId: this.props.current_user.data.company_id || 1,
       isFetching: false,
       modifyItemData: null,
-      modifyModalVisible: false,
-      searchText: ''
+      modifyModalVisible: false
     };
-    this.handleModifyModalOk = this.handleModifyModalOk.bind(this);
-    this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+    this.handleModalCancel = this.handleModalCancel.bind(this);
   }
 
   async componentDidMount() {
@@ -40,74 +40,12 @@ class Users extends Component {
     this.setState({ isFetching: false });
   }
 
-  handleSearch(selectedKeys, confirm) {
-    confirm();
-    this.setState({ searchText: selectedKeys[0] });
+  handleModalOk(type) {
+    this.setState({ [`${type}ModalVisible`]: false });
   }
 
-  handleReset(clearFilters) {
-    clearFilters();
-    this.setState({ searchText: '' });
-  }
-
-  handleModifyModalOk() {
-    this.setState({ modifyModalVisible: false });
-  }
-
-  handleModifyModalCancel() {
-    this.setState({ modifyModalVisible: false });
-  }
-
-  getColumnSearchProps(dataIndex) {
-    return {
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            ref={node => {
-              this.searchInput = node;
-            }}
-            placeholder={`Search ${dataIndex}`}
-            value={selectedKeys[0]}
-            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => this.handleSearch(selectedKeys, confirm)}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          />
-          <Button
-            type='primary'
-            onClick={() => this.handleSearch(selectedKeys, confirm)}
-            icon='search'
-            size='small'
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => this.handleReset(clearFilters)} size='small' style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-      ),
-      filterIcon: filtered => (
-        <Icon type='search' style={{ color: filtered ? '#1890ff' : undefined }} />
-      ),
-      onFilter: (value, record) =>
-        record[dataIndex]
-          .toString()
-          .toLowerCase()
-          .includes(value.toLowerCase()),
-      onFilterDropdownVisibleChange: visible => {
-        if (visible) {
-          setTimeout(() => this.searchInput.select());
-        }
-      },
-      render: text => (
-        <Highlighter
-          highlightStyle={{ backgroundColor: '#ffc069', padding: 0 }}
-          searchWords={[this.state.searchText]}
-          autoEscape
-          textToHighlight={text.toString()}
-        />
-      )
-    }
+  handleModalCancel(type) {
+    this.setState({ [`${type}ModalVisible`]: false });
   }
 
   renderCompanyInputField() {
@@ -144,11 +82,7 @@ class Users extends Component {
     return Array.from(Array(this.props.company_group.data.length)).map((_x, index) => {
       return {
         title: `Group L${index + 1}`,
-        dataIndex: `group_l${index + 1}`,
-        key: `group_l${index + 1}`,
-        defaultSortOrder: 'ascend',
-        width: '5%',
-        sorter: (a, b) => a[`group_l${index + 1}`] > b[`group_l${index + 1}`] ? 1 : -1
+        field: `group_l${index + 1}`
       };
     });
   }
@@ -158,38 +92,19 @@ class Users extends Component {
     const COLUMNS = [
       {
         title: 'ID',
-        dataIndex: 'id',
-        key: 'id',
-        defaultSortOrder: 'ascend',
-        width: '2%',
-        sorter: (a, b) => a.id - b.id
+        field: 'id'
       },
       {
         title: 'First Name',
-        dataIndex: 'first_name',
-        key: 'first_name',
-        defaultSortOrder: 'ascend',
-        width: '5%',
-        sorter: (a, b) => a.first_name > b.first_name ? 1 : -1,
-        ...this.getColumnSearchProps('first_name')
+        field: 'first_name'
       },
       {
         title: 'Last Name',
-        dataIndex: 'last_name',
-        key: 'last_name',
-        defaultSortOrder: 'ascend',
-        width: '5%',
-        sorter: (a, b) => a.last_name > b.last_name ? 1 : -1,
-        ...this.getColumnSearchProps('last_name')
+        field: 'last_name'
       },
       {
         title: 'Email',
-        dataIndex: 'email',
-        key: 'email',
-        defaultSortOrder: 'ascend',
-        width: '7%',
-        sorter: (a, b) => a.email > b.email ? 1 : -1,
-        ...this.getColumnSearchProps('email')
+        field: 'email'
       },
       this.renderGroupColumn(),
       {
@@ -251,7 +166,6 @@ class Users extends Component {
                     await this.props.fetchUsersList(this.props.current_user.data.company_id);
                     message.success(`${data.first_name} has been removed from the company`);
                   } catch (err) {
-                    console.error(err);
                     message.error(err.response.data);
                   }
                 }}
@@ -278,13 +192,30 @@ class Users extends Component {
       const USERS_IN_COMPANY_EXCLUDING_SELF = data.filter(({ company_id }) => company_id === this.state.companyId).filter(({ id }) => id !== this.props.current_user.data.id);
 
       return (
-        <Table
+        <MaterialTable
+          actions={[
+            {
+              icon: 'add',
+              iconProps: { color: 'primary' },
+              tooltip: 'Add User',
+              isFreeAction: true,
+              onClick: () => this.setState({ addModalVisible: true })
+            }
+          ]}
           columns={COLUMNS_WITH_GROUP_LEVEL}
-          dataSource={USERS_IN_COMPANY_EXCLUDING_SELF}
-          pagination={{ pageSize: 10 }}
-          rowKey={record => `${record.id}-${record.module_name}`}
-          size='middle'
-          tableLayout={undefined}
+          data={USERS_IN_COMPANY_EXCLUDING_SELF}
+          localization={{
+            toolbar: {
+              searchPlaceholder: 'Search Email'
+            }
+          }}
+          options={{
+            draggable: false,
+            headerStyle: { backgroundColor: '#f5f5f5' },
+            search: true,
+            showTitle: false,
+            paginationType: 'stepped'
+          }}
         />
       );
     }
@@ -297,18 +228,17 @@ class Users extends Component {
       <>
         {this.renderCompanyInputField()}
         {this.renderUsersTable()}
-        {this.state.isFetching
-          ? null
-          : (
-            <AddUserModal
-              companyId={this.state.companyId}
-              onSuccess={this.props.fetchUsersList}
-            />
-          )}
+        <AddUserModal
+          companyId={this.state.companyId}
+          onCancel={this.handleModalCancel}
+          onOk={this.handleModalOk}
+          onSuccess={this.props.fetchUsersList}
+          visible={this.state.addModalVisible}
+        />
         <ModifyUserModal
           data={this.state.modifyItemData}
-          onCancel={this.handleModifyModalCancel}
-          onOk={this.handleModifyModalOk}
+          onCancel={this.handleModalCancel}
+          onOk={this.handleModalOk}
           onSuccess={this.props.fetchUsersList}
           visible={this.state.modifyModalVisible}
         />

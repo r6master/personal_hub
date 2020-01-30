@@ -2,14 +2,6 @@
   margin-bottom: 2em;
 }
 
-.AddBtn {
-  float: right;
-  clear: both;
-  z-index: 1;
-  width: 8rem;
-  margin-bottom: 1rem;
-}
-
 .SelectedRow {
   background-color: #e7f7ff;
 }

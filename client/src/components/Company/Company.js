@@ -2,7 +2,8 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import Highlighter from 'react-highlight-words';
-import { Button, Divider, Table, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
+import { Button, Divider, message, Popconfirm, Icon, Input, Row, Col } from 'antd';
+import MaterialTable from 'material-table';
 import { fetchCompanyList, fetchCompanyModules } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import ManagersTable from '../ManagersTable';
@@ -175,40 +176,28 @@ class Company extends Component {
 
   renderCompanyTable() {
     const { data, is_fetching } = this.props.company_list;
-    const COLUMNS = [
+    const columns = [
       {
         title: 'ID',
-        dataIndex: 'id',
-        key: 'id',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.id - b.id
+        field: 'id'
       },
       {
         title: 'Name',
-        dataIndex: 'name',
-        key: 'name',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.name > b.name ? 1 : -1,
-        ...this.getColumnSearchProps('name')
+        field: 'name'
       },
       {
         title: 'Domain',
-        dataIndex: 'domain',
-        key: 'domain',
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.domain > b.domain ? 1 : -1,
-        ...this.getColumnSearchProps('domain')
+        field: 'domain'
       },
       {
         title: 'Description',
-        dataIndex: 'description',
-        key: 'description'
+        field: 'description'
       },
       {
         title: '',
         key: 'action',
-        render: ({ id, name }, data, index) => {
-          if (this.state.selectedRow === index) {
+        render: data => {
+          if (this.state.selectedRow === data.tableData.id) {
             return (
               <>
                 <Button
@@ -223,7 +212,7 @@ class Company extends Component {
                 />
                 <Divider type='vertical' />
                 <Popconfirm
-                  title={`Are you sure you want to remove ${name}?`}
+                  title={`Are you sure you want to remove ${data.name}?`}
                   placement='left'
                   okText='Yes'
                   cancelText='No'
@@ -231,12 +220,12 @@ class Company extends Component {
                   onCancel={e => e.stopPropagation()}
                   onConfirm={async () => {
                     try {
-                      await axios.delete(`/api/company?id=${id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                      await axios.delete(`/api/company?id=${data.id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
                       const companyData = await this.props.fetchCompanyList();
                       this.fetchManagers(companyData.payload[0].id);
                       this.fetchModules(companyData.payload[0].id);
                       this.setState({ selectedCompanyId: companyData.payload[0].id, selectedRow: 0 });
-                      message.success(`${name} has been deleted successfully`);
+                      message.success(`${data.name} has been deleted successfully`);
                     } catch (err) {
                       message.error('Company cannot be deleted. You must remove all users in this company first!');
                     }
@@ -267,33 +256,38 @@ class Company extends Component {
       return (
         <>
           <h4>Company List</h4>
-          <Button
-            ghost
-            className={styles.AddBtn}
-            onClick={() => this.setState({ addModalVisible: true })}
-            type='primary'
-          >
-            Add
-          </Button>
-          <Table
-            columns={COLUMNS}
-            dataSource={data}
-            pagination={{ pageSize: 10 }}
-            rowKey={({ id }) => id}
-            rowClassName={(_x, index) => this.state.selectedRow === index ? styles.SelectedRow : ''}
-            onRow={({ id }, index) => {
-              return {
-                onClick: () => {
-                  this.setState({
-                    saveBtnDisabled: true,
-                    selectedCompanyId: id,
-                    selectedRow: index
-                  });
-                  this.fetchManagers(id);
-                  this.fetchModules(id);
-                }
-              };
+          <MaterialTable
+            actions={[
+              {
+                icon: 'add',
+                iconProps: { color: 'primary' },
+                tooltip: 'Add Company',
+                isFreeAction: true,
+                onClick: () => this.setState({ addModalVisible: true })
+              }
+            ]}
+            columns={columns}
+            data={data}
+            options={{
+              draggable: false,
+              headerStyle: { backgroundColor: '#f5f5f5' },
+              paginationType: 'stepped',
+              rowStyle: rowData => ({
+                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e7f7ff' : '#ffffff'
+              }),
+              search: false
             }}
+            onRowClick={(_e, { id, tableData }) => {
+              this.fetchManagers(id);
+              this.fetchModules(id);
+              this.setState({
+                saveBtnDisabled: true,
+                selectedCompanyId: id,
+                selectedRow: tableData.id
+              });
+            }}
+            style={{ marginBottom: '2em' }}
+            title={null}
           />
         </>
       );

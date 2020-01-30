@@ -27,7 +27,6 @@ class ModifyGroupModal extends Component {
           this.setState({ isSubmitting: false });
           message.success('Group level item has been updated successfully!');
         } catch (err) {
-          console.error(err);
           this.setState({ isSubmitting: false });
           message.error('Unexpected error. Group level item cannot be updated.');
         }

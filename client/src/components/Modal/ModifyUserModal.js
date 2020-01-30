@@ -35,11 +35,11 @@ class ModifyUserModal extends Component {
           this.setState({ isSubmitting: true });
           await axios.put('/api/user/modify', value, { headers: { Authorization: `Bearer ${TOKEN}` } });
           await this.props.onSuccess();
-          this.props.onOk();
+          this.props.onOk('modify');
           this.setState({ isSubmitting: false });
           message.success('User infomation has been updated');
         } catch (err) {
-          this.props.onCancel();
+          this.props.onCancel('modify');
           this.setState({ isSubmitting: false });
           message.error('Unexpected error. User info could not be updated');
         }
@@ -161,8 +161,8 @@ class ModifyUserModal extends Component {
         footer={null}
         title='Modify User'
         visible={this.props.visible}
-        onCancel={this.props.onCancel}
-        onOk={this.props.onOk}
+        onCancel={() => this.props.onCancel('modify')}
+        onOk={() => this.props.onOk('modify')}
         width='40rem'
       >
         <Form onSubmit={this.handleFormSubmit}>
@@ -183,7 +183,7 @@ class ModifyUserModal extends Component {
             >
               Save
             </Button>
-            <Button onClick={this.props.onCancel}>Cancel</Button>
+            <Button onClick={() => this.props.onCancel('modify')}>Cancel</Button>
           </Form.Item>
         </Form>
       </Modal>
