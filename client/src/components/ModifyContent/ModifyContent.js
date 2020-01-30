@@ -153,9 +153,12 @@ class ModifyContent extends Component {
             {getFieldDecorator('custom_auth_users', {})(
               <Search
                 autoComplete='off'
-                placeholder='Search email'
+                enterButton={<Button ghost type='primary'>Add</Button>}
+                placeholder='Type email'
+                prefix={<Icon type='mail' />}
                 style={{ width: '15rem' }}
                 onFocus={e => e.target.select()}
+                onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
                 onSearch={async value => {
                   const matchingUser = AVAILABLE_USERS.find(({ email }) => email === value);
 
@@ -192,6 +195,35 @@ class ModifyContent extends Component {
         </>
       )
     }
+  }
+
+  renderGroupLevelTable() {
+    const COLUMNS = this.props.company_group.data.map(({ level, name }) => (
+      {
+        title: name,
+        dataIndex: `group_l${level}`,
+        key: `group_l${level}`,
+        defaultSortOrder: 'ascend',
+        sorter: (a, b) => a[`group_l${level}`] > b[`group_l${level}`] ? 1 : -1
+      }
+    ));
+    const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.state.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
+
+    if (currentGroup.length === 0) {
+      return null;
+    }
+
+    return (
+      <Table
+        columns={COLUMNS}
+        dataSource={currentGroup}
+        pagination={{ pageSize: 5 }}
+        rowKey={record => `${record.l1_id}${record.l2_id}${record.l3_id}${record.l4_id}`}
+        size='middle'
+        style={{ width: '40rem' }}
+        tableLayout={undefined}
+      />
+    );
   }
 
   renderCustomAuthUsersTable() {
@@ -267,8 +299,7 @@ class ModifyContent extends Component {
       <Table
         columns={COLUMNS}
         dataSource={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
-        loading={this.state.isFetching}
-        pagination={{ pageSize: 10 }}
+        pagination={{ pageSize: 5 }}
         rowKey={record => record.user_id}
         size='middle'
         tableLayout={undefined}
@@ -356,35 +387,6 @@ class ModifyContent extends Component {
             Back to List
           </Button>
         }
-      />
-    );
-  }
-
-  renderGroupLevelTable() {
-    const COLUMNS = this.props.company_group.data.map(({ level, name }) => (
-      {
-        title: name,
-        dataIndex: `group_l${level}`,
-        key: `group_l${level}`,
-        defaultSortOrder: 'ascend',
-        sorter: (a, b) => a[`group_l${level}`] > b[`group_l${level}`] ? 1 : -1
-      }
-    ));
-    const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.state.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
-
-    if (currentGroup.length === 0) {
-      return null;
-    }
-
-    return (
-      <Table
-        columns={COLUMNS}
-        dataSource={currentGroup}
-        pagination={{ pageSize: 10 }}
-        rowKey={record => `${record.l1_id}${record.l2_id}${record.l3_id}${record.l4_id}`}
-        size='middle'
-        style={{ width: '40rem' }}
-        tableLayout={undefined}
       />
     );
   }
