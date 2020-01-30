@@ -85,13 +85,14 @@ class ModifyCompanyModal extends Component {
             <Button
               disabled={!isFieldsTouched()}
               htmlType='submit'
+              icon='plus'
               loading={this.state.isSubmitting}
               style={{ marginRight: '0.5em' }}
               type='primary'
             >
               Add
             </Button>
-            <Button onClick={this.props.onCancel}>Cancel</Button>
+            <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
           </Form.Item>
         </Form>
       </Modal>

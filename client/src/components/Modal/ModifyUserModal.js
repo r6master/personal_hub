@@ -177,13 +177,14 @@ class ModifyUserModal extends Component {
             <Button
               disabled={!isFieldsTouched()}
               htmlType='submit'
+              icon='save'
               loading={this.state.isSubmitting}
               style={{ marginRight: '0.5em' }}
               type='primary'
             >
               Save
             </Button>
-            <Button onClick={() => this.props.onCancel('modify')}>Cancel</Button>
+            <Button icon='close' onClick={() => this.props.onCancel('modify')}>Cancel</Button>
           </Form.Item>
         </Form>
       </Modal>

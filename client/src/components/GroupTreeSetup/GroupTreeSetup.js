@@ -261,7 +261,6 @@ class GroupSetup extends Component {
       return (
         <div className={styles.ButtonContainer}>
           <Button
-            ghost
             icon='edit'
             type='primary'
             onClick={() => {
@@ -276,7 +275,6 @@ class GroupSetup extends Component {
           />
           <Divider type='vertical' />
           < Button
-            ghost
             icon='delete'
             type='danger'
             onClick={() => {

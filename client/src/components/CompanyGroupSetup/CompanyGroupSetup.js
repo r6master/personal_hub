@@ -137,6 +137,7 @@ class CompanyGroupSetup extends Component {
           <Button
             disabled={!isFieldsTouched(['level', 'level1', 'level2', 'level3', 'level4'])}
             htmlType='submit'
+            icon='save'
             loading={this.state.isSubmitting}
             type='primary'
           >

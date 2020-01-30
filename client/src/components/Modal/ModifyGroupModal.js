@@ -85,13 +85,14 @@ class ModifyGroupModal extends Component {
             <Button
               disabled={!isFieldsTouched()}
               htmlType='submit'
+              icon='save'
               loading={this.state.isSubmitting}
               type='primary'
               style={{ marginRight: '0.5em' }}
             >
               Save
             </Button>
-            <Button onClick={this.props.onCancel}>Cancel</Button>
+            <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
           </Form.Item>
         </Form>
       </Modal>

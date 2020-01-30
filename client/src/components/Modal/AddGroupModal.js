@@ -80,13 +80,14 @@ class AddGroupModal extends Component {
             <Form.Item>
               <Button
                 htmlType='submit'
+                icon='plus'
                 loading={this.state.isSubmitting}
                 type='primary'
                 style={{ marginRight: '0.5em' }}
               >
                 Add
               </Button>
-              <Button onClick={this.props.onCancel}>Cancel</Button>
+              <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
             </Form.Item>
           </Form>
         </div>

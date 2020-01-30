@@ -158,7 +158,7 @@ class ModifyContent extends Component {
               {getFieldDecorator('custom_auth_users', {})(
                 <Search
                   autoComplete='off'
-                  enterButton={<Button ghost type='primary'>Add</Button>}
+                  enterButton={<Button icon='plus' type='primary' />}
                   placeholder='Type email'
                   prefix={<Icon type='mail' />}
                   style={{ width: '15rem' }}
@@ -223,7 +223,7 @@ class ModifyContent extends Component {
         data={currentGroup}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#f5f5f5' },
+          headerStyle: { backgroundColor: '#fafafa' },
           search: false,
           showTitle: false,
           toolbar: false,
@@ -285,7 +285,6 @@ class ModifyContent extends Component {
             }}
           >
             <Button
-              ghost
               type='danger'
               icon='close'
               shape='circle'
@@ -306,7 +305,7 @@ class ModifyContent extends Component {
         data={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#f5f5f5' },
+          headerStyle: { backgroundColor: '#fafafa' },
           search: false,
           showTitle: false,
           toolbar: false,
@@ -357,13 +356,14 @@ class ModifyContent extends Component {
               <Form.Item style={{ marginTop: '1rem' }}>
                 <Button
                   htmlType='submit'
+                  icon='save'
                   loading={this.state.isSubmitting}
                   style={{ marginRight: '0.5em' }}
                   type='primary'
                 >
                   Save
                 </Button>
-                <Button onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
+                <Button icon='close' onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
               </Form.Item>
             )}
         </Form>
@@ -389,7 +389,6 @@ class ModifyContent extends Component {
         style={{ margin: 'auto' }}
         extra={
           <Button
-            ghost
             type='primary'
             icon='arrow-left'
             onClick={() => this.props.history.push('/contents/list')}

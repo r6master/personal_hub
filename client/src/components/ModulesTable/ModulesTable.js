@@ -59,8 +59,8 @@ class ModulesTable extends Component {
         {this.renderModulesTable()}
         <Button
           disabled={this.props.disabled || this.state.loading}
+          icon='save'
           loading={this.state.loading}
-          ghost
           type='primary'
           onClick={this.handleSave}
         >

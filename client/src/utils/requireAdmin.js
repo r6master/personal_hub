@@ -51,7 +51,6 @@ export default ChildComponent => {
           style={{ margin: 'auto' }}
           extra={
             <Button
-              ghost
               type='primary'
               icon='arrow-left'
               onClick={() => this.props.history.push('/home')}

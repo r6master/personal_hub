@@ -147,7 +147,6 @@ class Users extends Component {
           return (
             <>
               <Button
-                ghost
                 type='primary'
                 icon='edit'
                 shape='circle'
@@ -171,9 +170,8 @@ class Users extends Component {
                 }}
               >
                 <Button
-                  ghost
                   type='danger'
-                  icon='close'
+                  icon='delete'
                   shape='circle'
                 />
               </Popconfirm>
@@ -211,11 +209,11 @@ class Users extends Component {
           }}
           options={{
             draggable: false,
-            headerStyle: { backgroundColor: '#f5f5f5' },
+            headerStyle: { backgroundColor: '#fafafa' },
             search: true,
             paginationType: 'stepped'
           }}
-          title='List of Users'
+          title={<h1><Icon type='team' /> List of Users</h1>}
         />
       );
     }

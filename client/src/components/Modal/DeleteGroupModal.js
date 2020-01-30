@@ -42,6 +42,7 @@ class DeleteGroupModal extends Component {
         ) : null}
         <Button
           loading={this.state.isDeleting}
+          icon='delete'
           type='danger'
           style={{ marginRight: '0.5em' }}
           onClick={async () => {
@@ -59,7 +60,7 @@ class DeleteGroupModal extends Component {
         >
           Delete
         </Button>
-        <Button onClick={this.props.onCancel}>Cancel</Button>
+        <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
       </Modal >
     );
   }

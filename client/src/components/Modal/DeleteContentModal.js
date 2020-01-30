@@ -34,6 +34,7 @@ class DeleteContentModal extends Component {
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
           <p>Name: {data.name}</p>
           <Button
+            icon='delete'
             loading={this.state.isDeleting}
             type='danger'
             style={{ marginRight: '0.5em' }}
@@ -54,7 +55,7 @@ class DeleteContentModal extends Component {
           >
             Delete
           </Button>
-          <Button onClick={onCancel}>Cancel</Button>
+          <Button icon='close' onClick={onCancel}>Cancel</Button>
         </Modal >
       );
     }

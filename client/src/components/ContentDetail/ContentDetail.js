@@ -34,14 +34,14 @@ class FileData extends Component {
     const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
     const BUTTONS = [
       <Button
-        ghost
+        icon='edit'
         type='primary'
         onClick={() => this.props.history.push(`/contents/modify/${type}/${data.id}`)}
       >
         Modify
       </Button>,
       <Button
-        ghost
+        icon='delete'
         type='danger'
         onClick={() => this.setState({ deleteContentModalVisible: true })}
       >

@@ -201,7 +201,6 @@ class Company extends Component {
             return (
               <>
                 <Button
-                  ghost
                   type='primary'
                   icon='edit'
                   shape='circle'
@@ -232,9 +231,8 @@ class Company extends Component {
                   }}
                 >
                   <Button
-                    ghost
                     type='danger'
-                    icon='close'
+                    icon='delete'
                     shape='circle'
                     onClick={e => e.stopPropagation()}
                   />
@@ -268,10 +266,10 @@ class Company extends Component {
           data={data}
           options={{
             draggable: false,
-            headerStyle: { backgroundColor: '#f5f5f5' },
+            headerStyle: { backgroundColor: '#fafafa' },
             paginationType: 'stepped',
             rowStyle: rowData => ({
-              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e7f7ff' : '#ffffff'
+              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff'
             }),
             search: false
           }}
@@ -285,7 +283,7 @@ class Company extends Component {
             });
           }}
           style={{ marginBottom: '2em', marginTop: '1em' }}
-          title='List of Companies'
+          title={<h1><Icon type='cluster' /> List of Companies</h1>}
         />
       );
     }

@@ -53,9 +53,8 @@ class ManagersTable extends Component {
             }}
           >
             <Button
-              ghost
               type='danger'
-              icon='close'
+              icon='delete'
               shape='circle'
               size='small'
             />
@@ -71,7 +70,7 @@ class ManagersTable extends Component {
         isLoading={this.props.users.is_fetching}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#f5f5f5' },
+          headerStyle: { backgroundColor: '#fafafa' },
           paginationType: 'stepped',
           toolbar: false
         }}
@@ -86,7 +85,7 @@ class ManagersTable extends Component {
         })(
           <Search
             autoComplete='off'
-            enterButton={<Button ghost type='primary'>Add</Button>}
+            enterButton={<Button icon='plus' type='primary' />}
             placeholder='Type email'
             prefix={<Icon type='mail' />}
             style={{ width: '15rem' }}

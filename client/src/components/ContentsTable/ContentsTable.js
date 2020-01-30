@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
+import { Icon } from 'antd';
 import { fetchFileData } from '../../actions';
 
 class ContentsTable extends Component {
@@ -71,11 +72,11 @@ class ContentsTable extends Component {
         }}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#f5f5f5' },
+          headerStyle: { backgroundColor: '#fafafa' },
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e7f7ff' : '#ffffff'
+            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e6ebf5' : '#ffffff'
           }),
           search: true
         }}
@@ -87,7 +88,7 @@ class ContentsTable extends Component {
           this.props.onRowSelect(data.tableData.id);
           this.props.fetchFileData(data);
         }}
-        title='List of Contents'
+        title={<h1><Icon type='file' /> List of {this.props.columns === 'SCENARIOS_COLUMN' ? 'Scenarios' : 'Resources'}</h1>}
       />
     );
   }
