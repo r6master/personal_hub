@@ -77,8 +77,7 @@ class ContentsTable extends Component {
           rowStyle: rowData => ({
             backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e7f7ff' : '#ffffff'
           }),
-          search: true,
-          showTitle: false
+          search: true
         }}
         onChangePage={() => {
           this.props.onRowSelect(null);
@@ -88,6 +87,7 @@ class ContentsTable extends Component {
           this.props.onRowSelect(data.tableData.id);
           this.props.fetchFileData(data);
         }}
+        title='List of Contents'
       />
     );
   }

@@ -254,42 +254,39 @@ class Company extends Component {
 
     if (data) {
       return (
-        <>
-          <h4>Company List</h4>
-          <MaterialTable
-            actions={[
-              {
-                icon: 'add',
-                iconProps: { color: 'primary' },
-                tooltip: 'Add Company',
-                isFreeAction: true,
-                onClick: () => this.setState({ addModalVisible: true })
-              }
-            ]}
-            columns={columns}
-            data={data}
-            options={{
-              draggable: false,
-              headerStyle: { backgroundColor: '#f5f5f5' },
-              paginationType: 'stepped',
-              rowStyle: rowData => ({
-                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e7f7ff' : '#ffffff'
-              }),
-              search: false
-            }}
-            onRowClick={(_e, { id, tableData }) => {
-              this.fetchManagers(id);
-              this.fetchModules(id);
-              this.setState({
-                saveBtnDisabled: true,
-                selectedCompanyId: id,
-                selectedRow: tableData.id
-              });
-            }}
-            style={{ marginBottom: '2em' }}
-            title={null}
-          />
-        </>
+        <MaterialTable
+          actions={[
+            {
+              icon: 'add',
+              iconProps: { color: 'primary' },
+              tooltip: 'Add Company',
+              isFreeAction: true,
+              onClick: () => this.setState({ addModalVisible: true })
+            }
+          ]}
+          columns={columns}
+          data={data}
+          options={{
+            draggable: false,
+            headerStyle: { backgroundColor: '#f5f5f5' },
+            paginationType: 'stepped',
+            rowStyle: rowData => ({
+              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e7f7ff' : '#ffffff'
+            }),
+            search: false
+          }}
+          onRowClick={(_e, { id, tableData }) => {
+            this.fetchManagers(id);
+            this.fetchModules(id);
+            this.setState({
+              saveBtnDisabled: true,
+              selectedCompanyId: id,
+              selectedRow: tableData.id
+            });
+          }}
+          style={{ marginBottom: '2em', marginTop: '1em' }}
+          title='List of Companies'
+        />
       );
     }
 

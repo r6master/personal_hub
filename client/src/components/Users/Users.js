@@ -213,9 +213,9 @@ class Users extends Component {
             draggable: false,
             headerStyle: { backgroundColor: '#f5f5f5' },
             search: true,
-            showTitle: false,
             paginationType: 'stepped'
           }}
+          title='List of Users'
         />
       );
     }
