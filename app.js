@@ -33,7 +33,7 @@ require('./server/routes/scenario_auth')(app);
 require('./server/routes/custom_scenario_auth')(app);
 require('./server/routes/module')(app);
 
-app.use((err, req, res, next) => {
+app.use((err, _req, res, _next) => {
   // If error code was not provided, default to status code 500
   if (!err.statusCode) {
     err.statusCode = 500;
@@ -43,7 +43,7 @@ app.use((err, req, res, next) => {
 
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static('client/build'));
-  app.get('*', (req, res) => {
+  app.get('*', (_req, res) => {
     res.sendFile(path.resolve('client', 'build', 'index.html'));
   });
 }
