@@ -84,8 +84,7 @@ class ManagersTable extends Component {
         dataIndex: 'id',
         key: 'id',
         defaultSortOrder: 'ascend',
-        sorter: (a, b) => a.id - b.id,
-        ...this.getColumnSearchProps('id')
+        sorter: (a, b) => a.id - b.id
       },
       {
         title: 'First Name',
@@ -124,10 +123,10 @@ class ManagersTable extends Component {
             onConfirm={async () => {
               try {
                 await axios.put('/api/user/role', { user_id: id, role_id: 4 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                await this.props.fetchUsersList();
                 this.props.onManagerDelete(id);
-                message.success(`${first_name} is no longer a manager`);
+                message.info(`${first_name} is no longer a manager`);
               } catch (err) {
-                console.error(err);
                 message.error('Something went wrong! Company could not be deleted');
               }
             }}
@@ -148,6 +147,7 @@ class ManagersTable extends Component {
       <Table
         columns={COLUMNS}
         dataSource={this.props.managersData}
+        loading={this.props.users.is_fetching}
         pagination={{ pageSize: 10 }}
         rowKey={({ id }) => id}
         size='middle'
@@ -158,13 +158,15 @@ class ManagersTable extends Component {
   renderUserInputField() {
     return (
       <Form.Item>
-        {this.props.form.getFieldDecorator('user_id', {
+        {this.props.form.getFieldDecorator('managers', {
         })(
           <Search
             autoComplete='off'
-            placeholder='Search email'
+            enterButton={<Button ghost type='primary'>Add</Button>}
+            placeholder='Type email'
+            prefix={<Icon type='mail' />}
             style={{ width: '15rem' }}
-            onFocus={e => e.target.select()}
+            onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
             onSearch={async value => {
               const users = this.props.users.data.filter(({ company_id, role }) => company_id === this.props.selectedCompanyId && (role === 'VIEWER' || role === 'CREATOR'));
               const matchingUser = users.find(({ email }) => email === value);
@@ -181,7 +183,9 @@ class ManagersTable extends Component {
                     last_name,
                     role_id: 2
                   });
+                  await this.props.fetchUsersList();
                   message.success('Manager added successfully');
+                  this.props.form.resetFields('managers');
                 } catch (err) {
                   message.error('Something went wrong! User cannot be added');
                 }

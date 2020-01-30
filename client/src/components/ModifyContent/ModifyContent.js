@@ -133,6 +133,7 @@ class ModifyContent extends Component {
     if (type === 'scenario') {
       const customScenarioAuthUserId = this.state.customScenarioAuth.map(({ user_id }) => user_id);
       const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) => role !== 'ADMIN' && customScenarioAuthUserId.indexOf(id) < 0);
+
       return (
         <>
           <Form.Item label='Privacy Level'>
@@ -181,6 +182,7 @@ class ModifyContent extends Component {
                         isFetching: false
                       });
                       message.success('Custom auth user added');
+                      this.props.form.resetFields('custom_auth_users');
                     } catch (err) {
                       message.error('Something went wrong! User cannot be added');
                     }
