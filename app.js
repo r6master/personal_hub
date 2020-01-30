@@ -10,6 +10,7 @@ require('./server/services/passport');
 require('./server/services/socket')(server);
 
 app.use(helmet());
+app.use(helmet.frameguard({ action: 'deny' }));
 app.use(cors());
 app.use(express.json());
 
