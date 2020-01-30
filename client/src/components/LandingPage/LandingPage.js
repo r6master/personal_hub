@@ -44,9 +44,7 @@ class LandingPage extends Component {
             </Button>
           </div>
           <div className={styles.CopyrightContainer}>
-            <h3>Intellian</h3>
-            <h5>Powered by Zinnotech</h5>
-            <h5>©2020 Zinnotech, Inc. All rights reserved.</h5>
+            <p className={styles.CopyrightText}>Powered by Zinnotech - ©2020 Zinnotech, Inc. All rights reserved.</p>
           </div>
         </div>
         <Modal

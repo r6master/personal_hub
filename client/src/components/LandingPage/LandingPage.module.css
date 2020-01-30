@@ -29,7 +29,11 @@
 }
 
 .CopyrightContainer {
-  position: absolute;
+  position: fixed;
   bottom: 0;
   text-align: center;
+}
+
+.CopyrightText {
+  font-size: 0.7em;
 }
