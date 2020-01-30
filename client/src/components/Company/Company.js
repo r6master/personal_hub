@@ -269,7 +269,7 @@ class Company extends Component {
             headerStyle: { backgroundColor: '#fafafa' },
             paginationType: 'stepped',
             rowStyle: rowData => ({
-              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff'
+              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#ebedf7' : '#ffffff'
             }),
             search: false
           }}

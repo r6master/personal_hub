@@ -76,7 +76,7 @@ class ContentsTable extends Component {
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e6ebf5' : '#ffffff'
+            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#ebedf7' : '#ffffff'
           }),
           search: true
         }}

@@ -1,5 +1,5 @@
 .Navbar {
-  background-color: #202020 !important;
+  background-color: #2e2e31 !important;
   position: fixed;
   z-index: 999;
   width: 100%;
@@ -11,7 +11,7 @@
 
 .Avatar {
   cursor: pointer;
-  background-color: #e6ebf5 !important;
+  background-color: #ebedf7 !important;
   margin-right: 1em !important;
   transition: transform 0.3s ease-out;
   color: #000000 !important;
@@ -27,7 +27,7 @@
   cursor: pointer;
   margin-right: 0.5em !important;
   font-size: 2.5em;
-  color: #e6ebf5 !important;
+  color: #ebedf7 !important;
   transition: transform 0.3s ease-out;
 }
 
@@ -52,7 +52,7 @@
 }
 
 .MenuItem:hover {
-  background-color: #202020;
+  background-color: #2e2e31;
   color: #ffffff !important;
   cursor: pointer;
 }
