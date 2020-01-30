@@ -206,7 +206,7 @@ class Users extends Component {
           data={USERS_IN_COMPANY_EXCLUDING_SELF}
           localization={{
             toolbar: {
-              searchPlaceholder: 'Search Email'
+              searchPlaceholder: 'Email'
             }
           }}
           options={{

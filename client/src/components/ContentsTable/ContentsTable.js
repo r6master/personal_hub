@@ -66,7 +66,7 @@ class ContentsTable extends Component {
         isLoading={this.props.file_list.is_fetching}
         localization={{
           toolbar: {
-            searchPlaceholder: 'Search Email'
+            searchPlaceholder: 'Content Name'
           }
         }}
         options={{
