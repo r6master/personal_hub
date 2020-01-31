@@ -73,6 +73,7 @@ class ContentsTable extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#fafafa' },
+          padding: 'dense',
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({

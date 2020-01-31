@@ -71,6 +71,7 @@ class ManagersTable extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#fafafa' },
+          padding: 'dense',
           paginationType: 'stepped',
           toolbar: false
         }}

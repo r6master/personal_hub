@@ -211,6 +211,7 @@ class Users extends Component {
             draggable: false,
             headerStyle: { backgroundColor: '#fafafa' },
             search: true,
+            padding: 'dense',
             paginationType: 'stepped'
           }}
           title={<h1><Icon type='team' /> List of Users</h1>}

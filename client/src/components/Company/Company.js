@@ -267,6 +267,7 @@ class Company extends Component {
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#fafafa' },
+            padding: 'dense',
             paginationType: 'stepped',
             rowStyle: rowData => ({
               backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#ebedf7' : '#ffffff'
