@@ -48,6 +48,7 @@ class Navbar extends Component {
     if (this.props.selected_module === 'System Admin') {
       return (
         <Popover
+          align={{ offset: [0, 7] }}
           trigger='click'
           placement='bottomRight'
           content={(

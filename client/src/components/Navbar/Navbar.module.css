@@ -1,5 +1,5 @@
 .Navbar {
-  background-color: #2e2e31 !important;
+  background-color: #3f51b5 !important;
   position: fixed;
   z-index: 999;
   width: 100%;
@@ -11,28 +11,21 @@
 
 .Avatar {
   cursor: pointer;
-  background-color: #ebedf7 !important;
+  background-color: #ffffff !important;
   margin-right: 1em !important;
   transition: transform 0.3s ease-out;
   color: #000000 !important;
-}
-
-.Avatar:hover {
-  background-color: #3f51b5 !important;
-  color: #ffffff !important;
-  transform: translate(0, -3px);
 }
 
 .HomeButton, .SetupButton {
   cursor: pointer;
   margin-right: 0.5em !important;
   font-size: 2.5em;
-  color: #ebedf7 !important;
+  color: #ffffff !important;
   transition: transform 0.3s ease-out;
 }
 
-.HomeButton:hover, .SetupButton:hover {
-  color: #3f51b5 !important;
+.Avatar:hover, .HomeButton:hover, .SetupButton:hover {
   transform: translate(0, -3px);
 }
 
@@ -52,7 +45,7 @@
 }
 
 .MenuItem:hover {
-  background-color: #2e2e31;
+  background-color: #3f51b5;
   color: #ffffff !important;
   cursor: pointer;
 }
