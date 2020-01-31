@@ -7,7 +7,6 @@ import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelDat
 import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modal/AddUserModal';
 import ModifyUserModal from '../Modal/ModifyUserModal';
-import Loader from '../Loader';
 import styles from './Users.module.css';
 
 const { Option } = Select;
@@ -178,10 +177,6 @@ class Users extends Component {
       }
     ];
 
-    if (this.state.isFetching) {
-      return <Loader height={'75vh'} delay={500} />;
-    }
-
     if (data) {
       const COLUMNS_WITH_GROUP_LEVEL = COLUMNS.reduce((acc, curr) => acc.concat(curr), []);
       const USERS_IN_COMPANY_EXCLUDING_SELF = data.filter(({ company_id }) => company_id === this.state.companyId).filter(({ id }) => id !== this.props.current_user.data.id);
@@ -199,6 +194,7 @@ class Users extends Component {
           ]}
           columns={COLUMNS_WITH_GROUP_LEVEL}
           data={USERS_IN_COMPANY_EXCLUDING_SELF}
+          isLoading={this.state.isFetching}
           localization={{
             toolbar: {
               searchPlaceholder: 'Email'
