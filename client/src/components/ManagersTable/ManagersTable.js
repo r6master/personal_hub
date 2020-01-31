@@ -132,7 +132,6 @@ class ManagersTable extends Component {
             }}
           />
         )}
-        {this.renderManagersTable()}
       </Form.Item>
     );
   }
@@ -141,6 +140,7 @@ class ManagersTable extends Component {
     return (
       <>
         {this.renderUserInputField()}
+        {this.renderManagersTable()}
       </>
     );
   }
