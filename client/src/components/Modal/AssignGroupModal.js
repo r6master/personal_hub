@@ -50,7 +50,7 @@ class AssignGroupModal extends Component {
       >
         <p>Select Groups</p>
         {this.renderGroupLevelTable()}
-        <Button onClick={this.props.handleOnCancel}>Close</Button>
+        <Button icon='close' onClick={this.props.handleOnCancel}>Close</Button>
       </Modal>
     );
   }
