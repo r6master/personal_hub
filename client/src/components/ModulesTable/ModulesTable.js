@@ -1,6 +1,6 @@
 import axios from 'axios';
 import React, { Component } from 'react';
-import { Button, Table, message } from 'antd';
+import { Button, Table, message, Icon } from 'antd';
 
 const TOKEN = localStorage.getItem('token');
 const AUTHENTICATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
@@ -44,6 +44,10 @@ class ModulesTable extends Component {
       <Table
         columns={COLUMNS}
         dataSource={MODULES}
+        loading={{
+          spinning: this.props.isLoading,
+          indicator: <Icon type='loading' style={{ fontSize: '3em' }} />
+        }}
         pagination={false}
         rowKey={({ id }) => id}
         rowSelection={rowSelection}

@@ -9,8 +9,9 @@ const TOKEN = localStorage.getItem('token');
 const { Search } = Input;
 
 class ManagersTable extends Component {
-  componentDidMount() {
-    this.props.fetchUsersList();
+  state = {
+    isAdding: false,
+    isDeleting: false
   }
 
   renderManagersTable() {
@@ -42,14 +43,15 @@ class ManagersTable extends Component {
             cancelText='No'
             icon={<Icon type='question-circle-o' />}
             onConfirm={async () => {
+              this.setState({ isDeleting: true });
               try {
                 await axios.put('/api/user/role', { user_id: id, role_id: 4 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-                await this.props.fetchUsersList();
                 this.props.onManagerDelete(id);
                 message.info(`${first_name} is no longer a manager`);
               } catch (err) {
                 message.error('Something went wrong! Company could not be deleted');
               }
+              this.setState({ isDeleting: false });
             }}
           >
             <Button
@@ -67,7 +69,7 @@ class ManagersTable extends Component {
       <MaterialTable
         columns={columns}
         data={this.props.managersData}
-        isLoading={this.props.users.is_fetching}
+        isLoading={this.props.isLoading || this.state.isDeleting}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#fafafa' },
@@ -88,12 +90,20 @@ class ManagersTable extends Component {
         })(
           <Search
             autoComplete='off'
-            enterButton={<Button icon='plus' type='primary' />}
+            enterButton={
+              (
+                <Button
+                  disabled={this.state.isAdding}
+                  icon={this.state.isAdding ? 'loading' : 'plus'}
+                  type='primary'
+                />
+              )}
             placeholder='Type email'
             prefix={<Icon type='mail' />}
             style={{ width: '15rem' }}
             onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
             onSearch={async value => {
+              this.setState({ isAdding: true });
               const users = this.props.users.data.filter(({ company_id, role }) => company_id === this.props.selectedCompanyId && (role === 'VIEWER' || role === 'CREATOR'));
               const matchingUser = users.find(({ email }) => email === value);
 
@@ -109,7 +119,6 @@ class ManagersTable extends Component {
                     last_name,
                     role_id: 2
                   });
-                  await this.props.fetchUsersList();
                   message.success('Manager added successfully');
                   this.props.form.resetFields('managers');
                 } catch (err) {
@@ -118,6 +127,8 @@ class ManagersTable extends Component {
               } else {
                 message.error('User not found');
               }
+
+              this.setState({ isAdding: false });
             }}
           />
         )}

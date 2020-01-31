@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Divider, message, Popconfirm, Icon, Row, Col } from 'antd';
 import MaterialTable from 'material-table';
-import { fetchCompanyList, fetchCompanyModules } from '../../actions';
+import { fetchCompanyList, fetchCompanyModules, fetchUsersList } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import ManagersTable from '../ManagersTable';
 import ModulesTable from '../ModulesTable';
@@ -43,6 +43,7 @@ class Company extends Component {
 
   async componentDidMount() {
     const companyData = await this.props.fetchCompanyList();
+    this.props.fetchUsersList();
     this.fetchManagers(companyData.payload[0].id);
     this.fetchModules(companyData.payload[0].id);
     this.setState({ selectedCompanyId: companyData.payload[0].id });
@@ -67,12 +68,14 @@ class Company extends Component {
     });
   }
 
-  handleManagerDelete(id) {
-    this.setState({ managersData: this.state.managersData.filter(manager => manager.id !== id) });
+  handleManagerAdd(data) {
+    this.props.fetchUsersList();
+    this.setState({ managersData: [...this.state.managersData, data] });
   }
 
-  handleManagerAdd(data) {
-    this.setState({ managersData: [...this.state.managersData, data] });
+  handleManagerDelete(id) {
+    this.props.fetchUsersList();
+    this.setState({ managersData: this.state.managersData.filter(manager => manager.id !== id) });
   }
 
   handleModulesChange(selectedModules) {
@@ -110,7 +113,7 @@ class Company extends Component {
     this.setState({ saveBtnDisabled: false });
   }
 
-  renderCompanyTable() {
+  renderTables() {
     const { data, is_fetching } = this.props.company_list;
     const columns = [
       {
@@ -133,7 +136,7 @@ class Company extends Component {
         title: '',
         key: 'action',
         render: data => {
-          if (this.state.selectedRow === data.tableData.id) {
+          if (this.state.selectedRow === data.tableData.id && !this.props.users.is_fetching) {
             return (
               <>
                 <Button
@@ -183,92 +186,83 @@ class Company extends Component {
     ];
 
     if (is_fetching) {
-      return <Loader height={'35vh'} delay={1000} />;
+      return <Loader height={'90vh'} />;
     }
 
     if (data) {
       return (
-        <MaterialTable
-          actions={[
-            {
-              icon: 'add',
-              iconProps: { color: 'primary' },
-              tooltip: 'Add Company',
-              isFreeAction: true,
-              onClick: () => this.setState({ addModalVisible: true })
-            }
-          ]}
-          columns={columns}
-          data={data}
-          options={{
-            draggable: false,
-            headerStyle: { backgroundColor: '#fafafa' },
-            maxBodyHeight: '25vh',
-            minBodyHeight: '25vh',
-            padding: 'dense',
-            paginationType: 'stepped',
-            rowStyle: rowData => ({
-              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#ebedf7' : '#ffffff'
-            }),
-            search: false
-          }}
-          onRowClick={(_e, { id, tableData }) => {
-            this.fetchManagers(id);
-            this.fetchModules(id);
-            this.setState({
-              saveBtnDisabled: true,
-              selectedCompanyId: id,
-              selectedRow: tableData.id
-            });
-          }}
-          style={{ marginBottom: '2em', marginTop: '1em' }}
-          title={<h1><Icon type='cluster' /> List of Companies</h1>}
-        />
+        <>
+          <MaterialTable
+            actions={[
+              {
+                icon: 'add',
+                iconProps: { color: 'primary' },
+                tooltip: 'Add Company',
+                isFreeAction: true,
+                onClick: () => this.setState({ addModalVisible: true })
+              }
+            ]}
+            columns={columns}
+            data={data}
+            options={{
+              draggable: false,
+              headerStyle: { backgroundColor: '#fafafa' },
+              maxBodyHeight: '25vh',
+              minBodyHeight: '25vh',
+              padding: 'dense',
+              paginationType: 'stepped',
+              rowStyle: rowData => ({
+                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#ebedf7' : '#ffffff'
+              }),
+              search: false
+            }}
+            onRowClick={(_e, { id, tableData }) => {
+              this.props.fetchUsersList();
+              this.fetchManagers(id);
+              this.fetchModules(id);
+              this.setState({
+                saveBtnDisabled: true,
+                selectedCompanyId: id,
+                selectedRow: tableData.id
+              });
+            }}
+            style={{ marginBottom: '2em', marginTop: '1em' }}
+            title={<h1><Icon type='cluster' /> List of Companies</h1>}
+          />
+          <Row gutter={24}>
+            <Col xs={24} sm={24} md={24} lg={10} xl={10}>
+              <h4>Modules</h4>
+              <ModulesTable
+                disabled={this.state.saveBtnDisabled}
+                isLoading={this.state.isFetchingModules}
+                onModulesChange={this.handleModulesChange}
+                onSaveBtn={this.handleSaveBtn}
+                selectedCompanyId={this.state.selectedCompanyId}
+                selectedModules={this.state.selectedModules}
+              />
+            </Col>
+            <Col xs={24} sm={24} md={24} lg={14} xl={14}>
+              <h4>Managers</h4>
+              <ManagersTable
+                isLoading={this.state.isFetchingManagers}
+                managersData={this.state.managersData}
+                onManagerDelete={this.handleManagerDelete}
+                onManagerAdd={this.handleManagerAdd}
+                selectedCompanyId={this.state.selectedCompanyId}
+              />
+            </Col>
+          </Row>
+        </>
       );
     }
 
     return null;
   }
 
-  renderModulesManagerstable() {
-    if (this.props.company_list.is_fetching) {
-      return null;
-    }
-
-    if (this.state.isFetchingManagers || this.state.isFetchingModules) {
-      return <Loader height={'25vh'} delay={1000} />;
-    }
-
-    return (
-      <Row gutter={24}>
-        <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-          <h4>Modules</h4>
-          <ModulesTable
-            disabled={this.state.saveBtnDisabled}
-            onModulesChange={this.handleModulesChange}
-            onSaveBtn={this.handleSaveBtn}
-            selectedCompanyId={this.state.selectedCompanyId}
-            selectedModules={this.state.selectedModules}
-          />
-        </Col>
-        <Col xs={24} sm={24} md={24} lg={14} xl={14}>
-          <h4>Managers</h4>
-          <ManagersTable
-            managersData={this.state.managersData}
-            onManagerDelete={this.handleManagerDelete}
-            onManagerAdd={this.handleManagerAdd}
-            selectedCompanyId={this.state.selectedCompanyId}
-          />
-        </Col>
-      </Row>
-    );
-  }
-
   render() {
     return (
       <div className={styles.Container}>
-        {this.renderCompanyTable()}
-        {this.renderModulesManagerstable()}
+        {this.renderTables()}
         <AddCompanyModal
           onCancel={this.handleAddModalCancel}
           onOk={this.handleAddModalOk}
@@ -287,10 +281,11 @@ class Company extends Component {
   }
 }
 
-function mapStateToProps({ company_list }) {
+function mapStateToProps({ company_list, users }) {
   return {
-    company_list
+    company_list,
+    users
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyList, fetchCompanyModules })(Company));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyList, fetchCompanyModules, fetchUsersList })(Company));
