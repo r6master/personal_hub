@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Tooltip, Result, Divider, Form, Select } from 'antd';
+import { Button, Card, List, Icon, Tooltip, Result, Divider, Form, Select } from 'antd';
 import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './GroupTreeSetup.module.css';
@@ -239,6 +239,11 @@ class GroupSetup extends Component {
     return (
       <List
         dataSource={this.props.group_level[`level_${level}_data`]}
+        loading={{
+          delay: 500,
+          indicator: <Icon type='loading' />,
+          spinning: this.props.group_level[`is_fetching_level_${level}_data`]
+        }}
         renderItem={(item, index) => (
           <div className={styles.ListContainer}>
             <p
