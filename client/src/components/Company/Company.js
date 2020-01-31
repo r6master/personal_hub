@@ -267,6 +267,8 @@ class Company extends Component {
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#fafafa' },
+            maxBodyHeight: '25vh',
+            minBodyHeight: '25vh',
             padding: 'dense',
             paginationType: 'stepped',
             rowStyle: rowData => ({

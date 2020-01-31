@@ -22,7 +22,7 @@ class ModulesTable extends Component {
   renderModulesTable() {
     const COLUMNS = [
       {
-        title: 'Name',
+        title: 'Type',
         dataIndex: 'name',
         key: 'name',
       }

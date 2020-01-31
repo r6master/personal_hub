@@ -210,6 +210,8 @@ class Users extends Component {
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#fafafa' },
+            maxBodyHeight: '50vh',
+            minBodyHeight: '50vh',
             search: true,
             padding: 'dense',
             paginationType: 'stepped'

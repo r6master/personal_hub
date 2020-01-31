@@ -71,6 +71,8 @@ class ManagersTable extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#fafafa' },
+          maxBodyHeight: '15vh',
+          minBodyHeight: '15vh',
           padding: 'dense',
           paginationType: 'stepped',
           toolbar: false
@@ -119,6 +121,7 @@ class ManagersTable extends Component {
             }}
           />
         )}
+        {this.renderManagersTable()}
       </Form.Item>
     );
   }
@@ -127,7 +130,6 @@ class ManagersTable extends Component {
     return (
       <>
         {this.renderUserInputField()}
-        {this.renderManagersTable()}
       </>
     );
   }
