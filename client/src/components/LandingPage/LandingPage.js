@@ -37,8 +37,10 @@ class LandingPage extends Component {
             <LoginForm />
             <Button
               block
-              className={styles.SignupButton}
+              ghost
+              icon='user-add'
               onClick={this.handleModalOpen}
+              type='primary'
             >
               Sign Up
             </Button>

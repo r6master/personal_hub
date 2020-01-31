@@ -81,14 +81,15 @@ class SignupForm extends Component {
         {this.renderInputFields(getFieldDecorator, getFieldError)}
         <Form.Item>
           <Button
+            className={styles.SignupButton}
             htmlType='submit'
+            icon='user-add'
             loading={this.state.isSubmitting}
             type='primary'
-            className={styles.SignupButton}
           >
             Sign Up
           </Button>
-          <Button onClick={this.props.onClose}>Cancel</Button>
+          <Button icon='close' onClick={this.props.onClose}>Cancel</Button>
         </Form.Item>
       </Form>
     );

@@ -80,6 +80,7 @@ class LoginForm extends Component {
           <Button
             block
             htmlType='submit'
+            icon='login'
             loading={this.state.isSubmitting}
             type='primary'
           >

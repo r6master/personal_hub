@@ -1,12 +1,5 @@
-.SignupButton, .SignupButton:hover, .SignupButton:focus {
+.SignupButton {
   margin-right: 0.5em;
-  background-color: #ff4f00;
-  color: white;
-  border-color: white;
-}
-
-.SignupButton:hover, .SignupButton:focus {
-  opacity: 0.7;
 }
 
 .Input {
