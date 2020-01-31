@@ -134,7 +134,7 @@ class Company extends Component {
       },
       {
         title: '',
-        key: 'action',
+        cellStyle: { width: '15%' },
         render: data => {
           if (this.state.selectedRow === data.tableData.id && !this.props.users.is_fetching) {
             return (
@@ -207,12 +207,13 @@ class Company extends Component {
             options={{
               draggable: false,
               headerStyle: { backgroundColor: '#fafafa' },
-              maxBodyHeight: '25vh',
-              minBodyHeight: '25vh',
+              maxBodyHeight: '35vh',
+              minBodyHeight: '35vh',
               padding: 'dense',
               paginationType: 'stepped',
               rowStyle: rowData => ({
-                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#ebedf7' : '#ffffff'
+                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#ebedf7' : '#ffffff',
+                height: '4em'
               }),
               search: false
             }}
