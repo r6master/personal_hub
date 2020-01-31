@@ -75,7 +75,6 @@ class ContentsTable extends Component {
           headerStyle: { backgroundColor: '#fafafa' },
           maxBodyHeight: '60vh',
           minBodyHeight: '60vh',
-          padding: 'dense',
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
