@@ -109,8 +109,6 @@ class Users extends Component {
       this.renderGroupColumn(),
       {
         title: 'Role',
-        key: 'role',
-        width: '5%',
         render: ({ id, role, first_name, company_id }) => (
           <Select
             disabled={role === 'ADMIN' || role === 'MANAGER'}
@@ -137,8 +135,7 @@ class Users extends Component {
       },
       {
         title: '',
-        key: 'action',
-        width: '5%',
+        cellStyle: { width: '15%' },
         render: data => {
           if (data.role === 'ADMIN') {
             return null;
@@ -213,7 +210,6 @@ class Users extends Component {
             maxBodyHeight: '50vh',
             minBodyHeight: '50vh',
             search: true,
-            padding: 'dense',
             paginationType: 'stepped'
           }}
           title={<h1><Icon type='team' /> List of Users</h1>}
