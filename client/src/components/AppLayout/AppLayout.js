@@ -5,11 +5,11 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { Layout } from 'antd';
 import { selectModule } from '../../actions';
-import styles from './ContentLayout.module.css';
+import styles from './AppLayout.module.css';
 
 const { Content } = Layout;
 
-class ContentLayout extends Component {
+class AppLayout extends Component {
   constructor(props) {
     super(props);
     this.handleModuleChange = this.handleModuleChange.bind(this);
@@ -72,4 +72,4 @@ class ContentLayout extends Component {
   }
 }
 
-export default withRouter(connect(null, { selectModule })(ContentLayout));
+export default withRouter(connect(null, { selectModule })(AppLayout));

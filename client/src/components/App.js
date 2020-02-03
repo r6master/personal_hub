@@ -6,7 +6,7 @@ import Loader from './Loader';
 import Sidebar from './Sidebar/Sidebar';
 import AdminSidebar from './Sidebar/AdminSidebar';
 import Navbar from './Navbar';
-import ContentLayout from './ContentLayout';
+import AppLayout from './AppLayout';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 import checkModules from '../utils/checkModules';
 import requireAuth from '../utils/requireAuth';
@@ -56,7 +56,7 @@ class App extends Component {
           {this.renderNavbar()}
           <Layout>
             {this.renderSidebar()}
-            <ContentLayout>
+            <AppLayout>
               <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
                 <Switch>
                   <Route
@@ -115,7 +115,7 @@ class App extends Component {
                   />
                 </Switch>
               </Suspense>
-            </ContentLayout>
+            </AppLayout>
           </Layout>
         </Layout>
       </BrowserRouter>
