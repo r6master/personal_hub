@@ -34,6 +34,7 @@ class CompanyGroupSetup extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const token = localStorage.getItem('token');
         const company_id = this.state.selectedCompanyId;
         const formData = {
@@ -42,15 +43,13 @@ class CompanyGroupSetup extends Component {
         };
 
         try {
-          this.setState({ isSubmitting: true });
           await axios.post('/api/company_group', formData, { headers: { Authorization: `Bearer ${token}` } });
-          await this.props.fetchCompanyGroup(company_id);
-          this.setState({ isSubmitting: false });
           message.success('Company group has been added successfully!');
         } catch (err) {
-          this.setState({ isSubmitting: false });
           message.error('Unexpected error. Company group cannot be added');
         }
+
+        this.setState({ isSubmitting: false });
       }
     });
   };
