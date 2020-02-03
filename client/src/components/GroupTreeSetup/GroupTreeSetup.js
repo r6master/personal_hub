@@ -170,10 +170,10 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelCard() {
-    const { company_group: { data }, current_user: { data: { is_admin, company_id } } } = this.props;
+    const { company_group: { data, is_fetching }, current_user: { data: { is_admin, company_id } } } = this.props;
 
     if (this.state.isFetching) {
-      return <Loader height={'73vh'} delay={500} />;
+      return <Loader height={'73vh'} delay={500} tip='Please wait while fetching company group data...' />;
     }
 
     if (is_admin && !company_id) {
@@ -186,7 +186,7 @@ class GroupSetup extends Component {
       );
     }
 
-    if (data.length === 0) {
+    if (!is_fetching && data.length === 0) {
       return (
         <Result
           status='warning'

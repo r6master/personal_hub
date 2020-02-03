@@ -186,7 +186,7 @@ class Company extends Component {
     ];
 
     if (is_fetching) {
-      return <Loader height={'90vh'} />;
+      return <Loader height={'90vh'} tip='Please wait while fetching company list...' />;
     }
 
     if (data) {
