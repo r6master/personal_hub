@@ -108,6 +108,7 @@ class ModifyUserModal extends Component {
               disabled={data.role === 'ADMIN' || data.role === 'MANAGER'}
               style={{ width: '15rem' }}
             >
+              {data.role === 'MANAGER' ? <Option value={2}>MANAGER</Option> : null}
               <Option value={3}>CREATOR</Option>
               <Option value={4}>VIEWER</Option>
             </Select>
