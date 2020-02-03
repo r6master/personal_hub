@@ -14,14 +14,14 @@ import requireAuth from '../utils/requireAuth';
 const Contents = lazy(() => import('./Contents'));
 const Company = lazy(() => import('./Company'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
-const Users = lazy(() => import('./Users'));
-const LandingPage = lazy(() => import('./LandingPage'));
-const Home = lazy(() => import('./Home'));
+const ContentModify = lazy(() => import('./ContentModify'));
 const GroupTreeSetup = lazy(() => import('./GroupTreeSetup'));
-const ModifyContent = lazy(() => import('./ModifyContent'));
-const Job = lazy(() => import('./Job'));
+const Home = lazy(() => import('./Home'));
 const IoT = lazy(() => import('./IoT'));
+const Job = lazy(() => import('./Job'));
+const LandingPage = lazy(() => import('./LandingPage'));
 const Maintenance = lazy(() => import('./Maintenance'));
+const Users = lazy(() => import('./Users'));
 
 class App extends Component {
   async componentDidMount() {
@@ -93,7 +93,7 @@ class App extends Component {
                   <Route
                     exact
                     path='/contents/modify/:type/:id'
-                    render={props => <ModifyContent {...props} />}
+                    render={props => <ContentModify {...props} />}
                   />
                   <Route
                     exact
