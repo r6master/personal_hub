@@ -163,7 +163,7 @@ class Company extends Component {
                       this.fetchManagers(companyData.payload[0].id);
                       this.fetchModules(companyData.payload[0].id);
                       this.setState({ selectedCompanyId: companyData.payload[0].id, selectedRow: 0 });
-                      message.success(`${data.name} has been deleted successfully`);
+                      message.info(`${data.name} has been deleted successfully`);
                     } catch (err) {
                       message.error('Company cannot be deleted. You must remove all users in this company first!');
                     }

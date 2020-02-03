@@ -224,8 +224,8 @@ class GroupSetup extends Component {
           </Tooltip>
         </div>
         <Card
-          hoverable={false}
           className={styles.GroupCard}
+          hoverable={false}
         >
           {this.renderGroupLevelData(index + 1)}
         </Card>
@@ -366,4 +366,4 @@ function mapStateToProps({ company_list, current_user, company_group, group_leve
   };
 }
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(Form.create({ name: 'company-list' })(GroupSetup)));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(Form.create({ name: 'company-group' })(GroupSetup)));

@@ -45,7 +45,7 @@ class DeleteContentModal extends Component {
                 this.setState({ isDeleting: false });
                 onOk();
                 fetchFileList(type_id);
-                message.success('Content has been deleted successfully');
+                message.info('Content has been deleted successfully');
               } catch (err) {
                 this.setState({ isDeleting: false });
                 onCancel();

@@ -51,7 +51,7 @@ class DeleteGroupModal extends Component {
               await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id } });
               this.props.onDeleteSuccess();
               this.setState({ isDeleting: false });
-              message.success('Group level item has been deleted successfully!');
+              message.info('Group level item has been deleted successfully!');
             } catch (err) {
               this.setState({ isDeleting: false });
               message.error('Unexpected error. Group level item cannot be deleted.');
