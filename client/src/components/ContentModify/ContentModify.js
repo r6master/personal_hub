@@ -66,6 +66,7 @@ class ModifyContent extends Component {
         this.setState({ isFetching: false });
       }
     } catch (err) {
+      this.setState({ isFetching: false });
       return err;
     }
   }
