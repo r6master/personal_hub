@@ -1,7 +1,7 @@
 import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
-import { Layout } from 'antd';
+import { Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar/Sidebar';
 import AdminSidebar from './Sidebar/AdminSidebar';
@@ -100,9 +100,9 @@ class App extends Component {
                     path='/home'
                     render={props => <Home {...props} />}
                   />
+                  <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
                   <Route exact path='/job/list' component={checkModules(requireAuth(Job))} />
                   <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
-                  <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
                   <Route
                     exact
                     path='/setup/group'
@@ -112,6 +112,19 @@ class App extends Component {
                     exact
                     path='/setup/users'
                     render={props => <Users {...props} />}
+                  />
+                  <Route
+                    exact
+                    path='*'
+                    render={props => (
+                      <Result
+                        {...props}
+                        status='error'
+                        title='Page Not Found'
+                        subTitle='The page you are trying to access is not found'
+                        style={{ margin: 'auto' }}
+                      />
+                    )}
                   />
                 </Switch>
               </Suspense>
