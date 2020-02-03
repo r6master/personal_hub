@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Card, Icon, Popover, Result } from 'antd';
+import { Avatar, Card, Icon, Popover, Result, Row, Col } from 'antd';
 import Profile from '../Profile';
 import { selectModule } from '../../actions';
 import requireAuth from '../../utils/requireAuth';
@@ -49,28 +49,33 @@ class Home extends Component {
       );
     }
 
-    return DYNAMIC_MENU.map(({ image, link, name }) => (
-      <Card
-        hoverable
-        key={name}
-        className={styles.Card}
-        cover={(
-          <img
-            alt='menu'
-            src={image}
-            width={260}
-            height={260}
-            style={{ objectFit: 'contain' }}
-          />
-        )}
-        onClick={() => {
-          this.props.selectModule(name);
-          this.props.history.push(link);
-        }}
-      >
-        <Meta title={name} />
-      </Card>
-    ));
+    return (
+      <Row gutter={[24, 24]} justify='space-around'>
+        {DYNAMIC_MENU.map(({ image, link, name }) => (
+          <Col key={name} xl={6} lg={12} md={12} sm={24} xs={24}>
+            <Card
+              hoverable
+              className={styles.Card}
+              cover={(
+                <img
+                  alt='menu'
+                  src={image}
+                  width={260}
+                  height={260}
+                  style={{ objectFit: 'contain' }}
+                />
+              )}
+              onClick={() => {
+                this.props.selectModule(name);
+                this.props.history.push(link);
+              }}
+            >
+              <Meta title={name} />
+            </Card>
+          </Col>
+        ))}
+      </Row>
+    );
   }
 
   renderSetupIcon() {
