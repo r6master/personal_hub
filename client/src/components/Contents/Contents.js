@@ -47,7 +47,7 @@ class Contents extends Component {
   render() {
     return (
       <Row gutter={24}>
-        <Col xl={18} lg={18} md={16} sm={12} xs={24}>
+        <Col xl={18} lg={16} md={16} sm={12} xs={24}>
           <Tabs
             type='card'
             animated={false}
@@ -65,7 +65,7 @@ class Contents extends Component {
             ))}
           </Tabs>
         </Col>
-        <Col xl={6} lg={6} md={8} sm={12} xs={24} style={{ position: 'sticky', top: '6.6em' }}>
+        <Col xl={6} lg={8} md={8} sm={12} xs={24} style={{ position: 'sticky', top: '6.6em' }}>
           <ContentDetail />
         </Col>
       </Row>
