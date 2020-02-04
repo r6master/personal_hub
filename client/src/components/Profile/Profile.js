@@ -41,7 +41,7 @@ class Profile extends Component {
         <Avatar
           size={200}
           icon='user'
-          src='https://react.semantic-ui.com/images/avatar/large/steve.jpg'
+          src='https://c7.uihere.com/icons/263/936/60/user-avatar-dad7b8c4dcef5018355540aed51e83ea.png'
           className={styles.UserAvatar}
         />
         {this.renderUserInfo()}
