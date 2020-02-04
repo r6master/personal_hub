@@ -39,10 +39,9 @@ class Profile extends Component {
     return (
       <div className={styles.UserInfoContainer}>
         <Avatar
-          size={200}
-          icon='user'
-          src='https://c7.uihere.com/icons/263/936/60/user-avatar-dad7b8c4dcef5018355540aed51e83ea.png'
           className={styles.UserAvatar}
+          icon='user'
+          size={200}
         />
         {this.renderUserInfo()}
       </div>
