@@ -3,7 +3,7 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/users', AUTHENTICATE, async (req, res) => {
+  app.get('/api/users', AUTHENTICATE, async (_req, res) => {
     try {
       const users = await query.get_all_users();
       return res.status(200).send(users.rows);

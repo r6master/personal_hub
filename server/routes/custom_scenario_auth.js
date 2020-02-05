@@ -27,7 +27,6 @@ module.exports = app => {
       await query.create_custom_scenario_auth(scenario_id, user_id, role);
       return res.status(201).send('Custom auth has been added');
     } catch (err) {
-      console.error(err)
       return res.status(400).send(err);
     }
   });
@@ -43,7 +42,6 @@ module.exports = app => {
       await query.modify_custom_scenario_auth_role(scenario_id, user_id, role);
       return res.status(200).send('Custom auth has been modified');
     } catch (err) {
-      console.error(err)
       return res.status(400).send(err);
     }
   });
@@ -59,7 +57,6 @@ module.exports = app => {
       await query.delete_custom_scenario_auth(scenario_id, user_id);
       return res.status(200).send('Custom auth has been removed');
     } catch (err) {
-      console.error(err)
       return res.status(400).send(err);
     }
   });

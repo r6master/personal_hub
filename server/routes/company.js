@@ -4,7 +4,7 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
   app.get('/api/company', AUTHENTICATE, async (req, res) => {
-    if (req.query.id === undefined) {
+    if (!req.query.id) {
       try {
         const company = await query.get_company_list();
         return res.status(200).send(company.rows);
@@ -22,7 +22,7 @@ module.exports = app => {
   });
 
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
-    const { id, name, description, domain } = req.body;
+    const { name, description, domain } = req.body;
 
     try {
       const company = await query.get_company_by_value('name', name);

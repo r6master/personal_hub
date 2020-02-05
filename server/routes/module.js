@@ -4,7 +4,7 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
   app.get('/api/module', AUTHENTICATE, async (req, res) => {
-    if (req.query.id === undefined) {
+    if (!req.query.id) {
       return res.status(400).send('Company ID is required');
     }
     try {

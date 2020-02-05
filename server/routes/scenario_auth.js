@@ -41,7 +41,6 @@ module.exports = app => {
       await query.delete_scenario_auth(scenario_id, company_id);
       return res.status(200).send('Scenario auth has been deleted');
     } catch (err) {
-      console.error(err);
       return res.status(400).send(err);
     }
   });
@@ -57,7 +56,6 @@ module.exports = app => {
       await query.delete_scenario_auth_group(scenario_id, company_id, l1_id, l2_id, l3_id, l4_id);
       return res.status(200).send('Scenario auth has been deleted');
     } catch (err) {
-      console.error(err);
       return res.status(400).send(err);
     }
   });

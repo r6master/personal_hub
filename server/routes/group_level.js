@@ -12,7 +12,7 @@ module.exports = app => {
       return res.status(401).send('Unauthorized Route');
     }
 
-    if (parentId === undefined) {
+    if (!parentId) {
       return res.status(400).send('You must speicify the parent id');
     }
 
@@ -25,7 +25,6 @@ module.exports = app => {
 
       return res.status(200).send(data.rows);
     } catch (err) {
-      console.error(err);
       return res.status(400).send(err);
     }
   });
@@ -41,7 +40,6 @@ module.exports = app => {
       const data = await query.save_group_level(id, name, description, level);
       return res.status(201).send(data.rows);
     } catch (err) {
-      console.error(err);
       return res.status(400).send(err);
     }
   });
@@ -57,7 +55,6 @@ module.exports = app => {
       const data = await query.update_group_level(name, id, req.query.level);
       return res.status(201).send(data.rows);
     } catch (err) {
-      console.error(err);
       return res.status(400).send(err);
     }
   });
@@ -71,7 +68,6 @@ module.exports = app => {
       const data = await query.delete_group_level(req.body.id, req.query.level);
       return res.status(201).send(data.rows[0]);
     } catch (err) {
-      console.error(err);
       return res.status(400).send(err);
     }
   });
