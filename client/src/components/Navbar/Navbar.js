@@ -49,8 +49,8 @@ class Navbar extends Component {
       return (
         <Popover
           align={{ offset: [0, 7] }}
-          trigger='click'
           placement='bottomRight'
+          trigger='click'
           content={(
             <div>
               <p
@@ -105,8 +105,9 @@ class Navbar extends Component {
           {this.renderSetupIcon()}
           {this.renderMenuIcon()}
           <Popover
-            trigger='click'
+            align={{ offset: [0, 5] }}
             placement='bottomRight'
+            trigger='click'
             content={<Profile />}
           >
             {this.renderAvatar()}
