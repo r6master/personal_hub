@@ -55,6 +55,7 @@ class LoginForm extends Component {
           <Input
             autoComplete='off'
             className={styles.Input}
+            onChange={this.props.resetAuthMessage}
             onFocus={e => e.target.select()}
             placeholder={placeholder}
             prefix={<Icon type={icon} />}
