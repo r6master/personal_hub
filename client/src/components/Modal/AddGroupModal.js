@@ -18,7 +18,8 @@ class AddGroupModal extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, { newLevel }) => {
       if (!err) {
-        const { current_user: { data: { company_id } }, level, parentLevel } = this.props;
+        const { current_user: { data: { company_id, is_admin } }, level, parentLevel, selectedCompanyId } = this.props;
+        const id = is_admin ? selectedCompanyId : company_id
 
         try {
           this.setState({ isSubmitting: true });
@@ -26,7 +27,7 @@ class AddGroupModal extends Component {
             '/api/group_level',
             {
               level,
-              id: level === 1 ? company_id : parentLevel.id,
+              id: level === 1 ? id : parentLevel.id,
               name: newLevel,
               description: ''
             },

@@ -45,13 +45,13 @@ class ModifyGroupModal extends Component {
 
     return (
       <Modal
-        destroyOnClose
-        title='Modify Item'
-        footer={null}
         closable={false}
-        visible={this.props.visible}
-        onOk={this.props.onOk}
+        destroyOnClose
+        footer={null}
         onCancel={this.props.onCancel}
+        onOk={this.props.onOk}
+        title='Modify Item'
+        visible={this.props.visible}
       >
         <p>Level: {level}</p>
         <Form onSubmit={this.handleFormSubmit}>

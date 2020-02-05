@@ -20,6 +20,7 @@ class GroupSetup extends Component {
       deleteModalOpen: false,
       isFetching: false,
       modifyModalOpen: false,
+      selectedCompanyId: this.props.current_user.data.is_admin ? 1 : this.props.current_user.data.company_id,
       selectedGroupLevel1Item: null,
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
@@ -33,12 +34,8 @@ class GroupSetup extends Component {
   }
 
   componentDidMount() {
-    if (this.props.current_user.data.is_admin && !this.props.current_user.data.company_id) {
-      return;
-    } else {
-      this.fetchGroupData(this.props.current_user.data.company_id);
-      this.props.fetchCompanyList();
-    }
+    this.fetchGroupData(this.state.selectedCompanyId);
+    this.props.fetchCompanyList();
   }
 
   async fetchGroupData(company_id) {
@@ -108,7 +105,7 @@ class GroupSetup extends Component {
     this.setState({ deleteModalOpen: false });
 
     if (currentlyOpenLevel === 1) {
-      return this.fetchGroupData();
+      return this.fetchGroupData(this.state.selectedCompanyId);
     }
 
     if (currentlyOpenLevel === 2) {
@@ -170,20 +167,10 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelCard() {
-    const { company_group: { data, is_fetching }, current_user: { data: { is_admin, company_id } } } = this.props;
+    const { company_group: { data, is_fetching } } = this.props;
 
     if (this.state.isFetching) {
       return <Loader height={'73vh'} delay={500} tip='Please wait while fetching company group data...' />;
-    }
-
-    if (is_admin && !company_id) {
-      return (
-        <Result
-          status='warning'
-          title='Your company id is not found. If you are a system administrator, please assign yourself a company id.'
-          style={{ margin: 'auto' }}
-        />
-      );
     }
 
     if (!is_fetching && data.length === 0) {
@@ -311,7 +298,10 @@ class GroupSetup extends Component {
             disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             notFoundContent={null}
-            onSelect={company_id => this.fetchGroupData(company_id)}
+            onSelect={company_id => {
+              this.fetchGroupData(company_id);
+              this.setState({ selectedCompanyId: company_id });
+            }}
             style={{ width: '15em' }}
           >
             {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
@@ -323,7 +313,6 @@ class GroupSetup extends Component {
 
   render() {
     const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
-    const { company_id } = this.props.current_user.data;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
 
     return (
@@ -335,15 +324,16 @@ class GroupSetup extends Component {
             visible={addModalOpen}
             level={currentlyOpenLevel}
             parentLevel={parentLevel}
+            selectedCompanyId={this.state.selectedCompanyId}
             onOk={() => this.setState({ addModalOpen: false })}
             onCancel={() => this.setState({ addModalOpen: false })}
-            onAddSuccess={() => this.handleAddSuccess(company_id, currentlyOpenLevel, parentLevel)}
+            onAddSuccess={() => this.handleAddSuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
           />
           <ModifyGroupModal
             visible={modifyModalOpen}
             onOk={() => this.setState({ modifyModalOpen: false })}
             onCancel={() => this.setState({ modifyModalOpen: false })}
-            onModifySuccess={() => this.handleModifySuccess(company_id, currentlyOpenLevel, parentLevel)}
+            onModifySuccess={() => this.handleModifySuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
           />
           <DeleteGroupModal
             visible={deleteModalOpen}
