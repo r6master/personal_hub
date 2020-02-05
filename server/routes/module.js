@@ -7,6 +7,7 @@ module.exports = app => {
     if (!req.query.id) {
       return res.status(400).send('Company ID is required');
     }
+
     try {
       const module = await query.get_company_module(req.query.id);
       return res.status(200).send(module.rows);
