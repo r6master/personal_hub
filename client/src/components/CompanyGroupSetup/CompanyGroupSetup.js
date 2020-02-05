@@ -65,7 +65,7 @@ class CompanyGroupSetup extends Component {
           <Select
             showSearch
             notFoundContent={null}
-            style={{ width: '15em' }}
+            style={{ width: '17em' }}
             loading={this.props.company_list.is_fetching}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             onSelect={value => {
@@ -91,6 +91,7 @@ class CompanyGroupSetup extends Component {
             style={{ width: '15em' }}
             onSelect={value => this.setState({ groupLevel: value })}
           >
+            <Option value={0}>None</Option>
             <Option value={1}>1</Option>
             <Option value={2}>2</Option>
             <Option value={3}>3</Option>
