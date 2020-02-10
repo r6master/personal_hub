@@ -24,7 +24,7 @@ module.exports = app => {
     }
 
     if (user_id === undefined) {
-      return res.status(400).send('Cannot update this user. User Id is not provided');
+      return res.status(400).send('Cannot add user. User Id is not provided');
     }
 
     try {
