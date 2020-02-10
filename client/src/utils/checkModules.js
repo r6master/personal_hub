@@ -15,15 +15,11 @@ export default ChildComponent => {
     redirectUser() {
       const { data, is_fetching } = this.props.modules;
 
-      if (this.props.current_user.data.is_admin) {
-        return <ChildComponent {...this.props} />;
-      }
-
       if (is_fetching === null) {
         return null;
       }
 
-      if (!is_fetching && data.find(({ name }) => name === this.props.selected_module) === undefined) {
+      if (is_fetching === false && data.find(({ name }) => name === this.props.selected_module) === undefined) {
         return this.props.history.push('/');
       }
     }
