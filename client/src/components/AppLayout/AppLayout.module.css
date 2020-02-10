@@ -1,10 +1,10 @@
 .Layout {
   height: 100vh;
-  background-color: #fdfcfc !important;
+  background-color: #f2f2f7 !important;
 }
 
 .Content {
-  background-color: #fdfcfc;
+  background-color: #f2f2f7;
   padding: 2em;
   margin: 0;
   width: 100%;

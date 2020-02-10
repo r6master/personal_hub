@@ -69,10 +69,12 @@ class AddUserModal extends Component {
   }
 
   renderUserInputField(getFieldDecorator) {
+    const { users: { data, is_fetching } } = this.props;
+
     return (
       <Form.Item label='Email'>
         {getFieldDecorator('user_id', {
-          rules: [{ required: true, message: 'Please enter email!' }]
+          rules: [{ required: true, message: 'Email is required' }]
         })(
           <Select
             showSearch
@@ -80,9 +82,9 @@ class AddUserModal extends Component {
             notFoundContent={null}
             style={{ width: '15rem', marginRight: '1rem' }}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
-            loading={this.props.users.is_fetching}
+            loading={is_fetching}
           >
-            {this.props.users.data.filter(({ company_id }) => company_id === null).map(({ id, email }) => <Option key={email} value={id}>{email}</Option>)}
+            {data.filter(({ company_id, role }) => company_id === null && role !== 'ADMIN').map(({ id, email }) => <Option key={email} value={id}>{email}</Option>)}
           </Select>
         )}
       </Form.Item>
@@ -93,7 +95,7 @@ class AddUserModal extends Component {
     return (
       <Form.Item label='Role'>
         {getFieldDecorator('role_id', {
-          rules: [{ required: true, message: 'Please choose a role!' }],
+          rules: [{ required: true, message: 'Role is required' }],
           initialValue: 4
         })(
           <Select
