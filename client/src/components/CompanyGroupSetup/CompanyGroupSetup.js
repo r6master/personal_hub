@@ -20,7 +20,7 @@ class CompanyGroupSetup extends Component {
 
   componentDidMount() {
     this.props.fetchCompanyList();
-    this.props.fetchCompanyGroup(this.props.current_user.data.company_id || 1);
+    this.props.fetchCompanyGroup(this.state.selectedCompanyId);
   }
 
   componentDidUpdate(prevProps) {

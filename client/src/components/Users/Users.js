@@ -30,9 +30,9 @@ class Users extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     await this.props.fetchUsersList();
-    await this.props.fetchCompanyGroup(this.props.current_user.data.company_id || 1);
+    await this.props.fetchCompanyGroup(this.state.companyId);
     await this.props.fetchCompanyList();
-    const level1Data = await this.props.fetchGroupLevelData(1, this.props.current_user.data.company_id);
+    const level1Data = await this.props.fetchGroupLevelData(1, this.state.companyId);
     const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
     const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
     level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
@@ -161,7 +161,7 @@ class Users extends Component {
                 onConfirm={async () => {
                   try {
                     await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
-                    await this.props.fetchUsersList(this.props.current_user.data.company_id);
+                    await this.props.fetchUsersList(this.state.companyId);
                     message.success(`${data.first_name} has been removed from the company`);
                   } catch (err) {
                     message.error(err.response.data);
