@@ -91,15 +91,18 @@ class Users extends Component {
     const COLUMNS = [
       {
         title: 'ID',
-        field: 'id'
+        field: 'id',
+        searchable: false
       },
       {
         title: 'First Name',
-        field: 'first_name'
+        field: 'first_name',
+        searchable: false
       },
       {
         title: 'Last Name',
-        field: 'last_name'
+        field: 'last_name',
+        searchable: false
       },
       {
         title: 'Email',
@@ -110,9 +113,9 @@ class Users extends Component {
         title: 'Role',
         render: ({ id, role, first_name, company_id }) => (
           <Select
+            className={styles.RoleSelect}
             disabled={role === 'ADMIN' || role === 'MANAGER'}
             value={role}
-            className={styles.RoleSelect}
             onSelect={async value => {
               try {
                 if (!role) {
