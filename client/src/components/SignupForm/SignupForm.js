@@ -44,16 +44,15 @@ class SignupForm extends Component {
     });
   };
 
-  renderInputFields(getFieldDecorator, getFieldError) {
+  renderInputFields(getFieldDecorator) {
     return FIELDS.map(({ type, placeholder, name, icon }) => (
-      <Form.Item
-        hasFeedback
-        help={this.props.auth_message[name] || getFieldError(name)}
-        key={name}
-        validateStatus={this.props.auth_message[name] || getFieldError(name) ? 'error' : ''}
-      >
+      <Form.Item key={name}>
         {getFieldDecorator(name, {
-          rules: [{ required: true, message: `Please Enter Your ${placeholder}` }]
+          rules: [{
+            required: true,
+            min: name === 'password' && 6,
+            whitespace: true
+          }]
         })(
           <Input
             type={type}
