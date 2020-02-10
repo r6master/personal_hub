@@ -34,22 +34,7 @@ class Home extends Component {
   renderMenuCard() {
     const MERGED_MENU = this.props.modules.data.map(module => ({ ...module, ...MENU.find(item => item.name === module.name) }));
     const DYNAMIC_MENU = this.props.current_user.data.is_admin ? MENU : MERGED_MENU;
-
-    if (this.props.modules.is_fetching === null || this.props.modules.is_fetching) {
-      return null;
-    }
-
-    if (!this.props.current_user.data.is_admin && this.props.modules.data.length === 0) {
-      return (
-        <Result
-          status='warning'
-          title='No modules were found. Please contact your system administrator'
-          style={{ margin: 'auto' }}
-        />
-      );
-    }
-
-    return (
+    const ModuleCards = (
       <Row gutter={[24, 24]} justify='space-around'>
         {DYNAMIC_MENU.map(({ image, link, name }) => (
           <Col key={name} xl={6} lg={12} md={12} sm={24} xs={24}>
@@ -76,6 +61,26 @@ class Home extends Component {
         ))}
       </Row>
     );
+
+    if (this.props.current_user.data.is_admin) {
+      return ModuleCards;
+    }
+
+    if (this.props.modules.is_fetching === null || this.props.modules.is_fetching) {
+      return null;
+    }
+
+    if (this.props.modules.data.length === 0) {
+      return (
+        <Result
+          status='warning'
+          title='No modules were found. Please contact your system administrator'
+          style={{ margin: 'auto' }}
+        />
+      );
+    }
+
+    return ModuleCards;
   }
 
   renderSetupIcon() {
