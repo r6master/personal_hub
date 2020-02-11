@@ -206,7 +206,7 @@ class Company extends Component {
             data={data}
             options={{
               draggable: false,
-              headerStyle: { backgroundColor: '#fafafa' },
+              headerStyle: { backgroundColor: '#fdfcfc' },
               maxBodyHeight: '35vh',
               minBodyHeight: '35vh',
               padding: 'dense',

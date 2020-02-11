@@ -72,7 +72,7 @@ class ContentsTable extends Component {
         }}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#fafafa' },
+          headerStyle: { backgroundColor: '#fdfcfc' },
           maxBodyHeight: '60vh',
           minBodyHeight: '60vh',
           pageSize: 10,
