@@ -1,5 +1,6 @@
 import axios from 'axios';
 import React, { Component } from 'react';
+import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Result, Row, Col } from 'antd';
@@ -450,4 +451,4 @@ function mapStateToProps({ company_group, current_user, file_data, file_list, us
   };
 }
 
-export default checkModules(requireAuth(connect(mapStateToProps, { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList })(Form.create({ name: 'modify-content' })(ModifyContent))));
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchCompanyGroup, fetchFileData, fetchFileList, fetchUsersList }))(Form.create({ name: 'modify-content' })(ModifyContent));
