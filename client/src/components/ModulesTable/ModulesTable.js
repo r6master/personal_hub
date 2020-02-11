@@ -53,7 +53,11 @@ class ModulesTable extends Component {
         rowKey={({ id }) => id}
         rowSelection={rowSelection}
         size='middle'
-        style={{ marginBottom: '1em', width: '70%' }}
+        style={{
+          boxShadow: '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)',
+          marginBottom: '1em',
+          width: '70%'
+        }}
       />
     );
   }

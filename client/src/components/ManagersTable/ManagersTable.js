@@ -72,7 +72,7 @@ class ManagersTable extends Component {
         isLoading={this.props.isLoading || this.state.isDeleting}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#fdfcfc' },
+          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
           maxBodyHeight: '15vh',
           minBodyHeight: '15vh',
           padding: 'dense',

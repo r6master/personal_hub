@@ -205,7 +205,7 @@ class Users extends Component {
           }}
           options={{
             draggable: false,
-            headerStyle: { backgroundColor: '#fdfcfc' },
+            headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
             maxBodyHeight: '50vh',
             minBodyHeight: '50vh',
             search: true,

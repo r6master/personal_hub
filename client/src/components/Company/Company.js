@@ -206,13 +206,14 @@ class Company extends Component {
             data={data}
             options={{
               draggable: false,
-              headerStyle: { backgroundColor: '#fdfcfc' },
+              headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
               maxBodyHeight: '35vh',
               minBodyHeight: '35vh',
               padding: 'dense',
               paginationType: 'stepped',
               rowStyle: rowData => ({
-                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#ebedf7' : '#ffffff',
+                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
+                borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
                 height: '4em'
               }),
               search: false

@@ -6,7 +6,7 @@
 
 .Avatar {
   cursor: pointer;
-  background-color: #5856d6;
+  background-color: #3f51b5;
   transition: transform 0.3s ease-out;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .SetupButton:hover {
-  color: #5856d6 !important;
+  color: #3f51b5 !important;
 }
 
 .IconContainer {

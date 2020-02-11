@@ -72,13 +72,14 @@ class ContentsTable extends Component {
         }}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#fdfcfc' },
+          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
           maxBodyHeight: '60vh',
           minBodyHeight: '60vh',
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#ebedf7' : '#ffffff'
+            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e6ebf5' : '#ffffff',
+            borderLeft: (rowData && rowData.tableData.id === this.props.selectedRow) ? '0.3em solid #3f51b5' : 'none',
           }),
           search: true
         }}

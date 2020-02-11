@@ -278,7 +278,7 @@ class ModifyContent extends Component {
         data={data}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#fdfcfc' },
+          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
           minBodyHeight: '20vh',
           maxBodyHeight: '20vh',
           search: false,
