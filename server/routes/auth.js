@@ -30,7 +30,7 @@ module.exports = app => {
   });
 
   app.post('/api/signup', async (req, res, next) => {
-    const { email, password, first_name, last_name, image_url } = req.body;
+    const { email, password, first_name, last_name, image_url, image_type } = req.body;
     try {
       // Check if email is already in use
       const user = await query.get_user_by_value('email', email);
@@ -42,15 +42,28 @@ module.exports = app => {
             return next(err);
           } else {
             try {
+              // Create profile image file
+              let base64Data;
+              let extension;
+
+              if (image_type === 'image/png') {
+                base64Data = image_url.replace(/^data:image\/png;base64,/, '');
+                extension = 'png';
+              } else if (image_type === 'image/jpg') {
+                base64Data = image_url.replace(/^data:image\/jpg;base64,/, '');
+                extension = 'jpg';
+              } else {
+                base64Data = image_url.replace(/^data:image\/jpeg;base64,/, '');
+                extension = 'jpeg';
+              }
+
+              const dir = path.join(__dirname, `../../client/public/profile/${email}.${extension}`);
+
+              fs.writeFileSync(dir, base64Data, 'base64');
+
               // Create new user into users table
               const new_user = await query.create_user(email, hash, first_name, last_name);
               const { id } = new_user.rows[0];
-
-              // Create profile image file
-              const base64Data = image_url.replace(/^data:image\/png;base64,/, '');
-              const dir = path.join(__dirname, `../../client/src/assets/profile/${email}.png`);
-
-              fs.writeFileSync(dir, base64Data, 'base64');
 
               // Issue token after signup
               jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {

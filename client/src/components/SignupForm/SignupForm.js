@@ -40,6 +40,7 @@ class SignupForm extends Component {
       isUploading: false,
       imagePath: null,
       imageUrl: null,
+      imageType: null,
       uploadProgress: 0
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -62,7 +63,8 @@ class SignupForm extends Component {
           password: password.trim(),
           first_name: first_name.trim(),
           last_name: last_name.trim(),
-          image_url: this.state.imageUrl
+          image_url: this.state.imageUrl,
+          image_type: this.state.imageType
         };
 
         try {
@@ -100,6 +102,7 @@ class SignupForm extends Component {
       getBase64(info.file.originFileObj, imageUrl => (
         this.setState({
           imageUrl,
+          imageType: info.file.type,
           isUploading: false,
         })
       ));
