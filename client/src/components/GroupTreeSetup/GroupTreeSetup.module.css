@@ -72,3 +72,11 @@
     background-color: #fff; 
     border-radius: 8px; 
 } 
+
+.NoGroupResult {
+  margin: auto;
+}
+
+.CompanyDropdown {
+  width: 15em;
+}

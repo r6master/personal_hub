@@ -6,6 +6,7 @@ import ContentDetail from '../ContentDetail';
 import { fetchFileList, resetFileData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
+import styles from './Contents.module.css';
 
 const { TabPane } = Tabs;
 
@@ -65,7 +66,7 @@ class Contents extends Component {
             ))}
           </Tabs>
         </Col>
-        <Col xl={6} lg={8} md={8} sm={12} xs={24} style={{ position: 'sticky', top: '6.6em' }}>
+        <Col xl={6} lg={8} md={8} sm={12} xs={24} className={styles.ContentDetailCard}>
           <ContentDetail />
         </Col>
       </Row>

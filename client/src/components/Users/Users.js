@@ -55,10 +55,10 @@ class Users extends Component {
           initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
         })(
           <Select
+            className={styles.CompanySelect}
             disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
             showSearch
             notFoundContent={null}
-            style={{ width: '15em' }}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             onSelect={async value => {
               this.setState({ companyId: parseInt(value), isFetching: true });
@@ -153,11 +153,12 @@ class Users extends Component {
               />
               <Divider type='vertical' />
               <Popconfirm
-                title={`Are you sure you want to remove ${data.first_name} from the company?`}
-                placement='left'
-                okText='Yes'
                 cancelText='No'
                 icon={<Icon type='question-circle-o' />}
+                okText='Yes'
+                okType='danger'
+                placement='left'
+                title={`Are you sure you want to remove ${data.first_name} from the company?`}
                 onConfirm={async () => {
                   try {
                     await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
@@ -169,9 +170,10 @@ class Users extends Component {
                 }}
               >
                 <Button
-                  type='danger'
+                  ghost
                   icon='delete'
                   shape='circle'
+                  type='danger'
                 />
               </Popconfirm>
             </>

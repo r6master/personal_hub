@@ -1,0 +1,20 @@
+.RoleDropdown {
+  width: 8em !important;
+}
+
+.Input {
+  width: 20em !important;
+}
+
+.Breadcrumb {
+  font-size: 1.1em;
+  margin-bottom: 1em;
+}
+
+.SaveForm {
+  margin-top: 1em;
+}
+
+.SaveButton {
+  margin-right: 0.5em;
+}

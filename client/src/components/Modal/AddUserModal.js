@@ -74,9 +74,9 @@ class AddUserModal extends Component {
         })(
           <Input
             autoComplete='off'
+            className={styles.UserInput}
             onFocus={e => e.target.select()}
             prefix={<Icon type='search' />}
-            style={{ width: '15rem', marginRight: '1rem' }}
           />
         )}
       </Form.Item>
@@ -92,8 +92,8 @@ class AddUserModal extends Component {
         })(
           <Select
             showSearch
+            className={styles.UserRoleDropdown}
             notFoundContent={null}
-            style={{ width: '15rem' }}
           >
             <Option value={3}>CREATOR</Option>
             <Option value={4}>VIEWER</Option>
@@ -115,8 +115,8 @@ class AddUserModal extends Component {
           initialValue: group_level[`level_${index + 1}_data`].length > 0 ? group_level[`level_${index + 1}_data`][0].id : null
         })(
           <Select
+            className={styles.UserInput}
             notFoundContent={null}
-            style={{ width: '15rem', marginRight: '1rem' }}
             onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
           >
             <Option value={null}>None</Option>
@@ -150,11 +150,11 @@ class AddUserModal extends Component {
           </div>
           <Form.Item>
             <Button
+              className={styles.ModalBtn}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
               type='primary'
-              style={{ marginRight: '0.5em' }}
             >
               Add
             </Button>

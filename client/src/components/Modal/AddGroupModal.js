@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Button, Input, Form, Modal, message } from 'antd';
+import styles from './Modal.module.css';
 
 const TOKEN = localStorage.getItem('token');
 
@@ -60,31 +61,31 @@ class AddGroupModal extends Component {
         <div>
           <p>Level: {this.props.level}</p>
           {this.props.parentLevel ? (
-            <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+            <ul className={styles.GroupList}>
               Parent: {this.props.parentLevel.name}
             </ul>
           ) : null}
           <Form onSubmit={this.handleNewFormSubmit}>
             <Form.Item>
               {getFieldDecorator('newLevel', {
-                rules: [{ required: true, message: 'Please enter the name!' }]
+                rules: [{ required: true, message: 'Level name is required' }]
               })(
                 <Input
                   autoFocus
+                  className={styles.GroupInput}
                   type='text'
                   placeholder='Name'
                   autoComplete='off'
-                  style={{ width: '15rem' }}
                 />
               )}
             </Form.Item>
             <Form.Item>
               <Button
+                className={styles.ModalBtn}
                 htmlType='submit'
                 icon='plus'
                 loading={this.state.isSubmitting}
                 type='primary'
-                style={{ marginRight: '0.5em' }}
               >
                 Add
               </Button>

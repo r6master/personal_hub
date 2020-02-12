@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Button, Icon, Input, message, Popconfirm, Form } from 'antd';
 import { fetchUsersList } from '../../actions';
+import styles from './ManagersTable.module.css';
 
 const TOKEN = localStorage.getItem('token');
 const { Search } = Input;
@@ -90,6 +91,7 @@ class ManagersTable extends Component {
         })(
           <Search
             autoComplete='off'
+            className={styles.Input}
             enterButton={
               (
                 <Button
@@ -100,7 +102,6 @@ class ManagersTable extends Component {
               )}
             placeholder='Type email'
             prefix={<Icon type='mail' />}
-            style={{ width: '15rem' }}
             onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
             onSearch={async value => {
               this.setState({ isAdding: true });

@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Modal, message } from 'antd';
 import axios from 'axios';
+import styles from './Modal.module.css';
 
 const TOKEN = localStorage.getItem('token');
 
@@ -31,20 +32,20 @@ class DeleteGroupModal extends Component {
         <p>Level: {level}</p>
         <p>Name: {name}</p>
         {parentData.length > 0 ? (
-          <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+          <ul className={styles.GroupList}>
             Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
           </ul>
         ) : null}
         {childrenData.length > 0 ? (
-          <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+          <ul className={styles.GroupList}>
             Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
           </ul>
         ) : null}
         <Button
+          className={styles.ModalBtn}
           loading={this.state.isDeleting}
           icon='delete'
           type='danger'
-          style={{ marginRight: '0.5em' }}
           onClick={async () => {
             try {
               this.setState({ isDeleting: true });

@@ -127,7 +127,6 @@ class App extends Component {
                         status='error'
                         title='Page Not Found'
                         subTitle='The page you are trying to access is not found'
-                        style={{ margin: 'auto' }}
                       />
                     )}
                   />

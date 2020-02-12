@@ -46,9 +46,8 @@ export default ChildComponent => {
       return (
         <Result
           status='error'
-          title='Access Denied'
           subTitle='You are not authorized to access this page.'
-          style={{ margin: 'auto' }}
+          title='Access Denied'
           extra={
             <Button
               type='primary'

@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Icon, Modal, message } from 'antd';
 import { fetchFileList } from '../../actions';
+import styles from './Modal.module.css';
 
 const TOKEN = localStorage.getItem('token');
 
@@ -34,10 +35,10 @@ class DeleteContentModal extends Component {
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
           <p>Name: {data.name}</p>
           <Button
+            className={styles.ModalBtn}
             icon='delete'
             loading={this.state.isDeleting}
             type='danger'
-            style={{ marginRight: '0.5em' }}
             onClick={async () => {
               try {
                 this.setState({ isDeleting: true });

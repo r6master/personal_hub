@@ -176,9 +176,9 @@ class GroupSetup extends Component {
     if (!is_fetching && data.length === 0) {
       return (
         <Result
+          className={styles.NoGroupResult}
           status='warning'
           title='Company group has not been set up. Please contact the system administrator.'
-          style={{ margin: 'auto' }}
         />
       );
     }
@@ -266,7 +266,8 @@ class GroupSetup extends Component {
             }}
           />
           <Divider type='vertical' />
-          < Button
+          <Button
+            ghost
             icon='delete'
             type='danger'
             onClick={() => {
@@ -295,6 +296,7 @@ class GroupSetup extends Component {
         })(
           <Select
             showSearch
+            className={styles.CompanyDropdown}
             disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             notFoundContent={null}
@@ -302,7 +304,6 @@ class GroupSetup extends Component {
               this.fetchGroupData(company_id);
               this.setState({ selectedCompanyId: company_id });
             }}
-            style={{ width: '15em' }}
           >
             {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
@@ -321,25 +322,25 @@ class GroupSetup extends Component {
         <div className={styles.Container}>
           {this.renderGroupLevelCard()}
           <AddGroupModal
-            visible={addModalOpen}
             level={currentlyOpenLevel}
             parentLevel={parentLevel}
             selectedCompanyId={this.state.selectedCompanyId}
             onOk={() => this.setState({ addModalOpen: false })}
             onCancel={() => this.setState({ addModalOpen: false })}
             onAddSuccess={() => this.handleAddSuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
+            visible={addModalOpen}
           />
           <ModifyGroupModal
-            visible={modifyModalOpen}
             onOk={() => this.setState({ modifyModalOpen: false })}
             onCancel={() => this.setState({ modifyModalOpen: false })}
             onModifySuccess={() => this.handleModifySuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
+            visible={modifyModalOpen}
           />
           <DeleteGroupModal
-            visible={deleteModalOpen}
             onOk={() => this.setState({ deleteModalOpen: false })}
             onCancel={() => this.setState({ deleteModalOpen: false })}
             onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
+            visible={deleteModalOpen}
           />
         </div>
       </>

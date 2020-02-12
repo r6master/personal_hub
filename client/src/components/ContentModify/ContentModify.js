@@ -10,6 +10,7 @@ import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import AssignGroupModal from '../Modal/AssignGroupModal';
 import Loader from '../Loader';
+import styles from './ContentModify.module.css';
 
 const { Option } = Select;
 const { Search, TextArea } = Input;
@@ -151,8 +152,8 @@ class ModifyContent extends Component {
           key: 'role',
           render: ({ user_id, first_name, role }) => (
             <Select
+              className={styles.RoleDropdown}
               defaultValue={role}
-              style={{ width: '8rem' }}
               onSelect={async value => {
                 try {
                   await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
@@ -210,8 +211,8 @@ class ModifyContent extends Component {
                 initialValue: data.privacy_level
               })(
                 <Select
+                  className={styles.Input}
                   notFoundContent={null}
-                  style={{ width: '20rem', marginRight: '1rem' }}
                   onSelect={value => value === 'GROUP' ? this.setState({ isVisible: true }) : null}
                 >
                   {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
@@ -225,10 +226,10 @@ class ModifyContent extends Component {
               {getFieldDecorator('custom_auth_users', {})(
                 <Search
                   autoComplete='off'
+                  className={styles.Input}
                   enterButton={<Button icon='plus' type='primary' />}
                   placeholder='Type email'
                   prefix={<Icon type='mail' />}
-                  style={{ width: '20rem' }}
                   onFocus={e => e.target.select()}
                   onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
                   onSearch={async value => {
@@ -294,7 +295,7 @@ class ModifyContent extends Component {
   renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type) {
     return (
       <div>
-        <Breadcrumb style={{ fontSize: '1rem', marginBottom: '1rem' }}>
+        <Breadcrumb className={styles.Breadcrumb}>
           <Breadcrumb.Item>
             <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
           </Breadcrumb.Item>
@@ -309,7 +310,7 @@ class ModifyContent extends Component {
               <Input
                 autoComplete='off'
                 autoFocus
-                style={{ width: '20rem' }}
+                className={styles.Input}
                 type='text'
               />
             )}
@@ -320,7 +321,7 @@ class ModifyContent extends Component {
             })(
               <TextArea
                 autoComplete='off'
-                style={{ width: '20rem' }}
+                className={styles.Input}
                 type='text'
               />
             )}
@@ -329,12 +330,12 @@ class ModifyContent extends Component {
           {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
             ? null
             : (
-              <Form.Item style={{ marginTop: '1rem' }}>
+              <Form.Item className={styles.SaveForm}>
                 <Button
+                  className={styles.SaveButton}
                   htmlType='submit'
                   icon='save'
                   loading={this.state.isSubmitting}
-                  style={{ marginRight: '0.5em' }}
                   type='primary'
                 >
                   Save
@@ -362,7 +363,6 @@ class ModifyContent extends Component {
         status='error'
         title='Access Denied'
         subTitle='You do not have access to modify this content. Please go back to the list'
-        style={{ margin: 'auto' }}
         extra={
           <Button
             type='primary'

@@ -41,6 +41,7 @@ class FileData extends Component {
         Modify
       </Button>,
       <Button
+        ghost
         icon='delete'
         type='danger'
         onClick={() => this.setState({ deleteContentModalVisible: true })}

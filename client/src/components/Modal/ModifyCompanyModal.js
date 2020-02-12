@@ -2,6 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, message, Modal, Input } from 'antd';
+import styles from './Modal.module.css';
 
 const TOKEN = localStorage.getItem('token');
 const TextArea = Input;
@@ -61,7 +62,7 @@ class ModifyCompanyModal extends Component {
               <Input
                 autoComplete='off'
                 autoFocus
-                style={{ width: '20rem' }}
+                className={styles.ModifyCompanyInput}
                 type='text'
               />
             )}
@@ -72,7 +73,7 @@ class ModifyCompanyModal extends Component {
             })(
               <Input
                 autoComplete='off'
-                style={{ width: '20rem' }}
+                className={styles.ModifyCompanyInput}
                 type='text'
               />
             )}
@@ -83,18 +84,18 @@ class ModifyCompanyModal extends Component {
             })(
               <TextArea
                 autoComplete='off'
-                style={{ width: '20rem' }}
+                className={styles.ModifyCompanyInput}
                 type='text'
               />
             )}
           </Form.Item>
           <Form.Item>
             <Button
+              className={styles.ModalBtn}
               disabled={!isFieldsTouched()}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
-              style={{ marginRight: '0.5em' }}
               type='primary'
             >
               Save

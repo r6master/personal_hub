@@ -190,6 +190,8 @@ class Company extends Component {
     }
 
     if (data) {
+      const style = { 'marginBottom': '2em', 'marginTop': '1em' };
+
       return (
         <>
           <MaterialTable
@@ -202,6 +204,7 @@ class Company extends Component {
                 onClick: () => this.setState({ addModalVisible: true })
               }
             ]}
+            className={styles.CompanyTable}
             columns={columns}
             data={data}
             options={{
@@ -209,12 +212,11 @@ class Company extends Component {
               headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
               maxBodyHeight: '35vh',
               minBodyHeight: '35vh',
-              padding: 'dense',
               paginationType: 'stepped',
               rowStyle: rowData => ({
                 backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
                 borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
-                height: '4em'
+                height: '5em'
               }),
               search: false
             }}
@@ -228,7 +230,7 @@ class Company extends Component {
                 selectedRow: tableData.id
               });
             }}
-            style={{ marginBottom: '2em', marginTop: '1em' }}
+            style={style}
             title={<h1><Icon type='cluster' /> List of Companies</h1>}
           />
           <Row gutter={24}>

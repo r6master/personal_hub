@@ -55,3 +55,11 @@
   flex-direction: column;
   align-items: center;
 }
+
+.ModuleImage {
+  object-fit: contain;
+}
+
+.Logo {
+  mix-blend-mode: multiply;
+}

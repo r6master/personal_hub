@@ -44,10 +44,10 @@ class Home extends Component {
               cover={(
                 <img
                   alt='menu'
+                  className={styles.ModuleImage}
                   src={image}
                   width={260}
                   height={260}
-                  style={{ objectFit: 'contain' }}
                 />
               )}
               onClick={() => {
@@ -75,7 +75,6 @@ class Home extends Component {
         <Result
           status='warning'
           title='No modules were found. Please contact your system administrator'
-          style={{ margin: 'auto' }}
         />
       );
     }
@@ -128,8 +127,8 @@ class Home extends Component {
         <div className={styles.LogoContainer}>
           <img
             alt='logo'
+            className={styles.Logo}
             src={logo}
-            style={{ mixBlendMode: 'multiply' }}
           />
           <h1 className={styles.Header}>Make Workforce Smarter</h1>
         </div>

@@ -82,7 +82,7 @@ class ModifyUserModal extends Component {
             <Select
               disabled
               showArrow={false}
-              style={{ width: '15rem', marginRight: '1rem' }}
+              className={styles.UserInput}
             >
               <Option value={data.id}>{data.email}</Option>
             </Select>
@@ -105,8 +105,8 @@ class ModifyUserModal extends Component {
             initialValue: data.role === 'VIEWER' ? 4 : data.role === 'CREATOR' ? 3 : data.role === 'MANAGER' ? 2 : 'ADMIN'
           })(
             <Select
+              className={styles.UserRoleDropdown}
               disabled={data.role === 'ADMIN' || data.role === 'MANAGER'}
-              style={{ width: '15rem' }}
             >
               {data.role === 'MANAGER' ? <Option value={2}>MANAGER</Option> : null}
               <Option value={3}>CREATOR</Option>
@@ -136,10 +136,10 @@ class ModifyUserModal extends Component {
               initialValue: levelData ? levelData.id : null
             })(
               <Select
+                className={styles.UserInput}
                 disabled={data.role === 'ADMIN'}
                 notFoundContent={null}
                 onSelect={value => this.handleGroupLevelDropdownSelect(index + 1, value)}
-                style={{ width: '15rem', marginRight: '1rem' }}
               >
                 <Option value={null}>None</Option>
                 {group_level[`level_${index + 1}_data`].map(({ id, name }, index) => <Option key={index} value={id}>{name}</Option>)}
@@ -176,11 +176,11 @@ class ModifyUserModal extends Component {
           </div>
           <Form.Item>
             <Button
+              className={styles.ModalBtn}
               disabled={!isFieldsTouched()}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
-              style={{ marginRight: '0.5em' }}
               type='primary'
             >
               Save

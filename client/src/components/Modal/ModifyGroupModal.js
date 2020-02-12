@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Input, Form, Modal, message } from 'antd';
 import axios from 'axios';
+import styles from './Modal.module.css';
 
 const TOKEN = localStorage.getItem('token');
 
@@ -57,38 +58,38 @@ class ModifyGroupModal extends Component {
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item>
             {getFieldDecorator('name', {
-              rules: [{ required: true, message: 'Please enter the name!' }],
+              rules: [{ required: true, message: 'Level name is required' }],
               initialValue: this.props.group_level.selected_group_level_item.name
             })(
               <Input
                 autoFocus
+                className={styles.GroupInput}
                 type='text'
                 placeholder='Name'
                 autoComplete='off'
-                style={{ width: '15rem' }}
               />
             )}
           </Form.Item>
           <div>
             {parentData.length > 0 ? (
-              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+              <ul className={styles.GroupList}>
                 Parent: {parentData.map(({ id, name }) => <li key={id}>{name}</li>)}
               </ul>
             ) : null}
             {childrenData.length > 0 ? (
-              <ul style={{ padding: 0, listStylePosition: 'inside' }}>
+              <ul className={styles.GroupList}>
                 Children: {childrenData.map(({ id, name }) => <li key={id}>{name}</li>)}
               </ul>
             ) : null}
           </div>
           <Form.Item>
             <Button
+              className={styles.ModalBtn}
               disabled={!isFieldsTouched()}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
               type='primary'
-              style={{ marginRight: '0.5em' }}
             >
               Save
             </Button>
