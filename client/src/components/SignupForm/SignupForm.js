@@ -61,7 +61,8 @@ class SignupForm extends Component {
           email: email.toLowerCase().trim(),
           password: password.trim(),
           first_name: first_name.trim(),
-          last_name: last_name.trim()
+          last_name: last_name.trim(),
+          image_url: this.state.imageUrl
         };
 
         try {
@@ -102,8 +103,6 @@ class SignupForm extends Component {
           isUploading: false,
         })
       ));
-
-      console.log(info);
     }
   };
 

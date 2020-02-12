@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -28,7 +30,7 @@ module.exports = app => {
   });
 
   app.post('/api/signup', async (req, res, next) => {
-    const { email, password, first_name, last_name } = req.body;
+    const { email, password, first_name, last_name, image_url } = req.body;
     try {
       // Check if email is already in use
       const user = await query.get_user_by_value('email', email);
@@ -43,6 +45,12 @@ module.exports = app => {
               // Create new user into users table
               const new_user = await query.create_user(email, hash, first_name, last_name);
               const { id } = new_user.rows[0];
+
+              // Create profile image file
+              const base64Data = image_url.replace(/^data:image\/png;base64,/, '');
+              const dir = path.join(__dirname, `../../client/src/assets/profile/${email}.png`);
+
+              fs.writeFileSync(dir, base64Data, 'base64');
 
               // Issue token after signup
               jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
