@@ -5,3 +5,8 @@
 .Input {
   width: 15rem;
 }
+
+.FormContainer {
+  display: flex;
+  justify-content: space-around;
+}
