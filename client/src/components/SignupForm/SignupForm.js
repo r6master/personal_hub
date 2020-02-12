@@ -1,8 +1,29 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Icon, Input } from 'antd';
+import { Button, Form, Icon, Input, Upload, message, Progress } from 'antd';
 import { userSignup, resetAuthMessage } from '../../actions';
 import styles from './SignupForm.module.css';
+
+function getBase64(img, callback) {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  reader.readAsDataURL(img);
+}
+
+function beforeUpload(file) {
+  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
+  const isLt2M = file.size / 1024 / 1024 < 2;
+
+  if (!isJpgOrPng) {
+    message.error('You can only upload JPG/PNG file!');
+  }
+
+  if (!isLt2M) {
+    message.error('Image must smaller than 2MB!');
+  }
+
+  return isJpgOrPng || isLt2M;
+}
 
 const FIELDS = [
   { type: 'email', placeholder: 'Email', name: 'email', icon: 'mail' },
@@ -15,7 +36,11 @@ class SignupForm extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isSubmitting: false
+      isSubmitting: false,
+      isUploading: false,
+      imagePath: null,
+      imageUrl: null,
+      uploadProgress: 0
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -44,6 +69,26 @@ class SignupForm extends Component {
     });
   };
 
+  handleUploadChange = info => {
+    if (info.file.status === 'uploading') {
+      this.setState({
+        isUploading: true,
+        uploadProgress: info.file.percent
+      });
+    }
+
+    if (info.file.status === 'done') {
+      getBase64(info.file.originFileObj, imageUrl => (
+        this.setState({
+          imageUrl,
+          isUploading: false,
+        })
+      ));
+
+      console.log(info);
+    }
+  };
+
   renderInputFields(getFieldDecorator) {
     return FIELDS.map(({ type, placeholder, name, icon }) => (
       <Form.Item key={name}>
@@ -67,8 +112,47 @@ class SignupForm extends Component {
     ));
   }
 
+  renderUploader() {
+    const UploadButton = (
+      <div>
+        <Icon type={this.state.isUploading ? 'loading' : 'picture'} />
+        <p>{this.state.isUploading ? 'Please wait...' : 'Upload'}</p>
+      </div>
+    );
+
+    return (
+      <Upload
+        action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
+        beforeUpload={beforeUpload}
+        listType='picture-card'
+        name='profile-pic'
+        onChange={this.handleUploadChange}
+        showUploadList={false}
+      >
+        {this.state.imageUrl ? <img src={this.state.imageUrl} alt='profile' style={{ width: '100%' }} /> : UploadButton}
+      </Upload>
+    );
+  }
+
+  renderUploadProgress() {
+    if (this.state.isUploading) {
+      return (
+        <Progress
+          percent={this.state.uploadProgress}
+          showInfo={false}
+          size='small'
+          status='active'
+          strokeColor='#3f51b5'
+        />
+      );
+    }
+
+    return null;
+  }
+
   render() {
     const { getFieldDecorator, getFieldError, isFieldTouched } = this.props.form;
+
     FIELDS.forEach(({ name }) => {
       if (isFieldTouched(name) && getFieldError(name)) {
         this.props.resetAuthMessage();
@@ -76,20 +160,29 @@ class SignupForm extends Component {
     });
 
     return (
-      <Form onSubmit={this.handleFormSubmit}>
-        {this.renderInputFields(getFieldDecorator, getFieldError)}
-        <Form.Item>
-          <Button
-            className={styles.SignupButton}
-            htmlType='submit'
-            icon='user-add'
-            loading={this.state.isSubmitting}
-            type='primary'
-          >
-            Sign Up
-          </Button>
-          <Button icon='close' onClick={this.props.onClose}>Cancel</Button>
-        </Form.Item>
+      <Form
+        className={styles.FormContainer}
+        onSubmit={this.handleFormSubmit}
+      >
+        <div>
+          {this.renderInputFields(getFieldDecorator, getFieldError)}
+          <Form.Item>
+            <Button
+              className={styles.SignupButton}
+              htmlType='submit'
+              icon='user-add'
+              loading={this.state.isSubmitting}
+              type='primary'
+            >
+              Sign Up
+            </Button>
+            <Button icon='close' onClick={this.props.onClose}>Cancel</Button>
+          </Form.Item>
+        </div>
+        <div>
+          {this.renderUploader()}
+          {this.renderUploadProgress()}
+        </div>
       </Form>
     );
   }
