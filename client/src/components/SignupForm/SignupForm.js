@@ -143,13 +143,14 @@ class SignupForm extends Component {
   renderUploader() {
     const UploadButton = (
       <div>
-        <Icon type={this.state.isUploading ? 'loading' : 'picture'} />
+        <Icon type={this.state.isUploading ? 'loading' : 'upload'} />
         <p>{this.state.isUploading ? 'Please wait...' : 'Upload'}</p>
       </div>
     );
 
     return (
       <Upload
+      className={styles.ProfilePic}
         action='https://www.mocky.io/v2/5e43befc31000024413b0133'
         beforeUpload={beforeUpload}
         listType='picture-card'
