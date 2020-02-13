@@ -150,7 +150,6 @@ class SignupForm extends Component {
 
     return (
       <Upload
-      className={styles.ProfilePic}
         action='https://www.mocky.io/v2/5e43befc31000024413b0133'
         beforeUpload={beforeUpload}
         listType='picture-card'
