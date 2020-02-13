@@ -1,24 +1,12 @@
 .UserInfoContainer {
-  display: flex;
+  width: 22em;
+  padding: 1em;
 }
 
 .UserAvatar {
-  margin-right: 0.2em !important;
-  background-color: #3f51b5 !important;
+  margin-bottom: 0.1em !important;
 }
 
-.LogoutBtn {
-  margin-bottom: 2em;
-}
-
-.InfoContainer {
-  position: relative;
-}
-
-.ReloadContainer {
-  display: flex;
-}
-
-.ReloadButton {
-  margin-left: 1em;
+.AvatarContainer {
+  text-align: center;
 }

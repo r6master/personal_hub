@@ -10,16 +10,13 @@ class Profile extends Component {
 
     if (data) {
       return (
-        <div className={styles.InfoContainer}>
-          <p>User ID: {data.id}</p>
+        <div>
           <p>Email: {data.email}</p>
-          <p>First Name: {data.first_name}</p>
-          <p>Last Name: {data.last_name}</p>
+          <p>ID: {data.id}</p>
           <p>Company: {data.company_name || 'N/A'}</p>
           <p>Role: {data.role || 'N/A'}</p>
           <Button
             block
-            className={styles.LogoutBtn}
             icon='logout'
             type='danger'
             onClick={async () => {
@@ -38,13 +35,18 @@ class Profile extends Component {
   }
 
   render() {
+    const { data } = this.props.current_user;
+
     return (
       <div className={styles.UserInfoContainer}>
-        <Avatar
-          className={styles.UserAvatar}
-          icon='user'
-          size={200}
-        />
+        <div className={styles.AvatarContainer}>
+          <Avatar
+            className={styles.UserAvatar}
+            icon='user'
+            size={200}
+          />
+          <h3>{data.first_name} {data.last_name}</h3>
+        </div>
         {this.renderUserInfo()}
       </div>
     );
