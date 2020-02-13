@@ -75,20 +75,6 @@ export const fetchUsersList = () => async dispatch => {
   }
 };
 
-export const fetchUser = email => async dispatch => {
-  dispatch({ type: types.FETCH_USER_REQUEST, payload: true });
-  try {
-    const request = await axios.get(`/api/user?email=${email}`, AUTHORIZATION_HEADER);
-    dispatch({ type: types.FETCH_USER_SUCCESS, payload: request.data });
-  } catch (err) {
-    dispatch({ type: types.FETCH_USER_FAIL, payload: err });
-  }
-};
-
-export const resetUserData = () => ({
-  type: types.RESET_USER_DATA
-});
-
 export const saveWebsocketData = () => dispatch => {
   const socket = io.connect();
   dispatch({ type: types.SAVE_WEBSOCKET_DATA, payload: socket });
