@@ -34,6 +34,8 @@
         * `be3cda23-f2cc-4c33-9e40-10a6ffac5977`
     3. These folders represent each guid/type_id of the files.
     4. New files uploaded through CMS will be saved here.
+ 
+* ### Download [custom.css](/uploads/6c7674be6a3fbedcb0f19fc46f756707/custom.css) file    
 
 ## How to use
 1. Clone the repo onto your local machine.
@@ -41,6 +43,6 @@
 3. Run `npm install` inside the root folder.
 4. After installation has finished, type `cd client` on your command line to go into the client folder.
 5. Run `npm install` inside the client folder.
-6. After installation has finished, type `cd ..` to go back to the root folder.
-7. Run `npm run dev` to start the app.
+6. Put the [custom.css](/uploads/6c7674be6a3fbedcb0f19fc46f756707/custom.css) file inside `client/node_modules/antd/dist`.
+7. Go back to the root folder and run `npm run dev` command on your terminal to start the app.
 8. After a few seconds, a new internet window will open to `http://localhost:3000`.
