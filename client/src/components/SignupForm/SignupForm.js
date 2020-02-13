@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import axios from 'axios';
 import { Button, Form, Icon, Input } from 'antd';
-import { userSignup, resetAuthMessage } from '../../actions';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
@@ -15,9 +14,11 @@ class SignupForm extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      errorMsg: null,
       isSubmitting: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.resetFieldError = this.resetFieldError.bind(this);
   }
 
   componentWillUnmount() {
@@ -28,6 +29,7 @@ class SignupForm extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const { email, password, first_name, last_name } = value;
         const formData = {
           ...value,
@@ -36,17 +38,40 @@ class SignupForm extends Component {
           first_name: first_name.trim(),
           last_name: last_name.trim()
         };
-        this.setState({ isSubmitting: true });
-        this.props.userSignup(formData, () => {
+
+        try {
+          const request = await axios.post('/api/signup', formData);
+          const { data } = request;
+
+          localStorage.setItem('token', data.token);
+          this.setState({ isSubmitting: false });
+
           window.location.href = '/home';
-        });
+        } catch (err) {
+          const errorMsg = err.response.data;
+          this.setState({
+            errorMsg,
+            isSubmitting: false
+          });
+        }
       }
     });
   };
 
-  renderInputFields(getFieldDecorator) {
+  resetFieldError() {
+    this.setState({ errorMsg: null });
+  }
+
+  renderInputFields() {
+    const { getFieldDecorator, getFieldError } = this.props.form;
+
     return FIELDS.map(({ type, placeholder, name, icon }) => (
-      <Form.Item key={name}>
+      <Form.Item
+        hasFeedback
+        help={name === 'email' ? (this.state.errorMsg || getFieldError(name)) : getFieldError(name)}
+        key={name}
+        validateStatus={(name === 'email' && this.state.errorMsg) ? 'error' : getFieldError(name) ? 'error' : ''}
+      >
         {getFieldDecorator(name, {
           rules: [{
             required: true,
@@ -55,12 +80,13 @@ class SignupForm extends Component {
           }]
         })(
           <Input
-            type={type}
             autoComplete='off'
             className={styles.Input}
+            onChange={name === 'email' && this.resetFieldError}
             onFocus={e => e.target.select()}
             placeholder={placeholder}
             prefix={<Icon type={icon} />}
+            type={type}
           />
         )}
       </Form.Item>
@@ -68,16 +94,9 @@ class SignupForm extends Component {
   }
 
   render() {
-    const { getFieldDecorator, getFieldError, isFieldTouched } = this.props.form;
-    FIELDS.forEach(({ name }) => {
-      if (isFieldTouched(name) && getFieldError(name)) {
-        this.props.resetAuthMessage();
-      }
-    });
-
     return (
       <Form onSubmit={this.handleFormSubmit}>
-        {this.renderInputFields(getFieldDecorator, getFieldError)}
+        {this.renderInputFields()}
         <Form.Item>
           <Button
             className={styles.SignupButton}
@@ -95,10 +114,4 @@ class SignupForm extends Component {
   }
 }
 
-function mapStateToProps({ auth_message }) {
-  return {
-    auth_message
-  };
-}
-
-export default connect(mapStateToProps, { userSignup, resetAuthMessage })(Form.create({ name: 'signup' })(SignupForm));
+export default Form.create({ name: 'signup' })(SignupForm);

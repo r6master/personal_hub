@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import axios from 'axios';
 import { Avatar, Button } from 'antd';
-import { userLogout, fetchCurrentUserData } from '../../actions/index';
 import styles from './Profile.module.css';
 
 class Profile extends Component {
@@ -19,12 +19,14 @@ class Profile extends Component {
           <p>Role: {data.role || 'N/A'}</p>
           <Button
             block
+            className={styles.LogoutBtn}
             icon='logout'
             type='danger'
-            onClick={() => this.props.userLogout(() => {
-              window.location.href = '/'
-            })}
-            className={styles.LogoutBtn}
+            onClick={async () => {
+              await axios.get('/api/logout');
+              localStorage.removeItem('token');
+              window.location.href = '/';
+            }}
           >
             Logout
           </Button>
@@ -55,4 +57,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { userLogout, fetchCurrentUserData })(Profile);
+export default connect(mapStateToProps)(Profile);

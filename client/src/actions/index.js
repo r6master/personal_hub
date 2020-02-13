@@ -5,45 +5,6 @@ import * as types from './types';
 const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION_HEADER = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
-export const userSignup = (values, callback) => async dispatch => {
-  dispatch({ type: types.USER_SIGNUP_REQUEST, payload: true });
-  try {
-    const request = await axios.post('/api/signup', values);
-    const { data } = request;
-    dispatch({ type: types.USER_SIGNUP_SUCCESS, payload: data });
-    localStorage.setItem('token', data.token);
-    callback();
-  } catch (err) {
-    const { response: { data } } = err;
-    dispatch({ type: types.USER_SIGNUP_FAIL, payload: data });
-  }
-};
-
-export const userLogin = (values, callback) => async dispatch => {
-  dispatch({ type: types.USER_LOGIN_REQUEST, payload: true });
-  try {
-    const request = await axios.post('/api/login', values);
-    const { data } = request;
-    dispatch({ type: types.USER_LOGIN_SUCCESS, payload: data });
-    localStorage.setItem('token', data.token);
-    callback();
-  } catch (err) {
-    const { response: { data } } = err;
-    dispatch({ type: types.USER_LOGIN_FAIL, payload: data });
-  }
-};
-
-export const userLogout = callback => async dispatch => {
-  dispatch({ type: types.USER_LOGOUT });
-  localStorage.removeItem('token');
-  await axios.get('/api/logout');
-  callback();
-}
-
-export const resetAuthMessage = () => ({
-  type: types.RESET_AUTH_MESSAGE
-});
-
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
   try {

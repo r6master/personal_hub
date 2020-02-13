@@ -59,7 +59,7 @@ module.exports = app => {
         });
       } else {
         // Send error if email is already in use
-        const err = new Error('Email is already in use.');
+        const err = new Error('Email is already in use');
         err.statusCode = 422;
         return next(err);
       }
