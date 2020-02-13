@@ -1,6 +1,7 @@
 .ant-upload.ant-upload-select-picture-card {
   width: 13em !important;
   height: 13em !important;
+  background-color: #f2f2f7;
 }
 
 ::-webkit-scrollbar {
