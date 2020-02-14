@@ -28,3 +28,7 @@
 .CopyrightText {
   font-size: 0.7em;
 }
+
+.Logo {
+  mix-blend-mode: multiply;
+}
