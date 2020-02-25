@@ -28,12 +28,7 @@
     ```
 * ### Create files folder with subfolders
     1. On the root directory, create a folder named `files`.
-    2. Inside `files` folder, create 3 subfolders and name them as such:
-        * `9d3447fc-e4b5-4687-9f69-017cdee3a7b8`
-        * `651dfce3-7412-4982-b4de-0fcf27036609`
-        * `be3cda23-f2cc-4c33-9e40-10a6ffac5977`
-    3. These folders represent each guid/type_id of the files.
-    4. New files uploaded through CMS will be saved here.
+    2. New files uploaded through CMS will be saved here.
  
 * ### Download [custom.css](/uploads/6c7674be6a3fbedcb0f19fc46f756707/custom.css) file    
 
