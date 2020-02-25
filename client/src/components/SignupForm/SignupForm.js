@@ -11,7 +11,7 @@ function getBase64(img, callback) {
 
 function beforeUpload(file) {
   const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-  const isLt2M = file.size / 1024 / 1024 < 2;
+  const isLt2M = file.size < 2000000;
 
   if (!isJpgOrPng) {
     message.error('You can only upload PNG/JPG/JPEG file');

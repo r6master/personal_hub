@@ -15,9 +15,12 @@ const apiLimiter = rateLimit({
 require('./server/services/passport');
 require('./server/services/socket')(server);
 
+app.use(cors());
 app.use(helmet());
 app.use(helmet.frameguard({ action: 'deny' }));
-app.use(cors());
+app.use('/api/signup', express.json({
+  limit: '2mb'
+}));
 app.use(express.json());
 app.use('/api/login', apiLimiter);
 
