@@ -10,9 +10,7 @@
 
 # production
 /build
-/public/profile/*.png
-/public/profile/*.jpg
-/public/profile/*.jpeg
+/public/profile/*
 
 # misc
 .DS_Store
