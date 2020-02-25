@@ -10,6 +10,7 @@
 
 # production
 /build
+/public/profile/*
 
 # misc
 .DS_Store
