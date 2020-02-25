@@ -44,6 +44,7 @@ class Profile extends Component {
             className={styles.UserAvatar}
             icon='user'
             size={200}
+            src={data.profile_pic}
           />
           <h3>{data.first_name} {data.last_name}</h3>
         </div>

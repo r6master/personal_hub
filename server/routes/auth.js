@@ -5,6 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const macaddress = require('node-macaddress');
 const mobile = require('is-mobile');
+const { v4: uuidv4 } = require('uuid');
 const query = require('../query');
 
 module.exports = app => {
@@ -57,12 +58,14 @@ module.exports = app => {
                 extension = 'jpeg';
               }
 
-              const dir = path.join(__dirname, `../../client/public/profile/${email}.${extension}`);
+              const imageFile = `${uuidv4()}.${extension}`;
+              const dir = path.join(__dirname, `../../client/public/profile/${imageFile}`);
 
               fs.writeFileSync(dir, base64Data, 'base64');
 
               // Create new user into users table
-              const new_user = await query.create_user(email, hash, first_name, last_name);
+              const path_to_profile_pic = `profile/${imageFile}`;
+              const new_user = await query.create_user(email, hash, first_name, last_name, path_to_profile_pic);
               const { id } = new_user.rows[0];
 
               // Issue token after signup
