@@ -1,11 +1,9 @@
-const fs = require('fs');
-const path = require('path');
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const macaddress = require('node-macaddress');
 const mobile = require('is-mobile');
-const { v4: uuidv4 } = require('uuid');
+const createImageFile = require('../utils/createImageFile');
 const query = require('../query');
 
 module.exports = app => {
@@ -48,28 +46,7 @@ module.exports = app => {
           if (!image_url) {
             new_user = await query.create_user(email, hash, first_name, last_name);
           } else {
-            // Create profile image file if image was provided by user
-            let base64Data;
-            let extension;
-
-            if (image_type === 'image/png') {
-              base64Data = image_url.replace(/^data:image\/png;base64,/, '');
-              extension = 'png';
-            } else if (image_type === 'image/jpg') {
-              base64Data = image_url.replace(/^data:image\/jpg;base64,/, '');
-              extension = 'jpg';
-            } else {
-              base64Data = image_url.replace(/^data:image\/jpeg;base64,/, '');
-              extension = 'jpeg';
-            }
-
-            const imageFile = `${uuidv4()}.${extension}`;
-            const dir = path.join(__dirname, `../../client/public/profile/${imageFile}`);
-
-            fs.writeFileSync(dir, base64Data, 'base64');
-
-            // Create new user into users table with path to profile pic
-            const path_to_profile_pic = `/profile/${imageFile}`;
+            const path_to_profile_pic = createImageFile(image_type, image_url);
 
             new_user = await query.create_user(email, hash, first_name, last_name, path_to_profile_pic);
           }
