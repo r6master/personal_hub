@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button, Upload, Progress } from 'antd';
+import { Avatar, Button, Icon, Upload, Progress, Popconfirm } from 'antd';
 import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import { fetchCurrentUserData } from '../../actions';
 import styles from './Profile.module.css';
@@ -65,6 +65,11 @@ class Profile extends Component {
     }
   };
 
+  async handleDelete(id, profile_pic) {
+    await axios.put('/api/profile_pic', { id, profile_pic }, AUTHENTICATION);
+    this.props.fetchCurrentUserData();
+  }
+
   render() {
     const { data } = this.props.current_user;
     const { isUploading, uploadProgress } = this.state;
@@ -78,21 +83,43 @@ class Profile extends Component {
             size={200}
             src={data.profile_pic}
           />
-          <Upload
-            action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-            beforeUpload={beforeUpload}
-            className={styles.UploadButton}
-            name='profile-pic'
-            onChange={this.handleUploadChange}
-            showUploadList={false}
-          >
-            <Button
-              disabled={isUploading ? true : false}
-              icon={isUploading ? 'loading' : 'camera'}
-              size='large'
-              shape='circle'
-            />
-          </Upload>
+          <div className={styles.UploadButton}>
+            <Upload
+              action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+              beforeUpload={beforeUpload}
+              name='profile-pic'
+              onChange={this.handleUploadChange}
+              showUploadList={false}
+            >
+              <Button
+                disabled={isUploading ? true : false}
+                icon={isUploading ? 'loading' : 'camera'}
+                size='large'
+                shape='circle'
+              />
+            </Upload>
+            {!data.profile_pic
+              ? null
+              : (
+                <Popconfirm
+                  align={{ offset: [0, -1] }}
+                  icon={<Icon type='question-circle' />}
+                  title='Remove profile photo?'
+                  placement='bottomLeft'
+                  cancelText='No'
+                  okText='Yes'
+                  onConfirm={() => this.handleDelete(data.id, data.profile_pic)}
+                >
+                  <Button
+                    ghost
+                    icon='delete'
+                    size='large'
+                    shape='circle'
+                    type='danger'
+                  />
+                </Popconfirm>
+              )}
+          </div>
           <Progress
             className={styles.ProgressCircle}
             percent={uploadProgress}

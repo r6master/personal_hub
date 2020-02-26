@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const passport = require('passport');
 const query = require('../query');
 const createImageFile = require('../utils/createImageFile');
@@ -12,6 +14,19 @@ module.exports = app => {
     try {
       await query.update_profile_pic(id, path_to_profile_pic);
       return res.status(201).send('Profile picture has been updated successfully');
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.put('/api/profile_pic', AUTHENTICATE, async (req, res) => {
+    const { id, profile_pic } = req.body;
+    const dir = path.join(__dirname, `../../client/public/${profile_pic}`);
+
+    try {
+      await query.delete_profile_pic(id);
+      await fs.unlinkSync(dir);
+      return res.status(200).send('Profile picture has been removed successfully');
     } catch (err) {
       return res.status(400).send(err);
     }

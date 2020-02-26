@@ -12,6 +12,7 @@ const query = {
   get_user_by_value: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
   create_user: (email, password, first_name, last_name, profile_pic) => pool.query('INSERT INTO users (email, password, first_name, last_name, profile_pic) VALUES ($1, $2, $3, $4, $5) RETURNING *', [email, password, first_name, last_name, profile_pic]),
   update_profile_pic: (id, profile_pic) => pool.query('UPDATE users SET profile_pic = $2 WHERE id = $1', [id, profile_pic]),
+  delete_profile_pic: id => pool.query('UPDATE users SET profile_pic = NULL WHERE id = $1', [id]),
   remove_user_from_company: id => pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
   update_user_company_id: (company_id, id) => pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [company_id, id]),
   create_user_role: (user_id, company_id, role_id) => pool.query('INSERT INTO user_group_role (user_id, company_id, role_id) VALUES ($1, $2, $3)', [user_id, company_id, role_id]),
