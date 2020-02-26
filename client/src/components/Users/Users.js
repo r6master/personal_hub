@@ -78,12 +78,10 @@ class Users extends Component {
   }
 
   renderGroupColumn() {
-    return Array.from(Array(this.props.company_group.data.length)).map((_x, index) => {
-      return {
-        title: `Group L${index + 1}`,
-        field: `group_l${index + 1}`
-      };
-    });
+    return Array.from(Array(this.props.company_group.data.length)).map((_x, index) => ({
+      title: `Group L${index + 1}`,
+      field: `group_l${index + 1}`
+    }));
   }
 
   renderUsersTable() {
@@ -148,7 +146,7 @@ class Users extends Component {
         title: '',
         cellStyle: { width: '15%' },
         render: data => {
-          if (data.role === 'ADMIN' || data.id === this.props.current_user.data.id) {
+          if (data.role === 'ADMIN') {
             return null;
           }
 
@@ -160,31 +158,37 @@ class Users extends Component {
                 shape='circle'
                 onClick={() => this.setState({ modifyModalVisible: true, modifyItemData: data })}
               />
-              <Divider type='vertical' />
-              <Popconfirm
-                cancelText='No'
-                icon={<Icon type='question-circle-o' />}
-                okText='Yes'
-                okType='danger'
-                placement='left'
-                title={`Are you sure you want to remove ${data.first_name} from the company?`}
-                onConfirm={async () => {
-                  try {
-                    await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
-                    await this.props.fetchUsersList(this.state.companyId);
-                    message.success(`${data.first_name} has been removed from the company`);
-                  } catch (err) {
-                    message.error(err.response.data);
-                  }
-                }}
-              >
-                <Button
-                  ghost
-                  icon='delete'
-                  shape='circle'
-                  type='danger'
-                />
-              </Popconfirm>
+              {data.id === this.props.current_user.data.id
+                ? null
+                : (
+                  <>
+                    <Divider type='vertical' />
+                    <Popconfirm
+                      cancelText='No'
+                      icon={<Icon type='question-circle-o' />}
+                      okText='Yes'
+                      okType='danger'
+                      placement='left'
+                      title={`Are you sure you want to remove ${data.first_name} from the company?`}
+                      onConfirm={async () => {
+                        try {
+                          await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
+                          await this.props.fetchUsersList(this.state.companyId);
+                          message.success(`${data.first_name} has been removed from the company`);
+                        } catch (err) {
+                          message.error(err.response.data);
+                        }
+                      }}
+                    >
+                      <Button
+                        ghost
+                        icon='delete'
+                        shape='circle'
+                        type='danger'
+                      />
+                    </Popconfirm>
+                  </>
+                )}
             </>
           );
         }
