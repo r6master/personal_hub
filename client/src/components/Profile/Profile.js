@@ -69,7 +69,7 @@ class Profile extends Component {
             className={styles.UserAvatar}
             icon='user'
             size={200}
-            src={data.profile_pic}
+            src={`/${data.profile_pic}`}
           />
           <Upload
             action='https://www.mocky.io/v2/5e43befc31000024413b0133'
