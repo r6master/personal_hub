@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
+import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
 import MaterialTable from 'material-table';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
@@ -89,6 +89,15 @@ class Users extends Component {
   renderUsersTable() {
     const { data } = this.props.users;
     const COLUMNS = [
+      {
+        title: '',
+        render: ({ profile_pic }) => (
+          <Avatar
+            icon='user'
+            src={`/${profile_pic}`}
+          />
+        )
+      },
       {
         title: 'ID',
         field: 'id',
