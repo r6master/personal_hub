@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button } from 'antd';
+import { Avatar, Button, Upload } from 'antd';
 import styles from './Profile.module.css';
 
 class Profile extends Component {
@@ -46,6 +46,13 @@ class Profile extends Component {
             size={200}
             src={data.profile_pic}
           />
+          <Upload className={styles.UploadButton}>
+            <Button
+              icon='camera'
+              size='large'
+              shape='circle'
+            />
+          </Upload>
           <h3>{data.first_name} {data.last_name}</h3>
         </div>
         {this.renderUserInfo()}

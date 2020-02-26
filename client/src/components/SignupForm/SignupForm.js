@@ -99,7 +99,6 @@ class SignupForm extends Component {
     }
 
     if (info.file.status === 'done') {
-      console.log(info.file)
       getBase64(info.file.originFileObj, imageUrl => (
         this.setState({
           imageUrl,
