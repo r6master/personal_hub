@@ -1,33 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button, Upload, message } from 'antd';
+import { Avatar, Button, Upload } from 'antd';
+import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import { fetchCurrentUserData } from '../../actions';
 import styles from './Profile.module.css';
 
 const TOKEN = localStorage.getItem('token');
 const AUTHENTICATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
-
-function getBase64(img, callback) {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(img);
-}
-
-function beforeUpload(file) {
-  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-  const isLt2M = file.size < 2000000;
-
-  if (!isJpgOrPng) {
-    message.error('You can only upload PNG/JPG/JPEG file');
-  }
-
-  if (!isLt2M) {
-    message.error('Image size must be smaller than 2MB');
-  }
-
-  return isJpgOrPng && isLt2M;
-}
 
 class Profile extends Component {
   state = {

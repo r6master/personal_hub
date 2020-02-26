@@ -21,6 +21,9 @@ app.use(helmet.frameguard({ action: 'deny' }));
 app.use('/api/signup', express.json({
   limit: '2mb'
 }));
+app.use('/api/profile_pic', express.json({
+  limit: '2mb'
+}));
 app.use(express.json());
 app.use('/api/login', apiLimiter);
 
