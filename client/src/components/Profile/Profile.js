@@ -46,6 +46,8 @@ class Profile extends Component {
 
 
   handleUploadChange = info => {
+    const { data: { id, profile_pic } } = this.props.current_user;
+
     if (info.file.status === 'uploading') {
       this.setState({
         isUploading: true,
@@ -55,7 +57,7 @@ class Profile extends Component {
 
     if (info.file.status === 'done') {
       getBase64(info.file.originFileObj, async imageUrl => {
-        await axios.post('/api/profile_pic', { id: this.props.current_user.data.id, imageType: info.file.type, imageUrl }, AUTHENTICATION);
+        await axios.post('/api/profile_pic', { id, imageUrl, profile_pic, imageType: info.file.type }, AUTHENTICATION);
         this.setState({
           isUploading: false,
           uploadProgress: 0

@@ -7,7 +7,18 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
   app.post('/api/profile_pic', AUTHENTICATE, async (req, res) => {
-    const { id, imageType, imageUrl } = req.body;
+    const { id, imageType, imageUrl, profile_pic } = req.body;
+
+    if (profile_pic) {
+      const dir = path.join(__dirname, `../../client/public/${profile_pic}`);
+
+      try {
+        await query.delete_profile_pic(id);
+        await fs.unlinkSync(dir);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    }
 
     const path_to_profile_pic = createImageFile(imageType, imageUrl);
 
