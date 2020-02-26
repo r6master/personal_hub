@@ -94,7 +94,7 @@ class Users extends Component {
         render: ({ profile_pic }) => (
           <Avatar
             icon='user'
-            src={`/${profile_pic}`}
+            src={profile_pic}
           />
         )
       },

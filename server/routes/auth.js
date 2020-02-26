@@ -69,7 +69,7 @@ module.exports = app => {
             fs.writeFileSync(dir, base64Data, 'base64');
 
             // Create new user into users table with path to profile pic
-            const path_to_profile_pic = `profile/${imageFile}`;
+            const path_to_profile_pic = `/profile/${imageFile}`;
 
             new_user = await query.create_user(email, hash, first_name, last_name, path_to_profile_pic);
           }

@@ -28,7 +28,7 @@ module.exports = app => {
 
     fs.writeFileSync(dir, base64Data, 'base64');
 
-    const path_to_profile_pic = `profile/${imageFile}`;
+    const path_to_profile_pic = `/profile/${imageFile}`;
 
     try {
       await query.update_profile_pic(id, path_to_profile_pic);
