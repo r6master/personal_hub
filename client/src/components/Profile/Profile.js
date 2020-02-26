@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button, Upload } from 'antd';
+import { Avatar, Button, Upload, Progress } from 'antd';
 import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import { fetchCurrentUserData } from '../../actions';
 import styles from './Profile.module.css';
@@ -11,7 +11,8 @@ const AUTHENTICATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class Profile extends Component {
   state = {
-    isUploading: false
+    isUploading: false,
+    uploadProgress: 0
   }
 
   renderUserInfo() {
@@ -46,13 +47,19 @@ class Profile extends Component {
 
   handleUploadChange = info => {
     if (info.file.status === 'uploading') {
-      this.setState({ isUploading: true });
+      this.setState({
+        isUploading: true,
+        uploadProgress: info.file.percent
+      });
     }
 
     if (info.file.status === 'done') {
       getBase64(info.file.originFileObj, async imageUrl => {
         await axios.post('/api/profile_pic', { id: this.props.current_user.data.id, imageType: info.file.type, imageUrl }, AUTHENTICATION);
-        this.setState({ isUploading: false });
+        this.setState({
+          isUploading: false,
+          uploadProgress: 0
+        });
         this.props.fetchCurrentUserData();
       });
     }
@@ -60,7 +67,7 @@ class Profile extends Component {
 
   render() {
     const { data } = this.props.current_user;
-    const { isUploading } = this.state;
+    const { isUploading, uploadProgress } = this.state;
 
     return (
       <div className={styles.UserInfoContainer}>
@@ -86,6 +93,16 @@ class Profile extends Component {
               shape='circle'
             />
           </Upload>
+          <Progress
+            className={styles.ProgressCircle}
+            percent={uploadProgress}
+            showInfo={false}
+            size='small'
+            status='active'
+            strokeColor='#3f51b5'
+            strokeWidth={1.5}
+            type='circle'
+          />
           <h3>{data.first_name} {data.last_name}</h3>
         </div>
         {this.renderUserInfo()}

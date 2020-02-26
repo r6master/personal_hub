@@ -1,3 +1,8 @@
+.ant-progress-inner {
+  width: 200px !important;
+  height: 200px !important;
+}
+
 .ant-upload.ant-upload-select-picture-card {
   width: 13em !important;
   height: 13em !important;
