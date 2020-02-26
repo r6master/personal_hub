@@ -148,7 +148,7 @@ class Users extends Component {
         title: '',
         cellStyle: { width: '15%' },
         render: data => {
-          if (data.role === 'ADMIN') {
+          if (data.role === 'ADMIN' || data.id === this.props.current_user.data.id) {
             return null;
           }
 
@@ -193,7 +193,7 @@ class Users extends Component {
 
     if (data) {
       const COLUMNS_WITH_GROUP_LEVEL = COLUMNS.reduce((acc, curr) => acc.concat(curr), []);
-      const USERS_IN_COMPANY_EXCLUDING_SELF = data.filter(({ company_id }) => company_id === this.state.companyId);
+      const USERS_IN_SAME_COMPANY = data.filter(({ company_id }) => company_id === this.state.companyId);
 
       return (
         <MaterialTable
@@ -207,7 +207,7 @@ class Users extends Component {
             }
           ]}
           columns={COLUMNS_WITH_GROUP_LEVEL}
-          data={USERS_IN_COMPANY_EXCLUDING_SELF}
+          data={USERS_IN_SAME_COMPANY}
           isLoading={this.state.isFetching}
           localization={{
             toolbar: {
