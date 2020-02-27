@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Button, Card, List, Icon, Tooltip, Result, Divider, Form, Select } from 'antd';
 import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
-import styles from './GroupTreeSetup.module.css';
+import styles from './GroupData.module.css';
 import AddGroupModal from '../Modal/AddGroupModal';
 import DeleteGroupModal from '../Modal/DeleteGroupModal';
 import ModifyGroupModal from '../Modal/ModifyGroupModal';

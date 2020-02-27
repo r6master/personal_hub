@@ -15,7 +15,7 @@ const Contents = lazy(() => import('./Contents'));
 const Company = lazy(() => import('./Company'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 const ContentModify = lazy(() => import('./ContentModify'));
-const GroupTreeSetup = lazy(() => import('./GroupTreeSetup'));
+const GroupData = lazy(() => import('./GroupData'));
 const Home = lazy(() => import('./Home'));
 const IoT = lazy(() => import('./IoT'));
 const Job = lazy(() => import('./Job'));
@@ -111,7 +111,7 @@ class App extends Component {
                   <Route
                     exact
                     path='/setup/group'
-                    render={props => <GroupTreeSetup {...props} />}
+                    render={props => <GroupData {...props} />}
                   />
                   <Route
                     exact
