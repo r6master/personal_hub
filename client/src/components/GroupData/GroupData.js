@@ -254,6 +254,7 @@ class GroupSetup extends Component {
         <div className={styles.ButtonContainer}>
           <Button
             icon='edit'
+            shape='circle'
             type='primary'
             onClick={() => {
               this.props.setGroupLevelItem({ ...item, level });
@@ -269,6 +270,7 @@ class GroupSetup extends Component {
           <Button
             ghost
             icon='delete'
+            shape='circle'
             type='danger'
             onClick={() => {
               this.props.setGroupLevelItem({ ...item, level });
