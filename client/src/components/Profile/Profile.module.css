@@ -15,11 +15,15 @@
   align-items: center;
 }
 
-.UploadButton {
+.UploadButtonContainer {
   top: 13.7em;
   left: 15.2em;
   position: absolute;
   z-index: 1;
+}
+
+.UploadButton {
+  margin-right: 0.2em;
 }
 
 .ProgressCircle {

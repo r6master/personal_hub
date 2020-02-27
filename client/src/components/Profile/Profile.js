@@ -73,7 +73,7 @@ class Profile extends Component {
             size={200}
             src={data.profile_pic}
           />
-          <div className={styles.UploadButton}>
+          <div className={styles.UploadButtonContainer}>
             <Upload
               action='https://www.mocky.io/v2/5e43befc31000024413b0133'
               beforeUpload={beforeUpload}
@@ -82,6 +82,7 @@ class Profile extends Component {
               showUploadList={false}
             >
               <Button
+                className={styles.UploadButton}
                 disabled={isUploading ? true : false}
                 icon={isUploading ? 'loading' : 'camera'}
                 size='large'
