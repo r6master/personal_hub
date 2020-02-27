@@ -123,7 +123,7 @@ class Profile extends Component {
               )}
           </div>
           <Progress
-            className={styles.ProgressCircle}
+            className={`progress-circle ${styles.ProgressCircle}`}
             percent={uploadProgress}
             showInfo={false}
             size='small'
