@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button, Icon, Upload, Progress, Popconfirm } from 'antd';
+import { Avatar, Button, Icon, Upload, Progress, Popconfirm, Tooltip } from 'antd';
 import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import { fetchCurrentUserData } from '../../actions';
 import styles from './Profile.module.css';
@@ -14,24 +14,6 @@ class Profile extends Component {
     isUploading: false,
     uploadProgress: 0
   }
-
-  renderUserInfo() {
-    const { data } = this.props.current_user;
-
-    if (data) {
-      return (
-        <>
-          <h3>{data.first_name} {data.last_name}</h3>
-          <p>{data.email}</p>
-          <p>Company: {data.company_name || 'N/A'}</p>
-          <p>Role: {data.role || 'N/A'}</p>
-        </>
-      );
-    }
-
-    return null;
-  }
-
 
   handleUploadChange = info => {
     const { data: { id, profile_pic } } = this.props.current_user;
@@ -58,6 +40,73 @@ class Profile extends Component {
   async handleDelete(id, profile_pic) {
     await axios.put('/api/profile_pic', { id, profile_pic }, AUTHENTICATION);
     this.props.fetchCurrentUserData();
+  }
+
+  renderCrown(data) {
+    const { role } = data;
+    const iconType = () => {
+      if (role === 'ADMIN' || role === 'MANAGER') {
+        return 'crown';
+      } else if (role === 'CREATOR') {
+        return 'tool';
+      } else if (role === 'VIEWER') {
+        return 'eye';
+      } else {
+        return 'eye-invisible';
+      }
+    };
+
+    return (
+      <Tooltip title={role || 'No assigned role'} placement='left'>
+        <Icon
+          className={styles.RoleIcon}
+          type={iconType()}
+          theme='twoTone'
+          twoToneColor={role === 'ADMIN' ? '#b29700' : '#3f51b5'}
+        />
+      </Tooltip>
+    );
+  }
+
+  renderDeleteButton(data) {
+    if (!data.profile_pic) {
+      return null;
+    }
+
+    return (
+      <Popconfirm
+        align={{ offset: [0, -1] }}
+        icon={<Icon type='question-circle' />}
+        title='Remove profile photo?'
+        placement='bottomLeft'
+        cancelText='No'
+        okText='Yes'
+        onConfirm={() => this.handleDelete(data.id, data.profile_pic)}
+      >
+        <Button
+          ghost
+          icon='delete'
+          size='large'
+          shape='circle'
+          type='danger'
+        />
+      </Popconfirm>
+    );
+  }
+
+  renderUserInfo(data) {
+    if (data) {
+      return (
+        <>
+          <h3>{this.renderCrown(data)} {data.first_name} {data.last_name}</h3>
+          <p>{data.email}</p>
+          <p>Company: {data.company_name || 'N/A'}</p>
+          <p>Role: {data.role || 'N/A'}</p>
+        </>
+      );
+    }
+
+    return null;
   }
 
   render() {
@@ -90,27 +139,7 @@ class Profile extends Component {
                 type='primary'
               />
             </Upload>
-            {!data.profile_pic
-              ? null
-              : (
-                <Popconfirm
-                  align={{ offset: [0, -1] }}
-                  icon={<Icon type='question-circle' />}
-                  title='Remove profile photo?'
-                  placement='bottomLeft'
-                  cancelText='No'
-                  okText='Yes'
-                  onConfirm={() => this.handleDelete(data.id, data.profile_pic)}
-                >
-                  <Button
-                    ghost
-                    icon='delete'
-                    size='large'
-                    shape='circle'
-                    type='danger'
-                  />
-                </Popconfirm>
-              )}
+            {this.renderDeleteButton(data)}
           </div>
           <Progress
             className={`progress-circle ${styles.ProgressCircle}`}
@@ -123,7 +152,7 @@ class Profile extends Component {
             type='circle'
           />
         </div>
-        {this.renderUserInfo()}
+        {this.renderUserInfo(data)}
         <Button
           ghost
           block
