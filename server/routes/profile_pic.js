@@ -14,7 +14,7 @@ module.exports = app => {
 
       try {
         await query.delete_profile_pic(id);
-        await fs.unlinkSync(dir);
+        fs.unlinkSync(dir);
       } catch (err) {
         return res.status(400).send(err);
       }
@@ -36,7 +36,7 @@ module.exports = app => {
 
     try {
       await query.delete_profile_pic(id);
-      await fs.unlinkSync(dir);
+      fs.unlinkSync(dir);
       return res.status(200).send('Profile picture has been removed successfully');
     } catch (err) {
       return res.status(400).send(err);

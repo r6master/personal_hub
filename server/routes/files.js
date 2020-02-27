@@ -194,9 +194,9 @@ module.exports = app => {
       return res.status(200).send('Content has been removed from the database');
     } else {
       try {
-        const file = await fs.readdirSync(folder, 'utf-8');
-        await fs.unlinkSync(`${folder}/${file[0]}`);
-        await fs.rmdirSync(folder);
+        const file = fs.readdirSync(folder, 'utf-8');
+        fs.unlinkSync(`${folder}/${file[0]}`);
+        fs.rmdirSync(folder);
         return res.status(200).send(`${id} has been successfully deleted`);
       } catch (err) {
         return res.status(400).send(err);
@@ -218,7 +218,7 @@ module.exports = app => {
     const folder = `./files/${type_id}/${id}`;
 
     try {
-      const file = await fs.readdirSync(folder, 'utf-8');
+      const file = fs.readdirSync(folder, 'utf-8');
 
       if (file.length === 0) {
         return res.status(400).send('No file(s) to download inside this folder');
