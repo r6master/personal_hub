@@ -133,8 +133,9 @@ class FileData extends Component {
               <>
                 <Typography>Name: {data.name}</Typography>
                 <Typography>Description: {data.description || 'N/A'}</Typography>
-                <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
+                <Typography>Company: {data.company_name || 'N/A'}</Typography>
                 <Typography>Creator: {data.creator_name || 'N/A'}</Typography>
+                <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
                 <Typography>Time Created: {data.time_created}</Typography>
               </>
             )

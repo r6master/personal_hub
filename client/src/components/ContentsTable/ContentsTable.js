@@ -22,6 +22,11 @@ class ContentsTable extends Component {
         searchable: false
       },
       {
+        title: 'Company',
+        field: 'company_name',
+        searchable: false
+      },
+      {
         title: 'Creator',
         field: 'creator_name',
         searchable: false
