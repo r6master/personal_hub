@@ -193,10 +193,11 @@ class ModifyContent extends Component {
               }}
             >
               <Button
-                type='danger'
-                icon='close'
-                shape='circle'
+                ghost
+                icon='delete'
                 size='small'
+                shape='circle'
+                type='danger'
               />
             </Popconfirm>
           )

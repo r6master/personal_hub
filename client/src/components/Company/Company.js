@@ -170,9 +170,10 @@ class Company extends Component {
                   }}
                 >
                   <Button
-                    type='danger'
+                    ghost
                     icon='delete'
                     shape='circle'
+                    type='danger'
                     onClick={e => e.stopPropagation()}
                   />
                 </Popconfirm>

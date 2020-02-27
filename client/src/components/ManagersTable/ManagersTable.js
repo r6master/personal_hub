@@ -56,10 +56,11 @@ class ManagersTable extends Component {
             }}
           >
             <Button
-              type='danger'
+              ghost
               icon='delete'
-              shape='circle'
               size='small'
+              shape='circle'
+              type='danger'
             />
           </Popconfirm>
         )
