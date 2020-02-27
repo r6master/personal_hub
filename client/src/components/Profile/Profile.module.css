@@ -1,6 +1,7 @@
 .UserInfoContainer {
   width: 22em;
   padding: 1em;
+  text-align: center;
 }
 
 .UserAvatar {
@@ -16,7 +17,7 @@
 
 .UploadButton {
   top: 13.7em;
-  left: 15.8em;
+  left: 15.2em;
   position: absolute;
   z-index: 1;
 }

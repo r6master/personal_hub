@@ -20,24 +20,12 @@ class Profile extends Component {
 
     if (data) {
       return (
-        <div>
-          <p>Email: {data.email}</p>
-          <p>ID: {data.id}</p>
+        <>
+          <h3>{data.first_name} {data.last_name}</h3>
+          <p>{data.email}</p>
           <p>Company: {data.company_name || 'N/A'}</p>
           <p>Role: {data.role || 'N/A'}</p>
-          <Button
-            block
-            icon='logout'
-            type='danger'
-            onClick={async () => {
-              await axios.get('/api/logout');
-              localStorage.removeItem('token');
-              window.location.href = '/';
-            }}
-          >
-            Logout
-          </Button>
-        </div>
+        </>
       );
     }
 
@@ -98,6 +86,7 @@ class Profile extends Component {
                 icon={isUploading ? 'loading' : 'camera'}
                 size='large'
                 shape='circle'
+                type='primary'
               />
             </Upload>
             {!data.profile_pic
@@ -132,9 +121,21 @@ class Profile extends Component {
             strokeWidth={1.5}
             type='circle'
           />
-          <h3>{data.first_name} {data.last_name}</h3>
         </div>
         {this.renderUserInfo()}
+        <Button
+          ghost
+          block
+          icon='disconnect'
+          type='danger'
+          onClick={async () => {
+            await axios.get('/api/logout');
+            localStorage.removeItem('token');
+            window.location.href = '/';
+          }}
+        >
+          Logout
+        </Button>
       </div>
     );
   }

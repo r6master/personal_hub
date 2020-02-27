@@ -123,7 +123,7 @@ module.exports = app => {
 
           // Make a folder if it doesn't exist
           if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir);
+            fs.mkdirSync(dir, { recursive: true });
           }
 
           const new_path = `${dir}/${originalname}`;
