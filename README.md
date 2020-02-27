@@ -27,8 +27,8 @@
     };
     ```
 * ### Create files folder with subfolders
-    1. On the root directory, create a folder named `files`.
-    2. New files uploaded through CMS will be saved here.
+    1. On the root directory, create a folder named `files` (New files uploaded through CMS will be saved here).
+    2. Inside `/client/public` directory, create a folder named `profile` (Users' profile pictures will be saved here).
  
 * ### Download [custom.css](/uploads/6c7674be6a3fbedcb0f19fc46f756707/custom.css) file    
 
