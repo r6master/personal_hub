@@ -66,13 +66,14 @@ module.exports = app => {
 
       const scenario_promise = [];
       const scenario_resource_promise = [];
+      const scenario_auth_promise = [];
       const resource_promise = [];
 
       req.files.forEach(({ path, mimetype, originalname }) => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const { id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level } = metadata;
+          const { id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level, l1_id, l2_id, l3_id, l4_id } = metadata;
 
           if (type_name === 'Element.Guide') {
             const { resources } = metadata;
@@ -90,6 +91,18 @@ module.exports = app => {
               privacy_level,
               fn: query.save_scenario_data
             });
+
+            if (privacy_level !== 'PUBLIC') {
+              scenario_auth_promise.push({
+                id,
+                company_id,
+                l1_id,
+                l2_id,
+                l3_id,
+                l4_id,
+                fn: query.create_scenario_auth
+              });
+            }
 
             // Push data to scenario_resource_promise array to invoke the query function later
             resources.forEach(resource_id => {
@@ -143,6 +156,7 @@ module.exports = app => {
         try {
           await Promise.all(scenario_promise.map(({ fn, id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level }) => fn(id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level)));
           await Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)));
+          scenario_auth_promise.length > 0 && await Promise.all(scenario_auth_promise.map(({ fn, id, company_id, l1_id, l2_id, l3_id, l4_id }) => fn(id, company_id, l1_id, l2_id, l3_id, l4_id)));
           return res.status(201).send(true);
         } catch (err) {
           return res.status(400).send(err.detail);
