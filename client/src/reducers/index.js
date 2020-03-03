@@ -6,7 +6,6 @@ import fileDataReducer from './file_data_reducer';
 import fileListReducer from './file_list_reducer';
 import groupLevelReducer from './group_level_reducer';
 import modulesReducer from './modules_reducer';
-import socketReducer from './socket_reducer';
 import selectedModuleReducer from './selected_module_reducer';
 import usersReducer from './users_reducer';
 
@@ -19,7 +18,6 @@ const rootReducer = combineReducers({
   group_level: groupLevelReducer,
   modules: modulesReducer,
   selected_module: selectedModuleReducer,
-  socket: socketReducer,
   users: usersReducer
 });
 

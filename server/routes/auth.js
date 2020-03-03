@@ -1,8 +1,6 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const macaddress = require('node-macaddress');
-const mobile = require('is-mobile');
 const createImageFile = require('../utils/createImageFile');
 const query = require('../query');
 
@@ -15,14 +13,6 @@ module.exports = app => {
       if (err) {
         return res.status(400).send(err);
       }
-
-      macaddress.one((err, mac) => {
-        if (err) {
-          console.log(err);
-        } else {
-          console.log(`MAC ADDRESS: ${mac}, IS MOBILE: ${mobile()}`);
-        }
-      });
 
       return res.status(201).send({ token, iat: new Date().getTime() });
     });

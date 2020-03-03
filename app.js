@@ -5,7 +5,6 @@ const cors = require('cors');
 const PORT = process.env.PORT || 5000;
 const app = express();
 const path = require('path');
-const server = require('http').createServer(app);
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 Minutes
@@ -13,7 +12,6 @@ const apiLimiter = rateLimit({
 });
 
 require('./server/services/passport');
-require('./server/services/socket')(server);
 
 app.use(cors());
 app.use(helmet());
@@ -50,6 +48,6 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
-server.listen(PORT, () => {
+app.listen(PORT, () => {
   console.log(`Server listening on port: ${PORT}`);
 });

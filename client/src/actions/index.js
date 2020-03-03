@@ -1,5 +1,4 @@
 import axios from 'axios';
-import io from 'socket.io-client';
 import * as types from './types';
 
 const TOKEN = localStorage.getItem('token');
@@ -73,11 +72,6 @@ export const fetchUsersList = () => async dispatch => {
   } catch (err) {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
   }
-};
-
-export const saveWebsocketData = () => dispatch => {
-  const socket = io.connect();
-  dispatch({ type: types.SAVE_WEBSOCKET_DATA, payload: socket });
 };
 
 export const selectModule = module => ({
