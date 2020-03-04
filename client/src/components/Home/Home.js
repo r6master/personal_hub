@@ -6,7 +6,7 @@ import { selectModule } from '../../actions';
 import requireAuth from '../../utils/requireAuth';
 import logo from '../../assets/logo.png';
 import cms from '../../assets/cms.png';
-import todo from '../../assets/todo.png';
+import job from '../../assets/job.png';
 import maintenance from '../../assets/maintenance.png';
 import iot from '../../assets/iot.png';
 import styles from './Home.module.css';
@@ -16,7 +16,7 @@ const MENU = [
   { image: cms, link: '/contents/list', name: 'CMS' },
   { image: iot, link: '/iot/list', name: 'IoT' },
   { image: maintenance, link: '/maintenance/list', name: 'Maintenance' },
-  { image: todo, link: '/job/list', name: 'ToDo' }
+  { image: job, link: '/job/list', name: 'Job' }
 ];
 
 class Home extends Component {

@@ -29,7 +29,7 @@ const MENU = [
   {
     portal: 'Job',
     icon: 'alert',
-    name: 'ToDo',
+    name: 'Job',
     menu: [{ item: 'List', key: 'job/list' }, { item: 'Create', key: 'job/create' }]
   },
   {

@@ -29,7 +29,7 @@ class AppLayout extends Component {
     if (window.location.pathname.includes('/contents')) {
       return this.props.selectModule('CMS');
     } else if (window.location.pathname.includes('/job')) {
-      return this.props.selectModule('ToDo');
+      return this.props.selectModule('Job');
     } else if (window.location.pathname.includes('/maintenance')) {
       return this.props.selectModule('Maintenance');
     } else if (window.location.pathname.includes('/iot')) {
@@ -46,7 +46,7 @@ class AppLayout extends Component {
       if (location.pathname.includes('/contents')) {
         return this.props.selectModule('CMS');
       } else if (location.pathname.includes('/job')) {
-        return this.props.selectModule('ToDo');
+        return this.props.selectModule('Job');
       } else if (location.pathname.includes('/maintenance')) {
         return this.props.selectModule('Maintenance');
       } else if (location.pathname.includes('/iot')) {
