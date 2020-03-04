@@ -1,32 +1,22 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import axios from 'axios';
 import { Col, Row, Button, Form, Input, InputNumber, Radio, Select, Collapse } from 'antd';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
 const { Panel } = Collapse
-const TOKEN = localStorage.getItem('token');
-const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class JobCreate extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      privacyLevel: [],
       steps: 1
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleStepsNumberChange = this.handleStepsNumberChange.bind(this);
     this.handleTasksNumberChange = this.handleTasksNumberChange.bind(this);
   }
-
-  async componentDidMount() {
-    const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
-    this.setState({ privacyLevel: privacyLevel.data });
-  }
-
 
   handleFormSubmit(e) {
     e.preventDefault();
@@ -83,13 +73,15 @@ class JobCreate extends Component {
         </Form.Item>
         <Form.Item label='Privacy Level'>
           {getFieldDecorator('privacy_level', {
-            initialValue: this.state.privacyLevel[0] && this.state.privacyLevel[0].level
+            initialValue: 'PUBLIC'
           })(
             <Select
               className={styles.Input}
               notFoundContent={null}
             >
-              {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
+              <Option value='PUBLIC'>PUBLIC</Option>
+              <Option value='COMPANY'>COMPANY</Option>
+              <Option value='GROUP'>GROUP</Option>
             </Select>
           )}
         </Form.Item>
@@ -130,7 +122,7 @@ class JobCreate extends Component {
     const NUMBER_OF_STEPS = Array.from(Array(this.state.steps));
 
     return (
-      <Collapse defaultActiveKey={['1']}>
+      <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
         {NUMBER_OF_STEPS.map((_x, i) => {
           const STEP_NUMBER = i + 1;
 
@@ -180,7 +172,7 @@ class JobCreate extends Component {
 
       return NUMBER_OF_TASKS.map((_x, i) => (
         <Collapse defaultActiveKey={['1']} key={i}>
-          <Panel header={`Task #${i + 1}`} key={i + 1}>
+          <Panel header={`Step #${step_number} - Task #${i + 1}`} key={i + 1}>
             <Form.Item label='Name'>
               {getFieldDecorator(`step_${step_number}_task_${i + 1}_name`, {
                 rules: [{ required: true, message: 'Task name is required' }]
@@ -213,11 +205,11 @@ class JobCreate extends Component {
     const { getFieldDecorator } = this.props.form;
 
     return (
-      <Row gutter={16}>
-        <Col xs={24} sm={24} md={24} lg={8} xl={8}>
+      <Row>
+        <Col xs={24} sm={24} md={24} lg={9} xl={9}>
           {this.renderJobCreateForm(getFieldDecorator)}
         </Col>
-        <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+        <Col xs={24} sm={24} md={24} lg={15} xl={15}>
           {this.renderSteps(getFieldDecorator)}
         </Col>
       </Row>
