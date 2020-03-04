@@ -1,11 +1,14 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import axios from 'axios';
 import { Col, Row, Button, Form, Input, InputNumber, Radio, Select, Collapse } from 'antd';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
 const { Panel } = Collapse
+const TOKEN = localStorage.getItem('token');
+const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class JobCreate extends Component {
   constructor(props) {
@@ -24,7 +27,12 @@ class JobCreate extends Component {
       if (!err) {
         const { id, company_id } = this.props.current_user.data;
         const formData = { ...value, company_id, creator_id: id };
-        console.log(formData);
+
+        try {
+          await axios.post('/api/job', formData, AUTHORIZATION);
+        } catch (err) {
+          console.log(err);
+        }
       }
     });
   }
