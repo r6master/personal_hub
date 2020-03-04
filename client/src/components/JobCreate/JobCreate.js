@@ -1,13 +1,13 @@
 import React, { Component } from 'react';
 
-class Job extends Component {
+class JobCreate extends Component {
   render() {
     return (
       <div>
-        <h1>Job</h1>
+        <h1>Job Create</h1>
       </div>
     );
   }
 }
 
-export default Job;
+export default JobCreate;
