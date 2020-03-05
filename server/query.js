@@ -188,7 +188,8 @@ const query = {
   modify_company: (company_id, name, domain, description) => pool.query('UPDATE company SET name = $2, domain = $3, description = $4 WHERE id = $1', [company_id, name, domain, description]),
   create_job: ({ job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning }) => pool.query('INSERT INTO job (title, description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *', [job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning]),
   create_step: (job_id, title, description, sequence) => pool.query('INSERT INTO step (job_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [job_id, title, description, sequence]),
-  create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4)', [step_id, title, description, sequence])
+  create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4)', [step_id, title, description, sequence]),
+  get_job_list: () => pool.query('SELECT * FROM job')
 };
 
 module.exports = query;

@@ -3,6 +3,15 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
+  app.get('/api/job', AUTHENTICATE, async (req, res) => {
+    try {
+      const job_list = await query.get_job_list();
+      return res.status(200).send(job_list.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       const new_job = await query.create_job(req.body);

@@ -1,10 +1,11 @@
 import React, { Component } from 'react';
+import JobTable from '../JobTable';
 
 class JobList extends Component {
   render() {
     return (
       <div>
-        <h1>Job List</h1>
+        <JobTable />
       </div>
     );
   }
