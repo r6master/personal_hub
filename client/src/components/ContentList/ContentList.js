@@ -6,7 +6,7 @@ import ContentDetail from '../ContentDetail';
 import { fetchFileList, resetFileData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
-import styles from './Contents.module.css';
+import styles from './ContentList.module.css';
 
 const { TabPane } = Tabs;
 
@@ -15,7 +15,7 @@ const TABPANE = [
   { tab: 'Resources', key: 'resources', columns: 'RESOURCES_COLUMN' },
 ];
 
-class Contents extends Component {
+class ContentList extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -80,4 +80,4 @@ function mapStateToProps({ file_list }) {
   };
 }
 
-export default checkModules(requireAuth(connect(mapStateToProps, { fetchFileList, resetFileData })(Contents)));
+export default checkModules(requireAuth(connect(mapStateToProps, { fetchFileList, resetFileData })(ContentList)));

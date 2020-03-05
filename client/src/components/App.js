@@ -11,7 +11,7 @@ import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 import checkModules from '../utils/checkModules';
 import requireAuth from '../utils/requireAuth';
 
-const Contents = lazy(() => import('./Contents'));
+const ContentList = lazy(() => import('./ContentList'));
 const Company = lazy(() => import('./Company'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 const ContentModify = lazy(() => import('./ContentModify'));
@@ -94,7 +94,7 @@ class App extends Component {
                   <Route
                     exact
                     path='/contents/list'
-                    render={props => <Contents {...props} />}
+                    render={props => <ContentList {...props} />}
                   />
                   <Route
                     exact
