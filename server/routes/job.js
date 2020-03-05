@@ -6,7 +6,16 @@ module.exports = app => {
   app.get('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       const job_list = await query.get_job_list();
-      return res.status(200).send(job_list.rows);
+      const step_list = await query.get_step_list();
+      const task_list = await query.get_task_list();
+      const data = job_list.rows.map(job => ({
+        ...job,
+        steps: step_list.rows.filter(({ job_id }) => job_id === job.id).map(step => ({
+          ...step,
+          tasks: task_list.rows.filter(({ step_id }) => step_id === step.id)
+        }))
+      }))
+      return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);
     }
