@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Col, Row, Button, Form, Input, InputNumber, Radio, Select, Collapse } from 'antd';
+import { Col, Row, Button, Form, Input, InputNumber, Radio, Select, Collapse, message } from 'antd';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
@@ -26,12 +26,42 @@ class JobCreate extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         const { id, company_id } = this.props.current_user.data;
-        const formData = { ...value, company_id, creator_id: id };
+        const { job_name, job_description, privacy_level, type, warning } = value;
+
+        const steps = Array.from(Array(value.total_steps)).map((_x, i) => {
+          const step_sequence = i + 1;
+          const number_of_tasks = Array.from(Array(value[`step_${step_sequence}_total_tasks`]));
+          return {
+            name: value[`step_${step_sequence}_name`],
+            description: value[`step_${step_sequence}_description`],
+            sequence: step_sequence,
+            tasks: number_of_tasks.map((_y, j) => {
+              const task_sequence = j + 1;
+              return {
+                name: value[`step_${step_sequence}_task_${task_sequence}_name`],
+                description: value[`step_${step_sequence}_task_${task_sequence}_description`],
+                sequence: task_sequence
+              }
+            })
+          };
+        });
+
+        const formData = {
+          job_name,
+          job_description,
+          type,
+          privacy_level,
+          warning,
+          steps,
+          company_id,
+          creator_id: id
+        };
 
         try {
           await axios.post('/api/job', formData, AUTHORIZATION);
+          return message.success('Job created successfully');
         } catch (err) {
-          console.log(err);
+          return message.error('Job could not be added');
         }
       }
     });
@@ -70,7 +100,8 @@ class JobCreate extends Component {
         </Form.Item>
         <Form.Item label='Type'>
           {getFieldDecorator('type', {
-            rules: [{ required: true, message: 'Job type is required' }]
+            rules: [{ required: true, message: 'Job type is required' }],
+            initialValue: 'guide'
           })(
             <Radio.Group>
               <Radio value='guide'>Guide</Radio>
@@ -81,6 +112,7 @@ class JobCreate extends Component {
         </Form.Item>
         <Form.Item label='Privacy Level'>
           {getFieldDecorator('privacy_level', {
+            rules: [{ required: true, message: 'Privacy level is required' }],
             initialValue: 'PUBLIC'
           })(
             <Select
