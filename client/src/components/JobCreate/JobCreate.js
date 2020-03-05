@@ -40,6 +40,8 @@ class JobCreate extends Component {
               return {
                 name: value[`step_${step_sequence}_task_${task_sequence}_name`],
                 description: value[`step_${step_sequence}_task_${task_sequence}_description`],
+                required: value[`step_${step_sequence}_task_${task_sequence}_required`],
+                type: value[`step_${step_sequence}_task_${task_sequence}_type`],
                 sequence: task_sequence
               }
             })
@@ -234,6 +236,32 @@ class JobCreate extends Component {
                   className={styles.Input}
                   type='text'
                 />
+              )}
+            </Form.Item>
+            <Form.Item label='Required'>
+              {getFieldDecorator(`step_${step_number}_task_${i + 1}_required`, {
+                rules: [{ required: true, message: 'Check required' }],
+                initialValue: true
+              })(
+                <Radio.Group>
+                  <Radio value={true}>Yes</Radio>
+                  <Radio value={false}>No</Radio>
+                </Radio.Group>
+              )}
+            </Form.Item>
+            <Form.Item label='Type'>
+              {getFieldDecorator(`step_${step_number}_task_${i + 1}_type`, {
+                rules: [{ required: true, message: 'Job type is required' }],
+                initialValue: 'check'
+              })(
+                <Radio.Group>
+                  <Radio value='check'>Check</Radio>
+                  <Radio value='radio'>Radio</Radio>
+                  <Radio value='text'>Text</Radio>
+                  <Radio value='photo'>Photo</Radio>
+                  <Radio value='barcode'>Barcode</Radio>
+                  <Radio value='video'>Video</Radio>
+                </Radio.Group>
               )}
             </Form.Item>
           </Panel>
