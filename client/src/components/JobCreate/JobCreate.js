@@ -59,6 +59,8 @@ class JobCreate extends Component {
 
         try {
           await axios.post('/api/job', formData, AUTHORIZATION);
+          this.props.form.resetFields();
+          this.setState({ steps: 1 });
           return message.success('Job created successfully');
         } catch (err) {
           return message.error('Job could not be added');
