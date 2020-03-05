@@ -75,7 +75,7 @@ class JobCreate extends Component {
     this.setState({ [`step${step_number}Tasks`]: value });
   }
 
-  renderJobCreateForm(getFieldDecorator) {
+  renderJobCreateForm(getFieldDecorator, isFieldsTouched) {
     return (
       <Form onSubmit={this.handleFormSubmit}>
         <Form.Item label='Name'>
@@ -148,6 +148,7 @@ class JobCreate extends Component {
           )}
         </Form.Item>
         <Button
+          disabled={!isFieldsTouched(['job_name', 'job_description', 'type', 'privacy_level', 'total_steps', 'warning'])}
           htmlType='submit'
           icon='save'
           type='primary'
@@ -242,12 +243,12 @@ class JobCreate extends Component {
   }
 
   render() {
-    const { getFieldDecorator } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     return (
       <Row>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
-          {this.renderJobCreateForm(getFieldDecorator)}
+          {this.renderJobCreateForm(getFieldDecorator, isFieldsTouched)}
         </Col>
         <Col xs={24} sm={24} md={24} lg={15} xl={15}>
           {this.renderSteps(getFieldDecorator)}
