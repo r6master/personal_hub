@@ -10,9 +10,9 @@ module.exports = app => {
       const task_list = await query.get_task_list();
       const data = job_list.rows.map(job => ({
         ...job,
-        steps: step_list.rows.filter(({ job_id }) => job_id === job.id).map(step => ({
+        steps: step_list.rows.filter(({ job_id }) => job_id === job.id).sort((a, b) => a.sequence - b.sequence).map(step => ({
           ...step,
-          tasks: task_list.rows.filter(({ step_id }) => step_id === step.id)
+          tasks: task_list.rows.filter(({ step_id }) => step_id === step.id).sort((a, b) => a.sequence - b.sequence)
         }))
       }))
       return res.status(200).send(data);
