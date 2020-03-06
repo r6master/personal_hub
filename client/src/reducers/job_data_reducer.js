@@ -1,4 +1,4 @@
-import { FETCH_JOB_DATA_REQUEST, FETCH_JOB_DATA_SUCCESS, FETCH_JOB_DATA_FAIL } from '../actions/types';
+import { FETCH_JOB_DATA_REQUEST, FETCH_JOB_DATA_SUCCESS, FETCH_JOB_DATA_FAIL, RESET_JOB_DATA } from '../actions/types';
 
 const INITIAL_STATE = {
   data: {},
@@ -27,6 +27,8 @@ const jobDataReducer = (state = INITIAL_STATE, { type, payload }) => {
         data: {},
         error_msg: payload
       };
+    case RESET_JOB_DATA:
+      return INITIAL_STATE;
     default:
       return state;
   }

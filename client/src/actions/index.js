@@ -147,3 +147,7 @@ export const fetchJobData = job => dispatch => {
     dispatch({ type: types.FETCH_JOB_DATA_FAIL, payload: err });
   }
 };
+
+export const resetJobData = () => ({
+  type: types.RESET_JOB_DATA
+});

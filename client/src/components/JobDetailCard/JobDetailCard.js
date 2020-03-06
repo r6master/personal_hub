@@ -28,7 +28,7 @@ class JobDetailCard extends Component {
       <Button
         icon='eye'
         type='primary'
-        onClick={() => console.log('view')}
+        onClick={() => console.log(this.props.job_data.data.id)}
       >
         View
       </Button>,

@@ -14,6 +14,7 @@ class JobCreate extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSubmitting: false,
       steps: 1
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -22,6 +23,7 @@ class JobCreate extends Component {
   }
 
   handleFormSubmit(e) {
+    this.setState({ isSubmitting: true });
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
@@ -63,9 +65,10 @@ class JobCreate extends Component {
           await axios.post('/api/job', formData, AUTHORIZATION);
           this.props.form.resetFields();
           Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
-          this.setState({ steps: 1 });
+          this.setState({ isSubmitting: false, steps: 1 });
           return message.success('Job created successfully');
         } catch (err) {
+          this.setState({ isSubmitting: false });
           return message.error('Job could not be added');
         }
       }
@@ -156,6 +159,7 @@ class JobCreate extends Component {
           disabled={!isFieldsTouched(['job_name', 'job_description', 'type', 'privacy_level', 'total_steps', 'warning'])}
           htmlType='submit'
           icon='save'
+          loading={this.state.isSubmitting}
           type='primary'
         >
           Save

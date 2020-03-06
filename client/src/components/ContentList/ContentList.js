@@ -30,6 +30,10 @@ class ContentList extends Component {
     this.props.fetchFileList(this.props.file_list.type_id);
   }
 
+  componentWillUnmount() {
+    this.props.resetFileData();
+  }
+
   handleTabChange(type) {
     this.setState({ selectedRow: null });
     if (type === 'scenarios') {

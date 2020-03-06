@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Icon } from 'antd';
-import { fetchFileData } from '../../actions';
+import { fetchFileData, resetFileData } from '../../actions';
 
 class ContentsTable extends Component {
   renderContentsTable() {
@@ -90,7 +90,7 @@ class ContentsTable extends Component {
         }}
         onChangePage={() => {
           this.props.onRowSelect(null);
-          this.props.fetchFileData();
+          this.props.resetFileData();
         }}
         onRowClick={(_e, data) => {
           this.props.onRowSelect(data.tableData.id);
@@ -112,4 +112,4 @@ const mapStateToProps = ({ file_list }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchFileData })(ContentsTable);
+export default connect(mapStateToProps, { fetchFileData, resetFileData })(ContentsTable);

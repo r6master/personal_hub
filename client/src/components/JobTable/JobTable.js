@@ -2,11 +2,16 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Icon } from 'antd';
-import { fetchJobList, fetchJobData } from '../../actions';
+import { fetchJobList, fetchJobData, resetJobData } from '../../actions';
 
 class JobTable extends Component {
   componentDidMount() {
+    this.props.resetJobData();
     this.props.fetchJobList();
+  }
+
+  componentWillUnmount() {
+    this.props.resetJobData();
   }
 
   renderJobTable() {
@@ -73,7 +78,7 @@ class JobTable extends Component {
         }}
         onChangePage={() => {
           this.props.onRowSelect(null);
-          this.props.fetchJobData();
+          this.props.resetJobData();
         }}
         onRowClick={(_e, data) => {
           this.props.onRowSelect(data.tableData.id);
@@ -96,4 +101,4 @@ function mapStateToProps({ job_list }) {
   }
 }
 
-export default connect(mapStateToProps, { fetchJobList, fetchJobData })(JobTable);
+export default connect(mapStateToProps, { fetchJobList, fetchJobData, resetJobData })(JobTable);
