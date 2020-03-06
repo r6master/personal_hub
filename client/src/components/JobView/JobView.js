@@ -203,7 +203,7 @@ class JobView extends Component {
                   />
                 )}
               </Form.Item>
-              {/* {this.renderTasks(getFieldDecorator, STEP_NUMBER)} */}
+              {/* {this.renderTasks(getFieldDecorator, sequence)} */}
             </Panel>
           ))}
         </Collapse>
