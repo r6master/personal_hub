@@ -90,7 +90,7 @@ class ContentsTable extends Component {
         }}
         onChangePage={() => {
           this.props.onRowSelect(null);
-          this.props.fetchFileData(null);
+          this.props.fetchFileData();
         }}
         onRowClick={(_e, data) => {
           this.props.onRowSelect(data.tableData.id);

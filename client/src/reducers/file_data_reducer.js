@@ -26,7 +26,7 @@ const fileDataReducer = (state = INITIAL_STATE, { type, payload }) => {
         is_fetching: false,
         data: {},
         error_msg: payload
-      }
+      };
     case RESET_FILE_DATA:
       return INITIAL_STATE;
     default:

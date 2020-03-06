@@ -205,7 +205,6 @@ class Company extends Component {
                 onClick: () => this.setState({ addModalVisible: true })
               }
             ]}
-            className={styles.CompanyTable}
             columns={columns}
             data={data}
             options={{

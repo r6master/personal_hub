@@ -189,7 +189,7 @@ const query = {
   create_job: ({ job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning }) => pool.query('INSERT INTO job (title, description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *', [job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning]),
   create_step: (job_id, title, description, sequence) => pool.query('INSERT INTO step (job_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [job_id, title, description, sequence]),
   create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4)', [step_id, title, description, sequence]),
-  get_job_list: () => pool.query('SELECT * FROM job'),
+  get_job_list: () => pool.query('SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job LEFT OUTER JOIN users ON users.id = job.creator_id'),
   get_step_list: () => pool.query('SELECT * FROM step'),
   get_task_list: () => pool.query('SELECT * FROM task')
 };

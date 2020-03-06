@@ -17,7 +17,7 @@ export const fetchFileList = type_id => async dispatch => {
 
 export const fetchFileData = file => dispatch => {
   dispatch({ type: types.FETCH_FILE_DATA_REQUEST, payload: true });
-  if (file === null) {
+  if (!file) {
     dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: file });
   }
 
@@ -134,3 +134,16 @@ export const fetchJobList = () => async dispatch => {
     dispatch({ type: types.FETCH_JOB_LIST_FAIL, payload: err });
   }
 }
+
+export const fetchJobData = job => dispatch => {
+  dispatch({ type: types.FETCH_JOB_DATA_REQUEST, payload: true });
+  if (!job) {
+    dispatch({ type: types.FETCH_JOB_DATA_SUCCESS, payload: job });
+  }
+
+  try {
+    dispatch({ type: types.FETCH_JOB_DATA_SUCCESS, payload: job });
+  } catch (err) {
+    dispatch({ type: types.FETCH_JOB_DATA_FAIL, payload: err });
+  }
+};

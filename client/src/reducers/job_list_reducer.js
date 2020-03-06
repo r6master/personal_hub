@@ -3,7 +3,7 @@ import { FETCH_JOB_LIST_REQUEST, FETCH_JOB_LIST_SUCCESS, FETCH_JOB_LIST_FAIL } f
 const INITIAL_STATE = {
   is_fetching: false,
   data: [],
-  errorMsg: null
+  error_msg: null
 };
 
 function jobListReducer(state = INITIAL_STATE, { type, payload }) {
@@ -18,14 +18,14 @@ function jobListReducer(state = INITIAL_STATE, { type, payload }) {
         ...state,
         is_fetching: false,
         data: payload,
-        errorMsg: null
+        error_msg: null
       };
     case FETCH_JOB_LIST_FAIL:
       return {
         ...state,
         is_fetching: false,
         data: [],
-        errorMsg: payload
+        error_msg: payload
       };
     default:
       return state;

@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Row, Col, Tabs } from 'antd';
 import ContentsTable from '../ContentsTable';
-import ContentDetail from '../ContentDetail';
+import ContentDetailCard from '../ContentDetailCard';
 import { fetchFileList, resetFileData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -67,7 +67,7 @@ class ContentList extends Component {
           </Tabs>
         </Col>
         <Col xl={6} lg={8} md={8} sm={12} xs={24} className={styles.ContentDetailCard}>
-          <ContentDetail />
+          <ContentDetailCard />
         </Col>
       </Row>
     );

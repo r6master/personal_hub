@@ -2,11 +2,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Typography } from 'antd';
-import { fetchFileList, fetchCompanyList } from '../../actions';
 import DeleteContentModal from '../Modal/DeleteContentModal';
-import styles from './ContentDetail.module.css';
+import styles from './ContentDetailCard.module.css';
 
-class FileData extends Component {
+class ContentDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -14,10 +13,6 @@ class FileData extends Component {
     };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
-  }
-
-  componentDidMount() {
-    this.props.fetchCompanyList();
   }
 
   handleOnOk() {
@@ -28,7 +23,7 @@ class FileData extends Component {
     this.setState({ deleteContentModalVisible: false });
   }
 
-  renderButtons() {
+  renderActions() {
     const { data } = this.props.file_data;
     const { company_id, id, role } = this.props.current_user.data;
     const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
@@ -124,7 +119,7 @@ class FileData extends Component {
     if (data) {
       return (
         <Card
-          actions={this.renderButtons()}
+          actions={this.renderActions()}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -172,4 +167,4 @@ function mapStateToProps({ current_user, file_data }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchFileList, fetchCompanyList })(FileData));
+export default withRouter(connect(mapStateToProps)(ContentDetailCard));
