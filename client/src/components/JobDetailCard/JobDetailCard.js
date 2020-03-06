@@ -2,9 +2,27 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Typography } from 'antd';
+import DeleteJobModal from '../Modal/DeleteJobModal';
 import styles from './JobDetailCard.module.css';
 
 class JobDetailCard extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      deleteJobModalVisible: false
+    };
+    this.handleOnOk = this.handleOnOk.bind(this);
+    this.handleOnCancel = this.handleOnCancel.bind(this);
+  }
+
+  handleOnOk() {
+    this.setState({ deleteJobModalVisible: false });
+  }
+
+  handleOnCancel() {
+    this.setState({ deleteJobModalVisible: false });
+  }
+
   renderActions() {
     return [
       <Button
@@ -26,7 +44,7 @@ class JobDetailCard extends Component {
         ghost
         icon='delete'
         type='danger'
-        onClick={() => console.log('delete')}
+        onClick={() => this.setState({ deleteJobModalVisible: true })}
       >
         Delete
       </Button>
@@ -67,7 +85,16 @@ class JobDetailCard extends Component {
   }
 
   render() {
-    return this.renderSelectedJobData();
+    return (
+      <>
+        {this.renderSelectedJobData()}
+        <DeleteJobModal
+          visible={this.state.deleteJobModalVisible}
+          onOk={this.handleOnOk}
+          onCancel={this.handleOnCancel}
+        />
+      </>
+    );
   }
 }
 

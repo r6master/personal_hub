@@ -191,7 +191,10 @@ const query = {
   create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4)', [step_id, title, description, sequence]),
   get_job_list: () => pool.query('SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job LEFT OUTER JOIN users ON users.id = job.creator_id'),
   get_step_list: () => pool.query('SELECT * FROM step'),
-  get_task_list: () => pool.query('SELECT * FROM task')
+  get_task_list: () => pool.query('SELECT * FROM task'),
+  delete_job: id => pool.query('DELETE FROM job WHERE id = $1', [id]),
+  delete_step: id => pool.query('DELETE FROM step WHERE id = $1', [id]),
+  delete_task: id => pool.query('DELETE FROM task WHERE id = $1', [id])
 };
 
 module.exports = query;

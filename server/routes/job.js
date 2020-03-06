@@ -35,4 +35,19 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.delete('/api/job', AUTHENTICATE, async (req, res) => {
+    const { id, steps } = req.body.data;
+
+    try {
+      steps.forEach(async ({ id, tasks }) => {
+        tasks.length > 0 && await tasks.forEach(async ({ id }) => await query.delete_task(id));
+        await query.delete_step(id);
+      });
+      await query.delete_job(id);
+      return res.status(200).send('Job successfully deleted');
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
