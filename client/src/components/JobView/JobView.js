@@ -1,13 +1,14 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col } from 'antd';
+import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Collapse, InputNumber } from 'antd';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
 import styles from './JobView.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
+const { Panel } = Collapse;
 
 class JobView extends Component {
   constructor(props) {
@@ -41,6 +42,10 @@ class JobView extends Component {
         }
       }
     });
+  }
+
+  handleTasksNumberChange(value, step_number) {
+    this.setState({ [`step${step_number}Tasks`]: value });
   }
 
   renderEditButton() {
@@ -161,13 +166,48 @@ class JobView extends Component {
 
   renderSteps(getFieldDecorator, data) {
     if (data && data.steps) {
-      return data.steps.map(step => (
-        <div key={step.id}>
-          <h1>{step.title}</h1>
-          <h3>{step.description}</h3>
-          <div>{step.tasks.map(task => <p key={task.id}>#{task.sequence} - {task.title}</p>)}</div>
-        </div>
-      ));
+      return (
+        <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
+          {data.steps.map(({ id, title, description, sequence, tasks }) => (
+            <Panel header={`Step #${sequence}`} key={id}>
+              <Form.Item label='Name'>
+                {getFieldDecorator(`step_${sequence}_name`, {
+                  rules: [{ required: true, message: 'Step name is required' }],
+                  initialValue: title
+                })(
+                  <Input
+                    autoComplete='off'
+                    className={styles.Input}
+                    type='text'
+                  />
+                )}
+              </Form.Item>
+              <Form.Item label='Description'>
+                {getFieldDecorator(`step_${sequence}_description`, {
+                  initialValue: description
+                })(
+                  <TextArea
+                    autoComplete='off'
+                    className={styles.Input}
+                    type='text'
+                  />
+                )}
+              </Form.Item>
+              <Form.Item label='Tasks'>
+                {getFieldDecorator(`step_${sequence}_total_tasks`, { initialValue: tasks.length })(
+                  <InputNumber
+                    className={styles.input}
+                    max={50}
+                    min={0}
+                    onChange={value => this.handleTasksNumberChange(value, sequence)}
+                  />
+                )}
+              </Form.Item>
+              {/* {this.renderTasks(getFieldDecorator, STEP_NUMBER)} */}
+            </Panel>
+          ))}
+        </Collapse>
+      );
     }
 
     return null;

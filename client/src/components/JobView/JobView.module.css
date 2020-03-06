@@ -18,3 +18,13 @@
 .SaveButton {
   margin-right: 0.5em;
 }
+
+.Collapse {
+  width: 40em;
+  height: 90vh;
+  padding: 1em;
+  border: none;
+  background-color: transparent;
+  overflow-x: hidden;
+  overflow-y: scroll;
+}
