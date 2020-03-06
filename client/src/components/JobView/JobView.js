@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Form, Input, Select, message } from 'antd';
+import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col } from 'antd';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
 import styles from './JobView.module.css';
@@ -84,6 +84,95 @@ class JobView extends Component {
     }
   }
 
+  renderJobModifyForm(getFieldDecorator, data) {
+    return (
+      <Form onSubmit={this.handleFormSubmit}>
+        <Form.Item label='Name'>
+          {getFieldDecorator('job_name', {
+            initialValue: data.title,
+            rules: [{ required: true, message: 'Job name cannot be blank' }]
+          })(
+            <Input
+              autoComplete='off'
+              autoFocus
+              className={styles.Input}
+              disabled={!this.state.isModifying}
+              type='text'
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Description'>
+          {getFieldDecorator('job_description', {
+            initialValue: data.description
+          })(
+            <TextArea
+              autoComplete='off'
+              className={styles.Input}
+              disabled={!this.state.isModifying}
+              type='text'
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Privacy Level'>
+          {getFieldDecorator('privacy_level', {
+            initialValue: data.privacy_level,
+            rules: [{ required: true, message: 'Privacy level cannot be blank' }]
+          })(
+            <Select
+              className={styles.Input}
+              disabled={!this.state.isModifying}
+              notFoundContent={null}
+            >
+              <Option value='PUBLIC'>PUBLIC</Option>
+              <Option value='COMPANY'>COMPANY</Option>
+              <Option value='GROUP'>GROUP</Option>
+            </Select>
+          )}
+        </Form.Item>
+        <Form.Item label='Created By'>
+          {getFieldDecorator('creator_name', {
+            initialValue: data.creator_name
+          })(
+            <Input
+              autoComplete='off'
+              autoFocus
+              className={styles.Input}
+              disabled
+              type='text'
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Warning'>
+          {getFieldDecorator('warning', {
+            initialValue: data.warning
+          })(
+            <TextArea
+              autoComplete='off'
+              className={styles.Input}
+              disabled={!this.state.isModifying}
+              type='text'
+            />
+          )}
+        </Form.Item>
+        {this.renderSaveButton()}
+      </Form>
+    );
+  }
+
+  renderSteps(getFieldDecorator, data) {
+    if (data && data.steps) {
+      return data.steps.map(step => (
+        <div key={step.id}>
+          <h1>{step.title}</h1>
+          <h3>{step.description}</h3>
+          <div>{step.tasks.map(task => <p key={task.id}>#{task.sequence} - {task.title}</p>)}</div>
+        </div>
+      ));
+    }
+
+    return null;
+  }
+
   render() {
     const { data } = this.props.job_data;
     const { getFieldDecorator } = this.props.form;
@@ -103,76 +192,14 @@ class JobView extends Component {
           </Breadcrumb>
           {this.renderEditButton()}
         </div>
-        <Form onSubmit={this.handleFormSubmit}>
-          <Form.Item label='Name'>
-            {getFieldDecorator('job_name', {
-              initialValue: data.title,
-              rules: [{ required: true, message: 'Job name cannot be blank' }]
-            })(
-              <Input
-                autoComplete='off'
-                autoFocus
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Description'>
-            {getFieldDecorator('job_description', {
-              initialValue: data.description
-            })(
-              <TextArea
-                autoComplete='off'
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Privacy Level'>
-            {getFieldDecorator('privacy_level', {
-              initialValue: data.privacy_level,
-              rules: [{ required: true, message: 'Privacy level cannot be blank' }]
-            })(
-              <Select
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                notFoundContent={null}
-              >
-                <Option value='PUBLIC'>PUBLIC</Option>
-                <Option value='COMPANY'>COMPANY</Option>
-                <Option value='GROUP'>GROUP</Option>
-              </Select>
-            )}
-          </Form.Item>
-          <Form.Item label='Created By'>
-            {getFieldDecorator('creator_name', {
-              initialValue: data.creator_name
-            })(
-              <Input
-                autoComplete='off'
-                autoFocus
-                className={styles.Input}
-                disabled
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Warning'>
-            {getFieldDecorator('warning', {
-              initialValue: data.warning
-            })(
-              <TextArea
-                autoComplete='off'
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          {this.renderSaveButton()}
-        </Form>
+        <Row gutter={16}>
+          <Col xs={24} sm={24} md={24} lg={9} xl={9}>
+            {this.renderJobModifyForm(getFieldDecorator, data)}
+          </Col>
+          <Col xs={24} sm={24} md={24} lg={15} xl={15}>
+            {this.renderSteps(getFieldDecorator, data)}
+          </Col>
+        </Row>
       </div>
     );
   }

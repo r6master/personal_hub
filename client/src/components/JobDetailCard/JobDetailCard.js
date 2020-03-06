@@ -34,14 +34,6 @@ class JobDetailCard extends Component {
       </Button>,
       <Button
         ghost
-        icon='edit'
-        type='primary'
-        onClick={() => console.log('modify')}
-      >
-        Modify
-      </Button>,
-      <Button
-        ghost
         icon='delete'
         type='danger'
         onClick={() => this.setState({ deleteJobModalVisible: true })}
