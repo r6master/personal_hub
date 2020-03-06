@@ -66,6 +66,8 @@ class JobDetailCard extends Component {
     }
 
     if (data) {
+      const total_tasks = data.steps.reduce((acc, curr) => acc + curr.tasks.length, 0);
+
       return (
         <Card
           actions={this.renderActions()}
@@ -75,6 +77,7 @@ class JobDetailCard extends Component {
           <Typography>Title: {data.title}</Typography>
           <Typography>Description: {data.description || 'N/A'}</Typography>
           <Typography>Steps: {data.steps.length}</Typography>
+          <Typography>Tasks: {total_tasks}</Typography>
           <Typography>Company: {data.company_name || 'N/A'}</Typography>
           <Typography>Creator: {data.creator_name || 'N/A'}</Typography>
           <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>

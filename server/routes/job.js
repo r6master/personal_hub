@@ -38,12 +38,12 @@ module.exports = app => {
 
   app.delete('/api/job', AUTHENTICATE, async (req, res) => {
     const { id, steps } = req.body.data;
+    const tasks_promise = steps.map(({ tasks }) => tasks).reduce((acc, curr) => curr.concat(acc), []).map(task => ({ ...task, fn: query.delete_task }));
+    const steps_promise = steps.map(step => ({ ...step, fn: query.delete_step }));
 
     try {
-      steps.forEach(async ({ id, tasks }) => {
-        tasks.length > 0 && await tasks.forEach(async ({ id }) => await query.delete_task(id));
-        await query.delete_step(id);
-      });
+      await Promise.all(tasks_promise.map(({ id, fn }) => fn(id)));
+      await Promise.all(steps_promise.map(({ id, fn }) => fn(id)));
       await query.delete_job(id);
       return res.status(200).send('Job successfully deleted');
     } catch (err) {
