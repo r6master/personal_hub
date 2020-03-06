@@ -2,3 +2,19 @@
   font-size: 1.1em;
   margin-bottom: 1em;
 }
+
+.Input {
+  width: 20em !important;
+}
+
+.ModifyButton {
+  margin-left: 1em;
+}
+
+.BreadcrumbContainer {
+  display: flex;
+}
+
+.SaveButton {
+  margin-right: 0.5em;
+}
