@@ -15,7 +15,7 @@ class JobTable extends Component {
   }
 
   renderJobTable() {
-    const style = { 'marginTop': '1em' };
+    const style = { 'marginTop': '1em', 'marginBottom': '2em' };
     const columns = [
       {
         title: 'ID',
