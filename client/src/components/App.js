@@ -20,6 +20,7 @@ const Home = lazy(() => import('./Home'));
 const IoT = lazy(() => import('./IoT'));
 const JobList = lazy(() => import('./JobList'));
 const JobCreate = lazy(() => import('./JobCreate'));
+const JobView = lazy(() => import('./JobView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Maintenance = lazy(() => import('./Maintenance'));
 const Users = lazy(() => import('./Users'));
@@ -109,6 +110,7 @@ class App extends Component {
                   <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
                   <Route exact path='/job/list' component={checkModules(requireAuth(JobList))} />
                   <Route exact path='/job/create' component={checkModules(requireAuth(JobCreate))} />
+                  <Route exact path='/job/view/:id' component={checkModules(requireAuth(JobView))} />
                   <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
                   <Route
                     exact
