@@ -62,6 +62,7 @@ class JobCreate extends Component {
         try {
           await axios.post('/api/job', formData, AUTHORIZATION);
           this.props.form.resetFields();
+          Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
           this.setState({ steps: 1 });
           return message.success('Job created successfully');
         } catch (err) {
