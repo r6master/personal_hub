@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Form, Input, Select } from 'antd';
+import { Breadcrumb, Button, Icon, Form, Input, Select, message } from 'antd';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
 import styles from './JobView.module.css';
@@ -32,8 +32,13 @@ class JobView extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        console.log(value);
-        this.setState({ isModifying: false });
+        try {
+          console.log(value);
+          this.setState({ isModifying: false });
+          return message.success('Job successfully modified');
+        } catch (err) {
+          return message.error('Unexpected error! Changes to job detail could not be saved');
+        }
       }
     });
   }
