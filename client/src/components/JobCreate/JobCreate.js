@@ -109,12 +109,12 @@ class JobCreate extends Component {
         <Form.Item label='Type'>
           {getFieldDecorator('type', {
             rules: [{ required: true, message: 'Job type is required' }],
-            initialValue: 'guide'
+            initialValue: 'HOLOSHOW'
           })(
             <Radio.Group>
-              <Radio value='guide'>Guide</Radio>
-              <Radio value='report'>Report</Radio>
-              <Radio value='holoshow'>Holoshow</Radio>
+              <Radio value='GUIDE'>Guide</Radio>
+              <Radio value='REPORT'>Report</Radio>
+              <Radio value='HOLOSHOW'>Holoshow</Radio>
             </Radio.Group>
           )}
         </Form.Item>
@@ -241,32 +241,6 @@ class JobCreate extends Component {
                   className={styles.Input}
                   type='text'
                 />
-              )}
-            </Form.Item>
-            <Form.Item label='Required'>
-              {getFieldDecorator(`step_${step_number}_task_${i + 1}_required`, {
-                rules: [{ required: true, message: 'Check required' }],
-                initialValue: true
-              })(
-                <Radio.Group>
-                  <Radio value={true}>Yes</Radio>
-                  <Radio value={false}>No</Radio>
-                </Radio.Group>
-              )}
-            </Form.Item>
-            <Form.Item label='Type'>
-              {getFieldDecorator(`step_${step_number}_task_${i + 1}_type`, {
-                rules: [{ required: true, message: 'Job type is required' }],
-                initialValue: 'check'
-              })(
-                <Radio.Group>
-                  <Radio value='check'>Check</Radio>
-                  <Radio value='radio'>Radio</Radio>
-                  <Radio value='text'>Text</Radio>
-                  <Radio value='photo'>Photo</Radio>
-                  <Radio value='barcode'>Barcode</Radio>
-                  <Radio value='video'>Video</Radio>
-                </Radio.Group>
               )}
             </Form.Item>
           </Panel>
