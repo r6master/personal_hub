@@ -221,8 +221,8 @@ class JobView extends Component {
   renderSteps(getFieldDecorator) {
     return (
       <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
-        {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
-          <Panel header={`Step #${sequence}`} key={id}>
+        {this.state.steps.map(({ title, description, sequence, tasks }) => (
+          <Panel header={`Step #${sequence}`} key={sequence}>
             <Form.Item label='Name'>
               {getFieldDecorator(`step_${sequence}_name`, {
                 rules: [{ required: true, message: 'Step name is required' }],
