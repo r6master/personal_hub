@@ -33,7 +33,6 @@ class JobView extends Component {
       isFetching: false,
       steps: currentJob.steps
     });
-    currentJob.steps.forEach(({ sequence, tasks }) => this.setState({ [`step${sequence}Tasks`]: tasks }));
   }
 
   handleFormSubmit(e) {
@@ -57,7 +56,6 @@ class JobView extends Component {
         steps: [
           ...this.state.steps,
           {
-            id: this.state.steps.length + 1,
             title: null,
             description: null,
             sequence: this.state.steps.length + 1,
@@ -70,23 +68,35 @@ class JobView extends Component {
     }
   }
 
-  handleTasksNumberChange(value, step_number) {
-    const currentTasks = this.state[`step${step_number}Tasks`];
+  handleTasksNumberChange(value, id) {
+    const currentTasks = this.state.steps.map(({ tasks }) => tasks.filter(({ step_id }) => step_id === id)).reduce((acc, curr) => acc.concat(curr), []);
 
     if (value > currentTasks.length) {
-      this.setState({
-        [`step${step_number}Tasks`]: [
-          ...currentTasks,
-          {
-            id: currentTasks.length + 1,
-            title: null,
-            description: null,
-            sequence: currentTasks.length + 1
+      this.setState(prevState => ({
+        steps: prevState.steps.map(step => step.id === id
+          ? {
+            ...step,
+            tasks: [
+              ...step.tasks,
+              {
+                step_id: id,
+                title: null,
+                desciption: null,
+                sequence: step.tasks.length + 1
+              }
+            ]
           }
-        ]
-      });
+          : step)
+      }));
     } else {
-      this.setState({ [`step${step_number}Tasks`]: currentTasks.slice(0, -1) });
+      this.setState(prevState => ({
+        steps: prevState.steps.map(step => step.id === id
+          ? {
+            ...step,
+            tasks: step.tasks.slice(0, -1)
+          }
+          : step)
+      }));
     }
   }
 
@@ -221,7 +231,7 @@ class JobView extends Component {
   renderSteps(getFieldDecorator) {
     return (
       <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
-        {this.state.steps.map(({ title, description, sequence, tasks }) => (
+        {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
           <Panel header={`Step #${sequence}`} key={sequence}>
             <Form.Item label='Name'>
               {getFieldDecorator(`step_${sequence}_name`, {
@@ -253,57 +263,56 @@ class JobView extends Component {
                   disabled={!this.state.isModifying}
                   max={50}
                   min={0}
-                  onChange={value => this.handleTasksNumberChange(value, sequence)}
+                  onChange={value => this.handleTasksNumberChange(value, id)}
                 />
               )}
             </Form.Item>
-            {this.renderTasks(getFieldDecorator, sequence)}
+            {this.renderTasks(getFieldDecorator, id, sequence)}
           </Panel>
         ))}
       </Collapse>
     );
   }
 
-  renderTasks(getFieldDecorator, step_number) {
-    if (this.state[`step${step_number}Tasks`]) {
-      return this.state[`step${step_number}Tasks`].map(({ id, title, description, sequence }) => (
-        <Collapse defaultActiveKey={['1']} key={id}>
-          <Panel header={`Step #${step_number} - Task #${sequence}`} key={sequence}>
-            <Form.Item label='Name'>
-              {getFieldDecorator(`step_${step_number}_task_${sequence}_name`, {
-                rules: [{ required: true, message: 'Task name is required' }],
-                initialValue: title
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator(`step_${step_number}_task_${sequence}_description`, { initialValue: description })(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-          </Panel>
-        </Collapse>
-      ));
-    }
+  renderTasks(getFieldDecorator, id, step_number) {
+    const allTasks = this.state.steps.map(({ tasks }) => tasks.map(task => task)).reduce((acc, curr) => acc.concat(curr), []);
+    const currentTasks = allTasks.filter(({ step_id }) => step_id === id);
 
-    return null;
+    return currentTasks.map(({ title, description, sequence }) => (
+      <Collapse defaultActiveKey={['1']} key={sequence}>
+        <Panel header={`Step #${step_number} - Task #${sequence}`} key={sequence}>
+          <Form.Item label='Name'>
+            {getFieldDecorator(`step_${step_number}_task_${sequence}_name`, {
+              rules: [{ required: true, message: 'Task name is required' }],
+              initialValue: title
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Description'>
+            {getFieldDecorator(`step_${step_number}_task_${sequence}_description`, { initialValue: description })(
+              <TextArea
+                autoComplete='off'
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                type='text'
+              />
+            )}
+          </Form.Item>
+        </Panel>
+      </Collapse>
+    ));
   }
 
   render() {
     const { data } = this.props.job_data;
     const { getFieldDecorator } = this.props.form;
-
+    console.log(this.state.steps)
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
