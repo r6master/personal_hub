@@ -36,14 +36,50 @@ class JobView extends Component {
   }
 
   handleFormSubmit(e) {
+    this.setState({ isSubmitting: true });
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        const { id, company_id } = this.props.current_user.data;
+        const { job_name, job_description, privacy_level, type, warning } = value;
+
+        const steps = Array.from(Array(value.total_steps)).map((_x, i) => {
+          const step_sequence = i + 1;
+          const number_of_tasks = Array.from(Array(value[`step_${step_sequence}_total_tasks`]));
+          return {
+            name: value[`step_${step_sequence}_name`],
+            description: value[`step_${step_sequence}_description`],
+            sequence: step_sequence,
+            tasks: number_of_tasks.map((_y, j) => {
+              const task_sequence = j + 1;
+              return {
+                name: value[`step_${step_sequence}_task_${task_sequence}_name`],
+                description: value[`step_${step_sequence}_task_${task_sequence}_description`],
+                required: value[`step_${step_sequence}_task_${task_sequence}_required`],
+                type: value[`step_${step_sequence}_task_${task_sequence}_type`],
+                sequence: task_sequence
+              }
+            })
+          };
+        });
+
+        const formData = {
+          job_name,
+          job_description,
+          type,
+          privacy_level,
+          warning,
+          steps,
+          company_id,
+          creator_id: id
+        };
+
         try {
-          console.log(value);
-          this.setState({ isModifying: false });
+          console.log(formData);
+          this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
+          this.setState({ isSubmitting: false });
           return message.error('Unexpected error! Changes to job detail could not be saved');
         }
       }
@@ -312,7 +348,7 @@ class JobView extends Component {
   render() {
     const { data } = this.props.job_data;
     const { getFieldDecorator } = this.props.form;
-    console.log(this.state.steps)
+
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
