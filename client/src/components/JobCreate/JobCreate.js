@@ -222,7 +222,7 @@ class JobCreate extends Component {
 
       return NUMBER_OF_TASKS.map((_x, i) => (
         <Collapse defaultActiveKey={['1']} key={i}>
-          <Panel header={`Step #${step_number} - Task #${i + 1}`} key={i + 1}>
+          <Panel className='task-panel' header={`Step #${step_number} - Task #${i + 1}`} key={i + 1}>
             <Form.Item label='Name'>
               {getFieldDecorator(`step_${step_number}_task_${i + 1}_name`, {
                 rules: [{ required: true, message: 'Task name is required' }]
