@@ -23,10 +23,10 @@ class JobCreate extends Component {
   }
 
   handleFormSubmit(e) {
-    this.setState({ isSubmitting: true });
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
@@ -109,7 +109,7 @@ class JobCreate extends Component {
         <Form.Item label='Type'>
           {getFieldDecorator('type', {
             rules: [{ required: true, message: 'Job type is required' }],
-            initialValue: 'HOLOSHOW'
+            initialValue: 'GUIDE'
           })(
             <Radio.Group>
               <Radio value='GUIDE'>Guide</Radio>

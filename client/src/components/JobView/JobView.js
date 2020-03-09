@@ -39,32 +39,23 @@ class JobView extends Component {
   }
 
   handleFormSubmit(e) {
-    this.setState({ isSubmitting: true });
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
-        const steps = Array.from(Array(value.total_steps)).map((_x, i) => {
-          const step_sequence = i + 1;
-          const number_of_tasks = Array.from(Array(value[`step_${step_sequence}_total_tasks`]));
-          return {
-            name: value[`step_${step_sequence}_name`],
-            description: value[`step_${step_sequence}_description`],
-            sequence: step_sequence,
-            tasks: number_of_tasks.map((_y, j) => {
-              const task_sequence = j + 1;
-              return {
-                name: value[`step_${step_sequence}_task_${task_sequence}_name`],
-                description: value[`step_${step_sequence}_task_${task_sequence}_description`],
-                required: value[`step_${step_sequence}_task_${task_sequence}_required`],
-                type: value[`step_${step_sequence}_task_${task_sequence}_type`],
-                sequence: task_sequence
-              }
-            })
-          };
-        });
+        const steps = this.state.steps.map(step => ({
+          ...step,
+          title: value[`step_${step.sequence}_name`],
+          description: value[`step_${step.sequence}_description`],
+          tasks: step.tasks.map(task => ({
+            ...task,
+            title: value[`step_${step.sequence}_task_${task.sequence}_name`],
+            description: value[`step_${step.sequence}_task_${task.sequence}_description`],
+          }))
+        }));
 
         const formData = {
           job_name,
@@ -74,7 +65,8 @@ class JobView extends Component {
           warning,
           steps,
           company_id,
-          creator_id: id
+          creator_id: id,
+          id: this.props.job_data.data.id
         };
 
         try {
@@ -156,12 +148,13 @@ class JobView extends Component {
     );
   }
 
-  renderSaveButton() {
+  renderSaveButton(isFieldsTouched) {
     if (this.state.isModifying) {
       return (
         <Form.Item>
           <Button
             className={styles.SaveButton}
+            disabled={!isFieldsTouched()}
             htmlType='submit'
             icon='save'
             loading={this.state.isSubmitting}
@@ -180,7 +173,7 @@ class JobView extends Component {
     }
   }
 
-  renderJobModifyForm(getFieldDecorator, data) {
+  renderJobModifyForm(getFieldDecorator, isFieldsTouched, data) {
     return (
       <Form onSubmit={this.handleFormSubmit}>
         <Form.Item label='Name'>
@@ -262,7 +255,7 @@ class JobView extends Component {
             />
           )}
         </Form.Item>
-        {this.renderSaveButton()}
+        {this.renderSaveButton(isFieldsTouched)}
       </Form>
     );
   }
@@ -350,7 +343,7 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
-    const { getFieldDecorator } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
@@ -369,7 +362,7 @@ class JobView extends Component {
         </div>
         <Row gutter={16}>
           <Col xs={24} sm={24} md={24} lg={9} xl={9}>
-            {this.renderJobModifyForm(getFieldDecorator, data)}
+            {this.renderJobModifyForm(getFieldDecorator, isFieldsTouched, data)}
           </Col>
           <Col xs={24} sm={24} md={24} lg={15} xl={15}>
             {this.renderSteps(getFieldDecorator)}

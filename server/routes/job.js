@@ -37,8 +37,17 @@ module.exports = app => {
   });
 
   app.put('/api/job', AUTHENTICATE, async (req, res) => {
-    console.log(req.body);
     try {
+      await query.modify_job(req.body);
+      await query.delete_step(req.body.id);
+
+      req.body.steps.forEach(async ({ title, description, sequence, tasks }) => {
+        const new_step = await query.create_step(req.body.id, title, description, sequence);
+        tasks.forEach(async ({ title, description, sequence }) => {
+          await query.create_task(new_step.rows[0].id, title, description, sequence);
+        });
+      });
+
       return res.status(200).send('Job successfully modified');
     } catch (err) {
       return res.status(400).send(err);
@@ -46,13 +55,9 @@ module.exports = app => {
   });
 
   app.delete('/api/job', AUTHENTICATE, async (req, res) => {
-    const { id, steps } = req.body.data;
-    const tasks_promise = steps.map(({ tasks }) => tasks).reduce((acc, curr) => curr.concat(acc), []).map(task => ({ ...task, fn: query.delete_task }));
-    const steps_promise = steps.map(step => ({ ...step, fn: query.delete_step }));
+    const { id } = req.body.data;
 
     try {
-      await Promise.all(tasks_promise.map(({ id, fn }) => fn(id)));
-      await Promise.all(steps_promise.map(({ id, fn }) => fn(id)));
       await query.delete_job(id);
       return res.status(200).send('Job successfully deleted');
     } catch (err) {
