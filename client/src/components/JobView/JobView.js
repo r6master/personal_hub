@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Collapse, InputNumber, Radio } from 'antd';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
@@ -9,6 +10,8 @@ import styles from './JobView.module.css';
 const { TextArea } = Input;
 const { Option } = Select;
 const { Panel } = Collapse;
+const TOKEN = localStorage.getItem('token');
+const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class JobView extends Component {
   constructor(props) {
@@ -75,7 +78,7 @@ class JobView extends Component {
         };
 
         try {
-          console.log(formData);
+          await axios.put('/api/job', formData, AUTHORIZATION);
           this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
