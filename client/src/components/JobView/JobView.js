@@ -312,7 +312,7 @@ class JobView extends Component {
 
     return currentTasks.map(({ title, description, sequence }) => (
       <Collapse defaultActiveKey={['1']} key={sequence}>
-        <Panel header={`Step #${step_number} - Task #${sequence}`} key={sequence}>
+        <Panel className='task-panel' header={`Step #${step_number} - Task #${sequence}`} key={sequence}>
           <Form.Item label='Name'>
             {getFieldDecorator(`step_${step_number}_task_${sequence}_name`, {
               rules: [{ required: true, message: 'Task name is required' }],

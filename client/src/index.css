@@ -14,6 +14,11 @@
   color: #ffffff !important;
 }
 
+.task-panel .ant-collapse-header {
+  background-color: #e6ebf5;
+  color: #000000 !important;
+}
+
 ::-webkit-scrollbar {
   width: 0.6em;
 }
