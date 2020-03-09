@@ -34,6 +34,7 @@ class JobView extends Component {
     this.props.fetchJobData(currentJob);
     this.setState({
       isFetching: false,
+      initialSteps: currentJob.steps,
       steps: currentJob.steps
     });
   }
@@ -148,7 +149,7 @@ class JobView extends Component {
     );
   }
 
-  renderSaveButton(isFieldsTouched) {
+  renderSaveButton(isFieldsTouched, resetFields) {
     if (this.state.isModifying) {
       return (
         <Form.Item>
@@ -164,7 +165,10 @@ class JobView extends Component {
           </Button>
           <Button
             icon='close'
-            onClick={() => this.setState({ isModifying: false })}
+            onClick={() => {
+              this.setState({ isModifying: false, steps: this.state.initialSteps })
+              resetFields();
+            }}
           >
             Cancel
           </Button>
@@ -173,7 +177,7 @@ class JobView extends Component {
     }
   }
 
-  renderJobModifyForm(getFieldDecorator, isFieldsTouched, data) {
+  renderJobModifyForm(getFieldDecorator, isFieldsTouched, resetFields, data) {
     return (
       <Form onSubmit={this.handleFormSubmit}>
         <Form.Item label='Name'>
@@ -255,7 +259,7 @@ class JobView extends Component {
             />
           )}
         </Form.Item>
-        {this.renderSaveButton(isFieldsTouched)}
+        {this.renderSaveButton(isFieldsTouched, resetFields)}
       </Form>
     );
   }
@@ -343,7 +347,7 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
-    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
@@ -362,7 +366,7 @@ class JobView extends Component {
         </div>
         <Row gutter={16}>
           <Col xs={24} sm={24} md={24} lg={9} xl={9}>
-            {this.renderJobModifyForm(getFieldDecorator, isFieldsTouched, data)}
+            {this.renderJobModifyForm(getFieldDecorator, isFieldsTouched, resetFields, data)}
           </Col>
           <Col xs={24} sm={24} md={24} lg={15} xl={15}>
             {this.renderSteps(getFieldDecorator)}
