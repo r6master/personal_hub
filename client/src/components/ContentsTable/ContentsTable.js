@@ -93,8 +93,9 @@ class ContentsTable extends Component {
           this.props.resetFileData();
         }}
         onRowClick={(_e, data) => {
+          const type = this.props.columns === 'SCENARIOS_COLUMN' ? 'scenario' : 'resource';
           this.props.onRowSelect(data.tableData.id);
-          this.props.fetchFileData(data);
+          this.props.fetchFileData(type, data.id);
         }}
         title={<h1><Icon type='file' /> List of {this.props.columns === 'SCENARIOS_COLUMN' ? 'Scenarios' : 'Resources'}</h1>}
       />

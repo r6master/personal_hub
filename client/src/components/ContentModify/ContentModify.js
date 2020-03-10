@@ -46,13 +46,11 @@ class ModifyContent extends Component {
       if (type === 'scenario') {
         this.props.fetchUsersList();
         const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
-        const fileList = await this.props.fetchFileList('651dfce3-7412-4982-b4de-0fcf27036609');
-        const currentScenarioData = fileList.payload.data.find(file => file.id === id);
-        this.props.fetchFileData(currentScenarioData);
-        await this.props.fetchCompanyGroup(currentScenarioData.company_id);
-        const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.company_id}`, AUTHORIZATION);
-        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.id}`, AUTHORIZATION);
-        const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.id}`, AUTHORIZATION);
+        const currentScenarioData = await this.props.fetchFileData(type, id);
+        await this.props.fetchCompanyGroup(currentScenarioData.payload.company_id);
+        const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.payload.company_id}`, AUTHORIZATION);
+        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
+        const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
         this.setState({
           companyGroupDetail: companyGroupDetail.data,
           customScenarioAuth: customScenarioAuth.data,
@@ -62,9 +60,7 @@ class ModifyContent extends Component {
           selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
         });
       } else {
-        await this.props.fetchFileList('resources');
-        const currentResourceData = this.props.file_list.data.find(resource => resource.id === id);
-        this.props.fetchFileData(currentResourceData);
+        this.props.fetchFileData(type, id);
         this.setState({ isFetching: false });
       }
     } catch (err) {
@@ -205,7 +201,7 @@ class ModifyContent extends Component {
       ];
 
       return (
-        <Row gutter={24}>
+        <Row className={styles.GroupCustomAuthTable} gutter={24}>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
             <Form.Item label='Privacy Level'>
               {getFieldDecorator('privacy_level', {

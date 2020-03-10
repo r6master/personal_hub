@@ -15,16 +15,13 @@ export const fetchFileList = type_id => async dispatch => {
   }
 };
 
-export const fetchFileData = file => dispatch => {
+export const fetchFileData = (type, id) => async dispatch => {
   dispatch({ type: types.FETCH_FILE_DATA_REQUEST, payload: true });
-  if (!file) {
-    dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: file });
-  }
-
   try {
-    dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: file });
+    const request = await axios.get(`/api/file?type=${type}&id=${id}`, AUTHORIZATION_HEADER);
+    return dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: request.data });
   } catch (err) {
-    dispatch({ type: types.FETCH_FILE_DATA_FAIL, payload: err });
+    return dispatch({ type: types.FETCH_FILE_DATA_FAIL, payload: err });
   }
 };
 

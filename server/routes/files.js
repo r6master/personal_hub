@@ -48,6 +48,34 @@ module.exports = app => {
     }
   });
 
+  app.get('/api/file', requireAuth, async (req, res) => {
+    const { id, type } = req.query;
+
+    if (!type || !id) {
+      return res.status(400).send('Please specify the type id and file id');
+    }
+
+    if (type === 'scenario') {
+      try {
+        const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
+        const data = scenario_data.rows.find(scenario => scenario.id === id);
+        return res.status(200).send(data);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    }
+
+    if (type === 'resource') {
+      try {
+        const resource_data = await query.get_all_resource_list();
+        const data = resource_data.rows.find(resource => resource.id === id);
+        return res.status(200).send(data);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    }
+  });
+
   app.post('/api/files', requireAuth, (req, res) => {
     const { file_type_id } = req.query;
 
