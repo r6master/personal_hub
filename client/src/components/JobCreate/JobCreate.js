@@ -156,7 +156,7 @@ class JobCreate extends Component {
           )}
         </Form.Item>
         <Button
-          disabled={!isFieldsTouched(['job_name', 'job_description', 'type', 'privacy_level', 'total_steps', 'warning'])}
+          disabled={!isFieldsTouched()}
           htmlType='submit'
           icon='save'
           loading={this.state.isSubmitting}
