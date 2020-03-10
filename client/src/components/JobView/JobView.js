@@ -269,7 +269,7 @@ class JobView extends Component {
     return (
       <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
         {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
-          <Panel header={`Step #${sequence}`} key={sequence}>
+          <Panel header={`Step #${sequence} (${tasks.length})`} key={sequence}>
             <Form.Item label='Name'>
               {getFieldDecorator(`step_${sequence}_name`, {
                 rules: [{ required: true, message: 'Step name is required' }],
@@ -316,7 +316,7 @@ class JobView extends Component {
     const currentTasks = allTasks.filter(({ step_id }) => step_id === id);
 
     return currentTasks.map(({ title, description, sequence }) => (
-      <Collapse defaultActiveKey={['1']} key={sequence}>
+      <Collapse key={sequence}>
         <Panel className='task-panel' header={`Step #${step_number} - Task #${sequence}`} key={sequence}>
           <Form.Item label='Name'>
             {getFieldDecorator(`step_${step_number}_task_${sequence}_name`, {
