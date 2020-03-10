@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Typography } from 'antd';
+import Loader from '../Loader';
 import DeleteContentModal from '../Modal/DeleteContentModal';
 import styles from './ContentDetailCard.module.css';
 
@@ -103,11 +104,12 @@ class ContentDetailCard extends Component {
   }
 
   renderSelectedContentData() {
-    const { data } = this.props.file_data;
+    const { data, is_fetching } = this.props.file_data;
 
     if (!data || Object.entries(data).length === 0) {
       return (
         <Card
+          bodyStyle={{ height: '31.2vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -116,10 +118,27 @@ class ContentDetailCard extends Component {
       );
     }
 
+    if (is_fetching) {
+      return (
+        <Card
+          bodyStyle={{ height: '31.2vh' }}
+          className={styles.DetailCard}
+          title={'Detail'}
+        >
+          <Loader
+            delay={1000}
+            height='100%'
+            tip=''
+          />
+        </Card>
+      );
+    }
+
     if (data) {
       return (
         <Card
           actions={this.renderActions()}
+          bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           title={'Detail'}
         >

@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Typography } from 'antd';
+import Loader from '../Loader';
 import DeleteJobModal from '../Modal/DeleteJobModal';
 import styles from './JobDetailCard.module.css';
 
@@ -44,15 +45,32 @@ class JobDetailCard extends Component {
   }
 
   renderSelectedJobData() {
-    const { data } = this.props.job_data;
+    const { data, is_fetching } = this.props.job_data;
 
     if (!data || Object.entries(data).length === 0) {
       return (
         <Card
+          bodyStyle={{ height: '31.2vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
           <Typography>Please select a row for detail</Typography>
+        </Card>
+      );
+    }
+
+    if (is_fetching) {
+      return (
+        <Card
+          bodyStyle={{ height: '31.2vh' }}
+          className={styles.DetailCard}
+          title={'Detail'}
+        >
+          <Loader
+            delay={1000}
+            height='100%'
+            tip=''
+          />
         </Card>
       );
     }
@@ -63,6 +81,7 @@ class JobDetailCard extends Component {
       return (
         <Card
           actions={this.renderActions()}
+          bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
