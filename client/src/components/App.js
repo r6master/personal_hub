@@ -108,9 +108,17 @@ class App extends Component {
                     render={props => <Home {...props} />}
                   />
                   <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
-                  <Route exact path='/job/list' component={checkModules(requireAuth(JobList))} />
                   <Route exact path='/job/create' component={checkModules(requireAuth(JobCreate))} />
-                  <Route exact path='/job/view/:id' component={checkModules(requireAuth(JobView))} />
+                  <Route
+                    exact
+                    path='/job/list'
+                    render={props => <JobList {...props} />}
+                  />
+                  <Route
+                    exact
+                    path='/job/view/:id'
+                    render={props => <JobView {...props} />}
+                  />
                   <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
                   <Route
                     exact

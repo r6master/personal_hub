@@ -3,7 +3,7 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/job', AUTHENTICATE, async (req, res) => {
+  app.get('/api/jobs', AUTHENTICATE, async (req, res) => {
     try {
       const job_list = await query.get_job_list();
       const step_list = await query.get_step_list();
@@ -15,6 +15,24 @@ module.exports = app => {
           tasks: task_list.rows.filter(({ step_id }) => step_id === step.id).sort((a, b) => a.sequence - b.sequence)
         }))
       }))
+      return res.status(200).send(data);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/job', AUTHENTICATE, async (req, res) => {
+    try {
+      const job = await query.get_job_by_id(req.query.id);
+      const step_list = await query.get_step_list();
+      const task_list = await query.get_task_list();
+      const data = {
+        ...job.rows[0],
+        steps: step_list.rows.filter(({ job_id }) => job_id === job.rows[0].id).sort((a, b) => a.sequence - b.sequence).map(step => ({
+          ...step,
+          tasks: task_list.rows.filter(({ step_id }) => step_id === step.id).sort((a, b) => a.sequence - b.sequence)
+        }))
+      };
       return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);

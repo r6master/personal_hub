@@ -1,10 +1,13 @@
 import React, { Component } from 'react';
+import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Collapse, InputNumber, Radio } from 'antd';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
+import checkModules from '../../utils/checkModules';
+import requireAuth from '../../utils/requireAuth';
 import styles from './JobView.module.css';
 
 const { TextArea } = Input;
@@ -29,13 +32,11 @@ class JobView extends Component {
 
   async componentDidMount() {
     this.setState({ isFetching: true });
-    const jobList = await this.props.fetchJobList();
-    const currentJob = jobList.payload.find(({ id }) => id === +this.props.match.params.id);
-    this.props.fetchJobData(currentJob);
+    const currentJob = await this.props.fetchJobData(this.props.match.params.id);
     this.setState({
       isFetching: false,
-      initialSteps: currentJob.steps,
-      steps: currentJob.steps
+      initialSteps: currentJob.payload.steps,
+      steps: currentJob.payload.steps
     });
   }
 
@@ -384,4 +385,4 @@ function mapStateToProps({ job_list, job_data }) {
   }
 }
 
-export default connect(mapStateToProps, { fetchJobList, fetchJobData })(Form.create({ name: 'job-modify' })(JobView));
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchJobList, fetchJobData }))(Form.create({ name: 'job-modify' })(JobView));

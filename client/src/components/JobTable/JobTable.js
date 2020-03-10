@@ -1,8 +1,11 @@
 import React, { Component } from 'react';
+import { compose } from 'redux';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Icon } from 'antd';
 import { fetchJobList, fetchJobData, resetJobData } from '../../actions';
+import checkModules from '../../utils/checkModules';
+import requireAuth from '../../utils/requireAuth';
 
 class JobTable extends Component {
   componentDidMount() {
@@ -82,7 +85,7 @@ class JobTable extends Component {
         }}
         onRowClick={(_e, data) => {
           this.props.onRowSelect(data.tableData.id);
-          this.props.fetchJobData(data);
+          this.props.fetchJobData(data.id);
         }}
         style={style}
         title={<h1><Icon type='file' /> List of Jobs</h1>}
@@ -101,4 +104,4 @@ function mapStateToProps({ job_list }) {
   }
 }
 
-export default connect(mapStateToProps, { fetchJobList, fetchJobData, resetJobData })(JobTable);
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchJobList, fetchJobData, resetJobData }))(JobTable);
