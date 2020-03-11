@@ -18,31 +18,20 @@ module.exports = app => {
   app.get('/api/files', requireAuth, async (req, res) => {
     const { type_id } = req.query;
 
-    if (type_id === undefined) {
+    if (!type_id) {
       return res.status(400).send('Please specify the type id');
     }
 
-    if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-      try {
+    try {
+      if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
         const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
         return res.status(200).send(scenario_data.rows);
-      } catch (err) {
-        return res.status(400).send(err);
       }
-    }
 
-    if (type_id === 'resources') {
-      try {
+      if (type_id === 'resources') {
         const resource_data = await query.get_all_resource_list();
         return res.status(200).send(resource_data.rows);
-      } catch (err) {
-        return res.status(400).send(err);
       }
-    }
-
-    try {
-      const resource_data = await query.get_resource_by_type(type_id);
-      return res.status(200).send(resource_data.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -51,28 +40,24 @@ module.exports = app => {
   app.get('/api/file', requireAuth, async (req, res) => {
     const { id, type } = req.query;
 
-    if (!type || !id) {
+    if (!id || !type) {
       return res.status(400).send('Please specify the type id and file id');
     }
 
-    if (type === 'scenario') {
-      try {
+    try {
+      if (type === 'scenario') {
         const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
         const data = scenario_data.rows.find(scenario => scenario.id === id);
         return res.status(200).send(data);
-      } catch (err) {
-        return res.status(400).send(err);
       }
-    }
 
-    if (type === 'resource') {
-      try {
+      if (type === 'resource') {
         const resource_data = await query.get_all_resource_list();
         const data = resource_data.rows.find(resource => resource.id === id);
         return res.status(200).send(data);
-      } catch (err) {
-        return res.status(400).send(err);
       }
+    } catch (err) {
+      return res.status(400).send(err);
     }
   });
 
