@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Collapse, InputNumber, Radio } from 'antd';
+import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Collapse, InputNumber, Radio, Result } from 'antd';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
 import checkModules from '../../utils/checkModules';
@@ -23,6 +23,7 @@ class JobView extends Component {
       isSubmitting: false,
       isFetching: false,
       isModifying: false,
+      jobNotFound: false,
       steps: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -33,11 +34,17 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
-    this.setState({
-      isFetching: false,
-      initialSteps: currentJob.payload.steps,
-      steps: currentJob.payload.steps
-    });
+
+    if (currentJob.payload.steps) {
+      this.setState({
+        initialSteps: currentJob.payload.steps,
+        steps: currentJob.payload.steps
+      });
+    } else {
+      this.setState({ jobNotFound: true });
+    }
+
+    this.setState({ isFetching: false });
   }
 
   handleFormSubmit(e) {
@@ -352,6 +359,25 @@ class JobView extends Component {
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
+    }
+
+    if (this.state.jobNotFound) {
+      return (
+        <Result
+          status='error'
+          title='Access Denied'
+          subTitle='You do not have access to this job. Please go back to the list'
+          extra={
+            <Button
+              type='primary'
+              icon='arrow-left'
+              onClick={() => this.props.history.push('/job/list')}
+            >
+              Back to List
+            </Button>
+          }
+        />
+      );
     }
 
     return (
