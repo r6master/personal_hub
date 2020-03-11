@@ -106,18 +106,6 @@ class ContentDetailCard extends Component {
   renderSelectedContentData() {
     const { data, is_fetching } = this.props.file_data;
 
-    if (!data || Object.entries(data).length === 0) {
-      return (
-        <Card
-          bodyStyle={{ height: '31.2vh' }}
-          className={styles.DetailCard}
-          title={'Detail'}
-        >
-          <Typography>Please select a row for detail</Typography>
-        </Card>
-      );
-    }
-
     if (is_fetching) {
       return (
         <Card
@@ -130,6 +118,18 @@ class ContentDetailCard extends Component {
             height='100%'
             tip=''
           />
+        </Card>
+      );
+    }
+
+    if (!data || Object.entries(data).length === 0) {
+      return (
+        <Card
+          bodyStyle={{ height: '31.2vh' }}
+          className={styles.DetailCard}
+          title={'Detail'}
+        >
+          <Typography>Please select a row for detail</Typography>
         </Card>
       );
     }
