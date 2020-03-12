@@ -11,22 +11,21 @@ import requireAuth from '../../utils/requireAuth';
 import AssignGroupModal from '../Modal/AssignGroupModal';
 import Loader from '../Loader';
 import styles from './ContentModify.module.css';
+import CustomAuthTable from './CustomAuthTable';
+import GroupTable from './GroupTable';
 
 const { Option } = Select;
 const { Search, TextArea } = Input;
 const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
-class ModifyContent extends Component {
+class ContentModify extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      companyGroupDetail: [],
-      customScenarioAuth: [],
       isFetching: false,
       isSubmitting: false,
       isVisible: false,
-      privacyLevel: [],
       scenarioAuth: [],
       scenarioAuthChanged: false,
       selectedRowKeys: []
@@ -45,19 +44,12 @@ class ModifyContent extends Component {
     try {
       if (type === 'scenario') {
         this.props.fetchUsersList();
-        const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
         const currentScenarioData = await this.props.fetchFileData(type, id);
         await this.props.fetchCompanyGroup(currentScenarioData.payload.company_id);
-        const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.payload.company_id}`, AUTHORIZATION);
         const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
-        const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
         this.setState({
-          companyGroupDetail: companyGroupDetail.data,
-          customScenarioAuth: customScenarioAuth.data,
           isFetching: false,
-          privacyLevel: privacyLevel.data,
-          scenarioAuth: scenarioAuth.data,
-          selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
+          scenarioAuth: scenarioAuth.data
         });
       } else {
         this.props.fetchFileData(type, id);
@@ -131,140 +123,15 @@ class ModifyContent extends Component {
 
   renderFieldsForScenario(getFieldDecorator, type, data) {
     if (type === 'scenario') {
-      const customScenarioAuthUserId = this.state.customScenarioAuth.map(({ user_id }) => user_id);
-      const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) => role !== 'ADMIN' && customScenarioAuthUserId.indexOf(id) < 0);
-      const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.state.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
-      const companyGroupColumns = this.props.company_group.data.map(({ level, name }) => (
-        {
-          title: name,
-          field: `group_l${level}`
-        }
-      ));
-      const customAuthColumns = [
-        { title: 'ID', field: 'user_id' },
-        { title: 'Email', field: 'email' },
-        {
-          title: 'Role',
-          key: 'role',
-          render: ({ user_id, first_name, role }) => (
-            <Select
-              className={styles.RoleDropdown}
-              defaultValue={role}
-              onSelect={async value => {
-                try {
-                  await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
-                  message.success(`Successfully updated ${first_name}'s role`);
-                } catch (err) {
-                  message.error(err.response.statusText);
-                }
-              }}
-            >
-              <Option value='CREATOR'>CREATOR</Option>
-              <Option value='VIEWER'>VIEWER</Option>
-            </Select>
-          )
-        },
-        {
-          title: '',
-          key: 'action',
-          render: data => (
-            <Popconfirm
-              title='Are you sure you want to remove this user from custom auth?'
-              placement='left'
-              okText='Yes'
-              cancelText='No'
-              icon={<Icon type='question-circle-o' />}
-              onConfirm={async () => {
-                this.setState({ isFetching: true });
-                try {
-                  await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
-                  this.setState({
-                    customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
-                    isFetching: false
-                  });
-                  message.info(`${data.first_name} has been removed from the company`);
-                } catch (err) {
-                  message.error(err.response.data);
-                }
-              }}
-            >
-              <Button
-                ghost
-                icon='delete'
-                size='small'
-                shape='circle'
-                type='danger'
-              />
-            </Popconfirm>
-          )
-        }
-      ];
-
       return (
         <Row className={styles.GroupCustomAuthTable} gutter={24}>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <Form.Item label='Privacy Level'>
-              {getFieldDecorator('privacy_level', {
-                initialValue: data.privacy_level
-              })(
-                <Select
-                  className={styles.Input}
-                  notFoundContent={null}
-                  onSelect={value => value === 'GROUP' ? this.setState({ isVisible: true }) : null}
-                >
-                  {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
-                </Select>
-              )}
-            </Form.Item>
-            {this.renderTable(companyGroupColumns, currentGroup)}
+            <GroupTable />
           </Col>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <Form.Item label='Custom Auth Users'>
-              {getFieldDecorator('custom_auth_users', {})(
-                <Search
-                  autoComplete='off'
-                  className={styles.Input}
-                  enterButton={<Button icon='plus' type='primary' />}
-                  placeholder='Type email'
-                  prefix={<Icon type='mail' />}
-                  onFocus={e => e.target.select()}
-                  onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
-                  onSearch={async value => {
-                    const matchingUser = AVAILABLE_USERS.find(({ email }) => email === value);
-
-                    if (matchingUser) {
-                      const { email, id, first_name, last_name } = matchingUser;
-                      try {
-                        await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: id, role: 'VIEWER' }, AUTHORIZATION);
-                        this.setState({
-                          customScenarioAuth: [
-                            ...this.state.customScenarioAuth,
-                            {
-                              scenario_id: this.props.file_data.data.id,
-                              user_id: id,
-                              role: 'VIEWER',
-                              email,
-                              first_name,
-                              last_name
-                            }
-                          ],
-                          isFetching: false
-                        });
-                        message.success('Custom auth user added');
-                        this.props.form.resetFields('custom_auth_users');
-                      } catch (err) {
-                        message.error('Something went wrong! User cannot be added');
-                      }
-                    } else {
-                      message.error('User not found');
-                    }
-                  }}
-                />
-              )}
-            </Form.Item>
-            {this.renderTable(customAuthColumns, this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id))}
+            <CustomAuthTable />
           </Col>
-        </Row>
+        </Row >
       );
     }
   }
@@ -448,4 +315,4 @@ function mapStateToProps({ company_group, current_user, file_data, file_list, us
   };
 }
 
-export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchCompanyGroup, fetchFileData, fetchFileList, fetchUsersList }))(Form.create({ name: 'modify-content' })(ModifyContent));
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchCompanyGroup, fetchFileData, fetchFileList, fetchUsersList }))(Form.create({ name: 'modify-content' })(ContentModify));
