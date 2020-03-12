@@ -8,7 +8,9 @@
     "server": "nodemon --watch app.js --watch ./server",
     "client": "npm start --prefix client",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "build": "NPM_CONFIG_PRODUCTION=false npm install --prefix client && npm run build --prefix client"
+    "build": "npm run build --prefix client",
+    "prod": "pm2 start app.js",
+    "stop": "pm2 stop app.js"
   },
   "keywords": [],
   "author": "",
