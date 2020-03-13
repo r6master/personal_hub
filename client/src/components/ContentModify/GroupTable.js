@@ -16,7 +16,8 @@ class GroupTable extends Component {
     this.state = {
       companyGroupDetail: [],
       isVisible: false,
-      privacyLevel: []
+      privacyLevel: [],
+      selectValue: ''
     };
     this.handleOnCancel = this.handleOnCancel.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -58,8 +59,13 @@ class GroupTable extends Component {
           })(
             <Select
               className={styles.Input}
-              notFoundContent={null}
-              onSelect={value => value === 'GROUP' ? this.setState({ isVisible: true }) : null}
+              onSelect={value => {
+                this.setState({ selectValue: value });
+
+                if (value === 'GROUP') {
+                  this.setState({ isVisible: true });
+                }
+              }}
             >
               {this.state.privacyLevel.map(({ level }) => <Option key={level}>{level}</Option>)}
             </Select>

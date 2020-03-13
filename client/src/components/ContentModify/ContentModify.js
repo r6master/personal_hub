@@ -110,7 +110,7 @@ class ContentModify extends Component {
     this.setState({ scenarioAuth: selectedRows });
   }
 
-  renderFieldsForScenario(getFieldDecorator, type) {
+  renderFieldsForScenario(getFieldDecorator, resetFields, type) {
     if (type === 'scenario') {
       return (
         <Row className={styles.GroupCustomAuthTable} gutter={24}>
@@ -125,7 +125,10 @@ class ContentModify extends Component {
             />
           </Col>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <CustomAuthTable getFieldDecorator={getFieldDecorator} />
+            <CustomAuthTable
+              getFieldDecorator={getFieldDecorator}
+              resetFields={resetFields}
+            />
           </Col>
         </Row >
       );
@@ -152,7 +155,7 @@ class ContentModify extends Component {
     );
   }
 
-  renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type) {
+  renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type) {
     return (
       <div>
         <Breadcrumb className={styles.Breadcrumb}>
@@ -186,7 +189,7 @@ class ContentModify extends Component {
               />
             )}
           </Form.Item>
-          {this.renderFieldsForScenario(getFieldDecorator, type, data)}
+          {this.renderFieldsForScenario(getFieldDecorator, resetFields, type)}
           {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
             ? null
             : (
@@ -228,7 +231,7 @@ class ContentModify extends Component {
   }
 
   render() {
-    const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
+    const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched, resetFields }, match: { params: { id, type } } } = this.props;
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={500} tip='Please wait while fetching content data...' />;
@@ -236,19 +239,19 @@ class ContentModify extends Component {
 
     if (data) {
       if (data.type_name !== 'Element.Guide' && role !== 'VIEWER') {
-        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
       }
 
       if (!role) {
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {
           return this.renderNotAllowedContent();
         } else {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
         }
       }
 
       if (is_admin) {
-        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
       }
 
       if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
@@ -261,13 +264,13 @@ class ContentModify extends Component {
         }
 
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'CREATOR') {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
         }
       }
 
       if (role === 'CREATOR') {
         if (data.custom_scenario_auth_role === 'CREATOR' || parseInt(data.creator_id) === this.props.current_user.data.id) {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
         }
 
         if (data.custom_scenario_auth_role === 'VIEWER') {
@@ -277,7 +280,7 @@ class ContentModify extends Component {
 
       if (role === 'VIEWER') {
         if (data.custom_scenario_auth_role === 'CREATOR') {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
         }
 
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {

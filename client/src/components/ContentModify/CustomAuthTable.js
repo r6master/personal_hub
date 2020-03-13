@@ -12,6 +12,7 @@ const { Option } = Select;
 
 class CustomAuthTable extends Component {
   state = {
+    inputValue: '',
     customScenarioAuth: []
   }
 
@@ -60,12 +61,10 @@ class CustomAuthTable extends Component {
             cancelText='No'
             icon={<Icon type='question-circle-o' />}
             onConfirm={async () => {
-              this.setState({ isFetching: true });
               try {
                 await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
                 this.setState({
                   customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
-                  isFetching: false
                 });
                 message.info(`${data.first_name} has been removed from the company`);
               } catch (err) {
@@ -95,10 +94,11 @@ class CustomAuthTable extends Component {
               enterButton={<Button icon='plus' type='primary' />}
               placeholder='Type email'
               prefix={<Icon type='mail' />}
+              onChange={e => this.setState({ inputValue: e.target.value })}
               onFocus={e => e.target.select()}
               onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
-              onSearch={async value => {
-                const matchingUser = AVAILABLE_USERS.find(({ email }) => email === value);
+              onSearch={async () => {
+                const matchingUser = AVAILABLE_USERS.find(({ email }) => email === this.state.inputValue);
 
                 if (matchingUser) {
                   const { email, id, first_name, last_name } = matchingUser;
@@ -116,10 +116,9 @@ class CustomAuthTable extends Component {
                           last_name
                         }
                       ],
-                      isFetching: false
                     });
                     message.success('Custom auth user added');
-                    this.props.form.resetFields('custom_auth_users');
+                    this.props.resetFields('custom_auth_users');
                   } catch (err) {
                     message.error('Something went wrong! User cannot be added');
                   }
