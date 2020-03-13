@@ -3,7 +3,6 @@ import { connect } from 'react-redux';
 import { Avatar, Button, Form, Icon, Input, message, Popconfirm, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
-import Loader from '../Loader';
 import styles from './ContentModify.module.css';
 
 const TOKEN = localStorage.getItem('token');
@@ -104,14 +103,11 @@ class CustomAuthTable extends Component {
       }
     ];
 
-    if (this.state.isFetching || this.state.isUpdating) {
-      return <Loader delay={500} height='20vh' />
-    }
-
     return (
       <MaterialTable
         columns={customAuthColumns}
         data={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
+        isLoading={this.state.isFetching || this.state.isUpdating}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },

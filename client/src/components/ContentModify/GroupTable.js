@@ -3,7 +3,6 @@ import { connect } from 'react-redux';
 import { Form, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
-import Loader from '../Loader';
 import AssignGroupModal from '../Modal/AssignGroupModal';
 import styles from './ContentModify.module.css';
 
@@ -55,14 +54,11 @@ class GroupTable extends Component {
       }
     ));
 
-    if (this.state.isFetching) {
-      return <Loader delay={500} height='20vh' />;
-    }
-
     return (
       <MaterialTable
         columns={companyGroupColumns}
         data={currentGroup}
+        isLoading={this.state.isFetching}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
