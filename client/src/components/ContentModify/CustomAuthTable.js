@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Icon, Input, message, Popconfirm, Select } from 'antd';
+import { Avatar, Button, Form, Icon, Input, message, Popconfirm, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
 import styles from './ContentModify.module.css';
@@ -37,6 +37,15 @@ class CustomAuthTable extends Component {
       && id !== +this.props.file_data.data.creator_id
     );
     const customAuthColumns = [
+      {
+        title: '',
+        render: ({ profile_pic }) => (
+          <Avatar
+            icon='user'
+            src={profile_pic}
+          />
+        )
+      },
       { title: 'ID', field: 'user_id' },
       { title: 'Email', field: 'email' },
       {
