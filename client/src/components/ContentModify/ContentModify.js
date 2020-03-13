@@ -37,7 +37,7 @@ class ContentModify extends Component {
 
     try {
       if (type === 'scenario') {
-        this.props.fetchUsersList();
+        await this.props.fetchUsersList();
         const currentScenarioData = await this.props.fetchFileData(type, id);
         await this.props.fetchCompanyGroup(currentScenarioData.payload.company_id);
         const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);

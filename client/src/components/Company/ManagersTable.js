@@ -101,14 +101,13 @@ class ManagersTable extends Component {
           <Search
             autoComplete='off'
             className={styles.Input}
-            enterButton={
-              (
-                <Button
-                  disabled={this.state.isAdding}
-                  icon={this.state.isAdding ? 'loading' : 'plus'}
-                  type='primary'
-                />
-              )}
+            enterButton={(
+              <Button
+                disabled={this.state.isAdding}
+                icon={this.state.isAdding ? 'loading' : 'plus'}
+                type='primary'
+              />
+            )}
             placeholder='Type email'
             prefix={<Icon type='mail' />}
             onKeyDown={e => e.keyCode === 13 && e.preventDefault()}

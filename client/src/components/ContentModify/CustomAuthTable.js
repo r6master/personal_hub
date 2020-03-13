@@ -78,9 +78,11 @@ class CustomAuthTable extends Component {
               try {
                 this.setState({ isUpdating: true });
                 await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
-                this.setState({ customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id) });
+                this.setState({
+                  customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
+                  customScenarioAuthUserId: this.state.customScenarioAuthUserId.filter(id => id !== data.user_id)
+                });
                 message.info(`${data.first_name} has been removed from the company`);
-                await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
               } catch (err) {
                 message.error(err.response.data);
               }
@@ -141,6 +143,10 @@ class CustomAuthTable extends Component {
               onFocus={e => e.target.select()}
               onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
               onSearch={async () => {
+                if (!this.state.inputValue) {
+                  return message.error('Email cannot be empty');
+                }
+
                 this.setState({ isUpdating: true });
                 const matchingUser = AVAILABLE_USERS.find(({ email }) => email === this.state.inputValue);
 
@@ -160,10 +166,10 @@ class CustomAuthTable extends Component {
                           role: 'VIEWER',
                           scenario_id: this.props.file_data.data.id
                         }
-                      ]
+                      ],
+                      customScenarioAuthUserId: [...this.state.customScenarioAuthUserId, id]
                     });
                     message.success('Custom auth user added');
-                    await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
                   } catch (err) {
                     message.error('Something went wrong! User cannot be added');
                   }
