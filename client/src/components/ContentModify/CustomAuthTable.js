@@ -13,13 +13,18 @@ const { Option } = Select;
 class CustomAuthTable extends Component {
   state = {
     inputValue: '',
+    isFetching: false,
     customScenarioAuth: []
   }
 
   async componentDidMount() {
+    this.setState({ isFetching: true });
     if (Object.entries(this.props.file_data.data).length > 0) {
       const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
-      this.setState({ customScenarioAuth: customScenarioAuth.data });
+      this.setState({
+        customScenarioAuth: customScenarioAuth.data,
+        isFetching: false
+      });
     }
   }
 
@@ -131,6 +136,7 @@ class CustomAuthTable extends Component {
         <MaterialTable
           columns={customAuthColumns}
           data={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
+          isLoading={this.state.isFetching}
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },

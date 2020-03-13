@@ -15,6 +15,7 @@ class GroupTable extends Component {
     super(props);
     this.state = {
       companyGroupDetail: [],
+      isFetching: false,
       isVisible: false,
       privacyLevel: [],
       selectValue: ''
@@ -24,11 +25,13 @@ class GroupTable extends Component {
   }
 
   async componentDidMount() {
+    this.setState({ isFetching: true });
     if (Object.entries(this.props.file_data.data).length > 0) {
       const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
       const companyGroupDetail = await axios.get(`/api/company_group_level?id=${this.props.file_data.data.company_id}`, AUTHORIZATION);
       this.setState({
         companyGroupDetail: companyGroupDetail.data,
+        isFetching: false,
         privacyLevel: privacyLevel.data
       });
     }
@@ -74,6 +77,7 @@ class GroupTable extends Component {
         <MaterialTable
           columns={companyGroupColumns}
           data={currentGroup}
+          isLoading={this.state.isFetching}
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
