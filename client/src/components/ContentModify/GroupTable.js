@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Form, Select } from 'antd';
-import MaterialTable from 'material-table';
 import axios from 'axios';
+import MaterialTable from 'material-table';
 import AssignGroupModal from '../Modal/AssignGroupModal';
 import styles from './ContentModify.module.css';
 

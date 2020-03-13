@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import MaterialTable from 'material-table';
 import { Button, Form, Icon, Input, message, Popconfirm, Select } from 'antd';
 import axios from 'axios';
+import MaterialTable from 'material-table';
 import styles from './ContentModify.module.css';
 
 const TOKEN = localStorage.getItem('token');
@@ -14,7 +14,8 @@ class CustomAuthTable extends Component {
   state = {
     inputValue: '',
     isFetching: false,
-    customScenarioAuth: []
+    customScenarioAuth: [],
+    customScenarioAuthUserId: []
   }
 
   async componentDidMount() {
@@ -23,14 +24,18 @@ class CustomAuthTable extends Component {
       const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
       this.setState({
         customScenarioAuth: customScenarioAuth.data,
+        customScenarioAuthUserId: customScenarioAuth.data.map(({ user_id }) => user_id),
         isFetching: false
       });
     }
   }
 
   render() {
-    const customScenarioAuthUserId = this.state.customScenarioAuth.map(({ user_id }) => user_id);
-    const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) => role !== 'ADMIN' && customScenarioAuthUserId.indexOf(id) < 0);
+    const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) =>
+      role !== 'ADMIN'
+      && this.state.customScenarioAuthUserId.indexOf(id) < 0
+      && id !== +this.props.file_data.data.creator_id
+    );
     const customAuthColumns = [
       { title: 'ID', field: 'user_id' },
       { title: 'Email', field: 'email' },
@@ -68,9 +73,7 @@ class CustomAuthTable extends Component {
             onConfirm={async () => {
               try {
                 await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
-                this.setState({
-                  customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
-                });
+                this.setState({ customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id) });
                 message.info(`${data.first_name} has been removed from the company`);
               } catch (err) {
                 message.error(err.response.data);
@@ -120,7 +123,7 @@ class CustomAuthTable extends Component {
                           first_name,
                           last_name
                         }
-                      ],
+                      ]
                     });
                     message.success('Custom auth user added');
                   } catch (err) {
