@@ -172,7 +172,7 @@ const query = {
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
   delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id]),
   get_all_managers: company_id => pool.query(`
-    SELECT USR.id, USR.first_name, USR.last_name, USR.email, UGR.company_id, UGR.role_id FROM user_group_role AS UGR
+    SELECT USR.id, USR.first_name, USR.last_name, USR.email, USR.profile_pic, UGR.company_id, UGR.role_id FROM user_group_role AS UGR
     LEFT OUTER JOIN users AS USR ON USR.id = UGR.user_id
     WHERE UGR.company_id = $1 AND UGR.role_id = 2
   `, [company_id]),

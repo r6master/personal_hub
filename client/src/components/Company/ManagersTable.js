@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Button, Icon, Input, message, Popconfirm, Form } from 'antd';
+import { Avatar, Button, Icon, Input, message, Popconfirm, Form } from 'antd';
 import { fetchUsersList } from '../../actions';
 import styles from './ManagersTable.module.css';
 
@@ -17,6 +17,15 @@ class ManagersTable extends Component {
 
   renderManagersTable() {
     const columns = [
+      {
+        title: '',
+        render: ({ profile_pic }) => (
+          <Avatar
+            icon='user'
+            src={profile_pic}
+          />
+        )
+      },
       {
         title: 'ID',
         field: 'id'
