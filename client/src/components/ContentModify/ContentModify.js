@@ -4,7 +4,6 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Breadcrumb, Button, Icon, Input, Form, message, Result, Row, Col } from 'antd';
-import MaterialTable from 'material-table';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -67,33 +66,32 @@ class ContentModify extends Component {
 
       if (!err) {
         try {
-          console.log(value, this.state.scenarioAuth)
-          // if (type === 'scenario') {
-          //   if (value.privacy_level === 'GROUP') {
-          //     if (this.state.scenarioAuth.length === 0 || this.state.scenarioAuth.every(({ l1_id }) => !l1_id)) {
-          //       return message.error('You must select at least one group for this scenario');
-          //     }
-          //   }
+          if (type === 'scenario') {
+            if (value.privacy_level === 'GROUP') {
+              if (this.state.scenarioAuth.length === 0 || this.state.scenarioAuth.every(({ l1_id }) => !l1_id)) {
+                return message.error('You must select at least one group for this scenario');
+              }
+            }
 
-          //   await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+            await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
 
-          //   if (value.privacy_level === 'COMPANY') {
-          //     await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
-          //   }
+            if (value.privacy_level === 'COMPANY') {
+              await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
+            }
 
-          //   if (value.privacy_level === 'GROUP') {
-          //     this.state.scenarioAuth.forEach(async ({ l1_id, l2_id, l3_id, l4_id }) => {
-          //       await axios.post('/api/scenario_auth', { ...formData, l1_id, l2_id, l3_id, l4_id }, AUTHORIZATION);
-          //     });
-          //   }
-          // }
+            if (value.privacy_level === 'GROUP') {
+              this.state.scenarioAuth.forEach(async ({ l1_id, l2_id, l3_id, l4_id }) => {
+                await axios.post('/api/scenario_auth', { ...formData, l1_id, l2_id, l3_id, l4_id }, AUTHORIZATION);
+              });
+            }
+          }
 
-          // this.setState({ isSubmitting: true });
-          // await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
-          // await this.props.fetchFileList(type_id);
-          // this.setState({ isSubmitting: false });
-          // this.props.history.push('/contents/list');
-          // message.success('Content successfully updated');
+          this.setState({ isSubmitting: true });
+          await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
+          await this.props.fetchFileList(type_id);
+          this.setState({ isSubmitting: false });
+          this.props.history.push('/contents/list');
+          message.success('Content successfully updated');
         } catch (err) {
           this.setState({ isSubmitting: false });
           message.error('Something went wrong! Content could not be modified');
@@ -110,7 +108,7 @@ class ContentModify extends Component {
     this.setState({ scenarioAuth: selectedRows });
   }
 
-  renderFieldsForScenario(getFieldDecorator, resetFields, type) {
+  renderFieldsForScenario(getFieldDecorator, type) {
     if (type === 'scenario') {
       return (
         <Row className={styles.GroupCustomAuthTable} gutter={24}>
@@ -125,37 +123,14 @@ class ContentModify extends Component {
             />
           </Col>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <CustomAuthTable
-              getFieldDecorator={getFieldDecorator}
-              resetFields={resetFields}
-            />
+            <CustomAuthTable getFieldDecorator={getFieldDecorator} />
           </Col>
         </Row >
       );
     }
   }
 
-  renderTable(columns, data) {
-    return (
-      <MaterialTable
-        columns={columns}
-        data={data}
-        options={{
-          draggable: false,
-          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-          minBodyHeight: '20vh',
-          maxBodyHeight: '20vh',
-          search: false,
-          showTitle: false,
-          toolbar: false,
-          padding: 'dense',
-          paginationType: 'stepped'
-        }}
-      />
-    );
-  }
-
-  renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type) {
+  renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type) {
     return (
       <div>
         <Breadcrumb className={styles.Breadcrumb}>
@@ -189,7 +164,7 @@ class ContentModify extends Component {
               />
             )}
           </Form.Item>
-          {this.renderFieldsForScenario(getFieldDecorator, resetFields, type)}
+          {this.renderFieldsForScenario(getFieldDecorator, type)}
           {!this.state.scenarioAuthChanged && !isFieldsTouched(['name', 'description', 'privacy_level'])
             ? null
             : (
@@ -231,7 +206,7 @@ class ContentModify extends Component {
   }
 
   render() {
-    const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched, resetFields }, match: { params: { id, type } } } = this.props;
+    const { current_user: { data: { company_id, is_admin, role } }, file_data: { data }, form: { getFieldDecorator, isFieldsTouched }, match: { params: { id, type } } } = this.props;
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={500} tip='Please wait while fetching content data...' />;
@@ -239,19 +214,19 @@ class ContentModify extends Component {
 
     if (data) {
       if (data.type_name !== 'Element.Guide' && role !== 'VIEWER') {
-        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
+        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
       }
 
       if (!role) {
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {
           return this.renderNotAllowedContent();
         } else {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
         }
       }
 
       if (is_admin) {
-        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
+        return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
       }
 
       if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
@@ -264,13 +239,13 @@ class ContentModify extends Component {
         }
 
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'CREATOR') {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
         }
       }
 
       if (role === 'CREATOR') {
         if (data.custom_scenario_auth_role === 'CREATOR' || parseInt(data.creator_id) === this.props.current_user.data.id) {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
         }
 
         if (data.custom_scenario_auth_role === 'VIEWER') {
@@ -280,7 +255,7 @@ class ContentModify extends Component {
 
       if (role === 'VIEWER') {
         if (data.custom_scenario_auth_role === 'CREATOR') {
-          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, resetFields, data, id, type);
+          return this.renderModifyContent(getFieldDecorator, isFieldsTouched, data, id, type);
         }
 
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {

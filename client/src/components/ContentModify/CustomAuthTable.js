@@ -118,7 +118,6 @@ class CustomAuthTable extends Component {
                       ],
                     });
                     message.success('Custom auth user added');
-                    this.props.resetFields('custom_auth_users');
                   } catch (err) {
                     message.error('Something went wrong! User cannot be added');
                   }
