@@ -52,14 +52,11 @@ class CustomAuthTable extends Component {
             defaultValue={role}
             onSelect={async value => {
               try {
-                this.setState({ isUpdating: true });
                 await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
                 message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
                 message.error(err.response.statusText);
               }
-
-              this.setState({ isUpdating: false });
             }}
           >
             <Option value='CREATOR'>CREATOR</Option>
