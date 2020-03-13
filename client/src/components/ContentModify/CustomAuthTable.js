@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { Avatar, Button, Form, Icon, Input, message, Popconfirm, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
+import Loader from '../Loader';
 import styles from './ContentModify.module.css';
 
 const TOKEN = localStorage.getItem('token');
@@ -14,6 +15,7 @@ class CustomAuthTable extends Component {
   state = {
     inputValue: '',
     isFetching: false,
+    isUpdating: false,
     customScenarioAuth: [],
     customScenarioAuthUserId: []
   }
@@ -30,12 +32,7 @@ class CustomAuthTable extends Component {
     }
   }
 
-  render() {
-    const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) =>
-      role !== 'ADMIN'
-      && this.state.customScenarioAuthUserId.indexOf(id) < 0
-      && id !== +this.props.file_data.data.creator_id
-    );
+  renderTable() {
     const customAuthColumns = [
       {
         title: '',
@@ -50,18 +47,20 @@ class CustomAuthTable extends Component {
       { title: 'Email', field: 'email' },
       {
         title: 'Role',
-        key: 'role',
         render: ({ user_id, first_name, role }) => (
           <Select
             className={styles.RoleDropdown}
             defaultValue={role}
             onSelect={async value => {
               try {
+                this.setState({ isUpdating: true });
                 await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
                 message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
                 message.error(err.response.statusText);
               }
+
+              this.setState({ isUpdating: false });
             }}
           >
             <Option value='CREATOR'>CREATOR</Option>
@@ -81,12 +80,16 @@ class CustomAuthTable extends Component {
             icon={<Icon type='question-circle-o' />}
             onConfirm={async () => {
               try {
+                this.setState({ isUpdating: true });
                 await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
                 this.setState({ customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id) });
                 message.info(`${data.first_name} has been removed from the company`);
+                await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
               } catch (err) {
                 message.error(err.response.data);
               }
+
+              this.setState({ isUpdating: false });
             }}
           >
             <Button
@@ -101,10 +104,40 @@ class CustomAuthTable extends Component {
       }
     ];
 
+    if (this.state.isFetching || this.state.isUpdating) {
+      return <Loader delay={500} height='20vh' />
+    }
+
+    return (
+      <MaterialTable
+        columns={customAuthColumns}
+        data={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+          minBodyHeight: '20vh',
+          maxBodyHeight: '20vh',
+          search: false,
+          showTitle: false,
+          toolbar: false,
+          padding: 'dense',
+          paginationType: 'stepped'
+        }}
+      />
+    );
+  }
+
+  render() {
+    const AVAILABLE_USERS = this.props.users.data.filter(({ id, role }) =>
+      role !== 'ADMIN'
+      && this.state.customScenarioAuthUserId.indexOf(id) < 0
+      && id !== +this.props.file_data.data.creator_id
+    );
+
     return (
       <>
         <Form.Item label='Custom Auth Users'>
-          {this.props.getFieldDecorator('custom_auth_users', {})(
+          {this.props.getFieldDecorator('custom_auth_users')(
             <Search
               autoComplete='off'
               className={styles.Input}
@@ -115,52 +148,42 @@ class CustomAuthTable extends Component {
               onFocus={e => e.target.select()}
               onKeyDown={e => e.keyCode === 13 && e.preventDefault()}
               onSearch={async () => {
+                this.setState({ isUpdating: true });
                 const matchingUser = AVAILABLE_USERS.find(({ email }) => email === this.state.inputValue);
 
                 if (matchingUser) {
-                  const { email, id, first_name, last_name } = matchingUser;
+                  const { email, id, first_name, last_name, profile_pic } = matchingUser;
                   try {
                     await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: id, role: 'VIEWER' }, AUTHORIZATION);
                     this.setState({
                       customScenarioAuth: [
                         ...this.state.customScenarioAuth,
                         {
-                          scenario_id: this.props.file_data.data.id,
-                          user_id: id,
-                          role: 'VIEWER',
                           email,
                           first_name,
-                          last_name
+                          last_name,
+                          profile_pic,
+                          user_id: id,
+                          role: 'VIEWER',
+                          scenario_id: this.props.file_data.data.id
                         }
                       ]
                     });
                     message.success('Custom auth user added');
+                    await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
                   } catch (err) {
                     message.error('Something went wrong! User cannot be added');
                   }
                 } else {
                   message.error('User not found');
                 }
+
+                this.setState({ isUpdating: false });
               }}
             />
           )}
         </Form.Item>
-        <MaterialTable
-          columns={customAuthColumns}
-          data={this.state.customScenarioAuth.sort((a, b) => a.user_id - b.user_id)}
-          isLoading={this.state.isFetching}
-          options={{
-            draggable: false,
-            headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-            minBodyHeight: '20vh',
-            maxBodyHeight: '20vh',
-            search: false,
-            showTitle: false,
-            toolbar: false,
-            padding: 'dense',
-            paginationType: 'stepped'
-          }}
-        />
+        {this.renderTable()}
       </>
     );
   }

@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { Form, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
+import Loader from '../Loader';
 import AssignGroupModal from '../Modal/AssignGroupModal';
 import styles from './ContentModify.module.css';
 
@@ -45,7 +46,7 @@ class GroupTable extends Component {
     this.setState({ isVisible: false });
   }
 
-  render() {
+  renderTable() {
     const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.props.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
     const companyGroupColumns = this.props.company_group.data.map(({ level, name }) => (
       {
@@ -54,6 +55,30 @@ class GroupTable extends Component {
       }
     ));
 
+    if (this.state.isFetching) {
+      return <Loader delay={500} height='20vh' />;
+    }
+
+    return (
+      <MaterialTable
+        columns={companyGroupColumns}
+        data={currentGroup}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+          minBodyHeight: '20vh',
+          maxBodyHeight: '20vh',
+          search: false,
+          showTitle: false,
+          toolbar: false,
+          padding: 'dense',
+          paginationType: 'stepped'
+        }}
+      />
+    );
+  }
+
+  render() {
     return (
       <>
         <Form.Item label='Privacy Level'>
@@ -74,22 +99,7 @@ class GroupTable extends Component {
             </Select>
           )}
         </Form.Item>
-        <MaterialTable
-          columns={companyGroupColumns}
-          data={currentGroup}
-          isLoading={this.state.isFetching}
-          options={{
-            draggable: false,
-            headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-            minBodyHeight: '20vh',
-            maxBodyHeight: '20vh',
-            search: false,
-            showTitle: false,
-            toolbar: false,
-            padding: 'dense',
-            paginationType: 'stepped'
-          }}
-        />
+        {this.renderTable()}
         <AssignGroupModal
           companyGroupDetail={this.state.companyGroupDetail}
           handleOnCancel={this.handleOnCancel}

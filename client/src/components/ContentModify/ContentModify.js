@@ -4,7 +4,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Breadcrumb, Button, Icon, Input, Form, message, Result, Row, Col } from 'antd';
-import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
+import { fetchCompanyGroup, fetchFileData, fetchUsersList } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import Loader from '../Loader';
@@ -59,7 +59,7 @@ class ContentModify extends Component {
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
-      const { file_data: { data }, file_list: { type_id } } = this.props;
+      const { file_data: { data } } = this.props;
       const { id } = data;
       const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
       const formData = { company_id: data.company_id, scenario_id: id };
@@ -88,7 +88,6 @@ class ContentModify extends Component {
 
           this.setState({ isSubmitting: true });
           await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
-          await this.props.fetchFileList(type_id);
           this.setState({ isSubmitting: false });
           this.props.history.push('/contents/list');
           message.success('Content successfully updated');
@@ -269,12 +268,11 @@ class ContentModify extends Component {
   }
 }
 
-function mapStateToProps({ current_user, file_data, file_list }) {
+function mapStateToProps({ current_user, file_data }) {
   return {
     current_user,
-    file_data,
-    file_list
+    file_data
   };
 }
 
-export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchCompanyGroup, fetchFileData, fetchFileList, fetchUsersList }))(Form.create({ name: 'modify-content' })(ContentModify));
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchCompanyGroup, fetchFileData, fetchUsersList }))(Form.create({ name: 'modify-content' })(ContentModify));

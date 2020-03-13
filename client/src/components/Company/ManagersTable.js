@@ -97,8 +97,7 @@ class ManagersTable extends Component {
   renderUserInputField() {
     return (
       <Form.Item>
-        {this.props.form.getFieldDecorator('managers', {
-        })(
+        {this.props.form.getFieldDecorator('managers')(
           <Search
             autoComplete='off'
             className={styles.Input}
@@ -119,7 +118,7 @@ class ManagersTable extends Component {
               const matchingUser = users.find(({ email }) => email === value);
 
               if (matchingUser) {
-                const { company_id, email, id, first_name, last_name } = matchingUser;
+                const { company_id, email, id, first_name, last_name, profile_pic } = matchingUser;
                 try {
                   await axios.put('/api/user/role', { user_id: id, role_id: 2 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
                   this.props.onManagerAdd({
@@ -128,6 +127,7 @@ class ManagersTable extends Component {
                     first_name,
                     id,
                     last_name,
+                    profile_pic,
                     role_id: 2
                   });
                   message.success('Manager added successfully');
