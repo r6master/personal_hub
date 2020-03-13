@@ -3,21 +3,19 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Input, Form, message, Popconfirm, Select, Result, Row, Col } from 'antd';
+import { Breadcrumb, Button, Icon, Input, Form, message, Result, Row, Col } from 'antd';
 import MaterialTable from 'material-table';
 import { fetchCompanyGroup, fetchFileList, fetchFileData, fetchUsersList } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
-import AssignGroupModal from '../Modal/AssignGroupModal';
 import Loader from '../Loader';
 import styles from './ContentModify.module.css';
 import CustomAuthTable from './CustomAuthTable';
 import GroupTable from './GroupTable';
 
-const { Option } = Select;
-const { Search, TextArea } = Input;
 const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
+const { TextArea } = Input;
 
 class ContentModify extends Component {
   constructor(props) {
@@ -25,15 +23,12 @@ class ContentModify extends Component {
     this.state = {
       isFetching: false,
       isSubmitting: false,
-      isVisible: false,
       scenarioAuth: [],
       scenarioAuthChanged: false,
       selectedRowKeys: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.handleOnCancel = this.handleOnCancel.bind(this);
     this.handleOnChange = this.handleOnChange.bind(this);
-    this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnSelect = this.handleOnSelect.bind(this);
   }
 
@@ -49,7 +44,8 @@ class ContentModify extends Component {
         const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
         this.setState({
           isFetching: false,
-          scenarioAuth: scenarioAuth.data
+          scenarioAuth: scenarioAuth.data,
+          selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
         });
       } else {
         this.props.fetchFileData(type, id);
@@ -71,32 +67,33 @@ class ContentModify extends Component {
 
       if (!err) {
         try {
-          if (type === 'scenario') {
-            if (value.privacy_level === 'GROUP') {
-              if (this.state.scenarioAuth.length === 0 || this.state.scenarioAuth.every(({ l1_id }) => !l1_id)) {
-                return message.error('You must select at least one group for this scenario');
-              }
-            }
+          console.log(value, this.state.scenarioAuth)
+          // if (type === 'scenario') {
+          //   if (value.privacy_level === 'GROUP') {
+          //     if (this.state.scenarioAuth.length === 0 || this.state.scenarioAuth.every(({ l1_id }) => !l1_id)) {
+          //       return message.error('You must select at least one group for this scenario');
+          //     }
+          //   }
 
-            await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+          //   await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
 
-            if (value.privacy_level === 'COMPANY') {
-              await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
-            }
+          //   if (value.privacy_level === 'COMPANY') {
+          //     await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
+          //   }
 
-            if (value.privacy_level === 'GROUP') {
-              this.state.scenarioAuth.forEach(async ({ l1_id, l2_id, l3_id, l4_id }) => {
-                await axios.post('/api/scenario_auth', { ...formData, l1_id, l2_id, l3_id, l4_id }, AUTHORIZATION);
-              });
-            }
-          }
+          //   if (value.privacy_level === 'GROUP') {
+          //     this.state.scenarioAuth.forEach(async ({ l1_id, l2_id, l3_id, l4_id }) => {
+          //       await axios.post('/api/scenario_auth', { ...formData, l1_id, l2_id, l3_id, l4_id }, AUTHORIZATION);
+          //     });
+          //   }
+          // }
 
-          this.setState({ isSubmitting: true });
-          await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
-          await this.props.fetchFileList(type_id);
-          this.setState({ isSubmitting: false });
-          this.props.history.push('/contents/list');
-          message.success('Content successfully updated');
+          // this.setState({ isSubmitting: true });
+          // await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
+          // await this.props.fetchFileList(type_id);
+          // this.setState({ isSubmitting: false });
+          // this.props.history.push('/contents/list');
+          // message.success('Content successfully updated');
         } catch (err) {
           this.setState({ isSubmitting: false });
           message.error('Something went wrong! Content could not be modified');
@@ -105,31 +102,30 @@ class ContentModify extends Component {
     });
   }
 
-  handleOnOk() {
-    this.setState({ isVisible: false });
-  }
-
-  handleOnCancel() {
-    this.setState({ isVisible: false });
+  handleOnChange(selectedRowKeys) {
+    this.setState({ selectedRowKeys, scenarioAuthChanged: true });
   }
 
   handleOnSelect(selectedRows) {
     this.setState({ scenarioAuth: selectedRows });
   }
 
-  handleOnChange(selectedRowKeys) {
-    this.setState({ selectedRowKeys, scenarioAuthChanged: true });
-  }
-
-  renderFieldsForScenario(getFieldDecorator, type, data) {
+  renderFieldsForScenario(getFieldDecorator, type) {
     if (type === 'scenario') {
       return (
         <Row className={styles.GroupCustomAuthTable} gutter={24}>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <GroupTable />
+            <GroupTable
+              getFieldDecorator={getFieldDecorator}
+              handleOnCancel={this.handleOnCancel}
+              handleOnChange={this.handleOnChange}
+              handleOnOk={this.handleOnOk}
+              handleOnSelect={this.handleOnSelect}
+              selectedRowKeys={this.state.selectedRowKeys}
+            />
           </Col>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <CustomAuthTable />
+            <CustomAuthTable getFieldDecorator={getFieldDecorator} />
           </Col>
         </Row >
       );
@@ -208,15 +204,6 @@ class ContentModify extends Component {
               </Form.Item>
             )}
         </Form>
-        <AssignGroupModal
-          companyGroupDetail={this.state.companyGroupDetail}
-          handleOnCancel={this.handleOnCancel}
-          handleOnChange={this.handleOnChange}
-          handleOnOk={this.handleOnOk}
-          handleOnSelect={this.handleOnSelect}
-          isVisible={this.state.isVisible}
-          selectedRowKeys={this.state.selectedRowKeys}
-        />
       </div>
     );
   }
@@ -305,13 +292,11 @@ class ContentModify extends Component {
   }
 }
 
-function mapStateToProps({ company_group, current_user, file_data, file_list, users }) {
+function mapStateToProps({ current_user, file_data, file_list }) {
   return {
-    company_group,
     current_user,
     file_data,
-    file_list,
-    users
+    file_list
   };
 }
 

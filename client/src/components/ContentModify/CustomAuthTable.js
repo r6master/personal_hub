@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { Button, Form, Icon, Input, message, Popconfirm, Select } from 'antd';
 import axios from 'axios';
@@ -13,20 +12,13 @@ const { Option } = Select;
 
 class CustomAuthTable extends Component {
   state = {
-    customScenarioAuth: [],
+    customScenarioAuth: []
   }
 
   async componentDidMount() {
-    const { id, type } = this.props.match.params;
-
-    try {
-      this.props.fetchUsersList();
-      const currentScenarioData = await this.props.fetchFileData(type, id);
-      const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
-      console.log(customScenarioAuth)
+    if (Object.entries(this.props.file_data.data).length > 0) {
+      const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
       this.setState({ customScenarioAuth: customScenarioAuth.data });
-    } catch (err) {
-      return err;
     }
   }
 
@@ -96,7 +88,7 @@ class CustomAuthTable extends Component {
     return (
       <>
         <Form.Item label='Custom Auth Users'>
-          {this.props.form.getFieldDecorator('custom_auth_users', {})(
+          {this.props.getFieldDecorator('custom_auth_users', {})(
             <Search
               autoComplete='off'
               className={styles.Input}
@@ -158,10 +150,11 @@ class CustomAuthTable extends Component {
   }
 }
 
-function mapStateToProps({ users }) {
+function mapStateToProps({ file_data, users }) {
   return {
+    file_data,
     users
   };
 }
 
-export default withRouter(connect(mapStateToProps)(Form.create({ name: 'custom-auth' })(CustomAuthTable)));
+export default connect(mapStateToProps)(CustomAuthTable);

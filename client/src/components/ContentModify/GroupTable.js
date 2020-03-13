@@ -1,9 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router-dom';
 import { Form, Select } from 'antd';
 import MaterialTable from 'material-table';
 import axios from 'axios';
+import AssignGroupModal from '../Modal/AssignGroupModal';
 import styles from './ContentModify.module.css';
 
 const { Option } = Select;
@@ -11,33 +11,38 @@ const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class GroupTable extends Component {
-  state = {
-    companyGroupDetail: [],
-    privacyLevel: [],
-    selectedRowKeys: []
+  constructor(props) {
+    super(props);
+    this.state = {
+      companyGroupDetail: [],
+      isVisible: false,
+      privacyLevel: []
+    };
+    this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.handleOnOk = this.handleOnOk.bind(this);
   }
 
   async componentDidMount() {
-    const { id, type } = this.props.match.params;
-    console.log('hi')
-    try {
+    if (Object.entries(this.props.file_data.data).length > 0) {
       const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
-      const currentScenarioData = await this.props.fetchFileData(type, id);
-      await this.props.fetchCompanyGroup(currentScenarioData.payload.company_id);
-      const companyGroupDetail = await axios.get(`/api/company_group_level?id=${currentScenarioData.payload.company_id}`, AUTHORIZATION);
-      const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
+      const companyGroupDetail = await axios.get(`/api/company_group_level?id=${this.props.file_data.data.company_id}`, AUTHORIZATION);
       this.setState({
         companyGroupDetail: companyGroupDetail.data,
-        privacyLevel: privacyLevel.data,
-        selectedRowKeys: scenarioAuth.data.map(({ l1_id, l2_id, l3_id, l4_id }) => `${l1_id}${l2_id}${l3_id}${l4_id}`)
+        privacyLevel: privacyLevel.data
       });
-    } catch (err) {
-      return err;
     }
   }
 
+  handleOnCancel() {
+    this.setState({ isVisible: false });
+  }
+
+  handleOnOk() {
+    this.setState({ isVisible: false });
+  }
+
   render() {
-    const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.state.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
+    const currentGroup = this.state.companyGroupDetail.filter(({ l1_id, l2_id, l3_id, l4_id }) => this.props.selectedRowKeys.includes(`${l1_id}${l2_id}${l3_id}${l4_id}`));
     const companyGroupColumns = this.props.company_group.data.map(({ level, name }) => (
       {
         title: name,
@@ -48,7 +53,7 @@ class GroupTable extends Component {
     return (
       <>
         <Form.Item label='Privacy Level'>
-          {this.props.form.getFieldDecorator('privacy_level', {
+          {this.props.getFieldDecorator('privacy_level', {
             initialValue: this.props.file_data.data.privacy_level
           })(
             <Select
@@ -75,6 +80,15 @@ class GroupTable extends Component {
             paginationType: 'stepped'
           }}
         />
+        <AssignGroupModal
+          companyGroupDetail={this.state.companyGroupDetail}
+          handleOnCancel={this.handleOnCancel}
+          handleOnChange={this.props.handleOnChange}
+          handleOnOk={this.handleOnOk}
+          handleOnSelect={this.props.handleOnSelect}
+          isVisible={this.state.isVisible}
+          selectedRowKeys={this.props.selectedRowKeys}
+        />
       </>
     );
   }
@@ -87,4 +101,4 @@ function mapStateToProps({ company_group, file_data }) {
   };
 }
 
-export default withRouter(connect(mapStateToProps)(Form.create({ name: 'group' })(GroupTable)));
+export default connect(mapStateToProps)(GroupTable);
