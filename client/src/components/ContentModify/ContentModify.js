@@ -107,7 +107,11 @@ class ContentModify extends Component {
     this.setState({ scenarioAuth: selectedRows });
   }
 
-  renderContentModifyForm(getFieldDecorator, isFieldsTouched, data, id, type) {
+  renderContentModifyForm() {
+    const { data } = this.props.file_data;
+    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
+    const { id, type } = this.props.match.params;
+
     return (
       <div>
         <Breadcrumb className={styles.Breadcrumb}>
@@ -155,7 +159,10 @@ class ContentModify extends Component {
                   />
                 </Col>
                 <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-                  <CustomAuthTable getFieldDecorator={getFieldDecorator} />
+                  <CustomAuthTable
+                    getFieldDecorator={getFieldDecorator}
+                    resetFields={resetFields}
+                  />
                 </Col>
               </Row >
             )
@@ -201,10 +208,8 @@ class ContentModify extends Component {
   }
 
   render() {
-    const { company_id, is_admin, role } = this.props.current_user.data;
     const { data } = this.props.file_data;
-    const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    const { id, type } = this.props.match.params;
+    const { company_id, is_admin, role } = this.props.current_user.data;
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={500} tip='Please wait while fetching content data...' />;
@@ -212,19 +217,19 @@ class ContentModify extends Component {
 
     if (data) {
       if (data.type_name !== 'Element.Guide' && role !== 'VIEWER') {
-        return this.renderContentModifyForm(getFieldDecorator, isFieldsTouched, data, id, type);
+        return this.renderContentModifyForm();
       }
 
       if (!role) {
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {
           return this.renderNotAllowedContent();
         } else {
-          return this.renderContentModifyForm(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderContentModifyForm();
         }
       }
 
       if (is_admin) {
-        return this.renderContentModifyForm(getFieldDecorator, isFieldsTouched, data, id, type);
+        return this.renderContentModifyForm();
       }
 
       if (data.privacy_level === 'PUBLIC' && (data.company_id !== company_id)) {
@@ -237,13 +242,13 @@ class ContentModify extends Component {
         }
 
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'CREATOR') {
-          return this.renderContentModifyForm(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderContentModifyForm();
         }
       }
 
       if (role === 'CREATOR') {
         if (data.custom_scenario_auth_role === 'CREATOR' || parseInt(data.creator_id) === this.props.current_user.data.id) {
-          return this.renderContentModifyForm(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderContentModifyForm();
         }
 
         if (data.custom_scenario_auth_role === 'VIEWER') {
@@ -253,7 +258,7 @@ class ContentModify extends Component {
 
       if (role === 'VIEWER') {
         if (data.custom_scenario_auth_role === 'CREATOR') {
-          return this.renderContentModifyForm(getFieldDecorator, isFieldsTouched, data, id, type);
+          return this.renderContentModifyForm();
         }
 
         if (data.custom_scenario_auth_role === null || data.custom_scenario_auth_role === 'VIEWER') {

@@ -69,7 +69,7 @@ class CustomAuthTable extends Component {
         key: 'action',
         render: data => (
           <Popconfirm
-            title='Are you sure you want to remove this user from custom auth?'
+            title={`Are you sure you want to remove ${data.first_name} from custom auth?`}
             placement='left'
             okText='Yes'
             cancelText='No'
@@ -170,6 +170,7 @@ class CustomAuthTable extends Component {
                       customScenarioAuthUserId: [...this.state.customScenarioAuthUserId, id]
                     });
                     message.success('Custom auth user added');
+                    this.props.resetFields('custom_auth_users');
                   } catch (err) {
                     message.error('Something went wrong! User cannot be added');
                   }
