@@ -52,16 +52,23 @@ class CustomAuthTable extends Component {
             value={role}
             onSelect={async value => {
               try {
+                this.setState({ isUpdating: true });
                 await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                this.setState(prevState => ({
+                  customScenarioAuth: prevState.customScenarioAuth.map(user => user.user_id === user_id ? { ...user, role: value } : user)
+                }));
                 message.success(`Successfully updated ${first_name}'s role`);
               } catch (err) {
                 message.error(err.response.statusText);
               }
-            }}
+
+              this.setState({ isUpdating: false });
+            }
+            }
           >
             <Option value='CREATOR'>CREATOR</Option>
             <Option value='VIEWER'>VIEWER</Option>
-          </Select>
+          </Select >
         )
       },
       {
