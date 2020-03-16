@@ -49,7 +49,7 @@ class CustomAuthTable extends Component {
         render: ({ user_id, first_name, role }) => (
           <Select
             className={styles.RoleDropdown}
-            defaultValue={role}
+            value={role}
             onSelect={async value => {
               try {
                 await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
