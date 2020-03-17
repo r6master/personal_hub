@@ -124,7 +124,7 @@ class ContentModify extends Component {
           <Form.Item label='Name'>
             {getFieldDecorator('name', {
               initialValue: data.name,
-              rules: [{ required: true, message: 'Content name cannot be blank' }]
+              rules: [{ required: true, message: 'Content name is required' }]
             })(
               <Input
                 autoComplete='off'

@@ -15,6 +15,7 @@ class GroupTable extends Component {
     super(props);
     this.state = {
       companyGroupDetail: [],
+      hasWarning: false,
       isFetching: false,
       isVisible: false,
       privacyLevel: [],
@@ -77,7 +78,12 @@ class GroupTable extends Component {
   render() {
     return (
       <>
-        <Form.Item label='Privacy Level'>
+        <Form.Item
+          label='Privacy Level'
+          hasFeedback={this.state.hasWarning}
+          validateStatus={this.state.hasWarning ? 'warning' : null}
+          help={this.state.hasWarning ? 'Selected groups will be lost if you change the privacy level' : ''}
+        >
           {this.props.getFieldDecorator('privacy_level', {
             initialValue: this.props.file_data.data.privacy_level
           })(
@@ -85,6 +91,12 @@ class GroupTable extends Component {
               className={styles.Input}
               onSelect={value => {
                 this.setState({ selectValue: value });
+
+                if (this.props.file_data.data.privacy_level === 'GROUP' && (value === 'PUBLIC' || value === 'COMPANY')) {
+                  this.setState({ hasWarning: true });
+                } else {
+                  this.setState({ hasWarning: false });
+                }
 
                 if (value === 'GROUP') {
                   this.setState({ isVisible: true });
