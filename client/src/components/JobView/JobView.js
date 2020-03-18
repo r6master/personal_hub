@@ -185,7 +185,9 @@ class JobView extends Component {
     }
   }
 
-  renderJobModifyForm(getFieldDecorator, isFieldsTouched, resetFields, data) {
+  renderJobModifyForm(data) {
+    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
+
     return (
       <Form onSubmit={this.handleFormSubmit}>
         <Form.Item label='Name'>
@@ -272,7 +274,9 @@ class JobView extends Component {
     );
   }
 
-  renderSteps(getFieldDecorator) {
+  renderSteps() {
+    const { getFieldDecorator } = this.props.form;
+
     return (
       <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
         {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
@@ -355,7 +359,6 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
-    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
@@ -393,10 +396,10 @@ class JobView extends Component {
         </div>
         <Row gutter={16}>
           <Col xs={24} sm={24} md={24} lg={9} xl={9}>
-            {this.renderJobModifyForm(getFieldDecorator, isFieldsTouched, resetFields, data)}
+            {this.renderJobModifyForm(data)}
           </Col>
           <Col xs={24} sm={24} md={24} lg={15} xl={15}>
-            {this.renderSteps(getFieldDecorator)}
+            {this.renderSteps()}
           </Col>
         </Row>
       </div>
