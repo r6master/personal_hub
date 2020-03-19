@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Typography } from 'antd';
+import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteJobModal from '../Modal/DeleteJobModal';
 import styles from './JobDetailCard.module.css';
@@ -25,23 +25,26 @@ class JobDetailCard extends Component {
   }
 
   renderActions() {
-    return [
-      <Button
-        icon='eye'
-        type='primary'
-        onClick={() => this.props.history.push(`/job/view/${this.props.job_data.data.id}`)}
-      >
-        View
-      </Button>,
-      <Button
-        ghost
-        icon='delete'
-        type='danger'
-        onClick={() => this.setState({ deleteJobModalVisible: true })}
-      >
-        Delete
-      </Button>
-    ];
+    return (
+      <div>
+        <Button
+          icon='eye'
+          shape='circle'
+          size='small'
+          type='primary'
+          onClick={() => this.props.history.push(`/job/view/${this.props.job_data.data.id}`)}
+        />
+        <Divider type='vertical' />
+        <Button
+          ghost
+          icon='delete'
+          shape='circle'
+          size='small'
+          type='danger'
+          onClick={() => this.setState({ deleteJobModalVisible: true })}
+        />
+      </div>
+    );
   }
 
   renderSelectedJobData() {
@@ -50,7 +53,7 @@ class JobDetailCard extends Component {
     if (is_fetching) {
       return (
         <Card
-          bodyStyle={{ height: '31.2vh' }}
+          bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -66,7 +69,7 @@ class JobDetailCard extends Component {
     if (!data || Object.entries(data).length === 0) {
       return (
         <Card
-          bodyStyle={{ height: '31.2vh' }}
+          bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -80,9 +83,9 @@ class JobDetailCard extends Component {
 
       return (
         <Card
-          actions={this.renderActions()}
           bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
+          extra={this.renderActions()}
           title={'Detail'}
         >
           <Typography>Title: {data.title}</Typography>

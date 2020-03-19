@@ -30,3 +30,7 @@
 ::-webkit-scrollbar-track {
   background-color: transparent;
 }
+
+.ant-card-body::-webkit-scrollbar {
+  width: 0.3em;
+}

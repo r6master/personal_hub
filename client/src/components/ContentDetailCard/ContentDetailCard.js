@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Typography } from 'antd';
+import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteContentModal from '../Modal/DeleteContentModal';
 import styles from './ContentDetailCard.module.css';
@@ -10,7 +10,8 @@ class ContentDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      deleteContentModalVisible: false
+      deleteContentModalVisible: false,
+      hasActions: false
     };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
@@ -28,23 +29,26 @@ class ContentDetailCard extends Component {
     const { data } = this.props.file_data;
     const { company_id, id, role } = this.props.current_user.data;
     const type = data.type_name === 'Element.Guide' ? 'scenario' : 'resource';
-    const BUTTONS = [
-      <Button
-        icon='edit'
-        type='primary'
-        onClick={() => this.props.history.push(`/contents/modify/${type}/${data.id}`)}
-      >
-        Modify
-      </Button>,
-      <Button
-        ghost
-        icon='delete'
-        type='danger'
-        onClick={() => this.setState({ deleteContentModalVisible: true })}
-      >
-        Delete
-      </Button>
-    ];
+    const BUTTONS = (
+      <div>
+        <Button
+          icon='edit'
+          shape='circle'
+          size='small'
+          type='primary'
+          onClick={() => this.props.history.push(`/contents/modify/${type}/${data.id}`)}
+        />
+        <Divider type='vertical' />
+        <Button
+          ghost
+          icon='delete'
+          shape='circle'
+          size='small'
+          type='danger'
+          onClick={() => this.setState({ deleteContentModalVisible: true })}
+        />
+      </div>
+    );
 
     if (data.id) {
       const { custom_scenario_auth_role } = data;
@@ -109,7 +113,7 @@ class ContentDetailCard extends Component {
     if (is_fetching) {
       return (
         <Card
-          bodyStyle={{ height: '31.2vh' }}
+          bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -125,7 +129,7 @@ class ContentDetailCard extends Component {
     if (!data || Object.entries(data).length === 0) {
       return (
         <Card
-          bodyStyle={{ height: '31.2vh' }}
+          bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -137,9 +141,9 @@ class ContentDetailCard extends Component {
     if (data) {
       return (
         <Card
-          actions={this.renderActions()}
           bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
+          extra={this.renderActions()}
           title={'Detail'}
         >
           {data.type_name === 'Element.Guide'
