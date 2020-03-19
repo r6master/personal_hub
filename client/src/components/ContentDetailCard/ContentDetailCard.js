@@ -131,7 +131,7 @@ class ContentDetailCard extends Component {
         <Card
           bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
-          title={'Detail'}
+          title={'Content Detail'}
         >
           <Typography>Please select a row for detail</Typography>
         </Card>
@@ -144,7 +144,7 @@ class ContentDetailCard extends Component {
           bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           extra={this.renderActions()}
-          title={'Detail'}
+          title={'Content Detail'}
         >
           {data.type_name === 'Element.Guide'
             ? (
