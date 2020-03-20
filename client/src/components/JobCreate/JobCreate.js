@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Col, Divider, Row, Button, Form, Input, InputNumber, Radio, Select, Collapse, message } from 'antd';
+import { Col, Divider, Row, Button, Form, Input, Icon, InputNumber, Radio, Select, Collapse, message } from 'antd';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
@@ -224,7 +224,11 @@ class JobCreate extends Component {
     const NUMBER_OF_STEPS = Array.from(Array(this.state.steps));
 
     return (
-      <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
+      <Collapse
+        className={styles.Collapse}
+        defaultActiveKey={['1']}
+        expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
+      >
         {NUMBER_OF_STEPS.map((_x, i) => {
           const STEP_NUMBER = i + 1;
 
@@ -284,7 +288,11 @@ class JobCreate extends Component {
       const NUMBER_OF_TASKS = Array.from(Array(this.state[`step${stepNumber}Tasks`]));
 
       return NUMBER_OF_TASKS.map((_x, i) => (
-        <Collapse defaultActiveKey={['1']} key={i}>
+        <Collapse
+          defaultActiveKey={['1']}
+          expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
+          key={i}
+        >
           <Panel
             className={`task-panel ${styles.ActionsContainer} ${styles.TaskPanel}`}
             extra={this.renderTasksActions(stepNumber, i + 1, NUMBER_OF_TASKS)}
