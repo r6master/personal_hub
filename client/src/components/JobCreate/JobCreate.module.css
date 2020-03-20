@@ -25,5 +25,9 @@
 }
 
 .ActionsContainer {
-  animation: fadeIn 0.8s;
+  animation: fadeIn 0.6s;
+}
+
+.TaskPanel {
+  margin-bottom: 0.5em;
 }

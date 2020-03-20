@@ -75,8 +75,8 @@ class JobCreate extends Component {
     });
   }
 
-  handleTasksNumberChange(value, step_number) {
-    this.setState({ [`step${step_number}Tasks`]: value });
+  handleTasksNumberChange(value, stepNumber) {
+    this.setState({ [`step${stepNumber}Tasks`]: value });
   }
 
   renderJobCreateForm(getFieldDecorator, isFieldsTouched) {
@@ -151,13 +151,13 @@ class JobCreate extends Component {
     );
   }
 
-  renderActions(stepNumber, numberOfSteps) {
+  renderStepsActions(stepNumber, numberOfSteps) {
     if (stepNumber < numberOfSteps.length) {
       return null;
     }
 
     return (
-      <div className={styles.ActionsContainer}>
+      <>
         <Button
           icon='plus'
           shape='circle'
@@ -184,7 +184,39 @@ class JobCreate extends Component {
               />
             </>
           )}
-      </div>
+      </>
+    );
+  }
+
+  renderTasksActions(stepNumber, taskNumber, numberOfTasks) {
+    if (taskNumber < numberOfTasks.length) {
+      return null;
+    }
+
+    return (
+      <>
+        <Button
+          icon='plus'
+          shape='circle'
+          size='small'
+          type='primary'
+          onClick={e => {
+            e.stopPropagation();
+            this.setState({ [`step${stepNumber}Tasks`]: this.state[`step${stepNumber}Tasks`] + 1 });
+          }}
+        />
+        <Divider type='vertical' />
+        <Button
+          icon='minus'
+          shape='circle'
+          size='small'
+          type='danger'
+          onClick={e => {
+            e.stopPropagation();
+            this.setState({ [`step${stepNumber}Tasks`]: this.state[`step${stepNumber}Tasks`] - 1 });
+          }}
+        />
+      </>
     );
   }
 
@@ -198,7 +230,8 @@ class JobCreate extends Component {
 
           return (
             <Panel
-              extra={this.renderActions(STEP_NUMBER, NUMBER_OF_STEPS)}
+              className={styles.ActionsContainer}
+              extra={this.renderStepsActions(STEP_NUMBER, NUMBER_OF_STEPS)}
               header={`Step #${STEP_NUMBER}`}
               key={STEP_NUMBER}
             >
@@ -222,16 +255,22 @@ class JobCreate extends Component {
                   />
                 )}
               </Form.Item>
-              <Form.Item label='Tasks'>
-                {getFieldDecorator(`step_${STEP_NUMBER}_total_tasks`, { initialValue: 0 })(
-                  <InputNumber
-                    className={styles.input}
-                    max={50}
-                    min={0}
-                    onChange={value => this.handleTasksNumberChange(value, STEP_NUMBER)}
-                  />
-                )}
-              </Form.Item>
+              <>
+                <p>Tasks: </p>
+                {this.state[`step${STEP_NUMBER}Tasks`] > 0
+                  ? null
+                  : (
+                    <Button
+                      className={styles.ActionsContainer}
+                      ghost
+                      icon='plus'
+                      type='primary'
+                      onClick={() => this.setState({ [`step${STEP_NUMBER}Tasks`]: this.state[`step${STEP_NUMBER}Tasks`] ? this.state[`step${STEP_NUMBER}Tasks`] + 1 : 1 })}
+                    >
+                      Add
+                    </Button>
+                  )}
+              </>
               {this.renderTasks(getFieldDecorator, STEP_NUMBER)}
             </Panel>
           );
@@ -240,15 +279,20 @@ class JobCreate extends Component {
     );
   }
 
-  renderTasks(getFieldDecorator, step_number) {
-    if (this.state[`step${step_number}Tasks`]) {
-      const NUMBER_OF_TASKS = Array.from(Array(this.state[`step${step_number}Tasks`]));
+  renderTasks(getFieldDecorator, stepNumber) {
+    if (this.state[`step${stepNumber}Tasks`]) {
+      const NUMBER_OF_TASKS = Array.from(Array(this.state[`step${stepNumber}Tasks`]));
 
       return NUMBER_OF_TASKS.map((_x, i) => (
         <Collapse defaultActiveKey={['1']} key={i}>
-          <Panel className='task-panel' header={`Step #${step_number} - Task #${i + 1}`} key={i + 1}>
+          <Panel
+            className={`task-panel ${styles.ActionsContainer} ${styles.TaskPanel}`}
+            extra={this.renderTasksActions(stepNumber, i + 1, NUMBER_OF_TASKS)}
+            header={`Step #${stepNumber} - Task #${i + 1}`}
+            key={i + 1}
+          >
             <Form.Item label='Name'>
-              {getFieldDecorator(`step_${step_number}_task_${i + 1}_name`, {
+              {getFieldDecorator(`step_${stepNumber}_task_${i + 1}_name`, {
                 rules: [{ required: true, message: 'Task name is required' }]
               })(
                 <Input
@@ -259,7 +303,7 @@ class JobCreate extends Component {
               )}
             </Form.Item>
             <Form.Item label='Description'>
-              {getFieldDecorator(`step_${step_number}_task_${i + 1}_description`)(
+              {getFieldDecorator(`step_${stepNumber}_task_${i + 1}_description`)(
                 <TextArea
                   autoComplete='off'
                   className={styles.Input}
