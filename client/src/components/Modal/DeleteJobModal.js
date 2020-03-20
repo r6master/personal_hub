@@ -44,7 +44,6 @@ class DeleteJobModal extends Component {
               } catch (err) {
                 this.setState({ isDeleting: false });
                 onCancel();
-                console.log(err.response)
                 message.error('Unexpected error! Job could not be deleted');
               }
             }}
