@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Collapse, InputNumber, Radio, Result } from 'antd';
+import { Breadcrumb, Button, Icon, Divider, Form, Input, Select, message, Row, Col, Collapse, Radio, Result } from 'antd';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
 import checkModules from '../../utils/checkModules';
@@ -243,7 +243,7 @@ class JobView extends Component {
             </Select>
           )}
         </Form.Item>
-        <Form.Item label='Steps'>
+        {/* <Form.Item label='Steps'>
           {getFieldDecorator('total_steps', {
             rules: [{ required: true, message: 'Number of steps is required' }],
             initialValue: this.state.steps.length
@@ -256,7 +256,7 @@ class JobView extends Component {
               onChange={this.handleStepsNumberChange}
             />
           )}
-        </Form.Item>
+        </Form.Item> */}
         <Form.Item label='Warning'>
           {getFieldDecorator('warning', {
             initialValue: data.warning
@@ -274,13 +274,66 @@ class JobView extends Component {
     );
   }
 
+  renderStepsActions(stepNumber, numberOfSteps) {
+    if (stepNumber < numberOfSteps) {
+      return null;
+    }
+
+    return (
+      <>
+        <Button
+          disabled={!this.state.isModifying}
+          icon='plus'
+          shape='circle'
+          size='small'
+          onClick={e => {
+            e.stopPropagation();
+            this.setState({
+              steps: [
+                ...this.state.steps,
+                {
+                  title: null,
+                  description: null,
+                  sequence: this.state.steps.length + 1,
+                  tasks: []
+                }
+              ]
+            });
+          }}
+        />
+        {stepNumber === 1
+          ? null
+          : (
+            <>
+              <Divider type='vertical' />
+              <Button
+                disabled={!this.state.isModifying}
+                icon='minus'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.setState({ steps: this.state.steps.slice(0, -1) });
+                }}
+              />
+            </>
+          )}
+      </>
+    );
+  }
+
   renderSteps() {
     const { getFieldDecorator } = this.props.form;
 
     return (
       <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
         {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
-          <Panel header={`Step #${sequence} (${tasks.length})`} key={sequence}>
+          <Panel
+            extra={this.renderStepsActions(sequence, this.state.steps.length)}
+            header={`Step #${sequence} (${tasks.length})`}
+            key={sequence}
+          >
             <Form.Item label='Name'>
               {getFieldDecorator(`step_${sequence}_name`, {
                 rules: [{ required: true, message: 'Step name is required' }],
@@ -304,17 +357,22 @@ class JobView extends Component {
                 />
               )}
             </Form.Item>
-            <Form.Item label='Tasks'>
-              {getFieldDecorator(`step_${sequence}_total_tasks`, { initialValue: tasks.length })(
-                <InputNumber
-                  className={styles.input}
-                  disabled={!this.state.isModifying}
-                  max={50}
-                  min={0}
-                  onChange={value => this.handleTasksNumberChange(value, id)}
-                />
-              )}
-            </Form.Item>
+            <>
+              <p>Tasks: </p>
+              {this.state[`step${sequence}Tasks`] > 0
+                ? null
+                : (
+                  <Button
+                    className={styles.ActionsContainer}
+                    ghost
+                    icon='plus'
+                    type='primary'
+                    onClick={() => this.setState({ [`step${sequence}Tasks`]: this.state[`step${sequence}Tasks`] ? this.state[`step${sequence}Tasks`] + 1 : 1 })}
+                  >
+                    Add
+                  </Button>
+                )}
+            </>
             {this.renderTasks(getFieldDecorator, id, sequence)}
           </Panel>
         ))}
@@ -328,7 +386,11 @@ class JobView extends Component {
 
     return currentTasks.map(({ title, description, sequence }) => (
       <Collapse key={sequence}>
-        <Panel className='task-panel' header={`Step #${step_number} - Task #${sequence}`} key={sequence}>
+        <Panel
+          className={`task-panel ${styles.TaskPanel}`}
+          header={`Step #${step_number} - Task #${sequence}`}
+          key={sequence}
+        >
           <Form.Item label='Name'>
             {getFieldDecorator(`step_${step_number}_task_${sequence}_name`, {
               rules: [{ required: true, message: 'Task name is required' }],
