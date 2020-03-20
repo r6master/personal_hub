@@ -117,7 +117,7 @@ class ContentDetailCard extends Component {
         <Card
           bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
-          title={'Detail'}
+          title={'Content Detail'}
         >
           <Loader
             delay={1000}
