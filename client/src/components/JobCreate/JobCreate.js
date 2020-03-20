@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Col, Row, Button, Form, Input, InputNumber, Radio, Select, Collapse, message } from 'antd';
+import { Col, Divider, Row, Button, Form, Input, InputNumber, Radio, Select, Collapse, message } from 'antd';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
@@ -18,7 +18,6 @@ class JobCreate extends Component {
       steps: 1
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.handleStepsNumberChange = this.handleStepsNumberChange.bind(this);
     this.handleTasksNumberChange = this.handleTasksNumberChange.bind(this);
   }
 
@@ -26,57 +25,54 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        this.setState({ isSubmitting: true });
-        const { id, company_id } = this.props.current_user.data;
-        const { job_name, job_description, privacy_level, type, warning } = value;
+        console.log(value)
+        // this.setState({ isSubmitting: true });
+        // const { id, company_id } = this.props.current_user.data;
+        // const { job_name, job_description, privacy_level, type, warning } = value;
 
-        const steps = Array.from(Array(value.total_steps)).map((_x, i) => {
-          const step_sequence = i + 1;
-          const number_of_tasks = Array.from(Array(value[`step_${step_sequence}_total_tasks`]));
-          return {
-            name: value[`step_${step_sequence}_name`],
-            description: value[`step_${step_sequence}_description`],
-            sequence: step_sequence,
-            tasks: number_of_tasks.map((_y, j) => {
-              const task_sequence = j + 1;
-              return {
-                name: value[`step_${step_sequence}_task_${task_sequence}_name`],
-                description: value[`step_${step_sequence}_task_${task_sequence}_description`],
-                required: value[`step_${step_sequence}_task_${task_sequence}_required`],
-                type: value[`step_${step_sequence}_task_${task_sequence}_type`],
-                sequence: task_sequence
-              }
-            })
-          };
-        });
+        // const steps = Array.from(Array(value.total_steps)).map((_x, i) => {
+        //   const step_sequence = i + 1;
+        //   const number_of_tasks = Array.from(Array(value[`step_${step_sequence}_total_tasks`]));
+        //   return {
+        //     name: value[`step_${step_sequence}_name`],
+        //     description: value[`step_${step_sequence}_description`],
+        //     sequence: step_sequence,
+        //     tasks: number_of_tasks.map((_y, j) => {
+        //       const task_sequence = j + 1;
+        //       return {
+        //         name: value[`step_${step_sequence}_task_${task_sequence}_name`],
+        //         description: value[`step_${step_sequence}_task_${task_sequence}_description`],
+        //         required: value[`step_${step_sequence}_task_${task_sequence}_required`],
+        //         type: value[`step_${step_sequence}_task_${task_sequence}_type`],
+        //         sequence: task_sequence
+        //       }
+        //     })
+        //   };
+        // });
 
-        const formData = {
-          job_name,
-          job_description,
-          type,
-          privacy_level,
-          warning,
-          steps,
-          company_id,
-          creator_id: id
-        };
+        // const formData = {
+        //   job_name,
+        //   job_description,
+        //   type,
+        //   privacy_level,
+        //   warning,
+        //   steps,
+        //   company_id,
+        //   creator_id: id
+        // };
 
-        try {
-          await axios.post('/api/job', formData, AUTHORIZATION);
-          this.props.form.resetFields();
-          Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
-          this.setState({ isSubmitting: false, steps: 1 });
-          return message.success('Job created successfully');
-        } catch (err) {
-          this.setState({ isSubmitting: false });
-          return message.error('Job could not be added');
-        }
+        // try {
+        //   await axios.post('/api/job', formData, AUTHORIZATION);
+        //   this.props.form.resetFields();
+        //   Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
+        //   this.setState({ isSubmitting: false, steps: 1 });
+        //   return message.success('Job created successfully');
+        // } catch (err) {
+        //   this.setState({ isSubmitting: false });
+        //   return message.error('Job could not be added');
+        // }
       }
     });
-  }
-
-  handleStepsNumberChange(value) {
-    this.setState({ steps: value });
   }
 
   handleTasksNumberChange(value, step_number) {
@@ -133,19 +129,6 @@ class JobCreate extends Component {
             </Select>
           )}
         </Form.Item>
-        <Form.Item label='Steps'>
-          {getFieldDecorator('total_steps', {
-            rules: [{ required: true, message: 'Number of steps is required' }],
-            initialValue: 1
-          })(
-            <InputNumber
-              className={styles.input}
-              max={50}
-              min={1}
-              onChange={this.handleStepsNumberChange}
-            />
-          )}
-        </Form.Item>
         <Form.Item label='Warning'>
           {getFieldDecorator('warning')(
             <TextArea
@@ -168,6 +151,43 @@ class JobCreate extends Component {
     );
   }
 
+  renderActions(stepNumber, numberOfSteps) {
+    if (stepNumber < numberOfSteps.length) {
+      return null;
+    }
+
+    return (
+      <div className={styles.ActionsContainer}>
+        <Button
+          icon='plus'
+          shape='circle'
+          size='small'
+          onClick={e => {
+            e.stopPropagation();
+            this.setState({ steps: this.state.steps + 1 });
+          }}
+        />
+        {stepNumber === 1
+          ? null
+          : (
+            <>
+              <Divider type='vertical' />
+              <Button
+                icon='minus'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.setState({ steps: this.state.steps - 1 });
+                }}
+              />
+            </>
+          )}
+      </div>
+    );
+  }
+
   renderSteps(getFieldDecorator) {
     const NUMBER_OF_STEPS = Array.from(Array(this.state.steps));
 
@@ -177,7 +197,11 @@ class JobCreate extends Component {
           const STEP_NUMBER = i + 1;
 
           return (
-            <Panel header={`Step #${STEP_NUMBER}`} key={STEP_NUMBER}>
+            <Panel
+              extra={this.renderActions(STEP_NUMBER, NUMBER_OF_STEPS)}
+              header={`Step #${STEP_NUMBER}`}
+              key={STEP_NUMBER}
+            >
               <Form.Item label='Name'>
                 {getFieldDecorator(`step_${STEP_NUMBER}_name`, {
                   rules: [{ required: true, message: 'Step name is required' }]
