@@ -4,6 +4,7 @@ import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteContentModal from '../Modal/DeleteContentModal';
+import { resetFileData } from '../../actions';
 import styles from './ContentDetailCard.module.css';
 
 class ContentDetailCard extends Component {
@@ -19,6 +20,7 @@ class ContentDetailCard extends Component {
 
   handleOnOk() {
     this.setState({ deleteContentModalVisible: false });
+    this.props.resetFileData();
   }
 
   handleOnCancel() {
@@ -190,4 +192,4 @@ function mapStateToProps({ current_user, file_data }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps)(ContentDetailCard));
+export default withRouter(connect(mapStateToProps, { resetFileData })(ContentDetailCard));

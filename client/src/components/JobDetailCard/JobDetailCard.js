@@ -4,6 +4,7 @@ import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteJobModal from '../Modal/DeleteJobModal';
+import { resetJobData } from '../../actions';
 import styles from './JobDetailCard.module.css';
 
 class JobDetailCard extends Component {
@@ -18,6 +19,7 @@ class JobDetailCard extends Component {
 
   handleOnOk() {
     this.setState({ deleteJobModalVisible: false });
+    this.props.resetJobData();
   }
 
   handleOnCancel() {
@@ -122,4 +124,4 @@ function mapStateToProps({ current_user, job_data }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps)(JobDetailCard));
+export default withRouter(connect(mapStateToProps, { resetJobData })(JobDetailCard));
