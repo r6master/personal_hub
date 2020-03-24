@@ -1,5 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import { SortableContainer, SortableElement } from 'react-sortable-hoc';
+import arrayMove from 'array-move';
 import axios from 'axios';
 import { Col, Divider, Row, Button, Form, Input, Icon, Radio, Select, Collapse, message } from 'antd';
 import styles from './JobCreate.module.css';
@@ -10,12 +12,75 @@ const { Panel } = Collapse
 const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
+const StepList = SortableContainer(({ items, getFieldDecorator }) => (
+  <Collapse
+    className={styles.Collapse}
+    defaultActiveKey={['1']}
+    expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
+  >
+    {items.map(({ sequence }, index) => (
+      <StepItem
+        key={`item-${sequence}`}
+        index={index}
+        value={index}
+        getFieldDecorator={getFieldDecorator}
+      />
+    ))}
+  </Collapse>
+));
+
+const StepItem = SortableElement(({ value, getFieldDecorator }) => (
+  <Panel
+    className={styles.FadeIn}
+    header={`Step #${value}`}
+    onClick={() => console.log(value)}
+  >
+    <Form.Item label='Name'>
+      {getFieldDecorator(`step_${value}_name`, {
+        rules: [{ required: true, message: 'Step name is required' }]
+      })(
+        <Input
+          autoComplete='off'
+          className={styles.Input}
+          type='text'
+        />
+      )}
+    </Form.Item>
+    <Form.Item label='Description'>
+      {getFieldDecorator(`step_${value}_description`)(
+        <TextArea
+          autoComplete='off'
+          className={styles.Input}
+          type='text'
+        />
+      )}
+    </Form.Item>
+    {/* <>
+      <p>Tasks: </p>
+      {this.state[`step${value}Tasks`] > 0
+        ? null
+        : (
+          <Button
+            className={styles.FadeIn}
+            ghost
+            icon='plus'
+            type='primary'
+            onClick={() => this.setState({ [`step${value}Tasks`]: this.state[`step${value}Tasks`] ? this.state[`step${value}Tasks`] + 1 : 1 })}
+          >
+            Add
+          </Button>
+        )}
+    </> */}
+    {/* {this.renderTasks(getFieldDecorator, value)} */}
+  </Panel>
+));
+
 class JobCreate extends Component {
   constructor(props) {
     super(props);
     this.state = {
       isSubmitting: false,
-      steps: 1
+      steps: [{ sequence: 1 }, { sequence: 2 }, { sequence: 3 }, { sequence: 4 }, { sequence: 5 }]
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -24,7 +89,7 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        this.setState({ isSubmitting: true });
+        // this.setState({ isSubmitting: true });
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
@@ -62,10 +127,11 @@ class JobCreate extends Component {
         };
 
         try {
-          await axios.post('/api/job', formData, AUTHORIZATION);
-          this.props.form.resetFields();
-          Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
-          this.setState({ isSubmitting: false, steps: 1 });
+          console.log(formData.steps)
+          // await axios.post('/api/job', formData, AUTHORIZATION);
+          // this.props.form.resetFields();
+          // Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
+          // this.setState({ isSubmitting: false, steps: 1 });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -74,6 +140,10 @@ class JobCreate extends Component {
       }
     });
   }
+
+  onSortEnd = ({ oldIndex, newIndex }) => {
+    this.setState(({ steps }) => ({ steps: arrayMove(steps, oldIndex, newIndex) }));
+  };
 
   renderJobCreateForm(getFieldDecorator, isFieldsTouched) {
     return (
@@ -147,11 +217,7 @@ class JobCreate extends Component {
     );
   }
 
-  renderStepsActions(stepNumber, numberOfSteps) {
-    if (stepNumber < numberOfSteps.length) {
-      return null;
-    }
-
+  renderStepsActions(sequence, index) {
     return (
       <>
         <Button
@@ -160,10 +226,20 @@ class JobCreate extends Component {
           size='small'
           onClick={e => {
             e.stopPropagation();
-            this.setState({ steps: this.state.steps + 1 });
+            console.log(index)
+            this.setState({
+              steps: [
+                ...this.state.steps.slice(0, index),
+                {
+                  index: index + 1,
+                  sequence: sequence + 1
+                },
+                ...this.state.steps.slice(index)
+              ]
+            });
           }}
         />
-        {stepNumber === 1
+        {sequence === 1
           ? null
           : (
             <>
@@ -175,7 +251,8 @@ class JobCreate extends Component {
                 type='danger'
                 onClick={e => {
                   e.stopPropagation();
-                  this.setState({ steps: this.state.steps - 1 });
+                  console.log(index)
+                  // this.setState({ steps: this.state.steps - 1 });
                 }}
               />
             </>
@@ -217,65 +294,15 @@ class JobCreate extends Component {
   }
 
   renderSteps(getFieldDecorator) {
-    const NUMBER_OF_STEPS = Array.from(Array(this.state.steps));
-
     return (
-      <Collapse
-        className={styles.Collapse}
-        defaultActiveKey={['1']}
-        expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
-      >
-        {NUMBER_OF_STEPS.map((_x, i) => {
-          const STEP_NUMBER = i + 1;
-
-          return (
-            <Panel
-              className={styles.FadeIn}
-              extra={this.renderStepsActions(STEP_NUMBER, NUMBER_OF_STEPS)}
-              header={`Step #${STEP_NUMBER}`}
-              key={STEP_NUMBER}
-            >
-              <Form.Item label='Name'>
-                {getFieldDecorator(`step_${STEP_NUMBER}_name`, {
-                  rules: [{ required: true, message: 'Step name is required' }]
-                })(
-                  <Input
-                    autoComplete='off'
-                    className={styles.Input}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-              <Form.Item label='Description'>
-                {getFieldDecorator(`step_${STEP_NUMBER}_description`)(
-                  <TextArea
-                    autoComplete='off'
-                    className={styles.Input}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-              <>
-                <p>Tasks: </p>
-                {this.state[`step${STEP_NUMBER}Tasks`] > 0
-                  ? null
-                  : (
-                    <Button
-                      className={styles.FadeIn}
-                      ghost
-                      icon='plus'
-                      type='primary'
-                      onClick={() => this.setState({ [`step${STEP_NUMBER}Tasks`]: this.state[`step${STEP_NUMBER}Tasks`] ? this.state[`step${STEP_NUMBER}Tasks`] + 1 : 1 })}
-                    >
-                      Add
-                    </Button>
-                  )}
-              </>
-              {this.renderTasks(getFieldDecorator, STEP_NUMBER)}
-            </Panel>
-          );
-        })}
-      </Collapse>
+      <StepList
+        distance={1}
+        items={this.state.steps}
+        onSortEnd={this.onSortEnd}
+        transitionDuration={0}
+        lockAxis='y'
+        getFieldDecorator={getFieldDecorator}
+      />
     );
   }
 
@@ -325,7 +352,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-
+    console.log(this.state.steps)
     return (
       <Row>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
