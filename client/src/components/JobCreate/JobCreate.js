@@ -230,7 +230,7 @@ class JobCreate extends Component {
 
           return (
             <Panel
-              className={styles.ActionsContainer}
+              className={styles.FadeIn}
               extra={this.renderStepsActions(STEP_NUMBER, NUMBER_OF_STEPS)}
               header={`Step #${STEP_NUMBER}`}
               key={STEP_NUMBER}
@@ -261,7 +261,7 @@ class JobCreate extends Component {
                   ? null
                   : (
                     <Button
-                      className={styles.ActionsContainer}
+                      className={styles.FadeIn}
                       ghost
                       icon='plus'
                       type='primary'
@@ -290,7 +290,7 @@ class JobCreate extends Component {
           key={i}
         >
           <Panel
-            className={`task-panel ${styles.ActionsContainer} ${styles.TaskPanel}`}
+            className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
             extra={this.renderTasksActions(stepNumber, i + 1, NUMBER_OF_TASKS)}
             header={`Step #${stepNumber} - Task #${i + 1}`}
             key={i + 1}

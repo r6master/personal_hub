@@ -326,6 +326,7 @@ class JobView extends Component {
       <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
         {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
           <Panel
+            className={styles.FadeIn}
             extra={this.renderStepsActions(sequence, this.state.steps.length)}
             header={`Step #${sequence} (${tasks.length})`}
             key={sequence}
@@ -358,7 +359,7 @@ class JobView extends Component {
               {this.state.isModifying && tasks.length === 0
                 ? (
                   <Button
-                    className={styles.ActionsContainer}
+                    className={styles.FadeIn}
                     ghost
                     icon='plus'
                     type='primary'
@@ -399,7 +400,7 @@ class JobView extends Component {
     return currentTasks.map(({ title, description, sequence }) => (
       <Collapse key={sequence}>
         <Panel
-          className={`task-panel ${styles.TaskPanel}`}
+          className={`task-panel ${styles.TaskPanel} ${styles.FadeIn}`}
           extra={this.renderTasksActions(sequence, currentTasks, id)}
           header={`Step #${step_number} - Task #${sequence}`}
           key={sequence}
