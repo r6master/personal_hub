@@ -27,8 +27,6 @@ class JobView extends Component {
       steps: []
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.handleStepsNumberChange = this.handleStepsNumberChange.bind(this);
-    this.handleTasksNumberChange = this.handleTasksNumberChange.bind(this);
   }
 
   async componentDidMount() {
@@ -88,56 +86,6 @@ class JobView extends Component {
         }
       }
     });
-  }
-
-  handleStepsNumberChange(value) {
-    if (value > this.state.steps.length) {
-      this.setState({
-        steps: [
-          ...this.state.steps,
-          {
-            title: null,
-            description: null,
-            sequence: this.state.steps.length + 1,
-            tasks: []
-          }
-        ]
-      });
-    } else {
-      this.setState({ steps: this.state.steps.slice(0, -1) });
-    }
-  }
-
-  handleTasksNumberChange(value, id) {
-    const currentTasks = this.state.steps.map(({ tasks }) => tasks.filter(({ step_id }) => step_id === id)).reduce((acc, curr) => acc.concat(curr), []);
-
-    if (value > currentTasks.length) {
-      this.setState(prevState => ({
-        steps: prevState.steps.map(step => step.id === id
-          ? {
-            ...step,
-            tasks: [
-              ...step.tasks,
-              {
-                step_id: id,
-                title: null,
-                desciption: null,
-                sequence: step.tasks.length + 1
-              }
-            ]
-          }
-          : step)
-      }));
-    } else {
-      this.setState(prevState => ({
-        steps: prevState.steps.map(step => step.id === id
-          ? {
-            ...step,
-            tasks: step.tasks.slice(0, -1)
-          }
-          : step)
-      }));
-    }
   }
 
   renderEditButton() {
@@ -261,7 +209,7 @@ class JobView extends Component {
   }
 
   renderStepsActions(stepNumber, numberOfSteps) {
-    if (stepNumber < numberOfSteps) {
+    if (!this.state.isModifying || stepNumber < numberOfSteps) {
       return null;
     }
 
@@ -301,6 +249,68 @@ class JobView extends Component {
                 onClick={e => {
                   e.stopPropagation();
                   this.setState({ steps: this.state.steps.slice(0, -1) });
+                }}
+              />
+            </>
+          )}
+      </>
+    );
+  }
+
+  renderTasksActions(taskNumber, numberOfTasks, id) {
+    if (!this.state.isModifying || taskNumber < numberOfTasks.length) {
+      return null;
+    }
+
+    return (
+      <>
+        <Button
+          disabled={!this.state.isModifying}
+          icon='plus'
+          shape='circle'
+          size='small'
+          type='primary'
+          onClick={e => {
+            e.stopPropagation();
+            this.setState(prevState => ({
+              steps: prevState.steps.map(step => step.id === id
+                ? {
+                  ...step,
+                  tasks: [
+                    ...step.tasks,
+                    {
+                      step_id: id,
+                      title: null,
+                      desciption: null,
+                      sequence: step.tasks.length + 1
+                    }
+                  ]
+                }
+                : step)
+            }));
+          }}
+        />
+        {taskNumber === 1
+          ? null
+          : (
+            <>
+              <Divider type='vertical' />
+              <Button
+                disabled={!this.state.isModifying}
+                icon='minus'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.setState(prevState => ({
+                    steps: prevState.steps.map(step => step.id === id
+                      ? {
+                        ...step,
+                        tasks: step.tasks.slice(0, -1)
+                      }
+                      : step)
+                  }));
                 }}
               />
             </>
@@ -352,7 +362,24 @@ class JobView extends Component {
                     ghost
                     icon='plus'
                     type='primary'
-                    onClick={() => this.setState({ [`step${sequence}Tasks`]: this.state[`step${sequence}Tasks`] ? this.state[`step${sequence}Tasks`] + 1 : 1 })}
+                    onClick={() => {
+                      this.setState(prevState => ({
+                        steps: prevState.steps.map(step => step.id === id
+                          ? {
+                            ...step,
+                            tasks: [
+                              ...step.tasks,
+                              {
+                                step_id: id,
+                                title: null,
+                                desciption: null,
+                                sequence: step.tasks.length + 1
+                              }
+                            ]
+                          }
+                          : step)
+                      }));
+                    }}
                   >
                     Add
                   </Button>
@@ -373,6 +400,7 @@ class JobView extends Component {
       <Collapse key={sequence}>
         <Panel
           className={`task-panel ${styles.TaskPanel}`}
+          extra={this.renderTasksActions(sequence, currentTasks, id)}
           header={`Step #${step_number} - Task #${sequence}`}
           key={sequence}
         >
