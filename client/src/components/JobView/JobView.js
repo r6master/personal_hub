@@ -243,20 +243,6 @@ class JobView extends Component {
             </Select>
           )}
         </Form.Item>
-        {/* <Form.Item label='Steps'>
-          {getFieldDecorator('total_steps', {
-            rules: [{ required: true, message: 'Number of steps is required' }],
-            initialValue: this.state.steps.length
-          })(
-            <InputNumber
-              className={styles.input}
-              disabled={!this.state.isModifying}
-              max={50}
-              min={1}
-              onChange={this.handleStepsNumberChange}
-            />
-          )}
-        </Form.Item> */}
         <Form.Item label='Warning'>
           {getFieldDecorator('warning', {
             initialValue: data.warning
@@ -359,9 +345,8 @@ class JobView extends Component {
             </Form.Item>
             <>
               <p>Tasks: </p>
-              {this.state[`step${sequence}Tasks`] > 0
-                ? null
-                : (
+              {this.state.isModifying && tasks.length === 0
+                ? (
                   <Button
                     className={styles.ActionsContainer}
                     ghost
@@ -371,7 +356,7 @@ class JobView extends Component {
                   >
                     Add
                   </Button>
-                )}
+                ) : null}
             </>
             {this.renderTasks(getFieldDecorator, id, sequence)}
           </Panel>
