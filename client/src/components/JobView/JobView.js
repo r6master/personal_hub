@@ -290,31 +290,25 @@ class JobView extends Component {
             }));
           }}
         />
-        {taskNumber === 1
-          ? null
-          : (
-            <>
-              <Divider type='vertical' />
-              <Button
-                disabled={!this.state.isModifying}
-                icon='minus'
-                shape='circle'
-                size='small'
-                type='danger'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.setState(prevState => ({
-                    steps: prevState.steps.map(step => step.id === id
-                      ? {
-                        ...step,
-                        tasks: step.tasks.slice(0, -1)
-                      }
-                      : step)
-                  }));
-                }}
-              />
-            </>
-          )}
+        <Divider type='vertical' />
+        <Button
+          disabled={!this.state.isModifying}
+          icon='minus'
+          shape='circle'
+          size='small'
+          type='danger'
+          onClick={e => {
+            e.stopPropagation();
+            this.setState(prevState => ({
+              steps: prevState.steps.map(step => step.id === id
+                ? {
+                  ...step,
+                  tasks: step.tasks.slice(0, -1)
+                }
+                : step)
+            }));
+          }}
+        />
       </>
     );
   }
@@ -354,10 +348,10 @@ class JobView extends Component {
                 />
               )}
             </Form.Item>
-            <>
-              <p>Tasks: </p>
-              {this.state.isModifying && tasks.length === 0
-                ? (
+            {this.state.isModifying && tasks.length === 0
+              ? (
+                <>
+                  <p>Tasks:</p>
                   <Button
                     className={styles.FadeIn}
                     ghost
@@ -384,8 +378,8 @@ class JobView extends Component {
                   >
                     Add
                   </Button>
-                ) : null}
-            </>
+                </>
+              ) : null}
             {this.renderTasks(getFieldDecorator, id, sequence)}
           </Panel>
         ))}
