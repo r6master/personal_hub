@@ -63,7 +63,7 @@ const StepItem = SortableElement(props => {
       </Collapse>
     ));
   }
-
+  console.log(props)
   return (
     <Panel
       {...props}
@@ -80,17 +80,23 @@ const StepItem = SortableElement(props => {
               props.onStepAdd();
             }}
           />
-          <Divider type='vertical' />
-          <Button
-            icon='minus'
-            shape='circle'
-            size='small'
-            type='danger'
-            onClick={e => {
-              e.stopPropagation();
-              props.onStepDelete();
-            }}
-          />
+          {props.value === 1
+            ? null
+            : (
+              <>
+                <Divider type='vertical' />
+                <Button
+                  icon='minus'
+                  shape='circle'
+                  size='small'
+                  type='danger'
+                  onClick={e => {
+                    e.stopPropagation();
+                    props.onStepDelete();
+                  }}
+                />
+              </>
+            )}
         </>
       }
     >
@@ -111,7 +117,18 @@ const StepItem = SortableElement(props => {
         />
       </Form.Item>
       <p>Tasks: </p>
-      <Button onClick={() => props.onTaskAdd(props.value, 0)}>Add</Button>
+      {props.tasks.length === 0
+        ? (
+          <Button
+            ghost
+            icon='plus'
+            type='primary'
+            onClick={() => props.onTaskAdd(props.value, 0)}
+          >
+            Add
+          </Button>
+        )
+        : null}
       {Tasks()}
     </Panel>
   );
