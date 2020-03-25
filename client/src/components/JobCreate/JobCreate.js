@@ -26,6 +26,7 @@ class JobCreate extends Component {
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
+    this.onTaskInputChange = this.onTaskInputChange.bind(this);
   }
 
   onFormSubmit(e) {
@@ -107,7 +108,7 @@ class JobCreate extends Component {
       steps: prevState.steps.map(step => step.sequence === sequence
         ? {
           ...step,
-          tasks: step.tasks + 1
+          tasks: [...step.tasks, { title: '', description: '', sequence: step.tasks.length + 1 }]
         }
         : step)
     }));
@@ -130,6 +131,22 @@ class JobCreate extends Component {
         ? {
           ...step,
           [type]: value
+        }
+        : step)
+    }));
+  }
+
+  onTaskInputChange(type, value, sequence, stepSequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: step.tasks.map(task => task.sequence === sequence
+            ? {
+              ...task,
+              [type]: value
+            }
+            : task)
         }
         : step)
     }));
@@ -226,6 +243,7 @@ class JobCreate extends Component {
         onTaskAdd={this.onTaskAdd}
         onTaskDelete={this.onTaskDelete}
         onStepInputChange={this.onStepInputChange}
+        onTaskInputChange={this.onTaskInputChange}
       />
     );
   }

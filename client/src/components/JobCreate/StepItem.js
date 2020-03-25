@@ -7,8 +7,9 @@ const { Panel } = Collapse;
 const { TextArea } = Input;
 
 const StepItem = SortableElement(props => {
+  console.log(props)
   const Tasks = () => {
-    return props.tasks.map((_x, i) => (
+    return props.tasks.map(({ title, description }, i) => (
       <Collapse
         defaultActiveKey={['1']}
         expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
@@ -43,25 +44,21 @@ const StepItem = SortableElement(props => {
             </>
           }
         >
-          <Form.Item label='Name'>
-            {props.getFieldDecorator(`step_${props.value}_task_${i + 1}_name`, {
-              rules: [{ required: true, message: 'Task name is required' }]
-            })(
-              <Input
-                autoComplete='off'
-                className={styles.Input}
-                type='text'
-              />
-            )}
+          <Form.Item label='Name' required>
+            <Input
+              autoComplete='off'
+              className={styles.Input}
+              onChange={(e) => props.onTaskInputChange('title', e.target.value, i + 1, props.value)}
+              value={title}
+            />
           </Form.Item>
           <Form.Item label='Description'>
-            {props.getFieldDecorator(`step_${props.value}_task_${i + 1}_description`)(
-              <TextArea
-                autoComplete='off'
-                className={styles.Input}
-                type='text'
-              />
-            )}
+            <TextArea
+              autoComplete='off'
+              className={styles.Input}
+              onChange={(e) => props.onTaskInputChange('description', e.target.value, i + 1, props.value)}
+              value={description}
+            />
           </Form.Item>
         </Panel>
       </Collapse>
@@ -116,7 +113,7 @@ const StepItem = SortableElement(props => {
       </Form.Item>
       <p>Tasks: </p>
       <Button onClick={props.onTaskAdd}>Add</Button>
-      {/* {Tasks()} */}
+      {Tasks()}
     </Panel>
   )
 });
