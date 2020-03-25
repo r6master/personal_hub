@@ -17,14 +17,7 @@ class JobCreate extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      steps: [
-        { sequence: 1, title: 'add water' },
-        { sequence: 2, title: 'add rice' },
-        { sequence: 3, title: 'cook for 3 min' },
-        { sequence: 4, title: 'put the food in a plate' },
-        { sequence: 5, title: 'eat' },
-        { sequence: 6, title: 'clean' },
-      ]
+      steps: [{ sequence: 1, tasks: 0 }]
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
@@ -93,10 +86,7 @@ class JobCreate extends Component {
     this.setState({
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        {
-          sequence: index + 2,
-          title: 'new title'
-        },
+        { sequence: index + 2, tasks: 0 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
