@@ -18,6 +18,7 @@ const StepList = SortableContainer(({ getFieldDecorator, steps, onStepAdd, onSte
         sequence={index}
         title={title}
         description={description}
+        steps={steps}
         tasks={tasks}
         getFieldDecorator={getFieldDecorator}
         onStepAdd={() => onStepAdd(index)}

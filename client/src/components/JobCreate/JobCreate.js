@@ -102,7 +102,7 @@ class JobCreate extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 2 })).slice(index + 1)
+            ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 1 })).slice(index + 1)
           ]
         }
         : step)
@@ -233,7 +233,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-
+    console.log(this.state.steps)
     return (
       <Row>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
