@@ -31,3 +31,10 @@
 .TaskPanel {
   margin-bottom: 0.2em;
 }
+
+.DragIcon {
+  font-size: 1.5em;
+  position: absolute;
+  top: 25%;
+  left: 50%;
+}

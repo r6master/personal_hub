@@ -69,6 +69,10 @@ const StepItem = SortableElement(props => {
       header={`Step #${props.value}`}
       extra={
         <>
+          <Icon
+            className={styles.DragIcon}
+            type='drag'
+          />
           <Button
             icon='plus'
             shape='circle'

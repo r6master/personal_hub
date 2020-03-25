@@ -218,6 +218,7 @@ class JobCreate extends Component {
       <StepContainer
         distance={2}
         getFieldDecorator={getFieldDecorator}
+        helperClass='ant-collapse-header'
         lockAxis='y'
         onSortEnd={this.onSortEnd}
         onStepAdd={this.onStepAdd}
@@ -233,7 +234,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    console.log(this.state.steps)
+
     return (
       <Row>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
