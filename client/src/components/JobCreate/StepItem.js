@@ -111,7 +111,7 @@ const StepItem = SortableElement(props => {
         />
       </Form.Item>
       <p>Tasks: </p>
-      <Button onClick={() => props.onTaskAdd(props.value, props.sequence)}>Add</Button>
+      <Button onClick={() => props.onTaskAdd(props.value, 0)}>Add</Button>
       {Tasks()}
     </Panel>
   );
