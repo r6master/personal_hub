@@ -22,7 +22,9 @@ class JobCreate extends Component {
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
+    this.onStepDelete = this.onStepDelete.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
+    this.onTaskDelete = this.onTaskDelete.bind(this);
   }
 
   onFormSubmit(e) {
@@ -50,18 +52,6 @@ class JobCreate extends Component {
                 sequence: taskSequence
               }
             })
-            // tasks: this.state[`step${step_sequence}Tasks`]
-            //   ? number_of_tasks.map((_y, j) => {
-            //     const task_sequence = j + 1;
-            //     return {
-            //       name: value[`step_${step_sequence}_task_${task_sequence}_name`],
-            //       description: value[`step_${step_sequence}_task_${task_sequence}_description`],
-            //       required: value[`step_${step_sequence}_task_${task_sequence}_required`],
-            //       type: value[`step_${step_sequence}_task_${task_sequence}_type`],
-            //       sequence: task_sequence
-            //     }
-            //   })
-            //   : []
           };
         });
 
@@ -105,12 +95,29 @@ class JobCreate extends Component {
     });
   }
 
+  onStepDelete(index) {
+    this.setState({
+      steps: this.state.steps.filter((_x, i) => i !== index)
+    })
+  }
+
   onTaskAdd(sequence) {
     this.setState(prevState => ({
       steps: prevState.steps.map(step => step.sequence === sequence
         ? {
           ...step,
           tasks: step.tasks + 1
+        }
+        : step)
+    }));
+  }
+
+  onTaskDelete(sequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === sequence
+        ? {
+          ...step,
+          tasks: step.tasks - 1
         }
         : step)
     }));
@@ -192,82 +199,6 @@ class JobCreate extends Component {
     );
   }
 
-  renderStepsActions(sequence, index) {
-    return (
-      <>
-        <Button
-          icon='plus'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            console.log(index)
-            this.setState({
-              steps: [
-                ...this.state.steps.slice(0, index),
-                {
-                  index: index + 1,
-                  sequence: sequence + 1
-                },
-                ...this.state.steps.slice(index)
-              ]
-            });
-          }}
-        />
-        {sequence === 1
-          ? null
-          : (
-            <>
-              <Divider type='vertical' />
-              <Button
-                icon='minus'
-                shape='circle'
-                size='small'
-                type='danger'
-                onClick={e => {
-                  e.stopPropagation();
-                  console.log(index)
-                  // this.setState({ steps: this.state.steps - 1 });
-                }}
-              />
-            </>
-          )}
-      </>
-    );
-  }
-
-  renderTasksActions(stepNumber, taskNumber, numberOfTasks) {
-    if (taskNumber < numberOfTasks.length) {
-      return null;
-    }
-
-    return (
-      <>
-        <Button
-          icon='plus'
-          shape='circle'
-          size='small'
-          type='primary'
-          onClick={e => {
-            e.stopPropagation();
-            this.setState({ [`step${stepNumber}Tasks`]: this.state[`step${stepNumber}Tasks`] + 1 });
-          }}
-        />
-        <Divider type='vertical' />
-        <Button
-          icon='minus'
-          shape='circle'
-          size='small'
-          type='danger'
-          onClick={e => {
-            e.stopPropagation();
-            this.setState({ [`step${stepNumber}Tasks`]: this.state[`step${stepNumber}Tasks`] - 1 });
-          }}
-        />
-      </>
-    );
-  }
-
   renderSteps(getFieldDecorator) {
     return (
       <StepContainer
@@ -278,7 +209,9 @@ class JobCreate extends Component {
         lockAxis='y'
         getFieldDecorator={getFieldDecorator}
         onStepAdd={this.onStepAdd}
+        onStepDelete={this.onStepDelete}
         onTaskAdd={this.onTaskAdd}
+        onTaskDelete={this.onTaskDelete}
       />
     );
   }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { SortableElement } from 'react-sortable-hoc';
-import { Button, Collapse, Form, Icon, Input } from 'antd';
+import { Button, Collapse, Divider, Form, Icon, Input } from 'antd';
 import styles from './JobCreate.module.css';
 
 const { Panel } = Collapse;
@@ -17,7 +17,30 @@ const StepItem = SortableElement(props => {
       >
         <Panel
           className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
-          // extra={this.renderTasksActions(stepNumber, i + 1, NUMBER_OF_TASKS)}
+          extra={
+            <>
+              <Button
+                icon='plus'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  props.onTaskAdd();
+                }}
+              />
+              <Divider type='vertical' />
+              <Button
+                icon='minus'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={e => {
+                  e.stopPropagation();
+                  props.onTaskDelete();
+                }}
+              />
+            </>
+          }
           header={`Step #${props.sequence} - Task #${i + 1}`}
           key={i + 1}
         >
@@ -52,15 +75,28 @@ const StepItem = SortableElement(props => {
       className={styles.FadeIn}
       header={`Step #${props.sequence}`}
       extra={
-        <Button
-          icon='plus'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            props.onStepAdd();
-          }}
-        />
+        <>
+          <Button
+            icon='plus'
+            shape='circle'
+            size='small'
+            onClick={e => {
+              e.stopPropagation();
+              props.onStepAdd();
+            }}
+          />
+          <Divider type='vertical' />
+          <Button
+            icon='minus'
+            shape='circle'
+            size='small'
+            type='danger'
+            onClick={e => {
+              e.stopPropagation();
+              props.onStepDelete();
+            }}
+          />
+        </>
       }
     >
       <Form.Item label='Name'>
@@ -85,22 +121,6 @@ const StepItem = SortableElement(props => {
       </Form.Item>
       <p>Tasks: </p>
       <Button onClick={props.onTaskAdd}>Add</Button>
-      {/* <>
-      <p>Tasks: </p>
-      {this.state[`step${value}Tasks`] > 0
-        ? null
-        : (
-          <Button
-            className={styles.FadeIn}
-            ghost
-            icon='plus'
-            type='primary'
-            onClick={() => this.setState({ [`step${value}Tasks`]: this.state[`step${value}Tasks`] ? this.state[`step${value}Tasks`] + 1 : 1 })}
-          >
-            Add
-          </Button>
-        )}
-    </> */}
       {Tasks()}
     </Panel>
   )
