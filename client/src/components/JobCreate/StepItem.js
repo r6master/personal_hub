@@ -8,7 +8,7 @@ const { TextArea } = Input;
 
 const StepItem = SortableElement(props => {
   const Tasks = () => {
-    return props.tasks.map(({ title, description }, i) => (
+    return props.tasks.map(({ title, description, sequence }, i) => (
       <Collapse
         defaultActiveKey={['1']}
         expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
@@ -26,7 +26,7 @@ const StepItem = SortableElement(props => {
                 size='small'
                 onClick={e => {
                   e.stopPropagation();
-                  props.onTaskAdd();
+                  props.onTaskAdd(props.value, sequence);
                 }}
               />
               <Divider type='vertical' />
@@ -47,7 +47,7 @@ const StepItem = SortableElement(props => {
             <Input
               autoComplete='off'
               className={styles.Input}
-              onChange={(e) => props.onTaskInputChange('title', e.target.value, i + 1, props.value)}
+              onChange={e => props.onTaskInputChange('title', e.target.value, i + 1, props.value)}
               value={title}
             />
           </Form.Item>
@@ -55,7 +55,7 @@ const StepItem = SortableElement(props => {
             <TextArea
               autoComplete='off'
               className={styles.Input}
-              onChange={(e) => props.onTaskInputChange('description', e.target.value, i + 1, props.value)}
+              onChange={e => props.onTaskInputChange('description', e.target.value, i + 1, props.value)}
               value={description}
             />
           </Form.Item>
@@ -111,10 +111,10 @@ const StepItem = SortableElement(props => {
         />
       </Form.Item>
       <p>Tasks: </p>
-      <Button onClick={props.onTaskAdd}>Add</Button>
+      <Button onClick={() => props.onTaskAdd(props.value, props.sequence)}>Add</Button>
       {Tasks()}
     </Panel>
-  )
+  );
 });
 
 export default StepItem;

@@ -2,13 +2,12 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Col, Divider, Row, Button, Form, Input, Icon, Radio, Select, Collapse, message } from 'antd';
+import { Col, Row, Button, Form, Input, Radio, Select, message } from 'antd';
 import StepContainer from './StepContainer';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
-const { Panel } = Collapse
 const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
@@ -103,12 +102,16 @@ class JobCreate extends Component {
     });
   }
 
-  onTaskAdd(sequence) {
+  onTaskAdd(stepSequence, index) {
     this.setState(prevState => ({
-      steps: prevState.steps.map(step => step.sequence === sequence
+      steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
-          tasks: [...step.tasks, { title: '', description: '', sequence: step.tasks.length + 1 }]
+          tasks: [
+            ...step.tasks.slice(0, index),
+            { sequence: index + 1, title: '', description: '' },
+            ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
+          ]
         }
         : step)
     }));
@@ -119,7 +122,10 @@ class JobCreate extends Component {
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
-          tasks: [...step.tasks].filter((_x, i) => i !== index)
+          tasks: [
+            ...step.tasks.slice(0, index),
+            ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 2 })).slice(index + 1)
+          ]
         }
         : step)
     }));
@@ -233,7 +239,7 @@ class JobCreate extends Component {
     return (
       <StepContainer
         distance={1}
-        items={this.state.steps}
+        steps={this.state.steps}
         onSortEnd={this.onSortEnd}
         transitionDuration={0}
         lockAxis='y'
