@@ -43,9 +43,9 @@ module.exports = app => {
     try {
       const new_job = await query.create_job(req.body);
 
-      req.body.steps.forEach(async ({ name, description, sequence, tasks }) => {
-        const new_step = await query.create_step(new_job.rows[0].id, name, description, sequence);
-        tasks.forEach(async ({ name, description, sequence }) => await query.create_task(new_step.rows[0].id, name, description, sequence));
+      req.body.steps.forEach(async ({ title, description, sequence, tasks }) => {
+        const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence);
+        tasks.forEach(async ({ title, description, sequence }) => await query.create_task(new_step.rows[0].id, title, description, sequence));
       });
 
       return res.status(201).send('Job successfully created');

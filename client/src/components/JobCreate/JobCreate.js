@@ -32,29 +32,10 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        // this.setState({ isSubmitting: true });
+        this.setState({ isSubmitting: true });
+        const { steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
-
-        const steps = this.state.steps.map(({ tasks }, i) => {
-          const stepSequence = i + 1;
-          const numberOfTasks = Array.from(Array(tasks));
-          return {
-            name: value[`step_${stepSequence}_name`],
-            description: value[`step_${stepSequence}_description`],
-            sequence: stepSequence,
-            tasks: numberOfTasks.map((_y, j) => {
-              const taskSequence = j + 1;
-              return {
-                name: value[`step_${stepSequence}_task_${taskSequence}_name`],
-                description: value[`step_${stepSequence}_task_${taskSequence}_description`],
-                required: value[`step_${stepSequence}_task_${taskSequence}_required`],
-                type: value[`step_${stepSequence}_task_${taskSequence}_type`],
-                sequence: taskSequence
-              }
-            })
-          };
-        });
 
         const formData = {
           job_name,
@@ -68,12 +49,9 @@ class JobCreate extends Component {
         };
 
         try {
-          console.log('VALUE: ', value)
-          console.log('FORM DATA: ', formData)
-          // await axios.post('/api/job', formData, AUTHORIZATION);
-          // this.props.form.resetFields();
-          // Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
-          // this.setState({ isSubmitting: false, steps: 1 });
+          await axios.post('/api/job', formData, AUTHORIZATION);
+          this.props.form.resetFields();
+          this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [] }] });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -238,18 +216,17 @@ class JobCreate extends Component {
   renderSteps(getFieldDecorator) {
     return (
       <StepContainer
-        distance={1}
-        steps={this.state.steps}
-        onSortEnd={this.onSortEnd}
-        transitionDuration={0}
-        lockAxis='y'
+        distance={2}
         getFieldDecorator={getFieldDecorator}
+        lockAxis='y'
+        onSortEnd={this.onSortEnd}
         onStepAdd={this.onStepAdd}
         onStepDelete={this.onStepDelete}
+        onStepInputChange={this.onStepInputChange}
         onTaskAdd={this.onTaskAdd}
         onTaskDelete={this.onTaskDelete}
-        onStepInputChange={this.onStepInputChange}
         onTaskInputChange={this.onTaskInputChange}
+        steps={this.state.steps}
       />
     );
   }
