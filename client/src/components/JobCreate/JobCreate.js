@@ -114,12 +114,12 @@ class JobCreate extends Component {
     }));
   }
 
-  onTaskDelete(sequence) {
+  onTaskDelete(stepSequence, index) {
     this.setState(prevState => ({
-      steps: prevState.steps.map(step => step.sequence === sequence
+      steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
-          tasks: step.tasks - 1
+          tasks: [...step.tasks].filter((_x, i) => i !== index)
         }
         : step)
     }));
@@ -136,12 +136,12 @@ class JobCreate extends Component {
     }));
   }
 
-  onTaskInputChange(type, value, sequence, stepSequence) {
+  onTaskInputChange(type, value, taskSequence, stepSequence) {
     this.setState(prevState => ({
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
-          tasks: step.tasks.map(task => task.sequence === sequence
+          tasks: [...step.tasks].map(task => task.sequence === taskSequence
             ? {
               ...task,
               [type]: value

@@ -7,7 +7,6 @@ const { Panel } = Collapse;
 const { TextArea } = Input;
 
 const StepItem = SortableElement(props => {
-  console.log(props)
   const Tasks = () => {
     return props.tasks.map(({ title, description }, i) => (
       <Collapse
@@ -38,7 +37,7 @@ const StepItem = SortableElement(props => {
                 type='danger'
                 onClick={e => {
                   e.stopPropagation();
-                  props.onTaskDelete();
+                  props.onTaskDelete(props.value, i);
                 }}
               />
             </>

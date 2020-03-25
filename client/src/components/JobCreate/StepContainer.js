@@ -23,7 +23,7 @@ const StepList = SortableContainer(({ getFieldDecorator, items, onStepAdd, onSte
         onStepAdd={() => onStepAdd(index)}
         onStepDelete={() => onStepDelete(index)}
         onTaskAdd={() => onTaskAdd(sequence)}
-        onTaskDelete={() => onTaskDelete(sequence)}
+        onTaskDelete={onTaskDelete}
         onStepInputChange={onStepInputChange}
         onTaskInputChange={onTaskInputChange}
       />
