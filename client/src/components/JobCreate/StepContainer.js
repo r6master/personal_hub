@@ -4,7 +4,7 @@ import { Collapse, Icon } from 'antd';
 import StepItem from './StepItem';
 import styles from './JobCreate.module.css';
 
-const StepList = SortableContainer(({ items, getFieldDecorator, onStepAdd }) => (
+const StepList = SortableContainer(({ items, getFieldDecorator, onStepAdd, onTaskAdd }) => (
   <Collapse
     className={styles.Collapse}
     defaultActiveKey={['1']}
@@ -17,6 +17,7 @@ const StepList = SortableContainer(({ items, getFieldDecorator, onStepAdd }) => 
         value={index}
         getFieldDecorator={getFieldDecorator}
         onStepAdd={() => onStepAdd(index)}
+        onTaskAdd={() => onTaskAdd(sequence)}
         items={items}
         sequence={sequence}
       />

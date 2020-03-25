@@ -17,11 +17,12 @@ class JobCreate extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      steps: [{ sequence: 1 }]
+      steps: [{ sequence: 1, tasks: 0 }]
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
+    this.onTaskAdd = this.onTaskAdd.bind(this);
   }
 
   onFormSubmit(e) {
@@ -32,25 +33,35 @@ class JobCreate extends Component {
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
-        const steps = this.state.steps.map((_x, i) => {
-          const step_sequence = i + 1;
-          const number_of_tasks = Array.from(Array(this.state[`step${step_sequence}Tasks`]));
+        const steps = this.state.steps.map(({ tasks }, i) => {
+          const stepSequence = i + 1;
+          const numberOfTasks = Array.from(Array(tasks));
           return {
-            name: value[`step_${step_sequence}_name`],
-            description: value[`step_${step_sequence}_description`],
-            sequence: step_sequence,
-            tasks: this.state[`step${step_sequence}Tasks`]
-              ? number_of_tasks.map((_y, j) => {
-                const task_sequence = j + 1;
-                return {
-                  name: value[`step_${step_sequence}_task_${task_sequence}_name`],
-                  description: value[`step_${step_sequence}_task_${task_sequence}_description`],
-                  required: value[`step_${step_sequence}_task_${task_sequence}_required`],
-                  type: value[`step_${step_sequence}_task_${task_sequence}_type`],
-                  sequence: task_sequence
-                }
-              })
-              : []
+            name: value[`step_${stepSequence}_name`],
+            description: value[`step_${stepSequence}_description`],
+            sequence: stepSequence,
+            tasks: numberOfTasks.map((_y, j) => {
+              const taskSequence = j + 1;
+              return {
+                name: value[`step_${stepSequence}_task_${taskSequence}_name`],
+                description: value[`step_${stepSequence}_task_${taskSequence}_description`],
+                required: value[`step_${stepSequence}_task_${taskSequence}_required`],
+                type: value[`step_${stepSequence}_task_${taskSequence}_type`],
+                sequence: taskSequence
+              }
+            })
+            // tasks: this.state[`step${step_sequence}Tasks`]
+            //   ? number_of_tasks.map((_y, j) => {
+            //     const task_sequence = j + 1;
+            //     return {
+            //       name: value[`step_${step_sequence}_task_${task_sequence}_name`],
+            //       description: value[`step_${step_sequence}_task_${task_sequence}_description`],
+            //       required: value[`step_${step_sequence}_task_${task_sequence}_required`],
+            //       type: value[`step_${step_sequence}_task_${task_sequence}_type`],
+            //       sequence: task_sequence
+            //     }
+            //   })
+            //   : []
           };
         });
 
@@ -66,7 +77,8 @@ class JobCreate extends Component {
         };
 
         try {
-          console.log(formData)
+          console.log('VALUE: ', value)
+          console.log('FORM DATA: ', formData)
           // await axios.post('/api/job', formData, AUTHORIZATION);
           // this.props.form.resetFields();
           // Array.from(Array(this.state.steps)).forEach((_x, i) => this.setState({ [`step${i + 1}Tasks`]: 0 }));
@@ -85,11 +97,23 @@ class JobCreate extends Component {
       steps: [
         ...this.state.steps.slice(0, index),
         {
-          sequence: index + 2
+          sequence: index + 2,
+          tasks: 0
         },
         ...this.state.steps.slice(index)
       ]
     });
+  }
+
+  onTaskAdd(sequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === sequence
+        ? {
+          ...step,
+          tasks: step.tasks + 1
+        }
+        : step)
+    }));
   }
 
   onSortEnd({ oldIndex, newIndex }) {
@@ -254,57 +278,14 @@ class JobCreate extends Component {
         lockAxis='y'
         getFieldDecorator={getFieldDecorator}
         onStepAdd={this.onStepAdd}
+        onTaskAdd={this.onTaskAdd}
       />
     );
   }
 
-  renderTasks(getFieldDecorator, stepNumber) {
-    if (this.state[`step${stepNumber}Tasks`]) {
-      const NUMBER_OF_TASKS = Array.from(Array(this.state[`step${stepNumber}Tasks`]));
-
-      return NUMBER_OF_TASKS.map((_x, i) => (
-        <Collapse
-          defaultActiveKey={['1']}
-          expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
-          key={i}
-        >
-          <Panel
-            className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
-            extra={this.renderTasksActions(stepNumber, i + 1, NUMBER_OF_TASKS)}
-            header={`Step #${stepNumber} - Task #${i + 1}`}
-            key={i + 1}
-          >
-            <Form.Item label='Name'>
-              {getFieldDecorator(`step_${stepNumber}_task_${i + 1}_name`, {
-                rules: [{ required: true, message: 'Task name is required' }]
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator(`step_${stepNumber}_task_${i + 1}_description`)(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-          </Panel>
-        </Collapse>
-      ));
-    }
-
-    return null;
-  }
-
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    console.log(this.state.steps)
+
     return (
       <Row>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
