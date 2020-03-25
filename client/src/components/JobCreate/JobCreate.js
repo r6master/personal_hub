@@ -216,9 +216,9 @@ class JobCreate extends Component {
   renderSteps(getFieldDecorator) {
     return (
       <StepContainer
+        useDragHandle
         distance={2}
         getFieldDecorator={getFieldDecorator}
-        helperClass='ant-collapse-header'
         lockAxis='y'
         onSortEnd={this.onSortEnd}
         onStepAdd={this.onStepAdd}
