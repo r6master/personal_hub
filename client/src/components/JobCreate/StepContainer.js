@@ -10,20 +10,31 @@ const StepList = SortableContainer(({ getFieldDecorator, items, onStepAdd, onSte
     defaultActiveKey={['1']}
     expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
   >
-    {items.map(({ sequence }, index) => (
+    {items.map(({ sequence, title }, index) => (
+      <StepItem
+        key={`step-${sequence}`}
+        index={index}
+        value={sequence}
+        title={title}
+        sequence={index}
+        onStepAdd={() => onStepAdd(index)}
+        onStepDelete={() => onStepDelete(index)}
+      />
+    ))}
+    {/* {items.map((value, index) => (
       <StepItem
         getFieldDecorator={getFieldDecorator}
         index={index}
         items={items}
-        key={`step-${sequence}`}
+        key={`step-${index + 1}`}
         onStepAdd={() => onStepAdd(index)}
         onStepDelete={() => onStepDelete(index)}
-        onTaskAdd={() => onTaskAdd(sequence)}
-        onTaskDelete={() => onTaskDelete(sequence)}
-        sequence={sequence}
+        onTaskAdd={() => onTaskAdd(value)}
+        onTaskDelete={() => onTaskDelete(value)}
+        sequence={value}
         value={index}
       />
-    ))}
+    ))} */}
   </Collapse>
 ));
 

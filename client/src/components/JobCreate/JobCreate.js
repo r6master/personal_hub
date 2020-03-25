@@ -17,7 +17,14 @@ class JobCreate extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      steps: [{ sequence: 1, tasks: 0 }]
+      steps: [
+        { sequence: 1, title: 'add water' },
+        { sequence: 2, title: 'add rice' },
+        { sequence: 3, title: 'cook for 3 min' },
+        { sequence: 4, title: 'put the food in a plate' },
+        { sequence: 5, title: 'eat' },
+        { sequence: 6, title: 'clean' },
+      ]
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
@@ -85,20 +92,23 @@ class JobCreate extends Component {
   onStepAdd(index) {
     this.setState({
       steps: [
-        ...this.state.steps.slice(0, index),
+        ...this.state.steps.slice(0, index + 1),
         {
           sequence: index + 2,
-          tasks: 0
+          title: 'new title'
         },
-        ...this.state.steps.slice(index)
+        ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
   }
 
   onStepDelete(index) {
     this.setState({
-      steps: this.state.steps.filter((_x, i) => i !== index)
-    })
+      steps: [
+        ...this.state.steps.slice(0, index),
+        ...this.state.steps.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(index + 1)
+      ]
+    });
   }
 
   onTaskAdd(sequence) {
@@ -124,7 +134,8 @@ class JobCreate extends Component {
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    this.setState(({ steps }) => ({ steps: arrayMove(steps, oldIndex, newIndex) }));
+    const movedArray = arrayMove(this.state.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    this.setState({ steps: movedArray });
   }
 
   renderJobCreateForm(getFieldDecorator, isFieldsTouched) {
@@ -218,7 +229,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-
+    console.log(this.state.steps)
     return (
       <Row>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
