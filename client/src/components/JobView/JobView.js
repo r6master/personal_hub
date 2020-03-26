@@ -3,7 +3,9 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import arrayMove from 'array-move';
 import { Breadcrumb, Button, Icon, Divider, Form, Input, Select, message, Row, Col, Collapse, Radio, Result } from 'antd';
+import StepContainer from './StepContainer';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
 import checkModules from '../../utils/checkModules';
@@ -26,7 +28,14 @@ class JobView extends Component {
       jobNotFound: false,
       steps: []
     };
-    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onSortEnd = this.onSortEnd.bind(this);
+    this.onStepAdd = this.onStepAdd.bind(this);
+    this.onStepDelete = this.onStepDelete.bind(this);
+    this.onTaskAdd = this.onTaskAdd.bind(this);
+    this.onTaskDelete = this.onTaskDelete.bind(this);
+    this.onStepInputChange = this.onStepInputChange.bind(this);
+    this.onTaskInputChange = this.onTaskInputChange.bind(this);
   }
 
   async componentDidMount() {
@@ -45,24 +54,14 @@ class JobView extends Component {
     this.setState({ isFetching: false });
   }
 
-  handleFormSubmit(e) {
+  onFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
+        const { steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
-
-        const steps = this.state.steps.map(step => ({
-          ...step,
-          title: value[`step_${step.sequence}_name`],
-          description: value[`step_${step.sequence}_description`],
-          tasks: step.tasks.map(task => ({
-            ...task,
-            title: value[`step_${step.sequence}_task_${task.sequence}_name`],
-            description: value[`step_${step.sequence}_task_${task.sequence}_description`],
-          }))
-        }));
 
         const formData = {
           job_name,
@@ -86,6 +85,86 @@ class JobView extends Component {
         }
       }
     });
+  }
+
+  onStepAdd(index) {
+    this.setState({
+      steps: [
+        ...this.state.steps.slice(0, index + 1),
+        { sequence: index + 2, title: '', description: '', tasks: [] },
+        ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
+      ]
+    });
+  }
+
+  onStepDelete(index) {
+    this.setState({
+      steps: [
+        ...this.state.steps.slice(0, index),
+        ...this.state.steps.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(index + 1)
+      ]
+    });
+  }
+
+  onTaskAdd(stepSequence, index) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [
+            ...step.tasks.slice(0, index),
+            { sequence: index + 1, title: '', description: '' },
+            ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
+          ]
+        }
+        : step)
+    }));
+  }
+
+  onTaskDelete(stepSequence, index) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [
+            ...step.tasks.slice(0, index),
+            ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 1 })).slice(index + 1)
+          ]
+        }
+        : step)
+    }));
+  }
+
+  onStepInputChange(type, value, sequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === sequence
+        ? {
+          ...step,
+          [type]: value
+        }
+        : step)
+    }));
+  }
+
+  onTaskInputChange(type, value, taskSequence, stepSequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [...step.tasks].map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              [type]: value
+            }
+            : task)
+        }
+        : step)
+    }));
+  }
+
+  onSortEnd({ oldIndex, newIndex }) {
+    const movedArray = arrayMove(this.state.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    this.setState({ steps: movedArray });
   }
 
   renderEditButton() {
@@ -137,7 +216,7 @@ class JobView extends Component {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     return (
-      <Form onSubmit={this.handleFormSubmit}>
+      <Form onSubmit={this.onFormSubmit}>
         <Form.Item label='Name'>
           {getFieldDecorator('job_name', {
             rules: [{ required: true, message: 'Job name is required' }],
@@ -208,232 +287,6 @@ class JobView extends Component {
     );
   }
 
-  renderStepsActions(stepNumber, numberOfSteps) {
-    if (!this.state.isModifying || stepNumber < numberOfSteps) {
-      return null;
-    }
-
-    return (
-      <>
-        <Button
-          disabled={!this.state.isModifying}
-          icon='plus'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.setState({
-              steps: [
-                ...this.state.steps,
-                {
-                  title: null,
-                  description: null,
-                  sequence: this.state.steps.length + 1,
-                  tasks: []
-                }
-              ]
-            });
-          }}
-        />
-        {stepNumber === 1
-          ? null
-          : (
-            <>
-              <Divider type='vertical' />
-              <Button
-                disabled={!this.state.isModifying}
-                icon='minus'
-                shape='circle'
-                size='small'
-                type='danger'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.setState({ steps: this.state.steps.slice(0, -1) });
-                }}
-              />
-            </>
-          )}
-      </>
-    );
-  }
-
-  renderTasksActions(taskNumber, numberOfTasks, id) {
-    if (!this.state.isModifying || taskNumber < numberOfTasks.length) {
-      return null;
-    }
-
-    return (
-      <>
-        <Button
-          disabled={!this.state.isModifying}
-          icon='plus'
-          shape='circle'
-          size='small'
-          type='primary'
-          onClick={e => {
-            e.stopPropagation();
-            this.setState(prevState => ({
-              steps: prevState.steps.map(step => step.id === id
-                ? {
-                  ...step,
-                  tasks: [
-                    ...step.tasks,
-                    {
-                      step_id: id,
-                      title: null,
-                      desciption: null,
-                      sequence: step.tasks.length + 1
-                    }
-                  ]
-                }
-                : step)
-            }));
-          }}
-        />
-        <Divider type='vertical' />
-        <Button
-          disabled={!this.state.isModifying}
-          icon='minus'
-          shape='circle'
-          size='small'
-          type='danger'
-          onClick={e => {
-            e.stopPropagation();
-            this.setState(prevState => ({
-              steps: prevState.steps.map(step => step.id === id
-                ? {
-                  ...step,
-                  tasks: step.tasks.slice(0, -1)
-                }
-                : step)
-            }));
-          }}
-        />
-      </>
-    );
-  }
-
-  renderSteps() {
-    const { getFieldDecorator } = this.props.form;
-
-    return (
-      <Collapse
-        className={styles.Collapse}
-        defaultActiveKey={['1']}
-        expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
-      >
-        {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
-          <Panel
-            className={styles.FadeIn}
-            extra={this.renderStepsActions(sequence, this.state.steps.length)}
-            header={`Step #${sequence} (${tasks.length})`}
-            key={sequence}
-          >
-            <Form.Item label='Name'>
-              {getFieldDecorator(`step_${sequence}_name`, {
-                rules: [{ required: true, message: 'Step name is required' }],
-                initialValue: title
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator(`step_${sequence}_description`, { initialValue: description })(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            {this.state.isModifying && tasks.length === 0
-              ? (
-                <>
-                  <p>Tasks:</p>
-                  <Button
-                    className={styles.FadeIn}
-                    ghost
-                    icon='plus'
-                    type='primary'
-                    onClick={() => {
-                      this.setState(prevState => ({
-                        steps: prevState.steps.map(step => step.id === id
-                          ? {
-                            ...step,
-                            tasks: [
-                              ...step.tasks,
-                              {
-                                step_id: id,
-                                title: null,
-                                desciption: null,
-                                sequence: step.tasks.length + 1
-                              }
-                            ]
-                          }
-                          : step)
-                      }));
-                    }}
-                  >
-                    Add
-                  </Button>
-                </>
-              ) : null}
-            {this.renderTasks(getFieldDecorator, id, sequence)}
-          </Panel>
-        ))}
-      </Collapse>
-    );
-  }
-
-  renderTasks(getFieldDecorator, id, step_number) {
-    const allTasks = this.state.steps.map(({ tasks }) => tasks.map(task => task)).reduce((acc, curr) => acc.concat(curr), []);
-    const currentTasks = allTasks.filter(({ step_id }) => step_id === id);
-
-    return currentTasks.map(({ title, description, sequence }) => (
-      <Collapse
-        expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
-        key={sequence}
-      >
-        <Panel
-          className={`task-panel ${styles.TaskPanel} ${styles.FadeIn}`}
-          extra={this.renderTasksActions(sequence, currentTasks, id)}
-          header={`Step #${step_number} - Task #${sequence}`}
-          key={sequence}
-        >
-          <Form.Item label='Name'>
-            {getFieldDecorator(`step_${step_number}_task_${sequence}_name`, {
-              rules: [{ required: true, message: 'Task name is required' }],
-              initialValue: title
-            })(
-              <Input
-                autoComplete='off'
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Description'>
-            {getFieldDecorator(`step_${step_number}_task_${sequence}_description`, { initialValue: description })(
-              <TextArea
-                autoComplete='off'
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                type='text'
-              />
-            )}
-          </Form.Item>
-        </Panel>
-      </Collapse>
-    ));
-  }
-
   render() {
     const { data } = this.props.job_data;
 
@@ -476,7 +329,20 @@ class JobView extends Component {
             {this.renderJobModifyForm(data)}
           </Col>
           <Col xs={24} sm={24} md={24} lg={15} xl={15}>
-            {this.renderSteps()}
+            <StepContainer
+              useDragHandle
+              distance={2}
+              getFieldDecorator={this.props.form.getFieldDecorator}
+              lockAxis='y'
+              onSortEnd={this.onSortEnd}
+              onStepAdd={this.onStepAdd}
+              onStepDelete={this.onStepDelete}
+              onStepInputChange={this.onStepInputChange}
+              onTaskAdd={this.onTaskAdd}
+              onTaskDelete={this.onTaskDelete}
+              onTaskInputChange={this.onTaskInputChange}
+              steps={this.state.steps}
+            />
           </Col>
         </Row>
       </div>
@@ -484,9 +350,8 @@ class JobView extends Component {
   }
 }
 
-function mapStateToProps({ job_list, job_data }) {
+function mapStateToProps({ job_data }) {
   return {
-    job_list,
     job_data
   }
 }

@@ -48,3 +48,13 @@
 .FadeIn {
   animation: fadeIn 0.6s;
 }
+
+.DragIcon {
+  font-size: 2em;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  transform: translateY(-50%);
+  cursor: move;
+}

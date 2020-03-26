@@ -213,35 +213,29 @@ class JobCreate extends Component {
     );
   }
 
-  renderSteps(getFieldDecorator) {
-    return (
-      <StepContainer
-        useDragHandle
-        distance={2}
-        getFieldDecorator={getFieldDecorator}
-        lockAxis='y'
-        onSortEnd={this.onSortEnd}
-        onStepAdd={this.onStepAdd}
-        onStepDelete={this.onStepDelete}
-        onStepInputChange={this.onStepInputChange}
-        onTaskAdd={this.onTaskAdd}
-        onTaskDelete={this.onTaskDelete}
-        onTaskInputChange={this.onTaskInputChange}
-        steps={this.state.steps}
-      />
-    );
-  }
-
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     return (
-      <Row>
+      <Row gutter={16}>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
           {this.renderJobCreateForm(getFieldDecorator, isFieldsTouched)}
         </Col>
         <Col xs={24} sm={24} md={24} lg={15} xl={15}>
-          {this.renderSteps(getFieldDecorator)}
+          <StepContainer
+            useDragHandle
+            distance={2}
+            getFieldDecorator={getFieldDecorator}
+            lockAxis='y'
+            onSortEnd={this.onSortEnd}
+            onStepAdd={this.onStepAdd}
+            onStepDelete={this.onStepDelete}
+            onStepInputChange={this.onStepInputChange}
+            onTaskAdd={this.onTaskAdd}
+            onTaskDelete={this.onTaskDelete}
+            onTaskInputChange={this.onTaskInputChange}
+            steps={this.state.steps}
+          />
         </Col>
       </Row>
     );
