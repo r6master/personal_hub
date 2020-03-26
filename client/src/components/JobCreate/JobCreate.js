@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Col, Row, Button, Form, Input, Radio, Select, message } from 'antd';
-import JobStepContainer from '../JobStepContainer';
+import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
@@ -226,7 +226,7 @@ class JobCreate extends Component {
           {this.renderJobCreateForm(getFieldDecorator, isFieldsTouched)}
         </Col>
         <Col xs={24} sm={24} md={24} lg={15} xl={15}>
-          <JobStepContainer
+          <StepContainer
             useDragHandle
             distance={2}
             getFieldDecorator={getFieldDecorator}

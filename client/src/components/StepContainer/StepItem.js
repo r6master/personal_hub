@@ -1,0 +1,86 @@
+import React from 'react';
+import { SortableElement, SortableHandle } from 'react-sortable-hoc';
+import { Button, Collapse, Divider, Form, Input } from 'antd';
+import { MdDragHandle } from 'react-icons/md';
+import styles from './StepContainer.module.css';
+
+const { Panel } = Collapse;
+const { TextArea } = Input;
+
+const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
+const StepItem = SortableElement(props => (
+  <Panel
+    {...props}
+    className={styles.FadeIn}
+    header={`Step #${props.value} (${props.tasks.length})`}
+    extra={
+      <>
+        {props.type === 'CREATE' || props.isModifying ? <DragHandle /> : null}
+        <Button
+          disabled={props.type === 'VIEW' && !props.isModifying}
+          icon='plus'
+          shape='circle'
+          size='small'
+          onClick={e => {
+            e.stopPropagation();
+            props.onStepAdd();
+          }}
+        />
+        {props.steps.length === 1
+          ? null
+          : (
+            <>
+              <Divider type='vertical' />
+              <Button
+                disabled={props.type === 'VIEW' && !props.isModifying}
+                icon='minus'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={e => {
+                  e.stopPropagation();
+                  props.onStepDelete();
+                }}
+              />
+            </>
+          )}
+      </>
+    }
+  >
+    <Form.Item label='Name' required>
+      <Input
+        autoComplete='off'
+        className={styles.Input}
+        disabled={props.type === 'VIEW' && !props.isModifying}
+        onChange={(e) => props.onStepInputChange('title', e.target.value, props.value)}
+        value={props.title}
+      />
+    </Form.Item>
+    <Form.Item label='Description'>
+      <TextArea
+        autoComplete='off'
+        className={styles.Input}
+        disabled={props.type === 'VIEW' && !props.isModifying}
+        onChange={(e) => props.onStepInputChange('description', e.target.value, props.value)}
+        value={props.description}
+      />
+    </Form.Item>
+    <p>Tasks: </p>
+    {props.tasks.length === 0
+      ? (
+        <Button
+          disabled={props.type === 'VIEW' && !props.isModifying}
+          ghost
+          icon='plus'
+          type='primary'
+          onClick={() => props.onTaskAdd(props.value, 0)}
+        >
+          Add
+        </Button>
+      )
+      : null}
+    {props.children}
+  </Panel>
+));
+
+export default StepItem;

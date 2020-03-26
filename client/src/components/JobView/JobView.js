@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Radio, Result } from 'antd';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import JobStepContainer from '../JobStepContainer';
+import StepContainer from '../StepContainer';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
 import checkModules from '../../utils/checkModules';
@@ -338,7 +338,7 @@ class JobView extends Component {
             {this.renderJobModifyForm(data)}
           </Col>
           <Col xs={24} sm={24} md={24} lg={15} xl={15}>
-            <JobStepContainer
+            <StepContainer
               useDragHandle
               distance={2}
               getFieldDecorator={this.props.form.getFieldDecorator}
