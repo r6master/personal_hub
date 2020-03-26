@@ -2,7 +2,7 @@ import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Icon, Input } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
-import styles from './JobView.module.css';
+import styles from './JobStepContainer.module.css';
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
@@ -22,7 +22,7 @@ const StepItem = SortableElement(props => {
         extra={
           <>
             <Button
-              disabled={!props.isModifying}
+              disabled={props.type === 'VIEW' && !props.isModifying}
               icon='plus'
               shape='circle'
               size='small'
@@ -34,7 +34,7 @@ const StepItem = SortableElement(props => {
             />
             <Divider type='vertical' />
             <Button
-              disabled={!props.isModifying}
+              disabled={props.type === 'VIEW' && !props.isModifying}
               icon='minus'
               shape='circle'
               size='small'
@@ -51,7 +51,7 @@ const StepItem = SortableElement(props => {
           <Input
             autoComplete='off'
             className={styles.Input}
-            disabled={!props.isModifying}
+            disabled={props.type === 'VIEW' && !props.isModifying}
             onChange={e => props.onTaskInputChange('title', e.target.value, i + 1, props.value)}
             value={title}
           />
@@ -60,7 +60,7 @@ const StepItem = SortableElement(props => {
           <TextArea
             autoComplete='off'
             className={styles.Input}
-            disabled={!props.isModifying}
+            disabled={props.type === 'VIEW' && !props.isModifying}
             onChange={e => props.onTaskInputChange('description', e.target.value, i + 1, props.value)}
             value={description}
           />
@@ -76,9 +76,9 @@ const StepItem = SortableElement(props => {
       header={`Step #${props.value} (${props.tasks.length})`}
       extra={
         <>
-          {props.isModifying ? <DragHandle /> : null}
+          {props.type === 'CREATE' || props.isModifying ? <DragHandle /> : null}
           <Button
-            disabled={!props.isModifying}
+            disabled={props.type === 'VIEW' && !props.isModifying}
             icon='plus'
             shape='circle'
             size='small'
@@ -93,7 +93,7 @@ const StepItem = SortableElement(props => {
               <>
                 <Divider type='vertical' />
                 <Button
-                  disabled={!props.isModifying}
+                  disabled={props.type === 'VIEW' && !props.isModifying}
                   icon='minus'
                   shape='circle'
                   size='small'
@@ -112,7 +112,7 @@ const StepItem = SortableElement(props => {
         <Input
           autoComplete='off'
           className={styles.Input}
-          disabled={!props.isModifying}
+          disabled={props.type === 'VIEW' && !props.isModifying}
           onChange={(e) => props.onStepInputChange('title', e.target.value, props.value)}
           value={props.title}
         />
@@ -121,7 +121,7 @@ const StepItem = SortableElement(props => {
         <TextArea
           autoComplete='off'
           className={styles.Input}
-          disabled={!props.isModifying}
+          disabled={props.type === 'VIEW' && !props.isModifying}
           onChange={(e) => props.onStepInputChange('description', e.target.value, props.value)}
           value={props.description}
         />
@@ -130,7 +130,7 @@ const StepItem = SortableElement(props => {
       {props.tasks.length === 0
         ? (
           <Button
-            disabled={!props.isModifying}
+            disabled={props.type === 'VIEW' && !props.isModifying}
             ghost
             icon='plus'
             type='primary'

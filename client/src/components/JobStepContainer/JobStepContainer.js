@@ -1,17 +1,17 @@
 import React from 'react';
 import { SortableContainer } from 'react-sortable-hoc';
 import { Collapse, Icon } from 'antd';
-import StepItem from './StepItem';
-import styles from './JobView.module.css';
+import JobStepItem from './JobStepItem';
+import styles from './JobStepContainer.module.css';
 
-const StepList = SortableContainer(({ getFieldDecorator, isModifying, steps, onStepAdd, onStepDelete, onTaskAdd, onTaskDelete, onStepInputChange, onTaskInputChange }) => (
+const JobStepContainer = SortableContainer(({ getFieldDecorator, isModifying, steps, type, onStepAdd, onStepDelete, onTaskAdd, onTaskDelete, onStepInputChange, onTaskInputChange }) => (
   <Collapse
     className={styles.Collapse}
     defaultActiveKey={['1']}
     expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
   >
     {steps.map(({ sequence, title, description, tasks }, index) => (
-      <StepItem
+      <JobStepItem
         description={description}
         getFieldDecorator={getFieldDecorator}
         index={index}
@@ -21,6 +21,7 @@ const StepList = SortableContainer(({ getFieldDecorator, isModifying, steps, onS
         steps={steps}
         tasks={tasks}
         title={title}
+        type={type}
         value={sequence}
         onStepAdd={() => onStepAdd(index)}
         onStepDelete={() => onStepDelete(index)}
@@ -33,4 +34,4 @@ const StepList = SortableContainer(({ getFieldDecorator, isModifying, steps, onS
   </Collapse>
 ));
 
-export default StepList;
+export default JobStepContainer;
