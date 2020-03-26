@@ -37,6 +37,10 @@ class JobCreate extends Component {
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
+        if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
+          return message.error('One or more required fields are empty');
+        }
+
         const formData = {
           job_name,
           job_description,
