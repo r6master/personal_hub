@@ -12,15 +12,15 @@ const StepList = SortableContainer(({ getFieldDecorator, steps, onStepAdd, onSte
   >
     {steps.map(({ sequence, title, description, tasks }, index) => (
       <StepItem
-        key={sequence}
-        index={index}
-        value={sequence}
-        sequence={index}
-        title={title}
         description={description}
+        getFieldDecorator={getFieldDecorator}
+        index={index}
+        key={sequence}
+        sequence={index}
         steps={steps}
         tasks={tasks}
-        getFieldDecorator={getFieldDecorator}
+        title={title}
+        value={sequence}
         onStepAdd={() => onStepAdd(index)}
         onStepDelete={() => onStepDelete(index)}
         onTaskAdd={onTaskAdd}

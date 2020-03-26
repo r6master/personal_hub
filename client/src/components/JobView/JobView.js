@@ -2,9 +2,9 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Radio, Result } from 'antd';
 import arrayMove from 'array-move';
-import { Breadcrumb, Button, Icon, Divider, Form, Input, Select, message, Row, Col, Collapse, Radio, Result } from 'antd';
+import axios from 'axios';
 import StepContainer from './StepContainer';
 import Loader from '../Loader';
 import { fetchJobList, fetchJobData } from '../../actions';
@@ -14,7 +14,6 @@ import styles from './JobView.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
-const { Panel } = Collapse;
 const TOKEN = localStorage.getItem('token');
 const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
@@ -25,6 +24,7 @@ class JobView extends Component {
       isSubmitting: false,
       isFetching: false,
       isModifying: false,
+      isModifyingSteps: false,
       jobNotFound: false,
       steps: []
     };
@@ -89,6 +89,7 @@ class JobView extends Component {
 
   onStepAdd(index) {
     this.setState({
+      isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
         { sequence: index + 2, title: '', description: '', tasks: [] },
@@ -99,6 +100,7 @@ class JobView extends Component {
 
   onStepDelete(index) {
     this.setState({
+      isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index),
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(index + 1)
@@ -108,6 +110,7 @@ class JobView extends Component {
 
   onTaskAdd(stepSequence, index) {
     this.setState(prevState => ({
+      isModifyingSteps: true,
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
@@ -123,6 +126,7 @@ class JobView extends Component {
 
   onTaskDelete(stepSequence, index) {
     this.setState(prevState => ({
+      isModifyingSteps: true,
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
@@ -137,6 +141,7 @@ class JobView extends Component {
 
   onStepInputChange(type, value, sequence) {
     this.setState(prevState => ({
+      isModifyingSteps: true,
       steps: prevState.steps.map(step => step.sequence === sequence
         ? {
           ...step,
@@ -148,6 +153,7 @@ class JobView extends Component {
 
   onTaskInputChange(type, value, taskSequence, stepSequence) {
     this.setState(prevState => ({
+      isModifyingSteps: true,
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
@@ -164,7 +170,7 @@ class JobView extends Component {
 
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.state.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
-    this.setState({ steps: movedArray });
+    this.setState({ isModifyingSteps: true, steps: movedArray });
   }
 
   renderEditButton() {
@@ -190,7 +196,7 @@ class JobView extends Component {
         <Form.Item>
           <Button
             className={styles.SaveButton}
-            disabled={!isFieldsTouched()}
+            disabled={!isFieldsTouched() && !this.state.isModifyingSteps}
             htmlType='submit'
             icon='save'
             loading={this.state.isSubmitting}
@@ -201,7 +207,7 @@ class JobView extends Component {
           <Button
             icon='close'
             onClick={() => {
-              this.setState({ isModifying: false, steps: this.state.initialSteps })
+              this.setState({ isModifying: false, isModifyingSteps: false, steps: this.state.initialSteps });
               resetFields();
             }}
           >
@@ -289,7 +295,6 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
-
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
@@ -333,6 +338,7 @@ class JobView extends Component {
               useDragHandle
               distance={2}
               getFieldDecorator={this.props.form.getFieldDecorator}
+              isModifying={this.state.isModifying}
               lockAxis='y'
               onSortEnd={this.onSortEnd}
               onStepAdd={this.onStepAdd}

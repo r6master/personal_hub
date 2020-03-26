@@ -50,6 +50,7 @@
 }
 
 .DragIcon {
+  animation: fadeIn 0.6s;
   font-size: 2em;
   position: absolute;
   top: 50%;

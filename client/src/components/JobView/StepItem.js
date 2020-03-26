@@ -22,6 +22,7 @@ const StepItem = SortableElement(props => {
         extra={
           <>
             <Button
+              disabled={!props.isModifying}
               icon='plus'
               shape='circle'
               size='small'
@@ -33,6 +34,7 @@ const StepItem = SortableElement(props => {
             />
             <Divider type='vertical' />
             <Button
+              disabled={!props.isModifying}
               icon='minus'
               shape='circle'
               size='small'
@@ -49,6 +51,7 @@ const StepItem = SortableElement(props => {
           <Input
             autoComplete='off'
             className={styles.Input}
+            disabled={!props.isModifying}
             onChange={e => props.onTaskInputChange('title', e.target.value, i + 1, props.value)}
             value={title}
           />
@@ -57,6 +60,7 @@ const StepItem = SortableElement(props => {
           <TextArea
             autoComplete='off'
             className={styles.Input}
+            disabled={!props.isModifying}
             onChange={e => props.onTaskInputChange('description', e.target.value, i + 1, props.value)}
             value={description}
           />
@@ -72,8 +76,9 @@ const StepItem = SortableElement(props => {
       header={`Step #${props.value}`}
       extra={
         <>
-          <DragHandle />
+          {props.isModifying ? <DragHandle /> : null}
           <Button
+            disabled={!props.isModifying}
             icon='plus'
             shape='circle'
             size='small'
@@ -88,6 +93,7 @@ const StepItem = SortableElement(props => {
               <>
                 <Divider type='vertical' />
                 <Button
+                  disabled={!props.isModifying}
                   icon='minus'
                   shape='circle'
                   size='small'
@@ -106,6 +112,7 @@ const StepItem = SortableElement(props => {
         <Input
           autoComplete='off'
           className={styles.Input}
+          disabled={!props.isModifying}
           onChange={(e) => props.onStepInputChange('title', e.target.value, props.value)}
           value={props.title}
         />
@@ -114,6 +121,7 @@ const StepItem = SortableElement(props => {
         <TextArea
           autoComplete='off'
           className={styles.Input}
+          disabled={!props.isModifying}
           onChange={(e) => props.onStepInputChange('description', e.target.value, props.value)}
           value={props.description}
         />
@@ -122,6 +130,7 @@ const StepItem = SortableElement(props => {
       {props.tasks.length === 0
         ? (
           <Button
+            disabled={!props.isModifying}
             ghost
             icon='plus'
             type='primary'
