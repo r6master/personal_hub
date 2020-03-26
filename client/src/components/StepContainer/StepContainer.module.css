@@ -1,3 +1,7 @@
+.Input {
+  width: 20em !important;
+}
+
 .Collapse {
   width: 40em;
   height: 80vh;

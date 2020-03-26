@@ -15,7 +15,7 @@ const StepItem = SortableElement(props => (
     header={<span className='dragging-header'>Step #{props.value} ({props.tasks.length})</span>}
     extra={
       <>
-        {props.type === 'CREATE' || props.isModifying ? <DragHandle /> : null}
+        {props.steps.length > 1 && (props.type === 'CREATE' || props.isModifying) ? <DragHandle /> : null}
         <Button
           disabled={props.type === 'VIEW' && !props.isModifying}
           icon='plus'

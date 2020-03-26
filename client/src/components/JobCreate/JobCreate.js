@@ -230,6 +230,7 @@ class JobCreate extends Component {
             useDragHandle
             distance={2}
             getFieldDecorator={getFieldDecorator}
+            helperClass='is-dragging'
             lockAxis='y'
             onSortEnd={this.onSortEnd}
             onStepAdd={this.onStepAdd}
