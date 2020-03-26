@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
-import DeleteContentModal from '../Modal/DeleteContentModal';
+import DeleteContentModal from '../Modals/DeleteContentModal';
 import { resetFileData } from '../../actions';
 import styles from './ContentDetailCard.module.css';
 

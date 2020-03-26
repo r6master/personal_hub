@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
-import DeleteJobModal from '../Modal/DeleteJobModal';
+import DeleteJobModal from '../Modals/DeleteJobModal';
 import { resetJobData } from '../../actions';
 import styles from './JobDetailCard.module.css';
 

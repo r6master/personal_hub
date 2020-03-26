@@ -2,12 +2,12 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, message, Modal, Input } from 'antd';
-import styles from './Modal.module.css';
+import styles from './Modals.module.css';
 
 const TOKEN = localStorage.getItem('token');
 const TextArea = Input;
 
-class ModifyCompanyModal extends Component {
+class AddCompanyModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -21,14 +21,13 @@ class ModifyCompanyModal extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const formData = { ...value, company_id: this.props.modifyCompanyData.id };
         try {
-          await axios.put('/api/company', formData, { headers: { Authorization: `Bearer ${TOKEN}` } });
-          message.success('Company info has been modified');
+          await axios.post('/api/company', value, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          message.success('New company has been added');
           this.props.onOk();
           this.props.onSuccess();
         } catch (error) {
-          message.error('Something went wrong! Company info could not be modified');
+          message.error('Something went wrong! Company info could not be added');
           this.props.onCancel();
         }
 
@@ -40,15 +39,11 @@ class ModifyCompanyModal extends Component {
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
-    if (this.props.modifyCompanyData.length === 0) {
-      return null;
-    }
-
     return (
       <Modal
         destroyOnClose
         footer={null}
-        title='Modify Company'
+        title='Add Company'
         visible={this.props.visible}
         onCancel={this.props.onCancel}
         onOk={this.props.onOk}
@@ -57,34 +52,32 @@ class ModifyCompanyModal extends Component {
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Name'>
             {getFieldDecorator('name', {
-              initialValue: this.props.modifyCompanyData.name
+              rules: [{ required: true, message: 'Company name is required' }]
             })(
               <Input
                 autoComplete='off'
                 autoFocus
-                className={styles.ModifyCompanyInput}
+                className={styles.AddCompanyInput}
                 type='text'
               />
             )}
           </Form.Item>
           <Form.Item label='Domain'>
             {getFieldDecorator('domain', {
-              initialValue: this.props.modifyCompanyData.domain
+              rules: [{ required: true, message: 'Company domain is required' }]
             })(
               <Input
                 autoComplete='off'
-                className={styles.ModifyCompanyInput}
+                className={styles.AddCompanyInput}
                 type='text'
               />
             )}
           </Form.Item>
           <Form.Item label='Description'>
-            {getFieldDecorator('description', {
-              initialValue: this.props.modifyCompanyData.description
-            })(
+            {getFieldDecorator('description')(
               <TextArea
                 autoComplete='off'
-                className={styles.ModifyCompanyInput}
+                className={styles.AddCompanyInput}
                 type='text'
               />
             )}
@@ -94,11 +87,11 @@ class ModifyCompanyModal extends Component {
               className={styles.ModalBtn}
               disabled={!isFieldsTouched()}
               htmlType='submit'
-              icon='save'
+              icon='plus'
               loading={this.state.isSubmitting}
               type='primary'
             >
-              Save
+              Add
             </Button>
             <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
           </Form.Item>
@@ -108,4 +101,4 @@ class ModifyCompanyModal extends Component {
   }
 }
 
-export default connect(null)(Form.create({ name: 'modify-company' })(ModifyCompanyModal));
+export default connect(null)(Form.create({ name: 'modify-company' })(AddCompanyModal));

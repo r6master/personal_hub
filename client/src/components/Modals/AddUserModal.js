@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, Icon, Input, message, Modal, Select } from 'antd';
 import { fetchGroupLevelData } from '../../actions';
-import styles from './Modal.module.css';
+import styles from './Modals.module.css';
 
 const { Option } = Select;
 

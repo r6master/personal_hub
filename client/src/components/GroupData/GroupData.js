@@ -4,9 +4,9 @@ import { Button, Card, List, Icon, Tooltip, Result, Divider, Form, Select } from
 import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './GroupData.module.css';
-import AddGroupModal from '../Modal/AddGroupModal';
-import DeleteGroupModal from '../Modal/DeleteGroupModal';
-import ModifyGroupModal from '../Modal/ModifyGroupModal';
+import AddGroupModal from '../Modals/AddGroupModal';
+import DeleteGroupModal from '../Modals/DeleteGroupModal';
+import ModifyGroupModal from '../Modals/ModifyGroupModal';
 import Loader from '../Loader';
 
 const { Option } = Select;

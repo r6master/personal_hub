@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Form, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
-import AssignGroupModal from '../Modal/AssignGroupModal';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 import styles from './ContentModify.module.css';
 
 const { Option } = Select;

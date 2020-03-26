@@ -8,8 +8,8 @@ import requireAdmin from '../../utils/requireAdmin';
 import ManagersTable from './ManagersTable';
 import ModulesTable from './ModulesTable';
 import styles from './Company.module.css';
-import AddCompanyModal from '../Modal/AddCompanyModal';
-import ModifyCompanyModal from '../Modal/ModifyCompanyModal';
+import AddCompanyModal from '../Modals/AddCompanyModal';
+import ModifyCompanyModal from '../Modals/ModifyCompanyModal';
 import Loader from '../Loader';
 
 const TOKEN = localStorage.getItem('token');

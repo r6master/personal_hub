@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Icon, Modal, message } from 'antd';
 import { fetchFileList } from '../../actions';
-import styles from './Modal.module.css';
+import styles from './Modals.module.css';
 
 const TOKEN = localStorage.getItem('token');
 

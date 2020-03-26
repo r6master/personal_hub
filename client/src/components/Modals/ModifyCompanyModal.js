@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, message, Modal, Input } from 'antd';
-import styles from './Modal.module.css';
+import styles from './Modals.module.css';
 
 const TOKEN = localStorage.getItem('token');
 const TextArea = Input;
@@ -21,13 +21,14 @@ class ModifyCompanyModal extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
+        const formData = { ...value, company_id: this.props.modifyCompanyData.id };
         try {
-          await axios.post('/api/company', value, { headers: { Authorization: `Bearer ${TOKEN}` } });
-          message.success('New company has been added');
+          await axios.put('/api/company', formData, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          message.success('Company info has been modified');
           this.props.onOk();
           this.props.onSuccess();
         } catch (error) {
-          message.error('Something went wrong! Company info could not be added');
+          message.error('Something went wrong! Company info could not be modified');
           this.props.onCancel();
         }
 
@@ -39,11 +40,15 @@ class ModifyCompanyModal extends Component {
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
+    if (this.props.modifyCompanyData.length === 0) {
+      return null;
+    }
+
     return (
       <Modal
         destroyOnClose
         footer={null}
-        title='Add Company'
+        title='Modify Company'
         visible={this.props.visible}
         onCancel={this.props.onCancel}
         onOk={this.props.onOk}
@@ -52,32 +57,34 @@ class ModifyCompanyModal extends Component {
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Name'>
             {getFieldDecorator('name', {
-              rules: [{ required: true, message: 'Company name is required' }]
+              initialValue: this.props.modifyCompanyData.name
             })(
               <Input
                 autoComplete='off'
                 autoFocus
-                className={styles.AddCompanyInput}
+                className={styles.ModifyCompanyInput}
                 type='text'
               />
             )}
           </Form.Item>
           <Form.Item label='Domain'>
             {getFieldDecorator('domain', {
-              rules: [{ required: true, message: 'Company domain is required' }]
+              initialValue: this.props.modifyCompanyData.domain
             })(
               <Input
                 autoComplete='off'
-                className={styles.AddCompanyInput}
+                className={styles.ModifyCompanyInput}
                 type='text'
               />
             )}
           </Form.Item>
           <Form.Item label='Description'>
-            {getFieldDecorator('description')(
+            {getFieldDecorator('description', {
+              initialValue: this.props.modifyCompanyData.description
+            })(
               <TextArea
                 autoComplete='off'
-                className={styles.AddCompanyInput}
+                className={styles.ModifyCompanyInput}
                 type='text'
               />
             )}
@@ -87,11 +94,11 @@ class ModifyCompanyModal extends Component {
               className={styles.ModalBtn}
               disabled={!isFieldsTouched()}
               htmlType='submit'
-              icon='plus'
+              icon='save'
               loading={this.state.isSubmitting}
               type='primary'
             >
-              Add
+              Save
             </Button>
             <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
           </Form.Item>

@@ -5,8 +5,8 @@ import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from
 import MaterialTable from 'material-table';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
-import AddUserModal from '../Modal/AddUserModal';
-import ModifyUserModal from '../Modal/ModifyUserModal';
+import AddUserModal from '../Modals/AddUserModal';
+import ModifyUserModal from '../Modals/ModifyUserModal';
 import styles from './Users.module.css';
 
 const { Option } = Select;
