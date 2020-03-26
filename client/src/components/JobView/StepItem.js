@@ -73,7 +73,7 @@ const StepItem = SortableElement(props => {
     <Panel
       {...props}
       className={styles.FadeIn}
-      header={`Step #${props.value}`}
+      header={`Step #${props.value} (${props.tasks.length})`}
       extra={
         <>
           {props.isModifying ? <DragHandle /> : null}
