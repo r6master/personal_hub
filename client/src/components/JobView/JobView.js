@@ -64,7 +64,7 @@ class JobView extends Component {
         const { job_name, job_description, privacy_level, type, warning } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
-          return message.error('One or more required fields are empty');
+          return message.error('One or more step and/or task titles are empty');
         }
 
         const formData = {
