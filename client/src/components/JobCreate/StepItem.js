@@ -1,12 +1,13 @@
 import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Icon, Input } from 'antd';
+import { MdDragHandle } from 'react-icons/md';
 import styles from './JobCreate.module.css';
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
 
-const DragHandle = SortableHandle(() => <Icon className={styles.DragIcon} type='drag' />);
+const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
 const StepItem = SortableElement(props => {
   const Tasks = () => props.tasks.map(({ title, description, sequence }, i) => (
     <Collapse
