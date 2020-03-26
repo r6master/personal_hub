@@ -15,6 +15,8 @@ class JobCreate extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      activeStepKey: ['1'],
+      activeTaskKey: ['1'],
       isSubmitting: false,
       steps: [{ sequence: 1, title: '', description: '', tasks: [] }]
     };
@@ -67,6 +69,7 @@ class JobCreate extends Component {
 
   onStepAdd(index) {
     this.setState({
+      activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
         { sequence: index + 2, title: '', description: '', tasks: [] },
@@ -86,6 +89,7 @@ class JobCreate extends Component {
 
   onTaskAdd(stepSequence, index) {
     this.setState(prevState => ({
+      activeTaskKey: [`${index + 1}`],
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
@@ -228,6 +232,8 @@ class JobCreate extends Component {
         <Col xs={24} sm={24} md={24} lg={15} xl={15}>
           <StepContainer
             useDragHandle
+            activeStepKey={this.state.activeStepKey}
+            activeTaskKey={this.state.activeTaskKey}
             distance={2}
             getFieldDecorator={getFieldDecorator}
             helperClass='is-dragging'
@@ -251,7 +257,7 @@ class JobCreate extends Component {
 function mapStateToProps({ current_user }) {
   return {
     current_user
-  }
+  };
 }
 
 export default connect(mapStateToProps)(Form.create({ name: 'job-create' })(JobCreate));

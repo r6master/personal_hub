@@ -21,6 +21,8 @@ class JobView extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      activeStepKey: ['1'],
+      activeTaskKey: ['1'],
       isSubmitting: false,
       isFetching: false,
       isModifying: false,
@@ -93,6 +95,7 @@ class JobView extends Component {
 
   onStepAdd(index) {
     this.setState({
+      activeStepKey: [`${index + 2}`],
       isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
@@ -114,6 +117,7 @@ class JobView extends Component {
 
   onTaskAdd(stepSequence, index) {
     this.setState(prevState => ({
+      activeTaskKey: [`${index + 1}`],
       isModifyingSteps: true,
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
@@ -340,6 +344,8 @@ class JobView extends Component {
           <Col xs={24} sm={24} md={24} lg={15} xl={15}>
             <StepContainer
               useDragHandle
+              activeStepKey={this.state.activeStepKey}
+              activeTaskKey={this.state.activeTaskKey}
               distance={2}
               getFieldDecorator={this.props.form.getFieldDecorator}
               helperClass='is-dragging'
