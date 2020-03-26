@@ -317,7 +317,11 @@ class JobView extends Component {
     const { getFieldDecorator } = this.props.form;
 
     return (
-      <Collapse className={styles.Collapse} defaultActiveKey={['1']}>
+      <Collapse
+        className={styles.Collapse}
+        defaultActiveKey={['1']}
+        expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
+      >
         {this.state.steps.map(({ id, title, description, sequence, tasks }) => (
           <Panel
             className={styles.FadeIn}
@@ -392,7 +396,10 @@ class JobView extends Component {
     const currentTasks = allTasks.filter(({ step_id }) => step_id === id);
 
     return currentTasks.map(({ title, description, sequence }) => (
-      <Collapse key={sequence}>
+      <Collapse
+        expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
+        key={sequence}
+      >
         <Panel
           className={`task-panel ${styles.TaskPanel} ${styles.FadeIn}`}
           extra={this.renderTasksActions(sequence, currentTasks, id)}
