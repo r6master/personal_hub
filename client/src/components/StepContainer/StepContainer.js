@@ -30,10 +30,12 @@ const StepContainer = SortableContainer(({ getFieldDecorator, isModifying, steps
         onTaskAdd={onTaskAdd}
       >
         <TaskItem
+          isModifying={isModifying}
           tasks={tasks}
           onTaskAdd={onTaskAdd}
           onTaskDelete={onTaskDelete}
           onTaskInputChange={onTaskInputChange}
+          type={type}
           value={sequence}
         />
       </StepItem>

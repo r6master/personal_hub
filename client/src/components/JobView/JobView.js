@@ -342,6 +342,7 @@ class JobView extends Component {
               useDragHandle
               distance={2}
               getFieldDecorator={this.props.form.getFieldDecorator}
+              helperClass='is-dragging'
               isModifying={this.state.isModifying}
               lockAxis='y'
               onSortEnd={this.onSortEnd}
@@ -364,7 +365,7 @@ class JobView extends Component {
 function mapStateToProps({ job_data }) {
   return {
     job_data
-  }
+  };
 }
 
 export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchJobList, fetchJobData }))(Form.create({ name: 'job-modify' })(JobView));
