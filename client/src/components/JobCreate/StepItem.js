@@ -25,6 +25,7 @@ const StepItem = SortableElement(props => {
               icon='plus'
               shape='circle'
               size='small'
+              type='primary'
               onClick={e => {
                 e.stopPropagation();
                 props.onTaskAdd(props.value, sequence);
