@@ -1,3 +1,11 @@
 .Input {
   width: 20em !important;
 }
+
+.ExpandAllBtn {
+  margin-right: 0.5em;
+}
+
+.PanelButtonContainer {
+  margin-bottom: 1em;
+}
