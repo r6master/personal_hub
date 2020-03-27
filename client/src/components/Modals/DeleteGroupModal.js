@@ -2,9 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Modal, message } from 'antd';
 import axios from 'axios';
+import { fetchToken } from '../../utils/token';
 import styles from './Modals.module.css';
-
-const TOKEN = localStorage.getItem('token');
 
 class DeleteGroupModal extends Component {
   state = {
@@ -49,7 +48,7 @@ class DeleteGroupModal extends Component {
           onClick={async () => {
             try {
               this.setState({ isDeleting: true });
-              await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id } });
+              await axios.delete(`/api/group_level?level=${level}`, { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
               this.props.onDeleteSuccess();
               this.setState({ isDeleting: false });
               message.info('Group level item has been deleted successfully!');

@@ -4,14 +4,13 @@ import { connect } from 'react-redux';
 import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
 import MaterialTable from 'material-table';
 import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modals/AddUserModal';
 import ModifyUserModal from '../Modals/ModifyUserModal';
 import styles from './Users.module.css';
 
 const { Option } = Select;
-
-const TOKEN = localStorage.getItem('token');
 
 class Users extends Component {
   constructor(props) {
@@ -126,9 +125,9 @@ class Users extends Component {
             onSelect={async value => {
               try {
                 if (!role) {
-                  await axios.post('/api/user/role', { user_id: id, company_id, role_id: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                  await axios.post('/api/user/role', { user_id: id, company_id, role_id: value }, authorizeRequest());
                 } else {
-                  await axios.put('/api/user/role', { user_id: id, role_id: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                  await axios.put('/api/user/role', { user_id: id, role_id: value }, authorizeRequest());
                 }
                 await this.props.fetchUsersList();
                 message.success(`Successfully updated ${first_name}'s role`);
@@ -172,7 +171,7 @@ class Users extends Component {
                       title={`Are you sure you want to remove ${data.first_name} from the company?`}
                       onConfirm={async () => {
                         try {
-                          await axios.delete('/api/user', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { id: data.id } });
+                          await axios.delete('/api/user', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id } });
                           await this.props.fetchUsersList(this.state.companyId);
                           message.success(`${data.first_name} has been removed from the company`);
                         } catch (err) {

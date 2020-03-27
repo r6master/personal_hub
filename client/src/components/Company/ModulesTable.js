@@ -1,9 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { Button, Table, message, Icon } from 'antd';
-
-const TOKEN = localStorage.getItem('token');
-const AUTHENTICATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
+import { authorizeRequest } from '../../utils/token';
 
 class ModulesTable extends Component {
   constructor(props) {
@@ -14,7 +12,7 @@ class ModulesTable extends Component {
 
   async handleSave() {
     this.setState({ loading: true });
-    await axios.post('/api/module', { company_id: this.props.selectedCompanyId, module_id: this.props.selectedModules }, AUTHENTICATION);
+    await axios.post('/api/module', { company_id: this.props.selectedCompanyId, module_id: this.props.selectedModules }, authorizeRequest());
     this.setState({ loading: false });
     message.success('Modules have been saved successfully');
   }

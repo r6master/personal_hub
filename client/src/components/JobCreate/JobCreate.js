@@ -3,13 +3,12 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Col, Row, Button, Form, Input, Radio, Select, message } from 'antd';
+import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
-const TOKEN = localStorage.getItem('token');
-const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class JobCreate extends Component {
   constructor(props) {
@@ -60,7 +59,7 @@ class JobCreate extends Component {
         };
 
         try {
-          await axios.post('/api/job', formData, AUTHORIZATION);
+          await axios.post('/api/job', formData, authorizeRequest());
           this.props.form.resetFields();
           this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [] }] });
           return message.success('Job created successfully');

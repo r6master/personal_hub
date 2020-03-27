@@ -4,10 +4,8 @@ import axios from 'axios';
 import { Avatar, Button, Icon, Upload, Progress, Popconfirm, Tooltip } from 'antd';
 import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import { fetchCurrentUserData } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
 import styles from './Profile.module.css';
-
-const TOKEN = localStorage.getItem('token');
-const AUTHENTICATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class Profile extends Component {
   state = {
@@ -27,7 +25,7 @@ class Profile extends Component {
 
     if (info.file.status === 'done') {
       getBase64(info.file.originFileObj, async imageUrl => {
-        await axios.post('/api/profile_pic', { id, imageUrl, profile_pic, imageType: info.file.type }, AUTHENTICATION);
+        await axios.post('/api/profile_pic', { id, imageUrl, profile_pic, imageType: info.file.type }, authorizeRequest());
         this.setState({
           isUploading: false,
           uploadProgress: 0
@@ -38,7 +36,7 @@ class Profile extends Component {
   };
 
   async handleDelete(id, profile_pic) {
-    await axios.put('/api/profile_pic', { id, profile_pic }, AUTHENTICATION);
+    await axios.put('/api/profile_pic', { id, profile_pic }, authorizeRequest());
     this.props.fetchCurrentUserData();
   }
 

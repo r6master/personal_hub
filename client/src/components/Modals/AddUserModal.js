@@ -3,11 +3,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, Icon, Input, message, Modal, Select } from 'antd';
 import { fetchGroupLevelData } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
 
 const { Option } = Select;
-
-const TOKEN = localStorage.getItem('token');
 
 class AddUserModal extends Component {
   constructor(props) {
@@ -26,7 +25,7 @@ class AddUserModal extends Component {
         if (matchingUser) {
           try {
             this.setState({ isSubmitting: true });
-            await axios.put('/api/user/add', { ...value, company_id: this.props.companyId, user_id: matchingUser.id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+            await axios.put('/api/user/add', { ...value, company_id: this.props.companyId, user_id: matchingUser.id }, authorizeRequest());
             this.props.onOk('add');
             this.props.onSuccess();
             this.setState({ isSubmitting: false });

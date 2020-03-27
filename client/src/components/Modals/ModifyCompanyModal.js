@@ -2,9 +2,9 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, message, Modal, Input } from 'antd';
+import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
 
-const TOKEN = localStorage.getItem('token');
 const TextArea = Input;
 
 class ModifyCompanyModal extends Component {
@@ -23,7 +23,7 @@ class ModifyCompanyModal extends Component {
         this.setState({ isSubmitting: true });
         const formData = { ...value, company_id: this.props.modifyCompanyData.id };
         try {
-          await axios.put('/api/company', formData, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          await axios.put('/api/company', formData, authorizeRequest());
           message.success('Company info has been modified');
           this.props.onOk();
           this.props.onSuccess();

@@ -4,9 +4,9 @@ import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Avatar, Button, Icon, Input, message, Popconfirm, Form } from 'antd';
 import { fetchUsersList } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
 import styles from './ManagersTable.module.css';
 
-const TOKEN = localStorage.getItem('token');
 const { Search } = Input;
 
 class ManagersTable extends Component {
@@ -55,7 +55,7 @@ class ManagersTable extends Component {
             onConfirm={async () => {
               this.setState({ isDeleting: true });
               try {
-                await axios.put('/api/user/role', { user_id: id, role_id: 4 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                await axios.put('/api/user/role', { user_id: id, role_id: 4 }, authorizeRequest());
                 this.props.onManagerDelete(id);
                 message.info(`${first_name} is no longer a manager`);
               } catch (err) {
@@ -119,7 +119,7 @@ class ManagersTable extends Component {
               if (matchingUser) {
                 const { company_id, email, id, first_name, last_name, profile_pic } = matchingUser;
                 try {
-                  await axios.put('/api/user/role', { user_id: id, role_id: 2 }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                  await axios.put('/api/user/role', { user_id: id, role_id: 2 }, authorizeRequest());
                   this.props.onManagerAdd({
                     company_id,
                     email,

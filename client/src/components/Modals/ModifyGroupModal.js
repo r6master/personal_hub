@@ -2,9 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Input, Form, Modal, message } from 'antd';
 import axios from 'axios';
+import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
-
-const TOKEN = localStorage.getItem('token');
 
 class ModifyGroupModal extends Component {
   constructor(props) {
@@ -23,7 +22,7 @@ class ModifyGroupModal extends Component {
 
         try {
           this.setState({ isSubmitting: true });
-          await axios.put(`/api/group_level?level=${level}`, { name, id }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+          await axios.put(`/api/group_level?level=${level}`, { name, id }, authorizeRequest());
           this.props.onModifySuccess();
           this.setState({ isSubmitting: false });
           message.success('Group level item has been updated successfully!');

@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Select, Form, Input, message } from 'antd';
 import { fetchCompanyList, fetchCompanyGroup } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './CompanyGroupSetup.module.css';
 
@@ -36,7 +37,6 @@ class CompanyGroupSetup extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const token = localStorage.getItem('token');
         const company_id = this.state.selectedCompanyId;
         const formData = {
           ...value,
@@ -44,7 +44,7 @@ class CompanyGroupSetup extends Component {
         };
 
         try {
-          await axios.post('/api/company_group', formData, { headers: { Authorization: `Bearer ${token}` } });
+          await axios.post('/api/company_group', formData, authorizeRequest());
           message.success('Company group has been added successfully!');
         } catch (err) {
           message.error('Unexpected error. Company group cannot be added');

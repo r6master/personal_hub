@@ -8,14 +8,13 @@ import axios from 'axios';
 import StepContainer from '../StepContainer';
 import Loader from '../Loader';
 import { fetchJobData } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import styles from './JobView.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
-const TOKEN = localStorage.getItem('token');
-const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class JobView extends Component {
   constructor(props) {
@@ -87,7 +86,7 @@ class JobView extends Component {
         };
 
         try {
-          await axios.put('/api/job', formData, AUTHORIZATION);
+          await axios.put('/api/job', formData, authorizeRequest());
           this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {

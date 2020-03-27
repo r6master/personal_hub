@@ -1,13 +1,11 @@
 import axios from 'axios';
 import * as types from './types';
-
-const TOKEN = localStorage.getItem('token');
-const AUTHORIZATION_HEADER = { headers: { Authorization: `Bearer ${TOKEN}` } };
+import { authorizeRequest } from '../utils/token';
 
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/files?type_id=${type_id}`, AUTHORIZATION_HEADER);
+    const request = await axios.get(`/api/files?type_id=${type_id}`, authorizeRequest());
     const { data } = request;
     return dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: { data, type_id } });
   } catch (err) {
@@ -18,7 +16,7 @@ export const fetchFileList = type_id => async dispatch => {
 export const fetchFileData = (type, id) => async dispatch => {
   dispatch({ type: types.FETCH_FILE_DATA_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/file?type=${type}&id=${id}`, AUTHORIZATION_HEADER);
+    const request = await axios.get(`/api/file?type=${type}&id=${id}`, authorizeRequest());
     return dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_FILE_DATA_FAIL, payload: err });
@@ -32,7 +30,7 @@ export const resetFileData = () => ({
 export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/current_user', AUTHORIZATION_HEADER);
+    const request = await axios.get('/api/current_user', authorizeRequest());
     const { data } = request;
     dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: data });
   } catch (err) {
@@ -44,7 +42,7 @@ export const fetchCompanyList = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
   if (id === undefined) {
     try {
-      const request = await axios.get('/api/company', AUTHORIZATION_HEADER);
+      const request = await axios.get('/api/company', authorizeRequest());
       const { data } = request;
       return dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
     } catch (err) {
@@ -52,7 +50,7 @@ export const fetchCompanyList = id => async dispatch => {
     }
   } else {
     try {
-      const request = await axios.get(`/api/company?id=${id}`, AUTHORIZATION_HEADER);
+      const request = await axios.get(`/api/company?id=${id}`, authorizeRequest());
       const { data } = request;
       dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
     } catch (err) {
@@ -64,7 +62,7 @@ export const fetchCompanyList = id => async dispatch => {
 export const fetchUsersList = () => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/users', AUTHORIZATION_HEADER);
+    const request = await axios.get('/api/users', authorizeRequest());
     dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
@@ -79,7 +77,7 @@ export const selectModule = module => ({
 export const fetchCompanyGroup = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/company_group?id=${id}`, AUTHORIZATION_HEADER);
+    const request = await axios.get(`/api/company_group?id=${id}`, authorizeRequest());
     const { data } = request;
     dispatch({ type: types.FETCH_COMPANY_GROUP_SUCCESS, payload: { data, id } });
   } catch (err) {
@@ -94,7 +92,7 @@ export const fetchGroupLevelData = (level, id) => async dispatch => {
       return dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS, payload: { level, data: [] } });
     }
 
-    const request = await axios.get(`/api/group_level?level=${level}&g${level - 1}_id=${id}`, AUTHORIZATION_HEADER);
+    const request = await axios.get(`/api/group_level?level=${level}&g${level - 1}_id=${id}`, authorizeRequest());
     const { data } = request;
     return dispatch({ type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS, payload: { data, level } });
   } catch (err) {
@@ -115,7 +113,7 @@ export const resetLevelData = level => ({
 export const fetchCompanyModules = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/module?id=${company_id}`, AUTHORIZATION_HEADER);
+    const request = await axios.get(`/api/module?id=${company_id}`, authorizeRequest());
     return dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_FAIL, payload: err });
@@ -125,7 +123,7 @@ export const fetchCompanyModules = company_id => async dispatch => {
 export const fetchJobList = () => async dispatch => {
   dispatch({ type: types.FETCH_JOB_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/jobs', AUTHORIZATION_HEADER);
+    const request = await axios.get('/api/jobs', authorizeRequest());
     return dispatch({ type: types.FETCH_JOB_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_JOB_LIST_FAIL, payload: err });
@@ -135,7 +133,7 @@ export const fetchJobList = () => async dispatch => {
 export const fetchJobData = id => async dispatch => {
   dispatch({ type: types.FETCH_JOB_DATA_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/job?id=${id}`, AUTHORIZATION_HEADER);
+    const request = await axios.get(`/api/job?id=${id}`, authorizeRequest());
     return dispatch({ type: types.FETCH_JOB_DATA_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_JOB_DATA_FAIL, payload: err });

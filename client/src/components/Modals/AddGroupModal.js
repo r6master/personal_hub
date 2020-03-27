@@ -2,9 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Button, Input, Form, Modal, message } from 'antd';
+import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
-
-const TOKEN = localStorage.getItem('token');
 
 class AddGroupModal extends Component {
   constructor(props) {
@@ -32,7 +31,7 @@ class AddGroupModal extends Component {
               name: newLevel,
               description: ''
             },
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
+            authorizeRequest()
           );
           this.props.onAddSuccess();
           this.setState({ isSubmitting: false });

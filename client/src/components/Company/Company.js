@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import { Button, Divider, message, Popconfirm, Icon, Row, Col } from 'antd';
 import MaterialTable from 'material-table';
 import { fetchCompanyList, fetchCompanyModules, fetchUsersList } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import ManagersTable from './ManagersTable';
 import ModulesTable from './ModulesTable';
@@ -11,8 +12,6 @@ import styles from './Company.module.css';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import ModifyCompanyModal from '../Modals/ModifyCompanyModal';
 import Loader from '../Loader';
-
-const TOKEN = localStorage.getItem('token');
 
 class Company extends Component {
   constructor(props) {
@@ -51,7 +50,7 @@ class Company extends Component {
 
   async fetchManagers(company_id) {
     this.setState({ isFetchingManagers: true });
-    const managersData = await axios.get(`/api/managers?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+    const managersData = await axios.get(`/api/managers?id=${company_id}`, authorizeRequest());
     this.setState({
       isFetchingManagers: false,
       managersData: managersData.data
@@ -60,7 +59,7 @@ class Company extends Component {
 
   async fetchModules(company_id) {
     this.setState({ isFetchingModules: true });
-    const modulesData = await axios.get(`/api/module?id=${company_id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+    const modulesData = await axios.get(`/api/module?id=${company_id}`, authorizeRequest());
     this.setState({
       isFetchingModules: false,
       modulesData: modulesData.data,
@@ -158,7 +157,7 @@ class Company extends Component {
                   onCancel={e => e.stopPropagation()}
                   onConfirm={async () => {
                     try {
-                      await axios.delete(`/api/company?id=${data.id}`, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                      await axios.delete(`/api/company?id=${data.id}`, authorizeRequest());
                       const companyData = await this.props.fetchCompanyList();
                       this.fetchManagers(companyData.payload[0].id);
                       this.fetchModules(companyData.payload[0].id);

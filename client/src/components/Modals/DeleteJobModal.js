@@ -3,9 +3,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Icon, Modal, message } from 'antd';
 import { fetchJobList } from '../../actions';
+import { fetchToken } from '../../utils/token';
 import styles from './Modals.module.css';
-
-const TOKEN = localStorage.getItem('token');
 
 class DeleteJobModal extends Component {
   state = {
@@ -36,7 +35,7 @@ class DeleteJobModal extends Component {
             onClick={async () => {
               try {
                 this.setState({ isDeleting: true });
-                await axios.delete('/api/job', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { data } });
+                await axios.delete('/api/job', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
                 this.setState({ isDeleting: false });
                 onOk();
                 fetchJobList();

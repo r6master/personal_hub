@@ -5,6 +5,7 @@ import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Breadcrumb, Button, Icon, Input, Form, message, Result, Row, Col } from 'antd';
 import { fetchCompanyGroup, fetchFileData, fetchUsersList } from '../../actions';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import Loader from '../Loader';
@@ -12,8 +13,6 @@ import styles from './ContentModify.module.css';
 import CustomAuthTable from './CustomAuthTable';
 import GroupTable from './GroupTable';
 
-const TOKEN = localStorage.getItem('token');
-const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 const { TextArea } = Input;
 
 class ContentModify extends Component {
@@ -40,7 +39,7 @@ class ContentModify extends Component {
         await this.props.fetchUsersList();
         const currentScenarioData = await this.props.fetchFileData(type, id);
         await this.props.fetchCompanyGroup(currentScenarioData.payload.company_id);
-        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.payload.id}`, AUTHORIZATION);
+        const scenarioAuth = await axios.get(`/api/scenario_auth?id=${currentScenarioData.payload.id}`, authorizeRequest());
         this.setState({
           isFetching: false,
           scenarioAuth: scenarioAuth.data,
@@ -73,21 +72,21 @@ class ContentModify extends Component {
               }
             }
 
-            await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { formData } });
+            await axios.delete('/api/scenario_auth', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { formData } });
 
             if (value.privacy_level === 'COMPANY') {
-              await axios.post('/api/scenario_auth', formData, AUTHORIZATION);
+              await axios.post('/api/scenario_auth', formData, authorizeRequest());
             }
 
             if (value.privacy_level === 'GROUP') {
               this.state.scenarioAuth.forEach(async ({ l1_id, l2_id, l3_id, l4_id }) => {
-                await axios.post('/api/scenario_auth', { ...formData, l1_id, l2_id, l3_id, l4_id }, AUTHORIZATION);
+                await axios.post('/api/scenario_auth', { ...formData, l1_id, l2_id, l3_id, l4_id }, authorizeRequest());
               });
             }
           }
 
           this.setState({ isSubmitting: true });
-          await axios.put('/api/files', { ...value, id, type }, AUTHORIZATION);
+          await axios.put('/api/files', { ...value, id, type }, authorizeRequest());
           this.setState({ isSubmitting: false });
           this.props.history.push('/contents/list');
           message.success('Content successfully updated');

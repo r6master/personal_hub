@@ -3,12 +3,11 @@ import { connect } from 'react-redux';
 import { Form, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
+import { authorizeRequest } from '../../utils/token';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import styles from './ContentModify.module.css';
 
 const { Option } = Select;
-const TOKEN = localStorage.getItem('token');
-const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
 class GroupTable extends Component {
   constructor(props) {
@@ -28,8 +27,8 @@ class GroupTable extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     if (Object.entries(this.props.file_data.data).length > 0) {
-      const privacyLevel = await axios.get('/api/privacy_level', AUTHORIZATION);
-      const companyGroupDetail = await axios.get(`/api/company_group_level?id=${this.props.file_data.data.company_id}`, AUTHORIZATION);
+      const privacyLevel = await axios.get('/api/privacy_level', authorizeRequest());
+      const companyGroupDetail = await axios.get(`/api/company_group_level?id=${this.props.file_data.data.company_id}`, authorizeRequest());
       this.setState({
         companyGroupDetail: companyGroupDetail.data,
         isFetching: false,

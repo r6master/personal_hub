@@ -3,10 +3,9 @@ import { connect } from 'react-redux';
 import { Avatar, Button, Form, Icon, Input, message, Popconfirm, Select } from 'antd';
 import axios from 'axios';
 import MaterialTable from 'material-table';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import styles from './ContentModify.module.css';
 
-const TOKEN = localStorage.getItem('token');
-const AUTHORIZATION = { headers: { Authorization: `Bearer ${TOKEN}` } };
 const { Search } = Input;
 const { Option } = Select;
 
@@ -22,7 +21,7 @@ class CustomAuthTable extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     if (Object.entries(this.props.file_data.data).length > 0) {
-      const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, AUTHORIZATION);
+      const customScenarioAuth = await axios.get(`/api/custom_scenario_auth?id=${this.props.file_data.data.id}`, authorizeRequest());
       this.setState({
         customScenarioAuth: customScenarioAuth.data,
         customScenarioAuthUserId: customScenarioAuth.data.map(({ user_id }) => user_id),
@@ -53,7 +52,7 @@ class CustomAuthTable extends Component {
             onSelect={async value => {
               try {
                 this.setState({ isUpdating: true });
-                await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, { headers: { Authorization: `Bearer ${TOKEN}` } });
+                await axios.put('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id, role: value }, authorizeRequest());
                 this.setState(prevState => ({
                   customScenarioAuth: prevState.customScenarioAuth.map(user => user.user_id === user_id ? { ...user, role: value } : user)
                 }));
@@ -84,7 +83,7 @@ class CustomAuthTable extends Component {
             onConfirm={async () => {
               try {
                 this.setState({ isUpdating: true });
-                await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${TOKEN}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
+                await axios.delete('/api/custom_scenario_auth', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { scenario_id: data.scenario_id, user_id: data.user_id } });
                 this.setState({
                   customScenarioAuth: this.state.customScenarioAuth.filter(({ user_id }) => user_id !== data.user_id),
                   customScenarioAuthUserId: this.state.customScenarioAuthUserId.filter(id => id !== data.user_id)
@@ -160,7 +159,7 @@ class CustomAuthTable extends Component {
                 if (matchingUser) {
                   const { email, id, first_name, last_name, profile_pic } = matchingUser;
                   try {
-                    await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: id, role: 'VIEWER' }, AUTHORIZATION);
+                    await axios.post('/api/custom_scenario_auth', { scenario_id: this.props.file_data.data.id, user_id: id, role: 'VIEWER' }, authorizeRequest());
                     this.setState({
                       customScenarioAuth: [
                         ...this.state.customScenarioAuth,
