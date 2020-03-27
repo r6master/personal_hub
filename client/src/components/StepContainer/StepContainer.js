@@ -1,70 +1,49 @@
-import React, { Component } from 'react';
+import React from 'react';
 import { SortableContainer } from 'react-sortable-hoc';
 import { Collapse, Icon } from 'antd';
 import StepItem from './StepItem';
-import TaskItem from './TaskItem';
+import TaskItems from './TaskItems';
 import styles from './StepContainer.module.css';
 
-class StepContainer extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      activeStepKey: this.props.activeStepKey
-    };
-    this.onStepKeyChange = this.onStepKeyChange.bind(this);
-  }
-
-  componentDidUpdate(prevProps) {
-    if (this.props.steps.length > prevProps.steps.length) {
-      this.setState({ activeStepKey: this.props.activeStepKey });
-    }
-  }
-
-  onStepKeyChange(key) {
-    this.setState({ activeStepKey: key });
-  }
-
-  render() {
-    return (
-      <Collapse
-        activeKey={this.state.activeStepKey}
-        className={styles.Collapse}
-        expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
-        onChange={this.onStepKeyChange}
+const StepContainer = SortableContainer(props => (
+  <Collapse
+    activeKey={props.activeStepKey}
+    className={styles.Collapse}
+    expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
+    onChange={props.onActiveStepKeyChange}
+  >
+    {props.steps.map(({ sequence, title, description, tasks }, index) => (
+      <StepItem
+        description={description}
+        getFieldDecorator={props.getFieldDecorator}
+        index={index}
+        isModifying={props.isModifying}
+        key={sequence}
+        sequence={index}
+        steps={props.steps}
+        tasks={tasks}
+        title={title}
+        type={props.type}
+        value={sequence}
+        onStepAdd={() => props.onStepAdd(index)}
+        onStepDelete={() => props.onStepDelete(index)}
+        onStepInputChange={props.onStepInputChange}
+        onTaskAdd={props.onTaskAdd}
       >
-        {this.props.steps.map(({ sequence, title, description, tasks }, index) => (
-          <StepItem
-            description={description}
-            getFieldDecorator={this.props.getFieldDecorator}
-            index={index}
-            isModifying={this.props.isModifying}
-            key={sequence}
-            sequence={index}
-            steps={this.props.steps}
-            tasks={tasks}
-            title={title}
-            type={this.props.type}
-            value={sequence}
-            onStepAdd={() => this.props.onStepAdd(index)}
-            onStepDelete={() => this.props.onStepDelete(index)}
-            onStepInputChange={this.props.onStepInputChange}
-            onTaskAdd={this.props.onTaskAdd}
-          >
-            <TaskItem
-              activeTaskKey={this.props.activeTaskKey}
-              isModifying={this.props.isModifying}
-              tasks={tasks}
-              onTaskAdd={this.props.onTaskAdd}
-              onTaskDelete={this.props.onTaskDelete}
-              onTaskInputChange={this.props.onTaskInputChange}
-              type={this.props.type}
-              value={sequence}
-            />
-          </StepItem>
-        ))}
-      </Collapse>
-    );
-  }
-}
+        <TaskItems
+          activeTaskKey={props.activeTaskKey}
+          isModifying={props.isModifying}
+          tasks={tasks}
+          onActiveTaskKeyChange={props.onActiveTaskKeyChange}
+          onTaskAdd={props.onTaskAdd}
+          onTaskDelete={props.onTaskDelete}
+          onTaskInputChange={props.onTaskInputChange}
+          type={props.type}
+          value={sequence}
+        />
+      </StepItem>
+    ))}
+  </Collapse>
+));
 
-export default SortableContainer(StepContainer);
+export default StepContainer;

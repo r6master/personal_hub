@@ -21,7 +21,10 @@ class JobCreate extends Component {
       steps: [{ sequence: 1, title: '', description: '', tasks: [] }]
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
+    this.onActiveStepKeyChange = this.onActiveStepKeyChange.bind(this);
+    this.onActiveTaskKeyChange = this.onActiveTaskKeyChange.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
@@ -144,9 +147,21 @@ class JobCreate extends Component {
     }));
   }
 
+  onActiveStepKeyChange(key) {
+    this.setState({ activeStepKey: key });
+  }
+
+  onActiveTaskKeyChange(key) {
+    this.setState({ activeTaskKey: key });
+  }
+
+  onSortStart() {
+    this.setState({ activeStepKey: [] });
+  }
+
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.state.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
-    this.setState({ steps: movedArray });
+    this.setState({ activeStepKey: [], steps: movedArray });
   }
 
   renderJobCreateForm(getFieldDecorator, isFieldsTouched) {
@@ -238,7 +253,10 @@ class JobCreate extends Component {
             getFieldDecorator={getFieldDecorator}
             helperClass='is-dragging'
             lockAxis='y'
+            onSortStart={this.onSortStart}
             onSortEnd={this.onSortEnd}
+            onActiveStepKeyChange={this.onActiveStepKeyChange}
+            onActiveTaskKeyChange={this.onActiveTaskKeyChange}
             onStepAdd={this.onStepAdd}
             onStepDelete={this.onStepDelete}
             onStepInputChange={this.onStepInputChange}

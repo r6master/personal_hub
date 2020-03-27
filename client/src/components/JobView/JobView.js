@@ -7,7 +7,7 @@ import arrayMove from 'array-move';
 import axios from 'axios';
 import StepContainer from '../StepContainer';
 import Loader from '../Loader';
-import { fetchJobList, fetchJobData } from '../../actions';
+import { fetchJobData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import styles from './JobView.module.css';
@@ -31,7 +31,10 @@ class JobView extends Component {
       steps: []
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
+    this.onActiveStepKeyChange = this.onActiveStepKeyChange.bind(this);
+    this.onActiveTaskKeyChange = this.onActiveTaskKeyChange.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
@@ -174,6 +177,18 @@ class JobView extends Component {
         }
         : step)
     }));
+  }
+
+  onActiveStepKeyChange(key) {
+    this.setState({ activeStepKey: key });
+  }
+
+  onActiveTaskKeyChange(key) {
+    this.setState({ activeTaskKey: key });
+  }
+
+  onSortStart() {
+    this.setState({ activeStepKey: [] });
   }
 
   onSortEnd({ oldIndex, newIndex }) {
@@ -351,7 +366,10 @@ class JobView extends Component {
               helperClass='is-dragging'
               isModifying={this.state.isModifying}
               lockAxis='y'
+              onSortStart={this.onSortStart}
               onSortEnd={this.onSortEnd}
+              onActiveStepKeyChange={this.onActiveStepKeyChange}
+              onActiveTaskKeyChange={this.onActiveTaskKeyChange}
               onStepAdd={this.onStepAdd}
               onStepDelete={this.onStepDelete}
               onStepInputChange={this.onStepInputChange}
@@ -374,4 +392,4 @@ function mapStateToProps({ job_data }) {
   };
 }
 
-export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchJobList, fetchJobData }))(Form.create({ name: 'job-modify' })(JobView));
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchJobData }))(Form.create({ name: 'job-modify' })(JobView));
