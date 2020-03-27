@@ -20,6 +20,8 @@ class JobCreate extends Component {
       isSubmitting: false,
       steps: [{ sequence: 1, title: '', description: '', tasks: [] }]
     };
+    this.onCollapseAll = this.onCollapseAll.bind(this);
+    this.onExpandAll = this.onExpandAll.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
@@ -27,8 +29,6 @@ class JobCreate extends Component {
     this.onActiveTaskKeyChange = this.onActiveTaskKeyChange.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
-    this.onExpandTasks = this.onExpandTasks.bind(this);
-    this.onCollapseTasks = this.onCollapseTasks.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
@@ -157,12 +157,15 @@ class JobCreate extends Component {
     this.setState({ activeTaskKey: key });
   }
 
-  onExpandTasks(key) {
-    this.setState({ activeTaskKey: key });
+  onCollapseAll() {
+    this.setState({ activeStepKey: [], activeTaskKey: [] });
   }
 
-  onCollapseTasks() {
-    this.setState({ activeTaskKey: [] });
+  onExpandAll() {
+    this.setState({
+      activeStepKey: this.state.steps.map(({ sequence }) => sequence),
+      activeTaskKey: Array.from(new Set(this.state.steps.map(({ tasks }) => tasks.map(({ sequence }) => sequence)).reduce((acc, curr) => acc.concat(curr), [])))
+    });
   }
 
   onSortStart() {
@@ -182,7 +185,6 @@ class JobCreate extends Component {
             rules: [{ required: true, message: 'Job name is required' }]
           })(
             <Input
-              autoComplete='off'
               className={styles.Input}
               type='text'
             />
@@ -191,7 +193,6 @@ class JobCreate extends Component {
         <Form.Item label='Description'>
           {getFieldDecorator('job_description')(
             <TextArea
-              autoComplete='off'
               className={styles.Input}
               type='text'
             />
@@ -262,7 +263,7 @@ class JobCreate extends Component {
               icon='plus'
               size='small'
               type='primary'
-              onClick={() => this.setState({ activeStepKey: this.state.steps.map(({ sequence }) => sequence) })}
+              onClick={this.onExpandAll}
             >
               Expand All
             </Button>
@@ -271,7 +272,7 @@ class JobCreate extends Component {
               icon='minus'
               size='small'
               type='primary'
-              onClick={() => this.setState({ activeStepKey: [] })}
+              onClick={this.onCollapseAll}
             >
               Collapse All
             </Button>
@@ -293,8 +294,6 @@ class JobCreate extends Component {
             onStepInputChange={this.onStepInputChange}
             onTaskAdd={this.onTaskAdd}
             onTaskDelete={this.onTaskDelete}
-            onExpandTasks={this.onExpandTasks}
-            onCollapseTasks={this.onCollapseTasks}
             onTaskInputChange={this.onTaskInputChange}
             steps={this.state.steps}
             type='CREATE'

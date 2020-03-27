@@ -2,7 +2,7 @@ import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Input } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
-import TaskItems from './TaskItems';
+import TaskItem from './TaskItem';
 import styles from './StepContainer.module.css';
 
 const { Panel } = Collapse;
@@ -50,7 +50,6 @@ const StepItem = SortableElement(props => (
   >
     <Form.Item label='Name' required>
       <Input
-        autoComplete='off'
         className={styles.Input}
         disabled={props.type === 'VIEW' && !props.isModifying}
         onChange={(e) => props.onStepInputChange('title', e.target.value, props.value)}
@@ -59,41 +58,13 @@ const StepItem = SortableElement(props => (
     </Form.Item>
     <Form.Item label='Description'>
       <TextArea
-        autoComplete='off'
         className={styles.Input}
         disabled={props.type === 'VIEW' && !props.isModifying}
         onChange={(e) => props.onStepInputChange('description', e.target.value, props.value)}
         value={props.description}
       />
     </Form.Item>
-    <div className={styles.TaskContainer}>
-      <p>Tasks: {props.tasks.length}</p>
-      {props.tasks.length === 0
-        ? null
-        : (
-          <div className={styles.PanelButtonContainer}>
-            <Button
-              ghost
-              className={styles.ExpandBtn}
-              icon='plus'
-              size='small'
-              type='primary'
-              onClick={() => props.onExpandTasks(props.tasks.map(({ sequence }) => sequence))}
-            >
-              Expand All
-            </Button>
-            <Button
-              ghost
-              icon='minus'
-              size='small'
-              type='primary'
-              onClick={props.onCollapseTasks}
-            >
-              Collapse All
-            </Button>
-          </div>
-        )}
-    </div>
+    <p>Tasks: {props.tasks.length}</p>
     {props.tasks.length === 0
       ? (
         <Button
@@ -108,7 +79,7 @@ const StepItem = SortableElement(props => (
       )
       : null}
     {props.tasks.map(({ sequence, title, description }, i) => (
-      <TaskItems
+      <TaskItem
         activeTaskKey={props.activeTaskKey}
         description={description}
         index={i}

@@ -25,8 +25,6 @@ const StepContainer = SortableContainer(props => (
         title={title}
         type={props.type}
         value={sequence}
-        onCollapseTasks={props.onCollapseTasks}
-        onExpandTasks={props.onExpandTasks}
         onStepAdd={() => props.onStepAdd(index)}
         onStepDelete={() => props.onStepDelete(index)}
         onStepInputChange={props.onStepInputChange}

@@ -5,7 +5,7 @@ import styles from './StepContainer.module.css';
 const { TextArea } = Input;
 const { Panel } = Collapse;
 
-const TaskItems = props => (
+const TaskItem = props => (
   <Collapse
     activeKey={props.activeTaskKey}
     expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
@@ -45,7 +45,6 @@ const TaskItems = props => (
     >
       <Form.Item label='Name' required>
         <Input
-          autoComplete='off'
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
           onChange={e => props.onTaskInputChange('title', e.target.value, props.index + 1, props.value)}
@@ -54,7 +53,6 @@ const TaskItems = props => (
       </Form.Item>
       <Form.Item label='Description'>
         <TextArea
-          autoComplete='off'
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
           onChange={e => props.onTaskInputChange('description', e.target.value, props.index + 1, props.value)}
@@ -65,4 +63,4 @@ const TaskItems = props => (
   </Collapse>
 );
 
-export default TaskItems;
+export default TaskItem;

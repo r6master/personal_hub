@@ -42,18 +42,3 @@
   transform: translateY(-50%);
   cursor: move;
 }
-
-.PanelButtonContainer {
-  margin-bottom: 1em;
-  animation: fadeIn 0.6s;
-}
-
-.ExpandBtn {
-  margin-right: 0.5em;
-}
-
-.TaskContainer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}

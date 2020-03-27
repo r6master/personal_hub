@@ -30,6 +30,8 @@ class JobView extends Component {
       jobNotFound: false,
       steps: []
     };
+    this.onCollapseAll = this.onCollapseAll.bind(this);
+    this.onExpandAll = this.onExpandAll.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
@@ -187,6 +189,17 @@ class JobView extends Component {
     this.setState({ activeTaskKey: key });
   }
 
+  onCollapseAll() {
+    this.setState({ activeStepKey: [], activeTaskKey: [] });
+  }
+
+  onExpandAll() {
+    this.setState({
+      activeStepKey: this.state.steps.map(({ sequence }) => sequence),
+      activeTaskKey: Array.from(new Set(this.state.steps.map(({ tasks }) => tasks.map(({ sequence }) => sequence)).reduce((acc, curr) => acc.concat(curr), [])))
+    });
+  }
+
   onSortStart() {
     this.setState({ activeStepKey: [] });
   }
@@ -252,7 +265,6 @@ class JobView extends Component {
             initialValue: data.title
           })(
             <Input
-              autoComplete='off'
               className={styles.Input}
               disabled={!this.state.isModifying}
               type='text'
@@ -264,7 +276,6 @@ class JobView extends Component {
             initialValue: data.description
           })(
             <TextArea
-              autoComplete='off'
               className={styles.Input}
               disabled={!this.state.isModifying}
               type='text'
@@ -318,6 +329,7 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
+
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
@@ -364,7 +376,7 @@ class JobView extends Component {
                 icon='plus'
                 size='small'
                 type='primary'
-                onClick={() => this.setState({ activeStepKey: this.state.steps.map(({ sequence }) => sequence) })}
+                onClick={this.onExpandAll}
               >
                 Expand All
               </Button>
@@ -373,7 +385,7 @@ class JobView extends Component {
                 icon='minus'
                 size='small'
                 type='primary'
-                onClick={() => this.setState({ activeStepKey: [] })}
+                onClick={this.onCollapseAll}
               >
                 Collapse All
               </Button>
