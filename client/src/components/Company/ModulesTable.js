@@ -46,7 +46,6 @@ class ModulesTable extends Component {
         columns={COLUMNS}
         dataSource={MODULES}
         loading={{
-          delay: 500,
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
           spinning: this.props.isLoading
         }}
