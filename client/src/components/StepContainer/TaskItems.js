@@ -5,17 +5,16 @@ import styles from './StepContainer.module.css';
 const { TextArea } = Input;
 const { Panel } = Collapse;
 
-const TaskItems = props => props.tasks.map(({ title, description, sequence }, i) => (
+const TaskItems = props => (
   <Collapse
     activeKey={props.activeTaskKey}
     expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
-    key={i}
     onChange={props.onActiveTaskKeyChange}
   >
     <Panel
       className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
-      header={`Step #${props.value} - Task #${i + 1}`}
-      key={i + 1}
+      header={`Step #${props.value} - Task #${props.index + 1}`}
+      key={props.index + 1}
       extra={
         <>
           <Button
@@ -26,7 +25,7 @@ const TaskItems = props => props.tasks.map(({ title, description, sequence }, i)
             type='primary'
             onClick={e => {
               e.stopPropagation();
-              props.onTaskAdd(props.value, sequence);
+              props.onTaskAdd(props.value, props.sequence);
             }}
           />
           <Divider type='vertical' />
@@ -38,7 +37,7 @@ const TaskItems = props => props.tasks.map(({ title, description, sequence }, i)
             type='danger'
             onClick={e => {
               e.stopPropagation();
-              props.onTaskDelete(props.value, i);
+              props.onTaskDelete(props.value, props.index);
             }}
           />
         </>
@@ -49,8 +48,8 @@ const TaskItems = props => props.tasks.map(({ title, description, sequence }, i)
           autoComplete='off'
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
-          onChange={e => props.onTaskInputChange('title', e.target.value, i + 1, props.value)}
-          value={title}
+          onChange={e => props.onTaskInputChange('title', e.target.value, props.index + 1, props.value)}
+          value={props.title}
         />
       </Form.Item>
       <Form.Item label='Description'>
@@ -58,12 +57,12 @@ const TaskItems = props => props.tasks.map(({ title, description, sequence }, i)
           autoComplete='off'
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
-          onChange={e => props.onTaskInputChange('description', e.target.value, i + 1, props.value)}
-          value={description}
+          onChange={e => props.onTaskInputChange('description', e.target.value, props.index + 1, props.value)}
+          value={props.description}
         />
       </Form.Item>
     </Panel>
   </Collapse>
-));
+);
 
 export default TaskItems;

@@ -2,7 +2,6 @@ import React from 'react';
 import { SortableContainer } from 'react-sortable-hoc';
 import { Collapse, Icon } from 'antd';
 import StepItem from './StepItem';
-import TaskItems from './TaskItems';
 import styles from './StepContainer.module.css';
 
 const StepContainer = SortableContainer(props => (
@@ -14,6 +13,7 @@ const StepContainer = SortableContainer(props => (
   >
     {props.steps.map(({ sequence, title, description, tasks }, index) => (
       <StepItem
+        activeTaskKey={props.activeTaskKey}
         description={description}
         getFieldDecorator={props.getFieldDecorator}
         index={index}
@@ -28,20 +28,11 @@ const StepContainer = SortableContainer(props => (
         onStepAdd={() => props.onStepAdd(index)}
         onStepDelete={() => props.onStepDelete(index)}
         onStepInputChange={props.onStepInputChange}
+        onActiveTaskKeyChange={props.onActiveTaskKeyChange}
         onTaskAdd={props.onTaskAdd}
-      >
-        <TaskItems
-          activeTaskKey={props.activeTaskKey}
-          isModifying={props.isModifying}
-          tasks={tasks}
-          onActiveTaskKeyChange={props.onActiveTaskKeyChange}
-          onTaskAdd={props.onTaskAdd}
-          onTaskDelete={props.onTaskDelete}
-          onTaskInputChange={props.onTaskInputChange}
-          type={props.type}
-          value={sequence}
-        />
-      </StepItem>
+        onTaskDelete={props.onTaskDelete}
+        onTaskInputChange={props.onTaskInputChange}
+      />
     ))}
   </Collapse>
 ));

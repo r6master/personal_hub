@@ -2,6 +2,7 @@ import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Input } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
+import TaskItems from './TaskItems';
 import styles from './StepContainer.module.css';
 
 const { Panel } = Collapse;
@@ -66,6 +67,7 @@ const StepItem = SortableElement(props => (
       />
     </Form.Item>
     <p>Tasks: </p>
+    <Button>Expand All</Button>
     {props.tasks.length === 0
       ? (
         <Button
@@ -79,7 +81,24 @@ const StepItem = SortableElement(props => (
         </Button>
       )
       : null}
-    {props.children}
+    {props.tasks.map(({ sequence, title, description }, i) => (
+      <TaskItems
+        activeTaskKey={props.activeTaskKey}
+        description={description}
+        index={i}
+        isModifying={props.isModifying}
+        key={i}
+        onActiveTaskKeyChange={props.onActiveTaskKeyChange}
+        onTaskAdd={props.onTaskAdd}
+        onTaskDelete={props.onTaskDelete}
+        onTaskInputChange={props.onTaskInputChange}
+        sequence={sequence}
+        tasks={props.tasks}
+        title={title}
+        type={props.type}
+        value={props.value}
+      />
+    ))}
   </Panel>
 ));
 
