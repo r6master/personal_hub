@@ -11,7 +11,6 @@ import ModulesTable from './ModulesTable';
 import styles from './Company.module.css';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import ModifyCompanyModal from '../Modals/ModifyCompanyModal';
-import Loader from '../Loader';
 
 class Company extends Component {
   constructor(props) {
@@ -185,13 +184,8 @@ class Company extends Component {
       }
     ];
 
-    if (is_fetching) {
-      return <Loader height={'90vh'} tip='Please wait while fetching company list...' />;
-    }
-
     if (data) {
       const style = { 'marginBottom': '2em', 'marginTop': '1em' };
-
       return (
         <>
           <MaterialTable
@@ -206,6 +200,7 @@ class Company extends Component {
             ]}
             columns={columns}
             data={data}
+            isLoading={is_fetching}
             options={{
               draggable: false,
               headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
@@ -219,6 +214,7 @@ class Company extends Component {
               }),
               search: false
             }}
+            onChangePage={() => this.setState({ managersData: [], selectedCompanyId: null, selectedRow: null, selectedModules: [] })}
             onRowClick={(_e, { id, tableData }) => {
               this.props.fetchUsersList();
               this.fetchManagers(id);

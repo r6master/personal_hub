@@ -55,9 +55,10 @@ class ModifyCompanyModal extends Component {
         width='40rem'
       >
         <Form onSubmit={this.handleFormSubmit}>
-          <Form.Item label='Name'>
+          <Form.Item label='Name' required>
             {getFieldDecorator('name', {
-              initialValue: this.props.modifyCompanyData.name
+              initialValue: this.props.modifyCompanyData.name,
+              rules: [{ required: true, message: 'Company name is required' }]
             })(
               <Input
                 autoComplete='off'
@@ -67,9 +68,10 @@ class ModifyCompanyModal extends Component {
               />
             )}
           </Form.Item>
-          <Form.Item label='Domain'>
+          <Form.Item label='Domain' required>
             {getFieldDecorator('domain', {
-              initialValue: this.props.modifyCompanyData.domain
+              initialValue: this.props.modifyCompanyData.domain,
+              rules: [{ required: true, message: 'Company domain is required' }]
             })(
               <Input
                 autoComplete='off'
