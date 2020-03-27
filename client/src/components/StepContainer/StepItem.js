@@ -66,8 +66,34 @@ const StepItem = SortableElement(props => (
         value={props.description}
       />
     </Form.Item>
-    <p>Tasks: </p>
-    <Button>Expand All</Button>
+    <div className={styles.TaskContainer}>
+      <p>Tasks: {props.tasks.length}</p>
+      {props.tasks.length === 0
+        ? null
+        : (
+          <div className={styles.PanelButtonContainer}>
+            <Button
+              ghost
+              className={styles.ExpandBtn}
+              icon='plus'
+              size='small'
+              type='primary'
+              onClick={() => props.onExpandTasks(props.tasks.map(({ sequence }) => sequence))}
+            >
+              Expand All
+            </Button>
+            <Button
+              ghost
+              icon='minus'
+              size='small'
+              type='primary'
+              onClick={props.onCollapseTasks}
+            >
+              Collapse All
+            </Button>
+          </div>
+        )}
+    </div>
     {props.tasks.length === 0
       ? (
         <Button

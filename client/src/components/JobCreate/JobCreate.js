@@ -27,6 +27,8 @@ class JobCreate extends Component {
     this.onActiveTaskKeyChange = this.onActiveTaskKeyChange.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
+    this.onExpandTasks = this.onExpandTasks.bind(this);
+    this.onCollapseTasks = this.onCollapseTasks.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
@@ -153,6 +155,14 @@ class JobCreate extends Component {
 
   onActiveTaskKeyChange(key) {
     this.setState({ activeTaskKey: key });
+  }
+
+  onExpandTasks(key) {
+    this.setState({ activeTaskKey: key });
+  }
+
+  onCollapseTasks() {
+    this.setState({ activeTaskKey: [] });
   }
 
   onSortStart() {
@@ -283,6 +293,8 @@ class JobCreate extends Component {
             onStepInputChange={this.onStepInputChange}
             onTaskAdd={this.onTaskAdd}
             onTaskDelete={this.onTaskDelete}
+            onExpandTasks={this.onExpandTasks}
+            onCollapseTasks={this.onCollapseTasks}
             onTaskInputChange={this.onTaskInputChange}
             steps={this.state.steps}
             type='CREATE'
