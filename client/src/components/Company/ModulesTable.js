@@ -35,7 +35,10 @@ class ModulesTable extends Component {
       selectedRowKeys: this.props.selectedModules,
       onChange: selectedModules => this.props.onModulesChange(selectedModules),
       onSelect: this.props.onSaveBtn,
-      onSelectAll: this.props.onSaveBtn
+      onSelectAll: this.props.onSaveBtn,
+      getCheckboxProps: () => ({
+        disabled: !this.props.selectedCompanyId
+      })
     };
 
     return (

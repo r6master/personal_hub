@@ -100,6 +100,7 @@ class ManagersTable extends Component {
         {this.props.form.getFieldDecorator('managers')(
           <Search
             autoComplete='off'
+            disabled={!this.props.selectedCompanyId}
             className={styles.Input}
             enterButton={(
               <Button

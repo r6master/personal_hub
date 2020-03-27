@@ -148,7 +148,13 @@ class Company extends Component {
                 />
                 <Divider type='vertical' />
                 <Popconfirm
-                  title={`Are you sure you want to remove ${data.name}?`}
+                  title={(
+                    <div>
+                      <h3>Are you sure you want to delete this company?</h3>
+                      <p>All users, scenarios and groups associated with this company will also be removed. </p>
+                      <p>This action is irreversible.</p>
+                    </div>
+                  )}
                   placement='left'
                   okText='Yes'
                   cancelText='No'
@@ -161,9 +167,9 @@ class Company extends Component {
                       this.fetchManagers(companyData.payload[0].id);
                       this.fetchModules(companyData.payload[0].id);
                       this.setState({ selectedCompanyId: companyData.payload[0].id, selectedRow: 0 });
-                      message.info(`${data.name} has been deleted successfully`);
+                      return message.info(`${data.name} has been deleted successfully`);
                     } catch (err) {
-                      message.error('Company cannot be deleted. You must remove all users in this company first!');
+                      return message.error('Unexpected error! Company could not be deleted');
                     }
                   }}
                 >
