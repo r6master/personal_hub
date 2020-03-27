@@ -356,7 +356,7 @@ class JobView extends Component {
           <Col xs={24} sm={24} md={24} lg={9} xl={9}>
             {this.renderJobModifyForm(data)}
           </Col>
-          <Col xs={24} sm={24} md={24} lg={15} xl={15}>
+          <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={15} xl={15}>
             <div className={styles.PanelButtonContainer}>
               <Button
                 ghost
