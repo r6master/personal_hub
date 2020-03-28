@@ -4,11 +4,11 @@ import { Avatar, Card, Icon, Popover, Result, Row, Col } from 'antd';
 import Profile from '../Profile';
 import { selectModule } from '../../actions';
 import requireAuth from '../../utils/requireAuth';
-import logo from '../../assets/logo.png';
-import cms from '../../assets/cms.png';
-import job from '../../assets/job.png';
-import maintenance from '../../assets/maintenance.png';
-import iot from '../../assets/iot.png';
+import logo from '../../assets/icons/logo.png';
+import cms from '../../assets/icons/cms.png';
+import job from '../../assets/icons/job.png';
+import maintenance from '../../assets/icons/maintenance.png';
+import iot from '../../assets/icons/iot.png';
 import styles from './Home.module.css';
 
 const { Meta } = Card;

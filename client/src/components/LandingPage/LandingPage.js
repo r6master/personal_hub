@@ -4,7 +4,7 @@ import { Button, Modal } from 'antd';
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
 import styles from './LandingPage.module.css';
-import logo from '../../assets/logo.png';
+import logo from '../../assets/icons/logo.png';
 
 class LandingPage extends Component {
   constructor(props) {
