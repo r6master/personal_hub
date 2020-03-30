@@ -21,7 +21,7 @@ class JobCreate extends Component {
       imageType: null,
       isSubmitting: false,
       isUploading: false,
-      steps: [{ sequence: 1, title: '', description: '', tasks: [] }],
+      steps: [{ sequence: 1, title: '', description: '', tasks: [], imageUrl: null, imageType: null }],
       uploadProgress: 0
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -45,7 +45,7 @@ class JobCreate extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { steps } = this.state;
+        const { imageUrl, imageType, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
@@ -54,6 +54,8 @@ class JobCreate extends Component {
         }
 
         const formData = {
+          imageUrl,
+          imageType,
           job_name,
           job_description,
           type,
@@ -67,7 +69,7 @@ class JobCreate extends Component {
         try {
           await axios.post('/api/job', formData, authorizeRequest());
           this.props.form.resetFields();
-          this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [] }] });
+          this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [], imageUrl: null, imageType: null }] });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -101,7 +103,7 @@ class JobCreate extends Component {
       activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [] },
+        { sequence: index + 2, title: '', description: '', tasks: [], imageUrl: null, imageType: null },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -124,7 +126,7 @@ class JobCreate extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '' },
+            { sequence: index + 1, title: '', description: '', imageUrl: null, imageType: null },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -257,7 +259,7 @@ class JobCreate extends Component {
               <Upload
                 action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                 beforeUpload={beforeUpload}
-                className='attachment-upload'
+                className='job-attachment-upload'
                 listType='picture-card'
                 name='attachment'
                 onChange={this.onUploadChange}

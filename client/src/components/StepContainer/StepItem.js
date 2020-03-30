@@ -1,7 +1,8 @@
 import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
-import { Button, Collapse, Divider, Form, Input } from 'antd';
+import { Button, Collapse, Divider, Form, Icon, Input, Upload } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
+import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import TaskItem from './TaskItem';
 import styles from './StepContainer.module.css';
 
@@ -63,6 +64,27 @@ const StepItem = SortableElement(props => (
         onChange={(e) => props.onStepInputChange('description', e.target.value, props.value)}
         value={props.description}
       />
+    </Form.Item>
+    <Form.Item label='Attachment'>
+      <Upload
+        action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+        beforeUpload={beforeUpload}
+        className='attachment-upload'
+        listType='picture-card'
+        name='attachment'
+        showUploadList={false}
+        onChange={info => {
+          if (info.file.status === 'done') {
+            console.log('file uploaded');
+            getBase64(info.file.originFileObj, async imageUrl => {
+              props.onStepInputChange('imageUrl', imageUrl, props.value);
+              props.onStepInputChange('imageType', info.file.type, props.value);
+            });
+          }
+        }}
+      >
+        <Icon type='upload' />
+      </Upload>
     </Form.Item>
     <p>Tasks: {props.tasks.length}</p>
     {props.tasks.length === 0

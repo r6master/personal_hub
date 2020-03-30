@@ -1,5 +1,6 @@
 const passport = require('passport');
 const query = require('../query');
+const createImageFile = require('../utils/createImageFile');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -41,12 +42,14 @@ module.exports = app => {
 
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
     try {
-      const new_job = await query.create_job(req.body);
+      const path_to_profile_pic = createImageFile(req.body.imageType, req.body.imageUrl, 'attachment');
+      console.log(path_to_profile_pic)
+      // const new_job = await query.create_job(req.body);
 
-      req.body.steps.forEach(async ({ title, description, sequence, tasks }) => {
-        const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence);
-        tasks.forEach(async ({ title, description, sequence }) => await query.create_task(new_step.rows[0].id, title, description, sequence));
-      });
+      // req.body.steps.forEach(async ({ title, description, sequence, tasks }) => {
+      //   const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence);
+      //   tasks.forEach(async ({ title, description, sequence }) => await query.create_task(new_step.rows[0].id, title, description, sequence));
+      // });
 
       return res.status(201).send('Job successfully created');
     } catch (err) {

@@ -36,7 +36,7 @@ module.exports = app => {
           if (!image_url) {
             new_user = await query.create_user(email, hash, first_name, last_name);
           } else {
-            const path_to_profile_pic = createImageFile(image_type, image_url);
+            const path_to_profile_pic = createImageFile(image_type, image_url, 'profile');
 
             new_user = await query.create_user(email, hash, first_name, last_name, path_to_profile_pic);
           }

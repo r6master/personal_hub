@@ -20,11 +20,7 @@ const createImageFile = (imageType, imageUrl, type) => {
 
   const imageFile = `${uuidv4()}.${extension}`;
 
-  if (type === 'profile') {
-    dir = path.join(__dirname, `../../client/public/profile/${imageFile}`);
-  } else {
-    dir = path.join(__dirname, `../../client/public/attachment/${imageFile}`)
-  }
+  dir = path.join(__dirname, `../../client/public/${type}/${imageFile}`);
 
   fs.writeFileSync(dir, base64Data, 'base64');
 

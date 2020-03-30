@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, Collapse, Divider, Form, Icon, Input } from 'antd';
+import { Button, Collapse, Divider, Form, Icon, Input, Upload } from 'antd';
+import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
@@ -58,6 +59,27 @@ const TaskItem = props => (
           onChange={e => props.onTaskInputChange('description', e.target.value, props.index + 1, props.value)}
           value={props.description}
         />
+      </Form.Item>
+      <Form.Item label='Attachment'>
+        <Upload
+          action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+          beforeUpload={beforeUpload}
+          className='attachment-upload'
+          listType='picture-card'
+          name='attachment'
+          showUploadList={false}
+          onChange={info => {
+            if (info.file.status === 'done') {
+              console.log('file uploaded');
+              getBase64(info.file.originFileObj, async imageUrl => {
+                props.onTaskInputChange('imageUrl', imageUrl, props.index + 1, props.value);
+                props.onTaskInputChange('imageType', info.file.type, props.index + 1, props.value);
+              });
+            }
+          }}
+        >
+          <Icon type='upload' />
+        </Upload>
       </Form.Item>
     </Panel>
   </Collapse>
