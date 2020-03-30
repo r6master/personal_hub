@@ -206,7 +206,7 @@ class JobCreate extends Component {
 
     return (
       <Row gutter={16}>
-        <Col xs={24} sm={24} md={24} lg={9} xl={9}>
+        <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
               {getFieldDecorator('job_name', {
@@ -304,7 +304,7 @@ class JobCreate extends Component {
             </Button>
           </Form>
         </Col>
-        <Col xs={24} sm={24} md={24} lg={15} xl={15}>
+        <Col className={styles.StepColumn} xs={24} sm={24} md={24} lg={15} xl={15}>
           <div className={styles.PanelButtonContainer}>
             <Button
               className={styles.ExpandAllBtn}
