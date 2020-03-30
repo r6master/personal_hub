@@ -2,7 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Col, Row, Button, Form, Input, Radio, Select, message } from 'antd';
+import { Col, Row, Button, Form, Icon, Input, Radio, Select, Upload, Progress, message } from 'antd';
+import { getBase64, beforeUpload } from '../../utils/checkImageFile';
 import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
@@ -16,12 +17,17 @@ class JobCreate extends Component {
     this.state = {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
+      imageUrl: null,
+      imageType: null,
       isSubmitting: false,
-      steps: [{ sequence: 1, title: '', description: '', tasks: [] }]
+      isUploading: false,
+      steps: [{ sequence: 1, title: '', description: '', tasks: [] }],
+      uploadProgress: 0
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
     this.onExpandAll = this.onExpandAll.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onUploadChange = this.onUploadChange.bind(this);
     this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
     this.onActiveStepKeyChange = this.onActiveStepKeyChange.bind(this);
@@ -70,6 +76,25 @@ class JobCreate extends Component {
       }
     });
   }
+
+  onUploadChange(info) {
+    if (info.file.status === 'uploading') {
+      this.setState({
+        isUploading: true,
+        uploadProgress: info.file.percent
+      });
+    }
+
+    if (info.file.status === 'done') {
+      getBase64(info.file.originFileObj, async imageUrl => {
+        this.setState({
+          imageUrl,
+          imageType: info.file.type,
+          isUploading: false,
+        });
+      });
+    }
+  };
 
   onStepAdd(index) {
     this.setState({
@@ -176,6 +201,45 @@ class JobCreate extends Component {
     this.setState({ activeStepKey: [], steps: movedArray });
   }
 
+  renderUpload() {
+    return (
+      <Upload
+        action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+        beforeUpload={beforeUpload}
+        className='attachment-upload'
+        listType='picture-card'
+        name='attachment'
+        onChange={this.onUploadChange}
+        showUploadList={false}
+      >
+        {this.state.imageUrl
+          ? <img src={this.state.imageUrl} alt='attachment' style={{ width: '20em', height: '8em', objectFit: 'contain' }} />
+          : (
+            <div>
+              <Icon type={this.state.isUploading ? 'loading' : 'upload'} />
+              <p>{this.state.isUploading ? 'Please wait...' : 'Upload'}</p>
+            </div>
+          )}
+      </Upload>
+    );
+  }
+
+  renderUploadProgress() {
+    if (this.state.isUploading) {
+      return (
+        <Progress
+          percent={this.state.uploadProgress}
+          showInfo={false}
+          size='small'
+          status='active'
+          strokeColor='#3f51b5'
+        />
+      );
+    }
+
+    return null;
+  }
+
   renderJobCreateForm(getFieldDecorator, isFieldsTouched) {
     return (
       <Form onSubmit={this.onFormSubmit}>
@@ -224,6 +288,12 @@ class JobCreate extends Component {
             </Select>
           )}
         </Form.Item>
+        <Form.Item label='Attachment'>
+          <div className={styles.UploadContainer}>
+            {this.renderUpload()}
+            {this.renderUploadProgress()}
+          </div>
+        </Form.Item>
         <Form.Item label='Warning'>
           {getFieldDecorator('warning')(
             <TextArea
@@ -257,20 +327,16 @@ class JobCreate extends Component {
         <Col xs={24} sm={24} md={24} lg={15} xl={15}>
           <div className={styles.PanelButtonContainer}>
             <Button
-              ghost
               className={styles.ExpandAllBtn}
               icon='plus'
               size='small'
-              type='primary'
               onClick={this.onExpandAll}
             >
               Expand All
             </Button>
             <Button
-              ghost
               icon='minus'
               size='small'
-              type='primary'
               onClick={this.onCollapseAll}
             >
               Collapse All

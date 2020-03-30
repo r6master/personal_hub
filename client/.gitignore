@@ -11,6 +11,7 @@
 # production
 /build
 /public/profile/*
+/public/attachment/*
 
 # misc
 .DS_Store

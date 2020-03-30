@@ -370,20 +370,16 @@ class JobView extends Component {
           <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={15} xl={15}>
             <div className={styles.PanelButtonContainer}>
               <Button
-                ghost
                 className={styles.ExpandAllBtn}
                 icon='plus'
                 size='small'
-                type='primary'
                 onClick={this.onExpandAll}
               >
                 Expand All
               </Button>
               <Button
-                ghost
                 icon='minus'
                 size='small'
-                type='primary'
                 onClick={this.onCollapseAll}
               >
                 Collapse All

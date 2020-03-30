@@ -32,6 +32,7 @@ require('./server/routes/scenario_auth')(app);
 require('./server/routes/custom_scenario_auth')(app);
 require('./server/routes/module')(app);
 require('./server/routes/profile_pic')(app);
+require('./server/routes/attachment')(app);
 require('./server/routes/job')(app);
 
 app.use((err, _req, res, _next) => {

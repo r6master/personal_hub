@@ -10,7 +10,7 @@ module.exports = app => {
     const { id, imageType, imageUrl, profile_pic } = req.body;
 
     if (profile_pic) {
-      const dir = path.join(__dirname, `../../client/public/${profile_pic}`);
+      const dir = path.join(__dirname, `../../client/public/profile/${profile_pic}`);
 
       try {
         await query.delete_profile_pic(id);
@@ -20,7 +20,7 @@ module.exports = app => {
       }
     }
 
-    const path_to_profile_pic = createImageFile(imageType, imageUrl);
+    const path_to_profile_pic = createImageFile(imageType, imageUrl, 'profile');
 
     try {
       await query.update_profile_pic(id, path_to_profile_pic);
@@ -32,7 +32,7 @@ module.exports = app => {
 
   app.put('/api/profile_pic', AUTHENTICATE, async (req, res) => {
     const { id, profile_pic } = req.body;
-    const dir = path.join(__dirname, `../../client/public/${profile_pic}`);
+    const dir = path.join(__dirname, `../../client/public/profile/${profile_pic}`);
 
     try {
       await query.delete_profile_pic(id);

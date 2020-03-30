@@ -18,7 +18,6 @@ class SignupForm extends Component {
       errorMsg: null,
       isSubmitting: false,
       isUploading: false,
-      imagePath: null,
       imageUrl: null,
       imageType: null,
       uploadProgress: 0

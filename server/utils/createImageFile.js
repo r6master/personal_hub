@@ -2,9 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 
-const createImageFile = (imageType, imageUrl) => {
+const createImageFile = (imageType, imageUrl, type) => {
   let base64Data;
   let extension;
+  let dir;
 
   if (imageType === 'image/png') {
     base64Data = imageUrl.replace(/^data:image\/png;base64,/, '');
@@ -18,11 +19,16 @@ const createImageFile = (imageType, imageUrl) => {
   }
 
   const imageFile = `${uuidv4()}.${extension}`;
-  const dir = path.join(__dirname, `../../client/public/profile/${imageFile}`);
+
+  if (type === 'profile') {
+    dir = path.join(__dirname, `../../client/public/profile/${imageFile}`);
+  } else {
+    dir = path.join(__dirname, `../../client/public/attachment/${imageFile}`)
+  }
 
   fs.writeFileSync(dir, base64Data, 'base64');
 
-  return `/profile/${imageFile}`;
+  return imageFile;
 }
 
 module.exports = createImageFile;

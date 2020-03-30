@@ -118,7 +118,7 @@ class Profile extends Component {
             className={styles.UserAvatar}
             icon='user'
             size={200}
-            src={data.profile_pic}
+            src={`/profile/${data.profile_pic}`}
           />
           <div className={styles.UploadButtonContainer}>
             <Upload

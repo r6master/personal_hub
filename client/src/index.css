@@ -49,3 +49,9 @@
   position: absolute;
   margin-left: 23px;
 }
+
+.attachment-upload .ant-upload.ant-upload-select-picture-card {
+  width: 20em !important;
+  height: 8em !important;
+  background-color: #ffffff;
+}
