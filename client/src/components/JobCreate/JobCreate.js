@@ -90,7 +90,7 @@ class JobCreate extends Component {
         this.setState({
           imageUrl,
           imageType: info.file.type,
-          isUploading: false,
+          isUploading: false
         });
       });
     }
@@ -201,128 +201,108 @@ class JobCreate extends Component {
     this.setState({ activeStepKey: [], steps: movedArray });
   }
 
-  renderUpload() {
-    return (
-      <Upload
-        action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-        beforeUpload={beforeUpload}
-        className='attachment-upload'
-        listType='picture-card'
-        name='attachment'
-        onChange={this.onUploadChange}
-        showUploadList={false}
-      >
-        {this.state.imageUrl
-          ? <img src={this.state.imageUrl} alt='attachment' style={{ width: '20em', height: '8em', objectFit: 'contain' }} />
-          : (
-            <div>
-              <Icon type={this.state.isUploading ? 'loading' : 'upload'} />
-              <p>{this.state.isUploading ? 'Please wait...' : 'Upload'}</p>
-            </div>
-          )}
-      </Upload>
-    );
-  }
-
-  renderUploadProgress() {
-    if (this.state.isUploading) {
-      return (
-        <Progress
-          percent={this.state.uploadProgress}
-          showInfo={false}
-          size='small'
-          status='active'
-          strokeColor='#3f51b5'
-        />
-      );
-    }
-
-    return null;
-  }
-
-  renderJobCreateForm(getFieldDecorator, isFieldsTouched) {
-    return (
-      <Form onSubmit={this.onFormSubmit}>
-        <Form.Item label='Name'>
-          {getFieldDecorator('job_name', {
-            rules: [{ required: true, message: 'Job name is required' }]
-          })(
-            <Input
-              className={styles.Input}
-              type='text'
-            />
-          )}
-        </Form.Item>
-        <Form.Item label='Description'>
-          {getFieldDecorator('job_description')(
-            <TextArea
-              className={styles.Input}
-              type='text'
-            />
-          )}
-        </Form.Item>
-        <Form.Item label='Type'>
-          {getFieldDecorator('type', {
-            rules: [{ required: true, message: 'Job type is required' }],
-            initialValue: 'GUIDE'
-          })(
-            <Radio.Group>
-              <Radio value='GUIDE'>Guide</Radio>
-              <Radio value='REPORT'>Report</Radio>
-              <Radio value='HOLOSHOW'>Holoshow</Radio>
-            </Radio.Group>
-          )}
-        </Form.Item>
-        <Form.Item label='Privacy Level'>
-          {getFieldDecorator('privacy_level', {
-            rules: [{ required: true, message: 'Privacy level is required' }],
-            initialValue: 'PUBLIC'
-          })(
-            <Select
-              className={styles.Input}
-              notFoundContent={null}
-            >
-              <Option value='PUBLIC'>PUBLIC</Option>
-              <Option value='COMPANY'>COMPANY</Option>
-              <Option value='GROUP'>GROUP</Option>
-            </Select>
-          )}
-        </Form.Item>
-        <Form.Item label='Attachment'>
-          <div className={styles.UploadContainer}>
-            {this.renderUpload()}
-            {this.renderUploadProgress()}
-          </div>
-        </Form.Item>
-        <Form.Item label='Warning'>
-          {getFieldDecorator('warning')(
-            <TextArea
-              autoComplete='off'
-              className={styles.Input}
-              type='text'
-            />
-          )}
-        </Form.Item>
-        <Button
-          disabled={!isFieldsTouched()}
-          htmlType='submit'
-          icon='save'
-          loading={this.state.isSubmitting}
-          type='primary'
-        >
-          Save
-        </Button>
-      </Form>
-    );
-  }
-
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     return (
       <Row gutter={16}>
         <Col xs={24} sm={24} md={24} lg={9} xl={9}>
-          {this.renderJobCreateForm(getFieldDecorator, isFieldsTouched)}
+          <Form onSubmit={this.onFormSubmit}>
+            <Form.Item label='Name'>
+              {getFieldDecorator('job_name', {
+                rules: [{ required: true, message: 'Job name is required' }]
+              })(
+                <Input
+                  className={styles.Input}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Description'>
+              {getFieldDecorator('job_description')(
+                <TextArea
+                  className={styles.Input}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Type'>
+              {getFieldDecorator('type', {
+                rules: [{ required: true, message: 'Job type is required' }],
+                initialValue: 'GUIDE'
+              })(
+                <Radio.Group>
+                  <Radio value='GUIDE'>Guide</Radio>
+                  <Radio value='REPORT'>Report</Radio>
+                  <Radio value='HOLOSHOW'>Holoshow</Radio>
+                </Radio.Group>
+              )}
+            </Form.Item>
+            <Form.Item label='Privacy Level'>
+              {getFieldDecorator('privacy_level', {
+                rules: [{ required: true, message: 'Privacy level is required' }],
+                initialValue: 'PUBLIC'
+              })(
+                <Select
+                  className={styles.Input}
+                  notFoundContent={null}
+                >
+                  <Option value='PUBLIC'>PUBLIC</Option>
+                  <Option value='COMPANY'>COMPANY</Option>
+                  <Option value='GROUP'>GROUP</Option>
+                </Select>
+              )}
+            </Form.Item>
+            <Form.Item label='Attachment'>
+              <Upload
+                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+                beforeUpload={beforeUpload}
+                className='attachment-upload'
+                listType='picture-card'
+                name='attachment'
+                onChange={this.onUploadChange}
+                showUploadList={false}
+              >
+                {this.state.imageUrl && !this.state.isUploading
+                  ? <img src={this.state.imageUrl} alt='attachment' style={{ width: '20em', height: '8em', objectFit: 'contain' }} />
+                  : (
+                    <div>
+                      {this.state.isUploading ? <p>Please wait...</p> : <Icon type='upload' />}
+                      <div>{this.state.isUploading
+                        ? (
+                          <Progress
+                            percent={this.state.uploadProgress}
+                            showInfo={false}
+                            size='small'
+                            status='active'
+                            strokeColor='#3f51b5'
+                          />
+                        )
+                        : 'Upload'}
+                      </div>
+                    </div>
+                  )}
+              </Upload>
+            </Form.Item>
+            <Form.Item label='Warning'>
+              {getFieldDecorator('warning')(
+                <TextArea
+                  autoComplete='off'
+                  className={styles.Input}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Button
+              disabled={!isFieldsTouched()}
+              htmlType='submit'
+              icon='save'
+              loading={this.state.isSubmitting}
+              type='primary'
+            >
+              Save
+            </Button>
+          </Form>
         </Col>
         <Col xs={24} sm={24} md={24} lg={15} xl={15}>
           <div className={styles.PanelButtonContainer}>
