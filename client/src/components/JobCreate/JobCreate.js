@@ -19,6 +19,8 @@ class JobCreate extends Component {
       activeTaskKey: ['1'],
       attachUrl: null,
       attachType: null,
+      selectedFile: null,
+      selectedFileList: [],
       isSubmitting: false,
       isUploading: false,
       steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }],
@@ -45,29 +47,47 @@ class JobCreate extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { attachUrl, attachType, steps } = this.state;
+        const { selectedFile, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
+          this.setState({ isSubmitting: false });
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const formData = {
-          attachUrl,
-          attachType,
-          job_name,
-          job_description,
-          type,
-          privacy_level,
-          warning,
-          steps,
-          company_id,
-          creator_id: id
-        };
-
         try {
-          await axios.post('/api/job', formData, authorizeRequest());
+          if (selectedFile) {
+            getBase64(selectedFile.originFileObj, async attachUrl => {
+              await axios.post('/api/job',
+                {
+                  attachUrl,
+                  company_id,
+                  job_name,
+                  job_description,
+                  privacy_level,
+                  steps,
+                  type,
+                  warning,
+                  attachType: selectedFile.type,
+                  creator_id: id
+                },
+                authorizeRequest());
+            });
+          } else {
+            await axios.post('/api/job',
+              {
+                company_id,
+                job_name,
+                job_description,
+                privacy_level,
+                steps,
+                type,
+                warning,
+                creator_id: id
+              }
+              , authorizeRequest());
+          }
           this.props.form.resetFields();
           this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }] });
           return message.success('Job created successfully');
@@ -79,23 +99,23 @@ class JobCreate extends Component {
     });
   }
 
-  onUploadChange(info) {
-    if (info.file.status === 'uploading') {
-      this.setState({
-        isUploading: true,
-        uploadProgress: info.file.percent
-      });
+  async onUploadChange(info) {
+    const nextState = {};
+    switch (info.file.status) {
+      case 'uploading':
+        nextState.isUploading = true;
+        nextState.selectedFileList = [info.file];
+        break;
+      case 'done':
+        nextState.isUploading = false;
+        nextState.selectedFile = info.file;
+        nextState.selectedFileList = [info.file];
+        break;
+      default:
+        nextState.selectedFile = null;
+        nextState.selectedFileList = [];
     }
-
-    if (info.file.status === 'done') {
-      getBase64(info.file.originFileObj, async attachUrl => {
-        this.setState({
-          attachUrl,
-          attachType: info.file.type,
-          isUploading: false
-        });
-      });
-    }
+    this.setState(() => nextState);
   };
 
   onStepAdd(index) {
@@ -205,7 +225,6 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-
     return (
       <Row gutter={16}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
@@ -258,32 +277,12 @@ class JobCreate extends Component {
             <Form.Item label='Attachment'>
               <Upload
                 action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-                beforeUpload={beforeUpload}
                 className='job-attachment-upload'
-                listType='picture-card'
+                fileList={this.state.selectedFileList}
                 name='attachment'
                 onChange={this.onUploadChange}
-                showUploadList={false}
               >
-                {this.state.attachUrl && !this.state.isUploading
-                  ? <img src={this.state.attachUrl} alt='attachment' style={{ width: '20em', height: '8em', objectFit: 'contain' }} />
-                  : (
-                    <div>
-                      {this.state.isUploading ? <p>Please wait...</p> : <Icon type='upload' />}
-                      <div>{this.state.isUploading
-                        ? (
-                          <Progress
-                            percent={this.state.uploadProgress}
-                            showInfo={false}
-                            size='small'
-                            status='active'
-                            strokeColor='#3f51b5'
-                          />
-                        )
-                        : 'Upload'}
-                      </div>
-                    </div>
-                  )}
+                <Button icon='upload'>Upload</Button>
               </Upload>
             </Form.Item>
             <Form.Item label='Warning'>

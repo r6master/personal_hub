@@ -41,8 +41,7 @@ module.exports = app => {
 
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
     try {
-      console.log(path_to_profile_pic)
-      console.log(req.body.attachType)
+      console.log(req.body)
       // const new_job = await query.create_job(req.body);
 
       // req.body.steps.forEach(async ({ title, description, sequence, tasks }) => {
@@ -52,6 +51,7 @@ module.exports = app => {
 
       return res.status(201).send('Job successfully created');
     } catch (err) {
+      console.log(err)
       return res.status(400).send(err);
     }
   });
