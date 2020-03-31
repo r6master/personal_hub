@@ -71,9 +71,9 @@ const TaskItem = props => (
           onChange={info => {
             if (info.file.status === 'done') {
               console.log('file uploaded');
-              getBase64(info.file.originFileObj, async imageUrl => {
-                props.onTaskInputChange('imageUrl', imageUrl, props.index + 1, props.value);
-                props.onTaskInputChange('imageType', info.file.type, props.index + 1, props.value);
+              getBase64(info.file.originFileObj, async attachUrl => {
+                props.onTaskInputChange('attachUrl', attachUrl, props.index + 1, props.value);
+                props.onTaskInputChange('attachType', info.file.type, props.index + 1, props.value);
               });
             }
           }}

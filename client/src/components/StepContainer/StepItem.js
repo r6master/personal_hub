@@ -76,9 +76,9 @@ const StepItem = SortableElement(props => (
         onChange={info => {
           if (info.file.status === 'done') {
             console.log('file uploaded');
-            getBase64(info.file.originFileObj, async imageUrl => {
-              props.onStepInputChange('imageUrl', imageUrl, props.value);
-              props.onStepInputChange('imageType', info.file.type, props.value);
+            getBase64(info.file.originFileObj, async attachUrl => {
+              props.onStepInputChange('attachUrl', attachUrl, props.value);
+              props.onStepInputChange('attachType', info.file.type, props.value);
             });
           }
         }}

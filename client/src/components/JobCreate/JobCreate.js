@@ -17,11 +17,11 @@ class JobCreate extends Component {
     this.state = {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
-      imageUrl: null,
-      imageType: null,
+      attachUrl: null,
+      attachType: null,
       isSubmitting: false,
       isUploading: false,
-      steps: [{ sequence: 1, title: '', description: '', tasks: [], imageUrl: null, imageType: null }],
+      steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }],
       uploadProgress: 0
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -45,7 +45,7 @@ class JobCreate extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { imageUrl, imageType, steps } = this.state;
+        const { attachUrl, attachType, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
@@ -54,8 +54,8 @@ class JobCreate extends Component {
         }
 
         const formData = {
-          imageUrl,
-          imageType,
+          attachUrl,
+          attachType,
           job_name,
           job_description,
           type,
@@ -69,7 +69,7 @@ class JobCreate extends Component {
         try {
           await axios.post('/api/job', formData, authorizeRequest());
           this.props.form.resetFields();
-          this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [], imageUrl: null, imageType: null }] });
+          this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }] });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -88,10 +88,10 @@ class JobCreate extends Component {
     }
 
     if (info.file.status === 'done') {
-      getBase64(info.file.originFileObj, async imageUrl => {
+      getBase64(info.file.originFileObj, async attachUrl => {
         this.setState({
-          imageUrl,
-          imageType: info.file.type,
+          attachUrl,
+          attachType: info.file.type,
           isUploading: false
         });
       });
@@ -103,7 +103,7 @@ class JobCreate extends Component {
       activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], imageUrl: null, imageType: null },
+        { sequence: index + 2, title: '', description: '', tasks: [], attachUrl: null, attachType: null },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -126,7 +126,7 @@ class JobCreate extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', imageUrl: null, imageType: null },
+            { sequence: index + 1, title: '', description: '', attachUrl: null, attachType: null },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -265,8 +265,8 @@ class JobCreate extends Component {
                 onChange={this.onUploadChange}
                 showUploadList={false}
               >
-                {this.state.imageUrl && !this.state.isUploading
-                  ? <img src={this.state.imageUrl} alt='attachment' style={{ width: '20em', height: '8em', objectFit: 'contain' }} />
+                {this.state.attachUrl && !this.state.isUploading
+                  ? <img src={this.state.attachUrl} alt='attachment' style={{ width: '20em', height: '8em', objectFit: 'contain' }} />
                   : (
                     <div>
                       {this.state.isUploading ? <p>Please wait...</p> : <Icon type='upload' />}
