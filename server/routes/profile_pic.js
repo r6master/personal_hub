@@ -20,7 +20,7 @@ module.exports = app => {
       }
     }
 
-    const path_to_profile_pic = createImageFile(imageType, imageUrl, 'profile');
+    const path_to_profile_pic = createImageFile(imageType, imageUrl);
 
     try {
       await query.update_profile_pic(id, path_to_profile_pic);

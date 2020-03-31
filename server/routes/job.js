@@ -1,6 +1,5 @@
 const passport = require('passport');
 const query = require('../query');
-const createImageFile = require('../utils/createImageFile');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -42,7 +41,6 @@ module.exports = app => {
 
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
     try {
-      const path_to_profile_pic = createImageFile(req.body.attachType, req.body.attachUrl, 'attachment');
       console.log(path_to_profile_pic)
       console.log(req.body.attachType)
       // const new_job = await query.create_job(req.body);
