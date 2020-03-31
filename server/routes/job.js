@@ -1,5 +1,6 @@
 const passport = require('passport');
 const query = require('../query');
+const createFile = require('../utils/createFile');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -41,13 +42,20 @@ module.exports = app => {
 
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
     try {
-      console.log(req.body)
-      // const new_job = await query.create_job(req.body);
+      const new_job = await query.create_job(req.body);
+      const attach_url = await createFile(req.body.attachType, req.body.attachUrl, 'attachment');
+      await query.create_attachment('JOB', new_job.rows[0].id, attach_url, null);
 
-      // req.body.steps.forEach(async ({ title, description, sequence, tasks }) => {
-      //   const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence);
-      //   tasks.forEach(async ({ title, description, sequence }) => await query.create_task(new_step.rows[0].id, title, description, sequence));
-      // });
+      req.body.steps.forEach(async ({ title, description, sequence, tasks, attachUrl, attachType }) => {
+        const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence);
+        const attach_url = await createFile(attachType, attachUrl, 'attachment');
+        await query.create_attachment('STEP', new_step.rows[0].id, attach_url, sequence);
+        tasks.forEach(async ({ title, description, sequence, attachUrl, attachType }) => {
+          const new_task = await query.create_task(new_step.rows[0].id, title, description, sequence);
+          const attach_url = await createFile(attachType, attachUrl, 'attachment');
+          await query.create_attachment('TASK', new_task.rows[0].id, attach_url, sequence);
+        });
+      });
 
       return res.status(201).send('Job successfully created');
     } catch (err) {
@@ -79,6 +87,7 @@ module.exports = app => {
 
     try {
       await query.delete_job(id);
+      await query.delete_attachment(id);
       return res.status(200).send('Job successfully deleted');
     } catch (err) {
       return res.status(400).send(err);

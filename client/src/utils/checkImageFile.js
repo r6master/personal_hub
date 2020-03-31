@@ -1,11 +1,5 @@
 import { message } from 'antd';
 
-export const getBase64 = (file, callback) => {
-  const reader = new FileReader();
-  reader.addEventListener('load', () => callback(reader.result));
-  reader.readAsDataURL(file);
-}
-
 export const beforeUpload = file => {
   const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
   const isLt10M = file.size < 10000000;

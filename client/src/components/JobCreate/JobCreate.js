@@ -2,8 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Col, Row, Button, Form, Icon, Input, Radio, Select, Upload, Progress, message } from 'antd';
-import { getBase64, beforeUpload } from '../../utils/checkImageFile';
+import { Col, Row, Button, Form, Input, Radio, Select, Upload, message } from 'antd';
+import { getBase64 } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
@@ -85,11 +85,16 @@ class JobCreate extends Component {
                 type,
                 warning,
                 creator_id: id
-              }
-              , authorizeRequest());
+              },
+              authorizeRequest());
           }
           this.props.form.resetFields();
-          this.setState({ isSubmitting: false, steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }] });
+          this.setState({
+            isSubmitting: false,
+            selectedFile: null,
+            selectedFileList: [],
+            steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }]
+          });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });

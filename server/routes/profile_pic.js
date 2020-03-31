@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const passport = require('passport');
 const query = require('../query');
-const createImageFile = require('../utils/createImageFile');
+const createFile = require('../utils/createFile');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -20,7 +20,7 @@ module.exports = app => {
       }
     }
 
-    const path_to_profile_pic = createImageFile(imageType, imageUrl);
+    const path_to_profile_pic = createFile(imageType, imageUrl, 'profile');
 
     try {
       await query.update_profile_pic(id, path_to_profile_pic);

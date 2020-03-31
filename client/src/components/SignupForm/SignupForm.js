@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { Button, Form, Icon, Input, Upload, Progress } from 'antd';
-import { getBase64, beforeUpload } from '../../utils/checkImageFile';
+import { beforeUpload } from '../../utils/checkImageFile';
+import { getBase64 } from '../../utils/getBase64';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
