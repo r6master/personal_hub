@@ -72,7 +72,12 @@ const TaskItem = props => (
             }
           }}
         >
-          <Button icon='upload'>Upload</Button>
+          <Button
+            disabled={props.type === 'VIEW' && !props.isModifying}
+            icon='upload'
+          >
+            Upload
+          </Button>
         </Upload>
       </Form.Item>
     </Panel>

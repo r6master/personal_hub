@@ -23,7 +23,7 @@ class JobCreate extends Component {
       selectedFileList: [],
       isSubmitting: false,
       isUploading: false,
-      steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }],
+      steps: [],
       uploadProgress: 0
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -230,6 +230,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
+
     return (
       <Row gutter={16}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
@@ -311,44 +312,52 @@ class JobCreate extends Component {
           </Form>
         </Col>
         <Col className={styles.StepColumn} xs={24} sm={24} md={24} lg={15} xl={15}>
-          <div className={styles.PanelButtonContainer}>
-            <Button
-              className={styles.ExpandAllBtn}
-              icon='plus'
-              size='small'
-              onClick={this.onExpandAll}
-            >
-              Expand All
-            </Button>
-            <Button
-              icon='minus'
-              size='small'
-              onClick={this.onCollapseAll}
-            >
-              Collapse All
-            </Button>
-          </div>
-          <StepContainer
-            useDragHandle
-            activeStepKey={this.state.activeStepKey}
-            activeTaskKey={this.state.activeTaskKey}
-            distance={2}
-            getFieldDecorator={getFieldDecorator}
-            helperClass='is-dragging'
-            lockAxis='y'
-            onSortStart={this.onSortStart}
-            onSortEnd={this.onSortEnd}
-            onActiveStepKeyChange={this.onActiveStepKeyChange}
-            onActiveTaskKeyChange={this.onActiveTaskKeyChange}
-            onStepAdd={this.onStepAdd}
-            onStepDelete={this.onStepDelete}
-            onStepInputChange={this.onStepInputChange}
-            onTaskAdd={this.onTaskAdd}
-            onTaskDelete={this.onTaskDelete}
-            onTaskInputChange={this.onTaskInputChange}
-            steps={this.state.steps}
-            type='CREATE'
-          />
+          <p>Steps: {this.state.steps.length}</p>
+          {this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
+          {this.state.steps.length > 0
+            ? (
+              <>
+                <div className={styles.PanelButtonContainer}>
+                  <Button
+                    className={styles.ExpandAllBtn}
+                    icon='plus'
+                    size='small'
+                    onClick={this.onExpandAll}
+                  >
+                    Expand All
+                  </Button>
+                  <Button
+                    icon='minus'
+                    size='small'
+                    onClick={this.onCollapseAll}
+                  >
+                    Collapse All
+                  </Button>
+                </div>
+                <StepContainer
+                  useDragHandle
+                  activeStepKey={this.state.activeStepKey}
+                  activeTaskKey={this.state.activeTaskKey}
+                  distance={2}
+                  getFieldDecorator={getFieldDecorator}
+                  helperClass='is-dragging'
+                  lockAxis='y'
+                  onSortStart={this.onSortStart}
+                  onSortEnd={this.onSortEnd}
+                  onActiveStepKeyChange={this.onActiveStepKeyChange}
+                  onActiveTaskKeyChange={this.onActiveTaskKeyChange}
+                  onStepAdd={this.onStepAdd}
+                  onStepDelete={this.onStepDelete}
+                  onStepInputChange={this.onStepInputChange}
+                  onTaskAdd={this.onTaskAdd}
+                  onTaskDelete={this.onTaskDelete}
+                  onTaskInputChange={this.onTaskInputChange}
+                  steps={this.state.steps}
+                  type='CREATE'
+                />
+              </>
+            )
+            : null}
         </Col>
       </Row>
     );

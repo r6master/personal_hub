@@ -28,24 +28,18 @@ const StepItem = SortableElement(props => (
             props.onStepAdd();
           }}
         />
-        {props.steps.length === 1
-          ? null
-          : (
-            <>
-              <Divider type='vertical' />
-              <Button
-                disabled={props.type === 'VIEW' && !props.isModifying}
-                icon='minus'
-                shape='circle'
-                size='small'
-                type='danger'
-                onClick={e => {
-                  e.stopPropagation();
-                  props.onStepDelete();
-                }}
-              />
-            </>
-          )}
+        <Divider type='vertical' />
+        <Button
+          disabled={props.type === 'VIEW' && !props.isModifying}
+          icon='minus'
+          shape='circle'
+          size='small'
+          type='danger'
+          onClick={e => {
+            e.stopPropagation();
+            props.onStepDelete();
+          }}
+        />
       </>
     }
   >
@@ -78,7 +72,12 @@ const StepItem = SortableElement(props => (
           }
         }}
       >
-        <Button icon='upload'>Upload</Button>
+        <Button
+          disabled={props.type === 'VIEW' && !props.isModifying}
+          icon='upload'
+        >
+          Upload
+        </Button>
       </Upload>
     </Form.Item>
     <p>Tasks: {props.tasks.length}</p>

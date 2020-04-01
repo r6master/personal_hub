@@ -368,45 +368,53 @@ class JobView extends Component {
             {this.renderJobModifyForm(data)}
           </Col>
           <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={15} xl={15}>
-            <div className={styles.PanelButtonContainer}>
-              <Button
-                className={styles.ExpandAllBtn}
-                icon='plus'
-                size='small'
-                onClick={this.onExpandAll}
-              >
-                Expand All
-              </Button>
-              <Button
-                icon='minus'
-                size='small'
-                onClick={this.onCollapseAll}
-              >
-                Collapse All
-              </Button>
-            </div>
-            <StepContainer
-              useDragHandle
-              activeStepKey={this.state.activeStepKey}
-              activeTaskKey={this.state.activeTaskKey}
-              distance={2}
-              getFieldDecorator={this.props.form.getFieldDecorator}
-              helperClass='is-dragging'
-              isModifying={this.state.isModifying}
-              lockAxis='y'
-              onSortStart={this.onSortStart}
-              onSortEnd={this.onSortEnd}
-              onActiveStepKeyChange={this.onActiveStepKeyChange}
-              onActiveTaskKeyChange={this.onActiveTaskKeyChange}
-              onStepAdd={this.onStepAdd}
-              onStepDelete={this.onStepDelete}
-              onStepInputChange={this.onStepInputChange}
-              onTaskAdd={this.onTaskAdd}
-              onTaskDelete={this.onTaskDelete}
-              onTaskInputChange={this.onTaskInputChange}
-              steps={this.state.steps}
-              type='VIEW'
-            />
+            <p>Steps: {this.state.steps.length}</p>
+            {this.state.isModifying && this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
+            {this.state.steps.length > 0
+              ? (
+                <>
+                  <div className={styles.PanelButtonContainer}>
+                    <Button
+                      className={styles.ExpandAllBtn}
+                      icon='plus'
+                      size='small'
+                      onClick={this.onExpandAll}
+                    >
+                      Expand All
+                    </Button>
+                    <Button
+                      icon='minus'
+                      size='small'
+                      onClick={this.onCollapseAll}
+                    >
+                      Collapse All
+                    </Button>
+                  </div>
+                  <StepContainer
+                    useDragHandle
+                    activeStepKey={this.state.activeStepKey}
+                    activeTaskKey={this.state.activeTaskKey}
+                    distance={2}
+                    getFieldDecorator={this.props.form.getFieldDecorator}
+                    helperClass='is-dragging'
+                    isModifying={this.state.isModifying}
+                    lockAxis='y'
+                    onSortStart={this.onSortStart}
+                    onSortEnd={this.onSortEnd}
+                    onActiveStepKeyChange={this.onActiveStepKeyChange}
+                    onActiveTaskKeyChange={this.onActiveTaskKeyChange}
+                    onStepAdd={this.onStepAdd}
+                    onStepDelete={this.onStepDelete}
+                    onStepInputChange={this.onStepInputChange}
+                    onTaskAdd={this.onTaskAdd}
+                    onTaskDelete={this.onTaskDelete}
+                    onTaskInputChange={this.onTaskInputChange}
+                    steps={this.state.steps}
+                    type='VIEW'
+                  />
+                </>
+              )
+              : null}
           </Col>
         </Row>
       </div>
