@@ -61,16 +61,18 @@ const StepItem = SortableElement(props => (
     </Form.Item>
     <Form.Item label='Attachment'>
       <Upload
-        action='https://www.mocky.io/v2/5e43befc31000024413b0133'
         multiple
+        action='https://www.mocky.io/v2/5e43befc31000024413b0133'
         fileList={props.attach}
         onChange={async info => {
           if (info.file.status === 'uploading') {
+            props.onUploadStart();
             props.onStepAttachChange(info.fileList, props.value);
           }
 
           if (info.file.status === 'done') {
             const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+            props.onUploadEnd();
             props.onStepAttachChange(attach, props.value);
           }
         }}
@@ -116,6 +118,8 @@ const StepItem = SortableElement(props => (
         onTaskAdd={props.onTaskAdd}
         onTaskDelete={props.onTaskDelete}
         onTaskInputChange={props.onTaskInputChange}
+        onUploadStart={props.onUploadStart}
+        onUploadEnd={props.onUploadEnd}
         sequence={sequence}
         tasks={props.tasks}
         title={title}

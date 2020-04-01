@@ -38,6 +38,8 @@ class JobCreate extends Component {
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
     this.onTaskInputChange = this.onTaskInputChange.bind(this);
+    this.onUploadStart = this.onUploadStart.bind(this);
+    this.onUploadEnd = this.onUploadEnd.bind(this);
   }
 
   onFormSubmit(e) {
@@ -54,7 +56,7 @@ class JobCreate extends Component {
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
+        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
 
         const formData = {
           attach,
@@ -84,6 +86,14 @@ class JobCreate extends Component {
         }
       }
     });
+  }
+
+  onUploadStart() {
+    this.setState({ isUploading: true });
+  }
+
+  onUploadEnd() {
+    this.setState({ isUploading: false });
   }
 
   onStepAdd(index) {
@@ -275,8 +285,14 @@ class JobCreate extends Component {
                 action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                 multiple
                 onChange={info => {
+                  if (info.file.status === 'uploading') {
+                    this.setState({ isUploading: true });
+                  }
                   if (info.file.status === 'done') {
-                    this.setState({ selectedFileList: [...this.state.selectedFileList, info.file] })
+                    this.setState({
+                      isUploading: false,
+                      selectedFileList: [...this.state.selectedFileList, info.file]
+                    });
                   }
                 }}
                 onRemove={file => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== file.uid) })}
@@ -294,7 +310,7 @@ class JobCreate extends Component {
               )}
             </Form.Item>
             <Button
-              disabled={!isFieldsTouched()}
+              disabled={!isFieldsTouched() || this.state.isUploading}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
@@ -347,6 +363,8 @@ class JobCreate extends Component {
                   onTaskAdd={this.onTaskAdd}
                   onTaskDelete={this.onTaskDelete}
                   onTaskInputChange={this.onTaskInputChange}
+                  onUploadStart={this.onUploadStart}
+                  onUploadEnd={this.onUploadEnd}
                   steps={this.state.steps}
                   type='CREATE'
                 />

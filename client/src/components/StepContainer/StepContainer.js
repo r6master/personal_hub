@@ -35,6 +35,8 @@ const StepContainer = SortableContainer(props => (
         onTaskAdd={props.onTaskAdd}
         onTaskDelete={props.onTaskDelete}
         onTaskInputChange={props.onTaskInputChange}
+        onUploadStart={props.onUploadStart}
+        onUploadEnd={props.onUploadEnd}
       />
     ))}
   </Collapse>
