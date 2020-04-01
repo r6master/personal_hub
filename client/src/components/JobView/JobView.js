@@ -40,6 +40,8 @@ class JobView extends Component {
     this.onActiveTaskKeyChange = this.onActiveTaskKeyChange.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
+    this.onStepAttachChange = this.onStepAttachChange.bind(this);
+    this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
@@ -179,6 +181,35 @@ class JobView extends Component {
             ? {
               ...task,
               [type]: value
+            }
+            : task)
+        }
+        : step)
+    }));
+  }
+
+  onStepAttachChange(fileList, sequence) {
+    this.setState(prevState => ({
+      isModifyingSteps: true,
+      steps: prevState.steps.map(step => step.sequence === sequence
+        ? {
+          ...step,
+          attach: fileList
+        }
+        : step)
+    }));
+  }
+
+  onTaskAttachChange(fileList, taskSequence, stepSequence) {
+    this.setState(prevState => ({
+      isModifyingSteps: true,
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [...step.tasks].map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              attach: fileList
             }
             : task)
         }
@@ -326,7 +357,7 @@ class JobView extends Component {
             }}
             onRemove={file => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== file.uid) })}
           >
-            <Button icon='upload'>Upload</Button>
+            <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
           </Upload>
         </Form.Item>
         <Form.Item label='Warning'>
@@ -419,13 +450,15 @@ class JobView extends Component {
                     helperClass='is-dragging'
                     isModifying={this.state.isModifying}
                     lockAxis='y'
-                    onSortStart={this.onSortStart}
-                    onSortEnd={this.onSortEnd}
                     onActiveStepKeyChange={this.onActiveStepKeyChange}
                     onActiveTaskKeyChange={this.onActiveTaskKeyChange}
+                    onSortStart={this.onSortStart}
+                    onSortEnd={this.onSortEnd}
                     onStepAdd={this.onStepAdd}
                     onStepDelete={this.onStepDelete}
+                    onStepAttachChange={this.onStepAttachChange}
                     onStepInputChange={this.onStepInputChange}
+                    onTaskAttachChange={this.onTaskAttachChange}
                     onTaskAdd={this.onTaskAdd}
                     onTaskDelete={this.onTaskDelete}
                     onTaskInputChange={this.onTaskInputChange}

@@ -63,15 +63,20 @@ const StepItem = SortableElement(props => (
       <Upload
         action='https://www.mocky.io/v2/5e43befc31000024413b0133'
         multiple
+        fileList={props.attach}
         onChange={async info => {
+          if (info.file.status === 'uploading') {
+            props.onStepAttachChange(info.fileList, props.value);
+          }
+
           if (info.file.status === 'done') {
-            const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
-            props.onStepInputChange('attach', attach, props.value);
+            const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+            props.onStepAttachChange(attach, props.value);
           }
         }}
         onRemove={file => {
           const newAttach = props.attach.filter(({ uid }) => uid !== file.uid);
-          props.onStepInputChange('attach', newAttach, props.value);
+          props.onStepAttachChange(newAttach, props.value);
         }}
       >
         <Button
@@ -107,6 +112,7 @@ const StepItem = SortableElement(props => (
         isModifying={props.isModifying}
         key={i}
         onActiveTaskKeyChange={props.onActiveTaskKeyChange}
+        onTaskAttachChange={props.onTaskAttachChange}
         onTaskAdd={props.onTaskAdd}
         onTaskDelete={props.onTaskDelete}
         onTaskInputChange={props.onTaskInputChange}

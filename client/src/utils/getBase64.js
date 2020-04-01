@@ -5,8 +5,12 @@ export const getBase64Sync = (file, callback) => {
 }
 
 export const getBase64Async = file => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
-  reader.onload = () => resolve(reader.result);
-  reader.onerror = err => reject(err);
+  if (file) {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = err => reject(err);
+  }
+
+  return false;
 });

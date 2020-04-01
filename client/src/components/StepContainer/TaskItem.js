@@ -64,15 +64,20 @@ const TaskItem = props => (
         <Upload
           action='https://www.mocky.io/v2/5e43befc31000024413b0133'
           multiple
+          fileList={props.attach}
           onChange={async info => {
+            if (info.file.status === 'uploading') {
+              props.onTaskAttachChange(info.fileList, props.index + 1, props.value);
+            }
+
             if (info.file.status === 'done') {
-              const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
-              props.onTaskInputChange('attach', attach, props.index + 1, props.value);
+              const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+              props.onTaskAttachChange(attach, props.index + 1, props.value);
             }
           }}
           onRemove={file => {
             const newAttach = props.attach.filter(({ uid }) => uid !== file.uid);
-            props.onTaskInputChange('attach', newAttach, props.index + 1, props.value);
+            props.onTaskAttachChange(newAttach, props.index + 1, props.value);
           }}
         >
           <Button

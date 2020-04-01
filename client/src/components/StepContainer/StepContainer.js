@@ -28,8 +28,10 @@ const StepContainer = SortableContainer(props => (
         value={sequence}
         onStepAdd={() => props.onStepAdd(index)}
         onStepDelete={() => props.onStepDelete(index)}
+        onStepAttachChange={props.onStepAttachChange}
         onStepInputChange={props.onStepInputChange}
         onActiveTaskKeyChange={props.onActiveTaskKeyChange}
+        onTaskAttachChange={props.onTaskAttachChange}
         onTaskAdd={props.onTaskAdd}
         onTaskDelete={props.onTaskDelete}
         onTaskInputChange={props.onTaskInputChange}

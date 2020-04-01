@@ -32,6 +32,8 @@ class JobCreate extends Component {
     this.onActiveTaskKeyChange = this.onActiveTaskKeyChange.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
+    this.onStepAttachChange = this.onStepAttachChange.bind(this);
+    this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
@@ -154,6 +156,33 @@ class JobCreate extends Component {
             ? {
               ...task,
               [type]: value
+            }
+            : task)
+        }
+        : step)
+    }));
+  }
+
+  onStepAttachChange(fileList, sequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === sequence
+        ? {
+          ...step,
+          attach: fileList
+        }
+        : step)
+    }));
+  }
+
+  onTaskAttachChange(fileList, taskSequence, stepSequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [...step.tasks].map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              attach: fileList
             }
             : task)
         }
@@ -306,13 +335,15 @@ class JobCreate extends Component {
                   getFieldDecorator={getFieldDecorator}
                   helperClass='is-dragging'
                   lockAxis='y'
-                  onSortStart={this.onSortStart}
-                  onSortEnd={this.onSortEnd}
                   onActiveStepKeyChange={this.onActiveStepKeyChange}
                   onActiveTaskKeyChange={this.onActiveTaskKeyChange}
+                  onSortStart={this.onSortStart}
+                  onSortEnd={this.onSortEnd}
                   onStepAdd={this.onStepAdd}
                   onStepDelete={this.onStepDelete}
+                  onStepAttachChange={this.onStepAttachChange}
                   onStepInputChange={this.onStepInputChange}
+                  onTaskAttachChange={this.onTaskAttachChange}
                   onTaskAdd={this.onTaskAdd}
                   onTaskDelete={this.onTaskDelete}
                   onTaskInputChange={this.onTaskInputChange}
