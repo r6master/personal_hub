@@ -67,7 +67,7 @@ class JobCreate extends Component {
 
         try {
           if (selectedFileList.length > 0) {
-            const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, type }) => ({ url: await getBase64Async(originFileObj), type })));
+            const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
             formData = {
               attach,
               company_id,
@@ -264,6 +264,7 @@ class JobCreate extends Component {
                     this.setState({ selectedFileList: [...this.state.selectedFileList, info.file] })
                   }
                 }}
+                onRemove={file => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== file.uid) })}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>

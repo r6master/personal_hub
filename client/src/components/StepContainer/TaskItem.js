@@ -66,9 +66,13 @@ const TaskItem = props => (
           multiple
           onChange={async info => {
             if (info.file.status === 'done') {
-              const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type }) => ({ url: await getBase64Async(originFileObj), type })));
+              const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
               props.onTaskInputChange('attach', attach, props.index + 1, props.value);
             }
+          }}
+          onRemove={file => {
+            const newAttach = props.attach.filter(({ uid }) => uid !== file.uid);
+            props.onTaskInputChange('attach', newAttach, props.index + 1, props.value);
           }}
         >
           <Button

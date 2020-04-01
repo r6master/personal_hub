@@ -65,9 +65,13 @@ const StepItem = SortableElement(props => (
         multiple
         onChange={async info => {
           if (info.file.status === 'done') {
-            const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type }) => ({ url: await getBase64Async(originFileObj), type })));
+            const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
             props.onStepInputChange('attach', attach, props.value);
           }
+        }}
+        onRemove={file => {
+          const newAttach = props.attach.filter(({ uid }) => uid !== file.uid);
+          props.onStepInputChange('attach', newAttach, props.value);
         }}
       >
         <Button
@@ -94,9 +98,10 @@ const StepItem = SortableElement(props => (
         </Button>
       )
       : null}
-    {props.tasks.map(({ sequence, title, description }, i) => (
+    {props.tasks.map(({ sequence, title, description, attach }, i) => (
       <TaskItem
         activeTaskKey={props.activeTaskKey}
+        attach={attach}
         description={description}
         index={i}
         isModifying={props.isModifying}
