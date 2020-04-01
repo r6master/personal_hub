@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import { Avatar, Button, Icon, Upload, Progress, Popconfirm, Tooltip } from 'antd';
 import { beforeUpload } from '../../utils/checkImageFile';
-import { getBase64 } from '../../utils/getBase64';
+import { getBase64Sync } from '../../utils/getBase64';
 import { fetchCurrentUserData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Profile.module.css';
@@ -25,7 +25,7 @@ class Profile extends Component {
     }
 
     if (info.file.status === 'done') {
-      getBase64(info.file.originFileObj, async imageUrl => {
+      getBase64Sync(info.file.originFileObj, async imageUrl => {
         await axios.post('/api/profile_pic', { id, imageUrl, profile_pic, imageType: info.file.type }, authorizeRequest());
         this.setState({
           isUploading: false,

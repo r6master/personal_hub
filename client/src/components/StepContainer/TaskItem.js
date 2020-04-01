@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, Collapse, Divider, Form, Icon, Input, Upload } from 'antd';
-import { getBase64 } from '../../utils/getBase64';
+import { getBase64Async } from '../../utils/getBase64';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
@@ -63,18 +63,19 @@ const TaskItem = props => (
       <Form.Item label='Attachment'>
         <Upload
           action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-          onChange={info => {
+          multiple
+          onChange={async info => {
             if (info.file.status === 'done') {
-              getBase64(info.file.originFileObj, async attachUrl => {
-                props.onTaskInputChange('attachUrl', attachUrl, props.index + 1, props.value);
-                props.onTaskInputChange('attachType', info.file.type, props.index + 1, props.value);
-              });
+              const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type }) => ({ url: await getBase64Async(originFileObj), type })));
+              props.onTaskInputChange('attach', attach, props.index + 1, props.value);
             }
           }}
         >
           <Button
+            ghost
             disabled={props.type === 'VIEW' && !props.isModifying}
             icon='upload'
+            type='primary'
           >
             Upload
           </Button>

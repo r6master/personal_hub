@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { Button, Form, Icon, Input, Upload, Progress } from 'antd';
 import { beforeUpload } from '../../utils/checkImageFile';
-import { getBase64 } from '../../utils/getBase64';
+import { getBase64Sync } from '../../utils/getBase64';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
@@ -79,7 +79,7 @@ class SignupForm extends Component {
     }
 
     if (info.file.status === 'done') {
-      getBase64(info.file.originFileObj, imageUrl => (
+      getBase64Sync(info.file.originFileObj, imageUrl => (
         this.setState({
           imageUrl,
           imageType: info.file.type,

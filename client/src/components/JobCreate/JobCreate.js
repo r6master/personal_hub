@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Col, Row, Button, Form, Input, Radio, Select, Upload, message } from 'antd';
-import { getBase64 } from '../../utils/getBase64';
+import { getBase64Async } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
@@ -29,7 +29,6 @@ class JobCreate extends Component {
     this.onCollapseAll = this.onCollapseAll.bind(this);
     this.onExpandAll = this.onExpandAll.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
-    this.onUploadChange = this.onUploadChange.bind(this);
     this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
     this.onActiveStepKeyChange = this.onActiveStepKeyChange.bind(this);
@@ -46,10 +45,20 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        this.setState({ isSubmitting: true });
-        const { selectedFile, steps } = this.state;
+        // this.setState({ isSubmitting: true });
+        const { selectedFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
+        let formData = {
+          company_id,
+          job_name,
+          job_description,
+          privacy_level,
+          steps,
+          type,
+          warning,
+          creator_id: id
+        };
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -57,44 +66,29 @@ class JobCreate extends Component {
         }
 
         try {
-          if (selectedFile) {
-            getBase64(selectedFile.originFileObj, async attachUrl => {
-              await axios.post('/api/job',
-                {
-                  attachUrl,
-                  company_id,
-                  job_name,
-                  job_description,
-                  privacy_level,
-                  steps,
-                  type,
-                  warning,
-                  attachType: selectedFile.type,
-                  creator_id: id
-                },
-                authorizeRequest());
-            });
-          } else {
-            await axios.post('/api/job',
-              {
-                company_id,
-                job_name,
-                job_description,
-                privacy_level,
-                steps,
-                type,
-                warning,
-                creator_id: id
-              },
-              authorizeRequest());
+          if (selectedFileList.length > 0) {
+            const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, type }) => ({ url: await getBase64Async(originFileObj), type })));
+            formData = {
+              attach,
+              company_id,
+              job_name,
+              job_description,
+              privacy_level,
+              steps,
+              type,
+              warning,
+              creator_id: id
+            }
           }
-          this.props.form.resetFields();
-          this.setState({
-            isSubmitting: false,
-            selectedFile: null,
-            selectedFileList: [],
-            steps: [{ sequence: 1, title: '', description: '', tasks: [], attachUrl: null, attachType: null }]
-          });
+          console.log(formData);
+          // await axios.post('/api/job', formData, authorizeRequest());
+          // this.props.form.resetFields();
+          // this.setState({
+          //   isSubmitting: false,
+          //   selectedFile: null,
+          //   selectedFileList: [],
+          //   steps: [{ sequence: 1, title: '', description: '', tasks: [], attach: [] }]
+          // });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -104,31 +98,12 @@ class JobCreate extends Component {
     });
   }
 
-  async onUploadChange(info) {
-    const nextState = {};
-    switch (info.file.status) {
-      case 'uploading':
-        nextState.isUploading = true;
-        nextState.selectedFileList = [info.file];
-        break;
-      case 'done':
-        nextState.isUploading = false;
-        nextState.selectedFile = info.file;
-        nextState.selectedFileList = [info.file];
-        break;
-      default:
-        nextState.selectedFile = null;
-        nextState.selectedFileList = [];
-    }
-    this.setState(() => nextState);
-  };
-
   onStepAdd(index) {
     this.setState({
       activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attachUrl: null, attachType: null },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [] },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -151,7 +126,7 @@ class JobCreate extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attachUrl: null, attachType: null },
+            { sequence: index + 1, title: '', description: '', attach: [] },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -283,10 +258,12 @@ class JobCreate extends Component {
             <Form.Item label='Attachment'>
               <Upload
                 action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-                className='job-attachment-upload'
-                fileList={this.state.selectedFileList}
-                name='attachment'
-                onChange={this.onUploadChange}
+                multiple
+                onChange={info => {
+                  if (info.file.status === 'done') {
+                    this.setState({ selectedFileList: [...this.state.selectedFileList, info.file] })
+                  }
+                }}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>

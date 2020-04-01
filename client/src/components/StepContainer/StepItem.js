@@ -2,7 +2,7 @@ import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Input, Upload } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
-import { getBase64 } from '../../utils/getBase64';
+import { getBase64Async } from '../../utils/getBase64';
 import TaskItem from './TaskItem';
 import styles from './StepContainer.module.css';
 
@@ -62,19 +62,19 @@ const StepItem = SortableElement(props => (
     <Form.Item label='Attachment'>
       <Upload
         action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-        name='attachment'
-        onChange={info => {
+        multiple
+        onChange={async info => {
           if (info.file.status === 'done') {
-            getBase64(info.file.originFileObj, async attachUrl => {
-              props.onStepInputChange('attachUrl', attachUrl, props.value);
-              props.onStepInputChange('attachType', info.file.type, props.value);
-            });
+            const attach = await Promise.all(info.fileList.map(async ({ originFileObj, type }) => ({ url: await getBase64Async(originFileObj), type })));
+            props.onStepInputChange('attach', attach, props.value);
           }
         }}
       >
         <Button
+          ghost
           disabled={props.type === 'VIEW' && !props.isModifying}
           icon='upload'
+          type='primary'
         >
           Upload
         </Button>
