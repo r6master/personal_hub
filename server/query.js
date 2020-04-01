@@ -203,9 +203,7 @@ const query = {
   `, [id]),
   delete_job: id => pool.query('DELETE FROM job WHERE id = $1', [id]),
   delete_step: id => pool.query('DELETE FROM step WHERE job_id = $1', [id]),
-  modify_job: ({ job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id }) => pool.query('UPDATE job SET title = $1, description = $2, company_id = $3, privacy_level = $4, product_l1 = $5, product_l2 = $6, product_l3 = $7, product_l4 = $8, type = $9, warning = $10 WHERE id = $11', [job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id]),
-  create_attachment: (parent_type, parent_id, url, sequence) => pool.query('INSERT INTO attach (parent_type, parent_id, url, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [parent_type, parent_id, url, sequence]),
-  delete_attachment: parent_id => pool.query('DELETE FROM attach WHERE parent_id = $1', [parent_id])
+  modify_job: ({ job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id }) => pool.query('UPDATE job SET title = $1, description = $2, company_id = $3, privacy_level = $4, product_l1 = $5, product_l2 = $6, product_l3 = $7, product_l4 = $8, type = $9, warning = $10 WHERE id = $11', [job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id])
 };
 
 module.exports = query;

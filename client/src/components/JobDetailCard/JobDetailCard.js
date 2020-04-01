@@ -20,6 +20,7 @@ class JobDetailCard extends Component {
   handleOnOk() {
     this.setState({ deleteJobModalVisible: false });
     this.props.resetJobData();
+    this.props.onRowSelect(null);
   }
 
   handleOnCancel() {

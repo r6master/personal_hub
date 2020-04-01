@@ -27,7 +27,7 @@ class JobList extends Component {
           />
         </Col>
         <Col xl={6} lg={8} md={8} sm={12} xs={24} className={styles.JobDetailCard}>
-          <JobDetailCard />
+          <JobDetailCard onRowSelect={this.handleOnRowSelect} />
         </Col>
       </Row>
     );
