@@ -2,12 +2,13 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Radio, Result } from 'antd';
+import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import StepContainer from '../StepContainer';
 import Loader from '../Loader';
 import { fetchJobData } from '../../actions';
+import { getBase64Async } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -27,6 +28,7 @@ class JobView extends Component {
       isModifying: false,
       isModifyingSteps: false,
       jobNotFound: false,
+      selectedFileList: [],
       steps: []
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -64,8 +66,8 @@ class JobView extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        this.setState({ isSubmitting: true });
-        const { steps } = this.state;
+        // this.setState({ isSubmitting: true });
+        const { selectedFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
 
@@ -73,7 +75,10 @@ class JobView extends Component {
           return message.error('One or more step and/or task titles are empty');
         }
 
+        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
+
         const formData = {
+          attach,
           job_name,
           job_description,
           type,
@@ -86,8 +91,9 @@ class JobView extends Component {
         };
 
         try {
-          await axios.put('/api/job', formData, authorizeRequest());
-          this.setState({ isModifying: false, isSubmitting: false });
+          console.log(formData)
+          // await axios.put('/api/job', formData, authorizeRequest());
+          // this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -103,7 +109,7 @@ class JobView extends Component {
       isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [] },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [] },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -128,7 +134,7 @@ class JobView extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '' },
+            { sequence: index + 1, title: '', description: '', attach: [] },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -308,6 +314,20 @@ class JobView extends Component {
               <Option value='GROUP'>GROUP</Option>
             </Select>
           )}
+        </Form.Item>
+        <Form.Item label='Attachment'>
+          <Upload
+            action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+            multiple
+            onChange={info => {
+              if (info.file.status === 'done') {
+                this.setState({ selectedFileList: [...this.state.selectedFileList, info.file] })
+              }
+            }}
+            onRemove={file => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== file.uid) })}
+          >
+            <Button icon='upload'>Upload</Button>
+          </Upload>
         </Form.Item>
         <Form.Item label='Warning'>
           {getFieldDecorator('warning', {

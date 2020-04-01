@@ -17,12 +17,9 @@ class JobCreate extends Component {
     this.state = {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
-      attachUrl: null,
-      attachType: null,
-      selectedFile: null,
-      selectedFileList: [],
       isSubmitting: false,
       isUploading: false,
+      selectedFileList: [],
       steps: [],
       uploadProgress: 0
     };
@@ -49,7 +46,16 @@ class JobCreate extends Component {
         const { selectedFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { job_name, job_description, privacy_level, type, warning } = value;
-        let formData = {
+
+        if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
+          this.setState({ isSubmitting: false });
+          return message.error('One or more step and/or task titles are empty');
+        }
+
+        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
+
+        const formData = {
+          attach,
           company_id,
           job_name,
           job_description,
@@ -60,32 +66,12 @@ class JobCreate extends Component {
           creator_id: id
         };
 
-        if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
-          this.setState({ isSubmitting: false });
-          return message.error('One or more step and/or task titles are empty');
-        }
-
         try {
-          if (selectedFileList.length > 0) {
-            const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, type, uid }) => ({ url: await getBase64Async(originFileObj), type, uid })));
-            formData = {
-              attach,
-              company_id,
-              job_name,
-              job_description,
-              privacy_level,
-              steps,
-              type,
-              warning,
-              creator_id: id
-            }
-          }
           console.log(formData);
           // await axios.post('/api/job', formData, authorizeRequest());
           // this.props.form.resetFields();
           // this.setState({
           //   isSubmitting: false,
-          //   selectedFile: null,
           //   selectedFileList: [],
           //   steps: [{ sequence: 1, title: '', description: '', tasks: [], attach: [] }]
           // });
