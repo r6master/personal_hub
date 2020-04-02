@@ -44,10 +44,26 @@ module.exports = app => {
     try {
       const new_job = await query.create_job(req.body);
 
-      req.body.steps.forEach(async ({ title, description, sequence, tasks, attachUrl, attachType }) => {
-        const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence);
-        tasks.forEach(async ({ title, description, sequence, attachUrl, attachType }) => {
-          await query.create_task(new_step.rows[0].id, title, description, sequence);
+      req.body.attach.forEach(async ({ name, type, url }) => {
+        const path_to_file = createFile(type, url, 'resource');
+        const resource = await query.create_resource(name, type, '', path_to_file);
+        await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
+      });
+
+      req.body.steps.forEach(async ({ title, description, sequence, tasks, expected_time, attach }) => {
+        const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence, expected_time);
+        attach.forEach(async ({ name, type, url }) => {
+          const path_to_file = createFile(type, url, 'resource');
+          const resource = await query.create_resource(name, type, '', path_to_file);
+          await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
+        });
+        tasks.forEach(async ({ type, title, description, sequence, expected_time, attach }) => {
+          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
+          attach.forEach(async ({ name, type, url }) => {
+            const path_to_file = createFile(type, url, 'resource');
+            const resource = await query.create_resource(name, type, '', path_to_file);
+            await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
+          });
         });
       });
 

@@ -46,10 +46,10 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        // this.setState({ isSubmitting: true });
+        this.setState({ isSubmitting: true });
         const { selectedFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { job_name, job_description, privacy_level, type, warning } = value;
+        const { title, description, privacy_level, type, warning } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -61,24 +61,27 @@ class JobCreate extends Component {
         const formData = {
           attach,
           company_id,
-          job_name,
-          job_description,
+          title,
+          description,
           privacy_level,
           steps,
           type,
           warning,
-          creator_id: id
+          creator_id: id,
+          report_type: 'MULTIPLE',
+          time_updated: new Date().toUTCString(),
+          version: 0.1
         };
 
         try {
           console.log(formData);
-          // await axios.post('/api/job', formData, authorizeRequest());
-          // this.props.form.resetFields();
-          // this.setState({
-          //   isSubmitting: false,
-          //   selectedFileList: [],
-          //   steps: [{ sequence: 1, title: '', description: '', tasks: [], attach: [] }]
-          // });
+          await axios.post('/api/job', formData, authorizeRequest());
+          this.props.form.resetFields();
+          this.setState({
+            isSubmitting: false,
+            selectedFileList: [],
+            steps: []
+          });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -101,7 +104,7 @@ class JobCreate extends Component {
       activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [] },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 10 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -124,7 +127,7 @@ class JobCreate extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attach: [] },
+            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE', expected_time: 10 },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -236,7 +239,7 @@ class JobCreate extends Component {
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
-              {getFieldDecorator('job_name', {
+              {getFieldDecorator('title', {
                 rules: [{ required: true, message: 'Job name is required' }]
               })(
                 <Input
@@ -246,7 +249,7 @@ class JobCreate extends Component {
               )}
             </Form.Item>
             <Form.Item label='Description'>
-              {getFieldDecorator('job_description')(
+              {getFieldDecorator('description')(
                 <TextArea
                   className={styles.Input}
                   type='text'
