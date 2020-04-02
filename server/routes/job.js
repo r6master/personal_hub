@@ -25,17 +25,18 @@ module.exports = app => {
   app.get('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       const job = await query.get_job_by_id(req.query.id);
-      const step_list = await query.get_step_list();
-      const task_list = await query.get_task_list();
+      const steps = await query.get_step_by_id(req.query.id);
+      const task_list = await query.get_detailed_task_list();
       const data = {
         ...job.rows[0],
-        steps: step_list.rows.filter(({ job_id }) => job_id === job.rows[0].id).sort((a, b) => a.sequence - b.sequence).map(step => ({
+        steps: steps.rows.sort((a, b) => a.sequence - b.sequence).map(step => ({
           ...step,
           tasks: task_list.rows.filter(({ step_id }) => step_id === step.id).sort((a, b) => a.sequence - b.sequence)
         }))
       };
       return res.status(200).send(data);
     } catch (err) {
+      console.log(err)
       return res.status(400).send(err);
     }
   });

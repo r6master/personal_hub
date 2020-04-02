@@ -377,6 +377,11 @@ class JobView extends Component {
           >
             <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
           </Upload>
+          <img
+            alt='attachment'
+            src={`/resource/${data.attach_url}`}
+            style={{ width: 200 }}
+          />
         </Form.Item>
         <Form.Item label='Warning'>
           {getFieldDecorator('warning', {
@@ -402,24 +407,24 @@ class JobView extends Component {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
 
-    if (this.state.jobNotFound) {
-      return (
-        <Result
-          status='error'
-          title='Access Denied'
-          subTitle='You do not have access to this job. Please go back to the list'
-          extra={
-            <Button
-              type='primary'
-              icon='arrow-left'
-              onClick={() => this.props.history.push('/job/list')}
-            >
-              Back to List
-            </Button>
-          }
-        />
-      );
-    }
+    // if (this.state.jobNotFound) {
+    //   return (
+    //     <Result
+    //       status='error'
+    //       title='Access Denied'
+    //       subTitle='You do not have access to this job. Please go back to the list'
+    //       extra={
+    //         <Button
+    //           type='primary'
+    //           icon='arrow-left'
+    //           onClick={() => this.props.history.push('/job/list')}
+    //         >
+    //           Back to List
+    //         </Button>
+    //       }
+    //     />
+    //   );
+    // }
 
     return (
       <div>

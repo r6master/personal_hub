@@ -91,6 +91,14 @@ const TaskItem = props => (
             Upload
           </Button>
         </Upload>
+        {props.attachUrl
+          ? (
+            <img
+              alt='attachment'
+              src={`/resource/${props.attachUrl}`}
+              style={{ width: 200 }}
+            />
+          ) : null}
       </Form.Item>
     </Panel>
   </Collapse>

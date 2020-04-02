@@ -74,7 +74,6 @@ class JobCreate extends Component {
         };
 
         try {
-          console.log(formData);
           await axios.post('/api/job', formData, authorizeRequest());
           this.props.form.resetFields();
           this.setState({

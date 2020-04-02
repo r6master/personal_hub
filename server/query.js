@@ -196,7 +196,60 @@ const query = {
   get_job_list: () => job_manager_pool.query('SELECT * FROM job'),
   get_step_list: () => job_manager_pool.query('SELECT * FROM step'),
   get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
-  get_job_by_id: id => job_manager_pool.query('SELECT * FROM job WHERE id = $1', [id]),
+  // get_job_by_id: id => job_manager_pool.query('SELECT * FROM job WHERE id = $1', [id]),
+  get_job_by_id: id => job_manager_pool.query(`
+    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.privacy_level,
+      WN.description,
+      ST.step_count, ST.job_time,
+      JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
+    FROM job AS JB
+    LEFT OUTER JOIN warning AS WN
+    ON JB.id = WN.job_id
+    LEFT OUTER JOIN (
+      SELECT max(job_id) AS job_id, count(id) AS step_count, sum(expected_time) AS job_time
+      FROM step
+      WHERE job_id = $1--$1
+      GROUP BY job_id
+    ) AS ST
+    ON JB.id = ST.job_id
+    LEFT OUTER JOIN (
+      SELECT ATT.job_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type, 
+        RS.description AS attach_desc, RS.url AS attach_url
+      FROM job_attach AS ATT
+      INNER JOIN resource AS RS
+      ON ATT.content_id = RS.id
+    ) AS JR
+    ON JB.id = JR.job_id
+    WHERE JB.id = $1
+  `, [id]),
+  get_step_by_id: id => job_manager_pool.query(`
+    SELECT ST.id, ST.title, ST.description, ST.expected_time, ST.sequence, SR.*
+    FROM step AS ST
+    LEFT OUTER JOIN job AS JB ON JB.id = ST.job_id
+    LEFT OUTER JOIN (
+      SELECT ATT.step_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
+        RS.description AS attach_desc, RS.url AS attach_url
+      FROM step_attach AS ATT
+      INNER JOIN resource AS RS
+      ON ATT.content_id = RS.id
+    ) AS SR
+    ON ST.id = SR.step_id
+    WHERE JB.id = $1
+  `, [id]),
+  get_detailed_task_list: () => job_manager_pool.query(`
+    SELECT TA.id, TA.type, TA.title, TA.description, TA.expected_time, TA.step_id, TR.*
+    FROM task AS TA
+    LEFT OUTER JOIN step AS ST ON ST.id = TA.step_id
+    LEFT OUTER JOIN (
+      SELECT ATT.task_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
+        RS.description AS attach_desc, RS.url AS attach_url
+      FROM task_attach AS ATT
+      INNER JOIN resource AS RS
+      ON ATT.content_id = RS.id
+    ) AS TR
+    ON TA.id = TR.task_id
+    ORDER BY TA.sequence
+  `),
   create_job: ({ title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type }) => job_manager_pool.query('INSERT INTO job (title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *', [title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type]),
   create_step: (job_id, title, description, sequence, expected_time) => job_manager_pool.query('INSERT INTO step (job_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [job_id, title, description, sequence, expected_time]),
   create_task: (step_id, type, title, description, sequence, expected_time) => job_manager_pool.query('INSERT INTO task (step_id, type, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [step_id, type, title, description, sequence, expected_time]),
