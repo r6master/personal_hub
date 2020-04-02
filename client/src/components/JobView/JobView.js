@@ -332,7 +332,7 @@ class JobView extends Component {
         <Form.Item label='Type'>
           {getFieldDecorator('type', {
             rules: [{ required: true, message: 'Job type is required' }],
-            initialValue: data.job_type
+            initialValue: data.type
           })(
             <Radio.Group disabled={!this.state.isModifying}>
               <Radio value='GUIDE'>Guide</Radio>

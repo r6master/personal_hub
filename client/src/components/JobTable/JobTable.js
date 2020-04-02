@@ -41,12 +41,12 @@ class JobTable extends Component {
       },
       {
         title: 'Creator',
-        field: 'creator_name',
+        field: 'creator_id',
         searchable: false
       },
       {
         title: 'Type',
-        field: 'job_type',
+        field: 'type',
         searchable: false
       },
       {

@@ -7,6 +7,13 @@ const pool = new Pool({
   password: keys.db_password,
   port: keys.db_port
 });
+const job_manager_pool = new Pool({
+  user: keys.job_manager_db_username,
+  host: keys.db_host,
+  database: keys.job_manager_db,
+  password: keys.db_password,
+  port: keys.db_port
+});
 
 const query = {
   get_user_by_value: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
@@ -186,24 +193,31 @@ const query = {
   delete_company_module: company_id => pool.query('DELETE FROM company_module WHERE company_id = $1', [company_id]),
   create_company: (name, domain, description) => pool.query('INSERT INTO company (name, domain, description) VALUES ($1, $2, $3)', [name, domain, description]),
   modify_company: (company_id, name, domain, description) => pool.query('UPDATE company SET name = $2, domain = $3, description = $4 WHERE id = $1', [company_id, name, domain, description]),
-  create_job: ({ job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning }) => pool.query('INSERT INTO job (title, description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *', [job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning]),
-  create_step: (job_id, title, description, sequence) => pool.query('INSERT INTO step (job_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [job_id, title, description, sequence]),
-  create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [step_id, title, description, sequence]),
-  get_job_list: () => pool.query(`
-    SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job 
-    LEFT OUTER JOIN users ON users.id = job.creator_id 
-    ORDER BY id
-  `),
-  get_step_list: () => pool.query('SELECT * FROM step'),
-  get_task_list: () => pool.query('SELECT * FROM task'),
-  get_job_by_id: id => pool.query(`
-    SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job 
-    LEFT OUTER JOIN users ON users.id = job.creator_id
-    WHERE job.id = $1
-  `, [id]),
-  delete_job: id => pool.query('DELETE FROM job WHERE id = $1', [id]),
-  delete_step: id => pool.query('DELETE FROM step WHERE job_id = $1', [id]),
-  modify_job: ({ job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id }) => pool.query('UPDATE job SET title = $1, description = $2, company_id = $3, privacy_level = $4, product_l1 = $5, product_l2 = $6, product_l3 = $7, product_l4 = $8, type = $9, warning = $10 WHERE id = $11', [job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id])
+  get_job_list: () => job_manager_pool.query('SELECT * FROM job'),
+  get_step_list: () => job_manager_pool.query('SELECT * FROM step'),
+  get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
+  get_job_by_id: id => job_manager_pool.query('SELECT * FROM job WHERE id = $1', [id]),
+  create_job: ({ title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type }) => job_manager_pool.query('INSERT INTO job (title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)', [title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type]),
+  delete_job: id => job_manager_pool.query('DELETE FROM job WHERE id = $1', [id]),
+  delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
+  // create_job: ({ job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning }) => pool.query('INSERT INTO job (title, description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *', [job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning]),
+  // create_step: (job_id, title, description, sequence) => pool.query('INSERT INTO step (job_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [job_id, title, description, sequence]),
+  // create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [step_id, title, description, sequence]),
+  // get_job_list: () => pool.query(`
+  //   SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job 
+  //   LEFT OUTER JOIN users ON users.id = job.creator_id 
+  //   ORDER BY id
+  // `),
+  // get_step_list: () => pool.query('SELECT * FROM step'),
+  // get_task_list: () => pool.query('SELECT * FROM task'),
+  // get_job_by_id: id => pool.query(`
+  //   SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job 
+  //   LEFT OUTER JOIN users ON users.id = job.creator_id
+  //   WHERE job.id = $1
+  // `, [id]),
+  // delete_job: id => pool.query('DELETE FROM job WHERE id = $1', [id]),
+  // delete_step: id => pool.query('DELETE FROM step WHERE job_id = $1', [id]),
+  // modify_job: ({ job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id }) => pool.query('UPDATE job SET title = $1, description = $2, company_id = $3, privacy_level = $4, product_l1 = $5, product_l2 = $6, product_l3 = $7, product_l4 = $8, type = $9, warning = $10 WHERE id = $11', [job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id])
 };
 
 module.exports = query;
