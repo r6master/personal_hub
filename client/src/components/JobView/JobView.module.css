@@ -26,3 +26,8 @@
 .PanelButtonContainer {
   margin-bottom: 1em;
 }
+
+.StepContainer {
+  position: sticky;
+  top: 130px;
+}

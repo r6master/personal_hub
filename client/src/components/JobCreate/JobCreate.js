@@ -369,7 +369,7 @@ class JobCreate extends Component {
             </Button>
           </Form>
         </Col>
-        <Col className={styles.StepColumn} xs={24} sm={24} md={24} lg={15} xl={15}>
+        <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={15} xl={15}>
           <p>Steps: {this.state.steps.length}</p>
           {this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
           {this.state.steps.length > 0

@@ -13,3 +13,8 @@
 .FormColumn, .StepColumn {
   margin-bottom: 2em;
 }
+
+.StepContainer {
+  position: sticky;
+  top: 92px;
+}
