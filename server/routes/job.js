@@ -41,7 +41,7 @@ module.exports = app => {
       }, []);
 
       const task_detail = await query.get_task_detail();
-      const task_attach = task_detail.rows.map(({ id, attach_title, attach_type, attach_desc, attach_url, step_id }) => ({ id, attach_title, attach_type, attach_desc, attach_url, step_id, uid: attach_url }));
+      const task_attach = task_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, task_id }) => ({ attach_title, attach_type, attach_desc, attach_url, task_id, uid: attach_url }));
       const merged_task = task_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
         const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
@@ -56,14 +56,13 @@ module.exports = app => {
           attach: step_attach.filter(({ step_id }) => step_id === step.id),
           tasks: merged_task.filter(({ step_id }) => step_id === step.id).map(task => ({
             ...task,
-            attach: task_attach.filter(({ id }) => id === task.id)
+            attach: task_attach.filter(({ task_id }) => task_id === task.id)
           }))
         }))
       };
 
       return res.status(200).send(data);
     } catch (err) {
-      console.log(err)
       return res.status(400).send(err);
     }
   });
