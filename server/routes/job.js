@@ -27,27 +27,29 @@ module.exports = app => {
       const job_detail = await query.get_job_detail(req.query.id);
       const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url }) => ({ attach_title, attach_type, attach_desc, attach_url, uid: attach_url }));
       const merged_job = job_detail.rows.reduce((acc, curr) => {
-        const { attach_title, attach_type, attach_desc, attach_url, ...rest } = acc;
-        const { attach_title: attachTitle, attach_type: attachType, attach_desc: attachDesc, attach_url: attachUrl, ...withoutAttach } = curr;
-        return { ...rest, ...withoutAttach };
-      });
+        const duplicate = acc.find(item => item.id === curr.id);
+        const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
+        return !duplicate ? acc.concat(withoutAttach) : acc;
+      }, []);
 
       const step_detail = await query.get_step_detail(req.query.id);
       const step_attach = step_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, step_id }) => ({ attach_title, attach_type, attach_desc, attach_url, step_id, uid: attach_url }));
       const merged_step = step_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
-        return !duplicate ? acc.concat(curr) : acc;
+        const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
+        return !duplicate ? acc.concat(withoutAttach) : acc;
       }, []);
 
       const task_detail = await query.get_task_detail();
       const task_attach = task_detail.rows.map(({ id, attach_title, attach_type, attach_desc, attach_url, step_id }) => ({ id, attach_title, attach_type, attach_desc, attach_url, step_id, uid: attach_url }));
       const merged_task = task_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
-        return !duplicate ? acc.concat(curr) : acc;
+        const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
+        return !duplicate ? acc.concat(withoutAttach) : acc;
       }, []);
 
       const data = {
-        ...merged_job,
+        ...merged_job[0],
         attach: job_attach,
         steps: merged_step.map(step => ({
           ...step,
