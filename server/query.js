@@ -197,7 +197,7 @@ const query = {
   get_step_list: () => job_manager_pool.query('SELECT * FROM step'),
   get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
   get_job_detail: id => job_manager_pool.query(`
-    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.report_type, JB.privacy_level, JB.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
+    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.report_type, JB.privacy_level, JB.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url, JR.resource_id
     FROM job AS JB
     LEFT OUTER JOIN warning AS WN
     ON JB.id = WN.job_id
@@ -210,7 +210,7 @@ const query = {
     ON JB.id = ST.job_id
     LEFT OUTER JOIN (
       SELECT ATT.job_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type, 
-        RS.description AS attach_desc, RS.url AS attach_url
+        RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
       FROM job_attach AS ATT
       INNER JOIN resource AS RS
       ON ATT.content_id = RS.id
@@ -261,7 +261,7 @@ const query = {
     FROM warning AS WN
     LEFT OUTER JOIN (
       SELECT ATT.warning_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
-        RS.description AS attach_desc, RS.url AS attach_url
+        RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
       FROM warning_attach AS ATT
       INNER JOIN resource AS RS
       ON ATT.content_id = RS.id
@@ -270,6 +270,8 @@ const query = {
     WHERE WN.job_id = $1--$1
   `, [id]),
   delete_job: id => job_manager_pool.query('DELETE FROM job WHERE id = $1', [id]),
+  delete_job_attach: id => job_manager_pool.query('DELETE FROM job_attach WHERE job_id = $1', [id]),
+  delete_warning_attach: id => job_manager_pool.query('DELETE FROM warning_attach WHERE warning_id = $1', [id]),
   delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
   modify_job: ({ title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id }) => job_manager_pool.query('UPDATE job SET title = $1, description = $2, time_updated = $3, version = $4, report_type = $5, company_id = $6, privacy_level = $7, warning = $8, type = $9 WHERE id = $10', [title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id]),
   modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description])

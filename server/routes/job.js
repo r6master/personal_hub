@@ -25,10 +25,10 @@ module.exports = app => {
   app.get('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       const job_detail = await query.get_job_detail(req.query.id);
-      const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url }) => ({ attach_title, attach_type, attach_desc, attach_url, uid: attach_url }));
+      const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, uid: attach_url }));
       const merged_job = job_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
-        const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
+        const { attach_title, attach_type, attach_desc, attach_url, resource_id, ...withoutAttach } = curr;
         return !duplicate ? acc.concat(withoutAttach) : acc;
       }, []);
 
@@ -49,7 +49,7 @@ module.exports = app => {
       }, []);
 
       const warning_detail = await query.get_warning_detail(req.query.id);
-      const warning_attach = warning_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, warning_id }) => ({ attach_title, attach_type, attach_desc, attach_url, warning_id, uid: attach_url }));
+      const warning_attach = warning_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id, warning_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, warning_id, uid: attach_url }));
       const merged_warning = warning_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
         const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
@@ -123,7 +123,12 @@ module.exports = app => {
     try {
       await query.modify_job(req.body);
       await query.modify_warning(req.body.id, req.body.warning_title, req.body.warning_description);
+      await query.delete_job_attach(req.body.id);
+      await query.delete_warning_attach(req.body.warning_id);
       await query.delete_step(req.body.id);
+
+      req.body.attach.forEach(async ({ resource_id }) => await query.create_job_attach(req.body.id, resource_id, false));
+      req.body.warning_attach.forEach(async ({ resource_id }) => await query.create_warning_attach(req.body.warning_id, resource_id, false));
 
       req.body.new_attach.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, 'resource');

@@ -78,7 +78,7 @@ const StepItem = SortableElement(props => (
         }}
         onRemove={file => {
           const newAttach = props.attach.filter(({ uid }) => uid !== file.uid);
-          props.onStepAttachChange(newAttach, props.value);
+          props.onStepAttachChange(newAttach, props.value, 'attach');
         }}
       >
         <Button
@@ -92,53 +92,74 @@ const StepItem = SortableElement(props => (
       </Upload>
       {props.type === 'VIEW' && props.attach
         ? props.attach.map(({ attach_url }) => (
-          <img
-            key={attach_url}
-            alt='attachment'
-            src={`/resource/${attach_url}`}
-            style={{ width: 200 }}
-          />
+          <div key={attach_url} >
+            <img
+              alt='attachment'
+              src={`/resource/${attach_url}`}
+              style={{ width: 200 }}
+            />
+            {
+              props.isModifying
+                ? (
+                  <Button
+                    ghost
+                    icon='close'
+                    type='danger'
+                    style={{ position: 'absolute', left: 0 }}
+                    onClick={() => {
+                      const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
+                      props.onStepAttachChange(newAttach, props.value, 'attach');
+                    }}
+                  />
+                )
+                : null
+            }
+          </div>
         ))
         : null}
     </Form.Item>
     <p>Tasks: {props.tasks.length}</p>
-    {props.tasks.length === 0
-      ? (
-        <Button
-          disabled={props.type === 'VIEW' && !props.isModifying}
-          ghost
-          icon='plus'
-          type='primary'
-          onClick={() => props.onTaskAdd(props.value, 0)}
-        >
-          Add
-        </Button>
-      )
-      : null}
-    {props.tasks.map(({ sequence, title, description, attach, new_attach }, i) => (
-      <TaskItem
-        activeTaskKey={props.activeTaskKey}
-        attach={attach}
-        newAttach={new_attach}
-        description={description}
-        index={i}
-        isModifying={props.isModifying}
-        key={i}
-        onActiveTaskKeyChange={props.onActiveTaskKeyChange}
-        onTaskAttachChange={props.onTaskAttachChange}
-        onTaskAdd={props.onTaskAdd}
-        onTaskDelete={props.onTaskDelete}
-        onTaskInputChange={props.onTaskInputChange}
-        onUploadStart={props.onUploadStart}
-        onUploadEnd={props.onUploadEnd}
-        sequence={sequence}
-        tasks={props.tasks}
-        title={title}
-        type={props.type}
-        value={props.value}
-      />
-    ))}
-  </Panel>
+    {
+      props.tasks.length === 0
+        ? (
+          <Button
+            disabled={props.type === 'VIEW' && !props.isModifying}
+            ghost
+            icon='plus'
+            type='primary'
+            onClick={() => props.onTaskAdd(props.value, 0)}
+          >
+            Add
+          </Button>
+        )
+        : null
+    }
+    {
+      props.tasks.map(({ sequence, title, description, attach, new_attach }, i) => (
+        <TaskItem
+          activeTaskKey={props.activeTaskKey}
+          attach={attach}
+          newAttach={new_attach}
+          description={description}
+          index={i}
+          isModifying={props.isModifying}
+          key={i}
+          onActiveTaskKeyChange={props.onActiveTaskKeyChange}
+          onTaskAttachChange={props.onTaskAttachChange}
+          onTaskAdd={props.onTaskAdd}
+          onTaskDelete={props.onTaskDelete}
+          onTaskInputChange={props.onTaskInputChange}
+          onUploadStart={props.onUploadStart}
+          onUploadEnd={props.onUploadEnd}
+          sequence={sequence}
+          tasks={props.tasks}
+          title={title}
+          type={props.type}
+          value={props.value}
+        />
+      ))
+    }
+  </Panel >
 ));
 
 export default StepItem;

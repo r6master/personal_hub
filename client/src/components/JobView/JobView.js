@@ -33,6 +33,8 @@ class JobView extends Component {
       newWarningAttachList: [],
       newStepAttachList: [],
       newTaskAttachList: [],
+      selectedFileList: [],
+      selectedWarningFileList: [],
       steps: []
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -101,12 +103,12 @@ class JobView extends Component {
           type,
           warning_title,
           warning_description,
+          attach: selectedFileList,
           creator_id: id,
           id: this.props.match.params.id,
-          prev_attach: selectedFileList,
-          prev_warning_attach: selectedWarningFileList,
           time_updated: new Date().toUTCString(),
           version: 0.1,
+          warning_attach: selectedWarningFileList,
           warning_id: this.props.job_data.data.warning.id
         };
 
@@ -402,16 +404,26 @@ class JobView extends Component {
           >
             <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
           </Upload>
-          {data.attach
-            ? data.attach.map(({ attach_url }) => (
+          {this.state.selectedFileList.map(({ attach_url }) => (
+            <div key={attach_url}>
               <img
-                key={attach_url}
                 alt='attachment'
                 src={`/resource/${attach_url}`}
                 style={{ width: 200 }}
               />
-            ))
-            : null}
+              {this.state.isModifying
+                ? (
+                  <Button
+                    ghost
+                    icon='close'
+                    type='danger'
+                    style={{ position: 'absolute', left: 0 }}
+                    onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
+                  />
+                )
+                : null}
+            </div>
+          ))}
         </Form.Item>
         <div>
           <p>Warning</p>
@@ -454,20 +466,30 @@ class JobView extends Component {
                   });
                 }
               }}
-              onRemove={file => this.setState({ newWarningAttachList: this.state.newWarningAttachList.filter(({ uid }) => uid !== file.uid) })}
+              onRemove={file => this.setState({ isModifyingSteps: true, newWarningAttachList: this.state.newWarningAttachList.filter(({ uid }) => uid !== file.uid) })}
             >
               <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
             </Upload>
-            {data.warning && data.warning.attach
-              ? data.warning.attach.map(({ attach_url }) => (
+            {this.state.selectedWarningFileList.map(({ attach_url }) => (
+              <div key={attach_url}>
                 <img
-                  key={attach_url}
                   alt='attachment'
                   src={`/resource/${attach_url}`}
                   style={{ width: 200 }}
                 />
-              ))
-              : null}
+                {this.state.isModifying
+                  ? (
+                    <Button
+                      ghost
+                      icon='close'
+                      type='danger'
+                      style={{ position: 'absolute', left: 0 }}
+                      onClick={() => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+                    />
+                  )
+                  : null}
+              </div>
+            ))}
           </Form.Item>
         </div>
         {this.renderSaveButton(isFieldsTouched, resetFields)}
@@ -477,7 +499,7 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
-    console.log(data);
+
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }

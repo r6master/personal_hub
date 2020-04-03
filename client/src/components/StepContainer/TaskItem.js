@@ -79,7 +79,7 @@ const TaskItem = props => (
           }}
           onRemove={file => {
             const newAttach = props.attach.filter(({ uid }) => uid !== file.uid);
-            props.onTaskAttachChange(newAttach, props.index + 1, props.value);
+            props.onTaskAttachChange(newAttach, props.index + 1, props.value, 'attach');
           }}
         >
           <Button
@@ -93,12 +93,29 @@ const TaskItem = props => (
         </Upload>
         {props.type === 'VIEW' && props.attach
           ? props.attach.map(({ attach_url }) => (
-            <img
-              key={attach_url}
-              alt='attachment'
-              src={`/resource/${attach_url}`}
-              style={{ width: 200 }}
-            />
+            <div key={attach_url} >
+              <img
+                alt='attachment'
+                src={`/resource/${attach_url}`}
+                style={{ width: 200 }}
+              />
+              {
+                props.isModifying
+                  ? (
+                    <Button
+                      ghost
+                      icon='close'
+                      type='danger'
+                      style={{ position: 'absolute', left: 0 }}
+                      onClick={() => {
+                        const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
+                        props.onTaskAttachChange(newAttach, props.index + 1, props.value, 'attach');
+                      }}
+                    />
+                  )
+                  : null
+              }
+            </div>
           ))
           : null}
       </Form.Item>
