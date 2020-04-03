@@ -24,16 +24,41 @@ module.exports = app => {
 
   app.get('/api/job', AUTHENTICATE, async (req, res) => {
     try {
-      const job = await query.get_job_by_id(req.query.id);
-      const steps = await query.get_step_by_id(req.query.id);
-      const task_list = await query.get_detailed_task_list();
+      const job_detail = await query.get_job_detail(req.query.id);
+      const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url }) => ({ attach_title, attach_type, attach_desc, attach_url, uid: attach_url }));
+      const merged_job = job_detail.rows.reduce((acc, curr) => {
+        const { attach_title, attach_type, attach_desc, attach_url, ...rest } = acc;
+        const { attach_title: attachTitle, attach_type: attachType, attach_desc: attachDesc, attach_url: attachUrl, ...withoutAttach } = curr;
+        return { ...rest, ...withoutAttach };
+      });
+
+      const step_detail = await query.get_step_detail(req.query.id);
+      const step_attach = step_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, step_id }) => ({ attach_title, attach_type, attach_desc, attach_url, step_id, uid: attach_url }));
+      const merged_step = step_detail.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(item => item.id === curr.id);
+        return !duplicate ? acc.concat(curr) : acc;
+      }, []);
+
+      const task_detail = await query.get_task_detail();
+      const task_attach = task_detail.rows.map(({ id, attach_title, attach_type, attach_desc, attach_url, step_id }) => ({ id, attach_title, attach_type, attach_desc, attach_url, step_id, uid: attach_url }));
+      const merged_task = task_detail.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(item => item.id === curr.id);
+        return !duplicate ? acc.concat(curr) : acc;
+      }, []);
+
       const data = {
-        ...job.rows[0],
-        steps: steps.rows.sort((a, b) => a.sequence - b.sequence).map(step => ({
+        ...merged_job,
+        attach: job_attach,
+        steps: merged_step.map(step => ({
           ...step,
-          tasks: task_list.rows.filter(({ step_id }) => step_id === step.id).sort((a, b) => a.sequence - b.sequence)
+          attach: step_attach.filter(({ step_id }) => step_id === step.id),
+          tasks: merged_task.filter(({ step_id }) => step_id === step.id).map(task => ({
+            ...task,
+            attach: task_attach.filter(({ id }) => id === task.id)
+          }))
         }))
       };
+
       return res.status(200).send(data);
     } catch (err) {
       console.log(err)
@@ -46,7 +71,7 @@ module.exports = app => {
       const new_job = await query.create_job(req.body);
 
       req.body.attach.forEach(async ({ name, type, url }) => {
-        const path_to_file = createFile(type, url, 'resource');
+        const path_to_file = createFile(name, url, 'resource');
         const resource = await query.create_resource(name, type, '', path_to_file);
         await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
       });
@@ -54,14 +79,14 @@ module.exports = app => {
       req.body.steps.forEach(async ({ title, description, sequence, tasks, expected_time, attach }) => {
         const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence, expected_time);
         attach.forEach(async ({ name, type, url }) => {
-          const path_to_file = createFile(type, url, 'resource');
+          const path_to_file = createFile(name, url, 'resource');
           const resource = await query.create_resource(name, type, '', path_to_file);
           await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
         });
         tasks.forEach(async ({ type, title, description, sequence, expected_time, attach }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
           attach.forEach(async ({ name, type, url }) => {
-            const path_to_file = createFile(type, url, 'resource');
+            const path_to_file = createFile(name, url, 'resource');
             const resource = await query.create_resource(name, type, '', path_to_file);
             await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
           });

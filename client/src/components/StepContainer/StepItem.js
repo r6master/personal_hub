@@ -90,14 +90,16 @@ const StepItem = SortableElement(props => (
           Upload
         </Button>
       </Upload>
-      {props.attachUrl
-        ? (
+      {props.type === 'VIEW' && props.attach
+        ? props.attach.map(({ attach_url }) => (
           <img
+            key={attach_url}
             alt='attachment'
-            src={`/resource/${props.attachUrl}`}
+            src={`/resource/${attach_url}`}
             style={{ width: 200 }}
           />
-        ) : null}
+        ))
+        : null}
     </Form.Item>
     <p>Tasks: {props.tasks.length}</p>
     {props.tasks.length === 0
@@ -113,9 +115,10 @@ const StepItem = SortableElement(props => (
         </Button>
       )
       : null}
-    {props.tasks.map(({ sequence, title, description, attach_url }, i) => (
+    {props.tasks.map(({ sequence, title, description, attach, attach_url }, i) => (
       <TaskItem
         activeTaskKey={props.activeTaskKey}
+        attach={attach}
         attachUrl={attach_url}
         description={description}
         index={i}

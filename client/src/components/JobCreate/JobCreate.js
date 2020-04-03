@@ -46,7 +46,7 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        this.setState({ isSubmitting: true });
+        // this.setState({ isSubmitting: true });
         const { selectedFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, type, warning } = value;

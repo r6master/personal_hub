@@ -377,11 +377,16 @@ class JobView extends Component {
           >
             <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
           </Upload>
-          <img
-            alt='attachment'
-            src={`/resource/${data.attach_url}`}
-            style={{ width: 200 }}
-          />
+          {data.attach && data.attach.length > 0
+            ? data.attach.map(({ attach_url }) => (
+              <img
+                key={attach_url}
+                alt='attachment'
+                src={`/resource/${attach_url}`}
+                style={{ width: 200 }}
+              />
+            ))
+            : null}
         </Form.Item>
         <Form.Item label='Warning'>
           {getFieldDecorator('warning', {

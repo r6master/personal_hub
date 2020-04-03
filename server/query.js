@@ -197,11 +197,8 @@ const query = {
   get_step_list: () => job_manager_pool.query('SELECT * FROM step'),
   get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
   // get_job_by_id: id => job_manager_pool.query('SELECT * FROM job WHERE id = $1', [id]),
-  get_job_by_id: id => job_manager_pool.query(`
-    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.privacy_level,
-      WN.description,
-      ST.step_count, ST.job_time,
-      JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
+  get_job_detail: id => job_manager_pool.query(`
+    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.privacy_level, WN.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
     FROM job AS JB
     LEFT OUTER JOIN warning AS WN
     ON JB.id = WN.job_id
@@ -222,24 +219,23 @@ const query = {
     ON JB.id = JR.job_id
     WHERE JB.id = $1
   `, [id]),
-  get_step_by_id: id => job_manager_pool.query(`
+  get_step_detail: id => job_manager_pool.query(`
     SELECT ST.id, ST.title, ST.description, ST.expected_time, ST.sequence, SR.*
     FROM step AS ST
-    LEFT OUTER JOIN job AS JB ON JB.id = ST.job_id
     LEFT OUTER JOIN (
       SELECT ATT.step_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
-        RS.description AS attach_desc, RS.url AS attach_url
+        RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
       FROM step_attach AS ATT
       INNER JOIN resource AS RS
       ON ATT.content_id = RS.id
     ) AS SR
     ON ST.id = SR.step_id
-    WHERE JB.id = $1
+    WHERE ST.job_id = $1--$1
+    ORDER BY ST.sequence
   `, [id]),
-  get_detailed_task_list: () => job_manager_pool.query(`
-    SELECT TA.id, TA.type, TA.title, TA.description, TA.expected_time, TA.step_id, TR.*
+  get_task_detail: () => job_manager_pool.query(`
+    SELECT TA.id, TA.step_id, TA.type, TA.title, TA.description, TA.expected_time, TA.sequence, TR.*
     FROM task AS TA
-    LEFT OUTER JOIN step AS ST ON ST.id = TA.step_id
     LEFT OUTER JOIN (
       SELECT ATT.task_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
         RS.description AS attach_desc, RS.url AS attach_url

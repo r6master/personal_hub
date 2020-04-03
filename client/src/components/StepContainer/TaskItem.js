@@ -91,14 +91,16 @@ const TaskItem = props => (
             Upload
           </Button>
         </Upload>
-        {props.attachUrl
-          ? (
+        {props.type === 'VIEW' && props.attach
+          ? props.attach.map(({ attach_url }) => (
             <img
+              key={attach_url}
               alt='attachment'
-              src={`/resource/${props.attachUrl}`}
+              src={`/resource/${attach_url}`}
               style={{ width: 200 }}
             />
-          ) : null}
+          ))
+          : null}
       </Form.Item>
     </Panel>
   </Collapse>
