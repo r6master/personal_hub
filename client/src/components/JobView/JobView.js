@@ -30,6 +30,7 @@ class JobView extends Component {
       isUploading: false,
       jobNotFound: false,
       selectedFileList: [],
+      selectedWarningFileList: [],
       steps: []
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -72,27 +73,32 @@ class JobView extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         // this.setState({ isSubmitting: true });
-        const { selectedFileList, steps } = this.state;
+        const { selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { job_name, job_description, privacy_level, type, warning } = value;
+        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           return message.error('One or more step and/or task titles are empty');
         }
 
         const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
 
         const formData = {
           attach,
-          job_name,
-          job_description,
-          type,
-          privacy_level,
-          warning,
-          steps,
           company_id,
+          description,
+          privacy_level,
+          report_type,
+          steps,
+          title,
+          type,
+          warning_title,
+          warning_description,
+          warningAttach,
           creator_id: id,
-          id: this.props.job_data.data.id
+          time_updated: new Date().toUTCString(),
+          version: 0.1
         };
 
         try {
@@ -307,7 +313,7 @@ class JobView extends Component {
     return (
       <Form onSubmit={this.onFormSubmit}>
         <Form.Item label='Name'>
-          {getFieldDecorator('job_name', {
+          {getFieldDecorator('title', {
             rules: [{ required: true, message: 'Job name is required' }],
             initialValue: data.title
           })(
@@ -319,7 +325,7 @@ class JobView extends Component {
           )}
         </Form.Item>
         <Form.Item label='Description'>
-          {getFieldDecorator('job_description', {
+          {getFieldDecorator('description', {
             initialValue: data.description
           })(
             <TextArea
@@ -338,6 +344,17 @@ class JobView extends Component {
               <Radio value='GUIDE'>Guide</Radio>
               <Radio value='REPORT'>Report</Radio>
               <Radio value='HOLOSHOW'>Holoshow</Radio>
+            </Radio.Group>
+          )}
+        </Form.Item>
+        <Form.Item label='Report Type'>
+          {getFieldDecorator('report_type', {
+            rules: [{ required: true, message: 'Report type is required' }],
+            initialValue: data.report_type
+          })(
+            <Radio.Group disabled={!this.state.isModifying}>
+              <Radio value='MULTIPLE'>Multiple</Radio>
+              <Radio value='SINGLE'>Single</Radio>
             </Radio.Group>
           )}
         </Form.Item>

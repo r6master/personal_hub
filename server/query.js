@@ -198,7 +198,7 @@ const query = {
   get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
   // get_job_by_id: id => job_manager_pool.query('SELECT * FROM job WHERE id = $1', [id]),
   get_job_detail: id => job_manager_pool.query(`
-    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.privacy_level, WN.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
+    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.report_type, JB.privacy_level, WN.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
     FROM job AS JB
     LEFT OUTER JOIN warning AS WN
     ON JB.id = WN.job_id

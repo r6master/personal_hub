@@ -47,10 +47,10 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        // this.setState({ isSubmitting: true });
+        this.setState({ isSubmitting: true });
         const { selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, type, warning_title, warning_description } = value;
+        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -63,16 +63,16 @@ class JobCreate extends Component {
         const formData = {
           attach,
           company_id,
-          title,
           description,
           privacy_level,
+          report_type,
           steps,
+          title,
           type,
           warning_title,
           warning_description,
           warningAttach,
           creator_id: id,
-          report_type: 'MULTIPLE',
           time_updated: new Date().toUTCString(),
           version: 0.1
         };
@@ -268,6 +268,17 @@ class JobCreate extends Component {
                   <Radio value='GUIDE'>Guide</Radio>
                   <Radio value='REPORT'>Report</Radio>
                   <Radio value='HOLOSHOW'>Holoshow</Radio>
+                </Radio.Group>
+              )}
+            </Form.Item>
+            <Form.Item label='Report Type'>
+              {getFieldDecorator('report_type', {
+                rules: [{ required: true, message: 'Report type is required' }],
+                initialValue: 'MULTIPLE'
+              })(
+                <Radio.Group>
+                  <Radio value='MULTIPLE'>Multiple</Radio>
+                  <Radio value='SINGLE'>Single</Radio>
                 </Radio.Group>
               )}
             </Form.Item>
