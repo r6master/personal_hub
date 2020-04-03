@@ -63,17 +63,17 @@ const StepItem = SortableElement(props => (
       <Upload
         multiple
         action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-        fileList={props.attach}
+        fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
         onChange={async info => {
           if (info.file.status === 'uploading') {
             props.onUploadStart();
-            props.onStepAttachChange(info.fileList, props.value);
+            props.onStepAttachChange(info.fileList, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
           }
 
           if (info.file.status === 'done') {
             const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
             props.onUploadEnd();
-            props.onStepAttachChange(attach, props.value);
+            props.onStepAttachChange(attach, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
           }
         }}
         onRemove={file => {
@@ -115,11 +115,11 @@ const StepItem = SortableElement(props => (
         </Button>
       )
       : null}
-    {props.tasks.map(({ sequence, title, description, attach, attach_url }, i) => (
+    {props.tasks.map(({ sequence, title, description, attach, new_attach }, i) => (
       <TaskItem
         activeTaskKey={props.activeTaskKey}
         attach={attach}
-        attachUrl={attach_url}
+        newAttach={new_attach}
         description={description}
         index={i}
         isModifying={props.isModifying}

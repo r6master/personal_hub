@@ -29,8 +29,10 @@ class JobView extends Component {
       isModifyingSteps: false,
       isUploading: false,
       jobNotFound: false,
-      newSelectedFileList: [],
-      newSelectedWarningFileList: [],
+      newAttachList: [],
+      newWarningAttachList: [],
+      newStepAttachList: [],
+      newTaskAttachList: [],
       steps: []
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -56,7 +58,7 @@ class JobView extends Component {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
 
-    if (currentJob.payload) {
+    if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
       this.setState({
         initialSteps: currentJob.payload.steps,
         selectedFileList: currentJob.payload.attach,
@@ -74,8 +76,8 @@ class JobView extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        // this.setState({ isSubmitting: true });
-        const { newSelectedFileList, newSelectedWarningFileList, selectedFileList, selectedWarningFileList, steps } = this.state;
+        this.setState({ isSubmitting: true });
+        const { newAttachList, newWarningAttachList, selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
@@ -84,8 +86,8 @@ class JobView extends Component {
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const new_attach = await Promise.all(newSelectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
-        const new_warning_attach = await Promise.all(newSelectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const new_attach = await Promise.all(newAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const new_warning_attach = await Promise.all(newWarningAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
 
         const formData = {
           company_id,
@@ -134,7 +136,7 @@ class JobView extends Component {
       isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [] },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 10 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -159,7 +161,7 @@ class JobView extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attach: [] },
+            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE', expected_time: 10 },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -211,19 +213,19 @@ class JobView extends Component {
     }));
   }
 
-  onStepAttachChange(fileList, sequence) {
+  onStepAttachChange(fileList, sequence, type) {
     this.setState(prevState => ({
       isModifyingSteps: true,
       steps: prevState.steps.map(step => step.sequence === sequence
         ? {
           ...step,
-          attach: fileList
+          [type]: fileList
         }
         : step)
     }));
   }
 
-  onTaskAttachChange(fileList, taskSequence, stepSequence) {
+  onTaskAttachChange(fileList, taskSequence, stepSequence, type) {
     this.setState(prevState => ({
       isModifyingSteps: true,
       steps: prevState.steps.map(step => step.sequence === stepSequence
@@ -232,7 +234,7 @@ class JobView extends Component {
           tasks: [...step.tasks].map(task => task.sequence === taskSequence
             ? {
               ...task,
-              attach: fileList
+              [type]: fileList
             }
             : task)
         }
@@ -392,11 +394,11 @@ class JobView extends Component {
               if (info.file.status === 'done') {
                 this.setState({
                   isUploading: false,
-                  newSelectedFileList: [...this.state.newSelectedFileList, info.file]
+                  newAttachList: [...this.state.newAttachList, info.file]
                 });
               }
             }}
-            onRemove={file => this.setState({ newSelectedFileList: this.state.newSelectedFileList.filter(({ uid }) => uid !== file.uid) })}
+            onRemove={file => this.setState({ newAttachList: this.state.newAttachList.filter(({ uid }) => uid !== file.uid) })}
           >
             <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
           </Upload>
@@ -448,11 +450,11 @@ class JobView extends Component {
                 if (info.file.status === 'done') {
                   this.setState({
                     isUploading: false,
-                    newSelectedWarningFileList: [...this.state.newSelectedWarningFileList, info.file]
+                    newWarningAttachList: [...this.state.newWarningAttachList, info.file]
                   });
                 }
               }}
-              onRemove={file => this.setState({ newSelectedWarningFileList: this.state.newSelectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
+              onRemove={file => this.setState({ newWarningAttachList: this.state.newWarningAttachList.filter(({ uid }) => uid !== file.uid) })}
             >
               <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
             </Upload>
@@ -475,29 +477,29 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
-    console.log(data)
+    console.log(data);
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
 
-    // if (this.state.jobNotFound) {
-    //   return (
-    //     <Result
-    //       status='error'
-    //       title='Access Denied'
-    //       subTitle='You do not have access to this job. Please go back to the list'
-    //       extra={
-    //         <Button
-    //           type='primary'
-    //           icon='arrow-left'
-    //           onClick={() => this.props.history.push('/job/list')}
-    //         >
-    //           Back to List
-    //         </Button>
-    //       }
-    //     />
-    //   );
-    // }
+    if (this.state.jobNotFound) {
+      return (
+        <Result
+          status='error'
+          title='Access Denied'
+          subTitle='You do not have access to this job. Please go back to the list'
+          extra={
+            <Button
+              type='primary'
+              icon='arrow-left'
+              onClick={() => this.props.history.push('/job/list')}
+            >
+              Back to List
+            </Button>
+          }
+        />
+      );
+    }
 
     return (
       <div>

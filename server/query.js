@@ -196,7 +196,6 @@ const query = {
   get_job_list: () => job_manager_pool.query('SELECT * FROM job'),
   get_step_list: () => job_manager_pool.query('SELECT * FROM step'),
   get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
-  // get_job_by_id: id => job_manager_pool.query('SELECT * FROM job WHERE id = $1', [id]),
   get_job_detail: id => job_manager_pool.query(`
     SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.report_type, JB.privacy_level, JB.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
     FROM job AS JB
@@ -238,7 +237,7 @@ const query = {
     FROM task AS TA
     LEFT OUTER JOIN (
       SELECT ATT.task_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
-        RS.description AS attach_desc, RS.url AS attach_url
+        RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
       FROM task_attach AS ATT
       INNER JOIN resource AS RS
       ON ATT.content_id = RS.id
@@ -270,21 +269,6 @@ const query = {
     ON WN.id = WR.warning_id
     WHERE WN.job_id = $1--$1
   `, [id]),
-  // create_job: ({ job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning }) => pool.query('INSERT INTO job (title, description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *', [job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning]),
-  // create_step: (job_id, title, description, sequence) => pool.query('INSERT INTO step (job_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [job_id, title, description, sequence]),
-  // create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [step_id, title, description, sequence]),
-  // get_job_list: () => pool.query(`
-  //   SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job 
-  //   LEFT OUTER JOIN users ON users.id = job.creator_id 
-  //   ORDER BY id
-  // `),
-  // get_step_list: () => pool.query('SELECT * FROM step'),
-  // get_task_list: () => pool.query('SELECT * FROM task'),
-  // get_job_by_id: id => pool.query(`
-  //   SELECT job.id, title, description, time_created, creator_id, users.first_name AS creator_name, job.company_id, privacy_level, warning, type AS job_type, product_l1, product_l2, product_l3, product_l4 FROM job 
-  //   LEFT OUTER JOIN users ON users.id = job.creator_id
-  //   WHERE job.id = $1
-  // `, [id]),
   delete_job: id => job_manager_pool.query('DELETE FROM job WHERE id = $1', [id]),
   delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
   modify_job: ({ title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id }) => job_manager_pool.query('UPDATE job SET title = $1, description = $2, time_updated = $3, version = $4, report_type = $5, company_id = $6, privacy_level = $7, warning = $8, type = $9 WHERE id = $10', [title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id]),
