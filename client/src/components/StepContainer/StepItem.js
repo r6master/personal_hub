@@ -60,36 +60,40 @@ const StepItem = SortableElement(props => (
       />
     </Form.Item>
     <Form.Item label='Attachment'>
-      <Upload
-        multiple
-        action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-        fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
-        onChange={async info => {
-          if (info.file.status === 'uploading') {
-            props.onUploadStart();
-            props.onStepAttachChange(info.fileList, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
-          }
+      {props.isModifying
+        ? (
+          <Upload
+            multiple
+            action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+            fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
+            onChange={async info => {
+              if (info.file.status === 'uploading') {
+                props.onUploadStart();
+                props.onStepAttachChange(info.fileList, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
+              }
 
-          if (info.file.status === 'done') {
-            const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
-            props.onUploadEnd();
-            props.onStepAttachChange(attach, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
-          }
-        }}
-        onRemove={file => {
-          const newAttach = props.attach.filter(({ uid }) => uid !== file.uid);
-          props.onStepAttachChange(newAttach, props.value, 'attach');
-        }}
-      >
-        <Button
-          ghost
-          disabled={props.type === 'VIEW' && !props.isModifying}
-          icon='upload'
-          type='primary'
-        >
-          Upload
+              if (info.file.status === 'done') {
+                const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+                props.onUploadEnd();
+                props.onStepAttachChange(attach, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
+              }
+            }}
+            onRemove={file => {
+              const newAttach = props.newAttach.filter(({ uid }) => uid !== file.uid);
+              props.onStepAttachChange(newAttach, props.value, 'new_attach');
+            }}
+          >
+            <Button
+              ghost
+              disabled={props.type === 'VIEW' && !props.isModifying}
+              icon='upload'
+              type='primary'
+            >
+              Upload
         </Button>
-      </Upload>
+          </Upload>
+        )
+        : null}
       {props.type === 'VIEW' && props.attach
         ? props.attach.map(({ attach_url }) => (
           <div key={attach_url} >

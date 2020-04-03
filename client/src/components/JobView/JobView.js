@@ -385,25 +385,29 @@ class JobView extends Component {
           )}
         </Form.Item>
         <Form.Item label='Attachment'>
-          <Upload
-            action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-            multiple
-            onChange={info => {
-              if (info.file.status === 'uploading') {
-                this.setState({ isModifyingSteps: true, isUploading: true });
-              }
+          {this.state.isModifying
+            ? (
+              <Upload
+                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+                multiple
+                onChange={info => {
+                  if (info.file.status === 'uploading') {
+                    this.setState({ isModifyingSteps: true, isUploading: true });
+                  }
 
-              if (info.file.status === 'done') {
-                this.setState({
-                  isUploading: false,
-                  newAttachList: [...this.state.newAttachList, info.file]
-                });
-              }
-            }}
-            onRemove={file => this.setState({ newAttachList: this.state.newAttachList.filter(({ uid }) => uid !== file.uid) })}
-          >
-            <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-          </Upload>
+                  if (info.file.status === 'done') {
+                    this.setState({
+                      isUploading: false,
+                      newAttachList: [...this.state.newAttachList, info.file]
+                    });
+                  }
+                }}
+                onRemove={file => this.setState({ newAttachList: this.state.newAttachList.filter(({ uid }) => uid !== file.uid) })}
+              >
+                <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+              </Upload>
+            )
+            : null}
           {this.state.selectedFileList.map(({ attach_url }) => (
             <div key={attach_url}>
               <img
@@ -452,24 +456,28 @@ class JobView extends Component {
             )}
           </Form.Item>
           <Form.Item>
-            <Upload
-              action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-              multiple
-              onChange={info => {
-                if (info.file.status === 'uploading') {
-                  this.setState({ isUploading: true });
-                }
-                if (info.file.status === 'done') {
-                  this.setState({
-                    isUploading: false,
-                    newWarningAttachList: [...this.state.newWarningAttachList, info.file]
-                  });
-                }
-              }}
-              onRemove={file => this.setState({ isModifyingSteps: true, newWarningAttachList: this.state.newWarningAttachList.filter(({ uid }) => uid !== file.uid) })}
-            >
-              <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-            </Upload>
+            {this.state.isModifying
+              ? (
+                <Upload
+                  action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+                  multiple
+                  onChange={info => {
+                    if (info.file.status === 'uploading') {
+                      this.setState({ isUploading: true });
+                    }
+                    if (info.file.status === 'done') {
+                      this.setState({
+                        isUploading: false,
+                        newWarningAttachList: [...this.state.newWarningAttachList, info.file]
+                      });
+                    }
+                  }}
+                  onRemove={file => this.setState({ isModifyingSteps: true, newWarningAttachList: this.state.newWarningAttachList.filter(({ uid }) => uid !== file.uid) })}
+                >
+                  <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+                </Upload>
+              )
+              : null}
             {this.state.selectedWarningFileList.map(({ attach_url }) => (
               <div key={attach_url}>
                 <img
