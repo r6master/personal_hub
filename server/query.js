@@ -254,7 +254,22 @@ const query = {
   create_resource: (title, type, description, url) => job_manager_pool.query('INSERT INTO resource (title, type, description, url) VALUES ($1, $2, $3, $4) RETURNING *', [title, type, description, url]),
   create_job_attach: (job_id, content_id, is_show) => job_manager_pool.query('INSERT INTO job_attach (job_id, content_id, is_show) VALUES ($1, $2, $3)', [job_id, content_id, is_show]),
   create_step_attach: (step_id, content_id, is_show) => job_manager_pool.query('INSERT INTO step_attach (step_id, content_id, is_show) VALUES ($1, $2, $3)', [step_id, content_id, is_show]),
-  create_task_attach: (task_id, content_id, is_show) => job_manager_pool.query('INSERT INTO task_attach (task_id, content_id, is_show) VALUES ($1, $2, $3)', [task_id, content_id, is_show])
+  create_task_attach: (task_id, content_id, is_show) => job_manager_pool.query('INSERT INTO task_attach (task_id, content_id, is_show) VALUES ($1, $2, $3)', [task_id, content_id, is_show]),
+  create_warning: (job_id, title, description) => job_manager_pool.query('INSERT INTO warning (job_id, title, description) VALUES ($1, $2, $3) RETURNING *', [job_id, title, description]),
+  create_warning_attach: (warning_id, content_id, is_show) => job_manager_pool.query('INSERT INTO warning_attach (warning_id, content_id, is_show) VALUES ($1, $2, $3)', [warning_id, content_id, is_show]),
+  get_warning_detail: id => job_manager_pool.query(`
+    SELECT WN.id, WN.title, WN.description, WR.*
+    FROM warning AS WN
+    LEFT OUTER JOIN (
+      SELECT ATT.warning_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
+        RS.description AS attach_desc, RS.url AS attach_url
+      FROM warning_attach AS ATT
+      INNER JOIN resource AS RS
+      ON ATT.content_id = RS.id
+    ) AS WR
+    ON WN.id = WR.warning_id
+    WHERE WN.job_id = $1--$1
+  `, [id]),
   // create_job: ({ job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning }) => pool.query('INSERT INTO job (title, description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *', [job_name, job_description, creator_id, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning]),
   // create_step: (job_id, title, description, sequence) => pool.query('INSERT INTO step (job_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [job_id, title, description, sequence]),
   // create_task: (step_id, title, description, sequence) => pool.query('INSERT INTO task (step_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [step_id, title, description, sequence]),

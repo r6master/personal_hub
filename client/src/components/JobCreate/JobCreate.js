@@ -20,6 +20,7 @@ class JobCreate extends Component {
       isSubmitting: false,
       isUploading: false,
       selectedFileList: [],
+      selectedWarningFileList: [],
       steps: [],
       uploadProgress: 0
     };
@@ -47,9 +48,9 @@ class JobCreate extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         // this.setState({ isSubmitting: true });
-        const { selectedFileList, steps } = this.state;
+        const { selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, type, warning } = value;
+        const { title, description, privacy_level, type, warning_title, warning_description } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -57,6 +58,7 @@ class JobCreate extends Component {
         }
 
         const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
 
         const formData = {
           attach,
@@ -66,7 +68,9 @@ class JobCreate extends Component {
           privacy_level,
           steps,
           type,
-          warning,
+          warning_title,
+          warning_description,
+          warningAttach,
           creator_id: id,
           report_type: 'MULTIPLE',
           time_updated: new Date().toUTCString(),
@@ -302,15 +306,47 @@ class JobCreate extends Component {
                 <Button icon='upload'>Upload</Button>
               </Upload>
             </Form.Item>
-            <Form.Item label='Warning'>
-              {getFieldDecorator('warning')(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  type='text'
-                />
-              )}
-            </Form.Item>
+            <div>
+              <p>Warning</p>
+              <Form.Item label='Title'>
+                {getFieldDecorator('warning_title')(
+                  <Input
+                    autoComplete='off'
+                    className={styles.Input}
+                    type='text'
+                  />
+                )}
+              </Form.Item>
+              <Form.Item label='Description'>
+                {getFieldDecorator('warning_description')(
+                  <TextArea
+                    autoComplete='off'
+                    className={styles.Input}
+                    type='text'
+                  />
+                )}
+              </Form.Item>
+              <Form.Item>
+                <Upload
+                  action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+                  multiple
+                  onChange={info => {
+                    if (info.file.status === 'uploading') {
+                      this.setState({ isUploading: true });
+                    }
+                    if (info.file.status === 'done') {
+                      this.setState({
+                        isUploading: false,
+                        selectedWarningFileList: [...this.state.selectedWarningFileList, info.file]
+                      });
+                    }
+                  }}
+                  onRemove={file => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
+                >
+                  <Button icon='upload'>Upload</Button>
+                </Upload>
+              </Form.Item>
+            </div>
             <Button
               disabled={!isFieldsTouched() || this.state.isUploading}
               htmlType='submit'

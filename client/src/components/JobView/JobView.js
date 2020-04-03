@@ -377,7 +377,7 @@ class JobView extends Component {
           >
             <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
           </Upload>
-          {data.attach && data.attach.length > 0
+          {data.attach
             ? data.attach.map(({ attach_url }) => (
               <img
                 key={attach_url}
@@ -388,18 +388,63 @@ class JobView extends Component {
             ))
             : null}
         </Form.Item>
-        <Form.Item label='Warning'>
-          {getFieldDecorator('warning', {
-            initialValue: data.warning
-          })(
-            <TextArea
-              autoComplete='off'
-              className={styles.Input}
-              disabled={!this.state.isModifying}
-              type='text'
-            />
-          )}
-        </Form.Item>
+        <div>
+          <p>Warning</p>
+          <Form.Item label='Title'>
+            {getFieldDecorator('warning_title', {
+              initialValue: data.warning_title
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Description'>
+            {getFieldDecorator('warning_description', {
+              initialValue: data.warning_description
+            })(
+              <TextArea
+                autoComplete='off'
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item>
+            <Upload
+              action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+              multiple
+              onChange={info => {
+                if (info.file.status === 'uploading') {
+                  this.setState({ isUploading: true });
+                }
+                if (info.file.status === 'done') {
+                  this.setState({
+                    isUploading: false,
+                    selectedWarningFileList: [...this.state.selectedWarningFileList, info.file]
+                  });
+                }
+              }}
+              onRemove={file => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
+            >
+              <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+            </Upload>
+            {data.warning && data.warning.attach
+              ? data.warning.attach.map(({ attach_url }) => (
+                <img
+                  key={attach_url}
+                  alt='attachment'
+                  src={`/resource/${attach_url}`}
+                  style={{ width: 200 }}
+                />
+              ))
+              : null}
+          </Form.Item>
+        </div>
         {this.renderSaveButton(isFieldsTouched, resetFields)}
       </Form>
     );

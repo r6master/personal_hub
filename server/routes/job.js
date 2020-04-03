@@ -48,6 +48,14 @@ module.exports = app => {
         return !duplicate ? acc.concat(withoutAttach) : acc;
       }, []);
 
+      const warning_detail = await query.get_warning_detail(req.query.id);
+      const warning_attach = warning_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, warning_id }) => ({ attach_title, attach_type, attach_desc, attach_url, warning_id, uid: attach_url }));
+      const merged_warning = warning_detail.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(item => item.id === curr.id);
+        const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
+        return !duplicate ? acc.concat(withoutAttach) : acc;
+      }, []);
+
       const data = {
         ...merged_job[0],
         attach: job_attach,
@@ -58,7 +66,11 @@ module.exports = app => {
             ...task,
             attach: task_attach.filter(({ task_id }) => task_id === task.id)
           }))
-        }))
+        })),
+        warning: merged_warning.map(warning => ({
+          ...warning,
+          attach: warning_attach.filter(({ warning_id }) => warning_id === warning.id)
+        }))[0]
       };
 
       return res.status(200).send(data);
@@ -70,11 +82,18 @@ module.exports = app => {
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       const new_job = await query.create_job(req.body);
+      const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_title, req.body.warning_description);
 
       req.body.attach.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, 'resource');
         const resource = await query.create_resource(name, type, '', path_to_file);
         await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
+      });
+
+      req.body.warningAttach.forEach(async ({ name, type, url }) => {
+        const path_to_file = createFile(name, url, 'resource');
+        const resource = await query.create_resource(name, type, '', path_to_file);
+        await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
       });
 
       req.body.steps.forEach(async ({ title, description, sequence, tasks, expected_time, attach }) => {
