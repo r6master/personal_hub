@@ -29,8 +29,8 @@ class JobView extends Component {
       isModifyingSteps: false,
       isUploading: false,
       jobNotFound: false,
-      selectedFileList: [],
-      selectedWarningFileList: [],
+      newSelectedFileList: [],
+      newSelectedWarningFileList: [],
       steps: []
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -56,9 +56,11 @@ class JobView extends Component {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
 
-    if (currentJob.payload.steps) {
+    if (currentJob.payload) {
       this.setState({
         initialSteps: currentJob.payload.steps,
+        selectedFileList: currentJob.payload.attach,
+        selectedWarningFileList: currentJob.payload.warning.attach,
         steps: currentJob.payload.steps
       });
     } else {
@@ -73,21 +75,23 @@ class JobView extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         // this.setState({ isSubmitting: true });
-        const { selectedFileList, selectedWarningFileList, steps } = this.state;
+        const { newSelectedFileList, newSelectedWarningFileList, selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
+          this.setState({ isSubmitting: false });
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
-        const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const new_attach = await Promise.all(newSelectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const new_warning_attach = await Promise.all(newSelectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
 
         const formData = {
-          attach,
           company_id,
           description,
+          new_attach,
+          new_warning_attach,
           privacy_level,
           report_type,
           steps,
@@ -95,16 +99,18 @@ class JobView extends Component {
           type,
           warning_title,
           warning_description,
-          warningAttach,
           creator_id: id,
+          id: this.props.match.params.id,
+          prev_attach: selectedFileList,
+          prev_warning_attach: selectedWarningFileList,
           time_updated: new Date().toUTCString(),
-          version: 0.1
+          version: 0.1,
+          warning_id: this.props.job_data.data.warning.id
         };
 
         try {
-          console.log(formData)
-          // await axios.put('/api/job', formData, authorizeRequest());
-          // this.setState({ isModifying: false, isSubmitting: false });
+          await axios.put('/api/job', formData, authorizeRequest());
+          this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -386,11 +392,11 @@ class JobView extends Component {
               if (info.file.status === 'done') {
                 this.setState({
                   isUploading: false,
-                  selectedFileList: [...this.state.selectedFileList, info.file]
+                  newSelectedFileList: [...this.state.newSelectedFileList, info.file]
                 });
               }
             }}
-            onRemove={file => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== file.uid) })}
+            onRemove={file => this.setState({ newSelectedFileList: this.state.newSelectedFileList.filter(({ uid }) => uid !== file.uid) })}
           >
             <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
           </Upload>
@@ -409,7 +415,7 @@ class JobView extends Component {
           <p>Warning</p>
           <Form.Item label='Title'>
             {getFieldDecorator('warning_title', {
-              initialValue: data.warning_title
+              initialValue: data.warning && data.warning.title
             })(
               <Input
                 autoComplete='off'
@@ -421,7 +427,7 @@ class JobView extends Component {
           </Form.Item>
           <Form.Item label='Description'>
             {getFieldDecorator('warning_description', {
-              initialValue: data.warning_description
+              initialValue: data.warning && data.warning.description
             })(
               <TextArea
                 autoComplete='off'
@@ -442,11 +448,11 @@ class JobView extends Component {
                 if (info.file.status === 'done') {
                   this.setState({
                     isUploading: false,
-                    selectedWarningFileList: [...this.state.selectedWarningFileList, info.file]
+                    newSelectedWarningFileList: [...this.state.newSelectedWarningFileList, info.file]
                   });
                 }
               }}
-              onRemove={file => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
+              onRemove={file => this.setState({ newSelectedWarningFileList: this.state.newSelectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
             >
               <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
             </Upload>
@@ -469,7 +475,7 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job_data;
-    console.log(data);
+    console.log(data)
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }

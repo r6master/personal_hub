@@ -198,7 +198,7 @@ const query = {
   get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
   // get_job_by_id: id => job_manager_pool.query('SELECT * FROM job WHERE id = $1', [id]),
   get_job_detail: id => job_manager_pool.query(`
-    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.report_type, JB.privacy_level, WN.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
+    SELECT JB.id, JB.title, JB.creator_id, JB.time_updated, JB.version, JB.type, JB.report_type, JB.privacy_level, JB.description, ST.step_count, ST.job_time, JR.is_show_attach, JR.attach_title, JR.attach_type, JR.attach_desc, JR.attach_url
     FROM job AS JB
     LEFT OUTER JOIN warning AS WN
     ON JB.id = WN.job_id
@@ -285,9 +285,10 @@ const query = {
   //   LEFT OUTER JOIN users ON users.id = job.creator_id
   //   WHERE job.id = $1
   // `, [id]),
-  // delete_job: id => pool.query('DELETE FROM job WHERE id = $1', [id]),
-  // delete_step: id => pool.query('DELETE FROM step WHERE job_id = $1', [id]),
-  // modify_job: ({ job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id }) => pool.query('UPDATE job SET title = $1, description = $2, company_id = $3, privacy_level = $4, product_l1 = $5, product_l2 = $6, product_l3 = $7, product_l4 = $8, type = $9, warning = $10 WHERE id = $11', [job_name, job_description, company_id, privacy_level, product_l1, product_l2, product_l3, product_l4, type, warning, id])
+  delete_job: id => job_manager_pool.query('DELETE FROM job WHERE id = $1', [id]),
+  delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
+  modify_job: ({ title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id }) => job_manager_pool.query('UPDATE job SET title = $1, description = $2, time_updated = $3, version = $4, report_type = $5, company_id = $6, privacy_level = $7, warning = $8, type = $9 WHERE id = $10', [title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id]),
+  modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description])
 };
 
 module.exports = query;

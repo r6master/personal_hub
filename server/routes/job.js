@@ -122,7 +122,20 @@ module.exports = app => {
   app.put('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       await query.modify_job(req.body);
+      await query.modify_warning(req.body.id, req.body.warning_title, req.body.warning_description)
       await query.delete_step(req.body.id);
+
+      req.body.new_attach.forEach(async ({ name, type, url }) => {
+        const path_to_file = createFile(name, url, 'resource');
+        const resource = await query.create_resource(name, type, '', path_to_file);
+        await query.create_job_attach(req.body.id, resource.rows[0].id, false);
+      });
+
+      req.body.new_warning_attach.forEach(async ({ name, type, url }) => {
+        const path_to_file = createFile(name, url, 'resource');
+        const resource = await query.create_resource(name, type, '', path_to_file);
+        await query.create_warning_attach(req.body.warning_id, resource.rows[0].id, false);
+      });
 
       req.body.steps.forEach(async ({ title, description, sequence, tasks }) => {
         const new_step = await query.create_step(req.body.id, title, description, sequence);
