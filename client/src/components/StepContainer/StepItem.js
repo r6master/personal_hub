@@ -60,7 +60,7 @@ const StepItem = SortableElement(props => (
       />
     </Form.Item>
     <Form.Item label='Attachment'>
-      {props.isModifying
+      {props.type === 'CREATE' || props.isModifying
         ? (
           <Upload
             multiple
@@ -90,7 +90,7 @@ const StepItem = SortableElement(props => (
               type='primary'
             >
               Upload
-        </Button>
+            </Button>
           </Upload>
         )
         : null}
@@ -102,22 +102,20 @@ const StepItem = SortableElement(props => (
               src={`/resource/${attach_url}`}
               style={{ width: 200 }}
             />
-            {
-              props.isModifying
-                ? (
-                  <Button
-                    ghost
-                    icon='close'
-                    type='danger'
-                    style={{ position: 'absolute', left: 0 }}
-                    onClick={() => {
-                      const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-                      props.onStepAttachChange(newAttach, props.value, 'attach');
-                    }}
-                  />
-                )
-                : null
-            }
+            {props.isModifying
+              ? (
+                <Button
+                  ghost
+                  icon='close'
+                  type='danger'
+                  style={{ position: 'absolute', left: 0 }}
+                  onClick={() => {
+                    const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
+                    props.onStepAttachChange(newAttach, props.value, 'attach');
+                  }}
+                />
+              )
+              : null}
           </div>
         ))
         : null}
