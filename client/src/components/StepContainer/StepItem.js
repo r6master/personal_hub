@@ -137,7 +137,7 @@ const StepItem = SortableElement(props => (
         : null
     }
     {
-      props.tasks.map(({ sequence, title, description, attach, new_attach }, i) => (
+      props.tasks.map(({ sequence, title, description, attach, new_attach, type }, i) => (
         <TaskItem
           activeTaskKey={props.activeTaskKey}
           attach={attach}
@@ -156,6 +156,7 @@ const StepItem = SortableElement(props => (
           sequence={sequence}
           tasks={props.tasks}
           title={title}
+          taskType={type}
           type={props.type}
           value={props.value}
         />

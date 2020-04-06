@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Collapse, Divider, Form, Icon, Input, Upload } from 'antd';
+import { Button, Collapse, Divider, Form, Icon, Input, Upload, Radio } from 'antd';
 import { getBase64Async } from '../../utils/getBase64';
 import styles from './StepContainer.module.css';
 
@@ -121,8 +121,23 @@ const TaskItem = props => (
           ))
           : null}
       </Form.Item>
+      <Form.Item label='Type' required>
+        <Radio.Group
+          defaultValue='NONE'
+          disabled={props.type === 'VIEW' && !props.isModifying}
+          value={props.taskType}
+          onChange={e => props.onTaskInputChange('type', e.target.value, props.index + 1, props.value)}
+        >
+          <Radio value='NONE'>None</Radio>
+          <Radio value='CHECK'>Check</Radio>
+          <Radio value='RADIO'>Radio</Radio>
+          <Radio value='TEXT'>Text</Radio>
+          <Radio value='PHOTO'>Photo</Radio>
+          <Radio value='VIDEO'>Video</Radio>
+        </Radio.Group>
+      </Form.Item>
     </Panel>
-  </Collapse>
+  </Collapse >
 );
 
 export default TaskItem;

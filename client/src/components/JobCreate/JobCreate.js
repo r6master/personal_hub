@@ -78,13 +78,14 @@ class JobCreate extends Component {
         };
 
         try {
-          await axios.post('/api/job', formData, authorizeRequest());
-          this.props.form.resetFields();
-          this.setState({
-            isSubmitting: false,
-            selectedFileList: [],
-            steps: []
-          });
+          console.log(formData)
+          // await axios.post('/api/job', formData, authorizeRequest());
+          // this.props.form.resetFields();
+          // this.setState({
+          //   isSubmitting: false,
+          //   selectedFileList: [],
+          //   steps: []
+          // });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
