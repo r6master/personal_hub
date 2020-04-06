@@ -88,8 +88,8 @@ class JobView extends Component {
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const new_attach = await Promise.all(newAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
-        const new_warning_attach = await Promise.all(newWarningAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const new_attach = await Promise.all(newAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
+        const new_warning_attach = await Promise.all(newWarningAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
 
         const formData = {
           company_id,
@@ -408,30 +408,36 @@ class JobView extends Component {
               </Upload>
             )
             : null}
-          {this.state.selectedFileList.map(({ attach_url }) => (
-            <div key={attach_url}>
-              <img
-                alt='attachment'
-                src={`/resource/${attach_url}`}
-                style={{ width: 200 }}
-              />
-              {this.state.isModifying
-                ? (
-                  <Button
-                    ghost
-                    icon='close'
-                    type='danger'
-                    style={{ position: 'absolute', left: 0 }}
-                    onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
+          {this.state.selectedFileList.map(({ attach_url }) => {
+            if (attach_url) {
+              return (
+                <div key={attach_url}>
+                  <img
+                    alt='attachment'
+                    src={`/resource/${attach_url}`}
+                    style={{ width: 200 }}
                   />
-                )
-                : null}
-            </div>
-          ))}
+                  {this.state.isModifying
+                    ? (
+                      <Button
+                        ghost
+                        icon='close'
+                        type='danger'
+                        style={{ position: 'absolute', left: 0 }}
+                        onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
+                      />
+                    )
+                    : null}
+                </div>
+              );
+            }
+
+            return null;
+          })}
         </Form.Item>
         <div>
           <p>Warning</p>
-          <Form.Item label='Title'>
+          <Form.Item label='Title' required>
             {getFieldDecorator('warning_title', {
               initialValue: data.warning && data.warning.title
             })(
@@ -478,26 +484,44 @@ class JobView extends Component {
                 </Upload>
               )
               : null}
-            {this.state.selectedWarningFileList.map(({ attach_url }) => (
-              <div key={attach_url}>
-                <img
-                  alt='attachment'
-                  src={`/resource/${attach_url}`}
-                  style={{ width: 200 }}
-                />
-                {this.state.isModifying
-                  ? (
-                    <Button
-                      ghost
-                      icon='close'
-                      type='danger'
-                      style={{ position: 'absolute', left: 0 }}
-                      onClick={() => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+            {this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
+              const Preview = () => {
+                if (attach_type === 'image') {
+                  return (
+                    <img
+                      alt='attachment'
+                      src={`/resource/${attach_url}`}
+                      style={{ width: 200 }}
                     />
-                  )
-                  : null}
-              </div>
-            ))}
+                  );
+                }
+
+                if (attach_type === 'video') {
+                  return (
+                    <video controls autoPlay={false} width='200'>
+                      <source src={`/resource/${attach_url}`} />
+                    </video>
+                  );
+                }
+              };
+
+              return (
+                <div key={attach_url}>
+                  <Preview />
+                  {this.state.isModifying
+                    ? (
+                      <Button
+                        ghost
+                        icon='close'
+                        type='danger'
+                        style={{ position: 'absolute', left: 0 }}
+                        onClick={() => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+                      />
+                    )
+                    : null}
+                </div>
+              );
+            })}
           </Form.Item>
         </div>
         {this.renderSaveButton(isFieldsTouched, resetFields)}

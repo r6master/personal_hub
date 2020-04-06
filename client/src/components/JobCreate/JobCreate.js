@@ -52,13 +52,18 @@ class JobCreate extends Component {
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
+        if (!warning_title) {
+          this.setState({ isSubmitting: false });
+          return message.error('Warning title is required');
+        }
+
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
-        const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
+        const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
 
         const formData = {
           attach,
@@ -78,14 +83,13 @@ class JobCreate extends Component {
         };
 
         try {
-          console.log(formData)
-          // await axios.post('/api/job', formData, authorizeRequest());
-          // this.props.form.resetFields();
-          // this.setState({
-          //   isSubmitting: false,
-          //   selectedFileList: [],
-          //   steps: []
-          // });
+          await axios.post('/api/job', formData, authorizeRequest());
+          this.props.form.resetFields();
+          this.setState({
+            isSubmitting: false,
+            selectedFileList: [],
+            steps: []
+          });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -320,7 +324,7 @@ class JobCreate extends Component {
             </Form.Item>
             <div>
               <p>Warning</p>
-              <Form.Item label='Title'>
+              <Form.Item label='Title' required>
                 {getFieldDecorator('warning_title')(
                   <Input
                     autoComplete='off'

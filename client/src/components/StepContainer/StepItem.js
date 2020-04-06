@@ -73,7 +73,7 @@ const StepItem = SortableElement(props => (
               }
 
               if (info.file.status === 'done') {
-                const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type, uid })));
+                const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
                 props.onUploadEnd();
                 props.onStepAttachChange(attach, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
               }
@@ -95,29 +95,47 @@ const StepItem = SortableElement(props => (
         )
         : null}
       {props.type === 'VIEW' && props.attach
-        ? props.attach.map(({ attach_url }) => (
-          <div key={attach_url} >
-            <img
-              alt='attachment'
-              src={`/resource/${attach_url}`}
-              style={{ width: 200 }}
-            />
-            {props.isModifying
-              ? (
-                <Button
-                  ghost
-                  icon='close'
-                  type='danger'
-                  style={{ position: 'absolute', left: 0 }}
-                  onClick={() => {
-                    const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-                    props.onStepAttachChange(newAttach, props.value, 'attach');
-                  }}
+        ? props.attach.map(({ attach_type, attach_url }) => {
+          const Preview = () => {
+            if (attach_type === 'image') {
+              return (
+                <img
+                  alt='attachment'
+                  src={`/resource/${attach_url}`}
+                  style={{ width: 200 }}
                 />
-              )
-              : null}
-          </div>
-        ))
+              );
+            }
+
+            if (attach_type === 'video') {
+              return (
+                <video controls autoPlay={false} width='200'>
+                  <source src={`/resource/${attach_url}`} />
+                </video>
+              );
+            }
+          };
+
+          return (
+            <div key={attach_url} >
+              <Preview />
+              {props.isModifying
+                ? (
+                  <Button
+                    ghost
+                    icon='close'
+                    type='danger'
+                    style={{ position: 'absolute', left: 0 }}
+                    onClick={() => {
+                      const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
+                      props.onStepAttachChange(newAttach, props.value, 'attach');
+                    }}
+                  />
+                )
+                : null}
+            </div>
+          );
+        })
         : null}
     </Form.Item>
     <p>Tasks: {props.tasks.length}</p>
