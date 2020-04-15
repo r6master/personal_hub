@@ -155,7 +155,7 @@ const TaskItem = props => (
         </Radio.Group>
       </Form.Item>
     </Panel>
-  </Collapse >
+  </Collapse>
 );
 
 export default TaskItem;

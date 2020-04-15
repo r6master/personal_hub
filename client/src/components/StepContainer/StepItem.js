@@ -180,7 +180,7 @@ const StepItem = SortableElement(props => (
         />
       ))
     }
-  </Panel >
+  </Panel>
 ));
 
 export default StepItem;
