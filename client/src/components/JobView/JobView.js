@@ -12,6 +12,7 @@ import { getBase64Async } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
+import Attach from '../StepContainer/Attach';
 import styles from './JobView.module.css';
 
 const { TextArea } = Input;
@@ -429,14 +430,13 @@ class JobView extends Component {
               </Upload>
             )
             : null}
-          {this.state.selectedFileList.map(({ attach_url }) => {
+          {this.state.selectedFileList.map(({ attach_type, attach_url }) => {
             if (attach_url) {
               return (
                 <div key={attach_url}>
-                  <img
-                    alt='attachment'
-                    src={`/resource/${attach_url}`}
-                    style={{ width: 200 }}
+                  <Attach
+                    type={attach_type}
+                    url={attach_url}
                   />
                   {this.state.isModifying
                     ? (
@@ -506,29 +506,12 @@ class JobView extends Component {
               )
               : null}
             {this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
-              const Preview = () => {
-                if (attach_type === 'image') {
-                  return (
-                    <img
-                      alt='attachment'
-                      src={`/resource/${attach_url}`}
-                      style={{ width: 200 }}
-                    />
-                  );
-                }
-
-                if (attach_type === 'video') {
-                  return (
-                    <video controls autoPlay={false} width='200'>
-                      <source src={`/resource/${attach_url}`} />
-                    </video>
-                  );
-                }
-              };
-
               return (
                 <div key={attach_url}>
-                  <Preview />
+                  <Attach
+                    type={attach_type}
+                    url={attach_url}
+                  />
                   {this.state.isModifying
                     ? (
                       <Button

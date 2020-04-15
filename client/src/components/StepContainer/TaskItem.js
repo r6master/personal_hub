@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, Collapse, Divider, Form, Icon, Input, Upload, Radio } from 'antd';
 import { getBase64Async } from '../../utils/getBase64';
+import Attach from './Attach';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
@@ -97,29 +98,12 @@ const TaskItem = props => (
           : null}
         {props.type === 'VIEW' && props.attach
           ? props.attach.map(({ attach_type, attach_url }) => {
-            const Preview = () => {
-              if (attach_type === 'image') {
-                return (
-                  <img
-                    alt='attachment'
-                    src={`/resource/${attach_url}`}
-                    style={{ width: 200 }}
-                  />
-                );
-              }
-
-              if (attach_type === 'video') {
-                return (
-                  <video controls autoPlay={false} width='200'>
-                    <source src={`/resource/${attach_url}`} />
-                  </video>
-                );
-              }
-            };
-
             return (
               <div key={attach_url} >
-                <Preview />
+                <Attach
+                  type={attach_type}
+                  url={attach_url}
+                />
                 {props.isModifying
                   ? (
                     <Button

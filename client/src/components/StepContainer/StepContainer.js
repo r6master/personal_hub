@@ -43,6 +43,4 @@ const StepContainer = SortableContainer(props => (
   </Collapse>
 ));
 
-const MemoizedStepContainer = React.memo(StepContainer);
-
-export default MemoizedStepContainer;
+export default StepContainer;
