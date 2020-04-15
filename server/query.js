@@ -274,7 +274,9 @@ const query = {
   delete_warning_attach: id => job_manager_pool.query('DELETE FROM warning_attach WHERE warning_id = $1', [id]),
   delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
   modify_job: ({ title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id }) => job_manager_pool.query('UPDATE job SET title = $1, description = $2, time_updated = $3, version = $4, report_type = $5, company_id = $6, privacy_level = $7, warning = $8, type = $9 WHERE id = $10', [title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id]),
-  modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description])
+  modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description]),
+  get_tool_type: () => job_manager_pool.query('SELECT * FROM tool_type'),
+  get_tools: () => job_manager_pool.query('SELECT * FROM tool')
 };
 
 module.exports = query;

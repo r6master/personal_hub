@@ -23,7 +23,7 @@ module.exports = app => {
       return res.status(401).send('Unauthorized Route');
     }
 
-    if (user_id === undefined) {
+    if (!req.body.id) {
       return res.status(400).send('Cannot add user. User Id is not provided');
     }
 
@@ -44,7 +44,7 @@ module.exports = app => {
       return res.status(401).send('Unauthorized Route');
     }
 
-    if (user_id === undefined) {
+    if (!req.body.id) {
       return res.status(400).send('Cannot update this user. User Id is not provided');
     }
 
@@ -65,7 +65,7 @@ module.exports = app => {
       return res.status(401).send('Unauthorized Route');
     }
 
-    if (user_id === undefined) {
+    if (!req.body.id) {
       return res.status(400).send('Cannot update this user. User Id is not provided');
     }
 
@@ -85,7 +85,7 @@ module.exports = app => {
       return res.status(401).send('Unauthorized Route');
     }
 
-    if (user_id === undefined) {
+    if (!req.body.id) {
       return res.status(400).send('Cannot update this user. User Id is not provided');
     }
 
@@ -103,7 +103,7 @@ module.exports = app => {
       return res.status(401).send('Unauthorized Route');
     }
 
-    if (req.body.id === undefined) {
+    if (!req.body.id) {
       return res.status(400).send('Cannot delete this user. User Id is not provided');
     }
 

@@ -9,7 +9,7 @@ import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
-const { Option } = Select;
+const { Option, OptGroup } = Select;
 
 class JobCreate extends Component {
   constructor(props) {
@@ -22,6 +22,7 @@ class JobCreate extends Component {
       selectedFileList: [],
       selectedWarningFileList: [],
       steps: [],
+      tools: [],
       uploadProgress: 0
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -41,6 +42,11 @@ class JobCreate extends Component {
     this.onTaskInputChange = this.onTaskInputChange.bind(this);
     this.onUploadStart = this.onUploadStart.bind(this);
     this.onUploadEnd = this.onUploadEnd.bind(this);
+  }
+
+  async componentDidMount() {
+    const request = await axios.get('/api/tools', authorizeRequest());
+    this.setState({ tools: request.data });
   }
 
   onFormSubmit(e) {
@@ -299,6 +305,21 @@ class JobCreate extends Component {
                   <Option value='PUBLIC'>PUBLIC</Option>
                   <Option value='COMPANY'>COMPANY</Option>
                   <Option value='GROUP'>GROUP</Option>
+                </Select>
+              )}
+            </Form.Item>
+            <Form.Item label='Tools'>
+              {getFieldDecorator('tools')(
+                <Select
+                  className={styles.Input}
+                  mode='multiple'
+                  notFoundContent={null}
+                >
+                  {this.state.tools.map(({ id, title, tools }) => (
+                    <OptGroup key={id} label={title.toUpperCase()}>
+                      {tools.map(({ title }) => <Option key={title.toUpperCase()}>{title.toUpperCase()}</Option>)}
+                    </OptGroup>
+                  ))}
                 </Select>
               )}
             </Form.Item>
