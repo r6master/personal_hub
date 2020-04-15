@@ -26,6 +26,7 @@ module.exports = app => {
     try {
       const job_detail = await query.get_job_detail(req.query.id);
       const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, uid: attach_url }));
+      const job_tool = await query.get_job_tool(req.query.id);
       const merged_job = job_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
         const { attach_title, attach_type, attach_desc, attach_url, resource_id, ...withoutAttach } = curr;
@@ -67,6 +68,7 @@ module.exports = app => {
             attach: task_attach.filter(({ task_id }) => task_id === task.id)
           }))
         })),
+        tools: job_tool.rows,
         warning: merged_warning.map(warning => ({
           ...warning,
           attach: warning_attach.filter(({ warning_id }) => warning_id === warning.id)
@@ -128,9 +130,11 @@ module.exports = app => {
       await query.delete_job_attach(req.body.id);
       await query.delete_warning_attach(req.body.warning_id);
       await query.delete_step(req.body.id);
+      await query.delete_job_tool(req.body.id);
 
-      req.body.attach.forEach(async ({ resource_id }) => await query.create_job_attach(req.body.id, resource_id, false));
-      req.body.warning_attach.forEach(async ({ resource_id }) => await query.create_warning_attach(req.body.warning_id, resource_id, false));
+      req.body.attach.forEach(async ({ resource_id }) => resource_id ? await query.create_job_attach(req.body.id, resource_id, false) : false);
+      req.body.warning_attach.forEach(async ({ resource_id }) => resource_id ? await query.create_warning_attach(req.body.warning_id, resource_id, false) : false);
+      req.body.tools.forEach(async tool_id => await query.create_job_tool(req.body.id, tool_id, ''));
 
       req.body.new_attach.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, 'resource');
@@ -146,7 +150,7 @@ module.exports = app => {
 
       req.body.steps.forEach(async ({ title, description, sequence, tasks, expected_time, attach, new_attach }) => {
         const new_step = await query.create_step(req.body.id, title, description, sequence, expected_time);
-        attach.forEach(async ({ resource_id }) => await query.create_step_attach(new_step.rows[0].id, resource_id, false));
+        attach.forEach(async ({ resource_id }) => resource_id ? await query.create_step_attach(new_step.rows[0].id, resource_id, false) : false);
         if (new_attach) {
           new_attach.forEach(async ({ name, type, url }) => {
             const path_to_file = createFile(name, url, 'resource');
@@ -156,7 +160,7 @@ module.exports = app => {
         }
         tasks.forEach(async ({ type, title, description, sequence, expected_time, attach, new_attach }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
-          attach.forEach(async ({ resource_id }) => await query.create_task_attach(new_task.rows[0].id, resource_id, false));
+          attach.forEach(async ({ resource_id }) => resource_id ? await query.create_task_attach(new_task.rows[0].id, resource_id, false) : false);
           if (new_attach) {
             new_attach.forEach(async ({ name, type, url }) => {
               const path_to_file = createFile(name, url, 'resource');

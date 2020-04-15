@@ -277,7 +277,13 @@ const query = {
   modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description]),
   get_tool_type: () => job_manager_pool.query('SELECT * FROM tool_type'),
   get_tools: () => job_manager_pool.query('SELECT * FROM tool'),
-  create_job_tool: (job_id, tool_id, description) => job_manager_pool.query('INSERT INTO job_tool (job_id, tool_id, description) VALUES ($1, $2, $3)', [job_id, tool_id, description])
+  get_job_tool: job_id => job_manager_pool.query(`
+    SELECT job_tool.id, job_id, tool_id, tool.title, tool.description FROM job_tool
+    LEFT OUTER JOIN tool ON tool.id = job_tool.tool_id
+    WHERE job_id = $1
+  `, [job_id]),
+  create_job_tool: (job_id, tool_id, description) => job_manager_pool.query('INSERT INTO job_tool (job_id, tool_id, description) VALUES ($1, $2, $3)', [job_id, tool_id, description]),
+  delete_job_tool: job_id => job_manager_pool.query('DELETE FROM job_tool WHERE job_id = $1', [job_id])
 };
 
 module.exports = query;

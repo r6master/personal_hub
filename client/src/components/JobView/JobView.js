@@ -15,7 +15,7 @@ import requireAuth from '../../utils/requireAuth';
 import styles from './JobView.module.css';
 
 const { TextArea } = Input;
-const { Option } = Select;
+const { Option, OptGroup } = Select;
 
 class JobView extends Component {
   constructor(props) {
@@ -35,7 +35,8 @@ class JobView extends Component {
       newTaskAttachList: [],
       selectedFileList: [],
       selectedWarningFileList: [],
-      steps: []
+      steps: [],
+      tools: []
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
     this.onExpandAll = this.onExpandAll.bind(this);
@@ -59,6 +60,7 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
+    const tools = await axios.get('/api/tools', authorizeRequest());
 
     if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
       this.setState({
@@ -71,7 +73,7 @@ class JobView extends Component {
       this.setState({ jobNotFound: true });
     }
 
-    this.setState({ isFetching: false });
+    this.setState({ isFetching: false, tools: tools.data });
   }
 
   onFormSubmit(e) {
@@ -81,7 +83,7 @@ class JobView extends Component {
         this.setState({ isSubmitting: true });
         const { newAttachList, newWarningAttachList, selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
+        const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -100,6 +102,7 @@ class JobView extends Component {
           report_type,
           steps,
           title,
+          tools,
           type,
           warning_title,
           warning_description,
@@ -381,6 +384,24 @@ class JobView extends Component {
               <Option value='PUBLIC'>PUBLIC</Option>
               <Option value='COMPANY'>COMPANY</Option>
               <Option value='GROUP'>GROUP</Option>
+            </Select>
+          )}
+        </Form.Item>
+        <Form.Item label='Tools'>
+          {getFieldDecorator('tools', {
+            initialValue: data.tools && data.tools.map(({ tool_id }) => tool_id)
+          })(
+            <Select
+              className={styles.Input}
+              disabled={!this.state.isModifying}
+              notFoundContent={null}
+              mode='multiple'
+            >
+              {this.state.tools.map(({ id, title, tools }) => (
+                <OptGroup key={id} label={title.toUpperCase()}>
+                  {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
+                </OptGroup>
+              ))}
             </Select>
           )}
         </Form.Item>
