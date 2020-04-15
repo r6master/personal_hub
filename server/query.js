@@ -276,7 +276,8 @@ const query = {
   modify_job: ({ title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id }) => job_manager_pool.query('UPDATE job SET title = $1, description = $2, time_updated = $3, version = $4, report_type = $5, company_id = $6, privacy_level = $7, warning = $8, type = $9 WHERE id = $10', [title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id]),
   modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description]),
   get_tool_type: () => job_manager_pool.query('SELECT * FROM tool_type'),
-  get_tools: () => job_manager_pool.query('SELECT * FROM tool')
+  get_tools: () => job_manager_pool.query('SELECT * FROM tool'),
+  create_job_tool: (job_id, tool_id, description) => job_manager_pool.query('INSERT INTO job_tool (job_id, tool_id, description) VALUES ($1, $2, $3)', [job_id, tool_id, description])
 };
 
 module.exports = query;

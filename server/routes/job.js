@@ -84,6 +84,8 @@ module.exports = app => {
       const new_job = await query.create_job(req.body);
       const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_title, req.body.warning_description);
 
+      req.body.tools.forEach(async tool_id => await query.create_job_tool(new_job.rows[0].id, tool_id, ''));
+
       req.body.attach.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, 'resource');
         const resource = await query.create_resource(name, type, '', path_to_file);

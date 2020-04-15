@@ -56,7 +56,7 @@ class JobCreate extends Component {
         this.setState({ isSubmitting: true });
         const { selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
+        const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
 
         if (!warning_title) {
           this.setState({ isSubmitting: false });
@@ -79,6 +79,7 @@ class JobCreate extends Component {
           report_type,
           steps,
           title,
+          tools,
           type,
           warning_title,
           warning_description,
@@ -317,7 +318,7 @@ class JobCreate extends Component {
                 >
                   {this.state.tools.map(({ id, title, tools }) => (
                     <OptGroup key={id} label={title.toUpperCase()}>
-                      {tools.map(({ title }) => <Option key={title.toUpperCase()}>{title.toUpperCase()}</Option>)}
+                      {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
                     </OptGroup>
                   ))}
                 </Select>
