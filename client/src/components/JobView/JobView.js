@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Form, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
+import { Breadcrumb, Button, Form, Icon, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import StepContainer from '../StepContainer';
