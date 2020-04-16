@@ -253,7 +253,7 @@ class JobCreate extends Component {
       <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
           <p>
-            <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => acc + curr.expected_time, 0)} min
+            <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : '', 0)} min
             <Divider type='vertical' />
             <Icon type='unordered-list' /> Steps: {this.state.steps.length}
           </p>

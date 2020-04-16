@@ -569,7 +569,7 @@ class JobView extends Component {
             <Breadcrumb.Item>
               <Icon type='file' /> {data.id}
               <Divider type='vertical' />
-              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => acc + curr.expected_time, 0)} min
+              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : '', 0)} min
               <Divider type='vertical' />
               <Icon type='unordered-list' /> Steps: {this.state.steps.length}
             </Breadcrumb.Item>
