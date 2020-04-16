@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Form, Icon, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
+import { Breadcrumb, Button, Divider, Form, Icon, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import StepContainer from '../StepContainer';
@@ -142,7 +142,7 @@ class JobView extends Component {
       isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 10 },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 0 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -167,7 +167,7 @@ class JobView extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE', expected_time: 10 },
+            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE' },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -569,13 +569,18 @@ class JobView extends Component {
             <Breadcrumb.Item><Icon type='file' /> {data.id}</Breadcrumb.Item>
           </Breadcrumb>
           {this.renderEditButton()}
+          <Divider type='vertical' />
+          <h3>
+            <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => acc + curr.expected_time, 0)} min
+            <Divider type='vertical' />
+            <Icon type='unordered-list' /> Steps: {this.state.steps.length}
+          </h3>
         </div>
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={9} xl={9}>
             {this.renderJobModifyForm(data)}
           </Col>
           <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={15} xl={15}>
-            <p>Steps: {this.state.steps.length}</p>
             {this.state.isModifying && this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
             {this.state.steps.length > 0
               ? (

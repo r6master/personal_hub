@@ -1,6 +1,6 @@
 import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
-import { Button, Collapse, Divider, Form, Input, Upload } from 'antd';
+import { Button, Collapse, Divider, Form, Input, InputNumber, Upload } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
 import { getBase64Async } from '../../utils/getBase64';
 import Attach from './Attach';
@@ -56,8 +56,18 @@ const StepItem = SortableElement(props => (
       <TextArea
         className={styles.Input}
         disabled={props.type === 'VIEW' && !props.isModifying}
-        onChange={(e) => props.onStepInputChange('description', e.target.value, props.value)}
+        onChange={e => props.onStepInputChange('description', e.target.value, props.value)}
         value={props.description}
+      />
+    </Form.Item>
+    <Form.Item label='Expected Time (min)'>
+      <InputNumber
+        className={styles.Input}
+        disabled={props.type === 'VIEW' && !props.isModifying}
+        min={0}
+        max={100}
+        onChange={value => props.onStepInputChange('expected_time', value, props.value)}
+        value={props.expectedTime}
       />
     </Form.Item>
     <Form.Item label='Attachment'>
@@ -122,48 +132,43 @@ const StepItem = SortableElement(props => (
         })
         : null}
     </Form.Item>
-    <p>Tasks: {props.tasks.length}</p>
-    {
-      props.tasks.length === 0
-        ? (
-          <Button
-            disabled={props.type === 'VIEW' && !props.isModifying}
-            ghost
-            icon='plus'
-            type='primary'
-            onClick={() => props.onTaskAdd(props.value, 0)}
-          >
-            Add
-          </Button>
-        )
-        : null
-    }
-    {
-      props.tasks.map(({ sequence, title, description, attach, new_attach, type }, i) => (
-        <TaskItem
-          activeTaskKey={props.activeTaskKey}
-          attach={attach}
-          newAttach={new_attach}
-          description={description}
-          index={i}
-          isModifying={props.isModifying}
-          key={i}
-          onActiveTaskKeyChange={props.onActiveTaskKeyChange}
-          onTaskAttachChange={props.onTaskAttachChange}
-          onTaskAdd={props.onTaskAdd}
-          onTaskDelete={props.onTaskDelete}
-          onTaskInputChange={props.onTaskInputChange}
-          onUploadStart={props.onUploadStart}
-          onUploadEnd={props.onUploadEnd}
-          sequence={sequence}
-          tasks={props.tasks}
-          title={title}
-          taskType={type}
-          type={props.type}
-          value={props.value}
-        />
-      ))
-    }
+    {props.tasks.length === 0
+      ? (
+        <Button
+          disabled={props.type === 'VIEW' && !props.isModifying}
+          ghost
+          icon='plus'
+          type='primary'
+          onClick={() => props.onTaskAdd(props.value, 0)}
+        >
+          Add Task
+        </Button>
+      )
+      : null}
+    {props.tasks.map(({ sequence, title, description, attach, new_attach, type }, i) => (
+      <TaskItem
+        activeTaskKey={props.activeTaskKey}
+        attach={attach}
+        newAttach={new_attach}
+        description={description}
+        index={i}
+        isModifying={props.isModifying}
+        key={i}
+        onActiveTaskKeyChange={props.onActiveTaskKeyChange}
+        onTaskAttachChange={props.onTaskAttachChange}
+        onTaskAdd={props.onTaskAdd}
+        onTaskDelete={props.onTaskDelete}
+        onTaskInputChange={props.onTaskInputChange}
+        onUploadStart={props.onUploadStart}
+        onUploadEnd={props.onUploadEnd}
+        sequence={sequence}
+        tasks={props.tasks}
+        title={title}
+        taskType={type}
+        type={props.type}
+        value={props.value}
+      />
+    ))}
   </Panel>
 ));
 

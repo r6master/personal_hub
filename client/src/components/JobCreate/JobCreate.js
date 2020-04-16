@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Col, Row, Button, Form, Input, Radio, Select, Upload, message } from 'antd';
+import { Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
 import { getBase64Async } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
@@ -119,7 +119,7 @@ class JobCreate extends Component {
       activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 10 },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 0 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -142,7 +142,7 @@ class JobCreate extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE', expected_time: 10 },
+            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE' },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -252,6 +252,11 @@ class JobCreate extends Component {
     return (
       <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
+          <h3>
+            <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => acc + curr.expected_time, 0)} min
+            <Divider type='vertical' />
+            <Icon type='unordered-list' /> Steps: {this.state.steps.length}
+          </h3>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
               {getFieldDecorator('title', {
@@ -310,7 +315,9 @@ class JobCreate extends Component {
               )}
             </Form.Item>
             <Form.Item label='Tools'>
-              {getFieldDecorator('tools')(
+              {getFieldDecorator('tools', {
+                initialValue: []
+              })(
                 <Select
                   className={styles.Input}
                   mode='multiple'
@@ -397,8 +404,7 @@ class JobCreate extends Component {
           </Form>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={15} xl={15}>
-          <p>Steps: {this.state.steps.length}</p>
-          {this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
+          {this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button> : null}
           {this.state.steps.length > 0
             ? (
               <>

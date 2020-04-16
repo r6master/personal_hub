@@ -9,7 +9,7 @@ class Attach extends Component {
     }
   }
 
-  render() {
+  renderPreview() {
     if (this.props.type === 'image') {
       return (
         <img
@@ -27,6 +27,10 @@ class Attach extends Component {
         </video>
       );
     }
+  }
+
+  render() {
+    return this.renderPreview();
   }
 }
 
