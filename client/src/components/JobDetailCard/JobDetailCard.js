@@ -98,7 +98,7 @@ class JobDetailCard extends Component {
           <Typography>Company: {data.company_name || 'N/A'}</Typography>
           <Typography>Creator: {data.creator_name || 'N/A'}</Typography>
           <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
-          <Typography>Time Created: {data.time_created}</Typography>
+          <Typography>Last Updated: {data.time_updated}</Typography>
         </Card >
       );
     }
