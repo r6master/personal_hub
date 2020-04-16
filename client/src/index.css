@@ -61,3 +61,10 @@
   height: 8em !important;
   background-color: #f2f2f7;
 }
+
+.ant-input-disabled, 
+.ant-input-number-disabled,
+.ant-radio-wrapper-disabled span,
+.ant-select-disabled, .ant-select-selection__choice {
+  color: #000000 !important;
+}
