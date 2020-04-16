@@ -456,8 +456,8 @@ class JobView extends Component {
             return null;
           })}
         </Form.Item>
-        <div>
-          <p>Warning</p>
+        <div className={styles.WarningSection}>
+          <h1 className={styles.WarningText}>Warning</h1>
           <Form.Item label='Title' required>
             {getFieldDecorator('warning_title', {
               initialValue: data.warning && data.warning.title
@@ -482,7 +482,7 @@ class JobView extends Component {
               />
             )}
           </Form.Item>
-          <Form.Item>
+          <Form.Item label='Attachment'>
             {this.state.isModifying
               ? (
                 <Upload
@@ -570,7 +570,7 @@ class JobView extends Component {
           </Breadcrumb>
           {this.renderEditButton()}
         </div>
-        <Row gutter={16}>
+        <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={9} xl={9}>
             {this.renderJobModifyForm(data)}
           </Col>

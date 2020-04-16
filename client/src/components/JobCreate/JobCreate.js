@@ -250,7 +250,7 @@ class JobCreate extends Component {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     return (
-      <Row gutter={16}>
+      <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
@@ -344,8 +344,8 @@ class JobCreate extends Component {
                 <Button icon='upload'>Upload</Button>
               </Upload>
             </Form.Item>
-            <div>
-              <p>Warning</p>
+            <div className={styles.WarningSection}>
+              <h1 className={styles.WarningText}>Warning</h1>
               <Form.Item label='Title' required>
                 {getFieldDecorator('warning_title')(
                   <Input
@@ -364,7 +364,7 @@ class JobCreate extends Component {
                   />
                 )}
               </Form.Item>
-              <Form.Item>
+              <Form.Item label='Attachment'>
                 <Upload
                   action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                   multiple
