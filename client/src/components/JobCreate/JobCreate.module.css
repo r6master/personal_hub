@@ -21,6 +21,7 @@
 
 .WarningSection {
   border: 0.15em dashed #f4433a;
+  border-radius: 1em;
   padding: 1em;
   margin-bottom: 2em;
 }
