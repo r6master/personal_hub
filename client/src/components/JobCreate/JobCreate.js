@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
+import { Breadcrumb, Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
 import { getBase64Async } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
@@ -251,12 +251,14 @@ class JobCreate extends Component {
 
     return (
       <Row gutter={24}>
-        <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
-          <p>
-            <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : '', 0)} min
-            <Divider type='vertical' />
-            <Icon type='unordered-list' /> Steps: {this.state.steps.length}
-          </p>
+        <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
+          <Breadcrumb className={styles.Breadcrumb}>
+            <Breadcrumb.Item>
+              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : '', 0)} min
+              <Divider type='vertical' />
+              <Icon type='unordered-list' /> Steps: {this.state.steps.length}
+            </Breadcrumb.Item>
+          </Breadcrumb>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
               {getFieldDecorator('title', {
@@ -299,38 +301,6 @@ class JobCreate extends Component {
                 </Radio.Group>
               )}
             </Form.Item>
-            <Form.Item label='Privacy Level'>
-              {getFieldDecorator('privacy_level', {
-                rules: [{ required: true, message: 'Privacy level is required' }],
-                initialValue: 'PUBLIC'
-              })(
-                <Select
-                  className={styles.Input}
-                  notFoundContent={null}
-                >
-                  <Option value='PUBLIC'>PUBLIC</Option>
-                  <Option value='COMPANY'>COMPANY</Option>
-                  <Option value='GROUP'>GROUP</Option>
-                </Select>
-              )}
-            </Form.Item>
-            <Form.Item label='Tools'>
-              {getFieldDecorator('tools', {
-                initialValue: []
-              })(
-                <Select
-                  className={styles.Input}
-                  mode='multiple'
-                  notFoundContent={null}
-                >
-                  {this.state.tools.map(({ id, title, tools }) => (
-                    <OptGroup key={id} label={title.toUpperCase()}>
-                      {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
-                    </OptGroup>
-                  ))}
-                </Select>
-              )}
-            </Form.Item>
             <Form.Item label='Attachment'>
               <Upload
                 action='https://www.mocky.io/v2/5e43befc31000024413b0133'
@@ -351,47 +321,6 @@ class JobCreate extends Component {
                 <Button icon='upload'>Upload</Button>
               </Upload>
             </Form.Item>
-            <div className={styles.WarningSection}>
-              <h1 className={styles.WarningText}>Warning</h1>
-              <Form.Item label='Title' required>
-                {getFieldDecorator('warning_title')(
-                  <Input
-                    autoComplete='off'
-                    className={styles.Input}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-              <Form.Item label='Description'>
-                {getFieldDecorator('warning_description')(
-                  <TextArea
-                    autoComplete='off'
-                    className={styles.Input}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-              <Form.Item label='Attachment'>
-                <Upload
-                  action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-                  multiple
-                  onChange={info => {
-                    if (info.file.status === 'uploading') {
-                      this.setState({ isUploading: true });
-                    }
-                    if (info.file.status === 'done') {
-                      this.setState({
-                        isUploading: false,
-                        selectedWarningFileList: [...this.state.selectedWarningFileList, info.file]
-                      });
-                    }
-                  }}
-                  onRemove={file => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
-                >
-                  <Button icon='upload'>Upload</Button>
-                </Upload>
-              </Form.Item>
-            </div>
             <Button
               disabled={!isFieldsTouched() || this.state.isUploading}
               htmlType='submit'
@@ -403,7 +332,82 @@ class JobCreate extends Component {
             </Button>
           </Form>
         </Col>
-        <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={15} xl={15}>
+        <Col className={styles.MiddleColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
+          <Form.Item label='Privacy Level'>
+            {getFieldDecorator('privacy_level', {
+              rules: [{ required: true, message: 'Privacy level is required' }],
+              initialValue: 'PUBLIC'
+            })(
+              <Select
+                className={styles.Input}
+                notFoundContent={null}
+              >
+                <Option value='PUBLIC'>PUBLIC</Option>
+                <Option value='COMPANY'>COMPANY</Option>
+                <Option value='GROUP'>GROUP</Option>
+              </Select>
+            )}
+          </Form.Item>
+          <Form.Item label='Tools'>
+            {getFieldDecorator('tools', {
+              initialValue: []
+            })(
+              <Select
+                className={styles.Input}
+                mode='multiple'
+                notFoundContent={null}
+              >
+                {this.state.tools.map(({ id, title, tools }) => (
+                  <OptGroup key={id} label={title.toUpperCase()}>
+                    {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
+                  </OptGroup>
+                ))}
+              </Select>
+            )}
+          </Form.Item>
+          <div className={styles.WarningSection}>
+            <h1 className={styles.WarningText}>Warning</h1>
+            <Form.Item label='Title' required>
+              {getFieldDecorator('warning_title')(
+                <Input
+                  autoComplete='off'
+                  className={styles.Input}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Description'>
+              {getFieldDecorator('warning_description')(
+                <TextArea
+                  autoComplete='off'
+                  className={styles.Input}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Attachment'>
+              <Upload
+                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+                multiple
+                onChange={info => {
+                  if (info.file.status === 'uploading') {
+                    this.setState({ isUploading: true });
+                  }
+                  if (info.file.status === 'done') {
+                    this.setState({
+                      isUploading: false,
+                      selectedWarningFileList: [...this.state.selectedWarningFileList, info.file]
+                    });
+                  }
+                }}
+                onRemove={file => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
+              >
+                <Button icon='upload'>Upload</Button>
+              </Upload>
+            </Form.Item>
+          </div>
+        </Col>
+        <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
           {this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button> : null}
           {this.state.steps.length > 0
             ? (
