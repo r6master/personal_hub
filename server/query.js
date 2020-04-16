@@ -278,7 +278,7 @@ const query = {
   get_tool_type: () => job_manager_pool.query('SELECT * FROM tool_type'),
   get_tools: () => job_manager_pool.query('SELECT * FROM tool'),
   get_job_tool: job_id => job_manager_pool.query(`
-    SELECT job_tool.id, job_id, tool_id, tool.title, tool.description FROM job_tool
+    SELECT job_tool.id, job_id, tool_id, tool.type_id, tool.title, tool.description FROM job_tool
     LEFT OUTER JOIN tool ON tool.id = job_tool.tool_id
     WHERE job_id = $1
   `, [job_id]),
