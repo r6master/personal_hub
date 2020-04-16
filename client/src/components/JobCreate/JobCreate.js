@@ -252,11 +252,11 @@ class JobCreate extends Component {
     return (
       <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={9} xl={9}>
-          <h3>
+          <p>
             <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => acc + curr.expected_time, 0)} min
             <Divider type='vertical' />
             <Icon type='unordered-list' /> Steps: {this.state.steps.length}
-          </h3>
+          </p>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
               {getFieldDecorator('title', {

@@ -566,15 +566,15 @@ class JobView extends Component {
             <Breadcrumb.Item>
               <Link to='/job/list'><Icon type='arrow-left' /> List</Link>
             </Breadcrumb.Item>
-            <Breadcrumb.Item><Icon type='file' /> {data.id}</Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <Icon type='file' /> {data.id}
+              <Divider type='vertical' />
+              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => acc + curr.expected_time, 0)} min
+              <Divider type='vertical' />
+              <Icon type='unordered-list' /> Steps: {this.state.steps.length}
+            </Breadcrumb.Item>
           </Breadcrumb>
           {this.renderEditButton()}
-          <Divider type='vertical' />
-          <h3>
-            <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => acc + curr.expected_time, 0)} min
-            <Divider type='vertical' />
-            <Icon type='unordered-list' /> Steps: {this.state.steps.length}
-          </h3>
         </div>
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={9} xl={9}>
