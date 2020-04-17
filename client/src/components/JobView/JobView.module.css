@@ -30,6 +30,7 @@
 .StepContainer {
   position: sticky;
   top: 130px;
+  margin-bottom: 2em;
 }
 
 .WarningSection {
