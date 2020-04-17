@@ -147,30 +147,17 @@ const StepItem = SortableElement(props => (
       : null}
     {props.tasks.map(({ actions, attach, description, new_attach, sequence, title, type }, i) => (
       <TaskItem
-        activeTaskKey={props.activeTaskKey}
+        {...props}
         actions={actions}
         attach={attach}
         newAttach={new_attach}
         description={description}
-        isModifying={props.isModifying}
         key={i}
-        onActiveTaskKeyChange={props.onActiveTaskKeyChange}
-        onTaskAttachChange={props.onTaskAttachChange}
-        onTaskAdd={props.onTaskAdd}
-        onTaskDelete={props.onTaskDelete}
-        onTaskActionAdd={props.onTaskActionAdd}
-        onTaskActionDelete={props.onTaskActionDelete}
-        onTaskActionInputChange={props.onTaskActionInputChange}
-        onTaskInputChange={props.onTaskInputChange}
-        onUploadStart={props.onUploadStart}
-        onUploadEnd={props.onUploadEnd}
-        stepSequence={props.stepSequence}
         taskSequence={sequence}
         tasks={props.tasks}
         taskIndex={i}
         title={title}
         taskType={type}
-        type={props.type}
       />
     ))}
   </Panel>

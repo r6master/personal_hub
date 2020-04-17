@@ -153,17 +153,11 @@ const TaskItem = props => (
         )}
       {props.actions.map(({ sequence, title }, i) => (
         <ActionItem
+          {...props}
           actionIndex={i}
           actionSequence={sequence}
-          isModifying={props.isModifying}
           key={i}
-          taskSequence={props.taskSequence}
-          stepSequence={props.stepSequence}
           title={title}
-          type={props.type}
-          onTaskActionAdd={props.onTaskActionAdd}
-          onTaskActionDelete={props.onTaskActionDelete}
-          onTaskActionInputChange={props.onTaskActionInputChange}
         />
       ))}
     </Panel>

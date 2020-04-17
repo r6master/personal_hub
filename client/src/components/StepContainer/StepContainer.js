@@ -13,33 +13,18 @@ const StepContainer = SortableContainer(props => (
   >
     {props.steps.map(({ attach, description, expected_time, new_attach, sequence, tasks, title }, i) => (
       <StepItem
-        activeTaskKey={props.activeTaskKey}
+        {...props}
         attach={attach}
         description={description}
         expectedTime={expected_time}
         index={i}
-        isModifying={props.isModifying}
         key={sequence}
         newAttach={new_attach}
-        steps={props.steps}
         stepSequence={sequence}
         tasks={tasks}
         title={title}
-        type={props.type}
         onStepAdd={() => props.onStepAdd(i)}
         onStepDelete={() => props.onStepDelete(i)}
-        onStepAttachChange={props.onStepAttachChange}
-        onStepInputChange={props.onStepInputChange}
-        onActiveTaskKeyChange={props.onActiveTaskKeyChange}
-        onTaskAttachChange={props.onTaskAttachChange}
-        onTaskAdd={props.onTaskAdd}
-        onTaskDelete={props.onTaskDelete}
-        onTaskActionAdd={props.onTaskActionAdd}
-        onTaskActionDelete={props.onTaskActionDelete}
-        onTaskActionInputChange={props.onTaskActionInputChange}
-        onTaskInputChange={props.onTaskInputChange}
-        onUploadStart={props.onUploadStart}
-        onUploadEnd={props.onUploadEnd}
       />
     ))}
   </Collapse>
