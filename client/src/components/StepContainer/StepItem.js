@@ -15,7 +15,7 @@ const StepItem = SortableElement(props => (
   <Panel
     {...props}
     className={styles.FadeIn}
-    header={<span className='dragging-header'>Step #{props.value} ({props.tasks.length})</span>}
+    header={<span className='dragging-header'>Step #{props.stepSequence} ({props.tasks.length})</span>}
     extra={
       <>
         {props.steps.length > 1 && (props.type === 'CREATE' || props.isModifying) ? <DragHandle /> : null}
@@ -48,7 +48,7 @@ const StepItem = SortableElement(props => (
       <Input
         className={styles.Input}
         disabled={props.type === 'VIEW' && !props.isModifying}
-        onChange={(e) => props.onStepInputChange('title', e.target.value, props.value)}
+        onChange={(e) => props.onStepInputChange('title', e.target.value, props.stepSequence)}
         value={props.title}
       />
     </Form.Item>
@@ -56,7 +56,7 @@ const StepItem = SortableElement(props => (
       <TextArea
         className={styles.Input}
         disabled={props.type === 'VIEW' && !props.isModifying}
-        onChange={e => props.onStepInputChange('description', e.target.value, props.value)}
+        onChange={e => props.onStepInputChange('description', e.target.value, props.stepSequence)}
         value={props.description}
       />
     </Form.Item>
@@ -66,7 +66,7 @@ const StepItem = SortableElement(props => (
         disabled={props.type === 'VIEW' && !props.isModifying}
         min={0}
         max={100}
-        onChange={value => props.onStepInputChange('expected_time', value, props.value)}
+        onChange={value => props.onStepInputChange('expected_time', value, props.stepSequence)}
         value={props.expectedTime}
       />
     </Form.Item>
@@ -80,18 +80,18 @@ const StepItem = SortableElement(props => (
             onChange={async info => {
               if (info.file.status === 'uploading') {
                 props.onUploadStart();
-                props.onStepAttachChange(info.fileList, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
+                props.onStepAttachChange(info.fileList, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
               }
 
               if (info.file.status === 'done') {
                 const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
                 props.onUploadEnd();
-                props.onStepAttachChange(attach, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
+                props.onStepAttachChange(attach, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
               }
             }}
             onRemove={file => {
               const newAttach = props.newAttach.filter(({ uid }) => uid !== file.uid);
-              props.onStepAttachChange(newAttach, props.value, 'new_attach');
+              props.onStepAttachChange(newAttach, props.stepSequence, 'new_attach');
             }}
           >
             <Button
@@ -122,7 +122,7 @@ const StepItem = SortableElement(props => (
                     style={{ position: 'absolute', left: 0 }}
                     onClick={() => {
                       const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-                      props.onTaskAttachChange(newAttach, props.index + 1, props.value, 'attach');
+                      props.onTaskAttachChange(newAttach, props.index + 1, props.stepSequence, 'attach');
                     }}
                   />
                 )
@@ -139,34 +139,37 @@ const StepItem = SortableElement(props => (
           ghost
           icon='plus'
           type='primary'
-          onClick={() => props.onTaskAdd(props.value, 0)}
+          onClick={() => props.onTaskAdd(props.stepSequence, 0)}
         >
           Add Task
         </Button>
       )
       : null}
-    {props.tasks.map(({ sequence, title, description, attach, new_attach, type }, i) => (
+    {props.tasks.map(({ sequence, title, description, attach, actions, new_attach, type }, i) => (
       <TaskItem
         activeTaskKey={props.activeTaskKey}
+        actions={actions}
         attach={attach}
         newAttach={new_attach}
         description={description}
-        index={i}
         isModifying={props.isModifying}
         key={i}
         onActiveTaskKeyChange={props.onActiveTaskKeyChange}
         onTaskAttachChange={props.onTaskAttachChange}
         onTaskAdd={props.onTaskAdd}
         onTaskDelete={props.onTaskDelete}
+        onTaskActionAdd={props.onTaskActionAdd}
+        onTaskActionInputChange={props.onTaskActionInputChange}
         onTaskInputChange={props.onTaskInputChange}
         onUploadStart={props.onUploadStart}
         onUploadEnd={props.onUploadEnd}
-        sequence={sequence}
+        stepSequence={props.stepSequence}
+        taskSequence={sequence}
         tasks={props.tasks}
+        taskIndex={i}
         title={title}
         taskType={type}
         type={props.type}
-        value={props.value}
       />
     ))}
   </Panel>

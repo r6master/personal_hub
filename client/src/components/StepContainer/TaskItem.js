@@ -1,7 +1,8 @@
 import React from 'react';
-import { Button, Collapse, Divider, Form, Icon, Input, Upload, Radio } from 'antd';
+import { Button, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
 import { getBase64Async } from '../../utils/getBase64';
 import Attach from './Attach';
+import ActionItem from './ActionItem';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
@@ -15,8 +16,8 @@ const TaskItem = props => (
   >
     <Panel
       className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
-      header={`Step #${props.value} - Task #${props.index + 1}`}
-      key={props.index + 1}
+      header={`Step #${props.stepSequence} - Task #${props.taskIndex + 1}`}
+      key={props.taskIndex + 1}
       extra={
         <>
           <Button
@@ -27,7 +28,7 @@ const TaskItem = props => (
             type='primary'
             onClick={e => {
               e.stopPropagation();
-              props.onTaskAdd(props.value, props.sequence);
+              props.onTaskAdd(props.stepSequence, props.taskSequence);
             }}
           />
           <Divider type='vertical' />
@@ -39,7 +40,7 @@ const TaskItem = props => (
             type='danger'
             onClick={e => {
               e.stopPropagation();
-              props.onTaskDelete(props.value, props.index);
+              props.onTaskDelete(props.stepSequence, props.taskIndex);
             }}
           />
         </>
@@ -49,7 +50,7 @@ const TaskItem = props => (
         <Input
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
-          onChange={e => props.onTaskInputChange('title', e.target.value, props.index + 1, props.value)}
+          onChange={e => props.onTaskInputChange('title', e.target.value, props.taskIndex + 1, props.stepSequence)}
           value={props.title}
         />
       </Form.Item>
@@ -57,7 +58,7 @@ const TaskItem = props => (
         <TextArea
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
-          onChange={e => props.onTaskInputChange('description', e.target.value, props.index + 1, props.value)}
+          onChange={e => props.onTaskInputChange('description', e.target.value, props.taskIndex + 1, props.stepSequence)}
           value={props.description}
         />
       </Form.Item>
@@ -71,18 +72,18 @@ const TaskItem = props => (
               onChange={async info => {
                 if (info.file.status === 'uploading') {
                   props.onUploadStart();
-                  props.onTaskAttachChange(info.fileList, props.index + 1, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
+                  props.onTaskAttachChange(info.fileList, props.taskIndex + 1, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
                 }
 
                 if (info.file.status === 'done') {
                   const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
                   props.onUploadEnd();
-                  props.onTaskAttachChange(attach, props.index + 1, props.value, props.type === 'VIEW' ? 'new_attach' : 'attach');
+                  props.onTaskAttachChange(attach, props.taskIndex + 1, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
                 }
               }}
               onRemove={file => {
                 const newAttach = props.newAttach.filter(({ uid }) => uid !== file.uid);
-                props.onStepAttachChange(newAttach, props.value, 'new_attach');
+                props.onStepAttachChange(newAttach, props.stepSequence, 'new_attach');
               }}
             >
               <Button
@@ -113,7 +114,7 @@ const TaskItem = props => (
                       style={{ position: 'absolute', left: 0 }}
                       onClick={() => {
                         const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-                        props.onTaskAttachChange(newAttach, props.index + 1, props.value, 'attach');
+                        props.onTaskAttachChange(newAttach, props.taskIndex + 1, props.stepSequence, 'attach');
                       }}
                     />
                   )
@@ -123,21 +124,43 @@ const TaskItem = props => (
           })
           : null}
       </Form.Item>
-      <Form.Item label='Type' required>
-        <Radio.Group
-          defaultValue='NONE'
-          disabled={props.type === 'VIEW' && !props.isModifying}
-          value={props.taskType}
-          onChange={e => props.onTaskInputChange('type', e.target.value, props.index + 1, props.value)}
-        >
-          <Radio value='NONE'>None</Radio>
-          <Radio value='CHECK'>Check</Radio>
-          <Radio value='RADIO'>Radio</Radio>
-          <Radio value='TEXT'>Text</Radio>
-          <Radio value='PHOTO'>Photo</Radio>
-          <Radio value='VIDEO'>Video</Radio>
-        </Radio.Group>
-      </Form.Item>
+      {props.actions.length === 0
+        ? (
+          <Button
+            disabled={props.type === 'VIEW' && !props.isModifying}
+            ghost
+            icon='plus'
+            type='primary'
+            onClick={() => props.onTaskActionAdd(props.taskSequence, props.stepSequence, 0)}
+          >
+            Add Action
+          </Button>
+        )
+        : (
+          <Form.Item label='Type' required>
+            <Radio.Group
+              disabled={props.type === 'VIEW' && !props.isModifying}
+              value={props.taskType}
+              onChange={e => props.onTaskInputChange('type', e.target.value, props.taskIndex + 1, props.stepSequence)}
+            >
+              <Radio value='CHECK'>Check</Radio>
+              <Radio value='RADIO'>Radio</Radio>
+              <Radio value='TEXT'>Text</Radio>
+              <Radio value='PHOTO'>Photo</Radio>
+              <Radio value='VIDEO'>Video</Radio>
+            </Radio.Group>
+          </Form.Item>
+        )}
+      {props.actions.map((_x, i) => (
+        <ActionItem
+          key={i}
+          index={i}
+          actionSequence={i + 1}
+          taskSequence={props.taskSequence}
+          stepSequence={props.stepSequence}
+          onTaskActionInputChange={props.onTaskActionInputChange}
+        />
+      ))}
     </Panel>
   </Collapse>
 );

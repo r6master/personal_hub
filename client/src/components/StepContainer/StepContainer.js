@@ -11,31 +11,31 @@ const StepContainer = SortableContainer(props => (
     expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
     onChange={props.onActiveStepKeyChange}
   >
-    {props.steps.map(({ attach, description, expected_time, new_attach, sequence, tasks, title }, index) => (
+    {props.steps.map(({ attach, description, expected_time, new_attach, sequence, tasks, title }, i) => (
       <StepItem
         activeTaskKey={props.activeTaskKey}
         attach={attach}
         description={description}
         expectedTime={expected_time}
-        getFieldDecorator={props.getFieldDecorator}
-        index={index}
+        index={i}
         isModifying={props.isModifying}
         key={sequence}
         newAttach={new_attach}
-        sequence={index}
         steps={props.steps}
+        stepSequence={sequence}
         tasks={tasks}
         title={title}
         type={props.type}
-        value={sequence}
-        onStepAdd={() => props.onStepAdd(index)}
-        onStepDelete={() => props.onStepDelete(index)}
+        onStepAdd={() => props.onStepAdd(i)}
+        onStepDelete={() => props.onStepDelete(i)}
         onStepAttachChange={props.onStepAttachChange}
         onStepInputChange={props.onStepInputChange}
         onActiveTaskKeyChange={props.onActiveTaskKeyChange}
         onTaskAttachChange={props.onTaskAttachChange}
         onTaskAdd={props.onTaskAdd}
         onTaskDelete={props.onTaskDelete}
+        onTaskActionAdd={props.onTaskActionAdd}
+        onTaskActionInputChange={props.onTaskActionInputChange}
         onTaskInputChange={props.onTaskInputChange}
         onUploadStart={props.onUploadStart}
         onUploadEnd={props.onUploadEnd}

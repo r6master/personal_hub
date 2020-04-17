@@ -38,6 +38,8 @@ class JobCreate extends Component {
     this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
+    this.onTaskActionAdd = this.onTaskActionAdd.bind(this);
+    this.onTaskActionInputChange = this.onTaskActionInputChange.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
     this.onTaskInputChange = this.onTaskInputChange.bind(this);
     this.onUploadStart = this.onUploadStart.bind(this);
@@ -53,7 +55,7 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        this.setState({ isSubmitting: true });
+        // this.setState({ isSubmitting: true });
         const { selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
@@ -90,13 +92,14 @@ class JobCreate extends Component {
         };
 
         try {
-          await axios.post('/api/job', formData, authorizeRequest());
-          this.props.form.resetFields();
-          this.setState({
-            isSubmitting: false,
-            selectedFileList: [],
-            steps: []
-          });
+          console.log(formData);
+          // await axios.post('/api/job', formData, authorizeRequest());
+          // this.props.form.resetFields();
+          // this.setState({
+          //   isSubmitting: false,
+          //   selectedFileList: [],
+          //   steps: []
+          // });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -142,7 +145,7 @@ class JobCreate extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE' },
+            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE', actions: [] },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -159,6 +162,28 @@ class JobCreate extends Component {
             ...step.tasks.slice(0, index),
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 1 })).slice(index + 1)
           ]
+        }
+        : step)
+    }));
+  }
+
+  onTaskActionAdd(taskSequence, stepSequence, index) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: step.tasks.map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              actions: [
+                {
+                  taskSequence: task.sequence,
+                  title: '',
+                  description: '',
+                  sequence: index + 1
+                }
+              ]
+            } : task)
         }
         : step)
     }));
@@ -184,6 +209,27 @@ class JobCreate extends Component {
             ? {
               ...task,
               [type]: value
+            }
+            : task)
+        }
+        : step)
+    }));
+  }
+
+  onTaskActionInputChange(value, actionSequence, taskSequence, stepSequence) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [...step.tasks].map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              actions: [...task.actions].map(action => action.sequence === actionSequence
+                ? {
+                  ...action,
+                  title: value
+                }
+                : action)
             }
             : task)
         }
@@ -248,7 +294,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-
+    console.log(this.state.steps)
     return (
       <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
@@ -434,7 +480,6 @@ class JobCreate extends Component {
                   activeStepKey={this.state.activeStepKey}
                   activeTaskKey={this.state.activeTaskKey}
                   distance={2}
-                  getFieldDecorator={getFieldDecorator}
                   helperClass='is-dragging'
                   lockAxis='y'
                   onActiveStepKeyChange={this.onActiveStepKeyChange}
@@ -448,6 +493,8 @@ class JobCreate extends Component {
                   onTaskAttachChange={this.onTaskAttachChange}
                   onTaskAdd={this.onTaskAdd}
                   onTaskDelete={this.onTaskDelete}
+                  onTaskActionAdd={this.onTaskActionAdd}
+                  onTaskActionInputChange={this.onTaskActionInputChange}
                   onTaskInputChange={this.onTaskInputChange}
                   onUploadStart={this.onUploadStart}
                   onUploadEnd={this.onUploadEnd}
