@@ -245,9 +245,11 @@ const query = {
     ON TA.id = TR.task_id
     ORDER BY TA.sequence
   `),
+  get_task_actions: () => job_manager_pool.query('SELECT * FROM task_action'),
   create_job: ({ title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type }) => job_manager_pool.query('INSERT INTO job (title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *', [title, description, creator_id, time_updated, version, report_type, company_id, privacy_level, warning, type]),
   create_step: (job_id, title, description, sequence, expected_time) => job_manager_pool.query('INSERT INTO step (job_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [job_id, title, description, sequence, expected_time]),
   create_task: (step_id, type, title, description, sequence, expected_time) => job_manager_pool.query('INSERT INTO task (step_id, type, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [step_id, type, title, description, sequence, expected_time]),
+  create_task_action: (task_id, title, description, sequence) => job_manager_pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4)', [task_id, title, description, sequence]),
   delete_job: id => job_manager_pool.query('DELETE FROM job WHERE id = $1', [id]),
   delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
   create_resource: (title, type, description, url) => job_manager_pool.query('INSERT INTO resource (title, type, description, url) VALUES ($1, $2, $3, $4) RETURNING *', [title, type, description, url]),

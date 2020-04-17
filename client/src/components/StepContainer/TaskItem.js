@@ -131,7 +131,7 @@ const TaskItem = props => (
             ghost
             icon='plus'
             type='primary'
-            onClick={() => props.onTaskActionAdd(props.taskSequence, props.stepSequence, 0)}
+            onClick={() => props.onTaskActionAdd(props.stepSequence, props.taskSequence, 0)}
           >
             Add Action
           </Button>
@@ -151,13 +151,18 @@ const TaskItem = props => (
             </Radio.Group>
           </Form.Item>
         )}
-      {props.actions.map((_x, i) => (
+      {props.actions.map(({ sequence, title }, i) => (
         <ActionItem
+          actionIndex={i}
+          actionSequence={sequence}
+          isModifying={props.isModifying}
           key={i}
-          index={i}
-          actionSequence={i + 1}
           taskSequence={props.taskSequence}
           stepSequence={props.stepSequence}
+          title={title}
+          type={props.type}
+          onTaskActionAdd={props.onTaskActionAdd}
+          onTaskActionDelete={props.onTaskActionDelete}
           onTaskActionInputChange={props.onTaskActionInputChange}
         />
       ))}

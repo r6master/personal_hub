@@ -42,3 +42,13 @@
   transform: translateY(-50%);
   cursor: move;
 }
+
+.ActionInput {
+  width: 80%;
+  margin-bottom: 1em;
+}
+
+.ActionContainer {
+  display: flex;
+  justify-content: space-between;
+}

@@ -39,6 +39,7 @@ class JobCreate extends Component {
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onTaskActionAdd = this.onTaskActionAdd.bind(this);
+    this.onTaskActionDelete = this.onTaskActionDelete.bind(this);
     this.onTaskActionInputChange = this.onTaskActionInputChange.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
     this.onTaskInputChange = this.onTaskInputChange.bind(this);
@@ -55,7 +56,6 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        // this.setState({ isSubmitting: true });
         const { selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
@@ -92,14 +92,13 @@ class JobCreate extends Component {
         };
 
         try {
-          console.log(formData);
-          // await axios.post('/api/job', formData, authorizeRequest());
-          // this.props.form.resetFields();
-          // this.setState({
-          //   isSubmitting: false,
-          //   selectedFileList: [],
-          //   steps: []
-          // });
+          await axios.post('/api/job', formData, authorizeRequest());
+          this.props.form.resetFields();
+          this.setState({
+            isSubmitting: false,
+            selectedFileList: [],
+            steps: []
+          });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -167,7 +166,7 @@ class JobCreate extends Component {
     }));
   }
 
-  onTaskActionAdd(taskSequence, stepSequence, index) {
+  onTaskActionAdd(stepSequence, taskSequence, index) {
     this.setState(prevState => ({
       steps: prevState.steps.map(step => step.sequence === stepSequence
         ? {
@@ -176,13 +175,29 @@ class JobCreate extends Component {
             ? {
               ...task,
               actions: [
-                {
-                  taskSequence: task.sequence,
-                  title: '',
-                  description: '',
-                  sequence: index + 1
-                }
+                ...task.actions.slice(0, index),
+                { taskSequence: task.sequence, title: '', description: '', sequence: index + 1 },
+                ...task.actions.map(action => ({ ...action, sequence: action.sequence + 1 })).slice(index)
               ]
+            } : task)
+        }
+        : step)
+    }));
+  }
+
+  onTaskActionDelete(stepSequence, taskSequence, index) {
+    this.setState(prevState => ({
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: step.tasks.map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              actions: [
+                ...task.actions.slice(0, index),
+                ...task.actions.map(action => ({ ...action, sequence: action.sequence - 1 })).slice(index + 1)
+              ],
+              type: 'NONE'
             } : task)
         }
         : step)
@@ -294,7 +309,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    console.log(this.state.steps)
+
     return (
       <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
@@ -494,6 +509,7 @@ class JobCreate extends Component {
                   onTaskAdd={this.onTaskAdd}
                   onTaskDelete={this.onTaskDelete}
                   onTaskActionAdd={this.onTaskActionAdd}
+                  onTaskActionDelete={this.onTaskActionDelete}
                   onTaskActionInputChange={this.onTaskActionInputChange}
                   onTaskInputChange={this.onTaskInputChange}
                   onUploadStart={this.onUploadStart}

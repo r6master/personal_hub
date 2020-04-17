@@ -42,6 +42,7 @@ module.exports = app => {
       }, []);
 
       const task_detail = await query.get_task_detail();
+      const task_actions = await query.get_task_actions();
       const task_attach = task_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id, task_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, task_id, uid: attach_url }));
       const merged_task = task_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
@@ -65,6 +66,7 @@ module.exports = app => {
           attach: step_attach.filter(({ step_id }) => step_id === step.id),
           tasks: merged_task.filter(({ step_id }) => step_id === step.id).map(task => ({
             ...task,
+            actions: task_actions.rows.filter(({ task_id }) => task_id === task.id),
             attach: task_attach.filter(({ task_id }) => task_id === task.id)
           }))
         })),
@@ -107,8 +109,11 @@ module.exports = app => {
           const resource = await query.create_resource(name, type, '', path_to_file);
           await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
         });
-        tasks.forEach(async ({ type, title, description, sequence, expected_time, attach }) => {
+        tasks.forEach(async ({ actions, type, title, description, sequence, expected_time, attach }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
+          actions.forEach(async ({ title, description, sequence }) => {
+            await query.create_task_action(new_task.rows[0].id, title, description, sequence);
+          });
           attach.forEach(async ({ name, type, url }) => {
             const path_to_file = createFile(name, url, 'resource');
             const resource = await query.create_resource(name, type, '', path_to_file);
@@ -158,8 +163,11 @@ module.exports = app => {
             await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
           });
         }
-        tasks.forEach(async ({ type, title, description, sequence, expected_time, attach, new_attach }) => {
+        tasks.forEach(async ({ actions, type, title, description, sequence, expected_time, attach, new_attach }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
+          actions.forEach(async ({ title, description, sequence }) => {
+            await query.create_task_action(new_task.rows[0].id, title, description, sequence);
+          });
           attach.forEach(async ({ resource_id }) => resource_id ? await query.create_task_attach(new_task.rows[0].id, resource_id, false) : false);
           if (new_attach) {
             new_attach.forEach(async ({ name, type, url }) => {

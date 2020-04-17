@@ -52,8 +52,11 @@ class JobView extends Component {
     this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
+    this.onTaskActionAdd = this.onTaskActionAdd.bind(this);
+    this.onTaskActionDelete = this.onTaskActionDelete.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
     this.onTaskInputChange = this.onTaskInputChange.bind(this);
+    this.onTaskActionInputChange = this.onTaskActionInputChange.bind(this);
     this.onUploadStart = this.onUploadStart.bind(this);
     this.onUploadEnd = this.onUploadEnd.bind(this);
   }
@@ -167,7 +170,7 @@ class JobView extends Component {
           ...step,
           tasks: [
             ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE' },
+            { sequence: index + 1, title: '', description: '', attach: [], type: 'NONE', actions: [] },
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
           ]
         }
@@ -185,6 +188,46 @@ class JobView extends Component {
             ...step.tasks.slice(0, index),
             ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 1 })).slice(index + 1)
           ]
+        }
+        : step)
+    }));
+  }
+
+  onTaskActionAdd(stepSequence, taskSequence, index) {
+    this.setState(prevState => ({
+      isModifyingSteps: true,
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: step.tasks.map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              actions: [
+                ...task.actions.slice(0, index),
+                { taskSequence: task.sequence, title: '', description: '', sequence: index + 1 },
+                ...task.actions.map(action => ({ ...action, sequence: action.sequence + 1 })).slice(index)
+              ]
+            } : task)
+        }
+        : step)
+    }));
+  }
+
+  onTaskActionDelete(stepSequence, taskSequence, index) {
+    this.setState(prevState => ({
+      isModifyingSteps: true,
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: step.tasks.map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              actions: [
+                ...task.actions.slice(0, index),
+                ...task.actions.map(action => ({ ...action, sequence: action.sequence - 1 })).slice(index + 1)
+              ],
+              type: 'NONE'
+            } : task)
         }
         : step)
     }));
@@ -212,6 +255,28 @@ class JobView extends Component {
             ? {
               ...task,
               [type]: value
+            }
+            : task)
+        }
+        : step)
+    }));
+  }
+
+  onTaskActionInputChange(value, actionSequence, taskSequence, stepSequence) {
+    this.setState(prevState => ({
+      isModifyingSteps: true,
+      steps: prevState.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [...step.tasks].map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              actions: [...task.actions].map(action => action.sequence === actionSequence
+                ? {
+                  ...action,
+                  title: value
+                }
+                : action)
             }
             : task)
         }
@@ -624,6 +689,9 @@ class JobView extends Component {
                     onTaskAttachChange={this.onTaskAttachChange}
                     onTaskAdd={this.onTaskAdd}
                     onTaskDelete={this.onTaskDelete}
+                    onTaskActionAdd={this.onTaskActionAdd}
+                    onTaskActionDelete={this.onTaskActionDelete}
+                    onTaskActionInputChange={this.onTaskActionInputChange}
                     onTaskInputChange={this.onTaskInputChange}
                     onUploadStart={this.onUploadStart}
                     onUploadEnd={this.onUploadEnd}

@@ -145,7 +145,7 @@ const StepItem = SortableElement(props => (
         </Button>
       )
       : null}
-    {props.tasks.map(({ sequence, title, description, attach, actions, new_attach, type }, i) => (
+    {props.tasks.map(({ actions, attach, description, new_attach, sequence, title, type }, i) => (
       <TaskItem
         activeTaskKey={props.activeTaskKey}
         actions={actions}
@@ -159,6 +159,7 @@ const StepItem = SortableElement(props => (
         onTaskAdd={props.onTaskAdd}
         onTaskDelete={props.onTaskDelete}
         onTaskActionAdd={props.onTaskActionAdd}
+        onTaskActionDelete={props.onTaskActionDelete}
         onTaskActionInputChange={props.onTaskActionInputChange}
         onTaskInputChange={props.onTaskInputChange}
         onUploadStart={props.onUploadStart}
