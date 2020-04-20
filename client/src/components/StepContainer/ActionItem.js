@@ -3,7 +3,7 @@ import { Button, Input } from 'antd';
 import styles from './StepContainer.module.css';
 
 const ActionItem = props => (
-  <div className={styles.ActionContainer}>
+  <div className={`${styles.ActionContainer} ${styles.FadeIn}`}>
     <Input
       className={styles.ActionInput}
       disabled={props.type === 'VIEW' && !props.isModifying}
