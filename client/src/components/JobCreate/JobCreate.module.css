@@ -38,3 +38,17 @@
 .StepContainer, .MiddleColumn {
   margin-top: 37.5px;
 }
+
+.JobContainer {
+  height: 100%;
+}
+
+.BtnsContainer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.SaveBtn {
+  margin-right: 0.5em;
+}

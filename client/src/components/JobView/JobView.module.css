@@ -43,3 +43,13 @@
 .WarningText {
   color: #f4433a
 }
+
+.JobContainer {
+  height: 100%;
+}
+
+.BtnsContainer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}

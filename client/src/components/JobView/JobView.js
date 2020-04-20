@@ -361,7 +361,7 @@ class JobView extends Component {
   renderSaveButton(isFieldsTouched, resetFields) {
     if (this.state.isModifying) {
       return (
-        <Form.Item>
+        <div className={styles.BtnsContainer}>
           <Button
             className={styles.SaveButton}
             disabled={(!isFieldsTouched() && !this.state.isModifyingSteps) || this.state.isUploading}
@@ -381,13 +381,13 @@ class JobView extends Component {
           >
             Cancel
           </Button>
-        </Form.Item>
+        </div>
       );
     }
   }
 
   renderJobModifyForm(data) {
-    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
+    const { getFieldDecorator } = this.props.form;
 
     return (
       <Form onSubmit={this.onFormSubmit}>
@@ -487,7 +487,6 @@ class JobView extends Component {
             return null;
           })}
         </Form.Item>
-        {this.renderSaveButton(isFieldsTouched, resetFields)}
       </Form>
     );
   }
@@ -535,7 +534,7 @@ class JobView extends Component {
           </Breadcrumb>
           {this.renderEditButton()}
         </div>
-        <Row gutter={24}>
+        <Row className={styles.JobContainer} gutter={24}>
           <Col xs={24} sm={24} md={24} lg={6} xl={6}>
             {this.renderJobModifyForm(data)}
           </Col>
@@ -702,6 +701,7 @@ class JobView extends Component {
               )
               : null}
           </Col>
+          {this.renderSaveButton(this.props.form.isFieldsTouched, this.props.form.resetFields)}
         </Row>
       </div>
     );
