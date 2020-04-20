@@ -67,6 +67,7 @@ const StepItem = SortableElement(props => (
         min={0}
         max={100}
         onChange={value => props.onStepInputChange('expected_time', value, props.stepSequence)}
+        onFocus={e => e.target.select()}
         value={props.expectedTime}
       />
     </Form.Item>
