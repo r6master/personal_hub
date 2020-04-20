@@ -52,3 +52,7 @@
   display: flex;
   justify-content: space-between;
 }
+
+.ActionAddBtn {
+  margin-right: 1em;
+}

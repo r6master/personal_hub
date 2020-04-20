@@ -137,7 +137,7 @@ const TaskItem = props => (
           </Button>
         )
         : (
-          <Form.Item label='Type' required>
+          <Form.Item className={styles.FadeIn} label='Type' required>
             <Radio.Group
               disabled={props.type === 'VIEW' && !props.isModifying}
               value={props.taskType}

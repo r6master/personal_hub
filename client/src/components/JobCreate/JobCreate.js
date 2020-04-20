@@ -178,7 +178,8 @@ class JobCreate extends Component {
                 ...task.actions.slice(0, index),
                 { taskSequence: task.sequence, title: '', description: '', sequence: index + 1 },
                 ...task.actions.map(action => ({ ...action, sequence: action.sequence + 1 })).slice(index)
-              ]
+              ],
+              type: index === 0 ? 'NONE' : task.type
             } : task)
         }
         : step)
@@ -197,7 +198,7 @@ class JobCreate extends Component {
                 ...task.actions.slice(0, index),
                 ...task.actions.map(action => ({ ...action, sequence: action.sequence - 1 })).slice(index + 1)
               ],
-              type: 'NONE'
+              type: index === 0 ? 'NONE' : task.type
             } : task)
         }
         : step)
@@ -315,7 +316,7 @@ class JobCreate extends Component {
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
           <Breadcrumb className={styles.Breadcrumb}>
             <Breadcrumb.Item>
-              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : '', 0)} min
+              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
               <Divider type='vertical' />
               <Icon type='unordered-list' /> Steps: {this.state.steps.length}
             </Breadcrumb.Item>
