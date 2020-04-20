@@ -27,9 +27,8 @@
   margin-bottom: 1em;
 }
 
-.StepContainer {
-  position: sticky;
-  top: 130px;
+.StepContainer, .MiddleColumn {
+  margin-top: 37.5px;
   margin-bottom: 2em;
 }
 
@@ -45,11 +44,5 @@
 }
 
 .JobContainer {
-  height: 100%;
-}
-
-.BtnsContainer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
+  height: 95%;
 }

@@ -358,141 +358,9 @@ class JobView extends Component {
     );
   }
 
-  renderSaveButton(isFieldsTouched, resetFields) {
-    if (this.state.isModifying) {
-      return (
-        <div className={styles.BtnsContainer}>
-          <Button
-            className={styles.SaveButton}
-            disabled={(!isFieldsTouched() && !this.state.isModifyingSteps) || this.state.isUploading}
-            htmlType='submit'
-            icon='save'
-            loading={this.state.isSubmitting}
-            type='primary'
-          >
-            Save
-          </Button>
-          <Button
-            icon='close'
-            onClick={() => {
-              this.setState({ isModifying: false, isModifyingSteps: false, steps: this.state.initialSteps });
-              resetFields();
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
-      );
-    }
-  }
-
-  renderJobModifyForm(data) {
-    const { getFieldDecorator } = this.props.form;
-
-    return (
-      <Form onSubmit={this.onFormSubmit}>
-        <Form.Item label='Name'>
-          {getFieldDecorator('title', {
-            rules: [{ required: true, message: 'Job name is required' }],
-            initialValue: data.title
-          })(
-            <Input
-              className={styles.Input}
-              disabled={!this.state.isModifying}
-              type='text'
-            />
-          )}
-        </Form.Item>
-        <Form.Item label='Description'>
-          {getFieldDecorator('description', {
-            initialValue: data.description
-          })(
-            <TextArea
-              className={styles.Input}
-              disabled={!this.state.isModifying}
-              type='text'
-            />
-          )}
-        </Form.Item>
-        <Form.Item label='Type'>
-          {getFieldDecorator('type', {
-            rules: [{ required: true, message: 'Job type is required' }],
-            initialValue: data.type
-          })(
-            <Radio.Group disabled={!this.state.isModifying}>
-              <Radio value='GUIDE'>Guide</Radio>
-              <Radio value='REPORT'>Report</Radio>
-              <Radio value='HOLOSHOW'>Holoshow</Radio>
-            </Radio.Group>
-          )}
-        </Form.Item>
-        <Form.Item label='Report Type'>
-          {getFieldDecorator('report_type', {
-            rules: [{ required: true, message: 'Report type is required' }],
-            initialValue: data.report_type
-          })(
-            <Radio.Group disabled={!this.state.isModifying}>
-              <Radio value='MULTIPLE'>Multiple</Radio>
-              <Radio value='SINGLE'>Single</Radio>
-            </Radio.Group>
-          )}
-        </Form.Item>
-        <Form.Item label='Attachment'>
-          {this.state.isModifying
-            ? (
-              <Upload
-                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-                multiple
-                onChange={info => {
-                  if (info.file.status === 'uploading') {
-                    this.setState({ isModifyingSteps: true, isUploading: true });
-                  }
-
-                  if (info.file.status === 'done') {
-                    this.setState({
-                      isUploading: false,
-                      newAttachList: [...this.state.newAttachList, info.file]
-                    });
-                  }
-                }}
-                onRemove={file => this.setState({ newAttachList: this.state.newAttachList.filter(({ uid }) => uid !== file.uid) })}
-              >
-                <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-              </Upload>
-            )
-            : null}
-          {this.state.selectedFileList.map(({ attach_type, attach_url }) => {
-            if (attach_url) {
-              return (
-                <div key={attach_url}>
-                  <Attach
-                    type={attach_type}
-                    url={attach_url}
-                  />
-                  {this.state.isModifying
-                    ? (
-                      <Button
-                        ghost
-                        icon='close'
-                        type='danger'
-                        style={{ position: 'absolute', left: 0 }}
-                        onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
-                      />
-                    )
-                    : null}
-                </div>
-              );
-            }
-
-            return null;
-          })}
-        </Form.Item>
-      </Form>
-    );
-  }
-
   render() {
     const { data } = this.props.job_data;
+    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
@@ -518,111 +386,96 @@ class JobView extends Component {
     }
 
     return (
-      <div>
-        <div className={styles.BreadcrumbContainer}>
-          <Breadcrumb className={styles.Breadcrumb}>
-            <Breadcrumb.Item>
-              <Link to='/job/list'><Icon type='arrow-left' /> List</Link>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Icon type='file' /> {data.id}
+      <Row className={styles.JobContainer} gutter={24}>
+        <Col xs={24} sm={24} md={24} lg={6} xl={6}>
+          <div className={styles.BreadcrumbContainer}>
+            <Breadcrumb className={styles.Breadcrumb}>
+              <Breadcrumb.Item>
+                <Link to='/job/list'><Icon type='arrow-left' /> List</Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Item>
+                <Icon type='file' /> {data.id}
+                <Divider type='vertical' />
+                <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
               <Divider type='vertical' />
-              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
-              <Divider type='vertical' />
-              <Icon type='unordered-list' /> Steps: {this.state.steps.length}
-            </Breadcrumb.Item>
-          </Breadcrumb>
-          {this.renderEditButton()}
-        </div>
-        <Row className={styles.JobContainer} gutter={24}>
-          <Col xs={24} sm={24} md={24} lg={6} xl={6}>
-            {this.renderJobModifyForm(data)}
-          </Col>
-          <Col xs={24} sm={24} md={24} lg={6} xl={6}>
-            <Form.Item label='Privacy Level'>
-              {this.props.form.getFieldDecorator('privacy_level', {
-                rules: [{ required: true, message: 'Privacy level is required' }],
-                initialValue: data.privacy_level
+                <Icon type='unordered-list' /> Steps: {this.state.steps.length}
+              </Breadcrumb.Item>
+            </Breadcrumb>
+            {this.renderEditButton()}
+          </div>
+          <Form onSubmit={this.onFormSubmit}>
+            <Form.Item label='Name'>
+              {getFieldDecorator('title', {
+                rules: [{ required: true, message: 'Job name is required' }],
+                initialValue: data.title
               })(
-                <Select
+                <Input
                   className={styles.Input}
                   disabled={!this.state.isModifying}
-                  notFoundContent={null}
-                >
-                  <Option value='PUBLIC'>PUBLIC</Option>
-                  <Option value='COMPANY'>COMPANY</Option>
-                  <Option value='GROUP'>GROUP</Option>
-                </Select>
+                  type='text'
+                />
               )}
             </Form.Item>
-            <Form.Item label='Tools'>
-              {this.props.form.getFieldDecorator('tools', {
-                initialValue: data.tools && data.tools.map(({ tool_id }) => tool_id)
+            <Form.Item label='Description'>
+              {getFieldDecorator('description', {
+                initialValue: data.description
               })(
-                <Select
+                <TextArea
                   className={styles.Input}
                   disabled={!this.state.isModifying}
-                  notFoundContent={null}
-                  mode='multiple'
-                >
-                  {this.state.tools.map(({ id, title, tools }) => (
-                    <OptGroup key={id} label={title.toUpperCase()}>
-                      {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
-                    </OptGroup>
-                  ))}
-                </Select>
+                  type='text'
+                />
               )}
             </Form.Item>
-            <div className={styles.WarningSection}>
-              <h1 className={styles.WarningText}>Warning</h1>
-              <Form.Item label='Title' required>
-                {this.props.form.getFieldDecorator('warning_title', {
-                  initialValue: data.warning && data.warning.title
-                })(
-                  <Input
-                    autoComplete='off'
-                    className={styles.Input}
-                    disabled={!this.state.isModifying}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-              <Form.Item label='Description'>
-                {this.props.form.getFieldDecorator('warning_description', {
-                  initialValue: data.warning && data.warning.description
-                })(
-                  <TextArea
-                    autoComplete='off'
-                    className={styles.Input}
-                    disabled={!this.state.isModifying}
-                    type='text'
-                  />
-                )}
-              </Form.Item>
-              <Form.Item label='Attachment'>
-                {this.state.isModifying
-                  ? (
-                    <Upload
-                      action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-                      multiple
-                      onChange={info => {
-                        if (info.file.status === 'uploading') {
-                          this.setState({ isUploading: true });
-                        }
-                        if (info.file.status === 'done') {
-                          this.setState({
-                            isUploading: false,
-                            newWarningAttachList: [...this.state.newWarningAttachList, info.file]
-                          });
-                        }
-                      }}
-                      onRemove={file => this.setState({ isModifyingSteps: true, newWarningAttachList: this.state.newWarningAttachList.filter(({ uid }) => uid !== file.uid) })}
-                    >
-                      <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-                    </Upload>
-                  )
-                  : null}
-                {this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
+            <Form.Item label='Type'>
+              {getFieldDecorator('type', {
+                rules: [{ required: true, message: 'Job type is required' }],
+                initialValue: data.type
+              })(
+                <Radio.Group disabled={!this.state.isModifying}>
+                  <Radio value='GUIDE'>Guide</Radio>
+                  <Radio value='REPORT'>Report</Radio>
+                  <Radio value='HOLOSHOW'>Holoshow</Radio>
+                </Radio.Group>
+              )}
+            </Form.Item>
+            <Form.Item label='Report Type'>
+              {getFieldDecorator('report_type', {
+                rules: [{ required: true, message: 'Report type is required' }],
+                initialValue: data.report_type
+              })(
+                <Radio.Group disabled={!this.state.isModifying}>
+                  <Radio value='MULTIPLE'>Multiple</Radio>
+                  <Radio value='SINGLE'>Single</Radio>
+                </Radio.Group>
+              )}
+            </Form.Item>
+            <Form.Item label='Attachment'>
+              {this.state.isModifying
+                ? (
+                  <Upload
+                    action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+                    multiple
+                    onChange={info => {
+                      if (info.file.status === 'uploading') {
+                        this.setState({ isModifyingSteps: true, isUploading: true });
+                      }
+
+                      if (info.file.status === 'done') {
+                        this.setState({
+                          isUploading: false,
+                          newAttachList: [...this.state.newAttachList, info.file]
+                        });
+                      }
+                    }}
+                    onRemove={file => this.setState({ newAttachList: this.state.newAttachList.filter(({ uid }) => uid !== file.uid) })}
+                  >
+                    <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+                  </Upload>
+                )
+                : null}
+              {this.state.selectedFileList.map(({ attach_type, attach_url }) => {
+                if (attach_url) {
                   return (
                     <div key={attach_url}>
                       <Attach
@@ -636,74 +489,204 @@ class JobView extends Component {
                             icon='close'
                             type='danger'
                             style={{ position: 'absolute', left: 0 }}
-                            onClick={() => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+                            onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
                           />
                         )
                         : null}
                     </div>
                   );
-                })}
-              </Form.Item>
-            </div>
-          </Col>
-          <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-            {this.state.isModifying && this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
-            {this.state.steps.length > 0
-              ? (
-                <>
-                  <div className={styles.PanelButtonContainer}>
-                    <Button
-                      className={styles.ExpandAllBtn}
-                      icon='plus'
-                      size='small'
-                      onClick={this.onExpandAll}
-                    >
-                      Expand All
-                    </Button>
-                    <Button
-                      icon='minus'
-                      size='small'
-                      onClick={this.onCollapseAll}
-                    >
-                      Collapse All
-                    </Button>
+                }
+
+                return null;
+              })}
+            </Form.Item>
+            <Form.Item>
+              <Button
+                className={styles.SaveButton}
+                disabled={(!isFieldsTouched() && !this.state.isModifyingSteps) || this.state.isUploading}
+                htmlType='submit'
+                icon='save'
+                loading={this.state.isSubmitting}
+                type='primary'
+              >
+                Save
+              </Button>
+              <Button
+                icon='close'
+                onClick={() => {
+                  this.setState({ isModifying: false, isModifyingSteps: false, steps: this.state.initialSteps });
+                  resetFields();
+                }}
+              >
+                Cancel
+              </Button>
+            </Form.Item>
+          </Form>
+        </Col>
+        <Col className={styles.MiddleColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
+          <Form.Item label='Privacy Level'>
+            {this.props.form.getFieldDecorator('privacy_level', {
+              rules: [{ required: true, message: 'Privacy level is required' }],
+              initialValue: data.privacy_level
+            })(
+              <Select
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                notFoundContent={null}
+              >
+                <Option value='PUBLIC'>PUBLIC</Option>
+                <Option value='COMPANY'>COMPANY</Option>
+                <Option value='GROUP'>GROUP</Option>
+              </Select>
+            )}
+          </Form.Item>
+          <Form.Item label='Tools'>
+            {this.props.form.getFieldDecorator('tools', {
+              initialValue: data.tools && data.tools.map(({ tool_id }) => tool_id)
+            })(
+              <Select
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                notFoundContent={null}
+                mode='multiple'
+              >
+                {this.state.tools.map(({ id, title, tools }) => (
+                  <OptGroup key={id} label={title.toUpperCase()}>
+                    {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
+                  </OptGroup>
+                ))}
+              </Select>
+            )}
+          </Form.Item>
+          <div className={styles.WarningSection}>
+            <h1 className={styles.WarningText}>Warning</h1>
+            <Form.Item label='Title' required>
+              {this.props.form.getFieldDecorator('warning_title', {
+                initialValue: data.warning && data.warning.title
+              })(
+                <Input
+                  autoComplete='off'
+                  className={styles.Input}
+                  disabled={!this.state.isModifying}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Description'>
+              {this.props.form.getFieldDecorator('warning_description', {
+                initialValue: data.warning && data.warning.description
+              })(
+                <TextArea
+                  autoComplete='off'
+                  className={styles.Input}
+                  disabled={!this.state.isModifying}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Attachment'>
+              {this.state.isModifying
+                ? (
+                  <Upload
+                    action='https://www.mocky.io/v2/5e43befc31000024413b0133'
+                    multiple
+                    onChange={info => {
+                      if (info.file.status === 'uploading') {
+                        this.setState({ isUploading: true });
+                      }
+                      if (info.file.status === 'done') {
+                        this.setState({
+                          isUploading: false,
+                          newWarningAttachList: [...this.state.newWarningAttachList, info.file]
+                        });
+                      }
+                    }}
+                    onRemove={file => this.setState({ isModifyingSteps: true, newWarningAttachList: this.state.newWarningAttachList.filter(({ uid }) => uid !== file.uid) })}
+                  >
+                    <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+                  </Upload>
+                )
+                : null}
+              {this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
+                return (
+                  <div key={attach_url}>
+                    <Attach
+                      type={attach_type}
+                      url={attach_url}
+                    />
+                    {this.state.isModifying
+                      ? (
+                        <Button
+                          ghost
+                          icon='close'
+                          type='danger'
+                          style={{ position: 'absolute', left: 0 }}
+                          onClick={() => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+                        />
+                      )
+                      : null}
                   </div>
-                  <StepContainer
-                    useDragHandle
-                    activeStepKey={this.state.activeStepKey}
-                    activeTaskKey={this.state.activeTaskKey}
-                    distance={2}
-                    getFieldDecorator={this.props.form.getFieldDecorator}
-                    helperClass='is-dragging'
-                    isModifying={this.state.isModifying}
-                    lockAxis='y'
-                    onActiveStepKeyChange={this.onActiveStepKeyChange}
-                    onActiveTaskKeyChange={this.onActiveTaskKeyChange}
-                    onSortStart={this.onSortStart}
-                    onSortEnd={this.onSortEnd}
-                    onStepAdd={this.onStepAdd}
-                    onStepDelete={this.onStepDelete}
-                    onStepAttachChange={this.onStepAttachChange}
-                    onStepInputChange={this.onStepInputChange}
-                    onTaskAttachChange={this.onTaskAttachChange}
-                    onTaskAdd={this.onTaskAdd}
-                    onTaskDelete={this.onTaskDelete}
-                    onTaskActionAdd={this.onTaskActionAdd}
-                    onTaskActionDelete={this.onTaskActionDelete}
-                    onTaskActionInputChange={this.onTaskActionInputChange}
-                    onTaskInputChange={this.onTaskInputChange}
-                    onUploadStart={this.onUploadStart}
-                    onUploadEnd={this.onUploadEnd}
-                    steps={this.state.steps}
-                    type='VIEW'
-                  />
-                </>
-              )
-              : null}
-          </Col>
-          {this.renderSaveButton(this.props.form.isFieldsTouched, this.props.form.resetFields)}
-        </Row>
-      </div>
+                );
+              })}
+            </Form.Item>
+          </div>
+        </Col>
+        <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
+          {this.state.isModifying && this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
+          {this.state.steps.length > 0
+            ? (
+              <>
+                <div className={styles.PanelButtonContainer}>
+                  <Button
+                    className={styles.ExpandAllBtn}
+                    icon='plus'
+                    size='small'
+                    onClick={this.onExpandAll}
+                  >
+                    Expand All
+                    </Button>
+                  <Button
+                    icon='minus'
+                    size='small'
+                    onClick={this.onCollapseAll}
+                  >
+                    Collapse All
+                    </Button>
+                </div>
+                <StepContainer
+                  useDragHandle
+                  activeStepKey={this.state.activeStepKey}
+                  activeTaskKey={this.state.activeTaskKey}
+                  distance={2}
+                  getFieldDecorator={this.props.form.getFieldDecorator}
+                  helperClass='is-dragging'
+                  isModifying={this.state.isModifying}
+                  lockAxis='y'
+                  onActiveStepKeyChange={this.onActiveStepKeyChange}
+                  onActiveTaskKeyChange={this.onActiveTaskKeyChange}
+                  onSortStart={this.onSortStart}
+                  onSortEnd={this.onSortEnd}
+                  onStepAdd={this.onStepAdd}
+                  onStepDelete={this.onStepDelete}
+                  onStepAttachChange={this.onStepAttachChange}
+                  onStepInputChange={this.onStepInputChange}
+                  onTaskAttachChange={this.onTaskAttachChange}
+                  onTaskAdd={this.onTaskAdd}
+                  onTaskDelete={this.onTaskDelete}
+                  onTaskActionAdd={this.onTaskActionAdd}
+                  onTaskActionDelete={this.onTaskActionDelete}
+                  onTaskActionInputChange={this.onTaskActionInputChange}
+                  onTaskInputChange={this.onTaskInputChange}
+                  onUploadStart={this.onUploadStart}
+                  onUploadEnd={this.onUploadEnd}
+                  steps={this.state.steps}
+                  type='VIEW'
+                />
+              </>
+            )
+            : null}
+        </Col>
+      </Row>
     );
   }
 }

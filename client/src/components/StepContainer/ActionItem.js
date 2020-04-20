@@ -10,24 +10,29 @@ const ActionItem = props => (
       value={props.title}
       onChange={e => props.onTaskActionInputChange(e.target.value, props.actionSequence, props.taskSequence, props.stepSequence)}
     />
-    <Button
-      ghost
-      disabled={props.type === 'VIEW' && !props.isModifying}
-      icon='plus'
-      shape='circle'
-      size='small'
-      type='primary'
-      onClick={() => props.onTaskActionAdd(props.stepSequence, props.taskSequence, props.actionSequence)}
-    />
-    <Button
-      ghost
-      disabled={props.type === 'VIEW' && !props.isModifying}
-      icon='minus'
-      shape='circle'
-      size='small'
-      type='danger'
-      onClick={() => props.onTaskActionDelete(props.stepSequence, props.taskSequence, props.actionIndex)}
-    />
+    {props.type === 'CREATE' || (props.type === 'VIEW' && props.isModifying)
+      ? (
+        <div>
+          <Button
+            className={styles.ActionAddBtn}
+            ghost
+            icon='plus'
+            shape='circle'
+            size='small'
+            type='primary'
+            onClick={() => props.onTaskActionAdd(props.stepSequence, props.taskSequence, props.actionSequence)}
+          />
+          <Button
+            ghost
+            icon='minus'
+            shape='circle'
+            size='small'
+            type='danger'
+            onClick={() => props.onTaskActionDelete(props.stepSequence, props.taskSequence, props.actionIndex)}
+          />
+        </div>
+      )
+      : null}
   </div>
 );
 
