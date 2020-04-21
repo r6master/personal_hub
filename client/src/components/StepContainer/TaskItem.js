@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
+import { Button, Checkbox, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
 import { getBase64Async } from '../../utils/getBase64';
 import Attach from './Attach';
 import ActionItem from './ActionItem';
@@ -153,15 +153,43 @@ const TaskItem = props => (
             </Radio.Group>
           </Form.Item>
         ) : null}
-      {props.actions.map(({ sequence, title }, i) => (
-        <ActionItem
-          {...props}
-          actionIndex={i}
-          actionSequence={sequence}
-          key={i}
-          title={title}
-        />
-      ))}
+      {props.taskType === 'RADIO'
+        ? (
+          <Radio.Group>
+            {props.actions.map(({ sequence, title }, i) => (
+              <Radio key={i} value={title}>
+                <ActionItem
+                  {...props}
+                  actionIndex={i}
+                  actionSequence={sequence}
+                  title={title}
+                />
+              </Radio>
+            ))}
+          </Radio.Group>
+        )
+        : props.taskType === 'CHECK'
+          ? props.actions.map(({ sequence, title }, i) => (
+            <Checkbox key={i}>
+              <ActionItem
+                {...props}
+                actionIndex={i}
+                actionSequence={sequence}
+                key={i}
+                title={title}
+              />
+            </Checkbox>
+          ))
+          : props.actions.map(({ sequence, title }, i) => (
+            <ActionItem
+              {...props}
+              actionIndex={i}
+              actionSequence={sequence}
+              key={i}
+              title={title}
+            />
+          ))
+      }
     </Panel>
   </Collapse>
 );
