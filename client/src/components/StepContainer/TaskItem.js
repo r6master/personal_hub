@@ -124,7 +124,7 @@ const TaskItem = props => (
           })
           : null}
       </Form.Item>
-      {props.isModifying && props.actions.length === 0
+      {(props.type === 'CREATE' && props.actions.length === 0) || (props.isModifying && props.actions.length === 0)
         ? (
           <Button
             disabled={props.type === 'VIEW' && !props.isModifying}
