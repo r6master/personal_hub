@@ -632,7 +632,7 @@ class JobView extends Component {
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {this.state.isModifying && this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add</Button> : null}
+          {this.state.isModifying && this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button> : null}
           {this.state.steps.length > 0
             ? (
               <>

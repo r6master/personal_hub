@@ -62,7 +62,7 @@ const TaskItem = props => (
           value={props.description}
         />
       </Form.Item>
-      <Form.Item label='Attachment'>
+      <Form.Item label={props.type === 'VIEW' && props.attach ? 'Attachment' : ''}>
         {props.type === 'CREATE' || props.isModifying
           ? (
             <Upload
@@ -124,7 +124,7 @@ const TaskItem = props => (
           })
           : null}
       </Form.Item>
-      {props.actions.length === 0
+      {props.isModifying && props.actions.length === 0
         ? (
           <Button
             disabled={props.type === 'VIEW' && !props.isModifying}
@@ -136,7 +136,9 @@ const TaskItem = props => (
             Add Action
           </Button>
         )
-        : (
+        : null}
+      {props.actions.length > 0
+        ? (
           <Form.Item className={styles.FadeIn} label='Type' required>
             <Radio.Group
               disabled={props.type === 'VIEW' && !props.isModifying}
@@ -150,7 +152,7 @@ const TaskItem = props => (
               <Radio value='VIDEO'>Video</Radio>
             </Radio.Group>
           </Form.Item>
-        )}
+        ) : null}
       {props.actions.map(({ sequence, title }, i) => (
         <ActionItem
           {...props}
