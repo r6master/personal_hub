@@ -193,7 +193,7 @@ const query = {
   delete_company_module: company_id => pool.query('DELETE FROM company_module WHERE company_id = $1', [company_id]),
   create_company: (name, domain, description) => pool.query('INSERT INTO company (name, domain, description) VALUES ($1, $2, $3)', [name, domain, description]),
   modify_company: (company_id, name, domain, description) => pool.query('UPDATE company SET name = $2, domain = $3, description = $4 WHERE id = $1', [company_id, name, domain, description]),
-  get_job_list: () => job_manager_pool.query('SELECT * FROM job'),
+  get_job_list: () => job_manager_pool.query('SELECT * FROM job ORDER BY job.id'),
   get_step_list: () => job_manager_pool.query('SELECT * FROM step'),
   get_task_list: () => job_manager_pool.query('SELECT * FROM task'),
   get_job_detail: id => job_manager_pool.query(`
