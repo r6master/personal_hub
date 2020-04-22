@@ -61,3 +61,7 @@
 .ActionBtns, .CheckContainer, .RadioContainer {
   display: flex;
 }
+
+.Attach {
+  cursor: pointer;
+}

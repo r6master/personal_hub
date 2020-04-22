@@ -1,12 +1,30 @@
 import React, { Component } from 'react';
+import AttachModal from '../Modals/AttachModal';
+import styles from './StepContainer.module.css';
 
 class Attach extends Component {
-  shouldComponentUpdate(nextProps) {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isVisible: false
+    };
+    this.handleOnCancel = this.handleOnCancel.bind(this);
+  }
+
+  shouldComponentUpdate(nextProps, nextState) {
+    if (this.state.isVisible !== nextState.isVisible) {
+      return true;
+    }
+
     if (this.props.url !== nextProps.url) {
       return true;
-    } else {
-      return false;
     }
+
+    return false;
+  }
+
+  handleOnCancel() {
+    this.setState({ isVisible: false });
   }
 
   renderPreview() {
@@ -14,15 +32,22 @@ class Attach extends Component {
       return (
         <img
           alt='attachment'
+          className={styles.Attach}
           src={`/resource/${this.props.url}`}
           style={{ width: 200 }}
+          onClick={() => this.setState({ isVisible: true })}
         />
       );
     }
 
     if (this.props.type === 'video') {
       return (
-        <video controls autoPlay={false} width='200'>
+        <video
+          autoPlay={false}
+          className={styles.Attach}
+          width='200'
+          onClick={() => this.setState({ isVisible: true })}
+        >
           <source src={`/resource/${this.props.url}`} />
         </video>
       );
@@ -30,7 +55,17 @@ class Attach extends Component {
   }
 
   render() {
-    return this.renderPreview();
+    return (
+      <>
+        {this.renderPreview()}
+        <AttachModal
+          handleOnCancel={this.handleOnCancel}
+          isVisible={this.state.isVisible}
+          type={this.props.type}
+          url={this.props.url}
+        />
+      </>
+    );
   }
 }
 
