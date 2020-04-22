@@ -206,7 +206,8 @@ class JobView extends Component {
                 ...task.actions.slice(0, index),
                 { taskSequence: task.sequence, title: '', description: '', sequence: index + 1 },
                 ...task.actions.map(action => ({ ...action, sequence: action.sequence + 1 })).slice(index)
-              ]
+              ],
+              type: [...task.actions].length === 0 ? 'CHECK' : task.type
             } : task)
         }
         : step)
@@ -226,7 +227,7 @@ class JobView extends Component {
                 ...task.actions.slice(0, index),
                 ...task.actions.map(action => ({ ...action, sequence: action.sequence - 1 })).slice(index + 1)
               ],
-              type: 'NONE'
+              type: [...task.actions].length === 1 ? 'NONE' : task.type
             } : task)
         }
         : step)
