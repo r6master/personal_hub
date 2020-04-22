@@ -43,12 +43,6 @@
   height: 100%;
 }
 
-.BtnsContainer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-}
-
 .SaveBtn {
   margin-right: 0.5em;
 }

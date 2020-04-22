@@ -383,6 +383,24 @@ class JobCreate extends Component {
                 <Button icon='upload'>Upload</Button>
               </Upload>
             </Form.Item>
+            <div>
+              <Button
+                className={styles.SaveBtn}
+                disabled={!isFieldsTouched() || this.state.isUploading}
+                htmlType='submit'
+                icon='save'
+                loading={this.state.isSubmitting}
+                type='primary'
+              >
+                Save
+              </Button>
+              <Button
+                icon='close'
+                onClick={() => this.props.history.push('/job/list')}
+              >
+                Cancel
+              </Button>
+            </div>
           </Form>
         </Col>
         <Col className={styles.MiddleColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
@@ -513,24 +531,6 @@ class JobCreate extends Component {
             )
             : null}
         </Col>
-        <div className={styles.BtnsContainer}>
-          <Button
-            className={styles.SaveBtn}
-            disabled={!isFieldsTouched() || this.state.isUploading}
-            htmlType='submit'
-            icon='save'
-            loading={this.state.isSubmitting}
-            type='primary'
-          >
-            Save
-          </Button>
-          <Button
-            icon='close'
-            onClick={() => this.props.history.push('/job/list')}
-          >
-            Cancel
-          </Button>
-        </div>
       </Row>
     );
   }
