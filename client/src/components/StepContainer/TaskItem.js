@@ -155,7 +155,10 @@ const TaskItem = props => (
         ) : null}
       {props.taskType === 'RADIO'
         ? (
-          <Radio.Group onChange={e => console.log(e.target.value, props.taskSequence)}>
+          <Radio.Group
+            disabled={props.type === 'VIEW' && !props.isModifying}
+            onChange={e => console.log(e.target.value, props.taskSequence)}
+          >
             {props.actions.map(({ sequence, title }, i) => (
               <div className={styles.RadioContainer} key={i}>
                 <Radio value={title} />
@@ -172,7 +175,11 @@ const TaskItem = props => (
         : props.taskType === 'CHECK'
           ? props.actions.map(({ sequence, title }, i) => (
             <div className={styles.CheckContainer} key={i}>
-              <Checkbox className={styles.ActionCheckbox} onChange={e => console.log(sequence, e.target.checked)} />
+              <Checkbox
+                className={styles.ActionCheckbox}
+                disabled={props.type === 'VIEW' && !props.isModifying}
+                onChange={e => console.log(sequence, e.target.checked)}
+              />
               <ActionItem
                 {...props}
                 actionIndex={i}
