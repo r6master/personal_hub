@@ -155,22 +155,24 @@ const TaskItem = props => (
         ) : null}
       {props.taskType === 'RADIO'
         ? (
-          <Radio.Group>
+          <Radio.Group onChange={e => console.log(e.target.value, props.taskSequence)}>
             {props.actions.map(({ sequence, title }, i) => (
-              <Radio key={i} value={title}>
+              <div className={styles.RadioContainer} key={i}>
+                <Radio value={title} />
                 <ActionItem
                   {...props}
                   actionIndex={i}
                   actionSequence={sequence}
                   title={title}
                 />
-              </Radio>
+              </div>
             ))}
           </Radio.Group>
         )
         : props.taskType === 'CHECK'
           ? props.actions.map(({ sequence, title }, i) => (
-            <Checkbox key={i}>
+            <div className={styles.CheckContainer} key={i}>
+              <Checkbox className={styles.ActionCheckbox} onChange={e => console.log(sequence, e.target.checked)} />
               <ActionItem
                 {...props}
                 actionIndex={i}
@@ -178,7 +180,7 @@ const TaskItem = props => (
                 key={i}
                 title={title}
               />
-            </Checkbox>
+            </div>
           ))
           : props.actions.map(({ sequence, title }, i) => (
             <ActionItem
@@ -191,7 +193,7 @@ const TaskItem = props => (
           ))
       }
     </Panel>
-  </Collapse>
+  </Collapse >
 );
 
 export default TaskItem;

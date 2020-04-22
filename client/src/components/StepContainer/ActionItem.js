@@ -12,7 +12,7 @@ const ActionItem = props => (
     />
     {props.type === 'CREATE' || (props.type === 'VIEW' && props.isModifying)
       ? (
-        <div>
+        <div className={styles.ActionBtns}>
           <Button
             className={styles.ActionAddBtn}
             ghost

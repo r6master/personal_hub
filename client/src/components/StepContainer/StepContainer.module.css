@@ -51,5 +51,13 @@
 }
 
 .ActionAddBtn {
-  margin-right: 1em;
+  margin: 0 1em 0 1em;
+}
+
+.ActionCheckbox {
+  margin-right: 0.5em;
+}
+
+.ActionBtns, .CheckContainer, .RadioContainer {
+  display: flex;
 }
