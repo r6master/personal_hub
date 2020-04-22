@@ -56,14 +56,10 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const { selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
-
-        if (!warning_title) {
-          this.setState({ isSubmitting: false });
-          return message.error('Warning title is required');
-        }
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -365,18 +361,21 @@ class JobCreate extends Component {
             </Form.Item>
             <Form.Item label='Attachment'>
               <Upload
-                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                 multiple
+                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                 onChange={info => {
                   if (info.file.status === 'uploading') {
                     this.setState({ isUploading: true });
                   }
+
                   if (info.file.status === 'done') {
                     this.setState({
                       isUploading: false,
                       selectedFileList: [...this.state.selectedFileList, info.file]
                     });
                   }
+
+                  this.setState({ isUploading: false });
                 }}
                 onRemove={file => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== file.uid) })}
               >
@@ -439,7 +438,9 @@ class JobCreate extends Component {
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
             <Form.Item label='Title' required>
-              {getFieldDecorator('warning_title')(
+              {getFieldDecorator('warning_title', {
+                rules: [{ required: true, message: 'Warning is required' }]
+              })(
                 <Input
                   autoComplete='off'
                   className={styles.Input}

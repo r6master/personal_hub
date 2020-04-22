@@ -89,10 +89,12 @@ const StepItem = SortableElement(props => (
                 props.onUploadEnd();
                 props.onStepAttachChange(attach, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
               }
+
+              props.onUploadEnd();
             }}
             onRemove={file => {
-              const newAttach = props.newAttach.filter(({ uid }) => uid !== file.uid);
-              props.onStepAttachChange(newAttach, props.stepSequence, 'new_attach');
+              const attach = props[props.type === 'VIEW' ? 'newAttach' : 'attach'].filter(({ uid }) => uid !== file.uid);
+              props.onStepAttachChange(attach, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
             }}
           >
             <Button

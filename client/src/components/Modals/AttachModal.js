@@ -24,8 +24,7 @@ const AttachModal = props => {
 
   return (
     <Modal
-      cancelText='Close'
-      closable={false}
+      footer={null}
       onCancel={props.handleOnCancel}
       onOk={props.handleOnCancel}
       visible={props.isVisible}

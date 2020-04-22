@@ -80,10 +80,12 @@ const TaskItem = props => (
                   props.onUploadEnd();
                   props.onTaskAttachChange(attach, props.taskIndex + 1, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
                 }
+
+                props.onUploadEnd();
               }}
               onRemove={file => {
-                const newAttach = props.newAttach.filter(({ uid }) => uid !== file.uid);
-                props.onStepAttachChange(newAttach, props.stepSequence, 'new_attach');
+                const attach = props[props.type === 'VIEW' ? 'newAttach' : 'attach'].filter(({ uid }) => uid !== file.uid);
+                props.onTaskAttachChange(attach, props.taskIndex + 1, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
               }}
             >
               <Button

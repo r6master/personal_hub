@@ -455,8 +455,8 @@ class JobView extends Component {
               {this.state.isModifying
                 ? (
                   <Upload
-                    action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                     multiple
+                    action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                     onChange={info => {
                       if (info.file.status === 'uploading') {
                         this.setState({ isModifyingSteps: true, isUploading: true });
@@ -563,6 +563,7 @@ class JobView extends Component {
             <h1 className={styles.WarningText}>Warning</h1>
             <Form.Item label='Title' required>
               {this.props.form.getFieldDecorator('warning_title', {
+                rules: [{ required: true, message: 'Warning is required' }],
                 initialValue: data.warning && data.warning.title
               })(
                 <Input

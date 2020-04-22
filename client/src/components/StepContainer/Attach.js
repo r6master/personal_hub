@@ -34,7 +34,7 @@ class Attach extends Component {
           alt='attachment'
           className={styles.Attach}
           src={`/resource/${this.props.url}`}
-          style={{ width: 200 }}
+          style={{ width: 100 }}
           onClick={() => this.setState({ isVisible: true })}
         />
       );
@@ -45,7 +45,7 @@ class Attach extends Component {
         <video
           autoPlay={false}
           className={styles.Attach}
-          width='200'
+          width={100}
           onClick={() => this.setState({ isVisible: true })}
         >
           <source src={`/resource/${this.props.url}`} />
