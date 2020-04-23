@@ -8,7 +8,6 @@ import axios from 'axios';
 import StepContainer from '../StepContainer';
 import Loader from '../Loader';
 import { fetchJobData } from '../../actions';
-import { getBase64Async } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -31,10 +30,6 @@ class JobView extends Component {
       isModifyingSteps: false,
       isUploading: false,
       jobNotFound: false,
-      newAttachList: [],
-      newWarningAttachList: [],
-      newStepAttachList: [],
-      newTaskAttachList: [],
       selectedFileList: [],
       selectedWarningFileList: [],
       steps: [],
@@ -85,8 +80,8 @@ class JobView extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        // this.setState({ isSubmitting: true });
-        const { attachments, newAttachList, newWarningAttachList, selectedFileList, selectedWarningFileList, steps } = this.state;
+        this.setState({ isSubmitting: true });
+        const { attachments, selectedFileList, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
 
@@ -94,9 +89,6 @@ class JobView extends Component {
           this.setState({ isSubmitting: false });
           return message.error('One or more step and/or task titles are empty');
         }
-
-        // const new_attach = await Promise.all(newAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
-        // const new_warning_attach = await Promise.all(newWarningAttachList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
 
         const formData = new FormData();
 
@@ -128,7 +120,7 @@ class JobView extends Component {
 
         try {
           await axios.put('/api/job', formData, authorizeRequest());
-          // this.setState({ isModifying: false, isSubmitting: false });
+          this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -292,33 +284,24 @@ class JobView extends Component {
     }));
   }
 
-  onStepAttachChange(fileList, sequence, type) {
-    this.setState(prevState => ({
-      isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === sequence
-        ? {
-          ...step,
-          [type]: fileList
-        }
-        : step)
-    }));
+  onStepAttachChange(fileList, sequence) {
+    this.setState({
+      attachments: {
+        ...this.state.attachments,
+        [`new_step_${sequence}_attachments`]: fileList
+      },
+      isModifying: true
+    });
   }
 
-  onTaskAttachChange(fileList, taskSequence, stepSequence, type) {
-    this.setState(prevState => ({
-      isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: [...step.tasks].map(task => task.sequence === taskSequence
-            ? {
-              ...task,
-              [type]: fileList
-            }
-            : task)
-        }
-        : step)
-    }));
+  onTaskAttachChange(fileList, taskSequence, stepSequence) {
+    this.setState({
+      attachments: {
+        ...this.state.attachments,
+        [`new_step_${stepSequence}_task_${taskSequence}_attachments`]: fileList
+      },
+      isModifying: true
+    });
   }
 
   onActiveStepKeyChange(key) {
@@ -466,8 +449,8 @@ class JobView extends Component {
                     action='/api/job'
                     beforeUpload={() => false}
                     name='new_job_attachment'
-                    onChange={({ fileList }) => this.setState({ attachment: { ...this.state.attachment, new_job_attachment: fileList } })}
-                    onRemove={file => this.setState({ attachment: { new_job_attachment: this.state.attachment.new_job_attachment.filter(({ uid }) => uid !== file.uid) } })}
+                    onChange={({ fileList }) => this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList } })}
+                    onRemove={file => this.setState({ attachments: { new_job_attachments: this.state.attachments.new_job_attachment.filter(({ uid }) => uid !== file.uid) } })}
                   >
                     <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
                   </Upload>
@@ -592,8 +575,8 @@ class JobView extends Component {
                     action='/api/attachment'
                     beforeUpload={() => false}
                     name='new_warning_attachment'
-                    onChange={({ fileList }) => this.setState({ attachment: { ...this.state.attachment, new_warning_attachment: fileList } })}
-                    onRemove={file => this.setState({ attachment: { new_warning_attachment: this.state.attachment.new_warning_attachment.filter(({ uid }) => uid !== file.uid) } })}
+                    onChange={({ fileList }) => this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList } })}
+                    onRemove={file => this.setState({ attachments: { new_warning_attachments: this.state.attachments.new_warning_attachments.filter(({ uid }) => uid !== file.uid) } })}
                   >
                     <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
                   </Upload>
