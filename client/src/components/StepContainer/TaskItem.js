@@ -1,6 +1,5 @@
 import React from 'react';
 import { Button, Checkbox, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
-import { getBase64Async } from '../../utils/getBase64';
 import Attach from './Attach';
 import ActionItem from './ActionItem';
 import styles from './StepContainer.module.css';
@@ -67,12 +66,12 @@ const TaskItem = props => (
           ? (
             <Upload
               multiple
-              action='/api/attachment'
+              action='/api/job'
               beforeUpload={() => false}
-              name={`step_${props.stepSequence}_task_${props.taskSequence}_attachment`}
+              name={`step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
               onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
               onRemove={file => {
-                const newAttach = props.attachment[`step_${props.stepSequence}_task_${props.taskSequence}_attachment`].filter(({ uid }) => uid !== file.uid);
+                const newAttach = props.attachments[`step_${props.stepSequence}_task_${props.taskSequence}_attachments`].filter(({ uid }) => uid !== file.uid);
                 props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
               }}
             >

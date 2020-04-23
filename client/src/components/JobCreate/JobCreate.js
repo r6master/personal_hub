@@ -3,7 +3,6 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Breadcrumb, Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
-import { getBase64Async } from '../../utils/getBase64';
 import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
@@ -17,11 +16,9 @@ class JobCreate extends Component {
     this.state = {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
-      attachment: [],
+      attachments: [],
       isSubmitting: false,
       isUploading: false,
-      selectedFileList: [],
-      selectedWarningFileList: [],
       steps: [],
       tools: [],
       uploadProgress: 0
@@ -58,7 +55,7 @@ class JobCreate extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { selectedFileList, selectedWarningFileList, steps } = this.state;
+        const { attachments, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
 
@@ -69,15 +66,9 @@ class JobCreate extends Component {
 
         const formData = new FormData();
 
-        for (const key in this.state.attachment) {
-          this.state.attachment[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
+        for (const key in attachments) {
+          attachments[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
         }
-
-        // selectedFileList.forEach(({ originFileObj }) => formData.append('job_attachment', originFileObj));
-        // selectedWarningFileList.forEach(({ originFileObj }) => formData.append('warning_attachment', originFileObj));
-
-        // const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
-        // const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
 
         const jsonData = {
           company_id,
@@ -102,7 +93,6 @@ class JobCreate extends Component {
           this.props.form.resetFields();
           this.setState({
             isSubmitting: false,
-            selectedFileList: [],
             steps: []
           });
           return message.success('Job created successfully');
@@ -261,18 +251,18 @@ class JobCreate extends Component {
 
   onStepAttachChange(fileList, sequence) {
     this.setState({
-      attachment: {
-        ...this.state.attachment,
-        [`step_${sequence}_attachment`]: fileList
+      attachments: {
+        ...this.state.attachments,
+        [`step_${sequence}_attachments`]: fileList
       }
     });
   }
 
   onTaskAttachChange(fileList, taskSequence, stepSequence) {
     this.setState({
-      attachment: {
-        ...this.state.attachment,
-        [`step_${stepSequence}_task_${taskSequence}_attachment`]: fileList
+      attachments: {
+        ...this.state.attachments,
+        [`step_${stepSequence}_task_${taskSequence}_attachments`]: fileList
       }
     });
   }
@@ -363,13 +353,11 @@ class JobCreate extends Component {
             <Form.Item label='Attachment'>
               <Upload
                 multiple
-                action='/api/attachment'
+                action='/api/job'
                 beforeUpload={() => false}
                 name='job_attachment'
-                onChange={({ fileList }) => this.setState({
-                  attachment: { ...this.state.attachment, job_attachment: fileList }
-                })}
-                onRemove={file => this.setState({ attachment: { job_attachment: this.state.attachment.job_attachment.filter(({ uid }) => uid !== file.uid) } })}
+                onChange={({ fileList }) => this.setState({ attachments: { ...this.state.attachments, job_attachments: fileList } })}
+                onRemove={file => this.setState({ attachments: { job_attachments: this.state.attachments.job_attachments.filter(({ uid }) => uid !== file.uid) } })}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>
@@ -455,8 +443,8 @@ class JobCreate extends Component {
                 action='/api/attachment'
                 beforeUpload={() => false}
                 name='warning_attachment'
-                onChange={({ fileList }) => this.setState({ attachment: { ...this.state.attachment, warning_attachment: fileList } })}
-                onRemove={file => this.setState({ attachment: { warning_attachment: this.state.attachment.warning_attachment.filter(({ uid }) => uid !== file.uid) } })}
+                onChange={({ fileList }) => this.setState({ attachments: { ...this.state.attachments, warning_attachments: fileList } })}
+                onRemove={file => this.setState({ attachments: { warning_attachments: this.state.attachments.warning_attachments.filter(({ uid }) => uid !== file.uid) } })}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>
@@ -489,7 +477,7 @@ class JobCreate extends Component {
                   useDragHandle
                   activeStepKey={this.state.activeStepKey}
                   activeTaskKey={this.state.activeTaskKey}
-                  attachment={this.state.attachment}
+                  attachments={this.state.attachments}
                   distance={2}
                   helperClass='is-dragging'
                   lockAxis='y'

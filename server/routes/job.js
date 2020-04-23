@@ -108,14 +108,14 @@ module.exports = app => {
         const json_data = JSON.parse(req.body.data);
         const formData = {
           ...json_data,
-          attachments: req.files.filter(({ fieldname }) => fieldname === 'job_attachment'),
-          warning_attachments: req.files.filter(({ fieldname }) => fieldname === 'warning_attachment'),
+          attachments: req.files.filter(({ fieldname }) => fieldname === 'job_attachments'),
+          warning_attachments: req.files.filter(({ fieldname }) => fieldname === 'warning_attachments'),
           steps: json_data.steps.map(step => ({
             ...step,
-            attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_attachment`),
+            attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_attachments`),
             tasks: step.tasks.map(task => ({
               ...task,
-              attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_task_${task.sequence}_attachment`)
+              attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_task_${task.sequence}_attachments`)
             }))
           }))
         };
@@ -143,11 +143,11 @@ module.exports = app => {
             }
           });
 
-          if (fieldname === 'job_attachment') {
+          if (fieldname === 'job_attachments') {
             await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
           }
 
-          if (fieldname === 'warning_attachment') {
+          if (fieldname === 'warning_attachments') {
             await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
           }
         });
@@ -204,7 +204,7 @@ module.exports = app => {
 
             actions.forEach(async ({ description, sequence: actionSequence, title }) => {
               await query.create_task_action(new_task.rows[0].id, title, description, actionSequence);
-            })
+            });
           });
         });
 

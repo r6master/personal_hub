@@ -2,7 +2,6 @@ import React from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Input, InputNumber, Upload } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
-import { getBase64Async } from '../../utils/getBase64';
 import Attach from './Attach';
 import TaskItem from './TaskItem';
 import styles from './StepContainer.module.css';
@@ -76,12 +75,12 @@ const StepItem = SortableElement(props => (
         ? (
           <Upload
             multiple
-            action='/api/attachment'
+            action='/api/job'
             beforeUpload={() => false}
             name={`step_${props.stepSequence}_attachment`}
             onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
             onRemove={file => {
-              const newAttach = props.attachment[`step_${props.stepSequence}_attachment`].filter(({ uid }) => uid !== file.uid);
+              const newAttach = props.attachments[`step_${props.stepSequence}_attachments`].filter(({ uid }) => uid !== file.uid);
               props.onStepAttachChange(newAttach, props.stepSequence);
             }}
           >
