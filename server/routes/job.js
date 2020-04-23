@@ -1,7 +1,20 @@
 const passport = require('passport');
+const { v4: uuidv4 } = require('uuid');
 const query = require('../query');
 const createFile = require('../utils/createFile');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const fs = require('fs');
+const mv = require('mv');
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, './client/public/resource');
+  },
+  filename: (_req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+const upload = multer({ storage }).any();
 
 module.exports = app => {
   app.get('/api/jobs', AUTHENTICATE, async (_req, res) => {
@@ -84,48 +97,122 @@ module.exports = app => {
   });
 
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
-    try {
-      const new_job = await query.create_job(req.body);
-      const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_title, req.body.warning_description);
+    upload(req, res, async err => {
+      if (err instanceof multer.MulterError) {
+        return res.status(500).send('Multer error has occured while trying to upload');
+      } else if (err) {
+        return res.status(500).send('Unknown error has occurred while trying to upload');
+      }
 
-      req.body.tools.forEach(async tool_id => await query.create_job_tool(new_job.rows[0].id, tool_id, ''));
+      try {
+        const json_data = JSON.parse(req.body.data);
+        const formData = {
+          ...json_data,
+          attachments: req.files.filter(({ fieldname }) => fieldname === 'job_attachment'),
+          warning_attachments: req.files.filter(({ fieldname }) => fieldname === 'warning_attachment'),
+          steps: json_data.steps.map(step => ({
+            ...step,
+            attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_attachment`),
+            tasks: step.tasks.map(task => ({
+              ...task,
+              attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_task_${task.sequence}_attachment`)
+            }))
+          }))
+        };
 
-      req.body.attach.forEach(async ({ name, type, url }) => {
-        const path_to_file = createFile(name, url, 'resource');
-        const resource = await query.create_resource(name, type, '', path_to_file);
-        await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
-      });
+        const new_job = await query.create_job(json_data);
+        const new_warning = await query.create_warning(new_job.rows[0].id, json_data.warning_title, json_data.warning_description);
 
-      req.body.warningAttach.forEach(async ({ name, type, url }) => {
-        const path_to_file = createFile(name, url, 'resource');
-        const resource = await query.create_resource(name, type, '', path_to_file);
-        await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
-      });
+        [...formData.attachments, ...formData.warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
+          const fileType = mimetype.split('/')[0];
+          const fileExtension = originalname.split('.')[1];
+          const dir = `client/public/resource/${fileType}`;
+          const uuid = uuidv4();
+          const newFileName = `${uuid}.${fileExtension}`;
+          const newPath = `${dir}/${newFileName}`;
+          const resource = await query.create_resource(originalname, fileType, '', newFileName);
 
-      req.body.steps.forEach(async ({ title, description, sequence, tasks, expected_time, attach }) => {
-        const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence, expected_time);
-        attach.forEach(async ({ name, type, url }) => {
-          const path_to_file = createFile(name, url, 'resource');
-          const resource = await query.create_resource(name, type, '', path_to_file);
-          await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
-        });
-        tasks.forEach(async ({ actions, type, title, description, sequence, expected_time, attach }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
-          actions.forEach(async ({ title, description, sequence }) => {
-            await query.create_task_action(new_task.rows[0].id, title, description, sequence);
+          if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+          }
+
+          mv(path, newPath, async err => {
+            if (err) {
+              fs.unlinkSync(path);
+              return res.status(400).send(err);
+            }
           });
-          attach.forEach(async ({ name, type, url }) => {
-            const path_to_file = createFile(name, url, 'resource');
-            const resource = await query.create_resource(name, type, '', path_to_file);
-            await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
+
+          if (fieldname === 'job_attachment') {
+            await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
+          }
+
+          if (fieldname === 'warning_attachment') {
+            await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
+          }
+        });
+
+        formData.steps.forEach(async ({ attachments, description, expected_time, sequence: stepSequence, tasks, title }) => {
+          const new_step = await query.create_step(new_job.rows[0].id, title, description, stepSequence, expected_time);
+
+          attachments.forEach(async ({ mimetype, originalname, path }) => {
+            const fileType = mimetype.split('/')[0];
+            const fileExtension = originalname.split('.')[1];
+            const dir = `client/public/resource/${fileType}`;
+            const uuid = uuidv4();
+            const newFileName = `${uuid}.${fileExtension}`;
+            const newPath = `${dir}/${newFileName}`;
+            const resource = await query.create_resource(originalname, fileType, '', newFileName);
+            await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
+
+            if (!fs.existsSync(dir)) {
+              fs.mkdirSync(dir, { recursive: true });
+            }
+
+            mv(path, newPath, async err => {
+              if (err) {
+                fs.unlinkSync(path);
+                return res.status(400).send(err);
+              }
+            });
+          });
+
+          tasks.forEach(async ({ actions, attachments, description, expected_time, sequence: taskSequence, title, type }) => {
+            const new_task = await query.create_task(new_step.rows[0].id, type, title, description, taskSequence, expected_time);
+
+            attachments.forEach(async ({ mimetype, originalname, path }) => {
+              const fileType = mimetype.split('/')[0];
+              const fileExtension = originalname.split('.')[1];
+              const dir = `client/public/resource/${fileType}`;
+              const uuid = uuidv4();
+              const newFileName = `${uuid}.${fileExtension}`;
+              const newPath = `${dir}/${newFileName}`;
+              const resource = await query.create_resource(originalname, fileType, '', newFileName);
+              await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
+
+              if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir, { recursive: true });
+              }
+
+              mv(path, newPath, async err => {
+                if (err) {
+                  fs.unlinkSync(path);
+                  return res.status(400).send(err);
+                }
+              });
+            });
+
+            actions.forEach(async ({ description, sequence: actionSequence, title }) => {
+              await query.create_task_action(new_task.rows[0].id, title, description, actionSequence);
+            })
           });
         });
-      });
 
-      return res.status(201).send('Job successfully created');
-    } catch (err) {
-      return res.status(400).send(err);
-    }
+        return res.status(201).send('Job successfully created');
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    });
   });
 
   app.put('/api/job', AUTHENTICATE, async (req, res) => {

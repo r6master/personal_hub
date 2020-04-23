@@ -17,6 +17,7 @@ class JobCreate extends Component {
     this.state = {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
+      attachment: [],
       isSubmitting: false,
       isUploading: false,
       selectedFileList: [],
@@ -66,11 +67,19 @@ class JobCreate extends Component {
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
-        const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
+        const formData = new FormData();
 
-        const formData = {
-          attach,
+        for (const key in this.state.attachment) {
+          this.state.attachment[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
+        }
+
+        // selectedFileList.forEach(({ originFileObj }) => formData.append('job_attachment', originFileObj));
+        // selectedWarningFileList.forEach(({ originFileObj }) => formData.append('warning_attachment', originFileObj));
+
+        // const attach = await Promise.all(selectedFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
+        // const warningAttach = await Promise.all(selectedWarningFileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
+
+        const jsonData = {
           company_id,
           description,
           privacy_level,
@@ -81,11 +90,12 @@ class JobCreate extends Component {
           type,
           warning_title,
           warning_description,
-          warningAttach,
           creator_id: id,
           time_updated: new Date().toUTCString(),
           version: 0.1
         };
+
+        formData.append('data', JSON.stringify(jsonData));
 
         try {
           await axios.post('/api/job', formData, authorizeRequest());
@@ -250,30 +260,21 @@ class JobCreate extends Component {
   }
 
   onStepAttachChange(fileList, sequence) {
-    this.setState(prevState => ({
-      steps: prevState.steps.map(step => step.sequence === sequence
-        ? {
-          ...step,
-          attach: fileList
-        }
-        : step)
-    }));
+    this.setState({
+      attachment: {
+        ...this.state.attachment,
+        [`step_${sequence}_attachment`]: fileList
+      }
+    });
   }
 
   onTaskAttachChange(fileList, taskSequence, stepSequence) {
-    this.setState(prevState => ({
-      steps: prevState.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: [...step.tasks].map(task => task.sequence === taskSequence
-            ? {
-              ...task,
-              attach: fileList
-            }
-            : task)
-        }
-        : step)
-    }));
+    this.setState({
+      attachment: {
+        ...this.state.attachment,
+        [`step_${stepSequence}_task_${taskSequence}_attachment`]: fileList
+      }
+    });
   }
 
   onActiveStepKeyChange(key) {
@@ -362,22 +363,13 @@ class JobCreate extends Component {
             <Form.Item label='Attachment'>
               <Upload
                 multiple
-                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-                onChange={info => {
-                  if (info.file.status === 'uploading') {
-                    this.setState({ isUploading: true });
-                  }
-
-                  if (info.file.status === 'done') {
-                    this.setState({
-                      isUploading: false,
-                      selectedFileList: [...this.state.selectedFileList, info.file]
-                    });
-                  }
-
-                  this.setState({ isUploading: false });
-                }}
-                onRemove={file => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== file.uid) })}
+                action='/api/attachment'
+                beforeUpload={() => false}
+                name='job_attachment'
+                onChange={({ fileList }) => this.setState({
+                  attachment: { ...this.state.attachment, job_attachment: fileList }
+                })}
+                onRemove={file => this.setState({ attachment: { job_attachment: this.state.attachment.job_attachment.filter(({ uid }) => uid !== file.uid) } })}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>
@@ -459,20 +451,12 @@ class JobCreate extends Component {
             </Form.Item>
             <Form.Item label='Attachment'>
               <Upload
-                action='https://www.mocky.io/v2/5e43befc31000024413b0133'
                 multiple
-                onChange={info => {
-                  if (info.file.status === 'uploading') {
-                    this.setState({ isUploading: true });
-                  }
-                  if (info.file.status === 'done') {
-                    this.setState({
-                      isUploading: false,
-                      selectedWarningFileList: [...this.state.selectedWarningFileList, info.file]
-                    });
-                  }
-                }}
-                onRemove={file => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== file.uid) })}
+                action='/api/attachment'
+                beforeUpload={() => false}
+                name='warning_attachment'
+                onChange={({ fileList }) => this.setState({ attachment: { ...this.state.attachment, warning_attachment: fileList } })}
+                onRemove={file => this.setState({ attachment: { warning_attachment: this.state.attachment.warning_attachment.filter(({ uid }) => uid !== file.uid) } })}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>
@@ -505,6 +489,7 @@ class JobCreate extends Component {
                   useDragHandle
                   activeStepKey={this.state.activeStepKey}
                   activeTaskKey={this.state.activeTaskKey}
+                  attachment={this.state.attachment}
                   distance={2}
                   helperClass='is-dragging'
                   lockAxis='y'

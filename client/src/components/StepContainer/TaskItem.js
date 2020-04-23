@@ -16,8 +16,8 @@ const TaskItem = props => (
   >
     <Panel
       className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
-      header={`Step #${props.stepSequence} - Task #${props.taskIndex + 1}`}
-      key={props.taskIndex + 1}
+      header={`Step #${props.stepSequence} - Task #${props.taskSequence}`}
+      key={props.taskSequence}
       extra={
         <>
           <Button
@@ -50,7 +50,7 @@ const TaskItem = props => (
         <Input
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
-          onChange={e => props.onTaskInputChange('title', e.target.value, props.taskIndex + 1, props.stepSequence)}
+          onChange={e => props.onTaskInputChange('title', e.target.value, props.taskSequence, props.stepSequence)}
           value={props.title}
         />
       </Form.Item>
@@ -58,7 +58,7 @@ const TaskItem = props => (
         <TextArea
           className={styles.Input}
           disabled={props.type === 'VIEW' && !props.isModifying}
-          onChange={e => props.onTaskInputChange('description', e.target.value, props.taskIndex + 1, props.stepSequence)}
+          onChange={e => props.onTaskInputChange('description', e.target.value, props.taskSequence, props.stepSequence)}
           value={props.description}
         />
       </Form.Item>
@@ -67,25 +67,13 @@ const TaskItem = props => (
           ? (
             <Upload
               multiple
-              action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-              fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
-              onChange={async info => {
-                if (info.file.status === 'uploading') {
-                  props.onUploadStart();
-                  props.onTaskAttachChange(info.fileList, props.taskIndex + 1, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
-                }
-
-                if (info.file.status === 'done') {
-                  const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
-                  props.onUploadEnd();
-                  props.onTaskAttachChange(attach, props.taskIndex + 1, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
-                }
-
-                props.onUploadEnd();
-              }}
+              action='/api/attachment'
+              beforeUpload={() => false}
+              name={`step_${props.stepSequence}_task_${props.taskSequence}_attachment`}
+              onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
               onRemove={file => {
-                const attach = props[props.type === 'VIEW' ? 'newAttach' : 'attach'].filter(({ uid }) => uid !== file.uid);
-                props.onTaskAttachChange(attach, props.taskIndex + 1, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
+                const newAttach = props.attachment[`step_${props.stepSequence}_task_${props.taskSequence}_attachment`].filter(({ uid }) => uid !== file.uid);
+                props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
               }}
             >
               <Button

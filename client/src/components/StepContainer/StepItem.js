@@ -76,25 +76,13 @@ const StepItem = SortableElement(props => (
         ? (
           <Upload
             multiple
-            action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-            fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
-            onChange={async info => {
-              if (info.file.status === 'uploading') {
-                props.onUploadStart();
-                props.onStepAttachChange(info.fileList, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
-              }
-
-              if (info.file.status === 'done') {
-                const attach = await Promise.all(info.fileList.map(async ({ originFileObj, name, type, uid }) => ({ url: await getBase64Async(originFileObj), name, type: type.split('/')[0], uid })));
-                props.onUploadEnd();
-                props.onStepAttachChange(attach, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
-              }
-
-              props.onUploadEnd();
-            }}
+            action='/api/attachment'
+            beforeUpload={() => false}
+            name={`step_${props.stepSequence}_attachment`}
+            onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
             onRemove={file => {
-              const attach = props[props.type === 'VIEW' ? 'newAttach' : 'attach'].filter(({ uid }) => uid !== file.uid);
-              props.onStepAttachChange(attach, props.stepSequence, props.type === 'VIEW' ? 'new_attach' : 'attach');
+              const newAttach = props.attachment[`step_${props.stepSequence}_attachment`].filter(({ uid }) => uid !== file.uid);
+              props.onStepAttachChange(newAttach, props.stepSequence);
             }}
           >
             <Button
