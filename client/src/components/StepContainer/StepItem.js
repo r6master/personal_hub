@@ -77,10 +77,10 @@ const StepItem = SortableElement(props => (
             multiple
             action='/api/job'
             beforeUpload={() => false}
-            name={`step_${props.stepSequence}_attachment`}
+            name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachment` : `step_${props.stepSequence}_attachment`}
             onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
             onRemove={file => {
-              const newAttach = props.attachments[`step_${props.stepSequence}_attachments`].filter(({ uid }) => uid !== file.uid);
+              const newAttach = props.attachments[`${props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}`].filter(({ uid }) => uid !== file.uid);
               props.onStepAttachChange(newAttach, props.stepSequence);
             }}
           >
@@ -98,7 +98,7 @@ const StepItem = SortableElement(props => (
       {props.type === 'VIEW' && props.attach
         ? props.attach.map(({ attach_type, attach_url }) => {
           return (
-            <div key={attach_url} >
+            <div key={attach_url}>
               <Attach
                 type={attach_type}
                 url={attach_url}
@@ -112,7 +112,7 @@ const StepItem = SortableElement(props => (
                     style={{ position: 'absolute', left: 0 }}
                     onClick={() => {
                       const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-                      props.onTaskAttachChange(newAttach, props.index + 1, props.stepSequence, 'attach');
+                      props.onStepAttachChange(newAttach, props.stepSequence, 'VIEW');
                     }}
                   />
                 )

@@ -284,24 +284,53 @@ class JobView extends Component {
     }));
   }
 
-  onStepAttachChange(fileList, sequence) {
-    this.setState({
-      attachments: {
-        ...this.state.attachments,
-        [`new_step_${sequence}_attachments`]: fileList
-      },
-      isModifying: true
-    });
+  onStepAttachChange(fileList, sequence, type) {
+    if (type === 'VIEW') {
+      this.setState({
+        isModifyingSteps: true,
+        steps: this.state.steps.map(step => step.sequence === sequence
+          ? {
+            ...step,
+            attach: fileList
+          }
+          : step)
+      });
+    } else {
+      this.setState({
+        attachments: {
+          ...this.state.attachments,
+          [`new_step_${sequence}_attachments`]: fileList
+        },
+        isModifying: true
+      });
+    }
   }
 
-  onTaskAttachChange(fileList, taskSequence, stepSequence) {
-    this.setState({
-      attachments: {
-        ...this.state.attachments,
-        [`new_step_${stepSequence}_task_${taskSequence}_attachments`]: fileList
-      },
-      isModifying: true
-    });
+  onTaskAttachChange(fileList, taskSequence, stepSequence, type) {
+    if (type === 'VIEW') {
+      this.setState({
+        isModifyingSteps: true,
+        steps: this.state.steps.map(step => step.sequence === stepSequence
+          ? {
+            ...step,
+            tasks: [...step.tasks].map(task => task.sequence === taskSequence
+              ? {
+                ...task,
+                attach: fileList
+              }
+              : task)
+          }
+          : step)
+      });
+    } else {
+      this.setState({
+        attachments: {
+          ...this.state.attachments,
+          [`new_step_${stepSequence}_task_${taskSequence}_attachments`]: fileList
+        },
+        isModifying: true
+      });
+    }
   }
 
   onActiveStepKeyChange(key) {
@@ -632,6 +661,7 @@ class JobView extends Component {
                   useDragHandle
                   activeStepKey={this.state.activeStepKey}
                   activeTaskKey={this.state.activeTaskKey}
+                  attachments={this.state.attachments}
                   distance={2}
                   getFieldDecorator={this.props.form.getFieldDecorator}
                   helperClass='is-dragging'

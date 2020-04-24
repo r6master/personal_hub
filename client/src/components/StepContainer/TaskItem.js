@@ -68,10 +68,10 @@ const TaskItem = props => (
               multiple
               action='/api/job'
               beforeUpload={() => false}
-              name={`step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
+              name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
               onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
               onRemove={file => {
-                const newAttach = props.attachments[`step_${props.stepSequence}_task_${props.taskSequence}_attachments`].filter(({ uid }) => uid !== file.uid);
+                const newAttach = props.attachments[`${props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}`].filter(({ uid }) => uid !== file.uid);
                 props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
               }}
             >
@@ -89,7 +89,7 @@ const TaskItem = props => (
         {props.type === 'VIEW' && props.attach
           ? props.attach.map(({ attach_type, attach_url }) => {
             return (
-              <div key={attach_url} >
+              <div key={attach_url}>
                 <Attach
                   type={attach_type}
                   url={attach_url}
@@ -103,7 +103,7 @@ const TaskItem = props => (
                       style={{ position: 'absolute', left: 0 }}
                       onClick={() => {
                         const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-                        props.onTaskAttachChange(newAttach, props.taskIndex + 1, props.stepSequence, 'attach');
+                        props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence, 'VIEW');
                       }}
                     />
                   )
@@ -132,7 +132,7 @@ const TaskItem = props => (
             <Radio.Group
               disabled={props.type === 'VIEW' && !props.isModifying}
               value={props.taskType}
-              onChange={e => props.onTaskInputChange('type', e.target.value, props.taskIndex + 1, props.stepSequence)}
+              onChange={e => props.onTaskInputChange('type', e.target.value, props.taskSequence, props.stepSequence)}
             >
               <Radio value='CHECK'>Check</Radio>
               <Radio value='RADIO'>Radio</Radio>

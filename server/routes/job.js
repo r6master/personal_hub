@@ -1,7 +1,6 @@
 const passport = require('passport');
 const { v4: uuidv4 } = require('uuid');
 const query = require('../query');
-const createFile = require('../utils/createFile');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const fs = require('fs');
 const mv = require('mv');
