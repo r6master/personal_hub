@@ -648,14 +648,14 @@ class JobView extends Component {
                     onClick={this.onExpandAll}
                   >
                     Expand All
-                    </Button>
+                  </Button>
                   <Button
                     icon='minus'
                     size='small'
                     onClick={this.onCollapseAll}
                   >
                     Collapse All
-                    </Button>
+                  </Button>
                 </div>
                 <StepContainer
                   useDragHandle
