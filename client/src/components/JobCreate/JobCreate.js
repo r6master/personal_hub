@@ -298,7 +298,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-
+    console.log(this.state.selectedTools)
     return (
       <Row className={styles.JobContainer} gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
@@ -411,30 +411,32 @@ class JobCreate extends Component {
                 placeholder='Search for a tool'
                 showArrow={false}
                 onSelect={(value, option) => {
-                  this.setState({ selectedTools: [...this.state.selectedTools, { id: value, title: option.key, description: '' }] });
+                  this.setState({
+                    selectedTools: [
+                      ...this.state.selectedTools,
+                      {
+                        id: value,
+                        title: option.key,
+                        tool_type: option.props.tooltype,
+                        description: ''
+                      }
+                    ]
+                  });
                   resetFields('tools');
                 }}
               >
                 {this.state.tools.map(({ id, title, tools }) => (
-                  <OptGroup key={id} label={title.toUpperCase()}>
-                    {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
+                  <OptGroup key={id} label={title}>
+                    {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
                   </OptGroup>
                 ))}
               </Select>
             )}
-            <ul>
-              {this.state.selectedTools.map(({ id, title }) => (
-                <li className={styles.ToolRow} key={id}>
+            {this.state.selectedTools.map(({ id, title, tool_type }) => (
+              <div key={id}>
+                <h3>{tool_type}</h3>
+                <div className={styles.ToolRow}>
                   <p>{title}</p>
-                  <Input
-                    onChange={e => this.setState({
-                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
-                        ? {
-                          ...tool,
-                          description: e.target.value
-                        } : tool)
-                    })}
-                  />
                   <Button
                     ghost
                     icon='close'
@@ -443,9 +445,9 @@ class JobCreate extends Component {
                     type='danger'
                     onClick={() => this.setState({ selectedTools: this.state.selectedTools.filter(tool => tool.id !== id) })}
                   />
-                </li>
-              ))}
-            </ul>
+                </div>
+              </div>
+            ))}
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>

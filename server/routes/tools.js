@@ -9,7 +9,7 @@ module.exports = app => {
       const tools = await query.get_tools();
       const data = tool_type.rows.map(type => ({
         ...type,
-        tools: tools.rows.filter(({ type_id }) => type_id === type.id)
+        tools: tools.rows.filter(({ type_id }) => type_id === type.id).map(tool => ({ ...tool, tool_type: type.title }))
       }));
 
       return res.status(200).send(data);

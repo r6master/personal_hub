@@ -576,33 +576,32 @@ class JobView extends Component {
                 placeholder='Search for a tool'
                 showArrow={false}
                 onSelect={(value, option) => {
-                  this.setState({ selectedTools: [...this.state.selectedTools, { id: value, title: option.key, description: '' }] });
+                  this.setState({
+                    selectedTools: [
+                      ...this.state.selectedTools,
+                      {
+                        id: value,
+                        description: option.key,
+                        tool_type: option.props.tooltype
+                      }
+                    ],
+                    isModifyingSteps: true
+                  });
                   resetFields('tools');
                 }}
               >
                 {this.state.tools.map(({ id, title, tools }) => (
-                  <OptGroup key={id} label={title.toUpperCase()}>
-                    {tools.map(({ id, title }) => <Option key={title.toUpperCase()} value={id}>{title.toUpperCase()}</Option>)}
+                  <OptGroup key={id} label={title}>
+                    {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
                   </OptGroup>
                 ))}
               </Select>
             )}
-            <ul>
-              {this.state.selectedTools.map(({ id, title, description }) => (
-                <li className={styles.ToolRow} key={id}>
-                  <p>{title.toUpperCase()}</p>
-                  <Input
-                    defaultValue={description}
-                    disabled={!this.state.isModifying}
-                    onChange={e => this.setState({
-                      isModifyingSteps: true,
-                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
-                        ? {
-                          ...tool,
-                          description: e.target.value
-                        } : tool)
-                    })}
-                  />
+            {this.state.selectedTools.map(({ id, description, tool_type }) => (
+              <div key={id}>
+                <h3>{tool_type}</h3>
+                <div className={styles.ToolRow}>
+                  <p>{description}</p>
                   <Button
                     ghost
                     disabled={!this.state.isModifying}
@@ -615,9 +614,9 @@ class JobView extends Component {
                       selectedTools: this.state.selectedTools.filter(tool => tool.id !== id)
                     })}
                   />
-                </li>
-              ))}
-            </ul>
+                </div>
+              </div>
+            ))}
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
