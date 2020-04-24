@@ -82,7 +82,12 @@ module.exports = app => {
             attach: task_attach.filter(({ task_id }) => task_id === task.id)
           }))
         })),
-        selected_tools: job_tool.rows,
+        selected_tools: job_tool.rows.map(tool => !tool.title
+          ? {
+            ...tool,
+            title: 'etc'
+          }
+          : tool),
         warning: merged_warning.map(warning => ({
           ...warning,
           attach: warning_attach.filter(({ warning_id }) => warning_id === warning.id)
@@ -122,7 +127,7 @@ module.exports = app => {
         const new_job = await query.create_job(json_data);
         const new_warning = await query.create_warning(new_job.rows[0].id, json_data.warning_title, json_data.warning_description);
 
-        json_data.tools.forEach(async ({ id, title }) => await query.create_job_tool(new_job.rows[0].id, id, title));
+        json_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
 
         [...form_data.attachments, ...form_data.warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
           const fileType = mimetype.split('/')[0];
@@ -249,7 +254,7 @@ module.exports = app => {
 
         form_data.attach.forEach(async ({ resource_id }) => resource_id ? await query.create_job_attach(form_data.id, resource_id, false) : false);
         form_data.warning_attach.forEach(async ({ resource_id }) => resource_id ? await query.create_warning_attach(form_data.warning_id, resource_id, false) : false);
-        form_data.tools.forEach(async ({ id, description }) => await query.create_job_tool(form_data.id, id, description));
+        form_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(form_data.id, tool_id, description));
 
         [...form_data.new_attachments, ...form_data.new_warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
           const fileType = mimetype.split('/')[0];

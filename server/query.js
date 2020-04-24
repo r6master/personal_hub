@@ -280,10 +280,20 @@ const query = {
   get_tool_type: () => job_manager_pool.query('SELECT * FROM tool_type'),
   get_tools: () => job_manager_pool.query('SELECT * FROM tool'),
   get_job_tool: job_id => job_manager_pool.query(`
-    SELECT tool_id AS id, job_tool.description, tool_type.title AS tool_type, tool.type_id FROM job_tool
-    LEFT OUTER JOIN tool ON tool.id = job_tool.tool_id
-    LEFT OUTER JOIN tool_type on tool.type_id = tool_type.id
-    WHERE job_id = $1
+    SELECT JT.id AS job_tool_id, TD.id AS tool_id, TD.type AS title, 
+      CASE WHEN JT.description IS NOT NULL THEN JT.description ELSE TD.description END AS description,
+      TD.resource
+    FROM job_tool AS JT
+    LEFT OUTER JOIN
+    (
+      SELECT TL.id AS id, TT.title AS type, TT.resource_id AS resource, TL.title AS description
+      FROM tool AS TL
+      INNER JOIN tool_type AS TT
+      ON TL.type_id = TT.id
+    ) AS TD
+    ON JT.tool_id = TD.id
+    WHERE JT.job_id = $1
+    ORDER BY TD.id, JT.id
   `, [job_id]),
   create_job_tool: (job_id, tool_id, description) => job_manager_pool.query('INSERT INTO job_tool (job_id, tool_id, description) VALUES ($1, $2, $3)', [job_id, tool_id, description]),
   delete_job_tool: job_id => job_manager_pool.query('DELETE FROM job_tool WHERE job_id = $1', [job_id])

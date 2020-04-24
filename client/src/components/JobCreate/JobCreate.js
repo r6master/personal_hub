@@ -299,7 +299,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-    console.log(this.state.selectedTools)
+
     return (
       <Row className={styles.JobContainer} gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
@@ -417,9 +417,9 @@ class JobCreate extends Component {
                       selectedTools: [
                         ...this.state.selectedTools,
                         {
-                          id: value,
                           description: option.key,
-                          tool_type: option.props.tooltype
+                          title: option.props.tooltype,
+                          tool_id: value
                         }
                       ]
                     });
@@ -444,22 +444,22 @@ class JobCreate extends Component {
                   selectedTools: [
                     ...this.state.selectedTools,
                     {
-                      id: Date.now(),
                       description: '',
-                      tool_type: 'etc'
+                      title: 'etc',
+                      tool_id: null
                     }
                   ]
                 })}
               />
             </div>
-            {this.state.selectedTools.map(({ id, description, tool_type }) => (
-              <div key={id}>
-                <h3>{tool_type}</h3>
+            {this.state.selectedTools.map(({ description, title }, index) => (
+              <div key={index}>
+                <h3>{title}</h3>
                 <div className={styles.ToolRow}>
                   <Input
-                    defaultValue={description}
+                    value={description}
                     onChange={e => this.setState({
-                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
+                      selectedTools: this.state.selectedTools.map((tool, i) => i === index
                         ? {
                           ...tool,
                           description: e.target.value
@@ -474,7 +474,7 @@ class JobCreate extends Component {
                     shape='circle'
                     size='small'
                     type='danger'
-                    onClick={() => this.setState({ selectedTools: this.state.selectedTools.filter(tool => tool.id !== id) })}
+                    onClick={() => this.setState({ selectedTools: this.state.selectedTools.filter((_x, i) => i !== index) })}
                   />
                 </div>
               </div>

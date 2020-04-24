@@ -574,49 +574,70 @@ class JobView extends Component {
             )}
           </Form.Item>
           <Form.Item label='Tools'>
-            {this.props.form.getFieldDecorator('tools', {
-              initialValue: data.tools && data.tools.map(({ tool_id }) => tool_id)
-            })(
-              <Select
-                showSearch
-                className={styles.Input}
+            <div className={styles.ToolInputContainer}>
+              {this.props.form.getFieldDecorator('tools', {
+                initialValue: data.tools && data.tools.map(({ tool_id }) => tool_id)
+              })(
+                <Select
+                  showSearch
+                  className={styles.Input}
+                  disabled={!this.state.isModifying}
+                  filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+                  notFoundContent={null}
+                  placeholder='Search for a tool'
+                  showArrow={false}
+                  onSelect={(value, option) => {
+                    this.setState({
+                      selectedTools: [
+                        ...this.state.selectedTools,
+                        {
+                          description: option.key,
+                          title: option.props.tooltype,
+                          tool_id: value
+                        }
+                      ],
+                      isModifyingSteps: true
+                    });
+                    resetFields('tools');
+                  }}
+                >
+                  {this.state.tools.map(({ id, title, tools }) => (
+                    <OptGroup key={id} label={title}>
+                      {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
+                    </OptGroup>
+                  ))}
+                </Select>
+              )}
+              <Button
+                ghost
+                className={styles.AddToolsBtn}
                 disabled={!this.state.isModifying}
-                filterOption={(value, option) => option.key.toLowerCase().includes(value)}
-                notFoundContent={null}
-                placeholder='Search for a tool'
-                showArrow={false}
-                onSelect={(value, option) => {
-                  this.setState({
-                    selectedTools: [
-                      ...this.state.selectedTools,
-                      {
-                        id: value,
-                        description: option.key,
-                        tool_type: option.props.tooltype
-                      }
-                    ],
-                    isModifyingSteps: true
-                  });
-                  resetFields('tools');
-                }}
-              >
-                {this.state.tools.map(({ id, title, tools }) => (
-                  <OptGroup key={id} label={title}>
-                    {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
-                  </OptGroup>
-                ))}
-              </Select>
-            )}
-            {this.state.selectedTools.map(({ id, description, tool_type }) => (
-              <div key={id}>
-                <h3>{tool_type}</h3>
+                icon='plus'
+                shape='circle'
+                size='small'
+                type='primary'
+                onClick={() => this.setState({
+                  selectedTools: [
+                    ...this.state.selectedTools,
+                    {
+                      description: '',
+                      title: 'etc',
+                      tool_id: null,
+                    }
+                  ]
+                })}
+              />
+            </div>
+            {this.state.selectedTools.map(({ description, title }, index) => (
+              <div key={index}>
+                <h3>{title}</h3>
                 <div className={styles.ToolRow}>
                   <Input
-                    defaultValue={description}
+                    value={description}
                     disabled={!this.state.isModifying}
                     onChange={e => this.setState({
                       isModifyingSteps: true,
-                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
+                      selectedTools: this.state.selectedTools.map((tool, i) => i === index
                         ? {
                           ...tool,
                           description: e.target.value
@@ -626,6 +647,7 @@ class JobView extends Component {
                   />
                   <Button
                     ghost
+                    className={styles.CustomToolRemoveBtn}
                     disabled={!this.state.isModifying}
                     icon='close'
                     shape='circle'
@@ -633,7 +655,7 @@ class JobView extends Component {
                     type='danger'
                     onClick={() => this.setState({
                       isModifyingSteps: true,
-                      selectedTools: this.state.selectedTools.filter(tool => tool.id !== id)
+                      selectedTools: this.state.selectedTools.filter((_x, i) => i !== index)
                     })}
                   />
                 </div>
