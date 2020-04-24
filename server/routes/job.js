@@ -122,6 +122,8 @@ module.exports = app => {
         const new_job = await query.create_job(json_data);
         const new_warning = await query.create_warning(new_job.rows[0].id, json_data.warning_title, json_data.warning_description);
 
+        json_data.tools.forEach(async ({ id, description }) => await query.create_job_tool(new_job.rows[0].id, id, description));
+
         [...form_data.attachments, ...form_data.warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
           const fileType = mimetype.split('/')[0];
           const fileExtension = originalname.split('.')[1];

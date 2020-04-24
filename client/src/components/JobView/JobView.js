@@ -31,6 +31,7 @@ class JobView extends Component {
       isUploading: false,
       jobNotFound: false,
       selectedFileList: [],
+      selectedTools: [],
       selectedWarningFileList: [],
       steps: [],
       tools: []
@@ -381,7 +382,7 @@ class JobView extends Component {
   render() {
     const { data } = this.props.job_data;
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-
+    console.log(data);
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }

@@ -19,6 +19,7 @@ class JobCreate extends Component {
       attachments: [],
       isSubmitting: false,
       isUploading: false,
+      selectedTools: [],
       steps: [],
       tools: []
     };
@@ -54,9 +55,9 @@ class JobCreate extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { attachments, steps } = this.state;
+        const { attachments, selectedTools, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
+        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -76,12 +77,12 @@ class JobCreate extends Component {
           report_type,
           steps,
           title,
-          tools,
           type,
           warning_title,
           warning_description,
           creator_id: id,
           time_updated: new Date().toUTCString(),
+          tools: selectedTools,
           version: 0.1
         };
 
@@ -92,6 +93,7 @@ class JobCreate extends Component {
           this.props.form.resetFields();
           this.setState({
             isSubmitting: false,
+            selectedTools: [],
             steps: []
           });
           return message.success('Job created successfully');
@@ -295,7 +297,7 @@ class JobCreate extends Component {
   }
 
   render() {
-    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     return (
       <Row className={styles.JobContainer} gutter={24}>
@@ -402,9 +404,16 @@ class JobCreate extends Component {
               initialValue: []
             })(
               <Select
+                showSearch
                 className={styles.Input}
-                mode='multiple'
+                filterOption={(value, option) => option.key.toLowerCase().includes(value)}
                 notFoundContent={null}
+                placeholder='Search for a tool'
+                showArrow={false}
+                onSelect={(value, option) => {
+                  this.setState({ selectedTools: [...this.state.selectedTools, { id: value, title: option.key, description: '' }] });
+                  resetFields('tools');
+                }}
               >
                 {this.state.tools.map(({ id, title, tools }) => (
                   <OptGroup key={id} label={title.toUpperCase()}>
@@ -413,6 +422,30 @@ class JobCreate extends Component {
                 ))}
               </Select>
             )}
+            <ul>
+              {this.state.selectedTools.map(({ id, title }) => (
+                <li className={styles.ToolRow} key={id}>
+                  <p>{title}</p>
+                  <Input
+                    onChange={e => this.setState({
+                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
+                        ? {
+                          ...tool,
+                          description: e.target.value
+                        } : tool)
+                    })}
+                  />
+                  <Button
+                    ghost
+                    icon='close'
+                    shape='circle'
+                    size='small'
+                    type='danger'
+                    onClick={() => this.setState({ selectedTools: this.state.selectedTools.filter(tool => tool.id !== id) })}
+                  />
+                </li>
+              ))}
+            </ul>
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
