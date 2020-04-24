@@ -92,6 +92,7 @@ class JobCreate extends Component {
           await axios.post('/api/job', formData, authorizeRequest());
           this.props.form.resetFields();
           this.setState({
+            attachments: [],
             isSubmitting: false,
             selectedTools: [],
             steps: []
@@ -400,45 +401,75 @@ class JobCreate extends Component {
             )}
           </Form.Item>
           <Form.Item label='Tools'>
-            {getFieldDecorator('tools', {
-              initialValue: []
-            })(
-              <Select
-                showSearch
-                className={styles.Input}
-                filterOption={(value, option) => option.key.toLowerCase().includes(value)}
-                notFoundContent={null}
-                placeholder='Search for a tool'
-                showArrow={false}
-                onSelect={(value, option) => {
-                  this.setState({
-                    selectedTools: [
-                      ...this.state.selectedTools,
-                      {
-                        id: value,
-                        title: option.key,
-                        tool_type: option.props.tooltype,
-                        description: ''
-                      }
-                    ]
-                  });
-                  resetFields('tools');
-                }}
-              >
-                {this.state.tools.map(({ id, title, tools }) => (
-                  <OptGroup key={id} label={title}>
-                    {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
-                  </OptGroup>
-                ))}
-              </Select>
-            )}
-            {this.state.selectedTools.map(({ id, title, tool_type }) => (
+            <div className={styles.ToolInputContainer}>
+              {getFieldDecorator('tools', {
+                initialValue: []
+              })(
+                <Select
+                  showSearch
+                  className={styles.Input}
+                  filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+                  notFoundContent={null}
+                  placeholder='Search for a tool'
+                  showArrow={false}
+                  onSelect={(value, option) => {
+                    this.setState({
+                      selectedTools: [
+                        ...this.state.selectedTools,
+                        {
+                          id: value,
+                          description: option.key,
+                          tool_type: option.props.tooltype
+                        }
+                      ]
+                    });
+                    resetFields('tools');
+                  }}
+                >
+                  {this.state.tools.map(({ id, title, tools }) => (
+                    <OptGroup key={id} label={title}>
+                      {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
+                    </OptGroup>
+                  ))}
+                </Select>
+              )}
+              <Button
+                ghost
+                className={styles.AddToolsBtn}
+                icon='plus'
+                shape='circle'
+                size='small'
+                type='primary'
+                onClick={() => this.setState({
+                  selectedTools: [
+                    ...this.state.selectedTools,
+                    {
+                      id: Date.now(),
+                      description: '',
+                      tool_type: 'etc'
+                    }
+                  ]
+                })}
+              />
+            </div>
+            {this.state.selectedTools.map(({ id, description, tool_type }) => (
               <div key={id}>
                 <h3>{tool_type}</h3>
                 <div className={styles.ToolRow}>
-                  <p>{title}</p>
+                  <Input
+                    defaultValue={description}
+                    onChange={e => this.setState({
+                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
+                        ? {
+                          ...tool,
+                          description: e.target.value
+                        }
+                        : tool)
+                    })}
+                  />
                   <Button
                     ghost
+                    className={styles.CustomToolRemoveBtn}
                     icon='close'
                     shape='circle'
                     size='small'

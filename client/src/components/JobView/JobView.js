@@ -66,6 +66,9 @@ class JobView extends Component {
     if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
       this.setState({
         initialSteps: currentJob.payload.steps,
+        initialSelectedTools: currentJob.payload.selected_tools,
+        initialSelectedFileList: currentJob.payload.attach,
+        initialSelectedWarningFileList: currentJob.payload.warning.attach,
         selectedFileList: currentJob.payload.attach,
         selectedTools: currentJob.payload.selected_tools,
         selectedWarningFileList: currentJob.payload.warning.attach,
@@ -536,7 +539,14 @@ class JobView extends Component {
                   if (!this.state.isModifying) {
                     this.props.history.push('/job/list')
                   } else {
-                    this.setState({ isModifying: false, isModifyingSteps: false, steps: this.state.initialSteps });
+                    this.setState({
+                      isModifying: false,
+                      isModifyingSteps: false,
+                      selectedFileList: this.state.initialSelectedFileList,
+                      selectedTools: this.state.initialSelectedTools,
+                      selectedWarningFileList: this.state.initialSelectedWarningFileList,
+                      steps: this.state.initialSteps
+                    });
                     resetFields();
                   }
                 }}
@@ -601,7 +611,19 @@ class JobView extends Component {
               <div key={id}>
                 <h3>{tool_type}</h3>
                 <div className={styles.ToolRow}>
-                  <p>{description}</p>
+                  <Input
+                    defaultValue={description}
+                    disabled={!this.state.isModifying}
+                    onChange={e => this.setState({
+                      isModifyingSteps: true,
+                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
+                        ? {
+                          ...tool,
+                          description: e.target.value
+                        }
+                        : tool)
+                    })}
+                  />
                   <Button
                     ghost
                     disabled={!this.state.isModifying}
