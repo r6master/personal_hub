@@ -20,8 +20,7 @@ class JobCreate extends Component {
       isSubmitting: false,
       isUploading: false,
       steps: [],
-      tools: [],
-      uploadProgress: 0
+      tools: []
     };
     this.onCollapseAll = this.onCollapseAll.bind(this);
     this.onExpandAll = this.onExpandAll.bind(this);

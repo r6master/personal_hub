@@ -301,7 +301,7 @@ class JobView extends Component {
           ...this.state.attachments,
           [`new_step_${sequence}_attachments`]: fileList
         },
-        isModifying: true
+        isModifyingSteps: true
       });
     }
   }
@@ -328,7 +328,7 @@ class JobView extends Component {
           ...this.state.attachments,
           [`new_step_${stepSequence}_task_${taskSequence}_attachments`]: fileList
         },
-        isModifying: true
+        isModifyingSteps: true
       });
     }
   }
@@ -478,8 +478,14 @@ class JobView extends Component {
                     action='/api/job'
                     beforeUpload={() => false}
                     name='new_job_attachment'
-                    onChange={({ fileList }) => this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList } })}
-                    onRemove={file => this.setState({ attachments: { new_job_attachments: this.state.attachments.new_job_attachment.filter(({ uid }) => uid !== file.uid) } })}
+                    onChange={({ fileList }) => this.setState({
+                      attachments: { ...this.state.attachments, new_job_attachments: fileList },
+                      isModifyingSteps: true
+                    })}
+                    onRemove={file => this.setState({
+                      attachments: { new_job_attachments: this.state.attachments.new_job_attachments.filter(({ uid }) => uid !== file.uid) },
+                      isModifyingSteps: true
+                    })}
                   >
                     <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
                   </Upload>
@@ -525,8 +531,12 @@ class JobView extends Component {
               <Button
                 icon='close'
                 onClick={() => {
-                  this.setState({ isModifying: false, isModifyingSteps: false, steps: this.state.initialSteps });
-                  resetFields();
+                  if (!this.state.isModifying) {
+                    this.props.history.push('/job/list')
+                  } else {
+                    this.setState({ isModifying: false, isModifyingSteps: false, steps: this.state.initialSteps });
+                    resetFields();
+                  }
                 }}
               >
                 Cancel
@@ -604,8 +614,14 @@ class JobView extends Component {
                     action='/api/attachment'
                     beforeUpload={() => false}
                     name='new_warning_attachment'
-                    onChange={({ fileList }) => this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList } })}
-                    onRemove={file => this.setState({ attachments: { new_warning_attachments: this.state.attachments.new_warning_attachments.filter(({ uid }) => uid !== file.uid) } })}
+                    onChange={({ fileList }) => this.setState({
+                      attachments: { ...this.state.attachments, new_warning_attachments: fileList },
+                      isModifyingSteps: true
+                    })}
+                    onRemove={file => this.setState({
+                      attachments: { new_warning_attachments: this.state.attachments.new_warning_attachments.filter(({ uid }) => uid !== file.uid) },
+                      isModifyingSteps: true
+                    })}
                   >
                     <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
                   </Upload>
@@ -625,7 +641,10 @@ class JobView extends Component {
                           icon='close'
                           type='danger'
                           style={{ position: 'absolute', left: 0 }}
-                          onClick={() => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+                          onClick={() => this.setState({
+                            selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url),
+                            isModifyingSteps: true
+                          })}
                         />
                       )
                       : null}
