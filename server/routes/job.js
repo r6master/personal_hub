@@ -82,7 +82,7 @@ module.exports = app => {
             attach: task_attach.filter(({ task_id }) => task_id === task.id)
           }))
         })),
-        tools: job_tool.rows,
+        selected_tools: job_tool.rows,
         warning: merged_warning.map(warning => ({
           ...warning,
           attach: warning_attach.filter(({ warning_id }) => warning_id === warning.id)
@@ -140,7 +140,7 @@ module.exports = app => {
           mv(path, newPath, async err => {
             if (err) {
               fs.unlinkSync(path);
-              return res.status(400).send(err);
+              return res.status(500).send(err);
             }
           });
 
@@ -249,6 +249,7 @@ module.exports = app => {
 
         form_data.attach.forEach(async ({ resource_id }) => resource_id ? await query.create_job_attach(form_data.id, resource_id, false) : false);
         form_data.warning_attach.forEach(async ({ resource_id }) => resource_id ? await query.create_warning_attach(form_data.warning_id, resource_id, false) : false);
+        form_data.tools.forEach(async ({ id, description }) => await query.create_job_tool(form_data.id, id, description));
 
         [...form_data.new_attachments, ...form_data.new_warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
           const fileType = mimetype.split('/')[0];

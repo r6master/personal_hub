@@ -12,8 +12,6 @@ module.exports = app => {
         tools: tools.rows.filter(({ type_id }) => type_id === type.id)
       }));
 
-      console.log(data)
-
       return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);

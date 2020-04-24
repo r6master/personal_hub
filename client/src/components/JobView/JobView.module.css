@@ -46,3 +46,9 @@
 .JobContainer {
   height: 95%;
 }
+
+.ToolRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

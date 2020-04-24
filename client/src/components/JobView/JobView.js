@@ -67,6 +67,7 @@ class JobView extends Component {
       this.setState({
         initialSteps: currentJob.payload.steps,
         selectedFileList: currentJob.payload.attach,
+        selectedTools: currentJob.payload.selected_tools,
         selectedWarningFileList: currentJob.payload.warning.attach,
         steps: currentJob.payload.steps
       });
@@ -82,9 +83,9 @@ class JobView extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { attachments, selectedFileList, selectedWarningFileList, steps } = this.state;
+        const { attachments, selectedFileList, selectedTools, selectedWarningFileList, steps } = this.state;
         const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, report_type, tools, type, warning_title, warning_description } = value;
+        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
         if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
           this.setState({ isSubmitting: false });
@@ -104,7 +105,6 @@ class JobView extends Component {
           report_type,
           steps,
           title,
-          tools,
           type,
           warning_title,
           warning_description,
@@ -112,6 +112,7 @@ class JobView extends Component {
           creator_id: id,
           id: this.props.match.params.id,
           time_updated: new Date().toUTCString(),
+          tools: selectedTools,
           version: 0.1,
           warning_attach: selectedWarningFileList,
           warning_id: this.props.job_data.data.warning.id
@@ -382,7 +383,7 @@ class JobView extends Component {
   render() {
     const { data } = this.props.job_data;
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-    console.log(data);
+
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
@@ -567,10 +568,17 @@ class JobView extends Component {
               initialValue: data.tools && data.tools.map(({ tool_id }) => tool_id)
             })(
               <Select
+                showSearch
                 className={styles.Input}
                 disabled={!this.state.isModifying}
+                filterOption={(value, option) => option.key.toLowerCase().includes(value)}
                 notFoundContent={null}
-                mode='multiple'
+                placeholder='Search for a tool'
+                showArrow={false}
+                onSelect={(value, option) => {
+                  this.setState({ selectedTools: [...this.state.selectedTools, { id: value, title: option.key, description: '' }] });
+                  resetFields('tools');
+                }}
               >
                 {this.state.tools.map(({ id, title, tools }) => (
                   <OptGroup key={id} label={title.toUpperCase()}>
@@ -579,6 +587,37 @@ class JobView extends Component {
                 ))}
               </Select>
             )}
+            <ul>
+              {this.state.selectedTools.map(({ id, title, description }) => (
+                <li className={styles.ToolRow} key={id}>
+                  <p>{title.toUpperCase()}</p>
+                  <Input
+                    defaultValue={description}
+                    disabled={!this.state.isModifying}
+                    onChange={e => this.setState({
+                      isModifyingSteps: true,
+                      selectedTools: this.state.selectedTools.map(tool => tool.id === id
+                        ? {
+                          ...tool,
+                          description: e.target.value
+                        } : tool)
+                    })}
+                  />
+                  <Button
+                    ghost
+                    disabled={!this.state.isModifying}
+                    icon='close'
+                    shape='circle'
+                    size='small'
+                    type='danger'
+                    onClick={() => this.setState({
+                      isModifyingSteps: true,
+                      selectedTools: this.state.selectedTools.filter(tool => tool.id !== id)
+                    })}
+                  />
+                </li>
+              ))}
+            </ul>
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
