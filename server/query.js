@@ -277,12 +277,16 @@ const query = {
   delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
   modify_job: ({ title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id }) => job_manager_pool.query('UPDATE job SET title = $1, description = $2, time_updated = $3, version = $4, report_type = $5, company_id = $6, privacy_level = $7, warning = $8, type = $9 WHERE id = $10', [title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id]),
   modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description]),
-  get_tool_type: () => job_manager_pool.query('SELECT * FROM tool_type'),
+  get_tool_type: () => job_manager_pool.query(`
+    SELECT tool_type.id, tool_type.title, RS.id AS resource_id, RS.url AS resource_url FROM tool_type 
+    LEFT OUTER JOIN resource AS RS ON RS.id = resource_id
+    ORDER BY tool_type.id
+  `),
   get_tools: () => job_manager_pool.query('SELECT * FROM tool'),
   get_job_tool: job_id => job_manager_pool.query(`
     SELECT JT.id AS job_tool_id, TD.id AS tool_id, TD.type AS title, 
       CASE WHEN JT.description IS NOT NULL THEN JT.description ELSE TD.description END AS description,
-      TD.resource
+      TD.resource AS resource_id, RS.url AS resource_url
     FROM job_tool AS JT
     LEFT OUTER JOIN
     (
@@ -291,6 +295,7 @@ const query = {
       INNER JOIN tool_type AS TT
       ON TL.type_id = TT.id
     ) AS TD
+    LEFT OUTER JOIN resource AS RS on RS.id = resource
     ON JT.tool_id = TD.id
     WHERE JT.job_id = $1
     ORDER BY TD.id, JT.id

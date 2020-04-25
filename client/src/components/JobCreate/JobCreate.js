@@ -418,6 +418,7 @@ class JobCreate extends Component {
                         ...this.state.selectedTools,
                         {
                           description: option.key,
+                          resource_url: option.props.resourceurl,
                           title: option.props.tooltype,
                           tool_id: value
                         }
@@ -428,7 +429,16 @@ class JobCreate extends Component {
                 >
                   {this.state.tools.map(({ id, title, tools }) => (
                     <OptGroup key={id} label={title}>
-                      {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
+                      {tools.map(({ id, resource_url, title, tool_type }) => (
+                        <Option
+                          key={title}
+                          tooltype={tool_type}
+                          resourceurl={resource_url}
+                          value={id}
+                        >
+                          {title}
+                        </Option>
+                      ))}
                     </OptGroup>
                   ))}
                 </Select>
@@ -452,10 +462,15 @@ class JobCreate extends Component {
                 })}
               />
             </div>
-            {this.state.selectedTools.map(({ description, title }, index) => (
+            {this.state.selectedTools.map(({ description, resource_url, title }, index) => (
               <div key={index}>
-                <h3>{title}</h3>
+                <p>{title}</p>
                 <div className={styles.ToolRow}>
+                  <img
+                    alt='tools'
+                    className={styles.ToolImg}
+                    src={`/resource/image/${resource_url}`}
+                  />
                   <Input
                     value={description}
                     onChange={e => this.setState({

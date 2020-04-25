@@ -366,23 +366,6 @@ class JobView extends Component {
     this.setState({ isModifyingSteps: true, steps: movedArray });
   }
 
-  renderEditButton() {
-    if (this.state.isModifying) {
-      return null;
-    }
-
-    return (
-      <Button
-        className={styles.ModifyButton}
-        icon='edit'
-        type='primary'
-        shape='circle'
-        size='small'
-        onClick={() => this.setState({ isModifying: true })}
-      />
-    );
-  }
-
   render() {
     const { data } = this.props.job_data;
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
@@ -426,7 +409,18 @@ class JobView extends Component {
                 <Icon type='unordered-list' /> Steps: {this.state.steps.length}
               </Breadcrumb.Item>
             </Breadcrumb>
-            {this.renderEditButton()}
+            {this.state.isModifying
+              ? null
+              : (
+                <Button
+                  className={styles.ModifyButton}
+                  icon='edit'
+                  type='primary'
+                  shape='circle'
+                  size='small'
+                  onClick={() => this.setState({ isModifying: true })}
+                />
+              )}
           </div>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
@@ -592,6 +586,7 @@ class JobView extends Component {
                         ...this.state.selectedTools,
                         {
                           description: option.key,
+                          resource_url: option.props.resourceurl,
                           title: option.props.tooltype,
                           tool_id: value
                         }
@@ -601,9 +596,18 @@ class JobView extends Component {
                     resetFields('tools');
                   }}
                 >
-                  {this.state.tools.map(({ id, title, tools }) => (
+                  {this.state.tools.map(({ id, resource_url, title, tools }) => (
                     <OptGroup key={id} label={title}>
-                      {tools.map(({ id, title, tool_type }) => <Option tooltype={tool_type} key={title} value={id}>{title}</Option>)}
+                      {tools.map(({ id, title, tool_type }) => (
+                        <Option
+                          key={title}
+                          tooltype={tool_type}
+                          resourceurl={resource_url}
+                          value={id}
+                        >
+                          {title}
+                        </Option>
+                      ))}
                     </OptGroup>
                   ))}
                 </Select>
@@ -628,10 +632,15 @@ class JobView extends Component {
                 })}
               />
             </div>
-            {this.state.selectedTools.map(({ description, title }, index) => (
+            {this.state.selectedTools.map(({ description, resource_url, title }, index) => (
               <div key={index}>
-                <h3>{title}</h3>
+                <p>{title}</p>
                 <div className={styles.ToolRow}>
+                  <img
+                    alt='tools'
+                    className={styles.ToolImg}
+                    src={`/resource/image/${resource_url}`}
+                  />
                   <Input
                     value={description}
                     disabled={!this.state.isModifying}
