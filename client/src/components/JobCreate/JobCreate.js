@@ -299,7 +299,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-
+    console.log(this.state.selectedTools)
     return (
       <Row className={styles.JobContainer} gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
@@ -455,6 +455,7 @@ class JobCreate extends Component {
                     ...this.state.selectedTools,
                     {
                       description: '',
+                      resource_url: 'etc.png',
                       title: 'etc',
                       tool_id: null
                     }

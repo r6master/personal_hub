@@ -85,6 +85,8 @@ module.exports = app => {
         selected_tools: job_tool.rows.map(tool => !tool.title
           ? {
             ...tool,
+            resource_id: 180,
+            resource_url: 'etc.png',
             title: 'etc'
           }
           : tool),

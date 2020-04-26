@@ -625,6 +625,7 @@ class JobView extends Component {
                     ...this.state.selectedTools,
                     {
                       description: '',
+                      resource_url: 'etc.png',
                       title: 'etc',
                       tool_id: null,
                     }
