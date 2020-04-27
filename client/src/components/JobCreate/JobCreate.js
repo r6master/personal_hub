@@ -5,6 +5,7 @@ import axios from 'axios';
 import { Breadcrumb, Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
 import { authorizeRequest } from '../../utils/token';
 import StepContainer from '../StepContainer';
+import ToolImage from '../ToolImage';
 import styles from './JobCreate.module.css';
 
 const { TextArea } = Input;
@@ -299,7 +300,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-    console.log(this.state.selectedTools)
+
     return (
       <Row className={styles.JobContainer} gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
@@ -467,11 +468,7 @@ class JobCreate extends Component {
               <div key={index}>
                 <p>{title}</p>
                 <div className={styles.ToolRow}>
-                  <img
-                    alt='tools'
-                    className={styles.ToolImg}
-                    src={`/resource/image/${resource_url}`}
-                  />
+                  <ToolImage resource_url={resource_url} />
                   <Input
                     value={description}
                     onChange={e => this.setState({

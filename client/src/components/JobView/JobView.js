@@ -7,6 +7,7 @@ import arrayMove from 'array-move';
 import axios from 'axios';
 import StepContainer from '../StepContainer';
 import Loader from '../Loader';
+import ToolImage from '../ToolImage';
 import { fetchJobData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
@@ -637,11 +638,7 @@ class JobView extends Component {
               <div key={index}>
                 <p>{title}</p>
                 <div className={styles.ToolRow}>
-                  <img
-                    alt='tools'
-                    className={styles.ToolImg}
-                    src={`/resource/image/${resource_url}`}
-                  />
+                  <ToolImage resource_url={resource_url} />
                   <Input
                     value={description}
                     disabled={!this.state.isModifying}
