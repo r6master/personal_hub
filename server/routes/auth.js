@@ -1,8 +1,20 @@
+const fs = require('fs');
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const createFile = require('../utils/createFile');
 const query = require('../query');
+const { v4: uuidv4 } = require('uuid');
+const mv = require('mv');
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, './client/public/profile');
+  },
+  filename: (_req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+const upload = multer({ storage }).array('profile_pic');
 
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
@@ -19,48 +31,74 @@ module.exports = app => {
   });
 
   app.post('/api/signup', async (req, res, next) => {
-    const { email, password, first_name, last_name, image_url, image_type } = req.body;
-    try {
-      // Check if email is already in use
-      const user = await query.get_user_by_value('email', email);
+    upload(req, res, async err => {
+      if (err instanceof multer.MulterError) {
+        return res.status(400).send('Multer error has occured while trying to upload');
+      } else if (err) {
+        return res.status(400).send('Unknown error has occurred while trying to upload');
+      }
 
-      // Create user with encrypted password if email is not in use
-      if (user.rowCount === 0) {
-        bcrypt.hash(password, 8, async (err, hash) => {
-          if (err) {
-            return next(err);
-          }
+      const image_file = req.files[0];
+      const json_data = JSON.parse(req.body.data);
+      const { email, password, first_name, last_name } = json_data;
 
-          let new_user;
+      try {
+        // Check if email is already in use
+        const user = await query.get_user_by_value('email', email);
 
-          if (!image_url) {
-            new_user = await query.create_user(email, hash, first_name, last_name);
-          } else {
-            const path_to_profile_pic = createFile(image_type, image_url, 'profile');
-
-            new_user = await query.create_user(email, hash, first_name, last_name, path_to_profile_pic);
-          }
-
-          const { id } = new_user.rows[0];
-
-          // Issue token after signup
-          jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
+        // Create user with encrypted password if email is not in use
+        if (user.rowCount === 0) {
+          bcrypt.hash(password, 8, async (err, hash) => {
             if (err) {
-              return res.status(400).send(err);
-            } else {
-              return res.status(201).send({ token, iat: new Date().getTime() });
+              return next(err);
             }
+
+            let new_user;
+
+            if (!image_file) {
+              new_user = await query.create_user(email, hash, first_name, last_name);
+            } else {
+              const file_extension = image_file.originalname.split('.')[1];
+              const dir = 'client/public/profile';
+              const uuid = uuidv4();
+              const new_filename = `${uuid}.${file_extension}`;
+              const new_path = `${dir}/${new_filename}`;
+
+              if (!fs.existsSync(dir)) {
+                fs.mkdirSync(dir, { recursive: true });
+              }
+
+              mv(image_file.path, new_path, async err => {
+                if (err) {
+                  fs.unlinkSync(image_file.path);
+                  return res.status(500).send(err);
+                }
+              });
+
+              new_user = await query.create_user(email, hash, first_name, last_name, new_filename);
+            }
+
+            const { id } = new_user.rows[0];
+
+            // Issue token after signup
+            jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
+              if (err) {
+                return res.status(400).send(err);
+              } else {
+                return res.status(201).send({ token, iat: new Date().getTime() });
+              }
+            });
           });
-        });
-      } else {
-        // Send error if email is already in use
-        const err = new Error('Email is already in use');
-        err.statusCode = 422;
+        } else {
+          // Send error if email is already in use
+          const err = new Error('Email is already in use');
+          err.statusCode = 422;
+          return next(err);
+        }
+      } catch (err) {
         return next(err);
       }
-    } catch (err) {
-      return next(err);
-    }
+    });
   });
 
   app.get('/api/logout', (req, res) => {

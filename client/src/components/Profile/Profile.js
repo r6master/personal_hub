@@ -2,8 +2,6 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Avatar, Button, Icon, Upload, Progress, Popconfirm, Tooltip } from 'antd';
-import { beforeUpload } from '../../utils/checkImageFile';
-import { getBase64Sync } from '../../utils/getBase64';
 import { fetchCurrentUserData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Profile.module.css';
@@ -13,28 +11,6 @@ class Profile extends Component {
     isUploading: false,
     uploadProgress: 0
   }
-
-  handleUploadChange = info => {
-    const { data: { id, profile_pic } } = this.props.current_user;
-
-    if (info.file.status === 'uploading') {
-      this.setState({
-        isUploading: true,
-        uploadProgress: info.file.percent
-      });
-    }
-
-    if (info.file.status === 'done') {
-      getBase64Sync(info.file.originFileObj, async imageUrl => {
-        await axios.post('/api/profile_pic', { id, imageUrl, profile_pic, imageType: info.file.type }, authorizeRequest());
-        this.setState({
-          isUploading: false,
-          uploadProgress: 0
-        });
-        this.props.fetchCurrentUserData();
-      });
-    }
-  };
 
   async handleDelete(id, profile_pic) {
     await axios.put('/api/profile_pic', { id, profile_pic }, authorizeRequest());
@@ -123,11 +99,25 @@ class Profile extends Component {
           />
           <div className={styles.UploadButtonContainer}>
             <Upload
-              action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-              beforeUpload={beforeUpload}
-              name='profile-pic'
-              onChange={this.handleUploadChange}
+              action='/api/profile_pic'
+              name='profile_pic'
               showUploadList={false}
+              customRequest={async ({ onError, onSuccess, file }) => {
+                const { data: { id, profile_pic } } = this.props.current_user;
+                const formData = new FormData();
+                const jsonData = { id, profile_pic };
+
+                formData.append('profile_pic', file);
+                formData.append('data', JSON.stringify(jsonData));
+
+                try {
+                  await axios.post('/api/profile_pic', formData, authorizeRequest());
+                  this.props.fetchCurrentUserData();
+                  return onSuccess();
+                } catch (err) {
+                  return onError(err);
+                }
+              }}
             >
               <Button
                 className={styles.UploadButton}

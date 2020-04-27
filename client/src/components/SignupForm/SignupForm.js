@@ -21,6 +21,7 @@ class SignupForm extends Component {
       isUploading: false,
       imageUrl: null,
       imageType: null,
+      file: null,
       uploadProgress: 0
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -37,15 +38,17 @@ class SignupForm extends Component {
       if (!err) {
         this.setState({ isSubmitting: true });
         const { email, password, first_name, last_name } = value;
-        const formData = {
+        const formData = new FormData();
+        const jsonData = {
           ...value,
           email: email.toLowerCase().trim(),
           password: password.trim(),
           first_name: first_name.trim(),
-          last_name: last_name.trim(),
-          image_url: this.state.imageUrl,
-          image_type: this.state.imageType
+          last_name: last_name.trim()
         };
+
+        formData.append('profile_pic', this.state.file);
+        formData.append('data', JSON.stringify(jsonData));
 
         try {
           const request = await axios.post('/api/signup', formData);
@@ -130,12 +133,12 @@ class SignupForm extends Component {
 
     return (
       <Upload
-        action='https://www.mocky.io/v2/5e43befc31000024413b0133'
-        beforeUpload={beforeUpload}
+        action='/api/profile_pic'
+        beforeUpload={() => false}
         listType='picture-card'
-        name='profile-pic'
-        onChange={this.handleUploadChange}
-        showUploadList={false}
+        name='profile_pic'
+        onChange={({ file }) => this.setState({ file })}
+        onRemove={() => this.setState({ file: null })}
       >
         {this.state.imageUrl ? <img src={this.state.imageUrl} alt='profile' style={{ width: '100%' }} /> : UploadButton}
       </Upload>
