@@ -17,9 +17,8 @@ class SignupForm extends Component {
       errorMsg: null,
       isSubmitting: false,
       isUploading: false,
-      imageUrl: null,
-      imageType: null,
       file: null,
+      imagePreviewUrl: null,
       uploadProgress: 0
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -45,7 +44,7 @@ class SignupForm extends Component {
           last_name: last_name.trim()
         };
 
-        formData.append('profile_pic', this.state.file);
+        formData.append('profile_pic', this.state.file[0].originFileObj);
         formData.append('data', JSON.stringify(jsonData));
 
         try {
@@ -103,24 +102,35 @@ class SignupForm extends Component {
   }
 
   renderUploader() {
-    const UploadButton = (
-      <div>
-        <Icon type={this.state.isUploading ? 'loading' : 'upload'} />
-        <p>{this.state.isUploading ? 'Please wait...' : 'Upload'}</p>
-      </div>
+    const UploadButton = () => (
+      <Button
+        ghost
+        icon={this.state.isUploading ? 'loading' : 'upload'}
+        type='primary'
+      >
+        {this.state.isUploading ? 'Please wait...' : 'Upload'}
+      </Button>
     );
 
     return (
       <Upload
         action='/api/profile_pic'
         beforeUpload={() => false}
-        listType='picture-card'
         name='profile_pic'
-        onChange={({ file }) => this.setState({ file })}
-        onRemove={() => this.setState({ file: null })}
+        onChange={({ fileList }) => {
+          const reader = new FileReader();
+          reader.onloadend = () => this.setState({ imagePreviewUrl: reader.result });
+
+          this.setState({ file: fileList }, () => {
+            if (this.state.file.length > 0) {
+              reader.readAsDataURL(fileList[0].originFileObj);
+            }
+          });
+        }}
+        onRemove={() => this.setState({ file: [], imagePreviewUrl: null })}
       >
-        {this.state.imageUrl ? <img src={this.state.imageUrl} alt='profile' style={{ width: '100%' }} /> : UploadButton}
-      </Upload>
+        {this.state.imagePreviewUrl ? <img alt='profile' src={this.state.imagePreviewUrl} width={200} /> : <UploadButton />}
+      </Upload >
     );
   }
 
