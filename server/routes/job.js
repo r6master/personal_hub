@@ -1,9 +1,7 @@
 const passport = require('passport');
-const { v4: uuidv4 } = require('uuid');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
-const fs = require('fs');
-const mv = require('mv');
+const createResource = require('../utils/createResource');
 const multer = require('multer');
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -132,24 +130,7 @@ module.exports = app => {
         json_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
 
         [...form_data.attachments, ...form_data.warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
-          const fileType = mimetype.split('/')[0];
-          const fileExtension = originalname.split('.')[1];
-          const dir = `client/public/resource/${fileType}`;
-          const uuid = uuidv4();
-          const newFileName = `${uuid}.${fileExtension}`;
-          const newPath = `${dir}/${newFileName}`;
-          const resource = await query.create_resource(originalname, fileType, '', newFileName);
-
-          if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-          }
-
-          mv(path, newPath, async err => {
-            if (err) {
-              fs.unlinkSync(path);
-              return res.status(500).send(err);
-            }
-          });
+          const resource = await createResource(mimetype, originalname, path);
 
           if (fieldname === 'job_attachments') {
             await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
@@ -164,50 +145,16 @@ module.exports = app => {
           const new_step = await query.create_step(new_job.rows[0].id, title, description, stepSequence, expected_time);
 
           attachments.forEach(async ({ mimetype, originalname, path }) => {
-            const fileType = mimetype.split('/')[0];
-            const fileExtension = originalname.split('.')[1];
-            const dir = `client/public/resource/${fileType}`;
-            const uuid = uuidv4();
-            const newFileName = `${uuid}.${fileExtension}`;
-            const newPath = `${dir}/${newFileName}`;
-            const resource = await query.create_resource(originalname, fileType, '', newFileName);
+            const resource = await createResource(mimetype, originalname, path);
             await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
-
-            if (!fs.existsSync(dir)) {
-              fs.mkdirSync(dir, { recursive: true });
-            }
-
-            mv(path, newPath, async err => {
-              if (err) {
-                fs.unlinkSync(path);
-                return res.status(400).send(err);
-              }
-            });
           });
 
           tasks.forEach(async ({ actions, attachments, description, expected_time, sequence: taskSequence, title, type }) => {
             const new_task = await query.create_task(new_step.rows[0].id, type, title, description, taskSequence, expected_time);
 
             attachments.forEach(async ({ mimetype, originalname, path }) => {
-              const fileType = mimetype.split('/')[0];
-              const fileExtension = originalname.split('.')[1];
-              const dir = `client/public/resource/${fileType}`;
-              const uuid = uuidv4();
-              const newFileName = `${uuid}.${fileExtension}`;
-              const newPath = `${dir}/${newFileName}`;
-              const resource = await query.create_resource(originalname, fileType, '', newFileName);
+              const resource = await createResource(mimetype, originalname, path);
               await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
-
-              if (!fs.existsSync(dir)) {
-                fs.mkdirSync(dir, { recursive: true });
-              }
-
-              mv(path, newPath, async err => {
-                if (err) {
-                  fs.unlinkSync(path);
-                  return res.status(400).send(err);
-                }
-              });
             });
 
             actions.forEach(async ({ description, sequence: actionSequence, title }) => {
@@ -259,24 +206,7 @@ module.exports = app => {
         form_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(form_data.id, tool_id, description));
 
         [...form_data.new_attachments, ...form_data.new_warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
-          const fileType = mimetype.split('/')[0];
-          const fileExtension = originalname.split('.')[1];
-          const dir = `client/public/resource/${fileType}`;
-          const uuid = uuidv4();
-          const newFileName = `${uuid}.${fileExtension}`;
-          const newPath = `${dir}/${newFileName}`;
-          const resource = await query.create_resource(originalname, fileType, '', newFileName);
-
-          if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-          }
-
-          mv(path, newPath, async err => {
-            if (err) {
-              fs.unlinkSync(path);
-              return res.status(500).send(err);
-            }
-          });
+          const resource = await createResource(mimetype, originalname, path);
 
           if (fieldname === 'new_job_attachments') {
             await query.create_job_attach(form_data.id, resource.rows[0].id, false);
@@ -294,25 +224,8 @@ module.exports = app => {
 
           if (new_attachments.length > 0) {
             new_attachments.forEach(async ({ mimetype, originalname, path }) => {
-              const fileType = mimetype.split('/')[0];
-              const fileExtension = originalname.split('.')[1];
-              const dir = `client/public/resource/${fileType}`;
-              const uuid = uuidv4();
-              const newFileName = `${uuid}.${fileExtension}`;
-              const newPath = `${dir}/${newFileName}`;
-              const resource = await query.create_resource(originalname, fileType, '', newFileName);
+              const resource = await createResource(mimetype, originalname, path);
               await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
-
-              if (!fs.existsSync(dir)) {
-                fs.mkdirSync(dir, { recursive: true });
-              }
-
-              mv(path, newPath, async err => {
-                if (err) {
-                  fs.unlinkSync(path);
-                  return res.status(400).send(err);
-                }
-              });
             });
           }
 
@@ -326,25 +239,8 @@ module.exports = app => {
 
             if (new_attachments.length > 0) {
               new_attachments.forEach(async ({ mimetype, originalname, path }) => {
-                const fileType = mimetype.split('/')[0];
-                const fileExtension = originalname.split('.')[1];
-                const dir = `client/public/resource/${fileType}`;
-                const uuid = uuidv4();
-                const newFileName = `${uuid}.${fileExtension}`;
-                const newPath = `${dir}/${newFileName}`;
-                const resource = await query.create_resource(originalname, fileType, '', newFileName);
+                const resource = await createResource(mimetype, originalname, path);
                 await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
-
-                if (!fs.existsSync(dir)) {
-                  fs.mkdirSync(dir, { recursive: true });
-                }
-
-                mv(path, newPath, async err => {
-                  if (err) {
-                    fs.unlinkSync(path);
-                    return res.status(400).send(err);
-                  }
-                });
               });
             }
           });
