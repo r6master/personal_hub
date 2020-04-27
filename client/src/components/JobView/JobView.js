@@ -67,6 +67,7 @@ class JobView extends Component {
 
     if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
       this.setState({
+        initialJobType: currentJob.payload.type,
         initialSteps: currentJob.payload.steps,
         initialSelectedTools: currentJob.payload.selected_tools,
         initialSelectedFileList: currentJob.payload.attach,
@@ -546,6 +547,7 @@ class JobView extends Component {
                     this.setState({
                       isModifying: false,
                       isModifyingSteps: false,
+                      jobType: this.state.initialJobType,
                       selectedFileList: this.state.initialSelectedFileList,
                       selectedTools: this.state.initialSelectedTools,
                       selectedWarningFileList: this.state.initialSelectedWarningFileList,
