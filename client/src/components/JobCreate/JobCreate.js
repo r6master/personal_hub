@@ -20,6 +20,7 @@ class JobCreate extends Component {
       attachments: [],
       isSubmitting: false,
       isUploading: false,
+      jobType: 'GUIDE',
       selectedTools: [],
       steps: [],
       tools: []
@@ -333,26 +334,30 @@ class JobCreate extends Component {
             <Form.Item label='Type'>
               {getFieldDecorator('type', {
                 rules: [{ required: true, message: 'Job type is required' }],
-                initialValue: 'GUIDE'
+                initialValue: this.state.jobType
               })(
-                <Radio.Group>
+                <Radio.Group onChange={e => this.setState({ jobType: e.target.value })}>
                   <Radio value='GUIDE'>Guide</Radio>
                   <Radio value='REPORT'>Report</Radio>
                   <Radio value='HOLOSHOW'>Holoshow</Radio>
                 </Radio.Group>
               )}
             </Form.Item>
-            <Form.Item label='Report Type'>
-              {getFieldDecorator('report_type', {
-                rules: [{ required: true, message: 'Report type is required' }],
-                initialValue: 'MULTIPLE'
-              })(
-                <Radio.Group>
-                  <Radio value='MULTIPLE'>Multiple</Radio>
-                  <Radio value='SINGLE'>Single</Radio>
-                </Radio.Group>
-              )}
-            </Form.Item>
+            {this.state.jobType === 'REPORT'
+              ? (
+                <Form.Item className={styles.FadeIn} label='Report Type'>
+                  {getFieldDecorator('report_type', {
+                    rules: [{ required: true, message: 'Report type is required' }],
+                    initialValue: 'MULTIPLE'
+                  })(
+                    <Radio.Group>
+                      <Radio value='MULTIPLE'>Multiple</Radio>
+                      <Radio value='SINGLE'>Single</Radio>
+                    </Radio.Group>
+                  )}
+                </Form.Item>
+              )
+              : null}
             <Form.Item label='Attachment'>
               <Upload
                 multiple

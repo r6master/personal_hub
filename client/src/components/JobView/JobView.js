@@ -31,6 +31,7 @@ class JobView extends Component {
       isModifyingSteps: false,
       isUploading: false,
       jobNotFound: false,
+      jobType: null,
       selectedFileList: [],
       selectedTools: [],
       selectedWarningFileList: [],
@@ -70,6 +71,7 @@ class JobView extends Component {
         initialSelectedTools: currentJob.payload.selected_tools,
         initialSelectedFileList: currentJob.payload.attach,
         initialSelectedWarningFileList: currentJob.payload.warning.attach,
+        jobType: currentJob.payload.type,
         selectedFileList: currentJob.payload.attach,
         selectedTools: currentJob.payload.selected_tools,
         selectedWarningFileList: currentJob.payload.warning.attach,
@@ -450,26 +452,33 @@ class JobView extends Component {
             <Form.Item label='Type'>
               {getFieldDecorator('type', {
                 rules: [{ required: true, message: 'Job type is required' }],
-                initialValue: data.type
+                initialValue: this.state.jobType
               })(
-                <Radio.Group disabled={!this.state.isModifying}>
+                <Radio.Group
+                  disabled={!this.state.isModifying}
+                  onChange={e => this.setState({ jobType: e.target.value })}
+                >
                   <Radio value='GUIDE'>Guide</Radio>
                   <Radio value='REPORT'>Report</Radio>
                   <Radio value='HOLOSHOW'>Holoshow</Radio>
                 </Radio.Group>
               )}
             </Form.Item>
-            <Form.Item label='Report Type'>
-              {getFieldDecorator('report_type', {
-                rules: [{ required: true, message: 'Report type is required' }],
-                initialValue: data.report_type
-              })(
-                <Radio.Group disabled={!this.state.isModifying}>
-                  <Radio value='MULTIPLE'>Multiple</Radio>
-                  <Radio value='SINGLE'>Single</Radio>
-                </Radio.Group>
-              )}
-            </Form.Item>
+            {this.state.jobType === 'REPORT'
+              ? (
+                <Form.Item label='Report Type'>
+                  {getFieldDecorator('report_type', {
+                    rules: [{ required: true, message: 'Report type is required' }],
+                    initialValue: !data.report_type ? 'MULTIPLE' : data.report_type
+                  })(
+                    <Radio.Group disabled={!this.state.isModifying}>
+                      <Radio value='MULTIPLE'>Multiple</Radio>
+                      <Radio value='SINGLE'>Single</Radio>
+                    </Radio.Group>
+                  )}
+                </Form.Item>
+              )
+              : null}
             <Form.Item label='Attachment'>
               {this.state.isModifying
                 ? (

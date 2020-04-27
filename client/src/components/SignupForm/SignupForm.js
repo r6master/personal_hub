@@ -1,8 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { Button, Form, Icon, Input, Upload, Progress } from 'antd';
-import { beforeUpload } from '../../utils/checkImageFile';
-import { getBase64Sync } from '../../utils/getBase64';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
@@ -72,25 +70,6 @@ class SignupForm extends Component {
   resetFieldError() {
     this.setState({ errorMsg: null });
   }
-
-  handleUploadChange = info => {
-    if (info.file.status === 'uploading') {
-      this.setState({
-        isUploading: true,
-        uploadProgress: info.file.percent
-      });
-    }
-
-    if (info.file.status === 'done') {
-      getBase64Sync(info.file.originFileObj, imageUrl => (
-        this.setState({
-          imageUrl,
-          imageType: info.file.type,
-          isUploading: false,
-        })
-      ));
-    }
-  };
 
   renderInputFields() {
     const { getFieldDecorator, getFieldError } = this.props.form;
