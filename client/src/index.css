@@ -3,12 +3,6 @@
   height: 200px !important;
 }
 
-.ant-upload.ant-upload-select-picture-card {
-  width: 13em !important;
-  height: 13em !important;
-  background-color: #f2f2f7;
-}
-
 .ant-collapse-header {
   background-color: #3f51b5;
   color: #ffffff !important;

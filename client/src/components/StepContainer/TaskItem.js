@@ -69,7 +69,16 @@ const TaskItem = props => (
               action='/api/job'
               beforeUpload={() => false}
               name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
-              onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
+              // onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
+              onChange={async ({ fileList }) => {
+                props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence);
+                const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
+                  const reader = new FileReader();
+                  reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                  reader.readAsDataURL(originFileObj);
+                })));
+                props.onTaskAttachPreviewChange(previews, props.taskSequence, props.stepSequence);
+              }}
               onRemove={file => {
                 const newAttach = props.attachments[`${props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}`].filter(({ uid }) => uid !== file.uid);
                 props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
@@ -86,13 +95,22 @@ const TaskItem = props => (
             </Upload>
           )
           : null}
+        {props.previews[`step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`]
+          ? props.previews[`step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`].map(({ type, url }, i) => (
+            <Attach
+              key={i}
+              type={type}
+              url={url}
+            />
+          ))
+          : null}
         {props.type === 'VIEW' && props.attach
           ? props.attach.map(({ attach_type, attach_url }) => {
             return (
               <div key={attach_url}>
                 <Attach
                   type={attach_type}
-                  url={attach_url}
+                  url={`/resource/${attach_type}/${attach_url}`}
                 />
                 {props.isModifying
                   ? (

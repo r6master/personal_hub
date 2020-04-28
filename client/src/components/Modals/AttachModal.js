@@ -7,7 +7,7 @@ const AttachModal = props => {
       return (
         <img
           alt='attachment'
-          src={`/resource/${props.type}/${props.url}`}
+          src={props.url}
           style={{ width: '100%' }}
         />
       );
@@ -16,7 +16,7 @@ const AttachModal = props => {
     if (props.type === 'video') {
       return (
         <video controls autoPlay={false} width='100%'>
-          <source src={`/resource/${props.type}/${props.url}`} />
+          <source src={props.url} />
         </video>
       );
     }

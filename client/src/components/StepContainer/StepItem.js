@@ -78,7 +78,15 @@ const StepItem = SortableElement(props => (
             action='/api/job'
             beforeUpload={() => false}
             name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachment` : `step_${props.stepSequence}_attachment`}
-            onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
+            onChange={async ({ fileList }) => {
+              props.onStepAttachChange(fileList, props.stepSequence);
+              const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                reader.readAsDataURL(originFileObj);
+              })));
+              props.onStepAttachPreviewChange(previews, props.stepSequence);
+            }}
             onRemove={file => {
               const newAttach = props.attachments[`${props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}`].filter(({ uid }) => uid !== file.uid);
               props.onStepAttachChange(newAttach, props.stepSequence);
@@ -95,13 +103,22 @@ const StepItem = SortableElement(props => (
           </Upload>
         )
         : null}
+      {props.previews[`step_${props.stepSequence}_attachments_previews`]
+        ? props.previews[`step_${props.stepSequence}_attachments_previews`].map(({ type, url }, i) => (
+          <Attach
+            key={i}
+            type={type}
+            url={url}
+          />
+        ))
+        : null}
       {props.type === 'VIEW' && props.attach
         ? props.attach.map(({ attach_type, attach_url }) => {
           return (
             <div key={attach_url}>
               <Attach
                 type={attach_type}
-                url={attach_url}
+                url={`/resource/${attach_type}/${attach_url}`}
               />
               {props.isModifying
                 ? (

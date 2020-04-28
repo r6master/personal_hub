@@ -507,7 +507,7 @@ class JobView extends Component {
                     <div key={attach_url}>
                       <Attach
                         type={attach_type}
-                        url={attach_url}
+                        url={`/resource/${attach_type}/${attach_url}`}
                       />
                       {this.state.isModifying
                         ? (
@@ -733,7 +733,7 @@ class JobView extends Component {
                   <div key={attach_url}>
                     <Attach
                       type={attach_type}
-                      url={attach_url}
+                      url={`/resource/${attach_type}/${attach_url}`}
                     />
                     {this.state.isModifying
                       ? (
