@@ -42,7 +42,7 @@ const StepItem = SortableElement(props => {
     </Upload>
   );
 
-  const renderAttachmentPreviews = () => props.attachPreview.map(({ type, url }, i) => (
+  const renderAttachmentPreviews = type => props.previews[type].map(({ type, url }, i) => (
     <Attach
       key={i}
       type={type}
