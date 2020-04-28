@@ -521,7 +521,7 @@ class JobView extends Component {
                       this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList }, isModifyingSteps: true });
                       const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
                         const reader = new FileReader();
-                        reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                        reader.onloadend = () => resolve({ type, url: reader.result });
                         reader.readAsDataURL(originFileObj);
                       })));
                       this.setState({ previews: { ...this.state.previews, new_job_attachments: previews } });
@@ -760,7 +760,7 @@ class JobView extends Component {
                       this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList }, isModifyingSteps: true });
                       const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
                         const reader = new FileReader();
-                        reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                        reader.onloadend = () => resolve({ type, url: reader.result });
                         reader.readAsDataURL(originFileObj);
                       })));
                       this.setState({ previews: { ...this.state.previews, new_warning_attachments: previews } });

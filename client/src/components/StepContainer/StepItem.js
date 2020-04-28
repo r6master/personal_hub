@@ -82,7 +82,7 @@ const StepItem = SortableElement(props => (
               props.onStepAttachChange(fileList, props.stepSequence);
               const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
                 const reader = new FileReader();
-                reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                reader.onloadend = () => resolve({ type, url: reader.result });
                 reader.readAsDataURL(originFileObj);
               })));
               props.onStepAttachPreviewChange(previews, props.stepSequence);

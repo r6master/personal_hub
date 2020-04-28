@@ -3,7 +3,7 @@ import { Modal } from 'antd';
 
 const AttachModal = props => {
   const Attach = () => {
-    if (props.type === 'image') {
+    if (props.type.includes('image')) {
       return (
         <img
           alt='attachment'
@@ -13,10 +13,10 @@ const AttachModal = props => {
       );
     }
 
-    if (props.type === 'video') {
+    if (props.type.includes('video')) {
       return (
         <video controls autoPlay={false} width='100%'>
-          <source src={props.url} />
+          <source src={props.url} type='video/mp4' />
         </video>
       );
     }

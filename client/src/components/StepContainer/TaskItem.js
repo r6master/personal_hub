@@ -73,7 +73,7 @@ const TaskItem = props => (
                 props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence);
                 const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
                   const reader = new FileReader();
-                  reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                  reader.onloadend = () => resolve({ type, url: reader.result });
                   reader.readAsDataURL(originFileObj);
                 })));
                 props.onTaskAttachPreviewChange(previews, props.taskSequence, props.stepSequence);

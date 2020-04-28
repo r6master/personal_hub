@@ -28,7 +28,7 @@ class Attach extends Component {
   }
 
   renderPreview() {
-    if (this.props.type === 'image') {
+    if (this.props.type.includes('image')) {
       return (
         <img
           alt='attachment'
@@ -40,7 +40,7 @@ class Attach extends Component {
       );
     }
 
-    if (this.props.type === 'video') {
+    if (this.props.type.includes('video')) {
       return (
         <video
           autoPlay={false}
@@ -48,7 +48,7 @@ class Attach extends Component {
           width={100}
           onClick={() => this.setState({ isVisible: true })}
         >
-          <source src={this.props.url} />
+          <source src={this.props.url} type='video/mp4' />
         </video>
       );
     }

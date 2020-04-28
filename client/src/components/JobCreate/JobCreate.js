@@ -398,7 +398,7 @@ class JobCreate extends Component {
                   this.setState({ attachments: { ...this.state.attachments, job_attachments: fileList } });
                   const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
                     const reader = new FileReader();
-                    reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                    reader.onloadend = () => resolve({ type, url: reader.result });
                     reader.readAsDataURL(originFileObj);
                   })));
                   this.setState({ previews: { ...this.state.previews, job_attachments: previews } });
@@ -575,7 +575,7 @@ class JobCreate extends Component {
                   this.setState({ attachments: { ...this.state.attachments, warning_attachments: fileList } });
                   const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
                     const reader = new FileReader();
-                    reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                    reader.onloadend = () => resolve({ type, url: reader.result });
                     reader.readAsDataURL(originFileObj);
                   })));
                   this.setState({ previews: { ...this.state.previews, warning_attachments: previews } });
