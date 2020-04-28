@@ -37,9 +37,7 @@ class JobCreate extends Component {
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
     this.onStepAttachChange = this.onStepAttachChange.bind(this);
-    this.onStepAttachPreviewChange = this.onStepAttachPreviewChange.bind(this);
     this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
-    this.onTaskAttachPreviewChange = this.onTaskAttachPreviewChange.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onTaskActionAdd = this.onTaskActionAdd.bind(this);
@@ -75,6 +73,13 @@ class JobCreate extends Component {
         for (const key in attachments) {
           attachments[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
         }
+
+        steps.forEach(({ attach, sequence: stepSequence, tasks }) => {
+          attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_attachments`, originFileObj));
+          tasks.forEach(({ attach, sequence: taskSequence }) => {
+            attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_task_${taskSequence}_attachments`, originFileObj));
+          });
+        });
 
         const jsonData = {
           company_id,
@@ -125,7 +130,7 @@ class JobCreate extends Component {
       activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 0 },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], attachPreviews: [], expected_time: 0 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -265,39 +270,32 @@ class JobCreate extends Component {
     });
   }
 
-  onStepAttachChange(fileList, sequence) {
+  onStepAttachChange(fileList, previews, sequence) {
     this.setState({
-      attachments: {
-        ...this.state.attachments,
-        [`step_${sequence}_attachments`]: fileList
-      }
+      steps: this.state.steps.map(step => step.sequence === sequence
+        ? {
+          ...step,
+          attach: fileList,
+          attachPreviews: previews
+        }
+        : step)
     });
   }
 
-  onStepAttachPreviewChange(preview, sequence) {
+  onTaskAttachChange(fileList, previews, taskSequence, stepSequence) {
     this.setState({
-      previews: {
-        ...this.state.previews,
-        [`step_${sequence}_attachments_previews`]: preview
-      }
-    });
-  }
-
-  onTaskAttachChange(fileList, taskSequence, stepSequence) {
-    this.setState({
-      attachments: {
-        ...this.state.attachments,
-        [`step_${stepSequence}_task_${taskSequence}_attachments`]: fileList
-      }
-    });
-  }
-
-  onTaskAttachPreviewChange(preview, taskSequence, stepSequence) {
-    this.setState({
-      previews: {
-        ...this.state.previews,
-        [`step_${stepSequence}_task_${taskSequence}_attachments_previews`]: preview
-      }
+      steps: this.state.steps.map(step => step.sequence === stepSequence
+        ? {
+          ...step,
+          tasks: [...step.tasks].map(task => task.sequence === taskSequence
+            ? {
+              ...task,
+              attach: fileList,
+              attachPreviews: previews
+            }
+            : task)
+        }
+        : step)
     });
   }
 
@@ -441,7 +439,6 @@ class JobCreate extends Component {
           useDragHandle
           activeStepKey={this.state.activeStepKey}
           activeTaskKey={this.state.activeTaskKey}
-          attachments={this.state.attachments}
           distance={2}
           helperClass='is-dragging'
           lockAxis='y'
@@ -452,10 +449,8 @@ class JobCreate extends Component {
           onStepAdd={this.onStepAdd}
           onStepDelete={this.onStepDelete}
           onStepAttachChange={this.onStepAttachChange}
-          onStepAttachPreviewChange={this.onStepAttachPreviewChange}
           onStepInputChange={this.onStepInputChange}
           onTaskAttachChange={this.onTaskAttachChange}
-          onTaskAttachPreviewChange={this.onTaskAttachPreviewChange}
           onTaskAdd={this.onTaskAdd}
           onTaskDelete={this.onTaskDelete}
           onTaskActionAdd={this.onTaskActionAdd}
@@ -464,7 +459,6 @@ class JobCreate extends Component {
           onTaskInputChange={this.onTaskInputChange}
           onUploadStart={this.onUploadStart}
           onUploadEnd={this.onUploadEnd}
-          previews={this.state.previews}
           steps={this.state.steps}
           type='CREATE'
         />

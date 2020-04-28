@@ -49,9 +49,7 @@ class JobView extends Component {
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
     this.onStepAttachChange = this.onStepAttachChange.bind(this);
-    this.onStepAttachPreviewChange = this.onStepAttachPreviewChange.bind(this);
     this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
-    this.onTaskAttachPreviewChange = this.onTaskAttachPreviewChange.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onTaskActionAdd = this.onTaskActionAdd.bind(this);
@@ -108,6 +106,13 @@ class JobView extends Component {
           attachments[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
         }
 
+        steps.forEach(({ new_attach, sequence: stepSequence, tasks }) => {
+          new_attach && new_attach.forEach(({ originFileObj }) => formData.append(`new_step_${stepSequence}_attachments`, originFileObj));
+          tasks.forEach(({ new_attach, sequence: taskSequence }) => {
+            new_attach && new_attach.forEach(({ originFileObj }) => formData.append(`new_step_${stepSequence}_task_${taskSequence}_attachments`, originFileObj));
+          });
+        });
+
         const jsonData = {
           company_id,
           description,
@@ -156,7 +161,7 @@ class JobView extends Component {
       isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], attachPreview: [], expected_time: 0 },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], attachPreviews: [], expected_time: 0 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -304,7 +309,7 @@ class JobView extends Component {
     });
   }
 
-  onStepAttachChange(fileList, sequence, type) {
+  onStepAttachChange(fileList, previews, sequence, type) {
     if (type === 'VIEW') {
       this.setState({
         isModifyingSteps: true,
@@ -317,25 +322,19 @@ class JobView extends Component {
       });
     } else {
       this.setState({
-        attachments: {
-          ...this.state.attachments,
-          [`new_step_${sequence}_attachments`]: fileList
-        },
-        isModifyingSteps: true
+        isModifyingSteps: true,
+        steps: this.state.steps.map(step => step.sequence === sequence
+          ? {
+            ...step,
+            new_attach: fileList,
+            newAttachPreviews: previews
+          }
+          : step)
       });
     }
   }
 
-  onStepAttachPreviewChange(preview, sequence) {
-    this.setState({
-      previews: {
-        ...this.state.previews,
-        [`new_step_${sequence}_attachments_previews`]: preview
-      }
-    });
-  }
-
-  onTaskAttachChange(fileList, taskSequence, stepSequence, type) {
+  onTaskAttachChange(fileList, previews, taskSequence, stepSequence, type) {
     if (type === 'VIEW') {
       this.setState({
         isModifyingSteps: true,
@@ -353,22 +352,21 @@ class JobView extends Component {
       });
     } else {
       this.setState({
-        attachments: {
-          ...this.state.attachments,
-          [`new_step_${stepSequence}_task_${taskSequence}_attachments`]: fileList
-        },
-        isModifyingSteps: true
+        isModifyingSteps: true,
+        steps: this.state.steps.map(step => step.sequence === stepSequence
+          ? {
+            ...step,
+            tasks: [...step.tasks].map(task => task.sequence === taskSequence
+              ? {
+                ...task,
+                new_attach: fileList,
+                newAttachPreviews: previews
+              }
+              : task)
+          }
+          : step)
       });
     }
-  }
-
-  onTaskAttachPreviewChange(preview, taskSequence, stepSequence) {
-    this.setState({
-      previews: {
-        ...this.state.previews,
-        [`new_step_${stepSequence}_task_${taskSequence}_attachments_previews`]: preview
-      }
-    });
   }
 
   onActiveStepKeyChange(key) {
@@ -434,7 +432,7 @@ class JobView extends Component {
         multiple
         action='/api/job'
         beforeUpload={() => false}
-        name='new_job_attachment'
+        name='new_job_attachments'
         onChange={async ({ fileList }) => {
           this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList }, isModifyingSteps: true });
           const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
@@ -460,7 +458,7 @@ class JobView extends Component {
         multiple
         action='/api/attachment'
         beforeUpload={() => false}
-        name='new_warning_attachment'
+        name='new_warning_attachments'
         onChange={async ({ fileList }) => {
           this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList }, isModifyingSteps: true });
           const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
@@ -637,7 +635,6 @@ class JobView extends Component {
           useDragHandle
           activeStepKey={this.state.activeStepKey}
           activeTaskKey={this.state.activeTaskKey}
-          attachments={this.state.attachments}
           distance={2}
           getFieldDecorator={this.props.form.getFieldDecorator}
           helperClass='is-dragging'
@@ -650,10 +647,8 @@ class JobView extends Component {
           onStepAdd={this.onStepAdd}
           onStepDelete={this.onStepDelete}
           onStepAttachChange={this.onStepAttachChange}
-          onStepAttachPreviewChange={this.onStepAttachPreviewChange}
           onStepInputChange={this.onStepInputChange}
           onTaskAttachChange={this.onTaskAttachChange}
-          onTaskAttachPreviewChange={this.onTaskAttachPreviewChange}
           onTaskAdd={this.onTaskAdd}
           onTaskDelete={this.onTaskDelete}
           onTaskActionAdd={this.onTaskActionAdd}
@@ -662,7 +657,6 @@ class JobView extends Component {
           onTaskInputChange={this.onTaskInputChange}
           onUploadStart={this.onUploadStart}
           onUploadEnd={this.onUploadEnd}
-          previews={this.state.previews}
           steps={this.state.steps}
           type='VIEW'
         />

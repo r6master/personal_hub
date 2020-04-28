@@ -16,19 +16,19 @@ const StepItem = SortableElement(props => {
       multiple
       action='/api/job'
       beforeUpload={() => false}
+      fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}
       onChange={async ({ fileList }) => {
-        props.onStepAttachChange(fileList, props.stepSequence);
         const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
           const reader = new FileReader();
           reader.onloadend = () => resolve({ type, url: reader.result });
           reader.readAsDataURL(originFileObj);
         })));
-        props.onStepAttachPreviewChange(previews, props.stepSequence);
+        props.onStepAttachChange(fileList, previews, props.stepSequence);
       }}
       onRemove={file => {
-        const newAttach = props.attachments[`${props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}`].filter(({ uid }) => uid !== file.uid);
-        props.onStepAttachChange(newAttach, props.stepSequence);
+        const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
+        props.onStepAttachChange(newAttach, [], props.stepSequence);
       }}
     >
       <Button
@@ -42,13 +42,19 @@ const StepItem = SortableElement(props => {
     </Upload>
   );
 
-  const renderAttachmentPreviews = type => props.previews[type].map(({ type, url }, i) => (
-    <Attach
-      key={i}
-      type={type}
-      url={url}
-    />
-  ));
+  const renderAttachmentPreviews = type => {
+    if (props[type]) {
+      return props[type].map(({ type, url }, i) => (
+        <Attach
+          key={i}
+          type={type}
+          url={url}
+        />
+      ));
+    }
+
+    return null;
+  };
 
   const renderAttachments = () => props.attach.map(({ attach_type, attach_url }) => (
     <div key={attach_url}>
@@ -65,7 +71,7 @@ const StepItem = SortableElement(props => {
             style={{ position: 'absolute', left: 0 }}
             onClick={() => {
               const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-              props.onStepAttachChange(newAttach, props.stepSequence, 'VIEW');
+              props.onStepAttachChange(newAttach, [], props.stepSequence, 'VIEW');
             }}
           />
         )
@@ -85,12 +91,14 @@ const StepItem = SortableElement(props => {
     </Button>
   );
 
-  const renderTaskItem = () => props.tasks.map(({ actions, attach, description, new_attach, sequence, title, type }, i) => (
+  const renderTaskItem = () => props.tasks.map(({ actions, attach, attachPreviews, description, new_attach, newAttachPreviews, sequence, title, type }, i) => (
     <TaskItem
       {...props}
       actions={actions}
       attach={attach}
+      attachPreviews={attachPreviews}
       newAttach={new_attach}
+      newAttachPreviews={newAttachPreviews}
       description={description}
       key={i}
       taskSequence={sequence}
@@ -163,11 +171,10 @@ const StepItem = SortableElement(props => {
       </Form.Item>
       <Form.Item label='Attachment'>
         {props.type === 'CREATE' || props.isModifying ? renderUpload() : null}
-        {props.previews[`new_step_${props.stepSequence}_attachments_previews`] ? renderAttachmentPreviews(`new_step_${props.stepSequence}_attachments_previews`) : null}
-        {props.previews[`step_${props.stepSequence}_attachments_previews`] ? renderAttachmentPreviews(`step_${props.stepSequence}_attachments_previews`) : null}
+        {props.type === 'VIEW' ? renderAttachmentPreviews('newAttachPreviews') : renderAttachmentPreviews('attachPreviews')}
         {props.type === 'VIEW' && props.attach ? renderAttachments() : null}
       </Form.Item>
-      {props.tasks.length === 0 ? renderAddTaskBtn() : null}
+      {props.isModifying && props.tasks.length === 0 ? renderAddTaskBtn() : null}
       {renderTaskItem()}
     </Panel>
   );

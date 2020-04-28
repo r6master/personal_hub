@@ -125,9 +125,9 @@ module.exports = app => {
         };
 
         const new_job = await query.create_job(json_data);
-        const new_warning = await query.create_warning(new_job.rows[0].id, json_data.warning_title, json_data.warning_description);
+        const new_warning = await query.create_warning(new_job.rows[0].id, form_data.warning_title, form_data.warning_description);
 
-        json_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
+        form_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
 
         [...form_data.attachments, ...form_data.warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
           const resource = await createResource(mimetype, originalname, path);

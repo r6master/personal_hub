@@ -13,19 +13,19 @@ const TaskItem = props => {
       multiple
       action='/api/job'
       beforeUpload={() => false}
+      fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
       onChange={async ({ fileList }) => {
-        props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence);
         const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
           const reader = new FileReader();
           reader.onloadend = () => resolve({ type, url: reader.result });
           reader.readAsDataURL(originFileObj);
         })));
-        props.onTaskAttachPreviewChange(previews, props.taskSequence, props.stepSequence);
+        props.onTaskAttachChange(fileList, previews, props.taskSequence, props.stepSequence);
       }}
       onRemove={file => {
-        const newAttach = props.attachments[`${props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}`].filter(({ uid }) => uid !== file.uid);
-        props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
+        const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
+        props.onTaskAttachChange(newAttach, [], props.taskSequence, props.stepSequence);
       }}
     >
       <Button
@@ -39,13 +39,19 @@ const TaskItem = props => {
     </Upload>
   );
 
-  const renderAttachmentPreviews = type => props.previews[type].map(({ type, url }, i) => (
-    <Attach
-      key={i}
-      type={type}
-      url={url}
-    />
-  ));
+  const renderAttachmentPreviews = type => {
+    if (props[type]) {
+      return props[type].map(({ type, url }, i) => (
+        <Attach
+          key={i}
+          type={type}
+          url={url}
+        />
+      ));
+    }
+
+    return null;
+  };
 
   const renderAttach = () => props.attach.map(({ attach_type, attach_url }) => (
     <div key={attach_url}>
@@ -62,7 +68,7 @@ const TaskItem = props => {
             style={{ position: 'absolute', left: 0 }}
             onClick={() => {
               const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-              props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence, 'VIEW');
+              props.onTaskAttachChange(newAttach, [], props.taskSequence, props.stepSequence, 'VIEW');
             }}
           />
         )
@@ -200,12 +206,7 @@ const TaskItem = props => {
         </Form.Item>
         <Form.Item label={props.type === 'VIEW' && props.attach ? 'Attachment' : ''}>
           {props.type === 'CREATE' || props.isModifying ? renderUpload() : null}
-          {props.previews[`new_step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`]
-            ? renderAttachmentPreviews(`new_step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`)
-            : null}
-          {props.previews[`step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`]
-            ? renderAttachmentPreviews(`step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`)
-            : null}
+          {props.type === 'VIEW' ? renderAttachmentPreviews('newAttachPreviews') : renderAttachmentPreviews('attachPreviews')}
           {props.type === 'VIEW' && props.attach ? renderAttach() : null}
         </Form.Item>
         {(props.type === 'CREATE' && props.actions.length === 0) || (props.isModifying && props.actions.length === 0) ? renderAddActionBtn() : null}
