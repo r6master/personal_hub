@@ -109,59 +109,60 @@ module.exports = app => {
       }
 
       try {
-        const json_data = JSON.parse(req.body.data);
-        const form_data = {
-          ...json_data,
-          attachments: req.files.filter(({ fieldname }) => fieldname === 'job_attachments'),
-          warning_attachments: req.files.filter(({ fieldname }) => fieldname === 'warning_attachments'),
-          steps: json_data.steps.map(step => ({
-            ...step,
-            attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_attachments`),
-            tasks: step.tasks.map(task => ({
-              ...task,
-              attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_task_${task.sequence}_attachments`)
-            }))
-          }))
-        };
+        console.log(req.files)
+        // const json_data = JSON.parse(req.body.data);
+        // const form_data = {
+        //   ...json_data,
+        //   attachments: req.files.filter(({ fieldname }) => fieldname === 'job_attachments'),
+        //   warning_attachments: req.files.filter(({ fieldname }) => fieldname === 'warning_attachments'),
+        //   steps: json_data.steps.map(step => ({
+        //     ...step,
+        //     attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_attachments`),
+        //     tasks: step.tasks.map(task => ({
+        //       ...task,
+        //       attachments: req.files.filter(({ fieldname }) => fieldname === `step_${step.sequence}_task_${task.sequence}_attachments`)
+        //     }))
+        //   }))
+        // };
 
-        const new_job = await query.create_job(json_data);
-        const new_warning = await query.create_warning(new_job.rows[0].id, json_data.warning_title, json_data.warning_description);
+        // const new_job = await query.create_job(json_data);
+        // const new_warning = await query.create_warning(new_job.rows[0].id, json_data.warning_title, json_data.warning_description);
 
-        json_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
+        // json_data.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
 
-        [...form_data.attachments, ...form_data.warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
-          const resource = await createResource(mimetype, originalname, path);
+        // [...form_data.attachments, ...form_data.warning_attachments].forEach(async ({ fieldname, mimetype, originalname, path }) => {
+        //   const resource = await createResource(mimetype, originalname, path);
 
-          if (fieldname === 'job_attachments') {
-            await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
-          }
+        //   if (fieldname === 'job_attachments') {
+        //     await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
+        //   }
 
-          if (fieldname === 'warning_attachments') {
-            await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
-          }
-        });
+        //   if (fieldname === 'warning_attachments') {
+        //     await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
+        //   }
+        // });
 
-        form_data.steps.forEach(async ({ attachments, description, expected_time, sequence: stepSequence, tasks, title }) => {
-          const new_step = await query.create_step(new_job.rows[0].id, title, description, stepSequence, expected_time);
+        // form_data.steps.forEach(async ({ attachments, description, expected_time, sequence: stepSequence, tasks, title }) => {
+        //   const new_step = await query.create_step(new_job.rows[0].id, title, description, stepSequence, expected_time);
 
-          attachments.forEach(async ({ mimetype, originalname, path }) => {
-            const resource = await createResource(mimetype, originalname, path);
-            await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
-          });
+        //   attachments.forEach(async ({ mimetype, originalname, path }) => {
+        //     const resource = await createResource(mimetype, originalname, path);
+        //     await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
+        //   });
 
-          tasks.forEach(async ({ actions, attachments, description, expected_time, sequence: taskSequence, title, type }) => {
-            const new_task = await query.create_task(new_step.rows[0].id, type, title, description, taskSequence, expected_time);
+        //   tasks.forEach(async ({ actions, attachments, description, expected_time, sequence: taskSequence, title, type }) => {
+        //     const new_task = await query.create_task(new_step.rows[0].id, type, title, description, taskSequence, expected_time);
 
-            attachments.forEach(async ({ mimetype, originalname, path }) => {
-              const resource = await createResource(mimetype, originalname, path);
-              await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
-            });
+        //     attachments.forEach(async ({ mimetype, originalname, path }) => {
+        //       const resource = await createResource(mimetype, originalname, path);
+        //       await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
+        //     });
 
-            actions.forEach(async ({ description, sequence: actionSequence, title }) => {
-              await query.create_task_action(new_task.rows[0].id, title, description, actionSequence);
-            });
-          });
-        });
+        //     actions.forEach(async ({ description, sequence: actionSequence, title }) => {
+        //       await query.create_task_action(new_task.rows[0].id, title, description, actionSequence);
+        //     });
+        //   });
+        // });
 
         return res.status(201).send('Job successfully created');
       } catch (err) {

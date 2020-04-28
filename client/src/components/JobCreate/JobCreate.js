@@ -329,6 +329,149 @@ class JobCreate extends Component {
     this.setState({ activeStepKey: [], steps: movedArray });
   }
 
+  renderReportType(getFieldDecorator) {
+    return (
+      <Form.Item className={styles.FadeIn} label='Report Type'>
+        {getFieldDecorator('report_type', {
+          rules: [{ required: true, message: 'Report type is required' }],
+          initialValue: 'MULTIPLE'
+        })(
+          <Radio.Group>
+            <Radio value='MULTIPLE'>Multiple</Radio>
+            <Radio value='SINGLE'>Single</Radio>
+          </Radio.Group>
+        )}
+      </Form.Item>
+    );
+  }
+
+  renderAttachPreviews() {
+    return this.state.previews.job_attachments.map(({ type, url }, i) => (
+      <Attach
+        key={i}
+        type={type}
+        url={url}
+      />
+    ));
+  }
+
+  renderTools() {
+    return this.state.tools.map(({ id, title, tools }) => (
+      <OptGroup key={id} label={title}>
+        {tools.map(({ id, resource_url, title, tool_type }) => (
+          <Option
+            key={title}
+            tooltype={tool_type}
+            resourceurl={resource_url}
+            value={id}
+          >
+            {title}
+          </Option>
+        ))}
+      </OptGroup>
+    ));
+  }
+
+  renderSelectedTools() {
+    return this.state.selectedTools.map(({ description, resource_url, title }, index) => (
+      <div key={index}>
+        <p>{title}</p>
+        <div className={styles.ToolRow}>
+          <ToolImage resource_url={resource_url} />
+          <Input
+            value={description}
+            onChange={e => this.setState({
+              selectedTools: this.state.selectedTools.map((tool, i) => i === index
+                ? {
+                  ...tool,
+                  description: e.target.value
+                }
+                : tool)
+            })}
+          />
+          <Button
+            ghost
+            className={styles.CustomToolRemoveBtn}
+            icon='close'
+            shape='circle'
+            size='small'
+            type='danger'
+            onClick={() => this.setState({ selectedTools: this.state.selectedTools.filter((_x, i) => i !== index) })}
+          />
+        </div>
+      </div>
+    ));
+  }
+
+  renderWarningAttachPreviews() {
+    return this.state.previews.warning_attachments.map(({ type, url }, i) => (
+      <Attach
+        key={i}
+        type={type}
+        url={url}
+      />
+    ));
+  }
+
+  renderAddStepsBtn() {
+    return <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button>;
+  }
+
+  renderStepsContainer() {
+    return (
+      <>
+        <div className={styles.PanelButtonContainer}>
+          <Button
+            className={styles.ExpandAllBtn}
+            icon='plus'
+            size='small'
+            onClick={this.onExpandAll}
+          >
+            Expand All
+          </Button>
+          <Button
+            icon='minus'
+            size='small'
+            onClick={this.onCollapseAll}
+          >
+            Collapse All
+          </Button>
+        </div>
+        <StepContainer
+          useDragHandle
+          activeStepKey={this.state.activeStepKey}
+          activeTaskKey={this.state.activeTaskKey}
+          attachments={this.state.attachments}
+          distance={2}
+          helperClass='is-dragging'
+          lockAxis='y'
+          onActiveStepKeyChange={this.onActiveStepKeyChange}
+          onActiveTaskKeyChange={this.onActiveTaskKeyChange}
+          onSortStart={this.onSortStart}
+          onSortEnd={this.onSortEnd}
+          onStepAdd={this.onStepAdd}
+          onStepDelete={this.onStepDelete}
+          onStepAttachChange={this.onStepAttachChange}
+          onStepAttachPreviewChange={this.onStepAttachPreviewChange}
+          onStepInputChange={this.onStepInputChange}
+          onTaskAttachChange={this.onTaskAttachChange}
+          onTaskAttachPreviewChange={this.onTaskAttachPreviewChange}
+          onTaskAdd={this.onTaskAdd}
+          onTaskDelete={this.onTaskDelete}
+          onTaskActionAdd={this.onTaskActionAdd}
+          onTaskActionDelete={this.onTaskActionDelete}
+          onTaskActionInputChange={this.onTaskActionInputChange}
+          onTaskInputChange={this.onTaskInputChange}
+          onUploadStart={this.onUploadStart}
+          onUploadEnd={this.onUploadEnd}
+          previews={this.state.previews}
+          steps={this.state.steps}
+          type='CREATE'
+        />
+      </>
+    );
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
@@ -373,21 +516,7 @@ class JobCreate extends Component {
                 </Radio.Group>
               )}
             </Form.Item>
-            {this.state.jobType === 'REPORT'
-              ? (
-                <Form.Item className={styles.FadeIn} label='Report Type'>
-                  {getFieldDecorator('report_type', {
-                    rules: [{ required: true, message: 'Report type is required' }],
-                    initialValue: 'MULTIPLE'
-                  })(
-                    <Radio.Group>
-                      <Radio value='MULTIPLE'>Multiple</Radio>
-                      <Radio value='SINGLE'>Single</Radio>
-                    </Radio.Group>
-                  )}
-                </Form.Item>
-              )
-              : null}
+            {this.state.jobType === 'REPORT' ? this.renderReportType(getFieldDecorator) : null}
             <Form.Item label='Attachment'>
               <Upload
                 multiple
@@ -407,13 +536,7 @@ class JobCreate extends Component {
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>
-              {this.state.previews.job_attachments && this.state.previews.job_attachments.map(({ type, url }, i) => (
-                <Attach
-                  key={i}
-                  type={type}
-                  url={url}
-                />
-              ))}
+              {this.state.previews.job_attachments ? this.renderAttachPreviews() : null}
             </Form.Item>
             <div>
               <Button
@@ -478,20 +601,7 @@ class JobCreate extends Component {
                     resetFields('tools');
                   }}
                 >
-                  {this.state.tools.map(({ id, title, tools }) => (
-                    <OptGroup key={id} label={title}>
-                      {tools.map(({ id, resource_url, title, tool_type }) => (
-                        <Option
-                          key={title}
-                          tooltype={tool_type}
-                          resourceurl={resource_url}
-                          value={id}
-                        >
-                          {title}
-                        </Option>
-                      ))}
-                    </OptGroup>
-                  ))}
+                  {this.renderTools()}
                 </Select>
               )}
               <Button
@@ -514,34 +624,7 @@ class JobCreate extends Component {
                 })}
               />
             </div>
-            {this.state.selectedTools.map(({ description, resource_url, title }, index) => (
-              <div key={index}>
-                <p>{title}</p>
-                <div className={styles.ToolRow}>
-                  <ToolImage resource_url={resource_url} />
-                  <Input
-                    value={description}
-                    onChange={e => this.setState({
-                      selectedTools: this.state.selectedTools.map((tool, i) => i === index
-                        ? {
-                          ...tool,
-                          description: e.target.value
-                        }
-                        : tool)
-                    })}
-                  />
-                  <Button
-                    ghost
-                    className={styles.CustomToolRemoveBtn}
-                    icon='close'
-                    shape='circle'
-                    size='small'
-                    type='danger'
-                    onClick={() => this.setState({ selectedTools: this.state.selectedTools.filter((_x, i) => i !== index) })}
-                  />
-                </div>
-              </div>
-            ))}
+            {this.renderSelectedTools()}
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
@@ -584,72 +667,13 @@ class JobCreate extends Component {
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>
-              {this.state.previews.warning_attachments && this.state.previews.warning_attachments.map(({ type, url }, i) => (
-                <Attach
-                  key={i}
-                  type={type}
-                  url={url}
-                />
-              ))}
+              {this.state.previews.warning_attachments ? this.renderWarningAttachPreviews() : null}
             </Form.Item>
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button> : null}
-          {this.state.steps.length > 0
-            ? (
-              <>
-                <div className={styles.PanelButtonContainer}>
-                  <Button
-                    className={styles.ExpandAllBtn}
-                    icon='plus'
-                    size='small'
-                    onClick={this.onExpandAll}
-                  >
-                    Expand All
-                  </Button>
-                  <Button
-                    icon='minus'
-                    size='small'
-                    onClick={this.onCollapseAll}
-                  >
-                    Collapse All
-                  </Button>
-                </div>
-                <StepContainer
-                  useDragHandle
-                  activeStepKey={this.state.activeStepKey}
-                  activeTaskKey={this.state.activeTaskKey}
-                  attachments={this.state.attachments}
-                  distance={2}
-                  helperClass='is-dragging'
-                  lockAxis='y'
-                  onActiveStepKeyChange={this.onActiveStepKeyChange}
-                  onActiveTaskKeyChange={this.onActiveTaskKeyChange}
-                  onSortStart={this.onSortStart}
-                  onSortEnd={this.onSortEnd}
-                  onStepAdd={this.onStepAdd}
-                  onStepDelete={this.onStepDelete}
-                  onStepAttachChange={this.onStepAttachChange}
-                  onStepAttachPreviewChange={this.onStepAttachPreviewChange}
-                  onStepInputChange={this.onStepInputChange}
-                  onTaskAttachChange={this.onTaskAttachChange}
-                  onTaskAttachPreviewChange={this.onTaskAttachPreviewChange}
-                  onTaskAdd={this.onTaskAdd}
-                  onTaskDelete={this.onTaskDelete}
-                  onTaskActionAdd={this.onTaskActionAdd}
-                  onTaskActionDelete={this.onTaskActionDelete}
-                  onTaskActionInputChange={this.onTaskActionInputChange}
-                  onTaskInputChange={this.onTaskInputChange}
-                  onUploadStart={this.onUploadStart}
-                  onUploadEnd={this.onUploadEnd}
-                  previews={this.state.previews}
-                  steps={this.state.steps}
-                  type='CREATE'
-                />
-              </>
-            )
-            : null}
+          {this.state.steps.length === 0 ? this.renderAddStepsBtn() : null}
+          {this.state.steps.length > 0 ? this.renderStepsContainer() : null}
         </Col>
       </Row>
     );

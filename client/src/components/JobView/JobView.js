@@ -156,7 +156,7 @@ class JobView extends Component {
       isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 0 },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], attachPreview: [], expected_time: 0 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -399,6 +399,277 @@ class JobView extends Component {
     this.setState({ isModifyingSteps: true, steps: movedArray });
   }
 
+  renderModifyBtn() {
+    return (
+      <Button
+        className={styles.ModifyButton}
+        icon='edit'
+        type='primary'
+        shape='circle'
+        size='small'
+        onClick={() => this.setState({ isModifying: true })}
+      />
+    );
+  }
+
+  renderReportType(getFieldDecorator, data) {
+    return (
+      <Form.Item label='Report Type'>
+        {getFieldDecorator('report_type', {
+          rules: [{ required: true, message: 'Report type is required' }],
+          initialValue: !data.report_type ? 'MULTIPLE' : data.report_type
+        })(
+          <Radio.Group disabled={!this.state.isModifying}>
+            <Radio value='MULTIPLE'>Multiple</Radio>
+            <Radio value='SINGLE'>Single</Radio>
+          </Radio.Group>
+        )}
+      </Form.Item>
+    );
+  }
+
+  renderUpload() {
+    return (
+      <Upload
+        multiple
+        action='/api/job'
+        beforeUpload={() => false}
+        name='new_job_attachment'
+        onChange={async ({ fileList }) => {
+          this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList }, isModifyingSteps: true });
+          const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve({ type, url: reader.result });
+            reader.readAsDataURL(originFileObj);
+          })));
+          this.setState({ previews: { ...this.state.previews, new_job_attachments: previews } });
+        }}
+        onRemove={file => this.setState({
+          attachments: { new_job_attachments: this.state.attachments.new_job_attachments.filter(({ uid }) => uid !== file.uid) },
+          isModifyingSteps: true
+        })}
+      >
+        <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+      </Upload>
+    );
+  }
+
+  renderWarningUpload() {
+    return (
+      <Upload
+        multiple
+        action='/api/attachment'
+        beforeUpload={() => false}
+        name='new_warning_attachment'
+        onChange={async ({ fileList }) => {
+          this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList }, isModifyingSteps: true });
+          const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve({ type, url: reader.result });
+            reader.readAsDataURL(originFileObj);
+          })));
+          this.setState({ previews: { ...this.state.previews, new_warning_attachments: previews } });
+        }}
+        onRemove={file => this.setState({
+          attachments: { new_warning_attachments: this.state.attachments.new_warning_attachments.filter(({ uid }) => uid !== file.uid) },
+          isModifyingSteps: true
+        })}
+      >
+        <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+      </Upload>
+    );
+  }
+
+  renderAttachmentPreviews() {
+    return this.state.previews.new_job_attachments.map(({ type, url }, i) => (
+      <Attach
+        key={i}
+        type={type}
+        url={url}
+      />
+    ));
+  }
+
+  renderWarningAttachmentPreviews() {
+    return this.state.previews.new_warning_attachments.map(({ type, url }, i) => (
+      <Attach
+        key={i}
+        type={type}
+        url={url}
+      />
+    ));
+  }
+
+  renderSelectedFiles() {
+    return this.state.selectedFileList.map(({ attach_type, attach_url }) => {
+      if (attach_url) {
+        return (
+          <div key={attach_url}>
+            <Attach
+              type={attach_type}
+              url={`/resource/${attach_type}/${attach_url}`}
+            />
+            {this.state.isModifying
+              ? (
+                <Button
+                  ghost
+                  icon='close'
+                  type='danger'
+                  style={{ position: 'absolute', left: 0 }}
+                  onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
+                />
+              )
+              : null}
+          </div>
+        );
+      }
+
+      return null;
+    });
+  }
+
+  renderSelectedWarningFiles() {
+    return this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
+      return (
+        <div key={attach_url}>
+          <Attach
+            type={attach_type}
+            url={`/resource/${attach_type}/${attach_url}`}
+          />
+          {this.state.isModifying
+            ? (
+              <Button
+                ghost
+                icon='close'
+                type='danger'
+                style={{ position: 'absolute', left: 0 }}
+                onClick={() => this.setState({
+                  selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url),
+                  isModifyingSteps: true
+                })}
+              />
+            )
+            : null}
+        </div>
+      );
+    });
+  }
+
+  renderTools() {
+    return this.state.tools.map(({ id, resource_url, title, tools }) => (
+      <OptGroup key={id} label={title}>
+        {tools.map(({ id, title, tool_type }) => (
+          <Option
+            key={title}
+            tooltype={tool_type}
+            resourceurl={resource_url}
+            value={id}
+          >
+            {title}
+          </Option>
+        ))}
+      </OptGroup>
+    ));
+  }
+
+  renderSelectedTools() {
+    return this.state.selectedTools.map(({ description, resource_url, title }, index) => (
+      <div key={index}>
+        <p>{title}</p>
+        <div className={styles.ToolRow}>
+          <ToolImage resource_url={resource_url} />
+          <Input
+            value={description}
+            disabled={!this.state.isModifying}
+            onChange={e => this.setState({
+              isModifyingSteps: true,
+              selectedTools: this.state.selectedTools.map((tool, i) => i === index
+                ? {
+                  ...tool,
+                  description: e.target.value
+                }
+                : tool)
+            })}
+          />
+          <Button
+            ghost
+            className={styles.CustomToolRemoveBtn}
+            disabled={!this.state.isModifying}
+            icon='close'
+            shape='circle'
+            size='small'
+            type='danger'
+            onClick={() => this.setState({
+              isModifyingSteps: true,
+              selectedTools: this.state.selectedTools.filter((_x, i) => i !== index)
+            })}
+          />
+        </div>
+      </div>
+    ));
+  }
+
+  renderAddStepsBtn() {
+    return <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button>;
+  }
+
+  renderStepsContainer() {
+    return (
+      <>
+        <div className={styles.PanelButtonContainer}>
+          <Button
+            className={styles.ExpandAllBtn}
+            icon='plus'
+            size='small'
+            onClick={this.onExpandAll}
+          >
+            Expand All
+          </Button>
+          <Button
+            icon='minus'
+            size='small'
+            onClick={this.onCollapseAll}
+          >
+            Collapse All
+          </Button>
+        </div>
+        <StepContainer
+          useDragHandle
+          activeStepKey={this.state.activeStepKey}
+          activeTaskKey={this.state.activeTaskKey}
+          attachments={this.state.attachments}
+          distance={2}
+          getFieldDecorator={this.props.form.getFieldDecorator}
+          helperClass='is-dragging'
+          isModifying={this.state.isModifying}
+          lockAxis='y'
+          onActiveStepKeyChange={this.onActiveStepKeyChange}
+          onActiveTaskKeyChange={this.onActiveTaskKeyChange}
+          onSortStart={this.onSortStart}
+          onSortEnd={this.onSortEnd}
+          onStepAdd={this.onStepAdd}
+          onStepDelete={this.onStepDelete}
+          onStepAttachChange={this.onStepAttachChange}
+          onStepAttachPreviewChange={this.onStepAttachPreviewChange}
+          onStepInputChange={this.onStepInputChange}
+          onTaskAttachChange={this.onTaskAttachChange}
+          onTaskAttachPreviewChange={this.onTaskAttachPreviewChange}
+          onTaskAdd={this.onTaskAdd}
+          onTaskDelete={this.onTaskDelete}
+          onTaskActionAdd={this.onTaskActionAdd}
+          onTaskActionDelete={this.onTaskActionDelete}
+          onTaskActionInputChange={this.onTaskActionInputChange}
+          onTaskInputChange={this.onTaskInputChange}
+          onUploadStart={this.onUploadStart}
+          onUploadEnd={this.onUploadEnd}
+          previews={this.state.previews}
+          steps={this.state.steps}
+          type='VIEW'
+        />
+      </>
+    );
+  }
+
   render() {
     const { data } = this.props.job_data;
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
@@ -442,18 +713,7 @@ class JobView extends Component {
                 <Icon type='unordered-list' /> Steps: {this.state.steps.length}
               </Breadcrumb.Item>
             </Breadcrumb>
-            {this.state.isModifying
-              ? null
-              : (
-                <Button
-                  className={styles.ModifyButton}
-                  icon='edit'
-                  type='primary'
-                  shape='circle'
-                  size='small'
-                  onClick={() => this.setState({ isModifying: true })}
-                />
-              )}
+            {this.state.isModifying ? null : this.renderModifyBtn()}
           </div>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
@@ -494,79 +754,11 @@ class JobView extends Component {
                 </Radio.Group>
               )}
             </Form.Item>
-            {this.state.jobType === 'REPORT'
-              ? (
-                <Form.Item label='Report Type'>
-                  {getFieldDecorator('report_type', {
-                    rules: [{ required: true, message: 'Report type is required' }],
-                    initialValue: !data.report_type ? 'MULTIPLE' : data.report_type
-                  })(
-                    <Radio.Group disabled={!this.state.isModifying}>
-                      <Radio value='MULTIPLE'>Multiple</Radio>
-                      <Radio value='SINGLE'>Single</Radio>
-                    </Radio.Group>
-                  )}
-                </Form.Item>
-              )
-              : null}
+            {this.state.jobType === 'REPORT' ? this.renderReportType(getFieldDecorator, data) : null}
             <Form.Item label='Attachment'>
-              {this.state.isModifying
-                ? (
-                  <Upload
-                    multiple
-                    action='/api/job'
-                    beforeUpload={() => false}
-                    name='new_job_attachment'
-                    onChange={async ({ fileList }) => {
-                      this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList }, isModifyingSteps: true });
-                      const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
-                        const reader = new FileReader();
-                        reader.onloadend = () => resolve({ type, url: reader.result });
-                        reader.readAsDataURL(originFileObj);
-                      })));
-                      this.setState({ previews: { ...this.state.previews, new_job_attachments: previews } });
-                    }}
-                    onRemove={file => this.setState({
-                      attachments: { new_job_attachments: this.state.attachments.new_job_attachments.filter(({ uid }) => uid !== file.uid) },
-                      isModifyingSteps: true
-                    })}
-                  >
-                    <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-                  </Upload>
-                )
-                : null}
-              {this.state.previews.new_job_attachments && this.state.previews.new_job_attachments.map(({ type, url }, i) => (
-                <Attach
-                  key={i}
-                  type={type}
-                  url={url}
-                />
-              ))}
-              {this.state.selectedFileList.map(({ attach_type, attach_url }) => {
-                if (attach_url) {
-                  return (
-                    <div key={attach_url}>
-                      <Attach
-                        type={attach_type}
-                        url={`/resource/${attach_type}/${attach_url}`}
-                      />
-                      {this.state.isModifying
-                        ? (
-                          <Button
-                            ghost
-                            icon='close'
-                            type='danger'
-                            style={{ position: 'absolute', left: 0 }}
-                            onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
-                          />
-                        )
-                        : null}
-                    </div>
-                  );
-                }
-
-                return null;
-              })}
+              {this.state.isModifying ? this.renderUpload() : null}
+              {this.state.previews.new_job_attachments ? this.renderAttachmentPreviews() : null}
+              {this.renderSelectedFiles()}
             </Form.Item>
             <Form.Item>
               <Button
@@ -649,20 +841,7 @@ class JobView extends Component {
                     resetFields('tools');
                   }}
                 >
-                  {this.state.tools.map(({ id, resource_url, title, tools }) => (
-                    <OptGroup key={id} label={title}>
-                      {tools.map(({ id, title, tool_type }) => (
-                        <Option
-                          key={title}
-                          tooltype={tool_type}
-                          resourceurl={resource_url}
-                          value={id}
-                        >
-                          {title}
-                        </Option>
-                      ))}
-                    </OptGroup>
-                  ))}
+                  {this.renderTools()}
                 </Select>
               )}
               <Button
@@ -686,40 +865,7 @@ class JobView extends Component {
                 })}
               />
             </div>
-            {this.state.selectedTools.map(({ description, resource_url, title }, index) => (
-              <div key={index}>
-                <p>{title}</p>
-                <div className={styles.ToolRow}>
-                  <ToolImage resource_url={resource_url} />
-                  <Input
-                    value={description}
-                    disabled={!this.state.isModifying}
-                    onChange={e => this.setState({
-                      isModifyingSteps: true,
-                      selectedTools: this.state.selectedTools.map((tool, i) => i === index
-                        ? {
-                          ...tool,
-                          description: e.target.value
-                        }
-                        : tool)
-                    })}
-                  />
-                  <Button
-                    ghost
-                    className={styles.CustomToolRemoveBtn}
-                    disabled={!this.state.isModifying}
-                    icon='close'
-                    shape='circle'
-                    size='small'
-                    type='danger'
-                    onClick={() => this.setState({
-                      isModifyingSteps: true,
-                      selectedTools: this.state.selectedTools.filter((_x, i) => i !== index)
-                    })}
-                  />
-                </div>
-              </div>
-            ))}
+            {this.renderSelectedTools()}
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
@@ -749,123 +895,15 @@ class JobView extends Component {
               )}
             </Form.Item>
             <Form.Item label='Attachment'>
-              {this.state.isModifying
-                ? (
-                  <Upload
-                    multiple
-                    action='/api/attachment'
-                    beforeUpload={() => false}
-                    name='new_warning_attachment'
-                    onChange={async ({ fileList }) => {
-                      this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList }, isModifyingSteps: true });
-                      const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
-                        const reader = new FileReader();
-                        reader.onloadend = () => resolve({ type, url: reader.result });
-                        reader.readAsDataURL(originFileObj);
-                      })));
-                      this.setState({ previews: { ...this.state.previews, new_warning_attachments: previews } });
-                    }}
-                    onRemove={file => this.setState({
-                      attachments: { new_warning_attachments: this.state.attachments.new_warning_attachments.filter(({ uid }) => uid !== file.uid) },
-                      isModifyingSteps: true
-                    })}
-                  >
-                    <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-                  </Upload>
-                )
-                : null}
-              {this.state.previews.new_warning_attachments && this.state.previews.new_warning_attachments.map(({ type, url }, i) => (
-                <Attach
-                  key={i}
-                  type={type}
-                  url={url}
-                />
-              ))}
-              {this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
-                return (
-                  <div key={attach_url}>
-                    <Attach
-                      type={attach_type}
-                      url={`/resource/${attach_type}/${attach_url}`}
-                    />
-                    {this.state.isModifying
-                      ? (
-                        <Button
-                          ghost
-                          icon='close'
-                          type='danger'
-                          style={{ position: 'absolute', left: 0 }}
-                          onClick={() => this.setState({
-                            selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url),
-                            isModifyingSteps: true
-                          })}
-                        />
-                      )
-                      : null}
-                  </div>
-                );
-              })}
+              {this.state.isModifying ? this.renderWarningUpload() : null}
+              {this.state.previews.new_warning_attachments ? this.renderWarningAttachmentPreviews() : null}
+              {this.renderSelectedWarningFiles()}
             </Form.Item>
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {this.state.isModifying && this.state.steps.length === 0 ? <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button> : null}
-          {this.state.steps.length > 0
-            ? (
-              <>
-                <div className={styles.PanelButtonContainer}>
-                  <Button
-                    className={styles.ExpandAllBtn}
-                    icon='plus'
-                    size='small'
-                    onClick={this.onExpandAll}
-                  >
-                    Expand All
-                  </Button>
-                  <Button
-                    icon='minus'
-                    size='small'
-                    onClick={this.onCollapseAll}
-                  >
-                    Collapse All
-                  </Button>
-                </div>
-                <StepContainer
-                  useDragHandle
-                  activeStepKey={this.state.activeStepKey}
-                  activeTaskKey={this.state.activeTaskKey}
-                  attachments={this.state.attachments}
-                  distance={2}
-                  getFieldDecorator={this.props.form.getFieldDecorator}
-                  helperClass='is-dragging'
-                  isModifying={this.state.isModifying}
-                  lockAxis='y'
-                  onActiveStepKeyChange={this.onActiveStepKeyChange}
-                  onActiveTaskKeyChange={this.onActiveTaskKeyChange}
-                  onSortStart={this.onSortStart}
-                  onSortEnd={this.onSortEnd}
-                  onStepAdd={this.onStepAdd}
-                  onStepDelete={this.onStepDelete}
-                  onStepAttachChange={this.onStepAttachChange}
-                  onStepAttachPreviewChange={this.onStepAttachPreviewChange}
-                  onStepInputChange={this.onStepInputChange}
-                  onTaskAttachChange={this.onTaskAttachChange}
-                  onTaskAttachPreviewChange={this.onTaskAttachPreviewChange}
-                  onTaskAdd={this.onTaskAdd}
-                  onTaskDelete={this.onTaskDelete}
-                  onTaskActionAdd={this.onTaskActionAdd}
-                  onTaskActionDelete={this.onTaskActionDelete}
-                  onTaskActionInputChange={this.onTaskActionInputChange}
-                  onTaskInputChange={this.onTaskInputChange}
-                  onUploadStart={this.onUploadStart}
-                  onUploadEnd={this.onUploadEnd}
-                  previews={this.state.previews}
-                  steps={this.state.steps}
-                  type='VIEW'
-                />
-              </>
-            )
-            : null}
+          {this.state.isModifying && this.state.steps.length === 0 ? this.renderAddStepsBtn() : null}
+          {this.state.steps.length > 0 ? this.renderStepsContainer() : null}
         </Col>
       </Row>
     );
