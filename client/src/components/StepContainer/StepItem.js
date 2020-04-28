@@ -103,6 +103,15 @@ const StepItem = SortableElement(props => (
           </Upload>
         )
         : null}
+      {props.previews[`new_step_${props.stepSequence}_attachments_previews`]
+        ? props.previews[`new_step_${props.stepSequence}_attachments_previews`].map(({ type, url }, i) => (
+          <Attach
+            key={i}
+            type={type}
+            url={url}
+          />
+        ))
+        : null}
       {props.previews[`step_${props.stepSequence}_attachments_previews`]
         ? props.previews[`step_${props.stepSequence}_attachments_previews`].map(({ type, url }, i) => (
           <Attach

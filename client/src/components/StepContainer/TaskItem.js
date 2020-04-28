@@ -69,7 +69,6 @@ const TaskItem = props => (
               action='/api/job'
               beforeUpload={() => false}
               name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
-              // onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
               onChange={async ({ fileList }) => {
                 props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence);
                 const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
@@ -94,6 +93,15 @@ const TaskItem = props => (
               </Button>
             </Upload>
           )
+          : null}
+        {props.previews[`new_step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`]
+          ? props.previews[`new_step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`].map(({ type, url }, i) => (
+            <Attach
+              key={i}
+              type={type}
+              url={url}
+            />
+          ))
           : null}
         {props.previews[`step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`]
           ? props.previews[`step_${props.stepSequence}_task_${props.taskSequence}_attachments_previews`].map(({ type, url }, i) => (

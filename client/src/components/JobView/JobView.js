@@ -32,6 +32,7 @@ class JobView extends Component {
       isUploading: false,
       jobNotFound: false,
       jobType: null,
+      previews: [],
       selectedFileList: [],
       selectedTools: [],
       selectedWarningFileList: [],
@@ -48,7 +49,9 @@ class JobView extends Component {
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
     this.onStepAttachChange = this.onStepAttachChange.bind(this);
+    this.onStepAttachPreviewChange = this.onStepAttachPreviewChange.bind(this);
     this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
+    this.onTaskAttachPreviewChange = this.onTaskAttachPreviewChange.bind(this);
     this.onTaskAdd = this.onTaskAdd.bind(this);
     this.onTaskDelete = this.onTaskDelete.bind(this);
     this.onTaskActionAdd = this.onTaskActionAdd.bind(this);
@@ -129,10 +132,10 @@ class JobView extends Component {
 
         try {
           await axios.put('/api/job', formData, authorizeRequest());
-          this.setState({ isModifying: false, isSubmitting: false });
+          this.setState({ isModifying: false, isModifyingSteps: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
-          this.setState({ isSubmitting: false });
+          this.setState({ isModifying: false, isModifyingSteps: false, isSubmitting: false });
           return message.error('Unexpected error! Changes to job detail could not be saved');
         }
       }
@@ -162,6 +165,10 @@ class JobView extends Component {
   onStepDelete(index) {
     this.setState({
       isModifyingSteps: true,
+      previews: {
+        ...this.state.previews,
+        [`new_step_${index + 1}_attachments_previews`]: null
+      },
       steps: [
         ...this.state.steps.slice(0, index),
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(index + 1)
@@ -170,10 +177,10 @@ class JobView extends Component {
   }
 
   onTaskAdd(stepSequence, index) {
-    this.setState(prevState => ({
+    this.setState({
       activeTaskKey: [`${index + 1}`],
       isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === stepSequence
+      steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
           tasks: [
@@ -183,13 +190,17 @@ class JobView extends Component {
           ]
         }
         : step)
-    }));
+    });
   }
 
   onTaskDelete(stepSequence, index) {
-    this.setState(prevState => ({
+    this.setState({
       isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === stepSequence
+      previews: {
+        ...this.state.previews,
+        [`new_step_${stepSequence}_task_${index + 1}_attachments_previews`]: null
+      },
+      steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
           tasks: [
@@ -198,13 +209,13 @@ class JobView extends Component {
           ]
         }
         : step)
-    }));
+    });
   }
 
   onTaskActionAdd(stepSequence, taskSequence, index) {
-    this.setState(prevState => ({
+    this.setState({
       isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === stepSequence
+      steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
           tasks: step.tasks.map(task => task.sequence === taskSequence
@@ -219,13 +230,13 @@ class JobView extends Component {
             } : task)
         }
         : step)
-    }));
+    });
   }
 
   onTaskActionDelete(stepSequence, taskSequence, index) {
-    this.setState(prevState => ({
+    this.setState({
       isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === stepSequence
+      steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
           tasks: step.tasks.map(task => task.sequence === taskSequence
@@ -239,25 +250,25 @@ class JobView extends Component {
             } : task)
         }
         : step)
-    }));
+    });
   }
 
   onStepInputChange(type, value, sequence) {
-    this.setState(prevState => ({
+    this.setState({
       isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === sequence
+      steps: this.state.steps.map(step => step.sequence === sequence
         ? {
           ...step,
           [type]: value
         }
         : step)
-    }));
+    });
   }
 
   onTaskInputChange(type, value, taskSequence, stepSequence) {
-    this.setState(prevState => ({
+    this.setState({
       isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === stepSequence
+      steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
           tasks: [...step.tasks].map(task => task.sequence === taskSequence
@@ -268,13 +279,13 @@ class JobView extends Component {
             : task)
         }
         : step)
-    }));
+    });
   }
 
   onTaskActionInputChange(value, actionSequence, taskSequence, stepSequence) {
-    this.setState(prevState => ({
+    this.setState({
       isModifyingSteps: true,
-      steps: prevState.steps.map(step => step.sequence === stepSequence
+      steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
           tasks: [...step.tasks].map(task => task.sequence === taskSequence
@@ -290,7 +301,7 @@ class JobView extends Component {
             : task)
         }
         : step)
-    }));
+    });
   }
 
   onStepAttachChange(fileList, sequence, type) {
@@ -313,6 +324,15 @@ class JobView extends Component {
         isModifyingSteps: true
       });
     }
+  }
+
+  onStepAttachPreviewChange(preview, sequence) {
+    this.setState({
+      previews: {
+        ...this.state.previews,
+        [`new_step_${sequence}_attachments_previews`]: preview
+      }
+    });
   }
 
   onTaskAttachChange(fileList, taskSequence, stepSequence, type) {
@@ -340,6 +360,15 @@ class JobView extends Component {
         isModifyingSteps: true
       });
     }
+  }
+
+  onTaskAttachPreviewChange(preview, taskSequence, stepSequence) {
+    this.setState({
+      previews: {
+        ...this.state.previews,
+        [`new_step_${stepSequence}_task_${taskSequence}_attachments_previews`]: preview
+      }
+    });
   }
 
   onActiveStepKeyChange(key) {
@@ -488,10 +517,15 @@ class JobView extends Component {
                     action='/api/job'
                     beforeUpload={() => false}
                     name='new_job_attachment'
-                    onChange={({ fileList }) => this.setState({
-                      attachments: { ...this.state.attachments, new_job_attachments: fileList },
-                      isModifyingSteps: true
-                    })}
+                    onChange={async ({ fileList }) => {
+                      this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList }, isModifyingSteps: true });
+                      const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                        reader.readAsDataURL(originFileObj);
+                      })));
+                      this.setState({ previews: { ...this.state.previews, new_job_attachments: previews } });
+                    }}
                     onRemove={file => this.setState({
                       attachments: { new_job_attachments: this.state.attachments.new_job_attachments.filter(({ uid }) => uid !== file.uid) },
                       isModifyingSteps: true
@@ -501,6 +535,13 @@ class JobView extends Component {
                   </Upload>
                 )
                 : null}
+              {this.state.previews.new_job_attachments && this.state.previews.new_job_attachments.map(({ type, url }, i) => (
+                <Attach
+                  key={i}
+                  type={type}
+                  url={url}
+                />
+              ))}
               {this.state.selectedFileList.map(({ attach_type, attach_url }) => {
                 if (attach_url) {
                   return (
@@ -715,10 +756,15 @@ class JobView extends Component {
                     action='/api/attachment'
                     beforeUpload={() => false}
                     name='new_warning_attachment'
-                    onChange={({ fileList }) => this.setState({
-                      attachments: { ...this.state.attachments, new_warning_attachments: fileList },
-                      isModifyingSteps: true
-                    })}
+                    onChange={async ({ fileList }) => {
+                      this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList }, isModifyingSteps: true });
+                      const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve({ type: type.split('/')[0], url: reader.result });
+                        reader.readAsDataURL(originFileObj);
+                      })));
+                      this.setState({ previews: { ...this.state.previews, new_warning_attachments: previews } });
+                    }}
                     onRemove={file => this.setState({
                       attachments: { new_warning_attachments: this.state.attachments.new_warning_attachments.filter(({ uid }) => uid !== file.uid) },
                       isModifyingSteps: true
@@ -728,6 +774,13 @@ class JobView extends Component {
                   </Upload>
                 )
                 : null}
+              {this.state.previews.new_warning_attachments && this.state.previews.new_warning_attachments.map(({ type, url }, i) => (
+                <Attach
+                  key={i}
+                  type={type}
+                  url={url}
+                />
+              ))}
               {this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
                 return (
                   <div key={attach_url}>
@@ -794,8 +847,10 @@ class JobView extends Component {
                   onStepAdd={this.onStepAdd}
                   onStepDelete={this.onStepDelete}
                   onStepAttachChange={this.onStepAttachChange}
+                  onStepAttachPreviewChange={this.onStepAttachPreviewChange}
                   onStepInputChange={this.onStepInputChange}
                   onTaskAttachChange={this.onTaskAttachChange}
+                  onTaskAttachPreviewChange={this.onTaskAttachPreviewChange}
                   onTaskAdd={this.onTaskAdd}
                   onTaskDelete={this.onTaskDelete}
                   onTaskActionAdd={this.onTaskActionAdd}
@@ -804,6 +859,7 @@ class JobView extends Component {
                   onTaskInputChange={this.onTaskInputChange}
                   onUploadStart={this.onUploadStart}
                   onUploadEnd={this.onUploadEnd}
+                  previews={this.state.previews}
                   steps={this.state.steps}
                   type='VIEW'
                 />
