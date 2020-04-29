@@ -24,4 +24,4 @@ module.exports = async (mimetype, originalname, path) => {
   });
 
   return resource;
-}
+};

@@ -97,10 +97,10 @@ const StepItem = SortableElement(props => {
       actions={actions}
       attach={attach}
       attachPreviews={attachPreviews}
-      newAttach={new_attach}
-      newAttachPreviews={newAttachPreviews}
       description={description}
       key={i}
+      newAttach={new_attach}
+      newAttachPreviews={newAttachPreviews}
       taskSequence={sequence}
       tasks={props.tasks}
       taskIndex={i}
@@ -170,11 +170,11 @@ const StepItem = SortableElement(props => {
         />
       </Form.Item>
       <Form.Item label='Attachment'>
-        {props.type === 'CREATE' || props.isModifying ? renderUpload() : null}
+        {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
         {props.type === 'VIEW' ? renderAttachmentPreviews('newAttachPreviews') : renderAttachmentPreviews('attachPreviews')}
         {props.type === 'VIEW' && props.attach ? renderAttachments() : null}
       </Form.Item>
-      {props.isModifying && props.tasks.length === 0 ? renderAddTaskBtn() : null}
+      {(props.isModifying && props.tasks.length === 0) && renderAddTaskBtn()}
       {renderTaskItem()}
     </Panel>
   );

@@ -100,7 +100,11 @@ class JobCreate extends Component {
         formData.append('data', JSON.stringify(jsonData));
 
         try {
-          await axios.post('/api/job', formData, authorizeRequest());
+          await axios.post('/api/job', formData, authorizeRequest(), {
+            headers: {
+              'Content-Type': 'multipart/form-data'
+            }
+          });
           this.props.form.resetFields();
           this.setState({
             attachments: [],
@@ -516,7 +520,7 @@ class JobCreate extends Component {
                 multiple
                 action='/api/job'
                 beforeUpload={() => false}
-                name='job_attachment'
+                name='job_attachments'
                 onChange={async ({ fileList }) => {
                   this.setState({ attachments: { ...this.state.attachments, job_attachments: fileList } });
                   const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
@@ -647,7 +651,7 @@ class JobCreate extends Component {
                 multiple
                 action='/api/attachment'
                 beforeUpload={() => false}
-                name='warning_attachment'
+                name='warning_attachments'
                 onChange={async ({ fileList }) => {
                   this.setState({ attachments: { ...this.state.attachments, warning_attachments: fileList } });
                   const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {

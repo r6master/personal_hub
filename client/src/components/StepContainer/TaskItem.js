@@ -205,12 +205,12 @@ const TaskItem = props => {
           />
         </Form.Item>
         <Form.Item label={props.type === 'VIEW' && props.attach ? 'Attachment' : ''}>
-          {props.type === 'CREATE' || props.isModifying ? renderUpload() : null}
+          {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
           {props.type === 'VIEW' ? renderAttachmentPreviews('newAttachPreviews') : renderAttachmentPreviews('attachPreviews')}
-          {props.type === 'VIEW' && props.attach ? renderAttach() : null}
+          {(props.type === 'VIEW' && props.attach) && renderAttach()}
         </Form.Item>
-        {(props.type === 'CREATE' && props.actions.length === 0) || (props.isModifying && props.actions.length === 0) ? renderAddActionBtn() : null}
-        {props.actions.length > 0 ? renderActionType() : null}
+        {((props.type === 'CREATE' && props.actions.length === 0) || (props.isModifying && props.actions.length === 0)) && renderAddActionBtn()}
+        {props.actions.length > 0 && renderActionType()}
         {props.taskType === 'RADIO' ? renderRadioActionItem() : props.taskType === 'CHECK' ? renderCheckActionItem() : renderActionItem()}
       </Panel>
     </Collapse>

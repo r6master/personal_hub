@@ -136,7 +136,11 @@ class JobView extends Component {
         formData.append('data', JSON.stringify(jsonData));
 
         try {
-          await axios.put('/api/job', formData, authorizeRequest());
+          await axios.put('/api/job', formData, authorizeRequest(), {
+            headers: {
+              'Content-Type': 'multipart/form-data'
+            }
+          });
           this.setState({ isModifying: false, isModifyingSteps: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
@@ -170,10 +174,6 @@ class JobView extends Component {
   onStepDelete(index) {
     this.setState({
       isModifyingSteps: true,
-      previews: {
-        ...this.state.previews,
-        [`new_step_${index + 1}_attachments_previews`]: null
-      },
       steps: [
         ...this.state.steps.slice(0, index),
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(index + 1)
@@ -201,10 +201,6 @@ class JobView extends Component {
   onTaskDelete(stepSequence, index) {
     this.setState({
       isModifyingSteps: true,
-      previews: {
-        ...this.state.previews,
-        [`new_step_${stepSequence}_task_${index + 1}_attachments_previews`]: null
-      },
       steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
