@@ -11,7 +11,7 @@ const storage = multer.diskStorage({
     cb(null, file.originalname);
   }
 });
-const upload = multer({ storage, limits: { fieldSize: 100 * 1024 * 1024 } }).any();
+const upload = multer({ storage, limits: { fieldSize: 1000 * 1024 * 1024 } }).any();
 
 module.exports = app => {
   app.get('/api/jobs', AUTHENTICATE, async (_req, res) => {

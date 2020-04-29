@@ -8,8 +8,10 @@ import axios from 'axios';
 import StepContainer from '../StepContainer';
 import Loader from '../Loader';
 import ToolImage from '../ToolImage';
+import AttachModal from '../Modals/AttachModal';
 import { fetchJobData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
+import { getBase64Async } from '../../utils/getBase64';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import Attach from '../StepContainer/Attach';
@@ -32,13 +34,16 @@ class JobView extends Component {
       isUploading: false,
       jobNotFound: false,
       jobType: null,
-      previews: [],
+      previewModalVisible: false,
+      previewType: null,
+      previewUrl: null,
       selectedFileList: [],
       selectedTools: [],
       selectedWarningFileList: [],
       steps: [],
       tools: []
     };
+    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
     this.onCollapseAll = this.onCollapseAll.bind(this);
     this.onExpandAll = this.onExpandAll.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
@@ -151,6 +156,10 @@ class JobView extends Component {
     });
   }
 
+  onPreviewModalCancel() {
+    this.setState({ previewModalVisible: false });
+  }
+
   onUploadStart() {
     this.setState({ isUploading: true });
   }
@@ -165,7 +174,7 @@ class JobView extends Component {
       isModifyingSteps: true,
       steps: [
         ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], attachPreviews: [], expected_time: 0 },
+        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 0 },
         ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
       ]
     });
@@ -305,7 +314,7 @@ class JobView extends Component {
     });
   }
 
-  onStepAttachChange(fileList, previews, sequence, type) {
+  onStepAttachChange(fileList, sequence, type) {
     if (type === 'VIEW') {
       this.setState({
         isModifyingSteps: true,
@@ -322,15 +331,14 @@ class JobView extends Component {
         steps: this.state.steps.map(step => step.sequence === sequence
           ? {
             ...step,
-            new_attach: fileList,
-            newAttachPreviews: previews
+            new_attach: fileList
           }
           : step)
       });
     }
   }
 
-  onTaskAttachChange(fileList, previews, taskSequence, stepSequence, type) {
+  onTaskAttachChange(fileList, taskSequence, stepSequence, type) {
     if (type === 'VIEW') {
       this.setState({
         isModifyingSteps: true,
@@ -355,8 +363,7 @@ class JobView extends Component {
             tasks: [...step.tasks].map(task => task.sequence === taskSequence
               ? {
                 ...task,
-                new_attach: fileList,
-                newAttachPreviews: previews
+                new_attach: fileList
               }
               : task)
           }
@@ -428,20 +435,23 @@ class JobView extends Component {
         multiple
         action='/api/job'
         beforeUpload={() => false}
+        listType='picture'
         name='new_job_attachments'
-        onChange={async ({ fileList }) => {
-          this.setState({ attachments: { ...this.state.attachments, new_job_attachments: fileList }, isModifyingSteps: true });
-          const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve({ type, url: reader.result });
-            reader.readAsDataURL(originFileObj);
-          })));
-          this.setState({ previews: { ...this.state.previews, new_job_attachments: previews } });
+        onChange={({ fileList }) => {
+          this.setState({
+            attachments: {
+              ...this.state.attachments,
+              new_job_attachments: fileList
+            },
+            isModifyingSteps: true
+          });
         }}
+        onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
         onRemove={file => this.setState({
           attachments: { new_job_attachments: this.state.attachments.new_job_attachments.filter(({ uid }) => uid !== file.uid) },
           isModifyingSteps: true
         })}
+        previewFile={async file => await getBase64Async(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
       </Upload>
@@ -454,44 +464,27 @@ class JobView extends Component {
         multiple
         action='/api/attachment'
         beforeUpload={() => false}
+        listType='picture'
         name='new_warning_attachments'
-        onChange={async ({ fileList }) => {
-          this.setState({ attachments: { ...this.state.attachments, new_warning_attachments: fileList }, isModifyingSteps: true });
-          const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve({ type, url: reader.result });
-            reader.readAsDataURL(originFileObj);
-          })));
-          this.setState({ previews: { ...this.state.previews, new_warning_attachments: previews } });
+        onChange={({ fileList }) => {
+          this.setState({
+            attachments: {
+              ...this.state.attachments,
+              new_warning_attachments: fileList
+            },
+            isModifyingSteps: true
+          });
         }}
+        onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
         onRemove={file => this.setState({
           attachments: { new_warning_attachments: this.state.attachments.new_warning_attachments.filter(({ uid }) => uid !== file.uid) },
           isModifyingSteps: true
         })}
+        previewFile={async file => await getBase64Async(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
       </Upload>
     );
-  }
-
-  renderAttachmentPreviews() {
-    return this.state.previews.new_job_attachments.map(({ type, url }, i) => (
-      <Attach
-        key={i}
-        type={type}
-        url={url}
-      />
-    ));
-  }
-
-  renderWarningAttachmentPreviews() {
-    return this.state.previews.new_warning_attachments.map(({ type, url }, i) => (
-      <Attach
-        key={i}
-        type={type}
-        url={url}
-      />
-    ));
   }
 
   renderSelectedFiles() {
@@ -703,7 +696,7 @@ class JobView extends Component {
                 <Icon type='unordered-list' /> Steps: {this.state.steps.length}
               </Breadcrumb.Item>
             </Breadcrumb>
-            {this.state.isModifying ? null : this.renderModifyBtn()}
+            {!this.state.isModifying && this.renderModifyBtn()}
           </div>
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
@@ -744,10 +737,9 @@ class JobView extends Component {
                 </Radio.Group>
               )}
             </Form.Item>
-            {this.state.jobType === 'REPORT' ? this.renderReportType(getFieldDecorator, data) : null}
+            {this.state.jobType === 'REPORT' && this.renderReportType(getFieldDecorator, data)}
             <Form.Item label='Attachment'>
-              {this.state.isModifying ? this.renderUpload() : null}
-              {this.state.previews.new_job_attachments ? this.renderAttachmentPreviews() : null}
+              {this.state.isModifying && this.renderUpload()}
               {this.renderSelectedFiles()}
             </Form.Item>
             <Form.Item>
@@ -885,16 +877,21 @@ class JobView extends Component {
               )}
             </Form.Item>
             <Form.Item label='Attachment'>
-              {this.state.isModifying ? this.renderWarningUpload() : null}
-              {this.state.previews.new_warning_attachments ? this.renderWarningAttachmentPreviews() : null}
+              {this.state.isModifying && this.renderWarningUpload()}
               {this.renderSelectedWarningFiles()}
             </Form.Item>
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {this.state.isModifying && this.state.steps.length === 0 ? this.renderAddStepsBtn() : null}
-          {this.state.steps.length > 0 ? this.renderStepsContainer() : null}
+          {(this.state.isModifying && this.state.steps.length === 0) && this.renderAddStepsBtn()}
+          {this.state.steps.length > 0 && this.renderStepsContainer()}
         </Col>
+        <AttachModal
+          handleOnCancel={this.onPreviewModalCancel}
+          isVisible={this.state.previewModalVisible}
+          type={this.state.previewType}
+          url={this.state.previewUrl}
+        />
       </Row>
     );
   }

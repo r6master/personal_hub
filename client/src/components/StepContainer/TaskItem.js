@@ -1,31 +1,48 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button, Checkbox, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
 import Attach from './Attach';
+import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
+import { getBase64Async } from '../../utils/getBase64';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
 const { Panel } = Collapse;
 
 const TaskItem = props => {
+  const [previewModalVisible, setPreviewModalVisibility] = useState(false);
+  const [previewType, setPreviewType] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+
   const renderUpload = () => (
     <Upload
       multiple
       action='/api/job'
       beforeUpload={() => false}
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
+      listType='picture'
       name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
-      onChange={async ({ fileList }) => {
-        const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve({ type, url: reader.result });
-          reader.readAsDataURL(originFileObj);
-        })));
-        props.onTaskAttachChange(fileList, previews, props.taskSequence, props.stepSequence);
-      }}
+      onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
       onRemove={file => {
         const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
-        props.onTaskAttachChange(newAttach, [], props.taskSequence, props.stepSequence);
+        props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
+      }}
+      onPreview={({ thumbUrl, type }) => {
+        if (type.includes('image')) {
+          setPreviewType(type);
+          setPreviewUrl(thumbUrl);
+          setPreviewModalVisibility(true);
+        } else {
+          return false;
+        }
+      }}
+      previewFile={async file => {
+        const preview = await getBase64Async(file)
+        if (file.type.includes('image')) {
+          return preview;
+        } else {
+          return false;
+        }
       }}
     >
       <Button
@@ -38,20 +55,6 @@ const TaskItem = props => {
       </Button>
     </Upload>
   );
-
-  const renderAttachmentPreviews = type => {
-    if (props[type]) {
-      return props[type].map(({ type, url }, i) => (
-        <Attach
-          key={i}
-          type={type}
-          url={url}
-        />
-      ));
-    }
-
-    return null;
-  };
 
   const renderAttach = () => props.attach.map(({ attach_type, attach_url }) => (
     <div key={attach_url}>
@@ -68,7 +71,7 @@ const TaskItem = props => {
             style={{ position: 'absolute', left: 0 }}
             onClick={() => {
               const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-              props.onTaskAttachChange(newAttach, [], props.taskSequence, props.stepSequence, 'VIEW');
+              props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence, 'VIEW');
             }}
           />
         )
@@ -206,13 +209,18 @@ const TaskItem = props => {
         </Form.Item>
         <Form.Item label={props.type === 'VIEW' && props.attach ? 'Attachment' : ''}>
           {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
-          {props.type === 'VIEW' ? renderAttachmentPreviews('newAttachPreviews') : renderAttachmentPreviews('attachPreviews')}
           {(props.type === 'VIEW' && props.attach) && renderAttach()}
         </Form.Item>
-        {((props.type === 'CREATE' && props.actions.length === 0) || (props.isModifying && props.actions.length === 0)) && renderAddActionBtn()}
+        {((props.type === 'CREATE' || props.isModifying) && props.actions.length === 0) && renderAddActionBtn()}
         {props.actions.length > 0 && renderActionType()}
         {props.taskType === 'RADIO' ? renderRadioActionItem() : props.taskType === 'CHECK' ? renderCheckActionItem() : renderActionItem()}
       </Panel>
+      <AttachModal
+        handleOnCancel={() => setPreviewModalVisibility(false)}
+        isVisible={previewModalVisible}
+        type={previewType}
+        url={previewUrl}
+      />
     </Collapse>
   );
 };

@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Input, InputNumber, Upload } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
 import Attach from './Attach';
+import AttachModal from '../Modals/AttachModal';
 import TaskItem from './TaskItem';
+import { getBase64Async } from '../../utils/getBase64';
 import styles from './StepContainer.module.css';
 
 const { Panel } = Collapse;
@@ -11,24 +13,35 @@ const { TextArea } = Input;
 
 const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
 const StepItem = SortableElement(props => {
+  const [previewModalVisible, setPreviewModalVisibility] = useState(false);
+  const [previewType, setPreviewType] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+
   const renderUpload = () => (
     <Upload
       multiple
       action='/api/job'
       beforeUpload={() => false}
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
+      listType='picture'
       name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}
-      onChange={async ({ fileList }) => {
-        const previews = await Promise.all(fileList.map(({ originFileObj, type }) => new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve({ type, url: reader.result });
-          reader.readAsDataURL(originFileObj);
-        })));
-        props.onStepAttachChange(fileList, previews, props.stepSequence);
+      onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
+      onPreview={({ thumbUrl, type }) => {
+        setPreviewType(type);
+        setPreviewUrl(thumbUrl);
+        setPreviewModalVisibility(true);
       }}
       onRemove={file => {
         const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
-        props.onStepAttachChange(newAttach, [], props.stepSequence);
+        props.onStepAttachChange(newAttach, props.stepSequence);
+      }}
+      previewFile={async file => {
+        const preview = await getBase64Async(file)
+        if (file.type.includes('image')) {
+          return preview;
+        } else {
+          return false;
+        }
       }}
     >
       <Button
@@ -41,20 +54,6 @@ const StepItem = SortableElement(props => {
       </Button>
     </Upload>
   );
-
-  const renderAttachmentPreviews = type => {
-    if (props[type]) {
-      return props[type].map(({ type, url }, i) => (
-        <Attach
-          key={i}
-          type={type}
-          url={url}
-        />
-      ));
-    }
-
-    return null;
-  };
 
   const renderAttachments = () => props.attach.map(({ attach_type, attach_url }) => (
     <div key={attach_url}>
@@ -71,7 +70,7 @@ const StepItem = SortableElement(props => {
             style={{ position: 'absolute', left: 0 }}
             onClick={() => {
               const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-              props.onStepAttachChange(newAttach, [], props.stepSequence, 'VIEW');
+              props.onStepAttachChange(newAttach, props.stepSequence, 'VIEW');
             }}
           />
         )
@@ -171,11 +170,16 @@ const StepItem = SortableElement(props => {
       </Form.Item>
       <Form.Item label='Attachment'>
         {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
-        {props.type === 'VIEW' ? renderAttachmentPreviews('newAttachPreviews') : renderAttachmentPreviews('attachPreviews')}
         {props.type === 'VIEW' && props.attach ? renderAttachments() : null}
       </Form.Item>
-      {(props.isModifying && props.tasks.length === 0) && renderAddTaskBtn()}
+      {((props.type === 'CREATE' || props.isModifying) && props.tasks.length === 0) && renderAddTaskBtn()}
       {renderTaskItem()}
+      <AttachModal
+        handleOnCancel={() => setPreviewModalVisibility(false)}
+        isVisible={previewModalVisible}
+        type={previewType}
+        url={previewUrl}
+      />
     </Panel>
   );
 });
