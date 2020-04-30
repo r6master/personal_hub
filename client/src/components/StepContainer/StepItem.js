@@ -27,6 +27,7 @@ const StepItem = SortableElement(props => {
       name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}
       onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
       onPreview={({ thumbUrl, type }) => {
+        console.log(thumbUrl)
         setPreviewType(type);
         setPreviewUrl(thumbUrl);
         setPreviewModalVisibility(true);
@@ -35,14 +36,7 @@ const StepItem = SortableElement(props => {
         const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
         props.onStepAttachChange(newAttach, props.stepSequence);
       }}
-      previewFile={async file => {
-        const preview = await getBase64Async(file)
-        if (file.type.includes('image')) {
-          return preview;
-        } else {
-          return false;
-        }
-      }}
+      previewFile={(async file => await getBase64Async(file))}
     >
       <Button
         ghost

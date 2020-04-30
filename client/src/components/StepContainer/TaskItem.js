@@ -23,27 +23,16 @@ const TaskItem = props => {
       listType='picture'
       name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
       onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
+      onPreview={({ thumbUrl, type }) => {
+        setPreviewType(type);
+        setPreviewUrl(thumbUrl);
+        setPreviewModalVisibility(true);
+      }}
       onRemove={file => {
         const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
         props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
       }}
-      onPreview={({ thumbUrl, type }) => {
-        if (type.includes('image')) {
-          setPreviewType(type);
-          setPreviewUrl(thumbUrl);
-          setPreviewModalVisibility(true);
-        } else {
-          return false;
-        }
-      }}
-      previewFile={async file => {
-        const preview = await getBase64Async(file)
-        if (file.type.includes('image')) {
-          return preview;
-        } else {
-          return false;
-        }
-      }}
+      previewFile={(async file => await getBase64Async(file))}
     >
       <Button
         ghost
@@ -56,7 +45,7 @@ const TaskItem = props => {
     </Upload>
   );
 
-  const renderAttach = () => props.attach.map(({ attach_type, attach_url }) => (
+  const renderAttachments = () => props.attach.map(({ attach_type, attach_url }) => (
     <div key={attach_url}>
       <Attach
         type={attach_type}
@@ -209,7 +198,7 @@ const TaskItem = props => {
         </Form.Item>
         <Form.Item label={props.type === 'VIEW' && props.attach ? 'Attachment' : ''}>
           {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
-          {(props.type === 'VIEW' && props.attach) && renderAttach()}
+          {(props.type === 'VIEW' && props.attach) && renderAttachments()}
         </Form.Item>
         {((props.type === 'CREATE' || props.isModifying) && props.actions.length === 0) && renderAddActionBtn()}
         {props.actions.length > 0 && renderActionType()}

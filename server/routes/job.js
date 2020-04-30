@@ -248,7 +248,6 @@ module.exports = app => {
 
         return res.status(200).send('Job successfully modified');
       } catch (err) {
-        console.log(err)
         return res.status(400).send(err);
       }
     });
