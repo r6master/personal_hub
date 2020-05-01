@@ -19,16 +19,17 @@ class JobCreate extends Component {
     this.state = {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
-      attachments: [],
       isSubmitting: false,
       isUploading: false,
+      jobAttachments: [],
       jobType: 'GUIDE',
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
       selectedTools: [],
       steps: [],
-      tools: []
+      tools: [],
+      warningAttachments: []
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
     this.onCollapseAll = this.onCollapseAll.bind(this);
@@ -62,8 +63,8 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        this.setState({ isSubmitting: true });
-        const { attachments, selectedTools, steps } = this.state;
+        // this.setState({ isSubmitting: true });
+        const { jobAttachments, selectedTools, steps, warningAttachments } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
@@ -72,50 +73,60 @@ class JobCreate extends Component {
           return message.error('One or more step and/or task titles are empty');
         }
 
-        const formData = new FormData();
+        // const formData = new FormData();
 
-        for (const key in attachments) {
-          attachments[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
-        }
+        // for (const key in attachments) {
+        //   attachments[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
+        // }
 
-        steps.forEach(({ attach, sequence: stepSequence, tasks }) => {
-          attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_attachments`, originFileObj));
-          tasks.forEach(({ attach, sequence: taskSequence }) => {
-            attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_task_${taskSequence}_attachments`, originFileObj));
-          });
-        });
+        // steps.forEach(({ attach, sequence: stepSequence, tasks }) => {
+        //   attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_attachments`, originFileObj));
+        //   tasks.forEach(({ attach, sequence: taskSequence }) => {
+        //     attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_task_${taskSequence}_attachments`, originFileObj));
+        //   });
+        // });
 
-        const jsonData = {
+        const formData = {
           company_id,
           description,
           privacy_level,
           report_type,
-          steps,
+          steps: await Promise.all(steps.map(async step => ({
+            ...step,
+            attach: await Promise.all(step.attach.map(async ({ originFileObj }) => await getBase64Async(originFileObj))),
+            tasks: await Promise.all(step.tasks.map(async task => ({
+              ...task,
+              attach: await Promise.all(task.attach.map(async ({ originFileObj }) => await getBase64Async(originFileObj)))
+            })))
+          }))),
           title,
           type,
           warning_title,
           warning_description,
           creator_id: id,
+          job_attachments: await Promise.all(jobAttachments.map(async ({ originFileObj }) => await getBase64Async(originFileObj))),
           time_updated: new Date().toUTCString(),
           tools: selectedTools,
-          version: 0.1
+          version: 0.1,
+          warning_attachments: await Promise.all(warningAttachments.map(async ({ originFileObj }) => await getBase64Async(originFileObj)))
         };
 
-        formData.append('data', JSON.stringify(jsonData));
+        // formData.append('data', JSON.stringify(jsonData));
 
         try {
-          await axios.post('/api/job', formData, authorizeRequest(), {
-            headers: {
-              'Content-Type': 'multipart/form-data'
-            }
-          });
-          this.props.form.resetFields();
-          this.setState({
-            attachments: [],
-            isSubmitting: false,
-            selectedTools: [],
-            steps: []
-          });
+          console.log(formData);
+          // await axios.post('/api/job', formData, authorizeRequest(), {
+          //   headers: {
+          //     'Content-Type': 'multipart/form-data'
+          //   }
+          // });
+          // this.props.form.resetFields();
+          // this.setState({
+          //   attachments: [],
+          //   isSubmitting: false,
+          //   selectedTools: [],
+          //   steps: []
+          // });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -500,16 +511,9 @@ class JobCreate extends Component {
                 beforeUpload={() => false}
                 listType='picture'
                 name='job_attachments'
-                onChange={({ fileList }) => {
-                  this.setState({
-                    attachments: {
-                      ...this.state.attachments,
-                      job_attachments: fileList
-                    }
-                  });
-                }}
+                onChange={({ fileList }) => this.setState({ jobAttachments: fileList })}
                 onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
-                onRemove={file => this.setState({ attachments: { ...this.state.attachments, job_attachments: this.state.attachments.job_attachments.filter(({ uid }) => uid !== file.uid) } })}
+                onRemove={file => this.setState({ jobAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
                 previewFile={async file => await getBase64Async(file)}
               >
                 <Button icon='upload'>Upload</Button>
@@ -632,16 +636,9 @@ class JobCreate extends Component {
                 beforeUpload={() => false}
                 listType='picture'
                 name='warning_attachments'
-                onChange={({ fileList }) => {
-                  this.setState({
-                    attachments: {
-                      ...this.state.attachments,
-                      warning_attachments: fileList
-                    }
-                  });
-                }}
+                onChange={({ fileList }) => this.setState({ warningAttachments: fileList })}
                 onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
-                onRemove={file => this.setState({ attachments: { ...this.state.attachments, warning_attachments: this.state.attachments.warning_attachments.filter(({ uid }) => uid !== file.uid) } })}
+                onRemove={file => this.setState({ warningAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
                 previewFile={async file => await getBase64Async(file)}
               >
                 <Button icon='upload'>Upload</Button>
