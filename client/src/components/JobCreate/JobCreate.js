@@ -63,7 +63,7 @@ class JobCreate extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        // this.setState({ isSubmitting: true });
+        this.setState({ isSubmitting: true });
         const { jobAttachments, selectedTools, steps, warningAttachments } = this.state;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
@@ -73,19 +73,6 @@ class JobCreate extends Component {
           return message.error('One or more step and/or task titles are empty');
         }
 
-        // const formData = new FormData();
-
-        // for (const key in attachments) {
-        //   attachments[key].forEach(({ originFileObj }) => formData.append(key, originFileObj));
-        // }
-
-        // steps.forEach(({ attach, sequence: stepSequence, tasks }) => {
-        //   attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_attachments`, originFileObj));
-        //   tasks.forEach(({ attach, sequence: taskSequence }) => {
-        //     attach.forEach(({ originFileObj }) => formData.append(`step_${stepSequence}_task_${taskSequence}_attachments`, originFileObj));
-        //   });
-        // });
-
         const formData = {
           company_id,
           description,
@@ -93,10 +80,18 @@ class JobCreate extends Component {
           report_type,
           steps: await Promise.all(steps.map(async step => ({
             ...step,
-            attach: await Promise.all(step.attach.map(async ({ originFileObj }) => await getBase64Async(originFileObj))),
+            attach: await Promise.all(step.attach.map(async ({ name, originFileObj, type }) => ({
+              name,
+              type,
+              url: await getBase64Async(originFileObj)
+            }))),
             tasks: await Promise.all(step.tasks.map(async task => ({
               ...task,
-              attach: await Promise.all(task.attach.map(async ({ originFileObj }) => await getBase64Async(originFileObj)))
+              attach: await Promise.all(task.attach.map(async ({ name, originFileObj, type }) => ({
+                name,
+                type,
+                url: await getBase64Async(originFileObj)
+              })))
             })))
           }))),
           title,
@@ -104,29 +99,34 @@ class JobCreate extends Component {
           warning_title,
           warning_description,
           creator_id: id,
-          job_attachments: await Promise.all(jobAttachments.map(async ({ originFileObj }) => await getBase64Async(originFileObj))),
+          job_attachments: await Promise.all(jobAttachments.map(async ({ name, originFileObj, type }) => ({
+            name,
+            type,
+            url: await getBase64Async(originFileObj)
+          }))),
           time_updated: new Date().toUTCString(),
           tools: selectedTools,
           version: 0.1,
-          warning_attachments: await Promise.all(warningAttachments.map(async ({ originFileObj }) => await getBase64Async(originFileObj)))
+          warning_attachments: await Promise.all(warningAttachments.map(async ({ name, originFileObj, type }) => ({
+            name,
+            type,
+            url: await getBase64Async(originFileObj)
+          })))
         };
 
-        // formData.append('data', JSON.stringify(jsonData));
-
         try {
-          console.log(formData);
-          // await axios.post('/api/job', formData, authorizeRequest(), {
-          //   headers: {
-          //     'Content-Type': 'multipart/form-data'
-          //   }
-          // });
-          // this.props.form.resetFields();
-          // this.setState({
-          //   attachments: [],
-          //   isSubmitting: false,
-          //   selectedTools: [],
-          //   steps: []
-          // });
+          await axios.post('/api/job', formData, authorizeRequest(), {
+            headers: {
+              'Content-Type': 'multipart/form-data'
+            }
+          });
+          this.props.form.resetFields();
+          this.setState({
+            attachments: [],
+            isSubmitting: false,
+            selectedTools: [],
+            steps: []
+          });
           return message.success('Job created successfully');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -632,7 +632,7 @@ class JobCreate extends Component {
             <Form.Item label='Attachment'>
               <Upload
                 multiple
-                action='/api/attachment'
+                action='/api/job'
                 beforeUpload={() => false}
                 listType='picture'
                 name='warning_attachments'

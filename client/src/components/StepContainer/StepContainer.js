@@ -11,7 +11,7 @@ const StepContainer = SortableContainer(props => (
     expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
     onChange={props.onActiveStepKeyChange}
   >
-    {props.steps.map(({ attach, attachPreviews, description, expected_time, new_attach, newAttachPreviews, sequence, tasks, title }, i) => (
+    {props.steps.map(({ attach, attachPreviews, description, expected_time, newAttach, newAttachPreviews, sequence, tasks, title }, i) => (
       <StepItem
         {...props}
         attach={attach}
@@ -20,7 +20,7 @@ const StepContainer = SortableContainer(props => (
         expectedTime={expected_time}
         index={i}
         key={sequence}
-        newAttach={new_attach}
+        newAttach={newAttach}
         newAttachPreviews={newAttachPreviews}
         stepSequence={sequence}
         tasks={tasks}

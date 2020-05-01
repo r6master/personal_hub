@@ -27,7 +27,6 @@ const StepItem = SortableElement(props => {
       name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}
       onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
       onPreview={({ thumbUrl, type }) => {
-        console.log(thumbUrl)
         setPreviewType(type);
         setPreviewUrl(thumbUrl);
         setPreviewModalVisibility(true);
@@ -84,7 +83,7 @@ const StepItem = SortableElement(props => {
     </Button>
   );
 
-  const renderTaskItem = () => props.tasks.map(({ actions, attach, attachPreviews, description, new_attach, newAttachPreviews, sequence, title, type }, i) => (
+  const renderTaskItem = () => props.tasks.map(({ actions, attach, attachPreviews, description, newAttach, newAttachPreviews, sequence, title, type }, i) => (
     <TaskItem
       {...props}
       actions={actions}
@@ -92,7 +91,7 @@ const StepItem = SortableElement(props => {
       attachPreviews={attachPreviews}
       description={description}
       key={i}
-      newAttach={new_attach}
+      newAttach={newAttach}
       newAttachPreviews={newAttachPreviews}
       taskSequence={sequence}
       tasks={props.tasks}
