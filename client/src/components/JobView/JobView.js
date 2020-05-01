@@ -554,7 +554,7 @@ class JobView extends Component {
       <div key={index}>
         <p>{title}</p>
         <div className={styles.ToolRow}>
-          <ToolImage resource_url={resource_url} />
+          <ToolImage resource_url={resource_url} tools={this.state.selectedTools.length} />
           <Input
             value={description}
             disabled={!this.state.isModifying}

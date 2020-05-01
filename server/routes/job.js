@@ -2,6 +2,7 @@ const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const createFile = require('../utils/createFile');
+const createResource = require('../utils/createResource');
 
 module.exports = app => {
   app.get('/api/jobs', AUTHENTICATE, async (_req, res) => {
@@ -100,22 +101,22 @@ module.exports = app => {
       req.body.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
 
       req.body.job_attachments.forEach(async ({ name, type, url }) => {
-        const path_to_file = createFile(name, url, type.split('/')[0]);
-        const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+        const path_to_file = createFile(name, url, type);
+        const resource = await createResource(name, type, path_to_file);
         await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
       });
 
       req.body.warning_attachments.forEach(async ({ name, type, url }) => {
-        const path_to_file = createFile(name, url, type.split('/')[0]);
-        const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+        const path_to_file = createFile(name, url, type);
+        const resource = await createResource(name, type, path_to_file);
         await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
       });
 
       req.body.steps.forEach(async ({ title, description, sequence, tasks, expected_time, attach }) => {
         const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence, expected_time);
         attach.forEach(async ({ name, type, url }) => {
-          const path_to_file = createFile(name, url, type.split('/')[0]);
-          const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+          const path_to_file = createFile(name, url, type);
+          const resource = await createResource(name, type, path_to_file);
           await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
         });
         tasks.forEach(async ({ actions, type, title, description, sequence, expected_time, attach }) => {
@@ -124,8 +125,8 @@ module.exports = app => {
             await query.create_task_action(new_task.rows[0].id, title, description, sequence);
           });
           attach.forEach(async ({ name, type, url }) => {
-            const path_to_file = createFile(name, url, type.split('/')[0]);
-            const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+            const path_to_file = createFile(name, url, type);
+            const resource = await createResource(name, type, path_to_file);
             await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
           });
         });
@@ -151,14 +152,14 @@ module.exports = app => {
       req.body.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(req.body.id, tool_id, description));
 
       req.body.new_job_attachments.forEach(async ({ name, type, url }) => {
-        const path_to_file = createFile(name, url, type.split('/')[0]);
-        const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+        const path_to_file = createFile(name, url, type);
+        const resource = await createResource(name, type, path_to_file);
         await query.create_job_attach(req.body.id, resource.rows[0].id, false);
       });
 
       req.body.new_warning_attachments.forEach(async ({ name, type, url }) => {
-        const path_to_file = createFile(name, url, type.split('/')[0]);
-        const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+        const path_to_file = createFile(name, url, type);
+        const resource = await createResource(name, type, path_to_file);
         await query.create_warning_attach(req.body.warning_id, resource.rows[0].id, false);
       });
 
@@ -167,8 +168,8 @@ module.exports = app => {
         attach.forEach(async ({ resource_id }) => resource_id ? await query.create_step_attach(new_step.rows[0].id, resource_id, false) : false);
         if (newAttach) {
           newAttach.forEach(async ({ name, type, url }) => {
-            const path_to_file = createFile(name, url, type.split('/')[0]);
-            const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+            const path_to_file = createFile(name, url, type);
+            const resource = await createResource(name, type, path_to_file);
             await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
           });
         }
@@ -180,8 +181,8 @@ module.exports = app => {
           attach.forEach(async ({ resource_id }) => resource_id ? await query.create_task_attach(new_task.rows[0].id, resource_id, false) : false);
           if (newAttach) {
             newAttach.forEach(async ({ name, type, url }) => {
-              const path_to_file = createFile(name, url, type.split('/')[0]);
-              const resource = await query.create_resource(name, type.split('/')[0], '', path_to_file);
+              const path_to_file = createFile(name, url, type);
+              const resource = await createResource(name, type, path_to_file);
               await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
             });
           }

@@ -24,7 +24,6 @@ const StepItem = SortableElement(props => {
       beforeUpload={() => false}
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       listType='picture'
-      name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_attachments` : `step_${props.stepSequence}_attachments`}
       onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
       onPreview={({ thumbUrl, type }) => {
         setPreviewType(type);
@@ -54,20 +53,18 @@ const StepItem = SortableElement(props => {
         type={attach_type}
         url={`/resource/${attach_type}/${attach_url}`}
       />
-      {props.isModifying
-        ? (
-          <Button
-            ghost
-            icon='close'
-            type='danger'
-            style={{ position: 'absolute', left: 0 }}
-            onClick={() => {
-              const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-              props.onStepAttachChange(newAttach, props.stepSequence, 'VIEW');
-            }}
-          />
-        )
-        : null}
+      {props.isModifying && (
+        <Button
+          ghost
+          icon='close'
+          type='danger'
+          style={{ position: 'absolute', left: 0 }}
+          onClick={() => {
+            const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
+            props.onStepAttachChange(newAttach, props.stepSequence, 'VIEW');
+          }}
+        />
+      )}
     </div>
   ));
 
@@ -83,16 +80,14 @@ const StepItem = SortableElement(props => {
     </Button>
   );
 
-  const renderTaskItem = () => props.tasks.map(({ actions, attach, attachPreviews, description, newAttach, newAttachPreviews, sequence, title, type }, i) => (
+  const renderTaskItem = () => props.tasks.map(({ actions, attach, description, newAttach, sequence, title, type }, i) => (
     <TaskItem
       {...props}
       actions={actions}
       attach={attach}
-      attachPreviews={attachPreviews}
       description={description}
       key={i}
       newAttach={newAttach}
-      newAttachPreviews={newAttachPreviews}
       taskSequence={sequence}
       tasks={props.tasks}
       taskIndex={i}
@@ -108,7 +103,7 @@ const StepItem = SortableElement(props => {
       header={<span className='dragging-header'>Step #{props.stepSequence} ({props.tasks.length})</span>}
       extra={
         <>
-          {props.steps.length > 1 && (props.type === 'CREATE' || props.isModifying) ? <DragHandle /> : null}
+          {props.steps.length > 1 && (props.type === 'CREATE' || props.isModifying) && <DragHandle />}
           <Button
             disabled={props.type === 'VIEW' && !props.isModifying}
             icon='plus'
@@ -161,9 +156,9 @@ const StepItem = SortableElement(props => {
           value={props.expectedTime}
         />
       </Form.Item>
-      <Form.Item label='Attachment'>
+      <Form.Item label={(props.type === 'VIEW' && (props.isModifying || props.attach.length > 0)) ? 'Attachment' : ''}>
         {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
-        {props.type === 'VIEW' && props.attach ? renderAttachments() : null}
+        {(props.type === 'VIEW' && props.attach) && renderAttachments()}
       </Form.Item>
       {((props.type === 'CREATE' || props.isModifying) && props.tasks.length === 0) && renderAddTaskBtn()}
       {renderTaskItem()}

@@ -12,14 +12,9 @@ class ToolImage extends Component {
   }
 
   shouldComponentUpdate(nextProps, nextState) {
-    if (this.state.isVisible !== nextState.isVisible) {
-      return true;
-    }
-
-    if (this.props.url !== nextProps.url) {
-      return true;
-    }
-
+    if (this.state.isVisible !== nextState.isVisible) return true;
+    if (this.props.url !== nextProps.url) return true;
+    if (this.props.tools !== nextProps.tools) return true;
     return false;
   }
 

@@ -1,20 +1,19 @@
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
 
-const createFile = (name, url, type) => {
-  const base64Data = url.split(';base64,').pop();
+module.exports = (name, url, type) => {
+  const file_type = type === 'application/pdf' ? type.split('/')[1] : type.split('/')[0];
+  const base64_data = url.split(';base64,').pop();
   const extension = name.split('.')[1];
-  const dir = `client/public/resource/${type}`;
-  const newFileName = `${uuidv4()}.${extension}`;
-  const newPath = `${dir}/${newFileName}`;
+  const dir = `client/public/resource/${file_type}`;
+  const new_filename = `${uuidv4()}.${extension}`;
+  const new_path = `${dir}/${new_filename}`;
 
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
 
-  fs.writeFileSync(newPath, base64Data, 'base64');
+  fs.writeFileSync(new_path, base64_data, 'base64');
 
-  return newFileName;
+  return new_filename;
 };
-
-module.exports = createFile;

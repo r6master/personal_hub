@@ -122,10 +122,11 @@ class JobCreate extends Component {
           });
           this.props.form.resetFields();
           this.setState({
-            attachments: [],
             isSubmitting: false,
+            jobAttachments: [],
             selectedTools: [],
-            steps: []
+            steps: [],
+            warningAttachments: []
           });
           return message.success('Job created successfully');
         } catch (err) {
@@ -378,7 +379,7 @@ class JobCreate extends Component {
       <div key={index}>
         <p>{title}</p>
         <div className={styles.ToolRow}>
-          <ToolImage resource_url={resource_url} />
+          <ToolImage resource_url={resource_url} tools={this.state.selectedTools.length} />
           <Input
             value={description}
             onChange={e => this.setState({
@@ -509,8 +510,8 @@ class JobCreate extends Component {
                 multiple
                 action='/api/job'
                 beforeUpload={() => false}
+                fileList={this.state.jobAttachments}
                 listType='picture'
-                name='job_attachments'
                 onChange={({ fileList }) => this.setState({ jobAttachments: fileList })}
                 onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
                 onRemove={file => this.setState({ jobAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
@@ -634,8 +635,8 @@ class JobCreate extends Component {
                 multiple
                 action='/api/job'
                 beforeUpload={() => false}
+                fileList={this.state.warningAttachments}
                 listType='picture'
-                name='warning_attachments'
                 onChange={({ fileList }) => this.setState({ warningAttachments: fileList })}
                 onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
                 onRemove={file => this.setState({ warningAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}

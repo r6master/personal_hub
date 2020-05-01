@@ -21,7 +21,6 @@ const TaskItem = props => {
       beforeUpload={() => false}
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       listType='picture'
-      name={props.type === 'VIEW' ? `new_step_${props.stepSequence}_task_${props.taskSequence}_attachments` : `step_${props.stepSequence}_task_${props.taskSequence}_attachments`}
       onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
       onPreview={({ thumbUrl, type }) => {
         setPreviewType(type);
@@ -51,20 +50,18 @@ const TaskItem = props => {
         type={attach_type}
         url={`/resource/${attach_type}/${attach_url}`}
       />
-      {props.isModifying
-        ? (
-          <Button
-            ghost
-            icon='close'
-            type='danger'
-            style={{ position: 'absolute', left: 0 }}
-            onClick={() => {
-              const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-              props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence, 'VIEW');
-            }}
-          />
-        )
-        : null}
+      {props.isModifying && (
+        <Button
+          ghost
+          icon='close'
+          type='danger'
+          style={{ position: 'absolute', left: 0 }}
+          onClick={() => {
+            const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
+            props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence, 'VIEW');
+          }}
+        />
+      )}
     </div>
   ));
 
@@ -196,7 +193,7 @@ const TaskItem = props => {
             value={props.description}
           />
         </Form.Item>
-        <Form.Item label={props.type === 'VIEW' && props.attach ? 'Attachment' : ''}>
+        <Form.Item label={(props.type === 'VIEW' && (props.isModifying || props.attach.length > 0)) ? 'Attachment' : ''}>
           {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
           {(props.type === 'VIEW' && props.attach) && renderAttachments()}
         </Form.Item>
