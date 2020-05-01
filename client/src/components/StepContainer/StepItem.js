@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
-import { Button, Collapse, Divider, Form, Input, InputNumber, Upload } from 'antd';
+import { Button, Collapse, Divider, Form, Icon, Input, InputNumber, Upload } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
-import Attach from './Attach';
+import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskItem from './TaskItem';
 import { getBase64Async } from '../../utils/getBase64';
@@ -22,6 +22,7 @@ const StepItem = SortableElement(props => {
       multiple
       action='/api/job'
       beforeUpload={() => false}
+      className='step-attachments'
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       listType='picture'
       onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
@@ -47,18 +48,19 @@ const StepItem = SortableElement(props => {
     </Upload>
   );
 
-  const renderAttachments = () => props.attach.map(({ attach_type, attach_url }) => (
-    <div key={attach_url}>
-      <Attach
-        type={attach_type}
-        url={`/resource/${attach_type}/${attach_url}`}
-      />
+  const renderAttachments = () => props.attach.map(({ attach_title, attach_type, attach_url }) => (
+    <div className={styles.AttachListItem} key={attach_url}>
+      <div className={styles.AttachListItemInner}>
+        <Attach
+          type={attach_type}
+          url={`/resource/${attach_type}/${attach_url}`}
+        />
+        <p>{attach_title}</p>
+      </div>
       {props.isModifying && (
-        <Button
-          ghost
-          icon='close'
-          type='danger'
-          style={{ position: 'absolute', left: 0 }}
+        <Icon
+          className={styles.AttachRemoveIcon}
+          type='delete'
           onClick={() => {
             const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
             props.onStepAttachChange(newAttach, props.stepSequence, 'VIEW');

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Checkbox, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
-import Attach from './Attach';
+import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import { getBase64Async } from '../../utils/getBase64';
@@ -44,18 +44,19 @@ const TaskItem = props => {
     </Upload>
   );
 
-  const renderAttachments = () => props.attach.map(({ attach_type, attach_url }) => (
-    <div key={attach_url}>
-      <Attach
-        type={attach_type}
-        url={`/resource/${attach_type}/${attach_url}`}
-      />
+  const renderAttachments = () => props.attach.map(({ attach_title, attach_type, attach_url }) => (
+    <div className={styles.AttachListItem} key={attach_url}>
+      <div className={styles.AttachListItemInner}>
+        <Attach
+          type={attach_type}
+          url={`/resource/${attach_type}/${attach_url}`}
+        />
+        <p>{attach_title}</p>
+      </div>
       {props.isModifying && (
-        <Button
-          ghost
-          icon='close'
-          type='danger'
-          style={{ position: 'absolute', left: 0 }}
+        <Icon
+          className={styles.AttachRemoveIcon}
+          type='delete'
           onClick={() => {
             const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
             props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence, 'VIEW');

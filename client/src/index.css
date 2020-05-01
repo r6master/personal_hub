@@ -62,3 +62,8 @@
 .ant-select-disabled, .ant-select-selection__choice {
   color: #000000 !important;
 }
+
+.step-attachments .ant-upload-list-item {
+  margin-bottom: 0.5em;
+  width: 20em !important;
+}

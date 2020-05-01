@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import AttachModal from '../Modals/AttachModal';
-import styles from './StepContainer.module.css';
+import styles from './Attach.module.css';
 
 class Attach extends Component {
   constructor(props) {
@@ -34,7 +34,7 @@ class Attach extends Component {
           alt='attachment'
           className={styles.Attach}
           src={this.props.url}
-          style={{ width: 100 }}
+          width={48}
           onClick={() => this.setState({ isVisible: true })}
         />
       );
@@ -45,7 +45,7 @@ class Attach extends Component {
         <video
           autoPlay={false}
           className={styles.Attach}
-          width={100}
+          width={48}
           onClick={() => this.setState({ isVisible: true })}
         >
           <source src={this.props.url} type='video/mp4' />
@@ -56,7 +56,7 @@ class Attach extends Component {
 
   render() {
     return (
-      <>
+      <div style={{ margin: '0 0.5em' }}>
         {this.renderPreview()}
         <AttachModal
           handleOnCancel={this.handleOnCancel}
@@ -64,7 +64,7 @@ class Attach extends Component {
           type={this.props.type}
           url={this.props.url}
         />
-      </>
+      </div>
     );
   }
 }

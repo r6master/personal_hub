@@ -14,7 +14,7 @@ import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
-import Attach from '../StepContainer/Attach';
+import Attach from '../Attach';
 import styles from './JobView.module.css';
 
 const { TextArea } = Input;
@@ -478,25 +478,24 @@ class JobView extends Component {
   }
 
   renderSelectedFiles() {
-    return this.state.selectedFileList.map(({ attach_type, attach_url }) => {
+    return this.state.selectedFileList.map(({ attach_title, attach_type, attach_url }) => {
       if (attach_url) {
         return (
-          <div key={attach_url}>
-            <Attach
-              type={attach_type}
-              url={`/resource/${attach_type}/${attach_url}`}
-            />
-            {this.state.isModifying
-              ? (
-                <Button
-                  ghost
-                  icon='close'
-                  type='danger'
-                  style={{ position: 'absolute', left: 0 }}
-                  onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
-                />
-              )
-              : null}
+          <div className={styles.AttachListItem} key={attach_url}>
+            <div className={styles.AttachListItemInner}>
+              <Attach
+                type={attach_type}
+                url={`/resource/${attach_type}/${attach_url}`}
+              />
+              <p>{attach_title}</p>
+            </div>
+            {this.state.isModifying && (
+              <Icon
+                className={styles.AttachRemoveIcon}
+                type='delete'
+                onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
+              />
+            )}
           </div>
         );
       }
@@ -506,27 +505,23 @@ class JobView extends Component {
   }
 
   renderSelectedWarningFiles() {
-    return this.state.selectedWarningFileList.map(({ attach_type, attach_url }) => {
+    return this.state.selectedWarningFileList.map(({ attach_title, attach_type, attach_url }) => {
       return (
-        <div key={attach_url}>
-          <Attach
-            type={attach_type}
-            url={`/resource/${attach_type}/${attach_url}`}
-          />
-          {this.state.isModifying
-            ? (
-              <Button
-                ghost
-                icon='close'
-                type='danger'
-                style={{ position: 'absolute', left: 0 }}
-                onClick={() => this.setState({
-                  selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url),
-                  isModifyingSteps: true
-                })}
-              />
-            )
-            : null}
+        <div className={styles.AttachListItem} key={attach_url}>
+          <div className={styles.AttachListItemInner}>
+            <Attach
+              type={attach_type}
+              url={`/resource/${attach_type}/${attach_url}`}
+            />
+            <p>{attach_title}</p>
+          </div>
+          {this.state.isModifying && (
+            <Icon
+              className={styles.AttachRemoveIcon}
+              type='delete'
+              onClick={() => this.setState({ isModifyingSteps: true, selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+            />
+          )}
         </div>
       );
     });
