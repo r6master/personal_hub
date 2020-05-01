@@ -463,7 +463,7 @@ class JobCreate extends Component {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     return (
-      <Row className={styles.JobContainer} gutter={24}>
+      <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
           <Breadcrumb className={styles.Breadcrumb}>
             <Breadcrumb.Item>

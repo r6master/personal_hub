@@ -671,7 +671,7 @@ class JobView extends Component {
     }
 
     return (
-      <Row className={styles.JobContainer} gutter={24}>
+      <Row gutter={24}>
         <Col xs={24} sm={24} md={24} lg={6} xl={6}>
           <div className={styles.BreadcrumbContainer}>
             <Breadcrumb className={styles.Breadcrumb}>
