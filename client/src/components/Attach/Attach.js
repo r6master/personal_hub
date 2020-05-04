@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { Icon } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import styles from './Attach.module.css';
 
@@ -12,15 +13,9 @@ class Attach extends Component {
   }
 
   shouldComponentUpdate(nextProps, nextState) {
-    if (this.state.isVisible !== nextState.isVisible) {
-      return true;
-    }
-
-    if (this.props.url !== nextProps.url) {
-      return true;
-    }
-
-    return false;
+    if (this.state.isVisible !== nextState.isVisible) return true;
+    else if (this.props.url !== nextProps.url) return true;
+    else return false;
   }
 
   handleOnCancel() {
@@ -42,21 +37,28 @@ class Attach extends Component {
 
     if (this.props.type.includes('video')) {
       return (
-        <video
-          autoPlay={false}
-          className={styles.Attach}
-          width={48}
+        <Icon
+          className={styles.VideoIcon}
           onClick={() => this.setState({ isVisible: true })}
-        >
-          <source src={this.props.url} type='video/mp4' />
-        </video>
+          type='play-circle'
+        />
+      );
+    }
+
+    if (this.props.type.includes('pdf')) {
+      return (
+        <Icon
+          className={styles.PDFIcon}
+          onClick={() => this.setState({ isVisible: true })}
+          type='file-pdf'
+        />
       );
     }
   }
 
   render() {
     return (
-      <div style={{ margin: '0 0.5em' }}>
+      <div className={styles.AttachContainer}>
         {this.renderPreview()}
         <AttachModal
           handleOnCancel={this.handleOnCancel}

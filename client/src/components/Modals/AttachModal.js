@@ -1,7 +1,9 @@
 import React from 'react';
+import PDFViewer from 'pdf-viewer-reactjs'
 import { Modal } from 'antd';
 
 const AttachModal = props => {
+  const width = props.type && props.type.includes('pdf') ? '50%' : 416;
   const Attach = () => {
     if (props.type.includes('image')) {
       return (
@@ -20,6 +22,12 @@ const AttachModal = props => {
         </video>
       );
     }
+
+    if (props.type.includes('pdf')) {
+      return <PDFViewer document={{ url: props.url }} />;
+    }
+
+    return <h3>Preview is not supported for this file</h3>;
   };
 
   return (
@@ -28,6 +36,7 @@ const AttachModal = props => {
       onCancel={props.handleOnCancel}
       onOk={props.handleOnCancel}
       visible={props.isVisible}
+      width={width}
     >
       <Attach />
     </Modal>
