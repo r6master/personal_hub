@@ -44,18 +44,6 @@
   margin-left: 23px;
 }
 
-.job-attachment-upload .ant-upload.ant-upload-select-picture-card {
-  width: 20em !important;
-  height: 8em !important;
-  background-color: #ffffff;
-}
-
-.attachment-upload .ant-upload.ant-upload-select-picture-card {
-  width: 20em !important;
-  height: 8em !important;
-  background-color: #f2f2f7;
-}
-
 .ant-input-disabled, 
 .ant-input-number-disabled,
 .ant-radio-wrapper-disabled span,
@@ -63,7 +51,8 @@
   color: #000000 !important;
 }
 
-.step-attachments .ant-upload-list-item {
+.step-attachments .ant-upload-list-item,
+.task-attachments .ant-upload-list-item {
   margin-bottom: 0.5em;
-  width: 20em !important;
+  width: 25em !important;
 }

@@ -19,6 +19,7 @@ const TaskItem = props => {
       multiple
       action='/api/job'
       beforeUpload={() => false}
+      className='task-attachments'
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       listType='picture'
       onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}

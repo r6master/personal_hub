@@ -1,9 +1,9 @@
 import React from 'react';
-import PDFViewer from 'pdf-viewer-reactjs'
+import PDFViewer from 'pdf-viewer-reactjs';
 import { Modal } from 'antd';
 
 const AttachModal = props => {
-  const width = props.type && props.type.includes('pdf') ? '50%' : 416;
+  const width = props.type && props.type.includes('pdf') ? '40%' : 416;
   const Attach = () => {
     if (props.type.includes('image')) {
       return (

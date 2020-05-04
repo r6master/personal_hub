@@ -731,6 +731,22 @@ class JobView extends Component {
               )}
             </Form.Item>
             {this.state.jobType === 'REPORT' && this.renderReportType(getFieldDecorator, data)}
+            <Form.Item label='Privacy Level'>
+              {this.props.form.getFieldDecorator('privacy_level', {
+                rules: [{ required: true, message: 'Privacy level is required' }],
+                initialValue: data.privacy_level
+              })(
+                <Select
+                  className={styles.Input}
+                  disabled={!this.state.isModifying}
+                  notFoundContent={null}
+                >
+                  <Option value='PUBLIC'>PUBLIC</Option>
+                  <Option value='COMPANY'>COMPANY</Option>
+                  <Option value='GROUP'>GROUP</Option>
+                </Select>
+              )}
+            </Form.Item>
             <Form.Item label='Attachment'>
               {this.state.isModifying && this.renderUpload()}
               {this.renderSelectedFiles()}
@@ -771,22 +787,6 @@ class JobView extends Component {
           </Form>
         </Col>
         <Col className={styles.MiddleColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
-          <Form.Item label='Privacy Level'>
-            {this.props.form.getFieldDecorator('privacy_level', {
-              rules: [{ required: true, message: 'Privacy level is required' }],
-              initialValue: data.privacy_level
-            })(
-              <Select
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                notFoundContent={null}
-              >
-                <Option value='PUBLIC'>PUBLIC</Option>
-                <Option value='COMPANY'>COMPANY</Option>
-                <Option value='GROUP'>GROUP</Option>
-              </Select>
-            )}
-          </Form.Item>
           <Form.Item label='Tools'>
             <div className={styles.ToolInputContainer}>
               {this.props.form.getFieldDecorator('tools', {
@@ -840,7 +840,9 @@ class JobView extends Component {
                 })}
               />
             </div>
-            {this.renderSelectedTools()}
+            <div className={this.state.selectedTools.length > 0 ? `${styles.SelectedToolsContainer}` : ''}>
+              {this.renderSelectedTools()}
+            </div>
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
