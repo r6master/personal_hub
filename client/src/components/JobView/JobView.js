@@ -11,7 +11,7 @@ import ToolImage from '../ToolImage';
 import AttachModal from '../Modals/AttachModal';
 import { fetchJobData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
-import { getBase64Async } from '../../utils/getBase64';
+import { getBase64Async } from '../../utils/getBase64Async';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import Attach from '../Attach';
@@ -412,6 +412,14 @@ class JobView extends Component {
     this.setState({ isModifyingSteps: true, steps: movedArray });
   }
 
+  async onFilePreview(file) {
+    const preview = await getBase64Async(file);
+    file.thumbUrl = preview;
+    if (file.type.includes('video')) return '/icon/video.png';
+    if (file.type.includes('pdf')) return '/icon/pdf.png';
+    return preview;
+  }
+
   renderModifyBtn() {
     return (
       <Button
@@ -450,9 +458,9 @@ class JobView extends Component {
         listType='picture'
         name='new_job_attachments'
         onChange={({ fileList }) => this.setState({ isModifyingSteps: true, newJobAttachments: fileList })}
-        onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
+        onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
         onRemove={file => this.setState({ newJAttachments: this.state.newJobAttachments.filter(({ uid }) => uid !== file.uid) })}
-        previewFile={async file => await getBase64Async(file)}
+        previewFile={file => this.onFilePreview(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
       </Upload>
@@ -468,9 +476,9 @@ class JobView extends Component {
         listType='picture'
         name='new_warning_attachments'
         onChange={({ fileList }) => this.setState({ isModifyingSteps: true, newWarningAttachments: fileList })}
-        onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
+        onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
         onRemove={file => this.setState({ newWarningAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
-        previewFile={async file => await getBase64Async(file)}
+        previewFile={file => this.onFilePreview(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
       </Upload>

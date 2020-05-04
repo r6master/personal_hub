@@ -5,7 +5,7 @@ import { MdDragHandle } from 'react-icons/md';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskItem from './TaskItem';
-import { getBase64Async } from '../../utils/getBase64';
+import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './StepContainer.module.css';
 
 const { Panel } = Collapse;
@@ -26,16 +26,22 @@ const StepItem = SortableElement(props => {
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       listType='picture'
       onChange={({ fileList }) => props.onStepAttachChange(fileList, props.stepSequence)}
-      onPreview={({ thumbUrl, type }) => {
+      onPreview={({ originFileObj, type }) => {
         setPreviewType(type);
-        setPreviewUrl(thumbUrl);
+        setPreviewUrl(originFileObj.thumbUrl);
         setPreviewModalVisibility(true);
       }}
       onRemove={file => {
         const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
         props.onStepAttachChange(newAttach, props.stepSequence);
       }}
-      previewFile={(async file => await getBase64Async(file))}
+      previewFile={async file => {
+        const preview = await getBase64Async(file);
+        file.thumbUrl = preview;
+        if (file.type.includes('video')) return '/icon/video.png';
+        if (file.type.includes('pdf')) return '/icon/pdf.png';
+        return preview;
+      }}
     >
       <Button
         ghost

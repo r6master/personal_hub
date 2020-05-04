@@ -3,7 +3,7 @@ import { Button, Checkbox, Collapse, Divider, Form, Icon, Input, Radio, Upload }
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
-import { getBase64Async } from '../../utils/getBase64';
+import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
@@ -22,16 +22,22 @@ const TaskItem = props => {
       fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
       listType='picture'
       onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
-      onPreview={({ thumbUrl, type }) => {
+      onPreview={({ originFileObj, type }) => {
         setPreviewType(type);
-        setPreviewUrl(thumbUrl);
+        setPreviewUrl(originFileObj.thumbUrl);
         setPreviewModalVisibility(true);
       }}
       onRemove={file => {
         const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
         props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
       }}
-      previewFile={(async file => await getBase64Async(file))}
+      previewFile={async file => {
+        const preview = await getBase64Async(file);
+        file.thumbUrl = preview;
+        if (file.type.includes('video')) return '/icon/video.png';
+        if (file.type.includes('pdf')) return '/icon/pdf.png';
+        return preview;
+      }}
     >
       <Button
         ghost

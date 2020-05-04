@@ -12,6 +12,7 @@
 /build
 /public/profile/*
 /public/resource/*
+/public/icon/*
 
 # misc
 .DS_Store

@@ -4,7 +4,7 @@ import arrayMove from 'array-move';
 import axios from 'axios';
 import { Breadcrumb, Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
 import { authorizeRequest } from '../../utils/token';
-import { getBase64Async } from '../../utils/getBase64';
+import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
 import StepContainer from '../StepContainer';
 import ToolImage from '../ToolImage';
@@ -341,6 +341,14 @@ class JobCreate extends Component {
     this.setState({ activeStepKey: [], steps: movedArray });
   }
 
+  async onFilePreview(file) {
+    const preview = await getBase64Async(file);
+    file.thumbUrl = preview;
+    if (file.type.includes('video')) return '/icon/video.png';
+    if (file.type.includes('pdf')) return '/icon/pdf.png';
+    return preview;
+  }
+
   renderReportType(getFieldDecorator) {
     return (
       <Form.Item className={styles.FadeIn} label='Report Type'>
@@ -513,9 +521,9 @@ class JobCreate extends Component {
                 fileList={this.state.jobAttachments}
                 listType='picture'
                 onChange={({ fileList }) => this.setState({ jobAttachments: fileList })}
-                onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
+                onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
                 onRemove={file => this.setState({ jobAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
-                previewFile={async file => await getBase64Async(file)}
+                previewFile={file => this.onFilePreview(file)}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>
@@ -638,9 +646,9 @@ class JobCreate extends Component {
                 fileList={this.state.warningAttachments}
                 listType='picture'
                 onChange={({ fileList }) => this.setState({ warningAttachments: fileList })}
-                onPreview={({ thumbUrl, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: thumbUrl })}
+                onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
                 onRemove={file => this.setState({ warningAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
-                previewFile={async file => await getBase64Async(file)}
+                previewFile={file => this.onFilePreview(file)}
               >
                 <Button icon='upload'>Upload</Button>
               </Upload>

@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { Icon } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import styles from './Attach.module.css';
 
@@ -37,20 +36,24 @@ class Attach extends Component {
 
     if (this.props.type.includes('video')) {
       return (
-        <Icon
-          className={styles.VideoIcon}
+        <img
+          alt='video-preview'
+          className={styles.Attach}
+          src='/icon/video.png'
+          width={48}
           onClick={() => this.setState({ isVisible: true })}
-          type='play-circle'
         />
       );
     }
 
     if (this.props.type.includes('pdf')) {
       return (
-        <Icon
-          className={styles.PDFIcon}
+        <img
+          alt='pdf-preview'
+          className={styles.Attach}
+          src='/icon/pdf.png'
+          width={48}
           onClick={() => this.setState({ isVisible: true })}
-          type='file-pdf'
         />
       );
     }
