@@ -2,4 +2,5 @@
   width: 50px !important;
   margin-right: 1em;
   cursor: pointer;
+  mix-blend-mode: multiply;
 }
