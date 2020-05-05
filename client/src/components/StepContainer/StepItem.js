@@ -94,7 +94,7 @@ const StepItem = SortableElement(props => {
       actions={actions}
       attach={attach}
       description={description}
-      key={i}
+      key={sequence}
       newAttach={newAttach}
       taskSequence={sequence}
       tasks={props.tasks}

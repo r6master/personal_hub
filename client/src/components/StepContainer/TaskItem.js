@@ -141,7 +141,7 @@ const TaskItem = props => {
         {...props}
         actionIndex={i}
         actionSequence={sequence}
-        key={i}
+        key={sequence}
         title={title}
       />
     </div>

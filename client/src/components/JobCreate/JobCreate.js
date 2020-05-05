@@ -20,7 +20,6 @@ class JobCreate extends Component {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
       isSubmitting: false,
-      isUploading: false,
       jobAttachments: [],
       jobType: 'GUIDE',
       previewModalVisible: false,
@@ -139,14 +138,6 @@ class JobCreate extends Component {
 
   onPreviewModalCancel() {
     this.setState({ previewModalVisible: false });
-  }
-
-  onUploadStart() {
-    this.setState({ isUploading: true });
-  }
-
-  onUploadEnd() {
-    this.setState({ isUploading: false });
   }
 
   onStepAdd(index) {
@@ -459,8 +450,6 @@ class JobCreate extends Component {
           onTaskActionDelete={this.onTaskActionDelete}
           onTaskActionInputChange={this.onTaskActionInputChange}
           onTaskInputChange={this.onTaskInputChange}
-          onUploadStart={this.onUploadStart}
-          onUploadEnd={this.onUploadEnd}
           steps={this.state.steps}
           type='CREATE'
         />
@@ -531,7 +520,7 @@ class JobCreate extends Component {
             <div>
               <Button
                 className={styles.SaveBtn}
-                disabled={!isFieldsTouched() || this.state.isUploading}
+                disabled={!isFieldsTouched()}
                 htmlType='submit'
                 icon='save'
                 loading={this.state.isSubmitting}

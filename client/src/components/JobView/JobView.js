@@ -26,12 +26,10 @@ class JobView extends Component {
     this.state = {
       activeStepKey: ['1'],
       activeTaskKey: ['1'],
-      attachments: [],
       isSubmitting: false,
       isFetching: false,
       isModifying: false,
       isModifyingSteps: false,
-      isUploading: false,
       jobNotFound: false,
       jobType: null,
       newJobAttachments: [],
@@ -64,8 +62,6 @@ class JobView extends Component {
     this.onStepInputChange = this.onStepInputChange.bind(this);
     this.onTaskInputChange = this.onTaskInputChange.bind(this);
     this.onTaskActionInputChange = this.onTaskActionInputChange.bind(this);
-    this.onUploadStart = this.onUploadStart.bind(this);
-    this.onUploadEnd = this.onUploadEnd.bind(this);
   }
 
   async componentDidMount() {
@@ -170,14 +166,6 @@ class JobView extends Component {
 
   onPreviewModalCancel() {
     this.setState({ previewModalVisible: false });
-  }
-
-  onUploadStart() {
-    this.setState({ isUploading: true });
-  }
-
-  onUploadEnd() {
-    this.setState({ isUploading: false });
   }
 
   onStepAdd(index) {
@@ -618,7 +606,6 @@ class JobView extends Component {
           activeStepKey={this.state.activeStepKey}
           activeTaskKey={this.state.activeTaskKey}
           distance={2}
-          getFieldDecorator={this.props.form.getFieldDecorator}
           helperClass='is-dragging'
           isModifying={this.state.isModifying}
           lockAxis='y'
@@ -637,8 +624,6 @@ class JobView extends Component {
           onTaskActionDelete={this.onTaskActionDelete}
           onTaskActionInputChange={this.onTaskActionInputChange}
           onTaskInputChange={this.onTaskInputChange}
-          onUploadStart={this.onUploadStart}
-          onUploadEnd={this.onUploadEnd}
           steps={this.state.steps}
           type='VIEW'
         />
@@ -754,7 +739,7 @@ class JobView extends Component {
             <Form.Item>
               <Button
                 className={styles.SaveButton}
-                disabled={(!isFieldsTouched() && !this.state.isModifyingSteps) || this.state.isUploading}
+                disabled={(!isFieldsTouched() && !this.state.isModifyingSteps)}
                 htmlType='submit'
                 icon='save'
                 loading={this.state.isSubmitting}
