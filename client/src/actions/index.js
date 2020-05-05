@@ -149,6 +149,10 @@ export const fetchStepsData = data => ({
   payload: data
 });
 
+export const resetStepsData = () => ({
+  type: types.RESET_STEPS_DATA
+});
+
 export const addStep = index => ({
   type: types.ADD_STEP,
   payload: index
@@ -259,4 +263,9 @@ export const collapseAllPanels = () => ({
 export const expandAllPanels = keys => ({
   type: types.EXPAND_ALL_PANELS,
   payload: keys
+});
+
+export const sortSteps = data => ({
+  type: types.SORT_STEPS,
+  payload: data
 });

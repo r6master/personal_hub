@@ -49,10 +49,7 @@ class StepItem extends Component {
         className='step-attachments'
         fileList={this.props.type === 'VIEW' ? this.props.newAttach : this.props.attach}
         listType='picture'
-        onChange={({ fileList }) => {
-          // this.props.onStepAttachChange(fileList, this.props.stepSequence);
-          this.props.changeStepAttach(fileList, this.props.stepSequence);
-        }}
+        onChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence)}
         onPreview={({ originFileObj, type }) => {
           this.onSetPreviewType(type);
           this.onSetPreviewUrl(originFileObj.thumbUrl);
@@ -60,7 +57,6 @@ class StepItem extends Component {
         }}
         onRemove={file => {
           const newAttach = this.props.type === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
-          // this.props.onStepAttachChange(newAttach, this.props.stepSequence);
           this.props.changeStepAttach(newAttach, this.props.stepSequence);
         }}
         previewFile={async file => {
@@ -99,7 +95,6 @@ class StepItem extends Component {
             type='delete'
             onClick={() => {
               const newAttach = this.props.attach.filter(({ uid }) => uid !== attach_url);
-              // this.props.onStepAttachChange(newAttach, this.props.stepSequence, 'VIEW');
               this.props.changeStepAttach(newAttach, this.props.stepSequence, 'VIEW');
             }}
           />
@@ -115,10 +110,7 @@ class StepItem extends Component {
         ghost
         icon='plus'
         type='primary'
-        onClick={() => {
-          // this.props.onTaskAdd(this.props.stepSequence, 0);
-          this.props.addTask(this.props.stepSequence, 0);
-        }}
+        onClick={() => this.props.addTask(this.props.stepSequence, 0)}
       >
         Add Task
       </Button>
@@ -159,7 +151,6 @@ class StepItem extends Component {
               size='small'
               onClick={e => {
                 e.stopPropagation();
-                // this.props.onStepAdd();
                 this.props.addStep(this.props.stepIndex)
               }}
             />
@@ -172,7 +163,6 @@ class StepItem extends Component {
               type='danger'
               onClick={e => {
                 e.stopPropagation();
-                // this.props.onStepDelete();
                 this.props.deleteStep(this.props.stepIndex)
               }}
             />
@@ -183,10 +173,7 @@ class StepItem extends Component {
           <Input
             className={styles.Input}
             disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-            onChange={(e) => {
-              // this.props.onStepInputChange('title', e.target.value, this.props.stepSequence);
-              this.props.changeStepInput('title', e.target.value, this.props.stepSequence);
-            }}
+            onChange={(e) => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
             value={this.props.title}
           />
         </Form.Item>
@@ -194,10 +181,7 @@ class StepItem extends Component {
           <TextArea
             className={styles.Input}
             disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-            onChange={e => {
-              // this.props.onStepInputChange('description', e.target.value, this.props.stepSequence);
-              this.props.changeStepInput('description', e.target.value, this.props.stepSequence);
-            }}
+            onChange={e => this.props.changeStepInput('description', e.target.value, this.props.stepSequence)}
             value={this.props.description}
           />
         </Form.Item>
@@ -207,10 +191,7 @@ class StepItem extends Component {
             disabled={this.props.type === 'VIEW' && !this.props.isModifying}
             min={0}
             max={100}
-            onChange={value => {
-              // this.props.onStepInputChange('expected_time', value, this.props.stepSequence);
-              this.props.changeStepInput('expected_time', value, this.props.stepSequence);
-            }}
+            onChange={value => this.props.changeStepInput('expected_time', value, this.props.stepSequence)}
             onFocus={e => e.target.select()}
             value={this.props.expectedTime}
           />

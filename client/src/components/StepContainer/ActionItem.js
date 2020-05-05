@@ -12,10 +12,7 @@ class ActionItem extends Component {
           className={styles.ActionInput}
           disabled={this.props.type === 'VIEW' && !this.props.isModifying}
           value={this.props.title}
-          onChange={e => {
-            // this.props.onTaskActionInputChange(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence);
-            this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence);
-          }}
+          onChange={e => this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence)}
         />
         {(this.props.type === 'CREATE' || (this.props.type === 'VIEW' && this.props.isModifying)) && (
           <div className={styles.ActionBtns}>
@@ -26,10 +23,7 @@ class ActionItem extends Component {
               shape='circle'
               size='small'
               type='primary'
-              onClick={() => {
-                // this.props.onTaskActionAdd(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence);
-                this.props.addAction(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence);
-              }}
+              onClick={() => this.props.addAction(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence)}
             />
             <Button
               ghost
@@ -37,10 +31,7 @@ class ActionItem extends Component {
               shape='circle'
               size='small'
               type='danger'
-              onClick={() => {
-                // this.props.onTaskActionDelete(this.props.stepSequence, this.props.taskSequence, this.props.actionIndex);
-                this.props.deleteAction(this.props.stepSequence, this.props.taskSequence, this.props.actionIndex);
-              }}
+              onClick={() => this.props.deleteAction(this.props.stepSequence, this.props.taskSequence, this.props.actionIndex)}
             />
           </div>
         )}

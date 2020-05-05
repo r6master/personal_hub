@@ -1,5 +1,6 @@
 import {
   FETCH_STEPS_DATA_SUCCESS,
+  RESET_STEPS_DATA,
   ADD_STEP,
   DELETE_STEP,
   ADD_TASK,
@@ -10,7 +11,8 @@ import {
   CHANGE_STEP_INPUT,
   CHANGE_TASK_ATTACH,
   CHANGE_TASK_INPUT,
-  CHANGE_ACTION_INPUT
+  CHANGE_ACTION_INPUT,
+  SORT_STEPS
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -24,6 +26,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
         ...state,
         data: payload
       };
+    case RESET_STEPS_DATA:
+      return INITIAL_STATE;
     case ADD_STEP:
       return {
         ...state,
@@ -202,6 +206,11 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
               : task)
           }
           : step)
+      };
+    case SORT_STEPS:
+      return {
+        ...state,
+        data: payload
       };
     default:
       return state;

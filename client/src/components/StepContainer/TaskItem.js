@@ -45,10 +45,7 @@ class TaskItem extends Component {
         className='task-attachments'
         fileList={this.props.type === 'VIEW' ? this.props.newAttach : this.props.attach}
         listType='picture'
-        onChange={({ fileList }) => {
-          // this.props.onTaskAttachChange(fileList, this.props.taskSequence, this.props.stepSequence);
-          this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence);
-        }}
+        onChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence)}
         onPreview={({ originFileObj, type }) => {
           this.onSetPreviewType(type);
           this.onSetPreviewUrl(originFileObj.thumbUrl);
@@ -56,7 +53,6 @@ class TaskItem extends Component {
         }}
         onRemove={file => {
           const newAttach = this.props.type === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
-          // this.props.onTaskAttachChange(newAttach, this.props.taskSequence, this.props.stepSequence);
           this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence);
         }}
         previewFile={async file => {
@@ -95,7 +91,6 @@ class TaskItem extends Component {
             type='delete'
             onClick={() => {
               const newAttach = this.props.attach.filter(({ uid }) => uid !== attach_url);
-              // this.props.onTaskAttachChange(newAttach, this.props.taskSequence, this.props.stepSequence, 'VIEW');
               this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence, 'VIEW');
             }}
           />
@@ -111,10 +106,7 @@ class TaskItem extends Component {
         ghost
         icon='plus'
         type='primary'
-        onClick={() => {
-          // this.props.onTaskActionAdd(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-        }}
+        onClick={() => this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0)}
       >
         Add Action
       </Button>
@@ -127,10 +119,7 @@ class TaskItem extends Component {
         <Radio.Group
           disabled={this.props.type === 'VIEW' && !this.props.isModifying}
           value={this.props.taskType}
-          onChange={e => {
-            // this.props.onTaskInputChange('type', e.target.value, this.props.taskSequence, this.props.stepSequence);
-            this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence);
-          }}
+          onChange={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
         >
           <Radio value='CHECK'>Check</Radio>
           <Radio value='RADIO'>Radio</Radio>
@@ -214,7 +203,6 @@ class TaskItem extends Component {
                 type='primary'
                 onClick={e => {
                   e.stopPropagation();
-                  // this.props.onTaskAdd(this.props.stepSequence, this.props.taskSequence);
                   this.props.addTask(this.props.stepSequence, this.props.taskSequence);
                 }}
               />
@@ -227,7 +215,6 @@ class TaskItem extends Component {
                 type='danger'
                 onClick={e => {
                   e.stopPropagation();
-                  // this.props.onTaskDelete(this.props.stepSequence, this.props.taskIndex);
                   this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
                 }}
               />
@@ -238,10 +225,7 @@ class TaskItem extends Component {
             <Input
               className={styles.Input}
               disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-              onChange={e => {
-                // this.props.onTaskInputChange('title', e.target.value, this.props.taskSequence, this.props.stepSequence);
-                this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence);
-              }}
+              onChange={e => this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.title}
             />
           </Form.Item>
@@ -249,10 +233,7 @@ class TaskItem extends Component {
             <TextArea
               className={styles.Input}
               disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-              onChange={e => {
-                // this.props.onTaskInputChange('description', e.target.value, this.props.taskSequence, this.props.stepSequence);
-                this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence);
-              }}
+              onChange={e => this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.description}
             />
           </Form.Item>

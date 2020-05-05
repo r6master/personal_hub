@@ -1,4 +1,4 @@
-import { SET_ACTIVE_STEP_PANEL_KEY, SET_ACTIVE_TASK_PANEL_KEY, COLLAPSE_ALL_PANELS, EXPAND_ALL_PANELS } from '../actions/types';
+import { SET_ACTIVE_STEP_PANEL_KEY, SET_ACTIVE_TASK_PANEL_KEY, COLLAPSE_ALL_PANELS, EXPAND_ALL_PANELS, RESET_STEPS_DATA } from '../actions/types';
 
 const INITIAL_STATE = {
   steps: ['1'],
@@ -29,6 +29,8 @@ function activePanelReducer(state = INITIAL_STATE, { type, payload }) {
         steps: payload.steps,
         tasks: payload.tasks
       };
+    case RESET_STEPS_DATA:
+      return INITIAL_STATE;
     default:
       return state;
   };

@@ -9,7 +9,7 @@ import StepContainer from '../StepContainer';
 import Loader from '../Loader';
 import ToolImage from '../ToolImage';
 import AttachModal from '../Modals/AttachModal';
-import { addStep, fetchJobData, fetchStepsData, setActiveStepKey, setActiveTaskKey } from '../../actions';
+import { addStep, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import checkModules from '../../utils/checkModules';
@@ -45,17 +45,6 @@ class JobView extends Component {
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
-    this.onStepAdd = this.onStepAdd.bind(this);
-    this.onStepDelete = this.onStepDelete.bind(this);
-    this.onStepAttachChange = this.onStepAttachChange.bind(this);
-    this.onTaskAttachChange = this.onTaskAttachChange.bind(this);
-    this.onTaskAdd = this.onTaskAdd.bind(this);
-    this.onTaskDelete = this.onTaskDelete.bind(this);
-    this.onTaskActionAdd = this.onTaskActionAdd.bind(this);
-    this.onTaskActionDelete = this.onTaskActionDelete.bind(this);
-    this.onStepInputChange = this.onStepInputChange.bind(this);
-    this.onTaskInputChange = this.onTaskInputChange.bind(this);
-    this.onTaskActionInputChange = this.onTaskActionInputChange.bind(this);
   }
 
   async componentDidMount() {
@@ -75,7 +64,6 @@ class JobView extends Component {
         selectedFileList: currentJob.payload.attach,
         selectedTools: currentJob.payload.selected_tools,
         selectedWarningFileList: currentJob.payload.warning.attach,
-        steps: currentJob.payload.steps
       });
     } else {
       this.setState({ jobNotFound: true });
@@ -84,12 +72,17 @@ class JobView extends Component {
     this.setState({ isFetching: false, tools: tools.data });
   }
 
+  componentWillMount() {
+    this.props.resetStepsData();
+  }
+
   onFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { newJobAttachments, newWarningAttachments, selectedFileList, selectedTools, selectedWarningFileList, steps } = this.state;
+        const { newJobAttachments, newWarningAttachments, selectedFileList, selectedTools, selectedWarningFileList } = this.state;
+        const { data: steps } = this.props.steps;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
@@ -163,217 +156,17 @@ class JobView extends Component {
     this.setState({ previewModalVisible: false });
   }
 
-  onStepAdd(index) {
-    this.props.setActiveStepKey([`${index + 2}`]);
-    this.setState({
-      isModifyingSteps: true,
-      steps: [
-        ...this.state.steps.slice(0, index + 1),
-        { sequence: index + 2, title: '', description: '', tasks: [], attach: [], newAttach: [], expected_time: 0 },
-        ...this.state.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(index + 1)
-      ]
-    });
-  }
-
-  onStepDelete(index) {
-    this.setState({
-      isModifyingSteps: true,
-      steps: [
-        ...this.state.steps.slice(0, index),
-        ...this.state.steps.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(index + 1)
-      ]
-    });
-  }
-
-  onTaskAdd(stepSequence, index) {
-    this.props.setActiveTaskKey([`${index + 1}`]);
-    this.setState({
-      isModifyingSteps: true,
-      steps: this.state.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: [
-            ...step.tasks.slice(0, index),
-            { sequence: index + 1, title: '', description: '', attach: [], newAttach: [], type: 'NONE', actions: [] },
-            ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(index)
-          ]
-        }
-        : step)
-    });
-  }
-
-  onTaskDelete(stepSequence, index) {
-    this.setState({
-      isModifyingSteps: true,
-      steps: this.state.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: [
-            ...step.tasks.slice(0, index),
-            ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 1 })).slice(index + 1)
-          ]
-        }
-        : step)
-    });
-  }
-
-  onTaskActionAdd(stepSequence, taskSequence, index) {
-    this.setState({
-      isModifyingSteps: true,
-      steps: this.state.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: step.tasks.map(task => task.sequence === taskSequence
-            ? {
-              ...task,
-              actions: [
-                ...task.actions.slice(0, index),
-                { taskSequence: task.sequence, title: '', description: '', sequence: index + 1 },
-                ...task.actions.map(action => ({ ...action, sequence: action.sequence + 1 })).slice(index)
-              ],
-              type: [...task.actions].length === 0 ? 'CHECK' : task.type
-            } : task)
-        }
-        : step)
-    });
-  }
-
-  onTaskActionDelete(stepSequence, taskSequence, index) {
-    this.setState({
-      isModifyingSteps: true,
-      steps: this.state.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: step.tasks.map(task => task.sequence === taskSequence
-            ? {
-              ...task,
-              actions: [
-                ...task.actions.slice(0, index),
-                ...task.actions.map(action => ({ ...action, sequence: action.sequence - 1 })).slice(index + 1)
-              ],
-              type: [...task.actions].length === 1 ? 'NONE' : task.type
-            } : task)
-        }
-        : step)
-    });
-  }
-
-  onStepInputChange(type, value, sequence) {
-    this.setState({
-      isModifyingSteps: true,
-      steps: this.state.steps.map(step => step.sequence === sequence
-        ? {
-          ...step,
-          [type]: value
-        }
-        : step)
-    });
-  }
-
-  onTaskInputChange(type, value, taskSequence, stepSequence) {
-    this.setState({
-      isModifyingSteps: true,
-      steps: this.state.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: [...step.tasks].map(task => task.sequence === taskSequence
-            ? {
-              ...task,
-              [type]: value
-            }
-            : task)
-        }
-        : step)
-    });
-  }
-
-  onTaskActionInputChange(value, actionSequence, taskSequence, stepSequence) {
-    this.setState({
-      isModifyingSteps: true,
-      steps: this.state.steps.map(step => step.sequence === stepSequence
-        ? {
-          ...step,
-          tasks: [...step.tasks].map(task => task.sequence === taskSequence
-            ? {
-              ...task,
-              actions: [...task.actions].map(action => action.sequence === actionSequence
-                ? {
-                  ...action,
-                  title: value
-                }
-                : action)
-            }
-            : task)
-        }
-        : step)
-    });
-  }
-
-  onStepAttachChange(fileList, sequence, type) {
-    if (type === 'VIEW') {
-      this.setState({
-        isModifyingSteps: true,
-        steps: this.state.steps.map(step => step.sequence === sequence
-          ? {
-            ...step,
-            attach: fileList
-          }
-          : step)
-      });
-    } else {
-      this.setState({
-        isModifyingSteps: true,
-        steps: this.state.steps.map(step => step.sequence === sequence
-          ? {
-            ...step,
-            newAttach: fileList
-          }
-          : step)
-      });
-    }
-  }
-
-  onTaskAttachChange(fileList, taskSequence, stepSequence, type) {
-    if (type === 'VIEW') {
-      this.setState({
-        isModifyingSteps: true,
-        steps: this.state.steps.map(step => step.sequence === stepSequence
-          ? {
-            ...step,
-            tasks: step.tasks.map(task => task.sequence === taskSequence
-              ? {
-                ...task,
-                attach: fileList
-              }
-              : task)
-          }
-          : step)
-      });
-    } else {
-      this.setState({
-        isModifyingSteps: true,
-        steps: this.state.steps.map(step => step.sequence === stepSequence
-          ? {
-            ...step,
-            tasks: step.tasks.map(task => task.sequence === taskSequence
-              ? {
-                ...task,
-                newAttach: fileList
-              }
-              : task)
-          }
-          : step)
-      });
-    }
-  }
-
   onSortStart() {
-    this.setState({ activeStepKey: [] });
+    console.log('sort start')
+    this.props.setActiveStepKey([]);
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    const movedArray = arrayMove(this.state.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
-    this.setState({ isModifyingSteps: true, steps: movedArray });
+    console.log('sort end')
+    const movedArray = arrayMove(this.props.steps.data, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    console.log(movedArray)
+    this.props.sortSteps(movedArray);
+    this.setState({ isModifyingSteps: true });
   }
 
   async onFilePreview(file) {
@@ -557,10 +350,7 @@ class JobView extends Component {
     return (
       <Button
         icon='plus'
-        onClick={() => {
-          this.onStepAdd(-1);
-          this.props.addStep(-1);
-        }}
+        onClick={() => this.props.addStep(-1)}
       >
         Add Step
       </Button>
@@ -577,18 +367,6 @@ class JobView extends Component {
         lockAxis='y'
         onSortStart={this.onSortStart}
         onSortEnd={this.onSortEnd}
-        // onStepAdd={this.onStepAdd}
-        // onStepDelete={this.onStepDelete}
-        // onStepAttachChange={this.onStepAttachChange}
-        // onStepInputChange={this.onStepInputChange}
-        // onTaskAttachChange={this.onTaskAttachChange}
-        // onTaskAdd={this.onTaskAdd}
-        // onTaskDelete={this.onTaskDelete}
-        // onTaskActionAdd={this.onTaskActionAdd}
-        // onTaskActionDelete={this.onTaskActionDelete}
-        // onTaskActionInputChange={this.onTaskActionInputChange}
-        // onTaskInputChange={this.onTaskInputChange}
-        steps={this.state.steps}
         type='VIEW'
       />
     );
@@ -632,9 +410,9 @@ class JobView extends Component {
               <Breadcrumb.Item>
                 <Icon type='file' /> {data.id}
                 <Divider type='vertical' />
-                <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
-              <Divider type='vertical' />
-                <Icon type='unordered-list' /> Steps: {this.state.steps.length}
+                <Icon type='clock-circle' /> {this.props.steps.data.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
+                <Divider type='vertical' />
+                <Icon type='unordered-list' /> Steps: {this.props.steps.data.length}
               </Breadcrumb.Item>
             </Breadcrumb>
             {!this.state.isModifying && this.renderModifyBtn()}
@@ -850,5 +628,5 @@ function mapStateToProps({ job_data, steps }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, fetchJobData, fetchStepsData, setActiveStepKey, setActiveTaskKey })
+  connect(mapStateToProps, { addStep, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps })
 )(Form.create({ name: 'job-modify' })(JobView));

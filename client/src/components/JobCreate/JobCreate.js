@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Breadcrumb, Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
-import { setActiveStepKey, setActiveTaskKey } from '../../actions';
+import { addStep, resetStepsData, setActiveStepKey, setActiveTaskKey } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
@@ -49,6 +49,10 @@ class JobCreate extends Component {
   async componentDidMount() {
     const request = await axios.get('/api/tools', authorizeRequest());
     this.setState({ tools: request.data });
+  }
+
+  componentWillMount() {
+    this.props.resetStepsData();
   }
 
   onFormSubmit(e) {
@@ -379,7 +383,14 @@ class JobCreate extends Component {
   }
 
   renderAddStepsBtn() {
-    return <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button>;
+    return (
+      <Button
+        icon='plus'
+        onClick={() => this.props.addStep(-1)}
+      >
+        Add Step
+      </Button>
+    );
   }
 
   renderStepsContainer() {
@@ -416,9 +427,9 @@ class JobCreate extends Component {
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
           <Breadcrumb className={styles.Breadcrumb}>
             <Breadcrumb.Item>
-              <Icon type='clock-circle' /> {this.state.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
+              <Icon type='clock-circle' /> {this.props.steps.data.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
               <Divider type='vertical' />
-              <Icon type='unordered-list' /> Steps: {this.state.steps.length}
+              <Icon type='unordered-list' /> Steps: {this.props.steps.data.length}
             </Breadcrumb.Item>
           </Breadcrumb>
           <Form onSubmit={this.onFormSubmit}>
@@ -596,8 +607,8 @@ class JobCreate extends Component {
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {this.state.steps.length === 0 ? this.renderAddStepsBtn() : null}
-          {this.state.steps.length > 0 ? this.renderStepsContainer() : null}
+          {this.props.steps.data.length === 0 && this.renderAddStepsBtn()}
+          {this.props.steps.data.length > 0 && this.renderStepsContainer()}
         </Col>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
@@ -610,10 +621,11 @@ class JobCreate extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user, steps }) {
   return {
-    current_user
+    current_user,
+    steps
   };
 }
 
-export default connect(mapStateToProps, { setActiveStepKey, setActiveTaskKey })(Form.create({ name: 'job-create' })(JobCreate));
+export default connect(mapStateToProps, { addStep, resetStepsData, setActiveStepKey, setActiveTaskKey })(Form.create({ name: 'job-create' })(JobCreate));
