@@ -9,7 +9,7 @@ import StepContainer from '../StepContainer';
 import Loader from '../Loader';
 import ToolImage from '../ToolImage';
 import AttachModal from '../Modals/AttachModal';
-import { fetchJobData, setActiveStepKey, setActiveTaskKey } from '../../actions';
+import { addStep, fetchJobData, fetchStepsData, setActiveStepKey, setActiveTaskKey } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import checkModules from '../../utils/checkModules';
@@ -61,6 +61,7 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
+    await this.props.fetchStepsData(currentJob.payload.steps);
     const tools = await axios.get('/api/tools', authorizeRequest());
 
     if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
@@ -553,7 +554,17 @@ class JobView extends Component {
   }
 
   renderAddStepsBtn() {
-    return <Button icon='plus' onClick={() => this.onStepAdd(-1)}>Add Step</Button>;
+    return (
+      <Button
+        icon='plus'
+        onClick={() => {
+          this.onStepAdd(-1);
+          this.props.addStep(-1);
+        }}
+      >
+        Add Step
+      </Button>
+    );
   }
 
   renderStepsContainer() {
@@ -566,17 +577,17 @@ class JobView extends Component {
         lockAxis='y'
         onSortStart={this.onSortStart}
         onSortEnd={this.onSortEnd}
-        onStepAdd={this.onStepAdd}
-        onStepDelete={this.onStepDelete}
-        onStepAttachChange={this.onStepAttachChange}
-        onStepInputChange={this.onStepInputChange}
-        onTaskAttachChange={this.onTaskAttachChange}
-        onTaskAdd={this.onTaskAdd}
-        onTaskDelete={this.onTaskDelete}
-        onTaskActionAdd={this.onTaskActionAdd}
-        onTaskActionDelete={this.onTaskActionDelete}
-        onTaskActionInputChange={this.onTaskActionInputChange}
-        onTaskInputChange={this.onTaskInputChange}
+        // onStepAdd={this.onStepAdd}
+        // onStepDelete={this.onStepDelete}
+        // onStepAttachChange={this.onStepAttachChange}
+        // onStepInputChange={this.onStepInputChange}
+        // onTaskAttachChange={this.onTaskAttachChange}
+        // onTaskAdd={this.onTaskAdd}
+        // onTaskDelete={this.onTaskDelete}
+        // onTaskActionAdd={this.onTaskActionAdd}
+        // onTaskActionDelete={this.onTaskActionDelete}
+        // onTaskActionInputChange={this.onTaskActionInputChange}
+        // onTaskInputChange={this.onTaskInputChange}
         steps={this.state.steps}
         type='VIEW'
       />
@@ -815,8 +826,8 @@ class JobView extends Component {
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {(this.state.isModifying && this.state.steps.length === 0) && this.renderAddStepsBtn()}
-          {this.state.steps.length > 0 && this.renderStepsContainer()}
+          {(this.state.isModifying && this.props.steps.data.length === 0) && this.renderAddStepsBtn()}
+          {this.props.steps.data.length > 0 && this.renderStepsContainer()}
         </Col>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
@@ -829,14 +840,15 @@ class JobView extends Component {
   }
 }
 
-function mapStateToProps({ job_data }) {
+function mapStateToProps({ job_data, steps }) {
   return {
-    job_data
+    job_data,
+    steps
   };
 }
 
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { fetchJobData, setActiveStepKey, setActiveTaskKey })
+  connect(mapStateToProps, { addStep, fetchJobData, fetchStepsData, setActiveStepKey, setActiveTaskKey })
 )(Form.create({ name: 'job-modify' })(JobView));

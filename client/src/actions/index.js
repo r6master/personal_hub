@@ -144,6 +144,103 @@ export const resetJobData = () => ({
   type: types.RESET_JOB_DATA
 });
 
+export const fetchStepsData = data => ({
+  type: types.FETCH_STEPS_DATA_SUCCESS,
+  payload: data
+});
+
+export const addStep = index => ({
+  type: types.ADD_STEP,
+  payload: index
+});
+
+export const deleteStep = index => ({
+  type: types.DELETE_STEP,
+  payload: index
+});
+
+export const addTask = (stepSequence, taskSequence) => ({
+  type: types.ADD_TASK,
+  payload: {
+    stepSequence,
+    taskSequence
+  }
+});
+
+export const deleteTask = (stepSequence, taskIndex) => ({
+  type: types.DELETE_TASK,
+  payload: {
+    stepSequence,
+    taskIndex
+  }
+});
+
+export const addAction = (stepSequence, taskSequence, index) => ({
+  type: types.ADD_ACTION,
+  payload: {
+    stepSequence,
+    taskSequence,
+    actionIndex: index,
+  }
+});
+
+export const deleteAction = (stepSequence, taskSequence, index) => ({
+  type: types.DELETE_ACTION,
+  payload: {
+    stepSequence,
+    taskSequence,
+    actionIndex: index,
+  }
+});
+
+export const changeStepAttach = (fileList, sequence, type) => ({
+  type: types.CHANGE_STEP_ATTACH,
+  payload: {
+    fileList,
+    sequence,
+    type
+  }
+});
+
+export const changeStepInput = (type, value, sequence) => ({
+  type: types.CHANGE_STEP_INPUT,
+  payload: {
+    sequence,
+    type,
+    value
+  }
+});
+
+export const changeTaskAttach = (fileList, taskSequence, stepSequence, type) => ({
+  type: types.CHANGE_TASK_ATTACH,
+  payload: {
+    fileList,
+    taskSequence,
+    stepSequence,
+    type
+  }
+});
+
+export const changeTaskInput = (type, value, taskSequence, stepSequence) => ({
+  type: types.CHANGE_TASK_INPUT,
+  payload: {
+    stepSequence,
+    taskSequence,
+    type,
+    value
+  }
+});
+
+export const changeActionInput = (value, actionSequence, taskSequence, stepSequence) => ({
+  type: types.CHANGE_ACTION_INPUT,
+  payload: {
+    actionSequence,
+    taskSequence,
+    stepSequence,
+    value
+  }
+});
+
 export const setActiveStepKey = keys => ({
   type: types.SET_ACTIVE_STEP_PANEL_KEY,
   payload: keys

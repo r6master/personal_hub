@@ -16,8 +16,8 @@ class StepContainer extends Component {
             icon='plus'
             size='small'
             onClick={() => this.props.expandAllPanels({
-              steps: this.props.steps.map(({ sequence }) => sequence),
-              tasks: Array.from(new Set(this.props.steps.map(({ tasks }) => tasks.map(({ sequence }) => sequence)).reduce((acc, curr) => acc.concat(curr), [])))
+              steps: this.props.steps.data.map(({ sequence }) => sequence),
+              tasks: Array.from(new Set(this.props.steps.data.map(({ tasks }) => tasks.map(({ sequence }) => sequence)).reduce((acc, curr) => acc.concat(curr), [])))
             })}
           >
             Expand All
@@ -35,20 +35,23 @@ class StepContainer extends Component {
           className={styles.Collapse}
           onChange={this.props.setActiveStepKey}
         >
-          {this.props.steps.map(({ attach, description, expected_time, newAttach, sequence, tasks, title }, i) => (
+          {this.props.steps.data.map(({ attach, description, expected_time, newAttach, sequence, tasks, title }, i) => (
             <StepItem
-              {...this.props}
+              // {...this.props}
               attach={attach}
               description={description}
               expectedTime={expected_time}
               index={i}
+              isModifying={this.props.isModifying}
               key={sequence}
               newAttach={newAttach}
+              stepIndex={i}
               stepSequence={sequence}
               tasks={tasks}
               title={title}
-              onStepAdd={() => this.props.onStepAdd(i)}
-              onStepDelete={() => this.props.onStepDelete(i)}
+              type={this.props.type}
+            // onStepAdd={() => this.props.onStepAdd(i)}
+            // onStepDelete={() => this.props.onStepDelete(i)}
             />
           ))}
         </Collapse>
@@ -57,9 +60,10 @@ class StepContainer extends Component {
   }
 }
 
-function mapStateToProps({ active_panel }) {
+function mapStateToProps({ active_panel, steps }) {
   return {
-    active_panel
+    active_panel,
+    steps
   };
 };
 

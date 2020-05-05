@@ -10,6 +10,7 @@ import jobDataReducer from './job_data_reducer';
 import jobListReducer from './job_list_reducer';
 import modulesReducer from './modules_reducer';
 import selectedModuleReducer from './selected_module_reducer';
+import stepsReducer from './steps_reducer';
 import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
@@ -24,6 +25,7 @@ const rootReducer = combineReducers({
   job_list: jobListReducer,
   modules: modulesReducer,
   selected_module: selectedModuleReducer,
+  steps: stepsReducer,
   users: usersReducer
 });
 
