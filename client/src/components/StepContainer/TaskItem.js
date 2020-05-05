@@ -1,222 +1,265 @@
-import React, { useState } from 'react';
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
 import { Button, Checkbox, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import { getBase64Async } from '../../utils/getBase64Async';
+import { setActiveTaskKey } from '../../actions';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
 const { Panel } = Collapse;
 
-const TaskItem = props => {
-  const [previewModalVisible, setPreviewModalVisibility] = useState(false);
-  const [previewType, setPreviewType] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
+class TaskItem extends Component {
+  constructor(props) {
+    super(props);
+    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
+    this.onSetPreviewType = this.onSetPreviewType.bind(this);
+    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
+    this.state = {
+      previewModalVisible: false,
+      previewType: null,
+      previewUrl: null
+    };
+  }
 
-  const renderUpload = () => (
-    <Upload
-      multiple
-      action='/api/job'
-      beforeUpload={() => false}
-      className='task-attachments'
-      fileList={props.type === 'VIEW' ? props.newAttach : props.attach}
-      listType='picture'
-      onChange={({ fileList }) => props.onTaskAttachChange(fileList, props.taskSequence, props.stepSequence)}
-      onPreview={({ originFileObj, type }) => {
-        setPreviewType(type);
-        setPreviewUrl(originFileObj.thumbUrl);
-        setPreviewModalVisibility(true);
-      }}
-      onRemove={file => {
-        const newAttach = props.type === 'VIEW' ? props.newAttach.filter(({ uid }) => uid !== file.uid) : props.attach.filter(({ uid }) => uid !== file.uid);
-        props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence);
-      }}
-      previewFile={async file => {
-        const preview = await getBase64Async(file);
-        file.thumbUrl = preview;
-        if (file.type.includes('video')) return '/icon/video.png';
-        if (file.type.includes('pdf')) return '/icon/pdf.png';
-        return preview;
-      }}
-    >
-      <Button
-        ghost
-        disabled={props.type === 'VIEW' && !props.isModifying}
-        icon='upload'
-        type='primary'
+  onSetPreviewModalVisibility(value) {
+    this.setState({ previewModalVisible: value });
+  }
+
+  onSetPreviewType(type) {
+    this.setState({ previewType: type });
+  }
+
+  onSetPreviewUrl(url) {
+    this.setState({ previewUrl: url });
+  }
+
+  renderUpload() {
+    return (
+      <Upload
+        multiple
+        action='/api/job'
+        beforeUpload={() => false}
+        className='task-attachments'
+        fileList={this.props.type === 'VIEW' ? this.props.newAttach : this.props.attach}
+        listType='picture'
+        onChange={({ fileList }) => this.props.onTaskAttachChange(fileList, this.props.taskSequence, this.props.stepSequence)}
+        onPreview={({ originFileObj, type }) => {
+          this.onSetPreviewType(type);
+          this.onSetPreviewUrl(originFileObj.thumbUrl);
+          this.onSetPreviewModalVisibility(true);
+        }}
+        onRemove={file => {
+          const newAttach = this.props.type === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
+          this.props.onTaskAttachChange(newAttach, this.props.taskSequence, this.props.stepSequence);
+        }}
+        previewFile={async file => {
+          const preview = await getBase64Async(file);
+          file.thumbUrl = preview;
+          if (file.type.includes('video')) return '/icon/video.png';
+          if (file.type.includes('pdf')) return '/icon/pdf.png';
+          return preview;
+        }}
       >
-        Upload
+        <Button
+          ghost
+          disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+          icon='upload'
+          type='primary'
+        >
+          Upload
       </Button>
-    </Upload>
-  );
+      </Upload>
+    );
+  }
 
-  const renderAttachments = () => props.attach.map(({ attach_title, attach_type, attach_url }) => (
-    <div className={styles.AttachListItem} key={attach_url}>
-      <div className={styles.AttachListItemInner}>
-        <Attach
-          type={attach_type}
-          url={`/resource/${attach_type}/${attach_url}`}
-        />
-        <p>{attach_title}</p>
-      </div>
-      {props.isModifying && (
-        <Icon
-          className={styles.AttachRemoveIcon}
-          type='delete'
-          onClick={() => {
-            const newAttach = props.attach.filter(({ uid }) => uid !== attach_url);
-            props.onTaskAttachChange(newAttach, props.taskSequence, props.stepSequence, 'VIEW');
-          }}
-        />
-      )}
-    </div>
-  ));
-
-  const renderAddActionBtn = () => (
-    <Button
-      disabled={props.type === 'VIEW' && !props.isModifying}
-      ghost
-      icon='plus'
-      type='primary'
-      onClick={() => props.onTaskActionAdd(props.stepSequence, props.taskSequence, 0)}
-    >
-      Add Action
-    </Button>
-  );
-
-  const renderActionType = () => (
-    <Form.Item className={styles.FadeIn} label='Type' required>
-      <Radio.Group
-        disabled={props.type === 'VIEW' && !props.isModifying}
-        value={props.taskType}
-        onChange={e => props.onTaskInputChange('type', e.target.value, props.taskSequence, props.stepSequence)}
-      >
-        <Radio value='CHECK'>Check</Radio>
-        <Radio value='RADIO'>Radio</Radio>
-        <Radio value='TEXT'>Text</Radio>
-        <Radio value='PHOTO'>Photo</Radio>
-        <Radio value='VIDEO'>Video</Radio>
-      </Radio.Group>
-    </Form.Item>
-  );
-
-  const renderActionItem = () => props.actions.map(({ sequence, title }, i) => (
-    <ActionItem
-      {...props}
-      actionIndex={i}
-      actionSequence={sequence}
-      key={i}
-      title={title}
-    />
-  ));
-
-  const renderRadioActionItem = () => (
-    <Radio.Group
-      disabled={props.type === 'VIEW' && !props.isModifying}
-      onChange={e => console.log(e.target.value, props.taskSequence)}
-    >
-      {props.actions.map(({ sequence, title }, i) => (
-        <div className={styles.RadioContainer} key={i}>
-          <Radio value={title} />
-          <ActionItem
-            {...props}
-            actionIndex={i}
-            actionSequence={sequence}
-            title={title}
+  renderAttachments() {
+    return this.props.attach.map(({ attach_title, attach_type, attach_url }) => (
+      <div className={styles.AttachListItem} key={attach_url}>
+        <div className={styles.AttachListItemInner}>
+          <Attach
+            type={attach_type}
+            url={`/resource/${attach_type}/${attach_url}`}
           />
+          <p>{attach_title}</p>
         </div>
-      ))}
-    </Radio.Group>
-  );
+        {this.props.isModifying && (
+          <Icon
+            className={styles.AttachRemoveIcon}
+            type='delete'
+            onClick={() => {
+              const newAttach = this.props.attach.filter(({ uid }) => uid !== attach_url);
+              this.props.onTaskAttachChange(newAttach, this.props.taskSequence, this.props.stepSequence, 'VIEW');
+            }}
+          />
+        )}
+      </div>
+    ));
+  }
 
-  const renderCheckActionItem = () => props.actions.map(({ sequence, title }, i) => (
-    <div className={styles.CheckContainer} key={i}>
-      <Checkbox
-        className={styles.ActionCheckbox}
-        disabled={props.type === 'VIEW' && !props.isModifying}
-        onChange={e => console.log(sequence, e.target.checked)}
-      />
+  renderAddActionBtn() {
+    return (
+      <Button
+        disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+        ghost
+        icon='plus'
+        type='primary'
+        onClick={() => this.props.onTaskActionAdd(this.props.stepSequence, this.props.taskSequence, 0)}
+      >
+        Add Action
+      </Button>
+    );
+  }
+
+  renderActionType() {
+    return (
+      <Form.Item className={styles.FadeIn} label='Type' required>
+        <Radio.Group
+          disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+          value={this.props.taskType}
+          onChange={e => this.props.onTaskInputChange('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+        >
+          <Radio value='CHECK'>Check</Radio>
+          <Radio value='RADIO'>Radio</Radio>
+          <Radio value='TEXT'>Text</Radio>
+          <Radio value='PHOTO'>Photo</Radio>
+          <Radio value='VIDEO'>Video</Radio>
+        </Radio.Group>
+      </Form.Item>
+    );
+  }
+
+  renderActionItem() {
+    return this.props.actions.map(({ sequence, title }, i) => (
       <ActionItem
-        {...props}
+        {...this.props}
         actionIndex={i}
         actionSequence={sequence}
         key={sequence}
         title={title}
       />
-    </div>
-  ));
+    ));
+  }
 
-  return (
-    <Collapse
-      activeKey={props.activeTaskKey}
-      expandIcon={({ isActive }) => <Icon type='caret-right' rotate={isActive ? 90 : 0} />}
-      onChange={props.onActiveTaskKeyChange}
-    >
-      <Panel
-        className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
-        header={`Step #${props.stepSequence} - Task #${props.taskSequence}`}
-        key={props.taskSequence}
-        extra={
-          <>
-            <Button
-              disabled={props.type === 'VIEW' && !props.isModifying}
-              icon='plus'
-              shape='circle'
-              size='small'
-              type='primary'
-              onClick={e => {
-                e.stopPropagation();
-                props.onTaskAdd(props.stepSequence, props.taskSequence);
-              }}
-            />
-            <Divider type='vertical' />
-            <Button
-              disabled={props.type === 'VIEW' && !props.isModifying}
-              icon='minus'
-              shape='circle'
-              size='small'
-              type='danger'
-              onClick={e => {
-                e.stopPropagation();
-                props.onTaskDelete(props.stepSequence, props.taskIndex);
-              }}
-            />
-          </>
-        }
+  renderRadioActionItem() {
+    return (
+      <Radio.Group
+        disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+        onChange={e => console.log(e.target.value, this.props.taskSequence)}
       >
-        <Form.Item label='Name' required>
-          <Input
-            className={styles.Input}
-            disabled={props.type === 'VIEW' && !props.isModifying}
-            onChange={e => props.onTaskInputChange('title', e.target.value, props.taskSequence, props.stepSequence)}
-            value={props.title}
-          />
-        </Form.Item>
-        <Form.Item label='Description'>
-          <TextArea
-            className={styles.Input}
-            disabled={props.type === 'VIEW' && !props.isModifying}
-            onChange={e => props.onTaskInputChange('description', e.target.value, props.taskSequence, props.stepSequence)}
-            value={props.description}
-          />
-        </Form.Item>
-        <Form.Item label={(props.type === 'VIEW' && (props.isModifying || props.attach.length > 0)) ? 'Attachment' : ''}>
-          {(props.type === 'CREATE' || props.isModifying) && renderUpload()}
-          {(props.type === 'VIEW' && props.attach) && renderAttachments()}
-        </Form.Item>
-        {((props.type === 'CREATE' || props.isModifying) && props.actions.length === 0) && renderAddActionBtn()}
-        {props.actions.length > 0 && renderActionType()}
-        {props.taskType === 'RADIO' ? renderRadioActionItem() : props.taskType === 'CHECK' ? renderCheckActionItem() : renderActionItem()}
-      </Panel>
-      <AttachModal
-        handleOnCancel={() => setPreviewModalVisibility(false)}
-        isVisible={previewModalVisible}
-        type={previewType}
-        url={previewUrl}
-      />
-    </Collapse>
-  );
+        {this.props.actions.map(({ sequence, title }, i) => (
+          <div className={styles.RadioContainer} key={i}>
+            <Radio value={title} />
+            <ActionItem
+              {...this.props}
+              actionIndex={i}
+              actionSequence={sequence}
+              title={title}
+            />
+          </div>
+        ))}
+      </Radio.Group>
+    );
+  }
+
+  renderCheckActionItem() {
+    return this.props.actions.map(({ sequence, title }, i) => (
+      <div className={styles.CheckContainer} key={i}>
+        <Checkbox
+          className={styles.ActionCheckbox}
+          disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+          onChange={e => console.log(sequence, e.target.checked)}
+        />
+        <ActionItem
+          {...this.props}
+          actionIndex={i}
+          actionSequence={sequence}
+          key={sequence}
+          title={title}
+        />
+      </div>
+    ));
+  }
+
+  render() {
+    return (
+      <Collapse
+        activeKey={this.props.active_panel.tasks}
+        onChange={this.props.setActiveTaskKey}
+      >
+        <Panel
+          className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
+          header={`Step #${this.props.stepSequence} - Task #${this.props.taskSequence}`}
+          key={this.props.taskSequence}
+          extra={
+            <>
+              <Button
+                disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+                icon='plus'
+                shape='circle'
+                size='small'
+                type='primary'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.onTaskAdd(this.props.stepSequence, this.props.taskSequence);
+                }}
+              />
+              <Divider type='vertical' />
+              <Button
+                disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+                icon='minus'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.onTaskDelete(this.props.stepSequence, this.props.taskIndex);
+                }}
+              />
+            </>
+          }
+        >
+          <Form.Item label='Name' required>
+            <Input
+              className={styles.Input}
+              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+              onChange={e => this.props.onTaskInputChange('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+              value={this.props.title}
+            />
+          </Form.Item>
+          <Form.Item label='Description'>
+            <TextArea
+              className={styles.Input}
+              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+              onChange={e => this.props.onTaskInputChange('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+              value={this.props.description}
+            />
+          </Form.Item>
+          <Form.Item label={(this.props.type === 'VIEW' && (this.props.isModifying || this.props.attach.length > 0)) ? 'Attachment' : ''}>
+            {(this.props.type === 'CREATE' || this.props.isModifying) && this.renderUpload()}
+            {(this.props.type === 'VIEW' && this.props.attach) && this.renderAttachments()}
+          </Form.Item>
+          {((this.props.type === 'CREATE' || this.props.isModifying) && this.props.actions.length === 0) && this.renderAddActionBtn()}
+          {this.props.actions.length > 0 && this.renderActionType()}
+          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
+        </Panel>
+        <AttachModal
+          handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
+          isVisible={this.state.previewModalVisible}
+          type={this.state.previewType}
+          url={this.state.previewUrl}
+        />
+      </Collapse>
+    );
+  }
+}
+
+function mapStateToProps({ active_panel }) {
+  return {
+    active_panel
+  };
 };
 
-export default TaskItem;
+export default connect(mapStateToProps, { setActiveTaskKey })(TaskItem);

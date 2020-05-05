@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Breadcrumb, Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
+import { setActiveStepKey, setActiveTaskKey } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
@@ -17,8 +18,6 @@ class JobCreate extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      activeStepKey: ['1'],
-      activeTaskKey: ['1'],
       isSubmitting: false,
       jobAttachments: [],
       jobType: 'GUIDE',
@@ -31,13 +30,9 @@ class JobCreate extends Component {
       warningAttachments: []
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-    this.onCollapseAll = this.onCollapseAll.bind(this);
-    this.onExpandAll = this.onExpandAll.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
-    this.onActiveStepKeyChange = this.onActiveStepKeyChange.bind(this);
-    this.onActiveTaskKeyChange = this.onActiveTaskKeyChange.bind(this);
     this.onStepAdd = this.onStepAdd.bind(this);
     this.onStepDelete = this.onStepDelete.bind(this);
     this.onStepAttachChange = this.onStepAttachChange.bind(this);
@@ -49,8 +44,6 @@ class JobCreate extends Component {
     this.onTaskActionInputChange = this.onTaskActionInputChange.bind(this);
     this.onStepInputChange = this.onStepInputChange.bind(this);
     this.onTaskInputChange = this.onTaskInputChange.bind(this);
-    this.onUploadStart = this.onUploadStart.bind(this);
-    this.onUploadEnd = this.onUploadEnd.bind(this);
   }
 
   async componentDidMount() {
@@ -141,8 +134,8 @@ class JobCreate extends Component {
   }
 
   onStepAdd(index) {
+    this.props.setActiveStepKey([`${index + 2}`]);
     this.setState({
-      activeStepKey: [`${index + 2}`],
       steps: [
         ...this.state.steps.slice(0, index + 1),
         { sequence: index + 2, title: '', description: '', tasks: [], attach: [], expected_time: 0 },
@@ -161,8 +154,8 @@ class JobCreate extends Component {
   }
 
   onTaskAdd(stepSequence, index) {
+    this.props.setActiveTaskKey([`${index + 1}`]);
     this.setState({
-      activeTaskKey: [`${index + 1}`],
       steps: this.state.steps.map(step => step.sequence === stepSequence
         ? {
           ...step,
@@ -304,25 +297,6 @@ class JobCreate extends Component {
     });
   }
 
-  onActiveStepKeyChange(key) {
-    this.setState({ activeStepKey: key });
-  }
-
-  onActiveTaskKeyChange(key) {
-    this.setState({ activeTaskKey: key });
-  }
-
-  onCollapseAll() {
-    this.setState({ activeStepKey: [], activeTaskKey: [] });
-  }
-
-  onExpandAll() {
-    this.setState({
-      activeStepKey: this.state.steps.map(({ sequence }) => sequence),
-      activeTaskKey: Array.from(new Set(this.state.steps.map(({ tasks }) => tasks.map(({ sequence }) => sequence)).reduce((acc, curr) => acc.concat(curr), [])))
-    });
-  }
-
   onSortStart() {
     this.setState({ activeStepKey: [] });
   }
@@ -410,50 +384,27 @@ class JobCreate extends Component {
 
   renderStepsContainer() {
     return (
-      <>
-        <div className={styles.PanelButtonContainer}>
-          <Button
-            className={styles.ExpandAllBtn}
-            icon='plus'
-            size='small'
-            onClick={this.onExpandAll}
-          >
-            Expand All
-          </Button>
-          <Button
-            icon='minus'
-            size='small'
-            onClick={this.onCollapseAll}
-          >
-            Collapse All
-          </Button>
-        </div>
-        <StepContainer
-          useDragHandle
-          activeStepKey={this.state.activeStepKey}
-          activeTaskKey={this.state.activeTaskKey}
-          distance={2}
-          helperClass='is-dragging'
-          lockAxis='y'
-          onActiveStepKeyChange={this.onActiveStepKeyChange}
-          onActiveTaskKeyChange={this.onActiveTaskKeyChange}
-          onSortStart={this.onSortStart}
-          onSortEnd={this.onSortEnd}
-          onStepAdd={this.onStepAdd}
-          onStepDelete={this.onStepDelete}
-          onStepAttachChange={this.onStepAttachChange}
-          onStepInputChange={this.onStepInputChange}
-          onTaskAttachChange={this.onTaskAttachChange}
-          onTaskAdd={this.onTaskAdd}
-          onTaskDelete={this.onTaskDelete}
-          onTaskActionAdd={this.onTaskActionAdd}
-          onTaskActionDelete={this.onTaskActionDelete}
-          onTaskActionInputChange={this.onTaskActionInputChange}
-          onTaskInputChange={this.onTaskInputChange}
-          steps={this.state.steps}
-          type='CREATE'
-        />
-      </>
+      <StepContainer
+        useDragHandle
+        distance={2}
+        helperClass='is-dragging'
+        lockAxis='y'
+        onSortStart={this.onSortStart}
+        onSortEnd={this.onSortEnd}
+        onStepAdd={this.onStepAdd}
+        onStepDelete={this.onStepDelete}
+        onStepAttachChange={this.onStepAttachChange}
+        onStepInputChange={this.onStepInputChange}
+        onTaskAttachChange={this.onTaskAttachChange}
+        onTaskAdd={this.onTaskAdd}
+        onTaskDelete={this.onTaskDelete}
+        onTaskActionAdd={this.onTaskActionAdd}
+        onTaskActionDelete={this.onTaskActionDelete}
+        onTaskActionInputChange={this.onTaskActionInputChange}
+        onTaskInputChange={this.onTaskInputChange}
+        steps={this.state.steps}
+        type='CREATE'
+      />
     );
   }
 
@@ -665,4 +616,4 @@ function mapStateToProps({ current_user }) {
   };
 }
 
-export default connect(mapStateToProps)(Form.create({ name: 'job-create' })(JobCreate));
+export default connect(mapStateToProps, { setActiveStepKey, setActiveTaskKey })(Form.create({ name: 'job-create' })(JobCreate));

@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import activePanelReducer from './active_panel_reducer';
 import companyGroupReducer from './company_group_reducer';
 import companyReducer from './company_reducer';
 import currentUserReducer from './current_user_reducer';
@@ -12,6 +13,7 @@ import selectedModuleReducer from './selected_module_reducer';
 import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
+  active_panel: activePanelReducer,
   company_group: companyGroupReducer,
   company_list: companyReducer,
   current_user: currentUserReducer,

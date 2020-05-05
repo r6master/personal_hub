@@ -79,3 +79,11 @@
 .AttachRemoveIcon {
   color: red;
 }
+
+.ExpandAllBtn {
+  margin-right: 0.5em;
+}
+
+.PanelButtonContainer {
+  margin-bottom: 1em;
+}

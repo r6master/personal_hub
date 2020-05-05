@@ -143,3 +143,23 @@ export const fetchJobData = id => async dispatch => {
 export const resetJobData = () => ({
   type: types.RESET_JOB_DATA
 });
+
+export const setActiveStepKey = keys => ({
+  type: types.SET_ACTIVE_STEP_PANEL_KEY,
+  payload: keys
+});
+
+export const setActiveTaskKey = keys => ({
+  type: types.SET_ACTIVE_TASK_PANEL_KEY,
+  payload: keys
+});
+
+export const collapseAllPanels = () => ({
+  type: types.COLLAPSE_ALL_PANELS,
+  payload: []
+});
+
+export const expandAllPanels = keys => ({
+  type: types.EXPAND_ALL_PANELS,
+  payload: keys
+});
