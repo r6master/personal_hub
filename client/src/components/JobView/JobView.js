@@ -498,9 +498,9 @@ class JobView extends Component {
                       jobType: this.state.initialJobType,
                       selectedFileList: this.state.initialSelectedFileList,
                       selectedTools: this.state.initialSelectedTools,
-                      selectedWarningFileList: this.state.initialSelectedWarningFileList,
-                      steps: this.state.initialSteps
+                      selectedWarningFileList: this.state.initialSelectedWarningFileList
                     });
+                    this.props.fetchStepsData(this.state.initialSteps);
                     resetFields();
                   }
                 }}
