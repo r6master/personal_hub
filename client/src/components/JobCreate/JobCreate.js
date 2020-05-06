@@ -103,11 +103,7 @@ class JobCreate extends Component {
         };
 
         try {
-          await axios.post('/api/job', formData, authorizeRequest(), {
-            headers: {
-              'Content-Type': 'multipart/form-data'
-            }
-          });
+          await axios.post('/api/job', formData, authorizeRequest());
           this.props.form.resetFields();
           this.props.resetStepsData();
           this.setState({

@@ -45,7 +45,7 @@ class TaskItem extends Component {
         className='task-attachments'
         fileList={this.props.type === 'VIEW' ? this.props.newAttach : this.props.attach}
         listType='picture'
-        onChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence)}
+        onChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.type)}
         onPreview={({ originFileObj, type }) => {
           this.onSetPreviewType(type);
           this.onSetPreviewUrl(originFileObj.thumbUrl);
@@ -53,7 +53,7 @@ class TaskItem extends Component {
         }}
         onRemove={file => {
           const newAttach = this.props.type === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
-          this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence);
+          this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence, this.props.type);
         }}
         previewFile={async file => {
           const preview = await getBase64Async(file);
@@ -91,7 +91,7 @@ class TaskItem extends Component {
             type='delete'
             onClick={() => {
               const newAttach = this.props.attach.filter(({ uid }) => uid !== attach_url);
-              this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence, 'VIEW');
+              this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence);
             }}
           />
         )}

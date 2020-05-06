@@ -117,29 +117,16 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
         isModifying: true
       };
     case CHANGE_STEP_ATTACH:
-      if (payload.type === 'VIEW') {
-        return {
-          ...state,
-          data: state.data.map(step => step.sequence === payload.sequence
-            ? {
-              ...step,
-              attach: payload.fileList
-            }
-            : step),
-          isModifying: true
-        };
-      } else {
-        return {
-          ...state,
-          data: state.data.map(step => step.sequence === payload.sequence
-            ? {
-              ...step,
-              newAttach: payload.fileList
-            }
-            : step),
-          isModifying: true
-        };
-      }
+      return {
+        ...state,
+        data: state.data.map(step => step.sequence === payload.sequence
+          ? {
+            ...step,
+            [payload.type === 'VIEW' ? 'newAttach' : 'attach']: payload.fileList
+          }
+          : step),
+        isModifying: true
+      };
     case CHANGE_STEP_INPUT:
       return {
         ...state,
@@ -152,39 +139,21 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
         isModifying: true
       };
     case CHANGE_TASK_ATTACH:
-      if (payload.type === 'VIEW') {
-        return {
-          ...state,
-          data: state.data.map(step => step.sequence === payload.stepSequence
-            ? {
-              ...step,
-              tasks: step.tasks.map(task => task.sequence === payload.taskSequence
-                ? {
-                  ...task,
-                  attach: payload.fileList
-                }
-                : task)
-            }
-            : step),
-          isModifying: true
-        }
-      } else {
-        return {
-          ...state,
-          data: state.data.map(step => step.sequence === payload.stepSequence
-            ? {
-              ...step,
-              tasks: step.tasks.map(task => task.sequence === payload.taskSequence
-                ? {
-                  ...task,
-                  newAttach: payload.fileList
-                }
-                : task)
-            }
-            : step),
-          isModifying: true
-        }
-      }
+      return {
+        ...state,
+        data: state.data.map(step => step.sequence === payload.stepSequence
+          ? {
+            ...step,
+            tasks: step.tasks.map(task => task.sequence === payload.taskSequence
+              ? {
+                ...task,
+                [payload.type === 'VIEW' ? 'newAttach' : 'attach']: payload.fileList
+              }
+              : task)
+          }
+          : step),
+        isModifying: true
+      };
     case CHANGE_TASK_INPUT:
       return {
         ...state,

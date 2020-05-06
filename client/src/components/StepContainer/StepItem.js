@@ -49,7 +49,7 @@ class StepItem extends Component {
         className='step-attachments'
         fileList={this.props.type === 'VIEW' ? this.props.newAttach : this.props.attach}
         listType='picture'
-        onChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence)}
+        onChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.type)}
         onPreview={({ originFileObj, type }) => {
           this.onSetPreviewType(type);
           this.onSetPreviewUrl(originFileObj.thumbUrl);
@@ -57,7 +57,7 @@ class StepItem extends Component {
         }}
         onRemove={file => {
           const newAttach = this.props.type === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
-          this.props.changeStepAttach(newAttach, this.props.stepSequence);
+          this.props.changeStepAttach(newAttach, this.props.stepSequence, this.props.type);
         }}
         previewFile={async file => {
           const preview = await getBase64Async(file);
@@ -95,7 +95,7 @@ class StepItem extends Component {
             type='delete'
             onClick={() => {
               const newAttach = this.props.attach.filter(({ uid }) => uid !== attach_url);
-              this.props.changeStepAttach(newAttach, this.props.stepSequence, 'VIEW');
+              this.props.changeStepAttach(newAttach, this.props.stepSequence);
             }}
           />
         )}

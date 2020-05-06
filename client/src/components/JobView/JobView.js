@@ -78,14 +78,9 @@ class JobView extends Component {
   }
 
   shouldComponentUpdate(nextProps, nextState) {
-    if (this.state.isModifying !== nextState.isModifying) {
-      return true;
-    }
-
-    if (this.props.steps !== nextProps.steps) {
-      return false;
-    }
-
+    if (this.state.isModifying !== nextState.isModifying) return true;
+    if (this.props.steps.isModifying !== nextProps.steps.isModifying) return true;
+    if (this.props.steps.data !== nextProps.steps.data) return false;
     return true;
   }
 
@@ -150,11 +145,7 @@ class JobView extends Component {
         };
 
         try {
-          await axios.put('/api/job', formData, authorizeRequest(), {
-            headers: {
-              'Content-Type': 'multipart/form-data'
-            }
-          });
+          await axios.put('/api/job', formData, authorizeRequest());
           this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
