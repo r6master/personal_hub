@@ -7,7 +7,7 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskItem from './TaskItem';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep } from '../../actions';
+import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setActiveStepKey, setActiveTaskKey } from '../../actions';
 import styles from './StepContainer.module.css';
 
 const { Panel } = Collapse;
@@ -110,7 +110,10 @@ class StepItem extends Component {
         ghost
         icon='plus'
         type='primary'
-        onClick={() => this.props.addTask(this.props.stepSequence, 0)}
+        onClick={() => {
+          this.props.addTask(this.props.stepSequence, 0);
+          this.props.setActiveTaskKey(['1']);
+        }}
       >
         Add Task
       </Button>
@@ -151,7 +154,8 @@ class StepItem extends Component {
               size='small'
               onClick={e => {
                 e.stopPropagation();
-                this.props.addStep(this.props.stepIndex)
+                this.props.addStep(this.props.stepIndex);
+                this.props.setActiveStepKey([`${this.props.stepIndex + 2}`]);
               }}
             />
             <Divider type='vertical' />
@@ -163,7 +167,7 @@ class StepItem extends Component {
               type='danger'
               onClick={e => {
                 e.stopPropagation();
-                this.props.deleteStep(this.props.stepIndex)
+                this.props.deleteStep(this.props.stepIndex);
               }}
             />
           </>
@@ -219,4 +223,7 @@ function mapStateToProps({ steps }) {
   };
 };
 
-export default connect(mapStateToProps, { addStep, addTask, changeStepAttach, changeStepInput, deleteStep })(SortableElement(StepItem));
+export default connect(
+  mapStateToProps,
+  { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setActiveStepKey, setActiveTaskKey }
+)(SortableElement(StepItem));

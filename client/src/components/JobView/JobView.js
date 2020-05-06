@@ -6,6 +6,7 @@ import { Breadcrumb, Button, Divider, Form, Icon, Input, Select, message, Row, C
 import arrayMove from 'array-move';
 import axios from 'axios';
 import StepContainer from '../StepContainer';
+import ExpandCollapse from '../StepContainer/ExpandCollapse';
 import Loader from '../Loader';
 import ToolImage from '../ToolImage';
 import AttachModal from '../Modals/AttachModal';
@@ -157,14 +158,11 @@ class JobView extends Component {
   }
 
   onSortStart() {
-    console.log('sort start')
     this.props.setActiveStepKey([]);
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    console.log('sort end')
     const movedArray = arrayMove(this.props.steps.data, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
-    console.log(movedArray)
     this.props.sortSteps(movedArray);
     this.setState({ isModifyingSteps: true });
   }
@@ -604,6 +602,7 @@ class JobView extends Component {
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
+          {this.props.steps.data.length > 0 && <ExpandCollapse />}
           {(this.state.isModifying && this.props.steps.data.length === 0) && this.renderAddStepsBtn()}
           {this.props.steps.data.length > 0 && this.renderStepsContainer()}
         </Col>

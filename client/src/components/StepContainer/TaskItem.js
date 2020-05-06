@@ -204,6 +204,7 @@ class TaskItem extends Component {
                 onClick={e => {
                   e.stopPropagation();
                   this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+                  this.props.setActiveTaskKey([`${this.props.taskSequence + 1}`]);
                 }}
               />
               <Divider type='vertical' />
