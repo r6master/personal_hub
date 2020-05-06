@@ -51,7 +51,7 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
-    await this.props.fetchStepsData(currentJob.payload.steps);
+    await this.props.fetchStepsData(this.props.match.params.id);
     const tools = await axios.get('/api/tools', authorizeRequest());
 
     if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
@@ -146,10 +146,11 @@ class JobView extends Component {
 
         try {
           await axios.put('/api/job', formData, authorizeRequest());
-          this.setState({ isModifying: false, isSubmitting: false });
+          this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
+          this.props.fetchStepsData(this.props.match.params.id);
           return message.success('Job successfully modified');
         } catch (err) {
-          this.setState({ isModifying: false, isSubmitting: false });
+          this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
           return message.error('Unexpected error! Changes to job detail could not be saved');
         }
       }
@@ -468,7 +469,7 @@ class JobView extends Component {
                 </Select>
               )}
             </Form.Item>
-            <Form.Item label='Attachment'>
+            <Form.Item label={this.state.isModifying || (this.state.selectedFileList[0] && this.state.selectedFileList[0].attach_url) ? 'Attachment' : ''}>
               {this.state.isModifying && this.renderUpload()}
               {this.renderSelectedFiles()}
             </Form.Item>
@@ -592,7 +593,7 @@ class JobView extends Component {
                 />
               )}
             </Form.Item>
-            <Form.Item label='Attachment'>
+            <Form.Item label={this.state.isModifying || (this.state.selectedWarningFileList[0] && this.state.selectedWarningFileList[0].attach_url) ? 'Attachment' : ''}>
               {this.state.isModifying && this.renderWarningUpload()}
               {this.renderSelectedWarningFiles()}
             </Form.Item>

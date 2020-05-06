@@ -1,5 +1,7 @@
 import {
+  FETCH_STEPS_DATA_REQUEST,
   FETCH_STEPS_DATA_SUCCESS,
+  FETCH_STEPS_DATA_FAIL,
   RESET_STEPS_DATA,
   ADD_STEP,
   DELETE_STEP,
@@ -17,15 +19,32 @@ import {
 
 const INITIAL_STATE = {
   data: [],
+  errorMsg: '',
+  isFetching: false,
   isModifying: false
 };
 
 function stepsReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
+    case FETCH_STEPS_DATA_REQUEST:
+      return {
+        ...state,
+        isFetching: payload
+      };
     case FETCH_STEPS_DATA_SUCCESS:
       return {
         ...state,
         data: payload,
+        errorMsg: '',
+        isFetching: false,
+        isModifying: false
+      };
+    case FETCH_STEPS_DATA_FAIL:
+      return {
+        ...state,
+        data: [],
+        errorMsg: payload,
+        isFetching: false,
         isModifying: false
       };
     case RESET_STEPS_DATA:

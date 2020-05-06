@@ -144,10 +144,15 @@ export const resetJobData = () => ({
   type: types.RESET_JOB_DATA
 });
 
-export const fetchStepsData = data => ({
-  type: types.FETCH_STEPS_DATA_SUCCESS,
-  payload: data
-});
+export const fetchStepsData = jobId => async dispatch => {
+  dispatch({ type: types.FETCH_STEPS_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/steps?jobId=${jobId}`, authorizeRequest());
+    dispatch({ type: types.FETCH_STEPS_DATA_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_STEPS_DATA_FAIL, payload: err });
+  }
+};
 
 export const resetStepsData = () => ({
   type: types.RESET_STEPS_DATA
