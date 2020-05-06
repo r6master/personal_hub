@@ -10,7 +10,18 @@ import Loader from '../Loader';
 import ToolImage from '../ToolImage';
 import AttachModal from '../Modals/AttachModal';
 import JobBreadcrumb from '../JobBreadcrumb';
-import { addStep, changeJobAttach, changeWarningAttach, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
+import {
+  addStep,
+  changeJobAttach,
+  changeWarningAttach,
+  fetchJobData,
+  fetchStepsData,
+  resetJobData,
+  resetStepsData,
+  setActiveStepKey,
+  setActiveTaskKey,
+  sortSteps
+} from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import checkModules from '../../utils/checkModules';
@@ -65,6 +76,7 @@ class JobView extends Component {
   }
 
   componentWillUnmount() {
+    this.props.resetJobData();
     this.props.resetStepsData();
   }
 
@@ -623,5 +635,15 @@ function mapStateToProps({ job_data, steps }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, changeJobAttach, changeWarningAttach, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps })
-)(Form.create({ name: 'job-modify' })(JobView));
+  connect(mapStateToProps, {
+    addStep,
+    changeJobAttach,
+    changeWarningAttach,
+    fetchJobData,
+    fetchStepsData,
+    resetJobData,
+    resetStepsData,
+    setActiveStepKey,
+    setActiveTaskKey,
+    sortSteps
+  }))(Form.create({ name: 'job-modify' })(JobView));
