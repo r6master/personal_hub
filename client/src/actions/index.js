@@ -144,6 +144,22 @@ export const resetJobData = () => ({
   type: types.RESET_JOB_DATA
 });
 
+export const changeJobAttach = (fileList, type) => ({
+  type: types.CHANGE_JOB_ATTACH,
+  payload: {
+    fileList,
+    type
+  }
+});
+
+export const changeWarningAttach = (fileList, type) => ({
+  type: types.CHANGE_WARNING_ATTACH,
+  payload: {
+    fileList,
+    type
+  }
+});
+
 export const fetchStepsData = jobId => async dispatch => {
   dispatch({ type: types.FETCH_STEPS_DATA_REQUEST, payload: true });
   try {

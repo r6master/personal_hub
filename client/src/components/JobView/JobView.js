@@ -10,7 +10,7 @@ import Loader from '../Loader';
 import ToolImage from '../ToolImage';
 import AttachModal from '../Modals/AttachModal';
 import JobBreadcrumb from '../JobBreadcrumb';
-import { addStep, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
+import { addStep, changeJobAttach, changeWarningAttach, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import checkModules from '../../utils/checkModules';
@@ -31,14 +31,10 @@ class JobView extends Component {
       isModifyingJob: false,
       jobNotFound: false,
       jobType: null,
-      newJobAttachments: [],
-      newWarningAttachments: [],
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
-      selectedFileList: [],
       selectedTools: [],
-      selectedWarningFileList: [],
       steps: [],
       tools: []
     };
@@ -57,14 +53,9 @@ class JobView extends Component {
     if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
       this.setState({
         initialJobType: currentJob.payload.type,
-        initialSteps: currentJob.payload.steps,
         initialSelectedTools: currentJob.payload.selected_tools,
-        initialSelectedFileList: currentJob.payload.attach,
-        initialSelectedWarningFileList: currentJob.payload.warning.attach,
         jobType: currentJob.payload.type,
-        selectedFileList: currentJob.payload.attach,
         selectedTools: currentJob.payload.selected_tools,
-        selectedWarningFileList: currentJob.payload.warning.attach,
       });
     } else {
       this.setState({ jobNotFound: true });
@@ -89,8 +80,9 @@ class JobView extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { newJobAttachments, newWarningAttachments, selectedFileList, selectedTools, selectedWarningFileList } = this.state;
+        const { selectedTools } = this.state;
         const { data: steps } = this.props.steps;
+        const { attach, newJobAttachments, warning: { attach: warning_attach, newWarningAttachments } } = this.props.job_data.data
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
@@ -100,6 +92,7 @@ class JobView extends Component {
         }
 
         const formData = {
+          attach,
           company_id,
           description,
           privacy_level,
@@ -122,31 +115,35 @@ class JobView extends Component {
           }))),
           title,
           type,
+          warning_attach,
           warning_title,
           warning_description,
-          attach: selectedFileList,
           creator_id: id,
           id: this.props.match.params.id,
-          new_job_attachments: await Promise.all(newJobAttachments.map(async ({ name, originFileObj, type }) => ({
-            name,
-            type,
-            url: await getBase64Async(originFileObj)
-          }))),
-          new_warning_attachments: await Promise.all(newWarningAttachments.map(async ({ name, originFileObj, type }) => ({
-            name,
-            type,
-            url: await getBase64Async(originFileObj)
-          }))),
+          new_job_attachments: newJobAttachments
+            ? await Promise.all(newJobAttachments.map(async ({ name, originFileObj, type }) => ({
+              name,
+              type,
+              url: await getBase64Async(originFileObj)
+            })))
+            : [],
+          new_warning_attachments: newWarningAttachments
+            ? await Promise.all(newWarningAttachments.map(async ({ name, originFileObj, type }) => ({
+              name,
+              type,
+              url: await getBase64Async(originFileObj)
+            })))
+            : [],
           time_updated: new Date().toUTCString(),
           tools: selectedTools,
           version: 0.1,
-          warning_attach: selectedWarningFileList,
           warning_id: this.props.job_data.data.warning.id
         };
 
         try {
           await axios.put('/api/job', formData, authorizeRequest());
           this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
+          this.props.fetchJobData(this.props.match.params.id);
           this.props.fetchStepsData(this.props.match.params.id);
           return message.success('Job successfully modified');
         } catch (err) {
@@ -214,10 +211,12 @@ class JobView extends Component {
         action='/api/job'
         beforeUpload={() => false}
         listType='picture'
-        name='new_job_attachments'
-        onChange={({ fileList }) => this.setState({ isModifyingJob: true, newJobAttachments: fileList })}
+        onChange={({ fileList }) => {
+          this.setState({ isModifyingJob: true });
+          this.props.changeJobAttach(fileList, 'VIEW');
+        }}
         onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-        onRemove={file => this.setState({ newJAttachments: this.state.newJobAttachments.filter(({ uid }) => uid !== file.uid) })}
+        onRemove={file => this.props.changeJobAttach(this.props.job_data.data.newJobAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
         previewFile={file => this.onFilePreview(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
@@ -232,10 +231,12 @@ class JobView extends Component {
         action='/api/job'
         beforeUpload={() => false}
         listType='picture'
-        name='new_warning_attachments'
-        onChange={({ fileList }) => this.setState({ isModifyingJob: true, newWarningAttachments: fileList })}
+        onChange={({ fileList }) => {
+          this.setState({ isModifyingJob: true });
+          this.props.changeWarningAttach(fileList, 'VIEW');
+        }}
         onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-        onRemove={file => this.setState({ newWarningAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
+        onRemove={file => this.props.changeJobAttach(this.props.job_data.data.warning.newWarningAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
         previewFile={file => this.onFilePreview(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
@@ -244,7 +245,7 @@ class JobView extends Component {
   }
 
   renderSelectedFiles() {
-    return this.state.selectedFileList.map(({ attach_title, attach_type, attach_url }) => {
+    return this.props.job_data.data.attach.map(({ attach_title, attach_type, attach_url }) => {
       if (attach_url) {
         return (
           <div className={styles.AttachListItem} key={attach_url}>
@@ -259,10 +260,10 @@ class JobView extends Component {
               <Icon
                 className={styles.AttachRemoveIcon}
                 type='delete'
-                onClick={() => this.setState({
-                  isModifyingJob: true,
-                  selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url)
-                })}
+                onClick={() => {
+                  this.setState({ isModifyingJob: true });
+                  this.props.changeJobAttach(this.props.job_data.data.attach.filter(({ uid }) => uid !== attach_url));
+                }}
               />
             )}
           </div>
@@ -274,7 +275,7 @@ class JobView extends Component {
   }
 
   renderSelectedWarningFiles() {
-    return this.state.selectedWarningFileList.map(({ attach_title, attach_type, attach_url }) => {
+    return this.props.job_data.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => {
       return (
         <div className={styles.AttachListItem} key={attach_url}>
           <div className={styles.AttachListItemInner}>
@@ -288,10 +289,10 @@ class JobView extends Component {
             <Icon
               className={styles.AttachRemoveIcon}
               type='delete'
-              onClick={() => this.setState({
-                isModifyingJob: true,
-                selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url)
-              })}
+              onClick={() => {
+                this.setState({ isModifyingJob: true });
+                this.props.changeWarningAttach(this.props.job_data.data.warning.attach.filter(({ uid }) => uid !== attach_url))
+              }}
             />
           )}
         </div>
@@ -469,9 +470,9 @@ class JobView extends Component {
                 </Select>
               )}
             </Form.Item>
-            <Form.Item label={this.state.isModifying || (this.state.selectedFileList[0] && this.state.selectedFileList[0].attach_url) ? 'Attachment' : ''}>
+            <Form.Item label={this.state.isModifying || (data.attach && data.attach.length > 0) ? 'Attachment' : ''}>
               {this.state.isModifying && this.renderUpload()}
-              {this.renderSelectedFiles()}
+              {data.attach && this.renderSelectedFiles()}
             </Form.Item>
             <Form.Item>
               <Button
@@ -494,11 +495,10 @@ class JobView extends Component {
                       isModifying: false,
                       isModifyingJob: false,
                       jobType: this.state.initialJobType,
-                      selectedFileList: this.state.initialSelectedFileList,
-                      selectedTools: this.state.initialSelectedTools,
-                      selectedWarningFileList: this.state.initialSelectedWarningFileList
+                      selectedTools: this.state.initialSelectedTools
                     });
-                    this.props.fetchStepsData(this.state.initialSteps);
+                    this.props.fetchJobData(this.props.match.params.id);
+                    this.props.fetchStepsData(this.props.match.params.id);
                     resetFields();
                   }
                 }}
@@ -593,9 +593,9 @@ class JobView extends Component {
                 />
               )}
             </Form.Item>
-            <Form.Item label={this.state.isModifying || (this.state.selectedWarningFileList[0] && this.state.selectedWarningFileList[0].attach_url) ? 'Attachment' : ''}>
+            <Form.Item label={this.state.isModifying || (data.warning && data.warning.attach.length > 0) ? 'Attachment' : ''}>
               {this.state.isModifying && this.renderWarningUpload()}
-              {this.renderSelectedWarningFiles()}
+              {data.warning && this.renderSelectedWarningFiles()}
             </Form.Item>
           </div>
         </Col>
@@ -610,7 +610,7 @@ class JobView extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-      </Row>
+      </Row >
     );
   }
 }
@@ -625,5 +625,5 @@ function mapStateToProps({ job_data, steps }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps })
+  connect(mapStateToProps, { addStep, changeJobAttach, changeWarningAttach, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps })
 )(Form.create({ name: 'job-modify' })(JobView));
