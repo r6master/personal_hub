@@ -1,8 +1,7 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Divider, Form, Icon, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
+import { Button, Form, Icon, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import StepContainer from '../StepContainer';
@@ -10,6 +9,7 @@ import ExpandCollapse from '../StepContainer/ExpandCollapse';
 import Loader from '../Loader';
 import ToolImage from '../ToolImage';
 import AttachModal from '../Modals/AttachModal';
+import JobBreadcrumb from '../JobBreadcrumb';
 import { addStep, fetchJobData, fetchStepsData, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
@@ -75,6 +75,18 @@ class JobView extends Component {
 
   componentWillUnmount() {
     this.props.resetStepsData();
+  }
+
+  shouldComponentUpdate(nextProps, nextState) {
+    if (this.state.isModifying !== nextState.isModifying) {
+      return true;
+    }
+
+    if (this.props.steps !== nextProps.steps) {
+      return false;
+    }
+
+    return true;
   }
 
   onFormSubmit(e) {
@@ -406,18 +418,7 @@ class JobView extends Component {
       <Row gutter={24}>
         <Col xs={24} sm={24} md={24} lg={6} xl={6}>
           <div className={styles.BreadcrumbContainer}>
-            <Breadcrumb className={styles.Breadcrumb}>
-              <Breadcrumb.Item>
-                <Link to='/job/list'><Icon type='arrow-left' /> List</Link>
-              </Breadcrumb.Item>
-              <Breadcrumb.Item>
-                <Icon type='file' /> {data.id}
-                <Divider type='vertical' />
-                <Icon type='clock-circle' /> {this.props.steps.data.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
-                <Divider type='vertical' />
-                <Icon type='unordered-list' /> Steps: {this.props.steps.data.length}
-              </Breadcrumb.Item>
-            </Breadcrumb>
+            <JobBreadcrumb jobId={data.id} />
             {!this.state.isModifying && this.renderModifyBtn()}
           </div>
           <Form onSubmit={this.onFormSubmit}>

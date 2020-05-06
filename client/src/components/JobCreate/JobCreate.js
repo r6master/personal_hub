@@ -2,11 +2,12 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Breadcrumb, Col, Divider, Row, Button, Form, Icon, Input, Radio, Select, Upload, message } from 'antd';
+import { Col, Row, Button, Form, Input, Radio, Select, Upload, message } from 'antd';
 import { addStep, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
+import JobBreadcrumb from '../JobBreadcrumb';
 import StepContainer from '../StepContainer';
 import ExpandCollapse from '../StepContainer/ExpandCollapse';
 import ToolImage from '../ToolImage';
@@ -241,13 +242,7 @@ class JobCreate extends Component {
     return (
       <Row gutter={24}>
         <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
-          <Breadcrumb className={styles.Breadcrumb}>
-            <Breadcrumb.Item>
-              <Icon type='clock-circle' /> {this.props.steps.data.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
-              <Divider type='vertical' />
-              <Icon type='unordered-list' /> Steps: {this.props.steps.data.length}
-            </Breadcrumb.Item>
-          </Breadcrumb>
+          <JobBreadcrumb />
           <Form onSubmit={this.onFormSubmit}>
             <Form.Item label='Name'>
               {getFieldDecorator('title', {
