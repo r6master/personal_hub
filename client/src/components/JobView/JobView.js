@@ -97,22 +97,6 @@ class JobView extends Component {
           description,
           privacy_level,
           report_type,
-          steps: await Promise.all(steps.map(async step => ({
-            ...step,
-            newAttach: await Promise.all(step.newAttach.map(async ({ name, originFileObj, type }) => ({
-              name,
-              type,
-              url: await getBase64Async(originFileObj)
-            }))),
-            tasks: await Promise.all(step.tasks.map(async task => ({
-              ...task,
-              newAttach: await Promise.all(task.newAttach.map(async ({ name, originFileObj, type }) => ({
-                name,
-                type,
-                url: await getBase64Async(originFileObj)
-              })))
-            })))
-          }))),
           title,
           type,
           warning_attach,
@@ -134,6 +118,22 @@ class JobView extends Component {
               url: await getBase64Async(originFileObj)
             })))
             : [],
+          steps: await Promise.all(steps.map(async step => ({
+            ...step,
+            newAttach: await Promise.all(step.newAttach.map(async ({ name, originFileObj, type }) => ({
+              name,
+              type,
+              url: await getBase64Async(originFileObj)
+            }))),
+            tasks: await Promise.all(step.tasks.map(async task => ({
+              ...task,
+              newAttach: await Promise.all(task.newAttach.map(async ({ name, originFileObj, type }) => ({
+                name,
+                type,
+                url: await getBase64Async(originFileObj)
+              })))
+            })))
+          }))),
           time_updated: new Date().toUTCString(),
           tools: selectedTools,
           version: 0.1,
@@ -474,23 +474,21 @@ class JobView extends Component {
               {this.state.isModifying && this.renderUpload()}
               {data.attach && this.renderSelectedFiles()}
             </Form.Item>
-            <Form.Item>
-              <Button
-                className={styles.SaveButton}
-                disabled={(!isFieldsTouched() && !this.props.steps.isModifying && !this.state.isModifyingJob)}
-                htmlType='submit'
-                icon='save'
-                loading={this.state.isSubmitting}
-                type='primary'
-              >
-                Save
-              </Button>
-              <Button
-                icon='close'
-                onClick={() => {
-                  if (!this.state.isModifying) {
-                    this.props.history.push('/job/list')
-                  } else {
+            {this.state.isModifying && (
+              <Form.Item>
+                <Button
+                  className={styles.SaveButton}
+                  disabled={(!isFieldsTouched() && !this.props.steps.isModifying && !this.state.isModifyingJob)}
+                  htmlType='submit'
+                  icon='save'
+                  loading={this.state.isSubmitting}
+                  type='primary'
+                >
+                  Save
+                </Button>
+                <Button
+                  icon='close'
+                  onClick={() => {
                     this.setState({
                       isModifying: false,
                       isModifyingJob: false,
@@ -500,12 +498,12 @@ class JobView extends Component {
                     this.props.fetchJobData(this.props.match.params.id);
                     this.props.fetchStepsData(this.props.match.params.id);
                     resetFields();
-                  }
-                }}
-              >
-                Cancel
-              </Button>
-            </Form.Item>
+                  }}
+                >
+                  Cancel
+                </Button>
+              </Form.Item>
+            )}
           </Form>
         </Col>
         <Col className={styles.MiddleColumn} xs={24} sm={24} md={24} lg={6} xl={6}>

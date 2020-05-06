@@ -66,6 +66,16 @@ class JobCreate extends Component {
           description,
           privacy_level,
           report_type,
+          title,
+          type,
+          warning_title,
+          warning_description,
+          creator_id: id,
+          job_attachments: await Promise.all(jobAttachments.map(async ({ name, originFileObj, type }) => ({
+            name,
+            type,
+            url: await getBase64Async(originFileObj)
+          }))),
           steps: await Promise.all(steps.map(async step => ({
             ...step,
             attach: await Promise.all(step.attach.map(async ({ name, originFileObj, type }) => ({
@@ -81,16 +91,6 @@ class JobCreate extends Component {
                 url: await getBase64Async(originFileObj)
               })))
             })))
-          }))),
-          title,
-          type,
-          warning_title,
-          warning_description,
-          creator_id: id,
-          job_attachments: await Promise.all(jobAttachments.map(async ({ name, originFileObj, type }) => ({
-            name,
-            type,
-            url: await getBase64Async(originFileObj)
           }))),
           time_updated: new Date().toUTCString(),
           tools: selectedTools,
