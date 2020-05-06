@@ -28,7 +28,6 @@ class JobView extends Component {
       isSubmitting: false,
       isFetching: false,
       isModifying: false,
-      isModifyingSteps: false,
       jobNotFound: false,
       jobType: null,
       newJobAttachments: [],
@@ -73,7 +72,7 @@ class JobView extends Component {
     this.setState({ isFetching: false, tools: tools.data });
   }
 
-  componentWillMount() {
+  componentWillUnmount() {
     this.props.resetStepsData();
   }
 
@@ -143,10 +142,10 @@ class JobView extends Component {
               'Content-Type': 'multipart/form-data'
             }
           });
-          this.setState({ isModifying: false, isModifyingSteps: false, isSubmitting: false });
+          this.setState({ isModifying: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
-          this.setState({ isModifying: false, isModifyingSteps: false, isSubmitting: false });
+          this.setState({ isModifying: false, isSubmitting: false });
           return message.error('Unexpected error! Changes to job detail could not be saved');
         }
       }
@@ -164,7 +163,6 @@ class JobView extends Component {
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.steps.data, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
-    this.setState({ isModifyingSteps: true });
   }
 
   async onFilePreview(file) {
@@ -212,7 +210,7 @@ class JobView extends Component {
         beforeUpload={() => false}
         listType='picture'
         name='new_job_attachments'
-        onChange={({ fileList }) => this.setState({ isModifyingSteps: true, newJobAttachments: fileList })}
+        onChange={({ fileList }) => this.setState({ newJobAttachments: fileList })}
         onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
         onRemove={file => this.setState({ newJAttachments: this.state.newJobAttachments.filter(({ uid }) => uid !== file.uid) })}
         previewFile={file => this.onFilePreview(file)}
@@ -230,7 +228,7 @@ class JobView extends Component {
         beforeUpload={() => false}
         listType='picture'
         name='new_warning_attachments'
-        onChange={({ fileList }) => this.setState({ isModifyingSteps: true, newWarningAttachments: fileList })}
+        onChange={({ fileList }) => this.setState({ newWarningAttachments: fileList })}
         onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
         onRemove={file => this.setState({ newWarningAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
         previewFile={file => this.onFilePreview(file)}
@@ -256,7 +254,7 @@ class JobView extends Component {
               <Icon
                 className={styles.AttachRemoveIcon}
                 type='delete'
-                onClick={() => this.setState({ isModifyingSteps: true, selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
+                onClick={() => this.setState({ selectedFileList: this.state.selectedFileList.filter(({ uid }) => uid !== attach_url) })}
               />
             )}
           </div>
@@ -282,7 +280,7 @@ class JobView extends Component {
             <Icon
               className={styles.AttachRemoveIcon}
               type='delete'
-              onClick={() => this.setState({ isModifyingSteps: true, selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
+              onClick={() => this.setState({ selectedWarningFileList: this.state.selectedWarningFileList.filter(({ uid }) => uid !== attach_url) })}
             />
           )}
         </div>
@@ -317,7 +315,6 @@ class JobView extends Component {
             value={description}
             disabled={!this.state.isModifying}
             onChange={e => this.setState({
-              isModifyingSteps: true,
               selectedTools: this.state.selectedTools.map((tool, i) => i === index
                 ? {
                   ...tool,
@@ -335,7 +332,6 @@ class JobView extends Component {
             size='small'
             type='danger'
             onClick={() => this.setState({
-              isModifyingSteps: true,
               selectedTools: this.state.selectedTools.filter((_x, i) => i !== index)
             })}
           />
@@ -478,7 +474,7 @@ class JobView extends Component {
             <Form.Item>
               <Button
                 className={styles.SaveButton}
-                disabled={(!isFieldsTouched() && !this.state.isModifyingSteps)}
+                disabled={(!isFieldsTouched() && !this.props.steps.isModifying)}
                 htmlType='submit'
                 icon='save'
                 loading={this.state.isSubmitting}
@@ -494,7 +490,6 @@ class JobView extends Component {
                   } else {
                     this.setState({
                       isModifying: false,
-                      isModifyingSteps: false,
                       jobType: this.state.initialJobType,
                       selectedFileList: this.state.initialSelectedFileList,
                       selectedTools: this.state.initialSelectedTools,
@@ -534,8 +529,7 @@ class JobView extends Component {
                           title: option.props.tooltype,
                           tool_id: value
                         }
-                      ],
-                      isModifyingSteps: true
+                      ]
                     });
                     resetFields('tools');
                   }}

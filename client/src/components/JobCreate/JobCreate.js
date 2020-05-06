@@ -41,7 +41,7 @@ class JobCreate extends Component {
     this.setState({ tools: request.data });
   }
 
-  componentWillMount() {
+  componentWillUnmount() {
     this.props.resetStepsData();
   }
 

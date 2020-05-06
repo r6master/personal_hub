@@ -16,7 +16,8 @@ import {
 } from '../actions/types';
 
 const INITIAL_STATE = {
-  data: []
+  data: [],
+  isModifying: false
 };
 
 function stepsReducer(state = INITIAL_STATE, { type, payload }) {
@@ -24,7 +25,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
     case FETCH_STEPS_DATA_SUCCESS:
       return {
         ...state,
-        data: payload
+        data: payload,
+        isModifying: false
       };
     case RESET_STEPS_DATA:
       return INITIAL_STATE;
@@ -35,7 +37,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
           ...state.data.slice(0, payload + 1),
           { sequence: payload + 2, title: '', description: '', tasks: [], attach: [], newAttach: [], expected_time: 0 },
           ...state.data.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(payload + 1)
-        ]
+        ],
+        isModifying: true
       };
     case DELETE_STEP:
       return {
@@ -43,7 +46,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
         data: [
           ...state.data.slice(0, payload),
           ...state.data.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(payload + 1)
-        ]
+        ],
+        isModifying: true
       };
     case ADD_TASK:
       return {
@@ -57,7 +61,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
               ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(payload.taskSequence)
             ]
           }
-          : step)
+          : step),
+        isModifying: true
       };
     case DELETE_TASK:
       return {
@@ -69,7 +74,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
               ...step.tasks.map(task => ({ ...task, sequence: task.sequence - 1 })).slice(payload.taskIndex + 1)
             ]
           }
-          : step)
+          : step),
+        isModifying: true
       };
     case ADD_ACTION:
       return {
@@ -88,7 +94,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
                 type: [...task.actions].length === 0 ? 'CHECK' : task.type
               } : task)
           }
-          : step)
+          : step),
+        isModifying: true
       };
     case DELETE_ACTION:
       return {
@@ -106,7 +113,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
                 type: [...task.actions].length === 1 ? 'NONE' : task.type
               } : task)
           }
-          : step)
+          : step),
+        isModifying: true
       };
     case CHANGE_STEP_ATTACH:
       if (payload.type === 'VIEW') {
@@ -117,7 +125,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
               ...step,
               attach: payload.fileList
             }
-            : step)
+            : step),
+          isModifying: true
         };
       } else {
         return {
@@ -127,7 +136,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
               ...step,
               newAttach: payload.fileList
             }
-            : step)
+            : step),
+          isModifying: true
         };
       }
     case CHANGE_STEP_INPUT:
@@ -138,7 +148,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
             ...step,
             [payload.type]: payload.value
           }
-          : step)
+          : step),
+        isModifying: true
       };
     case CHANGE_TASK_ATTACH:
       if (payload.type === 'VIEW') {
@@ -154,7 +165,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
                 }
                 : task)
             }
-            : step)
+            : step),
+          isModifying: true
         }
       } else {
         return {
@@ -169,7 +181,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
                 }
                 : task)
             }
-            : step)
+            : step),
+          isModifying: true
         }
       }
     case CHANGE_TASK_INPUT:
@@ -185,7 +198,8 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
               }
               : task)
           }
-          : step)
+          : step),
+        isModifying: true
       };
     case CHANGE_ACTION_INPUT:
       return {
@@ -205,12 +219,14 @@ function stepsReducer(state = INITIAL_STATE, { type, payload }) {
               }
               : task)
           }
-          : step)
+          : step),
+        isModifying: true
       };
     case SORT_STEPS:
       return {
         ...state,
-        data: payload
+        data: payload,
+        isModifying: true
       };
     default:
       return state;
