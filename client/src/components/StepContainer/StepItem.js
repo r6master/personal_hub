@@ -146,7 +146,7 @@ class StepItem extends Component {
         header={<span className='dragging-header'>Step #{this.props.stepSequence} ({this.props.tasks.length})</span>}
         extra={
           <>
-            {this.props.steps.data.length > 1 && (this.props.type === 'CREATE' || this.props.isModifying) && <DragHandle />}
+            {this.props.job.data.steps.length > 1 && (this.props.type === 'CREATE' || this.props.isModifying) && <DragHandle />}
             <Button
               disabled={this.props.type === 'VIEW' && !this.props.isModifying}
               icon='plus'
@@ -217,9 +217,9 @@ class StepItem extends Component {
   }
 }
 
-function mapStateToProps({ steps }) {
+function mapStateToProps({ job }) {
   return {
-    steps
+    job
   };
 };
 

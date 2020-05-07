@@ -160,20 +160,6 @@ export const changeWarningAttach = (fileList, type) => ({
   }
 });
 
-export const fetchStepsData = jobId => async dispatch => {
-  dispatch({ type: types.FETCH_STEPS_DATA_REQUEST, payload: true });
-  try {
-    const request = await axios.get(`/api/steps?jobId=${jobId}`, authorizeRequest());
-    dispatch({ type: types.FETCH_STEPS_DATA_SUCCESS, payload: request.data });
-  } catch (err) {
-    dispatch({ type: types.FETCH_STEPS_DATA_FAIL, payload: err });
-  }
-};
-
-export const resetStepsData = () => ({
-  type: types.RESET_STEPS_DATA
-});
-
 export const addStep = index => ({
   type: types.ADD_STEP,
   payload: index

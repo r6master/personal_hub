@@ -15,7 +15,6 @@ require('./server/services/passport');
 
 app.use(cors());
 app.use(helmet());
-app.use(helmet.frameguard({ action: 'deny' }));
 app.use(express.json({ limit: 100000000 })); // 100mb
 app.use(express.urlencoded({ extended: true, limit: 100000000 }));
 app.use('/api/login', apiLimiter);

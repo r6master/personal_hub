@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Col, Row, Button, Form, Input, Radio, Select, Upload, message } from 'antd';
-import { addStep, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
+import { addStep, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
@@ -43,7 +43,7 @@ class JobCreate extends Component {
   }
 
   componentWillUnmount() {
-    this.props.resetStepsData();
+    this.props.resetJobData();
   }
 
   onFormSubmit(e) {
@@ -52,7 +52,7 @@ class JobCreate extends Component {
       if (!err) {
         this.setState({ isSubmitting: true });
         const { jobAttachments, selectedTools, warningAttachments } = this.state;
-        const { data: steps } = this.props.steps;
+        const { steps } = this.props.job.data;
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
@@ -105,7 +105,7 @@ class JobCreate extends Component {
         try {
           await axios.post('/api/job', formData, authorizeRequest());
           this.props.form.resetFields();
-          this.props.resetStepsData();
+          this.props.resetJobData();
           this.setState({
             isSubmitting: false,
             jobAttachments: [],
@@ -130,7 +130,7 @@ class JobCreate extends Component {
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    const movedArray = arrayMove(this.props.steps.data, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
     this.setState({ activeStepKey: [], steps: movedArray });
   }
@@ -234,6 +234,7 @@ class JobCreate extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
+    const { data } = this.props.job;
 
     return (
       <Row gutter={24}>
@@ -414,9 +415,9 @@ class JobCreate extends Component {
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {this.props.steps.data.length > 0 && <ExpandCollapse />}
-          {this.props.steps.data.length === 0 && this.renderAddStepsBtn()}
-          {this.props.steps.data.length > 0 && this.renderStepsContainer()}
+          {(data.steps && data.steps.length > 0) && <ExpandCollapse />}
+          {(data.steps && data.steps.length === 0) && this.renderAddStepsBtn()}
+          {(data.steps && data.steps.length > 0) && this.renderStepsContainer()}
         </Col>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
@@ -429,14 +430,14 @@ class JobCreate extends Component {
   }
 }
 
-function mapStateToProps({ current_user, steps }) {
+function mapStateToProps({ current_user, job }) {
   return {
     current_user,
-    steps
+    job
   };
 }
 
 export default connect(
   mapStateToProps,
-  { addStep, resetStepsData, setActiveStepKey, setActiveTaskKey, sortSteps }
+  { addStep, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps }
 )(Form.create({ name: 'job-create' })(JobCreate));

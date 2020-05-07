@@ -35,7 +35,7 @@ class JobDetailCard extends Component {
           shape='circle'
           size='small'
           type='primary'
-          onClick={() => this.props.history.push(`/job/view/${this.props.job_data.data.id}`)}
+          onClick={() => this.props.history.push(`/job/view/${this.props.job.data.id}`)}
         />
         <Divider type='vertical' />
         <Button
@@ -51,7 +51,7 @@ class JobDetailCard extends Component {
   }
 
   renderSelectedJobData() {
-    const { data, is_fetching } = this.props.job_data;
+    const { data, is_fetching } = this.props.job;
 
     if (is_fetching) {
       return (
@@ -69,7 +69,7 @@ class JobDetailCard extends Component {
       );
     }
 
-    if (!data || Object.entries(data).length === 0) {
+    if (!data || !data.title) {
       return (
         <Card
           bodyStyle={{ height: '25vh' }}
@@ -118,10 +118,10 @@ class JobDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ current_user, job_data }) {
+function mapStateToProps({ current_user, job }) {
   return {
     current_user,
-    job_data
+    job
   };
 };
 

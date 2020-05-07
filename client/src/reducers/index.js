@@ -6,11 +6,10 @@ import currentUserReducer from './current_user_reducer';
 import fileDataReducer from './file_data_reducer';
 import fileListReducer from './file_list_reducer';
 import groupLevelReducer from './group_level_reducer';
-import jobDataReducer from './job_data_reducer';
+import jobReducer from './job_reducer';
 import jobListReducer from './job_list_reducer';
 import modulesReducer from './modules_reducer';
 import selectedModuleReducer from './selected_module_reducer';
-import stepsReducer from './steps_reducer';
 import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
@@ -21,11 +20,10 @@ const rootReducer = combineReducers({
   file_data: fileDataReducer,
   file_list: fileListReducer,
   group_level: groupLevelReducer,
-  job_data: jobDataReducer,
+  job: jobReducer,
   job_list: jobListReducer,
   modules: modulesReducer,
   selected_module: selectedModuleReducer,
-  steps: stepsReducer,
   users: usersReducer
 });
 

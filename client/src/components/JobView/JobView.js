@@ -15,9 +15,7 @@ import {
   changeJobAttach,
   changeWarningAttach,
   fetchJobData,
-  fetchStepsData,
   resetJobData,
-  resetStepsData,
   setActiveStepKey,
   setActiveTaskKey,
   sortSteps
@@ -58,7 +56,6 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
-    await this.props.fetchStepsData(this.props.match.params.id);
     const tools = await axios.get('/api/tools', authorizeRequest());
 
     if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
@@ -77,13 +74,13 @@ class JobView extends Component {
 
   componentWillUnmount() {
     this.props.resetJobData();
-    this.props.resetStepsData();
   }
 
   shouldComponentUpdate(nextProps, nextState) {
     if (this.state.isModifying !== nextState.isModifying) return true;
-    if (this.props.steps.isModifying !== nextProps.steps.isModifying) return true;
-    if (this.props.steps.data !== nextProps.steps.data) return false;
+    if (this.props.job.is_modifying_steps !== nextProps.job.is_modifying_steps) return true;
+    if (this.props.job.data.attach !== nextProps.job.data.attach) return true;
+    if (this.props.job.data.steps !== nextProps.job.data.steps) return false;
     return true;
   }
 
@@ -93,8 +90,7 @@ class JobView extends Component {
       if (!err) {
         this.setState({ isSubmitting: true });
         const { selectedTools } = this.state;
-        const { data: steps } = this.props.steps;
-        const { attach, newJobAttachments, warning: { attach: warning_attach, newWarningAttachments } } = this.props.job_data.data
+        const { attach, newJobAttachments, steps, warning: { attach: warning_attach, newWarningAttachments } } = this.props.job.data
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
 
@@ -149,14 +145,13 @@ class JobView extends Component {
           time_updated: new Date().toUTCString(),
           tools: selectedTools,
           version: 0.1,
-          warning_id: this.props.job_data.data.warning.id
+          warning_id: this.props.job.data.warning.id
         };
 
         try {
           await axios.put('/api/job', formData, authorizeRequest());
-          this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
           this.props.fetchJobData(this.props.match.params.id);
-          this.props.fetchStepsData(this.props.match.params.id);
+          this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
           return message.success('Job successfully modified');
         } catch (err) {
           this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
@@ -175,7 +170,7 @@ class JobView extends Component {
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    const movedArray = arrayMove(this.props.steps.data, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
   }
 
@@ -228,7 +223,7 @@ class JobView extends Component {
           this.props.changeJobAttach(fileList, 'VIEW');
         }}
         onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-        onRemove={file => this.props.changeJobAttach(this.props.job_data.data.newJobAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
+        onRemove={file => this.props.changeJobAttach(this.props.job.data.newJobAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
         previewFile={file => this.onFilePreview(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
@@ -248,7 +243,7 @@ class JobView extends Component {
           this.props.changeWarningAttach(fileList, 'VIEW');
         }}
         onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-        onRemove={file => this.props.changeJobAttach(this.props.job_data.data.warning.newWarningAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
+        onRemove={file => this.props.changeJobAttach(this.props.job.data.warning.newWarningAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
         previewFile={file => this.onFilePreview(file)}
       >
         <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
@@ -257,7 +252,7 @@ class JobView extends Component {
   }
 
   renderSelectedFiles() {
-    return this.props.job_data.data.attach.map(({ attach_title, attach_type, attach_url }) => {
+    return this.props.job.data.attach.map(({ attach_title, attach_type, attach_url }) => {
       if (attach_url) {
         return (
           <div className={styles.AttachListItem} key={attach_url}>
@@ -274,7 +269,7 @@ class JobView extends Component {
                 type='delete'
                 onClick={() => {
                   this.setState({ isModifyingJob: true });
-                  this.props.changeJobAttach(this.props.job_data.data.attach.filter(({ uid }) => uid !== attach_url));
+                  this.props.changeJobAttach(this.props.job.data.attach.filter(({ uid }) => uid !== attach_url));
                 }}
               />
             )}
@@ -287,7 +282,7 @@ class JobView extends Component {
   }
 
   renderSelectedWarningFiles() {
-    return this.props.job_data.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => {
+    return this.props.job.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => {
       return (
         <div className={styles.AttachListItem} key={attach_url}>
           <div className={styles.AttachListItemInner}>
@@ -303,7 +298,7 @@ class JobView extends Component {
               type='delete'
               onClick={() => {
                 this.setState({ isModifyingJob: true });
-                this.props.changeWarningAttach(this.props.job_data.data.warning.attach.filter(({ uid }) => uid !== attach_url))
+                this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== attach_url))
               }}
             />
           )}
@@ -393,7 +388,7 @@ class JobView extends Component {
   }
 
   render() {
-    const { data } = this.props.job_data;
+    const { data } = this.props.job;
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     if (this.state.isFetching) {
@@ -490,7 +485,7 @@ class JobView extends Component {
               <Form.Item>
                 <Button
                   className={styles.SaveButton}
-                  disabled={(!isFieldsTouched() && !this.props.steps.isModifying && !this.state.isModifyingJob)}
+                  disabled={(!isFieldsTouched() && !this.props.job.is_modifying_steps && !this.state.isModifyingJob)}
                   htmlType='submit'
                   icon='save'
                   loading={this.state.isSubmitting}
@@ -501,14 +496,13 @@ class JobView extends Component {
                 <Button
                   icon='close'
                   onClick={() => {
+                    this.props.fetchJobData(this.props.match.params.id);
                     this.setState({
                       isModifying: false,
                       isModifyingJob: false,
                       jobType: this.state.initialJobType,
                       selectedTools: this.state.initialSelectedTools
                     });
-                    this.props.fetchJobData(this.props.match.params.id);
-                    this.props.fetchStepsData(this.props.match.params.id);
                     resetFields();
                   }}
                 >
@@ -610,9 +604,9 @@ class JobView extends Component {
           </div>
         </Col>
         <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {this.props.steps.data.length > 0 && <ExpandCollapse />}
-          {(this.state.isModifying && this.props.steps.data.length === 0) && this.renderAddStepsBtn()}
-          {this.props.steps.data.length > 0 && this.renderStepsContainer()}
+          {(data.steps && data.steps.length > 0) && <ExpandCollapse />}
+          {(this.state.isModifying && data.steps && data.steps.length === 0) && this.renderAddStepsBtn()}
+          {(data.steps && data.steps.length > 0) && this.renderStepsContainer()}
         </Col>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
@@ -625,10 +619,9 @@ class JobView extends Component {
   }
 }
 
-function mapStateToProps({ job_data, steps }) {
+function mapStateToProps({ job }) {
   return {
-    job_data,
-    steps
+    job
   };
 }
 
@@ -640,9 +633,7 @@ export default compose(
     changeJobAttach,
     changeWarningAttach,
     fetchJobData,
-    fetchStepsData,
     resetJobData,
-    resetStepsData,
     setActiveStepKey,
     setActiveTaskKey,
     sortSteps

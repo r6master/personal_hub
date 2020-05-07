@@ -12,7 +12,7 @@ class DeleteJobModal extends Component {
   };
 
   render() {
-    const { fetchJobList, job_data: { data }, visible, onOk, onCancel } = this.props;
+    const { fetchJobList, job: { data }, visible, onOk, onCancel } = this.props;
 
     if (data) {
       return (
@@ -58,9 +58,9 @@ class DeleteJobModal extends Component {
   }
 }
 
-function mapStateToProps({ job_data }) {
+function mapStateToProps({ job }) {
   return {
-    job_data
+    job
   };
 }
 

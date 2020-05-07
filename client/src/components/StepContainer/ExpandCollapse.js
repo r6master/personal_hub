@@ -13,8 +13,8 @@ class ExpandCollapse extends Component {
           icon='plus'
           size='small'
           onClick={() => this.props.expandAllPanels({
-            steps: this.props.steps.data.map(({ sequence }) => sequence),
-            tasks: Array.from(new Set(this.props.steps.data.map(({ tasks }) => tasks.map(({ sequence }) => sequence)).reduce((acc, curr) => acc.concat(curr), [])))
+            steps: this.props.job.data.steps.map(({ sequence }) => sequence),
+            tasks: Array.from(new Set(this.props.job.data.steps.map(({ tasks }) => tasks.map(({ sequence }) => sequence)).reduce((acc, curr) => acc.concat(curr), [])))
           })}
         >
           Expand All
@@ -31,9 +31,9 @@ class ExpandCollapse extends Component {
   }
 }
 
-function mapStateToProps({ steps }) {
+function mapStateToProps({ job }) {
   return {
-    steps
+    job
   };
 };
 

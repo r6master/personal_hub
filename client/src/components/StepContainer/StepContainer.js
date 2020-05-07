@@ -8,13 +8,15 @@ import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
   render() {
+    const { data } = this.props.job;
+
     return (
       <Collapse
         activeKey={this.props.active_panel.steps}
         className={styles.Collapse}
         onChange={this.props.setActiveStepKey}
       >
-        {this.props.steps.data.map(({ attach, description, expected_time, newAttach, sequence, tasks, title }, i) => (
+        {data.steps && data.steps.map(({ attach, description, expected_time, newAttach, sequence, tasks, title }, i) => (
           <StepItem
             attach={attach}
             description={description}
@@ -35,10 +37,10 @@ class StepContainer extends Component {
   }
 }
 
-function mapStateToProps({ active_panel, steps }) {
+function mapStateToProps({ active_panel, job }) {
   return {
     active_panel,
-    steps
+    job
   };
 };
 
