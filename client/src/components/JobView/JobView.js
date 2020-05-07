@@ -1,54 +1,27 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Button, Form, Icon, Input, Select, message, Row, Col, Radio, Result, Upload } from 'antd';
+import { Button, Row, Col, Result } from 'antd';
+import { addStep, fetchJobData, fetchTools, resetJobData, setActiveStepKey, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
-import axios from 'axios';
+import JobViewForm from './JobViewForm';
 import StepContainer from '../StepContainer';
 import ExpandCollapse from '../StepContainer/ExpandCollapse';
 import Loader from '../Loader';
-import ToolImage from '../ToolImage';
-import AttachModal from '../Modals/AttachModal';
 import JobBreadcrumb from '../JobBreadcrumb';
-import {
-  addStep,
-  changeJobAttach,
-  changeWarningAttach,
-  fetchJobData,
-  resetJobData,
-  setActiveStepKey,
-  setActiveTaskKey,
-  sortSteps
-} from '../../actions';
-import { authorizeRequest } from '../../utils/token';
-import { getBase64Async } from '../../utils/getBase64Async';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
-import Attach from '../Attach';
 import styles from './JobView.module.css';
-
-const { TextArea } = Input;
-const { Option, OptGroup } = Select;
 
 class JobView extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isSubmitting: false,
       isFetching: false,
       isModifying: false,
-      isModifyingJob: false,
       jobNotFound: false,
-      jobType: null,
-      previewModalVisible: false,
-      previewType: null,
-      previewUrl: null,
-      selectedTools: [],
-      steps: [],
-      tools: []
     };
-    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-    this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onCancelModify = this.onCancelModify.bind(this);
     this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
   }
@@ -56,113 +29,23 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
-    const tools = await axios.get('/api/tools', authorizeRequest());
+    this.props.fetchTools();
 
-    if (currentJob.type === 'FETCH_JOB_DATA_SUCCESS') {
-      this.setState({
-        initialJobType: currentJob.payload.type,
-        initialSelectedTools: currentJob.payload.selected_tools,
-        jobType: currentJob.payload.type,
-        selectedTools: currentJob.payload.selected_tools,
-      });
+    if (currentJob.payload.id) {
+      this.setState({ jobNotFound: false });
     } else {
       this.setState({ jobNotFound: true });
     }
 
-    this.setState({ isFetching: false, tools: tools.data });
+    this.setState({ isFetching: false });
   }
 
   componentWillUnmount() {
     this.props.resetJobData();
   }
 
-  shouldComponentUpdate(nextProps, nextState) {
-    if (this.state.isModifying !== nextState.isModifying) return true;
-    if (this.props.job.is_modifying_steps !== nextProps.job.is_modifying_steps) return true;
-    if (this.props.job.data.attach !== nextProps.job.data.attach) return true;
-    if (this.props.job.data.steps !== nextProps.job.data.steps) return false;
-    return true;
-  }
-
-  onFormSubmit(e) {
-    e.preventDefault();
-    this.props.form.validateFields(async (err, value) => {
-      if (!err) {
-        this.setState({ isSubmitting: true });
-        const { selectedTools } = this.state;
-        const { attach, newJobAttachments, steps, warning: { attach: warning_attach, newWarningAttachments } } = this.props.job.data
-        const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
-
-        if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
-          this.setState({ isSubmitting: false });
-          return message.error('One or more step and/or task titles are empty');
-        }
-
-        const formData = {
-          attach,
-          company_id,
-          description,
-          privacy_level,
-          report_type,
-          title,
-          type,
-          warning_attach,
-          warning_title,
-          warning_description,
-          creator_id: id,
-          id: this.props.match.params.id,
-          new_job_attachments: newJobAttachments
-            ? await Promise.all(newJobAttachments.map(async ({ name, originFileObj, type }) => ({
-              name,
-              type,
-              url: await getBase64Async(originFileObj)
-            })))
-            : [],
-          new_warning_attachments: newWarningAttachments
-            ? await Promise.all(newWarningAttachments.map(async ({ name, originFileObj, type }) => ({
-              name,
-              type,
-              url: await getBase64Async(originFileObj)
-            })))
-            : [],
-          steps: await Promise.all(steps.map(async step => ({
-            ...step,
-            newAttach: await Promise.all(step.newAttach.map(async ({ name, originFileObj, type }) => ({
-              name,
-              type,
-              url: await getBase64Async(originFileObj)
-            }))),
-            tasks: await Promise.all(step.tasks.map(async task => ({
-              ...task,
-              newAttach: await Promise.all(task.newAttach.map(async ({ name, originFileObj, type }) => ({
-                name,
-                type,
-                url: await getBase64Async(originFileObj)
-              })))
-            })))
-          }))),
-          time_updated: new Date().toUTCString(),
-          tools: selectedTools,
-          version: 0.1,
-          warning_id: this.props.job.data.warning.id
-        };
-
-        try {
-          await axios.put('/api/job', formData, authorizeRequest());
-          this.props.fetchJobData(this.props.match.params.id);
-          this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
-          return message.success('Job successfully modified');
-        } catch (err) {
-          this.setState({ isModifying: false, isModifyingJob: false, isSubmitting: false });
-          return message.error('Unexpected error! Changes to job detail could not be saved');
-        }
-      }
-    });
-  }
-
-  onPreviewModalCancel() {
-    this.setState({ previewModalVisible: false });
+  onCancelModify() {
+    this.setState({ isModifying: false });
   }
 
   onSortStart() {
@@ -172,14 +55,6 @@ class JobView extends Component {
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
-  }
-
-  async onFilePreview(file) {
-    const preview = await getBase64Async(file);
-    file.thumbUrl = preview;
-    if (file.type.includes('video')) return '/icon/video.png';
-    if (file.type.includes('pdf')) return '/icon/pdf.png';
-    return preview;
   }
 
   renderModifyBtn() {
@@ -193,172 +68,6 @@ class JobView extends Component {
         onClick={() => this.setState({ isModifying: true })}
       />
     );
-  }
-
-  renderReportType(getFieldDecorator, data) {
-    return (
-      <Form.Item label='Report Type'>
-        {getFieldDecorator('report_type', {
-          rules: [{ required: true, message: 'Report type is required' }],
-          initialValue: !data.report_type ? 'MULTIPLE' : data.report_type
-        })(
-          <Radio.Group disabled={!this.state.isModifying}>
-            <Radio value='MULTIPLE'>Multiple</Radio>
-            <Radio value='SINGLE'>Single</Radio>
-          </Radio.Group>
-        )}
-      </Form.Item>
-    );
-  }
-
-  renderUpload() {
-    return (
-      <Upload
-        multiple
-        action='/api/job'
-        beforeUpload={() => false}
-        listType='picture'
-        onChange={({ fileList }) => {
-          this.setState({ isModifyingJob: true });
-          this.props.changeJobAttach(fileList, 'VIEW');
-        }}
-        onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-        onRemove={file => this.props.changeJobAttach(this.props.job.data.newJobAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
-        previewFile={file => this.onFilePreview(file)}
-      >
-        <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-      </Upload>
-    );
-  }
-
-  renderWarningUpload() {
-    return (
-      <Upload
-        multiple
-        action='/api/job'
-        beforeUpload={() => false}
-        listType='picture'
-        onChange={({ fileList }) => {
-          this.setState({ isModifyingJob: true });
-          this.props.changeWarningAttach(fileList, 'VIEW');
-        }}
-        onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-        onRemove={file => this.props.changeJobAttach(this.props.job.data.warning.newWarningAttachments.filter(({ uid }) => uid !== file.uid), 'VIEW')}
-        previewFile={file => this.onFilePreview(file)}
-      >
-        <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-      </Upload>
-    );
-  }
-
-  renderSelectedFiles() {
-    return this.props.job.data.attach.map(({ attach_title, attach_type, attach_url }) => {
-      if (attach_url) {
-        return (
-          <div className={styles.AttachListItem} key={attach_url}>
-            <div className={styles.AttachListItemInner}>
-              <Attach
-                type={attach_type}
-                url={`/resource/${attach_type}/${attach_url}`}
-              />
-              <p>{attach_title}</p>
-            </div>
-            {this.state.isModifying && (
-              <Icon
-                className={styles.AttachRemoveIcon}
-                type='delete'
-                onClick={() => {
-                  this.setState({ isModifyingJob: true });
-                  this.props.changeJobAttach(this.props.job.data.attach.filter(({ uid }) => uid !== attach_url));
-                }}
-              />
-            )}
-          </div>
-        );
-      }
-
-      return null;
-    });
-  }
-
-  renderSelectedWarningFiles() {
-    return this.props.job.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => {
-      return (
-        <div className={styles.AttachListItem} key={attach_url}>
-          <div className={styles.AttachListItemInner}>
-            <Attach
-              type={attach_type}
-              url={`/resource/${attach_type}/${attach_url}`}
-            />
-            <p>{attach_title}</p>
-          </div>
-          {this.state.isModifying && (
-            <Icon
-              className={styles.AttachRemoveIcon}
-              type='delete'
-              onClick={() => {
-                this.setState({ isModifyingJob: true });
-                this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== attach_url))
-              }}
-            />
-          )}
-        </div>
-      );
-    });
-  }
-
-  renderTools() {
-    return this.state.tools.map(({ id, resource_url, title, tools }) => (
-      <OptGroup key={id} label={title}>
-        {tools.map(({ id, title, tool_type }) => (
-          <Option
-            key={title}
-            tooltype={tool_type}
-            resourceurl={resource_url}
-            value={id}
-          >
-            {title}
-          </Option>
-        ))}
-      </OptGroup>
-    ));
-  }
-
-  renderSelectedTools() {
-    return this.state.selectedTools.map(({ description, resource_url, title }, index) => (
-      <div key={index}>
-        <p>{title}</p>
-        <div className={styles.ToolRow}>
-          <ToolImage resource_url={resource_url} tools={this.state.selectedTools.length} />
-          <Input
-            value={description}
-            disabled={!this.state.isModifying}
-            onChange={e => this.setState({
-              isModifyingJob: true,
-              selectedTools: this.state.selectedTools.map((tool, i) => i === index
-                ? {
-                  ...tool,
-                  description: e.target.value
-                }
-                : tool)
-            })}
-          />
-          <Button
-            ghost
-            className={styles.CustomToolRemoveBtn}
-            disabled={!this.state.isModifying}
-            icon='close'
-            shape='circle'
-            size='small'
-            type='danger'
-            onClick={() => this.setState({
-              isModifyingJob: true,
-              selectedTools: this.state.selectedTools.filter((_x, i) => i !== index)
-            })}
-          />
-        </div>
-      </div>
-    ));
   }
 
   renderAddStepsBtn() {
@@ -389,8 +98,6 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job;
-    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
@@ -415,206 +122,23 @@ class JobView extends Component {
     }
 
     return (
-      <Row gutter={24}>
-        <Col xs={24} sm={24} md={24} lg={6} xl={6}>
-          <div className={styles.BreadcrumbContainer}>
-            <JobBreadcrumb jobId={data.id} />
-            {!this.state.isModifying && this.renderModifyBtn()}
-          </div>
-          <Form onSubmit={this.onFormSubmit}>
-            <Form.Item label='Name'>
-              {getFieldDecorator('title', {
-                rules: [{ required: true, message: 'Job name is required' }],
-                initialValue: data.title
-              })(
-                <Input
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator('description', {
-                initialValue: data.description
-              })(
-                <TextArea
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Type'>
-              {getFieldDecorator('type', {
-                rules: [{ required: true, message: 'Job type is required' }],
-                initialValue: this.state.jobType
-              })(
-                <Radio.Group
-                  disabled={!this.state.isModifying}
-                  onChange={e => this.setState({ jobType: e.target.value })}
-                >
-                  <Radio value='GUIDE'>Guide</Radio>
-                  <Radio value='REPORT'>Report</Radio>
-                  <Radio value='HOLOSHOW'>Holoshow</Radio>
-                </Radio.Group>
-              )}
-            </Form.Item>
-            {this.state.jobType === 'REPORT' && this.renderReportType(getFieldDecorator, data)}
-            <Form.Item label='Privacy Level'>
-              {this.props.form.getFieldDecorator('privacy_level', {
-                rules: [{ required: true, message: 'Privacy level is required' }],
-                initialValue: data.privacy_level
-              })(
-                <Select
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  notFoundContent={null}
-                >
-                  <Option value='PUBLIC'>PUBLIC</Option>
-                  <Option value='COMPANY'>COMPANY</Option>
-                  <Option value='GROUP'>GROUP</Option>
-                </Select>
-              )}
-            </Form.Item>
-            <Form.Item label={this.state.isModifying || (data.attach && data.attach.length > 0) ? 'Attachment' : ''}>
-              {this.state.isModifying && this.renderUpload()}
-              {data.attach && this.renderSelectedFiles()}
-            </Form.Item>
-            {this.state.isModifying && (
-              <Form.Item>
-                <Button
-                  className={styles.SaveButton}
-                  disabled={(!isFieldsTouched() && !this.props.job.is_modifying_steps && !this.state.isModifyingJob)}
-                  htmlType='submit'
-                  icon='save'
-                  loading={this.state.isSubmitting}
-                  type='primary'
-                >
-                  Save
-                </Button>
-                <Button
-                  icon='close'
-                  onClick={() => {
-                    this.props.fetchJobData(this.props.match.params.id);
-                    this.setState({
-                      isModifying: false,
-                      isModifyingJob: false,
-                      jobType: this.state.initialJobType,
-                      selectedTools: this.state.initialSelectedTools
-                    });
-                    resetFields();
-                  }}
-                >
-                  Cancel
-                </Button>
-              </Form.Item>
-            )}
-          </Form>
-        </Col>
-        <Col className={styles.MiddleColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
-          <Form.Item label='Tools'>
-            <div className={styles.ToolInputContainer}>
-              {this.props.form.getFieldDecorator('tools', {
-                initialValue: data.tools && data.tools.map(({ tool_id }) => tool_id)
-              })(
-                <Select
-                  showSearch
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  filterOption={(value, option) => option.key.toLowerCase().includes(value)}
-                  notFoundContent={null}
-                  placeholder='Search for a tool'
-                  showArrow={false}
-                  onSelect={(value, option) => {
-                    this.setState({
-                      isModifyingJob: true,
-                      selectedTools: [
-                        ...this.state.selectedTools,
-                        {
-                          description: option.key,
-                          resource_url: option.props.resourceurl,
-                          title: option.props.tooltype,
-                          tool_id: value
-                        }
-                      ]
-                    });
-                    resetFields('tools');
-                  }}
-                >
-                  {this.renderTools()}
-                </Select>
-              )}
-              <Button
-                ghost
-                className={styles.AddToolsBtn}
-                disabled={!this.state.isModifying}
-                icon='plus'
-                shape='circle'
-                size='small'
-                type='primary'
-                onClick={() => this.setState({
-                  selectedTools: [
-                    ...this.state.selectedTools,
-                    {
-                      description: '',
-                      resource_url: 'etc.png',
-                      title: 'etc',
-                      tool_id: null,
-                    }
-                  ]
-                })}
-              />
-            </div>
-            <div className={this.state.selectedTools.length > 0 ? `${styles.SelectedToolsContainer}` : ''}>
-              {this.renderSelectedTools()}
-            </div>
-          </Form.Item>
-          <div className={styles.WarningSection}>
-            <h1 className={styles.WarningText}>Warning</h1>
-            <Form.Item label='Title' required>
-              {this.props.form.getFieldDecorator('warning_title', {
-                rules: [{ required: true, message: 'Warning is required' }],
-                initialValue: data.warning && data.warning.title
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {this.props.form.getFieldDecorator('warning_description', {
-                initialValue: data.warning && data.warning.description
-              })(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label={this.state.isModifying || (data.warning && data.warning.attach.length > 0) ? 'Attachment' : ''}>
-              {this.state.isModifying && this.renderWarningUpload()}
-              {data.warning && this.renderSelectedWarningFiles()}
-            </Form.Item>
-          </div>
-        </Col>
-        <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {(data.steps && data.steps.length > 0) && <ExpandCollapse />}
-          {(this.state.isModifying && data.steps && data.steps.length === 0) && this.renderAddStepsBtn()}
-          {(data.steps && data.steps.length > 0) && this.renderStepsContainer()}
-        </Col>
-        <AttachModal
-          handleOnCancel={this.onPreviewModalCancel}
-          isVisible={this.state.previewModalVisible}
-          type={this.state.previewType}
-          url={this.state.previewUrl}
-        />
-      </Row >
+      <>
+        <div className={styles.BreadcrumbContainer}>
+          <JobBreadcrumb jobId={data.id} />
+          {!this.state.isModifying && this.renderModifyBtn()}
+        </div>
+        <Row gutter={24}>
+          <JobViewForm
+            isModifying={this.state.isModifying}
+            onCancelModify={this.onCancelModify}
+          />
+          <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
+            {(data.steps && data.steps.length > 0) && <ExpandCollapse />}
+            {(this.state.isModifying && data.steps && data.steps.length === 0) && this.renderAddStepsBtn()}
+            {(data.steps && data.steps.length > 0) && this.renderStepsContainer()}
+          </Col>
+        </Row>
+      </>
     );
   }
 }
@@ -628,13 +152,5 @@ function mapStateToProps({ job }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, {
-    addStep,
-    changeJobAttach,
-    changeWarningAttach,
-    fetchJobData,
-    resetJobData,
-    setActiveStepKey,
-    setActiveTaskKey,
-    sortSteps
-  }))(Form.create({ name: 'job-modify' })(JobView));
+  connect(mapStateToProps, { addStep, fetchJobData, fetchTools, resetJobData, setActiveStepKey, sortSteps }))
+  (JobView);

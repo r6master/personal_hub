@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Col, Row, Button, Form, Input, Radio, Select, Upload, message } from 'antd';
-import { addStep, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
+import { addStep, fetchTools, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
@@ -28,7 +28,6 @@ class JobCreate extends Component {
       previewUrl: null,
       selectedTools: [],
       steps: [],
-      tools: [],
       warningAttachments: []
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
@@ -37,9 +36,8 @@ class JobCreate extends Component {
     this.onSortEnd = this.onSortEnd.bind(this);
   }
 
-  async componentDidMount() {
-    const request = await axios.get('/api/tools', authorizeRequest());
-    this.setState({ tools: request.data });
+  componentDidMount() {
+    this.props.fetchTools();
   }
 
   componentWillUnmount() {
@@ -160,7 +158,7 @@ class JobCreate extends Component {
   }
 
   renderTools() {
-    return this.state.tools.map(({ id, title, tools }) => (
+    return this.props.tools.data.map(({ id, title, tools }) => (
       <OptGroup key={id} label={title}>
         {tools.map(({ id, resource_url, title, tool_type }) => (
           <Option
@@ -373,7 +371,9 @@ class JobCreate extends Component {
                 })}
               />
             </div>
-            {this.renderSelectedTools()}
+            <div className={this.state.selectedTools.length > 0 ? `${styles.SelectedToolsContainer}` : ''}>
+              {this.renderSelectedTools()}
+            </div>
           </Form.Item>
           <div className={styles.WarningSection}>
             <h1 className={styles.WarningText}>Warning</h1>
@@ -430,14 +430,15 @@ class JobCreate extends Component {
   }
 }
 
-function mapStateToProps({ current_user, job }) {
+function mapStateToProps({ current_user, job, tools }) {
   return {
     current_user,
-    job
+    job,
+    tools
   };
 }
 
 export default connect(
   mapStateToProps,
-  { addStep, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps }
+  { addStep, fetchTools, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps }
 )(Form.create({ name: 'job-create' })(JobCreate));

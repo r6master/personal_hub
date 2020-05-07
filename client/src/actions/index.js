@@ -276,3 +276,41 @@ export const sortSteps = data => ({
   type: types.SORT_STEPS,
   payload: data
 });
+
+export const fetchTools = () => async dispatch => {
+  dispatch({ type: types.FETCH_TOOLS_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get('/api/tools', authorizeRequest());
+    dispatch({ type: types.FETCH_TOOLS_DATA_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_TOOLS_DATA_FAIL, payload: err });
+  }
+};
+
+export const selectTools = data => ({
+  type: types.SELECT_TOOLS,
+  payload: data
+});
+
+export const deleteTools = index => ({
+  type: types.DELETE_TOOLS,
+  payload: index
+});
+
+export const changeToolsInput = (index, value) => ({
+  type: types.CHANGE_TOOLS_INPUT,
+  payload: {
+    index,
+    value
+  }
+});
+
+export const changeJobType = type => ({
+  type: types.CHANGE_JOB_TYPE,
+  payload: type
+});
+
+export const changeJobReportType = type => ({
+  type: types.CHANGE_JOB_REPORT_TYPE,
+  payload: type
+});
