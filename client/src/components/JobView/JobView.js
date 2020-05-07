@@ -98,6 +98,7 @@ class JobView extends Component {
 
   render() {
     const { data } = this.props.job;
+
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }

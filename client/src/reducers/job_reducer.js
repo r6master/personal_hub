@@ -29,6 +29,7 @@ const INITIAL_STATE = {
   },
   is_fetching: false,
   is_modifying_job: false,
+  is_modifying_steps: false,
   error_msg: ''
 };
 
@@ -44,6 +45,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         is_fetching: false,
         is_modifying_job: false,
+        is_modifying_steps: false,
         data: payload,
         error_msg: ''
       };
@@ -52,6 +54,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         is_fetching: false,
         is_modifying_job: false,
+        is_modifying_steps: false,
         data: {},
         error_msg: payload
       };
@@ -107,7 +110,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             ...state.data.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(payload + 1)
           ]
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case DELETE_STEP:
       return {
@@ -119,7 +122,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             ...state.data.steps.map(step => ({ ...step, sequence: step.sequence - 1 })).slice(payload + 1)
           ]
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case ADD_TASK:
       return {
@@ -137,7 +140,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case DELETE_TASK:
       return {
@@ -153,7 +156,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case ADD_ACTION:
       return {
@@ -176,7 +179,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case DELETE_ACTION:
       return {
@@ -198,7 +201,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case CHANGE_STEP_ATTACH:
       return {
@@ -212,7 +215,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case CHANGE_STEP_INPUT:
       return {
@@ -226,7 +229,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case CHANGE_TASK_ATTACH:
       return {
@@ -245,7 +248,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case CHANGE_TASK_INPUT:
       return {
@@ -264,7 +267,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case CHANGE_ACTION_INPUT:
       return {
@@ -288,7 +291,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : step)
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case SORT_STEPS:
       return {
@@ -297,7 +300,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           steps: payload
         },
-        is_modifying_job: true
+        is_modifying_steps: true
       };
     case SELECT_TOOLS:
       return {

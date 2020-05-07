@@ -31,11 +31,6 @@ class JobViewForm extends Component {
     this.onFormSubmit = this.onFormSubmit.bind(this);
   }
 
-  shouldComponentUpdate(nextProps) {
-    if (this.props.job.data.steps.length !== nextProps.job.data.steps.length) return false;
-    return true;
-  }
-
   onFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
@@ -272,7 +267,7 @@ class JobViewForm extends Component {
   }
 
   render() {
-    const { data } = this.props.job;
+    const { data, is_modifying_job, is_modifying_steps } = this.props.job;
     const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     if (this.state.isFetching) {
@@ -371,7 +366,7 @@ class JobViewForm extends Component {
               <Form.Item>
                 <Button
                   className={styles.SaveButton}
-                  disabled={!isFieldsTouched() && !this.props.job.is_modifying_job}
+                  disabled={!isFieldsTouched() && !is_modifying_job && !is_modifying_steps}
                   htmlType='submit'
                   icon='save'
                   loading={this.state.isSubmitting}
