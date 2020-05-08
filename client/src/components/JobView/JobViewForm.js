@@ -286,7 +286,7 @@ class JobViewForm extends Component {
   render() {
     const { data, is_modifying_job, is_modifying_steps } = this.props.job;
     const { isFieldsTouched, resetFields } = this.props.form;
-    console.log(data);
+
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }
