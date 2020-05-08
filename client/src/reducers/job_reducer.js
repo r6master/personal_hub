@@ -1,10 +1,11 @@
 import {
   FETCH_JOB_DATA_REQUEST,
   FETCH_JOB_DATA_SUCCESS,
-  FETCH_JOB_DATA_FAIL, RESET_JOB_DATA,
+  FETCH_JOB_DATA_FAIL,
+  RESET_JOB_DATA,
+  CHANGE_JOB_INPUT,
+  CHANGE_WARNING_INPUT,
   CHANGE_JOB_ATTACH,
-  CHANGE_JOB_TYPE,
-  CHANGE_JOB_REPORT_TYPE,
   CHANGE_WARNING_ATTACH,
   ADD_STEP,
   DELETE_STEP,
@@ -60,30 +61,33 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
       };
     case RESET_JOB_DATA:
       return INITIAL_STATE;
+    case CHANGE_JOB_INPUT:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          [payload.type]: payload.value
+        },
+        is_modifying_job: true
+      };
+    case CHANGE_WARNING_INPUT:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          warning: {
+            ...state.data.warning,
+            [payload.type]: payload.value
+          }
+        },
+        is_modifying_job: true
+      };
     case CHANGE_JOB_ATTACH:
       return {
         ...state,
         data: {
           ...state.data,
           [payload.type === 'VIEW' ? 'newJobAttachments' : 'attach']: payload.fileList
-        },
-        is_modifying_job: true
-      };
-    case CHANGE_JOB_TYPE:
-      return {
-        ...state,
-        data: {
-          ...state.data,
-          type: payload
-        },
-        is_modifying_job: true
-      };
-    case CHANGE_JOB_REPORT_TYPE:
-      return {
-        ...state,
-        data: {
-          ...state.data,
-          report_type: payload
         },
         is_modifying_job: true
       };

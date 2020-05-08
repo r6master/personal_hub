@@ -144,6 +144,22 @@ export const resetJobData = () => ({
   type: types.RESET_JOB_DATA
 });
 
+export const changeJobInput = (value, type) => ({
+  type: types.CHANGE_JOB_INPUT,
+  payload: {
+    type,
+    value
+  }
+});
+
+export const changeWarningInput = (value, type) => ({
+  type: types.CHANGE_WARNING_INPUT,
+  payload: {
+    type,
+    value
+  }
+});
+
 export const changeJobAttach = (fileList, type) => ({
   type: types.CHANGE_JOB_ATTACH,
   payload: {
@@ -303,14 +319,4 @@ export const changeToolsInput = (index, value) => ({
     index,
     value
   }
-});
-
-export const changeJobType = type => ({
-  type: types.CHANGE_JOB_TYPE,
-  payload: type
-});
-
-export const changeJobReportType = type => ({
-  type: types.CHANGE_JOB_REPORT_TYPE,
-  payload: type
 });

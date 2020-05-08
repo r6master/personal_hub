@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Checkbox, Collapse, Divider, Form, Icon, Input, Radio, Upload } from 'antd';
+import { DebounceInput } from 'react-debounce-input';
+import { Button, Checkbox, Collapse, Divider, Form, Icon, Radio, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -8,7 +9,6 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, setActiveTaskKey } from '../../actions';
 import styles from './StepContainer.module.css';
 
-const { TextArea } = Input;
 const { Panel } = Collapse;
 
 class TaskItem extends Component {
@@ -223,17 +223,20 @@ class TaskItem extends Component {
           }
         >
           <Form.Item label='Name' required>
-            <Input
-              className={styles.Input}
+            <DebounceInput
+              className={`ant-input ${!this.props.isModifying && 'ant-input-disabled'} ${styles.Input}`}
+              debounceTimeout={300}
               disabled={this.props.type === 'VIEW' && !this.props.isModifying}
               onChange={e => this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.title}
             />
           </Form.Item>
           <Form.Item label='Description'>
-            <TextArea
-              className={styles.Input}
+            <DebounceInput
+              className={`ant-input ${!this.props.isModifying && 'ant-input-disabled'} ${styles.Input}`}
+              debounceTimeout={300}
               disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+              element='textarea'
               onChange={e => this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.description}
             />

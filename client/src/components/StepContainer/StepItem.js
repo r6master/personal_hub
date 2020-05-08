@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
+import { DebounceInput } from 'react-debounce-input';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
-import { Button, Collapse, Divider, Form, Icon, Input, InputNumber, Upload } from 'antd';
+import { Button, Collapse, Divider, Form, Icon, InputNumber, Upload } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
@@ -12,7 +13,6 @@ import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setAct
 import styles from './StepContainer.module.css';
 
 const { Panel } = Collapse;
-const { TextArea } = Input;
 
 const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
 
@@ -175,17 +175,20 @@ class StepItem extends Component {
         }
       >
         <Form.Item label='Name' required>
-          <Input
-            className={styles.Input}
+          <DebounceInput
+            className={`ant-input ${!this.props.isModifying && 'ant-input-disabled'} ${styles.Input}`}
+            debounceTimeout={300}
             disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-            onChange={(e) => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
+            onChange={e => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
             value={this.props.title}
           />
         </Form.Item>
         <Form.Item label='Description'>
-          <TextArea
-            className={styles.Input}
+          <DebounceInput
+            className={`ant-input ${!this.props.isModifying && 'ant-input-disabled'} ${styles.Input}`}
+            debounceTimeout={300}
             disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+            element='textarea'
             onChange={e => this.props.changeStepInput('description', e.target.value, this.props.stepSequence)}
             value={this.props.description}
           />
