@@ -22,7 +22,6 @@ class JobViewForm extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      jobType: null,
       previewModalVisible: false,
       previewType: null,
       previewUrl: null
@@ -489,6 +488,6 @@ function mapStateToProps({ job, tools }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps,
-    { changeJobAttach, changeJobType, changeJobReportType, changeToolsInput, changeWarningAttach, deleteTools, fetchJobData, selectTools }
-  ))(Form.create({ name: 'job-modify' })(JobViewForm));
+  connect(mapStateToProps, { changeJobAttach, changeJobType, changeJobReportType, changeToolsInput, changeWarningAttach, deleteTools, fetchJobData, selectTools }),
+  Form.create({ name: 'job-modify' })
+)(JobViewForm);

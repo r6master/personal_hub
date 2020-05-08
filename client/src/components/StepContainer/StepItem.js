@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { Button, Collapse, Divider, Form, Icon, Input, InputNumber, Upload } from 'antd';
@@ -223,7 +224,7 @@ function mapStateToProps({ job }) {
   };
 };
 
-export default connect(
-  mapStateToProps,
-  { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setActiveStepKey, setActiveTaskKey }
-)(SortableElement(StepItem));
+export default compose(
+  connect(mapStateToProps, { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setActiveStepKey, setActiveTaskKey }),
+  SortableElement
+)(StepItem)
