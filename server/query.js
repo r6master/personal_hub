@@ -1,18 +1,18 @@
-const Pool = require('pg').Pool;
+const { Pool } = require('pg');
 const keys = require('../config/keys');
 const pool = new Pool({
-  user: keys.db_username,
   host: keys.db_host,
-  database: keys.database,
+  port: keys.db_port,
+  user: keys.db_username,
   password: keys.db_password,
-  port: keys.db_port
+  database: keys.database
 });
 const job_manager_pool = new Pool({
-  user: keys.job_manager_db_username,
   host: keys.db_host,
-  database: keys.job_manager_db,
+  port: keys.db_port,
+  user: keys.db_username,
   password: keys.db_password,
-  port: keys.db_port
+  database: keys.job_manager_db
 });
 
 const query = {

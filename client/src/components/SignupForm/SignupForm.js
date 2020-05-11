@@ -44,7 +44,9 @@ class SignupForm extends Component {
           last_name: last_name.trim()
         };
 
-        formData.append('profile_pic', this.state.file[0].originFileObj);
+        if (this.state.file) {
+          formData.append('profile_pic', this.state.file[0].originFileObj);
+        }
         formData.append('data', JSON.stringify(jsonData));
 
         try {
