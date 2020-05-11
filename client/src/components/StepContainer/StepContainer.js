@@ -1,12 +1,20 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { SortableContainer } from 'react-sortable-hoc';
+import { isEqual } from 'lodash';
 import { Collapse } from 'antd';
 import StepItem from './StepItem';
 import { setActiveStepKey, collapseAllPanels, expandAllPanels } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
+  shouldComponentUpdate(nextProps) {
+    const { steps, ...jobData } = this.props.job.data;
+    const { steps: nextSteps, ...nextJobData } = nextProps.job.data;
+    if (this.props.job.is_modifying_steps !== nextProps.job.is_modifying_steps) return true;
+    return isEqual(jobData, nextJobData);
+  }
+
   render() {
     const { data } = this.props.job;
 

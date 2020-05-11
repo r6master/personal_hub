@@ -176,7 +176,7 @@ class StepItem extends Component {
       >
         <Form.Item label='Name' required>
           <DebounceInput
-            className={`ant-input ${!this.props.isModifying && 'ant-input-disabled'} ${styles.Input}`}
+            className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
             debounceTimeout={300}
             disabled={this.props.type === 'VIEW' && !this.props.isModifying}
             onChange={e => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
@@ -185,7 +185,7 @@ class StepItem extends Component {
         </Form.Item>
         <Form.Item label='Description'>
           <DebounceInput
-            className={`ant-input ${!this.props.isModifying && 'ant-input-disabled'} ${styles.Input}`}
+            className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
             debounceTimeout={300}
             disabled={this.props.type === 'VIEW' && !this.props.isModifying}
             element='textarea'

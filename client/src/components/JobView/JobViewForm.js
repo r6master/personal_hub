@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
+import { isEmpty, isEqual, xorWith } from 'lodash';
 import { Button, Form, Icon, Select, message, Col, Radio, Result, Upload } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
@@ -37,6 +38,11 @@ class JobViewForm extends Component {
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
+  }
+
+  shouldComponentUpdate(nextProps) {
+    if (this.props.job.is_modifying_job !== nextProps.job.is_modifying_job) return true;
+    return isEmpty(xorWith(this.props.job.data.steps, nextProps.job.data.steps, isEqual));
   }
 
   async onFormSubmit(e) {
