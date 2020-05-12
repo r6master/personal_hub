@@ -1,9 +1,24 @@
 .Sidebar {
   background-color: #fdfcfc !important;
   box-shadow: 2px 0 5px -2px #202020 !important;
-  margin-top: 64px;
 }
 
 .SidebarMenu {
   background-color: #fdfcfc !important;
+}
+
+.BasicMenu {
+  height: 100%;
+}
+
+.SelectedMenu {
+  padding: 1em;
+}
+
+.CloseSelectedMenuBtn {
+  margin-right: 0.5em;
+}
+
+.SidebarContainer {
+  display: flex;
 }

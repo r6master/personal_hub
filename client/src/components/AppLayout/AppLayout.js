@@ -10,12 +10,6 @@ import styles from './AppLayout.module.css';
 const { Content } = Layout;
 
 class AppLayout extends Component {
-  constructor(props) {
-    super(props);
-    this.handleModuleChange = this.handleModuleChange.bind(this);
-    this.handleRouteChange = this.handleRouteChange.bind(this);
-  }
-
   componentDidMount() {
     this.handleModuleChange();
     this.handleRouteChange();
@@ -26,45 +20,21 @@ class AppLayout extends Component {
   }
 
   handleModuleChange() {
-    if (window.location.pathname.includes('/contents')) {
-      return this.props.selectModule('CMS');
-    } else if (window.location.pathname.includes('/job')) {
-      return this.props.selectModule('Job');
-    } else if (window.location.pathname.includes('/maintenance')) {
-      return this.props.selectModule('Maintenance');
-    } else if (window.location.pathname.includes('/iot')) {
-      return this.props.selectModule('IoT');
-    } else if (window.location.pathname.includes('/setup')) {
-      return this.props.selectModule('Setup');
-    } else if (window.location.pathname.includes('/admin')) {
-      return this.props.selectModule('System Admin');
-    }
+    if (window.location.pathname.includes('/contents')) return this.props.selectModule('CMS');
+    if (window.location.pathname.includes('/job')) return this.props.selectModule('Job');
   }
 
   handleRouteChange() {
     this.props.history.listen(location => {
-      if (location.pathname.includes('/contents')) {
-        return this.props.selectModule('CMS');
-      } else if (location.pathname.includes('/job')) {
-        return this.props.selectModule('Job');
-      } else if (location.pathname.includes('/maintenance')) {
-        return this.props.selectModule('Maintenance');
-      } else if (location.pathname.includes('/iot')) {
-        return this.props.selectModule('IoT');
-      } else if (location.pathname.includes('/setup')) {
-        return this.props.selectModule('Setup');
-      } else if (location.pathname.includes('/admin')) {
-        return this.props.selectModule('System Admin');
-      }
+      if (location.pathname.includes('/contents')) return this.props.selectModule('CMS');
+      if (location.pathname.includes('/job')) return this.props.selectModule('Job');
     });
   }
 
   render() {
-    const style = window.location.pathname === '/' || window.location.pathname === '/home' ? { marginTop: 0 } : { marginTop: '64px' };
-
     return (
-      <Layout className={styles.Layout}>
-        <Content className={styles.Content} style={style}>
+      <Layout>
+        <Content className={styles.Content}>
           {this.props.children}
         </Content>
       </Layout>

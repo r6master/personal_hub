@@ -1,6 +1,6 @@
 import { SELECT_MODULE } from '../actions/types';
 
-function moduleReducer(state = '', { type, payload }) {
+function selectedModuleReducer(state = '', { type, payload }) {
   switch (type) {
     case SELECT_MODULE:
       return payload;
@@ -9,4 +9,4 @@ function moduleReducer(state = '', { type, payload }) {
   }
 };
 
-export default moduleReducer;
+export default selectedModuleReducer;

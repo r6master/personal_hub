@@ -56,3 +56,21 @@
   margin-bottom: 0.5em;
   width: 25em !important;
 }
+
+/* @keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.6s;
+}
+
+.ant-layout-sider {
+  transition: none;
+} */

@@ -1,132 +1,206 @@
 import React, { Component } from 'react';
-import { Link, withRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Layout, Menu, Icon } from 'antd';
-import { fetchCurrentUserData } from '../../actions';
+import { Link, withRouter } from 'react-router-dom';
+import axios from 'axios';
+import { Button, Icon, Layout, Menu } from 'antd';
+import { selectModule } from '../../actions';
 import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
-const { Item, SubMenu } = Menu;
-const MENU = [
-  {
-    portal: 'Contents',
-    icon: 'table',
-    name: 'CMS',
-    menu: [{ item: 'List', key: 'contents/list' }]
-  },
-  {
-    portal: 'IoT',
-    icon: 'cluster',
-    name: 'IoT',
-    menu: [{ item: 'List', key: 'iot/list' }]
-  },
-  {
-    portal: 'Maintenance',
-    icon: 'tool',
-    name: 'Maintenance',
-    menu: [{ item: 'List', key: 'maintenance/list' }, { item: 'Create', key: 'maintenance/create' }]
-  },
-  {
-    portal: 'Job',
-    icon: 'alert',
-    name: 'Job',
-    menu: [{ item: 'List', key: 'job/list' }, { item: 'Create', key: 'job/create' }]
-  },
-  {
-    portal: 'Setup',
-    icon: 'setting',
-    menu: [{ item: 'Group', key: 'setup/group' }, { item: 'Product', key: 'setup/product' }, { item: 'Users', key: 'setup/users' }]
-  }
+
+const BASIC_MENU = [
+  { id: 2, title: 'Notifications', icon: 'notification' },
+  { id: 3, title: 'Modules', icon: 'appstore' },
+  { id: 4, title: 'Setting', icon: 'setting' },
+  { id: 5, title: 'User', icon: 'user' },
 ];
 
 class Sidebar extends Component {
-  handleSubMenuOpen() {
-    const { pathname } = window.location;
-    if (pathname.includes('/contents')) {
-      return ['Contents'];
-    } else if (pathname.includes('/job')) {
-      return ['Job'];
-    } else if (pathname.includes('/maintenance')) {
-      return ['Maintenance'];
-    } else if (pathname.includes('/iot')) {
-      return ['IoT'];
-    } else if (pathname.includes('/setup')) {
-      return ['Setup'];
-    } else {
-      return ['Contents'];
-    }
-  }
+  state = {
+    collapsed: true,
+    selectedMenu: ''
+  };
 
-  highlightMenuItem(menuItems) {
-    const { pathname } = this.props.location;
-    return menuItems.map(({ menu }) => menu.map(({ key }) => `/${key}` === pathname ? key : null)).reduce((acc, curr) => acc.concat(curr), []);
-  }
-
-  renderSidebarMenu() {
-    const { data } = this.props.current_user;
-    const MERGED_MENU_WITHOUT_SETUP = this.props.modules.data.map(module => ({ ...module, ...MENU.find(item => item.name === module.name) }));
-    const MERGED_MENU_WITH_SETUP = [...MERGED_MENU_WITHOUT_SETUP, {
-      portal: 'Setup',
-      icon: 'setting',
-      menu: [{ item: 'Group', key: 'setup/group' }, { item: 'Product', key: 'setup/product' }, { item: 'Users', key: 'setup/users' }]
-    }];
-    const DYNAMIC_MENU = data.role === 'ADMIN' ? MENU : data.role === 'MANAGER' ? MERGED_MENU_WITH_SETUP : MERGED_MENU_WITHOUT_SETUP;
-
-    return DYNAMIC_MENU.map(({ portal, menu, icon }) => {
-      return (
-        <SubMenu
-          key={portal}
-          title={
-            <span>
-              <Icon type={icon} />
-              <span>{portal}</span>
-            </span>
-          }
+  renderBasicMenu() {
+    return (
+      <div className={styles.SidebarContainer}>
+        <Sider
+          defaultCollapsed
+          width={260}
+          theme='light'
         >
-          {menu.map(({ item, key }) => {
-            return (
-              <Item key={key}>
-                <Link to={`/${key}`}>
-                  <span>{item}</span>
-                </Link>
-              </Item>
-            );
-          })}
-        </SubMenu>
-      );
-    });
+          <Menu
+            className={styles.BasicMenu}
+            theme='light'
+            defaultSelectedKeys={['1']}
+            mode='inline'
+          >
+            <Menu.Item key='1'>
+              <Icon type='alert' />
+              <span>{this.props.selected_module}</span>
+            </Menu.Item>
+            {BASIC_MENU.map(({ icon, id, title }) => (
+              <Menu.Item
+                key={id}
+                onClick={() => this.setState({ collapsed: false, selectedMenu: title })}
+              >
+                <Icon type={icon} />
+                <span>{title}</span>
+              </Menu.Item>
+            ))}
+          </Menu>
+        </Sider>
+        <Sider
+          theme='light'
+          width={180}
+        >
+          {/* {this.props.selected_module && this[`render${this.props.selected_module}SubMenu`]()} */}
+          {this.props.selected_module === 'Job' ? this.renderJobSubMenu() : this.props.selected_module === 'CMS' ? this.renderCMSSubMenu() : null}
+        </Sider>
+      </div>
+    );
   }
 
-  renderSidebar() {
+  renderJobSubMenu() {
+    return (
+      <Menu defaultSelectedKeys={['1']}>
+        <Menu.Item key='1'>
+          <Link to='/job/list'>Job List</Link>
+        </Menu.Item>
+        <Menu.Item key='2'>
+          <Link to='/job/create'>Job Create</Link>
+        </Menu.Item>
+        <Menu.Item key='3'>
+          <Link to='/job/assign'>Job Assign</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderCMSSubMenu() {
+    return (
+      <Menu defaultSelectedKeys={['1']}>
+        <Menu.Item key='1'>
+          <Link to='/contents/list'>Contents List</Link>
+        </Menu.Item>
+        <Menu.Item key='2'>
+          <Link to='/resources/list'>Resources List</Link>
+        </Menu.Item>
+        <Menu.Item key='3'>
+          <Link to='/resources/add'>Add Resource</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderNotificationsSubMenu() {
+    return (
+      <Menu>
+        <Menu.Item>display notifications here</Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderModulesSubMenu() {
+    return (
+      <Menu>
+        <Menu.Item onClick={() => {
+          this.props.selectModule('Job');
+          this.props.history.push('/job/list');
+          this.setState({ collapsed: true });
+        }}>
+          <Icon type='alert' />
+          <span>Job Manager</span>
+        </Menu.Item>
+        <Menu.Item onClick={() => {
+          this.props.selectModule('CMS');
+          this.props.history.push('/contents/list');
+          this.setState({ collapsed: true });
+        }}>
+          <Icon type='table' />
+          <span>Content Manager</span>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderSettingSubMenu() {
+    return (
+      <Menu>
+        <Menu.Item onClick={() => this.props.history.push('/admin/group')}>
+          <Icon type='table' />
+          <span>Group</span>
+        </Menu.Item>
+        <Menu.Item onClick={() => this.props.history.push('/admin/company')}>
+          <Icon type='team' />
+          <span>Company</span>
+        </Menu.Item>
+        <Menu.Item onClick={() => this.props.history.push('/admin/users')}>
+          <Icon type='user' />
+          <span>User</span>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderUserSubMenu() {
+    return (
+      <Menu>
+        <Menu.Item onClick={() => this.props.history.push('/profile')}>
+          <Icon type='user' />
+          <span>Profile</span>
+        </Menu.Item>
+        <Menu.Item onClick={async () => {
+          await axios.get('/api/logout');
+          localStorage.removeItem('token');
+          window.location.href = '/';
+        }}
+        >
+          <Icon type='logout' />
+          <span>Logout</span>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderSelectedMenu() {
     return (
       <Sider
-        breakpoint='lg'
-        collapsedWidth='0'
-        className={styles.Sidebar}
+        theme='light'
+        width={260}
+        className={`fade-in ${styles.SelectedMenu}`}
       >
-        <Menu
-          mode='inline'
-          className={styles.SidebarMenu}
-          defaultOpenKeys={this.handleSubMenuOpen()}
-          selectedKeys={this.highlightMenuItem(MENU)}
-        >
-          {this.renderSidebarMenu()}
-        </Menu>
+        <h3>
+          <Button
+            ghost
+            className={styles.CloseSelectedMenuBtn}
+            icon='close'
+            shape='circle'
+            size='small'
+            type='primary'
+            onClick={() => this.setState({ collapsed: true, selectedMenu: '' })}
+          />
+          {this.state.selectedMenu}
+        </h3>
+        {this[`render${this.state.selectedMenu}SubMenu`]()}
       </Sider>
     );
   }
 
   render() {
-    return this.renderSidebar();
+    return (
+      <>
+        {this.state.collapsed && this.renderBasicMenu()}
+        {!this.state.collapsed && this.renderSelectedMenu()}
+      </>
+    );
   }
-};
+}
 
-function mapStateToProps({ current_user, modules, selected_module }) {
+function mapStateToProps({ selected_module }) {
   return {
-    current_user,
-    modules,
     selected_module
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchCurrentUserData })(Sidebar));
+export default withRouter(connect(mapStateToProps, { selectModule })(Sidebar));

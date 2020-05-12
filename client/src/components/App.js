@@ -4,8 +4,6 @@ import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar/Sidebar';
-import AdminSidebar from './Sidebar/AdminSidebar';
-import Navbar from './Navbar';
 import AppLayout from './AppLayout';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 import checkModules from '../utils/checkModules';
@@ -36,120 +34,97 @@ class App extends Component {
     }
   };
 
-  renderSidebar() {
-    if (this.props.current_user.data && this.props.selected_module !== '') {
-      if (this.props.selected_module === 'System Admin') {
-        return <AdminSidebar />;
-      } else {
-        return <Sidebar />;
-      }
-    }
-
-    return null;
-  }
-
-  renderNavbar() {
-    if (this.props.current_user.data && this.props.selected_module !== '') {
-      return <Navbar />;
-    }
-
-    return null;
-  }
-
   render() {
     return (
       <BrowserRouter>
-        <Layout>
-          {this.renderNavbar()}
-          <Layout>
-            {this.renderSidebar()}
-            <AppLayout>
-              <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
-                <Switch>
-                  <Route
-                    exact
-                    path='/'
-                    render={() => {
-                      if (this.props.current_user.data) {
-                        return <Redirect to='/home' />;
-                      } else {
-                        return <LandingPage />;
-                      }
-                    }}
-                  />
-                  <Route
-                    exact
-                    path='/admin/company'
-                    render={props => <Company {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/admin/group'
-                    render={props => <CompanyGroupSetup {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/admin/users'
-                    render={props => <Users {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/contents/list'
-                    render={props => <ContentList {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/contents/modify/:type/:id'
-                    render={props => <ContentModify {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/home'
-                    render={props => <Home {...props} />}
-                  />
-                  <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
-                  <Route
-                    exact
-                    path='/job/create'
-                    render={props => <JobCreate {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/job/list'
-                    render={props => <JobList {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/job/view/:id'
-                    render={props => <JobView {...props} />}
-                  />
-                  <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
-                  <Route
-                    exact
-                    path='/setup/group'
-                    render={props => <GroupData {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='/setup/users'
-                    render={props => <Users {...props} />}
-                  />
-                  <Route
-                    exact
-                    path='*'
-                    render={props => (
-                      <Result
-                        {...props}
-                        status='error'
-                        title='Page Not Found'
-                        subTitle='The page you are trying to access is not found'
-                      />
-                    )}
-                  />
-                </Switch>
-              </Suspense>
-            </AppLayout>
-          </Layout>
+        <Layout style={{ height: '100vh' }}>
+          {(this.props.current_user.data && this.props.selected_module !== '') && <Sidebar />}
+          <AppLayout>
+            <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
+              <Switch>
+                <Route
+                  exact
+                  path='/'
+                  render={() => {
+                    if (this.props.current_user.data) {
+                      return <Redirect to='/home' />;
+                    } else {
+                      return <LandingPage />;
+                    }
+                  }}
+                />
+                <Route
+                  exact
+                  path='/admin/company'
+                  render={props => <Company {...props} />}
+                />
+                <Route
+                  exact
+                  path='/admin/group'
+                  render={props => <CompanyGroupSetup {...props} />}
+                />
+                <Route
+                  exact
+                  path='/admin/users'
+                  render={props => <Users {...props} />}
+                />
+                <Route
+                  exact
+                  path='/contents/list'
+                  render={props => <ContentList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/contents/modify/:type/:id'
+                  render={props => <ContentModify {...props} />}
+                />
+                <Route
+                  exact
+                  path='/home'
+                  render={props => <Home {...props} />}
+                />
+                <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
+                <Route
+                  exact
+                  path='/job/create'
+                  render={props => <JobCreate {...props} />}
+                />
+                <Route
+                  exact
+                  path='/job/list'
+                  render={props => <JobList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/job/view/:id'
+                  render={props => <JobView {...props} />}
+                />
+                <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
+                <Route
+                  exact
+                  path='/setup/group'
+                  render={props => <GroupData {...props} />}
+                />
+                <Route
+                  exact
+                  path='/setup/users'
+                  render={props => <Users {...props} />}
+                />
+                <Route
+                  exact
+                  path='*'
+                  render={props => (
+                    <Result
+                      {...props}
+                      status='error'
+                      title='Page Not Found'
+                      subTitle='The page you are trying to access is not found'
+                    />
+                  )}
+                />
+              </Switch>
+            </Suspense>
+          </AppLayout>
         </Layout>
       </BrowserRouter>
     );
