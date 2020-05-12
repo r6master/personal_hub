@@ -62,46 +62,45 @@ class Sidebar extends Component {
     return <Icon type={type} />;
   }
 
-  renderBasicMenu() {
-    return (
-      <div className={styles.SidebarContainer}>
-        <Sider
-          defaultCollapsed
-          width={230}
-          theme='light'
-        >
-          <Menu
-            className={styles.BasicMenu}
-            mode='inline'
+  renderSidebar() {
+    if (this.state.collapsed) {
+      return (
+        <div className={styles.SidebarContainer}>
+          <Sider
+            defaultCollapsed
             theme='light'
           >
-            <Menu.Item key='1'>
-              {this.renderModuleIcon()}
-              <span>{this.props.selected_module}</span>
-            </Menu.Item>
-            {BASIC_MENU.map(({ icon, id, title }, index) => (
-              <Menu.Item
-                key={id}
-                onClick={() => this.setState({ collapsed: false, selectedMenu: title })}
-                style={{ position: 'absolute', bottom: index * 40 }}
-              >
-                <Icon type={icon} />
-                <span>{title}</span>
+            <Menu
+              className={styles.BasicMenu}
+              mode='inline'
+              theme='light'
+            >
+              <Menu.Item key='1'>
+                {this.renderModuleIcon()}
+                <span>{this.props.selected_module}</span>
               </Menu.Item>
-            ))}
-          </Menu>
-        </Sider>
-        <ModuleSubMenu />
-      </div>
-    );
-  }
-
-  renderSelectedMenu() {
-    return <SelectedMenu handleMenuClose={this.handleMenuClose} selectedMenu={this.state.selectedMenu} />;
+              {BASIC_MENU.map(({ icon, id, title }, index) => (
+                <Menu.Item
+                  key={id}
+                  onClick={() => this.setState({ collapsed: false, selectedMenu: title })}
+                  style={{ position: 'absolute', bottom: index * 40 }}
+                >
+                  <Icon type={icon} />
+                  <span>{title}</span>
+                </Menu.Item>
+              ))}
+            </Menu>
+          </Sider>
+          <ModuleSubMenu />
+        </div>
+      );
+    } else {
+      return <SelectedMenu handleMenuClose={this.handleMenuClose} selectedMenu={this.state.selectedMenu} />;
+    }
   }
 
   render() {
-    return this.state.collapsed ? this.renderBasicMenu() : this.renderSelectedMenu();
+    return this.renderSidebar();
   }
 }
 

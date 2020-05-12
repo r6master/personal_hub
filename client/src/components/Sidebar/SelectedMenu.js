@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import axios from 'axios';
-import { Button, Divider, Icon, Layout, Menu } from 'antd';
+import { Divider, Icon, Layout, Menu } from 'antd';
 import { selectModule } from '../../actions';
 import styles from './Sidebar.module.css';
 
@@ -50,7 +50,7 @@ class SelectedMenu extends Component {
           <span>Company</span>
         </Menu.Item>
         <Menu.Item key='/admin/users' onClick={() => this.props.history.push('/admin/users')}>
-          <Icon type='user' />
+          <Icon type='user-add' />
           <span>User</span>
         </Menu.Item>
       </Menu>
