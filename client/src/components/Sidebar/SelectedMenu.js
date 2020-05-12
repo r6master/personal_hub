@@ -85,12 +85,9 @@ class SelectedMenu extends Component {
         className={`fade-in ${styles.SelectedMenu}`}
       >
         <span>
-          <Button
-            ghost
+          <Icon
             className={styles.CloseSelectedMenuBtn}
-            icon='close'
-            shape='circle'
-            type='danger'
+            type='close'
             onClick={this.props.handleMenuClose}
           />
           {this.props.selectedMenu}
