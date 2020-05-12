@@ -1,48 +1,89 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Link, withRouter } from 'react-router-dom';
-import axios from 'axios';
-import { Button, Icon, Layout, Menu } from 'antd';
+import { withRouter } from 'react-router-dom';
+import { Icon, Layout, Menu } from 'antd';
 import { selectModule } from '../../actions';
+import ModuleSubMenu from './ModuleSubMenu';
+import SelectedMenu from './SelectedMenu';
 import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
 
 const BASIC_MENU = [
-  { id: 2, title: 'Notifications', icon: 'notification' },
-  { id: 3, title: 'Modules', icon: 'appstore' },
-  { id: 4, title: 'Setting', icon: 'setting' },
-  { id: 5, title: 'User', icon: 'user' },
+  { id: 2, title: 'User', icon: 'user' },
+  { id: 3, title: 'Setting', icon: 'setting' },
+  { id: 4, title: 'Modules', icon: 'appstore' },
+  { id: 5, title: 'Notifications', icon: 'notification' }
 ];
 
 class Sidebar extends Component {
-  state = {
-    collapsed: true,
-    selectedMenu: ''
-  };
+  constructor(props) {
+    super(props);
+    this.state = {
+      collapsed: true,
+      selectedMenu: ''
+    };
+    this.handleMenuClose = this.handleMenuClose.bind(this);
+  }
+
+  componentDidMount() {
+    const module = localStorage.getItem('module');
+    this.props.selectModule(module);
+    this.handleModuleChange();
+    this.handleRouteChange();
+  }
+
+  componentDidUpdate() {
+    this.handleRouteChange();
+  }
+
+  handleMenuClose() {
+    this.setState({ collapsed: true, selectedMenu: '' });
+  }
+
+  handleModuleChange() {
+    if (window.location.pathname.includes('/contents')) return this.props.selectModule('CMS');
+    if (window.location.pathname.includes('/job')) return this.props.selectModule('Job');
+  }
+
+  handleRouteChange() {
+    this.props.history.listen(location => {
+      if (location.pathname.includes('/contents')) return this.props.selectModule('CMS');
+      if (location.pathname.includes('/job')) return this.props.selectModule('Job');
+    });
+  }
+
+  renderModuleIcon() {
+    let type;
+    if (this.props.selected_module === 'Job') type = 'alert';
+    if (this.props.selected_module === 'CMS') type = 'file';
+    if (this.props.selected_module === 'Analytics') type = 'line-chart';
+
+    return <Icon type={type} />;
+  }
 
   renderBasicMenu() {
     return (
       <div className={styles.SidebarContainer}>
         <Sider
           defaultCollapsed
-          width={260}
+          width={230}
           theme='light'
         >
           <Menu
             className={styles.BasicMenu}
-            theme='light'
-            defaultSelectedKeys={['1']}
             mode='inline'
+            theme='light'
           >
             <Menu.Item key='1'>
-              <Icon type='alert' />
+              {this.renderModuleIcon()}
               <span>{this.props.selected_module}</span>
             </Menu.Item>
-            {BASIC_MENU.map(({ icon, id, title }) => (
+            {BASIC_MENU.map(({ icon, id, title }, index) => (
               <Menu.Item
                 key={id}
                 onClick={() => this.setState({ collapsed: false, selectedMenu: title })}
+                style={{ position: 'absolute', bottom: index * 40 }}
               >
                 <Icon type={icon} />
                 <span>{title}</span>
@@ -50,150 +91,17 @@ class Sidebar extends Component {
             ))}
           </Menu>
         </Sider>
-        <Sider
-          theme='light'
-          width={180}
-        >
-          {/* {this.props.selected_module && this[`render${this.props.selected_module}SubMenu`]()} */}
-          {this.props.selected_module === 'Job' ? this.renderJobSubMenu() : this.props.selected_module === 'CMS' ? this.renderCMSSubMenu() : null}
-        </Sider>
+        <ModuleSubMenu />
       </div>
     );
   }
 
-  renderJobSubMenu() {
-    return (
-      <Menu defaultSelectedKeys={['1']}>
-        <Menu.Item key='1'>
-          <Link to='/job/list'>Job List</Link>
-        </Menu.Item>
-        <Menu.Item key='2'>
-          <Link to='/job/create'>Job Create</Link>
-        </Menu.Item>
-        <Menu.Item key='3'>
-          <Link to='/job/assign'>Job Assign</Link>
-        </Menu.Item>
-      </Menu>
-    );
-  }
-
-  renderCMSSubMenu() {
-    return (
-      <Menu defaultSelectedKeys={['1']}>
-        <Menu.Item key='1'>
-          <Link to='/contents/list'>Contents List</Link>
-        </Menu.Item>
-        <Menu.Item key='2'>
-          <Link to='/resources/list'>Resources List</Link>
-        </Menu.Item>
-        <Menu.Item key='3'>
-          <Link to='/resources/add'>Add Resource</Link>
-        </Menu.Item>
-      </Menu>
-    );
-  }
-
-  renderNotificationsSubMenu() {
-    return (
-      <Menu>
-        <Menu.Item>display notifications here</Menu.Item>
-      </Menu>
-    );
-  }
-
-  renderModulesSubMenu() {
-    return (
-      <Menu>
-        <Menu.Item onClick={() => {
-          this.props.selectModule('Job');
-          this.props.history.push('/job/list');
-          this.setState({ collapsed: true });
-        }}>
-          <Icon type='alert' />
-          <span>Job Manager</span>
-        </Menu.Item>
-        <Menu.Item onClick={() => {
-          this.props.selectModule('CMS');
-          this.props.history.push('/contents/list');
-          this.setState({ collapsed: true });
-        }}>
-          <Icon type='table' />
-          <span>Content Manager</span>
-        </Menu.Item>
-      </Menu>
-    );
-  }
-
-  renderSettingSubMenu() {
-    return (
-      <Menu>
-        <Menu.Item onClick={() => this.props.history.push('/admin/group')}>
-          <Icon type='table' />
-          <span>Group</span>
-        </Menu.Item>
-        <Menu.Item onClick={() => this.props.history.push('/admin/company')}>
-          <Icon type='team' />
-          <span>Company</span>
-        </Menu.Item>
-        <Menu.Item onClick={() => this.props.history.push('/admin/users')}>
-          <Icon type='user' />
-          <span>User</span>
-        </Menu.Item>
-      </Menu>
-    );
-  }
-
-  renderUserSubMenu() {
-    return (
-      <Menu>
-        <Menu.Item onClick={() => this.props.history.push('/profile')}>
-          <Icon type='user' />
-          <span>Profile</span>
-        </Menu.Item>
-        <Menu.Item onClick={async () => {
-          await axios.get('/api/logout');
-          localStorage.removeItem('token');
-          window.location.href = '/';
-        }}
-        >
-          <Icon type='logout' />
-          <span>Logout</span>
-        </Menu.Item>
-      </Menu>
-    );
-  }
-
   renderSelectedMenu() {
-    return (
-      <Sider
-        theme='light'
-        width={260}
-        className={`fade-in ${styles.SelectedMenu}`}
-      >
-        <h3>
-          <Button
-            ghost
-            className={styles.CloseSelectedMenuBtn}
-            icon='close'
-            shape='circle'
-            size='small'
-            type='primary'
-            onClick={() => this.setState({ collapsed: true, selectedMenu: '' })}
-          />
-          {this.state.selectedMenu}
-        </h3>
-        {this[`render${this.state.selectedMenu}SubMenu`]()}
-      </Sider>
-    );
+    return <SelectedMenu handleMenuClose={this.handleMenuClose} selectedMenu={this.state.selectedMenu} />;
   }
 
   render() {
-    return (
-      <>
-        {this.state.collapsed && this.renderBasicMenu()}
-        {!this.state.collapsed && this.renderSelectedMenu()}
-      </>
-    );
+    return this.state.collapsed ? this.renderBasicMenu() : this.renderSelectedMenu();
   }
 }
 

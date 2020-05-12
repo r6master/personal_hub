@@ -69,10 +69,13 @@ export const fetchUsersList = () => async dispatch => {
   }
 };
 
-export const selectModule = module => ({
-  type: types.SELECT_MODULE,
-  payload: module
-});
+export const selectModule = module => {
+  localStorage.setItem('module', module);
+  return {
+    type: types.SELECT_MODULE,
+    payload: module
+  }
+};
 
 export const fetchCompanyGroup = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
