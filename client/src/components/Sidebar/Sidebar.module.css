@@ -23,13 +23,13 @@
 }
 
 .Sidebar {
-  animation: slide-in 0.3s forwards;
+  animation: slide-in 0.3s ease-in-out;
 }
 
 .SelectedMenu {
   padding: 1em 0 1em 1em;
   box-shadow: 2px 0 5px -2px #202020;
-  animation: slide-out 0.3s forwards;
+  animation: slide-out 0.3s ease-in-out;
 }
 
 @keyframes slide-in {
