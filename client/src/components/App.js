@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Layout, Result } from 'antd';
 import Loader from './Loader';
-import Sidebar from './Sidebar/Sidebar';
+import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 import checkModules from '../utils/checkModules';
