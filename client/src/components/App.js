@@ -55,21 +55,6 @@ class App extends Component {
                 />
                 <Route
                   exact
-                  path='/admin/company'
-                  render={props => <Company {...props} />}
-                />
-                <Route
-                  exact
-                  path='/admin/group'
-                  render={props => <CompanyGroupSetup {...props} />}
-                />
-                <Route
-                  exact
-                  path='/admin/users'
-                  render={props => <Users {...props} />}
-                />
-                <Route
-                  exact
                   path='/contents/list'
                   render={props => <ContentList {...props} />}
                 />
@@ -100,6 +85,21 @@ class App extends Component {
                   render={props => <JobView {...props} />}
                 />
                 <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
+                <Route
+                  exact
+                  path='/setting/company'
+                  render={props => <Company {...props} />}
+                />
+                <Route
+                  exact
+                  path='/setting/group'
+                  render={props => <CompanyGroupSetup {...props} />}
+                />
+                <Route
+                  exact
+                  path='/setting/users'
+                  render={props => <Users {...props} />}
+                />
                 <Route
                   exact
                   path='/setup/group'

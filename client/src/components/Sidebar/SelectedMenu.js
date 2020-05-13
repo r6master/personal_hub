@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import axios from 'axios';
 import { Button, Divider, Icon, Menu } from 'antd';
-import { selectModule } from '../../actions';
+import { selectModule, selectOpenedMenu } from '../../actions';
 import styles from './Sidebar.module.css';
 
 class SelectedMenu extends Component {
@@ -42,15 +42,15 @@ class SelectedMenu extends Component {
   renderSettingMenu() {
     return (
       <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
-        <Menu.Item key='/admin/group' onClick={() => this.props.history.push('/admin/group')}>
+        <Menu.Item key='/setting/group' onClick={() => this.props.history.push('/setting/group')}>
           <Icon type='table' />
           <span>Group</span>
         </Menu.Item>
-        <Menu.Item key='/admin/company' onClick={() => this.props.history.push('/admin/company')}>
+        <Menu.Item key='/setting/company' onClick={() => this.props.history.push('/setting/company')}>
           <Icon type='team' />
           <span>Company</span>
         </Menu.Item>
-        <Menu.Item key='/admin/users' onClick={() => this.props.history.push('/admin/users')}>
+        <Menu.Item key='/setting/users' onClick={() => this.props.history.push('/setting/users')}>
           <Icon type='user-add' />
           <span>User</span>
         </Menu.Item>
@@ -85,24 +85,25 @@ class SelectedMenu extends Component {
           <Icon
             className={styles.CloseSelectedMenuBtn}
             type='close'
-            onClick={this.props.handleMenuClose}
+            onClick={() => this.props.selectOpenedMenu('')}
           />
-          {this.props.openedMenu}
+          {this.props.opened_menu}
         </span>
         <Divider />
-        {this.props.openedMenu === 'Notifications' && this.renderNotificationsMenu()}
-        {this.props.openedMenu === 'Modules' && this.renderModulesMenu()}
-        {this.props.openedMenu === 'Setting' && this.renderSettingMenu()}
-        {this.props.openedMenu === 'User' && this.renderUserMenu()}
+        {this.props.opened_menu === 'Notifications' && this.renderNotificationsMenu()}
+        {this.props.opened_menu === 'Modules' && this.renderModulesMenu()}
+        {this.props.opened_menu === 'Setting' && this.renderSettingMenu()}
+        {this.props.opened_menu === 'User' && this.renderUserMenu()}
       </>
     );
   }
 }
 
-function mapStateToProps({ selected_module }) {
+function mapStateToProps({ opened_menu, selected_module }) {
   return {
+    opened_menu,
     selected_module
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectModule })(SelectedMenu));
+export default withRouter(connect(mapStateToProps, { selectModule, selectOpenedMenu })(SelectedMenu));

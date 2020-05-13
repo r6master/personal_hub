@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { Icon, Layout, Menu } from 'antd';
-import { selectModule } from '../../actions';
+import { selectModule, selectOpenedMenu } from '../../actions';
 import ModuleSubMenu from './ModuleSubMenu';
 import SelectedMenu from './SelectedMenu';
 import styles from './Sidebar.module.css';
@@ -17,16 +17,10 @@ const BASIC_MENU = [
 ];
 
 class Sidebar extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { openedMenu: '' };
-    this.handleMenuClose = this.handleMenuClose.bind(this);
-  }
-
   componentDidMount() {
-    const module = localStorage.getItem('module');
     const menu = localStorage.getItem('menu');
-    this.setState({ openedMenu: menu });
+    const module = localStorage.getItem('module');
+    this.props.selectOpenedMenu(menu);
     this.props.selectModule(module);
     this.handleModuleChange();
     this.handleRouteChange();
@@ -36,25 +30,31 @@ class Sidebar extends Component {
     this.handleRouteChange();
   }
 
-  handleMenuClose() {
-    localStorage.removeItem('menu');
-    this.setState({ openedMenu: '' });
-  }
-
-  handleMenuOpen(title) {
-    localStorage.setItem('menu', title);
-    this.setState({ openedMenu: title });
-  }
-
   handleModuleChange() {
-    if (window.location.pathname.includes('/contents')) return this.props.selectModule('CMS');
-    if (window.location.pathname.includes('/job')) return this.props.selectModule('Job');
+    if (window.location.pathname.includes('/contents')) {
+      this.props.selectModule('CMS');
+      this.props.selectOpenedMenu('');
+    };
+    if (window.location.pathname.includes('/job')) {
+      this.props.selectModule('Job')
+      this.props.selectOpenedMenu('');
+    };
+    if (window.location.pathname.includes('/setting')) return this.props.selectOpenedMenu('Setting');
+    if (window.location.pathname.includes('/profile')) return this.props.selectOpenedMenu('User');
   }
 
   handleRouteChange() {
     this.props.history.listen(location => {
-      if (location.pathname.includes('/contents')) return this.props.selectModule('CMS');
-      if (location.pathname.includes('/job')) return this.props.selectModule('Job');
+      if (location.pathname.includes('/contents')) {
+        this.props.selectModule('CMS');
+        this.props.selectOpenedMenu('');
+      };
+      if (location.pathname.includes('/job')) {
+        this.props.selectModule('Job')
+        this.props.selectOpenedMenu('');
+      };
+      if (location.pathname.includes('/setting')) return this.props.selectOpenedMenu('Setting');
+      if (location.pathname.includes('/profile')) return this.props.selectOpenedMenu('User');
     });
   }
 
@@ -81,8 +81,8 @@ class Sidebar extends Component {
         {BASIC_MENU.map(({ icon, id, title }, index) => (
           <Menu.Item
             key={id}
-            onClick={() => this.handleMenuOpen(title)}
-            style={{ position: 'absolute', bottom: index * 40 }}
+            onClick={() => this.props.selectOpenedMenu(title)}
+            style={{ position: 'absolute', bottom: (index * 40) }}
           >
             <Icon type={icon} />
             <span>{title}</span>
@@ -97,23 +97,24 @@ class Sidebar extends Component {
       <div className={styles.SidebarContainer}>
         <Sider
           defaultCollapsed
-          className={this.state.openedMenu && styles.SelectedMenu}
-          collapsed={!this.state.openedMenu}
+          className={this.props.opened_menu ? styles.SelectedMenu : styles.Sidebar}
+          collapsed={!this.props.opened_menu}
           theme='light'
           width={230}
         >
-          {!this.state.openedMenu ? this.renderBasicMenu() : <SelectedMenu handleMenuClose={this.handleMenuClose} openedMenu={this.state.openedMenu} />}
+          {!this.props.opened_menu ? this.renderBasicMenu() : <SelectedMenu />}
         </Sider>
-        {!this.state.openedMenu && <ModuleSubMenu />}
+        {!this.props.opened_menu && <ModuleSubMenu />}
       </div>
     );
   }
 }
 
-function mapStateToProps({ selected_module }) {
+function mapStateToProps({ opened_menu, selected_module }) {
   return {
+    opened_menu,
     selected_module
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectModule })(Sidebar));
+export default withRouter(connect(mapStateToProps, { selectModule, selectOpenedMenu })(Sidebar));

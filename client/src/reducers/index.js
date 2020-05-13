@@ -8,6 +8,7 @@ import fileListReducer from './file_list_reducer';
 import groupLevelReducer from './group_level_reducer';
 import jobReducer from './job_reducer';
 import jobListReducer from './job_list_reducer';
+import openedMenuReducer from './opened_menu_reducer';
 import modulesReducer from './modules_reducer';
 import selectedModuleReducer from './selected_module_reducer';
 import toolsReducer from './tools_reducer';
@@ -24,6 +25,7 @@ const rootReducer = combineReducers({
   job: jobReducer,
   job_list: jobListReducer,
   modules: modulesReducer,
+  opened_menu: openedMenuReducer,
   selected_module: selectedModuleReducer,
   tools: toolsReducer,
   users: usersReducer

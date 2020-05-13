@@ -74,7 +74,15 @@ export const selectModule = module => {
   return {
     type: types.SELECT_MODULE,
     payload: module
-  }
+  };
+};
+
+export const selectOpenedMenu = menu => {
+  localStorage.setItem('menu', menu);
+  return {
+    type: types.SELECT_OPENED_MENU,
+    payload: menu
+  };
 };
 
 export const fetchCompanyGroup = id => async dispatch => {
