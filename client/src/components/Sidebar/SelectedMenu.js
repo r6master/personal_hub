@@ -9,7 +9,7 @@ import styles from './Sidebar.module.css';
 class SelectedMenu extends Component {
   renderNotificationsMenu() {
     return (
-      <div>
+      <div className={styles.SelectedMenu}>
         <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
           <span>Item 1</span>
           <Button icon='delete' shape='circle' size='small' type='danger' />
@@ -20,7 +20,7 @@ class SelectedMenu extends Component {
 
   renderModulesMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.selected_module}`]} theme='light'>
+      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
         <Menu.Item key='Job' onClick={() => {
           this.props.selectModule('Job');
           this.props.history.push('/job/list');
@@ -41,7 +41,7 @@ class SelectedMenu extends Component {
 
   renderSettingMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
         <Menu.Item key='/setting/group' onClick={() => this.props.history.push('/setting/group')}>
           <Icon type='table' />
           <span>Group</span>
@@ -60,7 +60,7 @@ class SelectedMenu extends Component {
 
   renderUserMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
         <Menu.Item key='/profile' onClick={() => this.props.history.push('/profile')}>
           <Icon type='user' />
           <span>Profile</span>
@@ -81,14 +81,14 @@ class SelectedMenu extends Component {
   render() {
     return (
       <>
-        <span>
+        <div className={styles.SelectedMenuTitle}>
           <Icon
             className={styles.CloseSelectedMenuBtn}
             type='close'
             onClick={() => this.props.selectOpenedMenu('')}
           />
           {this.props.opened_menu}
-        </span>
+        </div>
         <Divider />
         {this.props.opened_menu === 'Notifications' && this.renderNotificationsMenu()}
         {this.props.opened_menu === 'Modules' && this.renderModulesMenu()}

@@ -4,6 +4,7 @@
 
 .BasicMenu {
   border: none !important;
+  animation: slide-in 0.3s ease-in-out;
 }
 
 .CloseSelectedMenuBtn {
@@ -23,13 +24,15 @@
 }
 
 .Sidebar {
-  animation: slide-in 0.3s ease-in-out;
+  box-shadow: 2px 0 5px -2px #202020;
 }
 
 .SelectedMenu {
-  padding: 1em 0 1em 1em;
-  box-shadow: 2px 0 5px -2px #202020;
   animation: slide-out 0.3s ease-in-out;
+}
+
+.SelectedMenuTitle {
+  padding: 1em 0 0 0;
 }
 
 @keyframes slide-in {
@@ -43,7 +46,7 @@
 
 @keyframes slide-out {
   0% {
-    transform: translateX(-50%)
+    transform: translateX(-30%)
   }
   100% {
     transform: translateX(0%)
