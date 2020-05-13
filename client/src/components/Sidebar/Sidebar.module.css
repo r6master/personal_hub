@@ -14,7 +14,15 @@
   display: flex;
 }
 
-.ModuleSubMenu, .SelectedMenu {
+.SelectedMenu {
   padding: 1em 0 1em 1em;
-  border-right: 1px solid #e8e8e8;
+  box-shadow: 2px 0 5px -2px #202020;
+}
+
+.ModuleIcon {
+  pointer-events: none;
+}
+
+.ModuleSubMenu {
+  box-shadow: 2px 0 5px -2px #202020;
 }

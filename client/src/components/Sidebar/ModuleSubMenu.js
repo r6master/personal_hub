@@ -42,7 +42,7 @@ class ModuleSubMenu extends Component {
   render() {
     return (
       <Sider
-        className={styles.ModulesSubMenu}
+        className={styles.ModuleSubMenu}
         theme='light'
         width={150}
       >

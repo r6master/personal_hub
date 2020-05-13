@@ -19,15 +19,14 @@ const BASIC_MENU = [
 class Sidebar extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      collapsed: true,
-      selectedMenu: ''
-    };
+    this.state = { openedMenu: '' };
     this.handleMenuClose = this.handleMenuClose.bind(this);
   }
 
   componentDidMount() {
     const module = localStorage.getItem('module');
+    const menu = localStorage.getItem('menu');
+    this.setState({ openedMenu: menu });
     this.props.selectModule(module);
     this.handleModuleChange();
     this.handleRouteChange();
@@ -38,7 +37,13 @@ class Sidebar extends Component {
   }
 
   handleMenuClose() {
-    this.setState({ collapsed: true, selectedMenu: '' });
+    localStorage.removeItem('menu');
+    this.setState({ openedMenu: '' });
+  }
+
+  handleMenuOpen(title) {
+    localStorage.setItem('menu', title);
+    this.setState({ openedMenu: title });
   }
 
   handleModuleChange() {
@@ -62,45 +67,46 @@ class Sidebar extends Component {
     return <Icon type={type} />;
   }
 
-  renderSidebar() {
-    if (this.state.collapsed) {
-      return (
-        <div className={styles.SidebarContainer}>
-          <Sider
-            defaultCollapsed
-            theme='light'
+  renderBasicMenu() {
+    return (
+      <Menu
+        className={styles.BasicMenu}
+        mode='inline'
+        theme='light'
+      >
+        <Menu.Item className={styles.ModuleIcon} key='1'>
+          {this.renderModuleIcon()}
+          <span>{this.props.selected_module}</span>
+        </Menu.Item>
+        {BASIC_MENU.map(({ icon, id, title }, index) => (
+          <Menu.Item
+            key={id}
+            onClick={() => this.handleMenuOpen(title)}
+            style={{ position: 'absolute', bottom: index * 40 }}
           >
-            <Menu
-              className={styles.BasicMenu}
-              mode='inline'
-              theme='light'
-            >
-              <Menu.Item key='1'>
-                {this.renderModuleIcon()}
-                <span>{this.props.selected_module}</span>
-              </Menu.Item>
-              {BASIC_MENU.map(({ icon, id, title }, index) => (
-                <Menu.Item
-                  key={id}
-                  onClick={() => this.setState({ collapsed: false, selectedMenu: title })}
-                  style={{ position: 'absolute', bottom: index * 40 }}
-                >
-                  <Icon type={icon} />
-                  <span>{title}</span>
-                </Menu.Item>
-              ))}
-            </Menu>
-          </Sider>
-          <ModuleSubMenu />
-        </div>
-      );
-    } else {
-      return <SelectedMenu handleMenuClose={this.handleMenuClose} selectedMenu={this.state.selectedMenu} />;
-    }
+            <Icon type={icon} />
+            <span>{title}</span>
+          </Menu.Item>
+        ))}
+      </Menu>
+    );
   }
 
   render() {
-    return this.renderSidebar();
+    return (
+      <div className={styles.SidebarContainer}>
+        <Sider
+          defaultCollapsed
+          className={this.state.openedMenu && styles.SelectedMenu}
+          collapsed={!this.state.openedMenu}
+          theme='light'
+          width={230}
+        >
+          {!this.state.openedMenu ? this.renderBasicMenu() : <SelectedMenu handleMenuClose={this.handleMenuClose} openedMenu={this.state.openedMenu} />}
+        </Sider>
+        {!this.state.openedMenu && <ModuleSubMenu />}
+      </div>
+    );
   }
 }
 

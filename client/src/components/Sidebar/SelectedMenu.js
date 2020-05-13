@@ -2,18 +2,19 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import axios from 'axios';
-import { Divider, Icon, Layout, Menu } from 'antd';
+import { Button, Divider, Icon, Menu } from 'antd';
 import { selectModule } from '../../actions';
 import styles from './Sidebar.module.css';
-
-const { Sider } = Layout;
 
 class SelectedMenu extends Component {
   renderNotificationsMenu() {
     return (
-      <Menu theme='light'>
-        <Menu.Item>Display notifications here</Menu.Item>
-      </Menu>
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
+          <span>Item 1</span>
+          <Button icon='delete' shape='circle' size='small' type='danger' />
+        </div>
+      </div>
     );
   }
 
@@ -31,7 +32,7 @@ class SelectedMenu extends Component {
           this.props.selectModule('CMS');
           this.props.history.push('/contents/list');
         }}>
-          <Icon type='table' />
+          <Icon type='file' />
           <span>Content Manager</span>
         </Menu.Item>
       </Menu>
@@ -79,25 +80,21 @@ class SelectedMenu extends Component {
 
   render() {
     return (
-      <Sider
-        theme='light'
-        width={230}
-        className={`fade-in ${styles.SelectedMenu}`}
-      >
+      <>
         <span>
           <Icon
             className={styles.CloseSelectedMenuBtn}
             type='close'
             onClick={this.props.handleMenuClose}
           />
-          {this.props.selectedMenu}
+          {this.props.openedMenu}
         </span>
         <Divider />
-        {this.props.selectedMenu === 'Notifications' && this.renderNotificationsMenu()}
-        {this.props.selectedMenu === 'Modules' && this.renderModulesMenu()}
-        {this.props.selectedMenu === 'Setting' && this.renderSettingMenu()}
-        {this.props.selectedMenu === 'User' && this.renderUserMenu()}
-      </Sider>
+        {this.props.openedMenu === 'Notifications' && this.renderNotificationsMenu()}
+        {this.props.openedMenu === 'Modules' && this.renderModulesMenu()}
+        {this.props.openedMenu === 'Setting' && this.renderSettingMenu()}
+        {this.props.openedMenu === 'User' && this.renderUserMenu()}
+      </>
     );
   }
 }
