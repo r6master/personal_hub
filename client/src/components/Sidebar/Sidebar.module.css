@@ -3,7 +3,7 @@
 }
 
 .BasicMenu {
-  height: 100%;
+  border: none !important;
 }
 
 .CloseSelectedMenuBtn {
