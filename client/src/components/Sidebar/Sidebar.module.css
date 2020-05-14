@@ -19,11 +19,7 @@
   pointer-events: none;
 }
 
-.ModuleSubMenu {
-  box-shadow: 2px 0 5px -2px #202020;
-}
-
-.Sidebar {
+.ModuleSubMenu, .Sidebar {
   box-shadow: 2px 0 5px -2px #202020;
 }
 
@@ -36,7 +32,7 @@
 }
 
 .BottomMenu {
-  animation: fade-in 1s ease-in-out;
+  animation: fade-in 0.8s ease-in-out;
 }
 
 @keyframes slide-in {
