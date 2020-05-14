@@ -4,7 +4,7 @@ import { withRouter } from 'react-router-dom';
 import { Icon, Layout, Menu } from 'antd';
 import { selectModule, selectOpenedMenu } from '../../actions';
 import ModuleSubMenu from './ModuleSubMenu';
-import SelectedMenu from './SelectedMenu';
+import OpenedMenu from './OpenedMenu';
 import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
@@ -95,7 +95,7 @@ class Sidebar extends Component {
           theme='light'
           width={230}
         >
-          {!this.props.opened_menu ? this.renderBasicMenu() : <SelectedMenu />}
+          {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
         </Sider>
         {!this.props.opened_menu && <ModuleSubMenu />}
       </div>

@@ -6,10 +6,10 @@ import { Button, Divider, Icon, Menu } from 'antd';
 import { selectModule, selectOpenedMenu } from '../../actions';
 import styles from './Sidebar.module.css';
 
-class SelectedMenu extends Component {
+class OpenedMenu extends Component {
   renderNotificationsMenu() {
     return (
-      <div className={styles.SelectedMenu}>
+      <div className={styles.OpenedMenu}>
         <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
           <span>Item 1</span>
           <Button icon='delete' shape='circle' size='small' type='danger' />
@@ -20,7 +20,7 @@ class SelectedMenu extends Component {
 
   renderModulesMenu() {
     return (
-      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.selected_module}`]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.selected_module}`]} theme='light'>
         <Menu.Item key='Job' onClick={() => {
           this.props.selectModule('Job');
           this.props.history.push('/job/list');
@@ -41,7 +41,7 @@ class SelectedMenu extends Component {
 
   renderSettingMenu() {
     return (
-      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
         <Menu.Item key='/setting/group' onClick={() => this.props.history.push('/setting/group')}>
           <Icon type='table' />
           <span>Group</span>
@@ -60,7 +60,7 @@ class SelectedMenu extends Component {
 
   renderUserMenu() {
     return (
-      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
         <Menu.Item key='/user/profile' onClick={() => this.props.history.push('/user/profile')}>
           <Icon type='user' />
           <span>Profile</span>
@@ -82,9 +82,9 @@ class SelectedMenu extends Component {
   render() {
     return (
       <>
-        <div className={styles.SelectedMenuTitle}>
+        <div className={styles.OpenedMenuTitle}>
           <Icon
-            className={styles.CloseSelectedMenuBtn}
+            className={styles.CloseOpenedMenuBtn}
             type='close'
             onClick={() => this.props.selectOpenedMenu('')}
           />
@@ -104,4 +104,4 @@ function mapStateToProps({ opened_menu, selected_module }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectModule, selectOpenedMenu })(SelectedMenu));
+export default withRouter(connect(mapStateToProps, { selectModule, selectOpenedMenu })(OpenedMenu));
