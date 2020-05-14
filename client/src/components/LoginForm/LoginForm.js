@@ -42,7 +42,7 @@ class LoginForm extends Component {
           localStorage.setItem('token', data.token);
           this.setState({ isSubmitting: false });
 
-          window.location.href = '/home';
+          window.location.href = '/';
         } catch (err) {
           const errorMsg = err.response.data;
 

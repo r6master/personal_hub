@@ -6,21 +6,16 @@ import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
-import checkModules from '../utils/checkModules';
-import requireAuth from '../utils/requireAuth';
 
 const ContentList = lazy(() => import('./ContentList'));
 const Company = lazy(() => import('./Company'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 const ContentModify = lazy(() => import('./ContentModify'));
 const GroupData = lazy(() => import('./GroupData'));
-const Home = lazy(() => import('./Home'));
-const IoT = lazy(() => import('./IoT'));
 const JobList = lazy(() => import('./JobList'));
 const JobCreate = lazy(() => import('./JobCreate'));
 const JobView = lazy(() => import('./JobView'));
 const LandingPage = lazy(() => import('./LandingPage'));
-const Maintenance = lazy(() => import('./Maintenance'));
 const Profile = lazy(() => import('./Profile'));
 const Users = lazy(() => import('./Users'));
 
@@ -39,7 +34,7 @@ class App extends Component {
     return (
       <BrowserRouter>
         <Layout style={{ height: '100vh' }}>
-          {(this.props.current_user.data && window.location.pathname !== '/home') && <Sidebar />}
+          {this.props.current_user.data && <Sidebar />}
           <AppLayout>
             <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
               <Switch>
@@ -47,11 +42,9 @@ class App extends Component {
                   exact
                   path='/'
                   render={() => {
-                    if (this.props.current_user.data) {
-                      return <Redirect to='/home' />;
-                    } else {
-                      return <LandingPage />;
-                    }
+                    if (!this.props.selected_module || this.props.selected_module === 'Job') return <Redirect to='/job/list' />;
+                    if (this.props.selected_module === 'CMS') return <Redirect to='/contents/list' />;
+                    return <LandingPage />;
                   }}
                 />
                 <Route
@@ -64,12 +57,6 @@ class App extends Component {
                   path='/contents/modify/:type/:id'
                   render={props => <ContentModify {...props} />}
                 />
-                <Route
-                  exact
-                  path='/home'
-                  render={props => <Home {...props} />}
-                />
-                <Route exact path='/iot/list' component={checkModules(requireAuth(IoT))} />
                 <Route
                   exact
                   path='/job/create'
@@ -85,7 +72,6 @@ class App extends Component {
                   path='/job/view/:id'
                   render={props => <JobView {...props} />}
                 />
-                <Route exact path='/maintenance/list' component={checkModules(requireAuth(Maintenance))} />
                 <Route
                   exact
                   path='/setting/company'
@@ -137,10 +123,9 @@ class App extends Component {
   }
 }
 
-function mapStateToProps({ current_user, modules, selected_module }) {
+function mapStateToProps({ current_user, selected_module }) {
   return {
     current_user,
-    modules,
     selected_module
   };
 };

@@ -67,6 +67,7 @@ class SelectedMenu extends Component {
         </Menu.Item>
         <Menu.Item onClick={async () => {
           await axios.get('/api/logout');
+          localStorage.removeItem('menu');
           localStorage.removeItem('token');
           window.location.href = '/';
         }}

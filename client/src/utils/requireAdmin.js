@@ -52,7 +52,7 @@ export default ChildComponent => {
             <Button
               type='primary'
               icon='arrow-left'
-              onClick={() => this.props.history.push('/home')}
+              onClick={() => this.props.history.push('/')}
             >
               Back to home
             </Button>

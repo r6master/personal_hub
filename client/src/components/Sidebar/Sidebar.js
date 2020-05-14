@@ -18,10 +18,8 @@ const BASIC_MENU = [
 
 class Sidebar extends Component {
   componentDidMount() {
-    const menu = localStorage.getItem('menu');
-    const module = localStorage.getItem('module');
-    this.props.selectOpenedMenu(menu);
-    this.props.selectModule(module);
+    this.props.selectOpenedMenu(localStorage.getItem('menu'));
+    this.props.selectModule(localStorage.getItem('module'));
     this.onModuleChange();
     this.onRouteChange();
   }
