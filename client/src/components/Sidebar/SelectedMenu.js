@@ -20,7 +20,7 @@ class SelectedMenu extends Component {
 
   renderModulesMenu() {
     return (
-      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.selected_module}`]} theme='light'>
         <Menu.Item key='Job' onClick={() => {
           this.props.selectModule('Job');
           this.props.history.push('/job/list');
