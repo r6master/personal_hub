@@ -21,6 +21,7 @@ const JobCreate = lazy(() => import('./JobCreate'));
 const JobView = lazy(() => import('./JobView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Maintenance = lazy(() => import('./Maintenance'));
+const Profile = lazy(() => import('./Profile'));
 const Users = lazy(() => import('./Users'));
 
 class App extends Component {
@@ -109,6 +110,11 @@ class App extends Component {
                   exact
                   path='/setup/users'
                   render={props => <Users {...props} />}
+                />
+                <Route
+                  exact
+                  path='/user/profile'
+                  render={props => <Profile {...props} />}
                 />
                 <Route
                   exact

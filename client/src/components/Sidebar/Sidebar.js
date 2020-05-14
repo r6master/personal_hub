@@ -22,15 +22,15 @@ class Sidebar extends Component {
     const module = localStorage.getItem('module');
     this.props.selectOpenedMenu(menu);
     this.props.selectModule(module);
-    this.handleModuleChange();
-    this.handleRouteChange();
+    this.onModuleChange();
+    this.onRouteChange();
   }
 
   componentDidUpdate() {
-    this.handleRouteChange();
+    this.onRouteChange();
   }
 
-  handleModuleChange() {
+  onModuleChange() {
     if (window.location.pathname.includes('/contents')) {
       this.props.selectModule('CMS');
       this.props.selectOpenedMenu('');
@@ -40,10 +40,10 @@ class Sidebar extends Component {
       this.props.selectOpenedMenu('');
     };
     if (window.location.pathname.includes('/setting')) return this.props.selectOpenedMenu('Setting');
-    if (window.location.pathname.includes('/profile')) return this.props.selectOpenedMenu('User');
+    if (window.location.pathname.includes('/user/profile')) return this.props.selectOpenedMenu('User');
   }
 
-  handleRouteChange() {
+  onRouteChange() {
     this.props.history.listen(location => {
       if (location.pathname.includes('/contents')) {
         this.props.selectModule('CMS');
@@ -54,7 +54,7 @@ class Sidebar extends Component {
         this.props.selectOpenedMenu('');
       };
       if (location.pathname.includes('/setting')) return this.props.selectOpenedMenu('Setting');
-      if (location.pathname.includes('/profile')) return this.props.selectOpenedMenu('User');
+      if (location.pathname.includes('/user/profile')) return this.props.selectOpenedMenu('User');
     });
   }
 

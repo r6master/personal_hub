@@ -61,7 +61,7 @@ class SelectedMenu extends Component {
   renderUserMenu() {
     return (
       <Menu className={styles.SelectedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
-        <Menu.Item key='/profile' onClick={() => this.props.history.push('/profile')}>
+        <Menu.Item key='/user/profile' onClick={() => this.props.history.push('/user/profile')}>
           <Icon type='user' />
           <span>Profile</span>
         </Menu.Item>

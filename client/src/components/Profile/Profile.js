@@ -44,10 +44,6 @@ class Profile extends Component {
   }
 
   renderDeleteButton(data) {
-    if (!data.profile_pic) {
-      return null;
-    }
-
     return (
       <Popconfirm
         align={{ offset: [0, -1] }}
@@ -70,18 +66,14 @@ class Profile extends Component {
   }
 
   renderUserInfo(data) {
-    if (data) {
-      return (
-        <>
-          <h3>{this.renderCrown(data)} {data.first_name} {data.last_name}</h3>
-          <p>{data.email}</p>
-          <p>Company: {data.company_name || 'N/A'}</p>
-          <p>Role: {data.role || 'N/A'}</p>
-        </>
-      );
-    }
-
-    return null;
+    return (
+      <>
+        <h3>{this.renderCrown(data)} {data.first_name} {data.last_name}</h3>
+        <p>{data.email}</p>
+        <p>Company: {data.company_name || 'N/A'}</p>
+        <p>Role: {data.role || 'N/A'}</p>
+      </>
+    );
   }
 
   render() {
@@ -128,7 +120,7 @@ class Profile extends Component {
                 type='primary'
               />
             </Upload>
-            {this.renderDeleteButton(data)}
+            {data.profile_pic && this.renderDeleteButton(data)}
           </div>
           <Progress
             className={`progress-circle ${styles.ProgressCircle}`}
@@ -141,20 +133,7 @@ class Profile extends Component {
             type='circle'
           />
         </div>
-        {this.renderUserInfo(data)}
-        <Button
-          ghost
-          block
-          icon='disconnect'
-          type='danger'
-          onClick={async () => {
-            await axios.get('/api/logout');
-            localStorage.removeItem('token');
-            window.location.href = '/';
-          }}
-        >
-          Logout
-        </Button>
+        {data && this.renderUserInfo(data)}
       </div>
     );
   }

@@ -16,10 +16,7 @@
 }
 
 .UploadButtonContainer {
-  top: 13.7em;
-  left: 15.2em;
-  position: absolute;
-  z-index: 1;
+  margin-bottom: 1em;
 }
 
 .UploadButton {
