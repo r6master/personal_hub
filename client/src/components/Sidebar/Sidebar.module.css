@@ -35,6 +35,10 @@
   padding: 1em 0 0 0;
 }
 
+.BottomMenu {
+  animation: fade-in 1s ease-in-out;
+}
+
 @keyframes slide-in {
   0% {
     transform: translateX(50%);
@@ -46,9 +50,18 @@
 
 @keyframes slide-out {
   0% {
-    transform: translateX(-30%)
+    transform: translateX(-30%);
   }
   100% {
-    transform: translateX(0%)
+    transform: translateX(0%);
+  }
+}
+
+@keyframes fade-in {
+  from { 
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

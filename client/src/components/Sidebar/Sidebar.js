@@ -80,6 +80,7 @@ class Sidebar extends Component {
         </Menu.Item>
         {BASIC_MENU.map(({ icon, id, title }, index) => (
           <Menu.Item
+            className={styles.BottomMenu}
             key={id}
             onClick={() => this.props.selectOpenedMenu(title)}
             style={{ position: 'absolute', bottom: index * 40 }}
