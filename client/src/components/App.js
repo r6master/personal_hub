@@ -22,12 +22,8 @@ const Users = lazy(() => import('./Users'));
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
-
-    if (this.props.current_user.data.is_admin) {
-      return;
-    } else {
-      await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
-    }
+    if (this.props.current_user.data.is_admin) return;
+    else await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
   };
 
   render() {
@@ -42,9 +38,14 @@ class App extends Component {
                   exact
                   path='/'
                   render={() => {
-                    if (!this.props.selected_module || this.props.selected_module === 'Job') return <Redirect to='/job/list' />;
-                    if (this.props.selected_module === 'CMS') return <Redirect to='/contents/list' />;
-                    return <LandingPage />;
+                    if (this.props.current_user.data) {
+                      if (!this.props.selected_module) return <Redirect to='/job/list' />;
+                      if (this.props.selected_module === 'Job') return <Redirect to='/job/list' />;
+                      if (this.props.selected_module === 'CMS') return <Redirect to='/contents/list' />;
+                      return <LandingPage />;
+                    } else {
+                      return <LandingPage />;
+                    }
                   }}
                 />
                 <Route

@@ -67,8 +67,8 @@ class SelectedMenu extends Component {
         </Menu.Item>
         <Menu.Item onClick={async () => {
           await axios.get('/api/logout');
-          localStorage.removeItem('menu');
-          localStorage.removeItem('token');
+          localStorage.setItem('menu', '');
+          localStorage.setItem('token', '');
           window.location.href = '/';
         }}
         >
@@ -91,10 +91,7 @@ class SelectedMenu extends Component {
           {this.props.opened_menu}
         </div>
         <Divider />
-        {this.props.opened_menu === 'Notifications' && this.renderNotificationsMenu()}
-        {this.props.opened_menu === 'Modules' && this.renderModulesMenu()}
-        {this.props.opened_menu === 'Setting' && this.renderSettingMenu()}
-        {this.props.opened_menu === 'User' && this.renderUserMenu()}
+        {this[`render${this.props.opened_menu}Menu`]()}
       </>
     );
   }
