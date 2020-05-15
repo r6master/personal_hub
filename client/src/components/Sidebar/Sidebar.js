@@ -75,7 +75,13 @@ class Sidebar extends Component {
             className={styles.BottomMenu}
             key={id}
             onClick={() => this.props.selectOpenedMenu(title)}
-            style={{ position: 'absolute', bottom: index * 40 }}
+            style={{
+              position: 'absolute',
+              bottom: index * 40,
+              left: 0,
+              right: 0,
+              margin: 'auto'
+            }}
           >
             <Icon type={icon} />
             <span>{title}</span>
@@ -92,8 +98,9 @@ class Sidebar extends Component {
           defaultCollapsed
           className={styles.Sidebar}
           collapsed={!this.props.opened_menu}
+          collapsedWidth={60}
           theme='light'
-          width={230}
+          width={210}
         >
           {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
         </Sider>
