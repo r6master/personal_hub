@@ -3,6 +3,7 @@ import activePanelReducer from './active_panel_reducer';
 import companyGroupReducer from './company_group_reducer';
 import companyReducer from './company_reducer';
 import currentUserReducer from './current_user_reducer';
+import dimmerReducer from './dimmer_reducer';
 import fileDataReducer from './file_data_reducer';
 import fileListReducer from './file_list_reducer';
 import groupLevelReducer from './group_level_reducer';
@@ -19,6 +20,7 @@ const rootReducer = combineReducers({
   company_group: companyGroupReducer,
   company_list: companyReducer,
   current_user: currentUserReducer,
+  dimmer: dimmerReducer,
   file_data: fileDataReducer,
   file_list: fileListReducer,
   group_level: groupLevelReducer,

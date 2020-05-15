@@ -13,6 +13,7 @@
 
 .SidebarContainer {
   display: flex;
+  z-index: 9999;
 }
 
 .ModuleIcon {
