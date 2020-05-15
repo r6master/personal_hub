@@ -10,9 +10,9 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 const BASIC_MENU = [
-  { id: 1, title: 'Setting', icon: 'setting' },
+  { id: 1, title: 'Notifications', icon: 'notification' },
   { id: 2, title: 'Modules', icon: 'appstore' },
-  { id: 3, title: 'Notifications', icon: 'notification' }
+  { id: 3, title: 'Setting', icon: 'setting' }
 ];
 
 class Sidebar extends Component {
@@ -75,19 +75,12 @@ class Sidebar extends Component {
               this.props.openMenu(title);
               this.props.toggleDimmer(true);
             }}
-            style={{
-              position: 'absolute',
-              bottom: (index + 1) * 40,
-              left: 0,
-              right: 0,
-              margin: 'auto'
-            }}
           >
             <Icon type={icon} />
             <span>{title}</span>
           </Menu.Item>
         ))}
-        <div
+        <Menu.Item
           className={styles.UserMenu}
           onClick={() => {
             this.props.openMenu('User');
@@ -97,7 +90,7 @@ class Sidebar extends Component {
           <Avatar className={styles.UserAvatar} size='small'>
             {this.props.current_user.data.first_name.charAt(0)}{this.props.current_user.data.last_name.charAt(0)}
           </Avatar>
-        </div>
+        </Menu.Item>
       </Menu>
     );
   }

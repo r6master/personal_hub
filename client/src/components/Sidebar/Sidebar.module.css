@@ -5,6 +5,10 @@
 .BasicMenu {
   border: none !important;
   animation: slide-in 0.3s ease-in-out;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .CloseOpenedMenuBtn {
@@ -18,6 +22,8 @@
 
 .ModuleIcon {
   pointer-events: none;
+  animation: fade-in 0.8s ease-in-out;
+  margin-bottom: auto !important;
 }
 
 .ModuleSubMenu, .Sidebar {
@@ -25,7 +31,7 @@
 }
 
 .OpenedMenu {
-  animation: slide-out 0.3s ease-in-out;
+  animation: slide-out 0.5s ease-in-out;
 }
 
 .OpenedMenuTitle {
@@ -42,7 +48,6 @@
 
 .UserMenu {
   cursor: pointer;
-  position: absolute;
   bottom: 10px;
   left: 0;
   right: 0;
@@ -62,9 +67,11 @@
 
 @keyframes slide-out {
   0% {
+    opacity: 0;
     transform: translateX(-30%);
   }
   100% {
+    opacity: 1;
     transform: translateX(0%);
   }
 }
