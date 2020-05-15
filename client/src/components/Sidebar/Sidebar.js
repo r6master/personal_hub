@@ -17,11 +17,11 @@ const BASIC_MENU = [
 
 class Sidebar extends Component {
   componentDidMount() {
-    this.onModuleChange();
+    this.onUrlChange();
     this.onRouteChange();
   }
 
-  onModuleChange() {
+  onUrlChange() {
     if (window.location.pathname.includes('/contents')) {
       this.props.selectModule('CMS');
       this.props.openMenu('');
