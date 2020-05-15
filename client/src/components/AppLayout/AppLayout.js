@@ -3,6 +3,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Layout } from 'antd';
+import { openMenu, toggleDimmer } from '../../actions';
 import styles from './AppLayout.module.css';
 
 const { Content } = Layout;
@@ -11,7 +12,13 @@ class AppLayout extends Component {
   render() {
     return (
       <Layout>
-        <div className={this.props.is_active ? 'ant-modal-mask' : 'ant-modal-mask-hidden'} />
+        <div
+          className={this.props.is_active ? 'ant-modal-mask' : 'ant-modal-mask-hidden'}
+          onClick={() => {
+            this.props.toggleDimmer(false);
+            this.props.openMenu('');
+          }}
+        />
         <Content className={styles.Content}>
           {this.props.children}
         </Content>
@@ -26,4 +33,4 @@ function mapStateToProps({ dimmer: { is_active } }) {
   };
 };
 
-export default connect(mapStateToProps)(AppLayout);
+export default connect(mapStateToProps, { openMenu, toggleDimmer })(AppLayout);
