@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { Icon, Layout, Menu } from 'antd';
+import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, selectOpenedMenu } from '../../actions';
 import ModuleSubMenu from './ModuleSubMenu';
 import OpenedMenu from './OpenedMenu';
@@ -10,10 +10,9 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 const BASIC_MENU = [
-  { id: 2, title: 'User', icon: 'user' },
-  { id: 3, title: 'Setting', icon: 'setting' },
-  { id: 4, title: 'Modules', icon: 'appstore' },
-  { id: 5, title: 'Notifications', icon: 'notification' }
+  { id: 1, title: 'Setting', icon: 'setting' },
+  { id: 2, title: 'Modules', icon: 'appstore' },
+  { id: 3, title: 'Notifications', icon: 'notification' }
 ];
 
 class Sidebar extends Component {
@@ -66,7 +65,7 @@ class Sidebar extends Component {
         mode='inline'
         theme='light'
       >
-        <Menu.Item className={styles.ModuleIcon} key='1'>
+        <Menu.Item className={styles.ModuleIcon}>
           {this.renderModuleIcon()}
           <span>{this.props.selected_module}</span>
         </Menu.Item>
@@ -77,7 +76,7 @@ class Sidebar extends Component {
             onClick={() => this.props.selectOpenedMenu(title)}
             style={{
               position: 'absolute',
-              bottom: index * 40,
+              bottom: (index + 1) * 40,
               left: 0,
               right: 0,
               margin: 'auto'
@@ -87,6 +86,11 @@ class Sidebar extends Component {
             <span>{title}</span>
           </Menu.Item>
         ))}
+        <div className={styles.UserMenu} onClick={() => this.props.selectOpenedMenu('User')}>
+          <Avatar className={styles.UserAvatar} size='small'>
+            {this.props.current_user.data.first_name.charAt(0)}{this.props.current_user.data.last_name.charAt(0)}
+          </Avatar>
+        </div>
       </Menu>
     );
   }
@@ -110,8 +114,9 @@ class Sidebar extends Component {
   }
 }
 
-function mapStateToProps({ opened_menu, selected_module }) {
+function mapStateToProps({ current_user, opened_menu, selected_module }) {
   return {
+    current_user,
     opened_menu,
     selected_module
   };

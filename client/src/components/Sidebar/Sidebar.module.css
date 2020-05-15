@@ -35,6 +35,21 @@
   animation: fade-in 0.8s ease-in-out;
 }
 
+.UserAvatar {
+  background-color: #3f51b5 !important;
+}
+
+.UserMenu {
+  cursor: pointer;
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  text-align: center;
+  animation: fade-in 0.8s ease-in-out;
+}
+
 @keyframes slide-in {
   0% {
     transform: translateX(50%);
