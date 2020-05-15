@@ -44,8 +44,6 @@ class Sidebar extends Component {
         this.props.selectModule('Job')
         this.props.openMenu('');
       };
-      if (location.pathname.includes('/setting')) return this.props.openMenu('Setting');
-      if (location.pathname.includes('/user/profile')) return this.props.openMenu('User');
     });
   }
 
