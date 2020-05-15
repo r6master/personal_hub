@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { Avatar, Icon, Layout, Menu } from 'antd';
-import { selectModule, selectOpenedMenu } from '../../actions';
+import { selectModule, selectMenu } from '../../actions';
 import ModuleSubMenu from './ModuleSubMenu';
 import OpenedMenu from './OpenedMenu';
 import styles from './Sidebar.module.css';
@@ -24,28 +24,28 @@ class Sidebar extends Component {
   onModuleChange() {
     if (window.location.pathname.includes('/contents')) {
       this.props.selectModule('CMS');
-      this.props.selectOpenedMenu('');
+      this.props.selectMenu('');
     };
     if (window.location.pathname.includes('/job')) {
       this.props.selectModule('Job')
-      this.props.selectOpenedMenu('');
+      this.props.selectMenu('');
     };
-    if (window.location.pathname.includes('/setting')) return this.props.selectOpenedMenu('Setting');
-    if (window.location.pathname.includes('/user/profile')) return this.props.selectOpenedMenu('User');
+    if (window.location.pathname.includes('/setting')) return this.props.selectMenu('Setting');
+    if (window.location.pathname.includes('/user/profile')) return this.props.selectMenu('User');
   }
 
   onRouteChange() {
     this.props.history.listen(location => {
       if (location.pathname.includes('/contents')) {
         this.props.selectModule('CMS');
-        this.props.selectOpenedMenu('');
+        this.props.selectMenu('');
       };
       if (location.pathname.includes('/job')) {
         this.props.selectModule('Job')
-        this.props.selectOpenedMenu('');
+        this.props.selectMenu('');
       };
-      if (location.pathname.includes('/setting')) return this.props.selectOpenedMenu('Setting');
-      if (location.pathname.includes('/user/profile')) return this.props.selectOpenedMenu('User');
+      if (location.pathname.includes('/setting')) return this.props.selectMenu('Setting');
+      if (location.pathname.includes('/user/profile')) return this.props.selectMenu('User');
     });
   }
 
@@ -73,7 +73,7 @@ class Sidebar extends Component {
           <Menu.Item
             className={styles.BottomMenu}
             key={id}
-            onClick={() => this.props.selectOpenedMenu(title)}
+            onClick={() => this.props.selectMenu(title)}
             style={{
               position: 'absolute',
               bottom: (index + 1) * 40,
@@ -86,7 +86,7 @@ class Sidebar extends Component {
             <span>{title}</span>
           </Menu.Item>
         ))}
-        <div className={styles.UserMenu} onClick={() => this.props.selectOpenedMenu('User')}>
+        <div className={styles.UserMenu} onClick={() => this.props.selectMenu('User')}>
           <Avatar className={styles.UserAvatar} size='small'>
             {this.props.current_user.data.first_name.charAt(0)}{this.props.current_user.data.last_name.charAt(0)}
           </Avatar>
@@ -122,4 +122,4 @@ function mapStateToProps({ current_user, opened_menu, selected_module }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectModule, selectOpenedMenu })(Sidebar));
+export default withRouter(connect(mapStateToProps, { selectModule, selectMenu })(Sidebar));

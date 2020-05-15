@@ -77,7 +77,7 @@ export const selectModule = module => {
   };
 };
 
-export const selectOpenedMenu = menu => {
+export const selectMenu = menu => {
   localStorage.setItem('menu', menu);
   return {
     type: types.SELECT_OPENED_MENU,

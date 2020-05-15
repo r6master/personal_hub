@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import axios from 'axios';
 import { Button, Divider, Icon, Menu } from 'antd';
-import { selectModule, selectOpenedMenu } from '../../actions';
+import { selectModule, selectMenu } from '../../actions';
 import styles from './Sidebar.module.css';
 
 class OpenedMenu extends Component {
@@ -86,7 +86,7 @@ class OpenedMenu extends Component {
           <Icon
             className={styles.CloseOpenedMenuBtn}
             type='close'
-            onClick={() => this.props.selectOpenedMenu('')}
+            onClick={() => this.props.selectMenu('')}
           />
           {this.props.opened_menu}
         </div>
@@ -104,4 +104,4 @@ function mapStateToProps({ opened_menu, selected_module }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectModule, selectOpenedMenu })(OpenedMenu));
+export default withRouter(connect(mapStateToProps, { selectModule, selectMenu })(OpenedMenu));
