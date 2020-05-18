@@ -6,11 +6,6 @@
   margin-bottom: 2em;
 }
 
-.StepContainer {
-  position: sticky;
-  top: 92px;
-}
-
 .WarningSection {
   border: 0.15em dashed #f4433a;
   border-radius: 1em;
