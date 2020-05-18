@@ -22,7 +22,7 @@
 
 .ModuleIcon {
   pointer-events: none;
-  animation: fade-in 0.8s ease-in-out;
+  animation: fade-in 0.5s ease-in-out;
   margin-bottom: auto !important;
 }
 
@@ -31,7 +31,7 @@
 }
 
 .OpenedMenu {
-  animation: slide-out 0.5s ease-in-out;
+  animation: slide-out 0.3s ease-in-out;
 }
 
 .OpenedMenuTitle {
@@ -39,7 +39,7 @@
 }
 
 .BottomMenu {
-  animation: fade-in 0.8s ease-in-out;
+  animation: fade-in 0.5s ease-in-out;
 }
 
 .UserAvatar {
@@ -53,7 +53,7 @@
   right: 0;
   margin: auto;
   text-align: center;
-  animation: fade-in 0.8s ease-in-out;
+  animation: fade-in 0.5s ease-in-out;
 }
 
 @keyframes slide-in {

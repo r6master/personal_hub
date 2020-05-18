@@ -13,7 +13,7 @@ class AppLayout extends Component {
     return (
       <Layout>
         <div
-          className={this.props.is_active ? 'ant-modal-mask' : 'ant-modal-mask-hidden'}
+          className={this.props.is_active ? styles.Dimmer : styles.DimmerHidden}
           onClick={() => {
             this.props.toggleDimmer(false);
             this.props.openMenu('');
