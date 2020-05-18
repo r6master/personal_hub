@@ -23,10 +23,11 @@
 .ModuleIcon {
   pointer-events: none;
   animation: fade-in 0.5s ease-in-out;
-  margin-bottom: auto !important;
+  margin: 0.2em auto auto auto !important;
+  font-size: 1.5em !important;
 }
 
-.ModuleSubMenu, .Sidebar {
+.SubMenu, .Sidebar {
   box-shadow: 2px 0 5px -2px #202020;
 }
 

@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
+import { FaClipboardList, FaRegBuilding, FaUserFriends } from 'react-icons/fa';
+import { FiPackage } from 'react-icons/fi';
 import axios from 'axios';
 import { Button, Divider, Icon, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
@@ -26,18 +28,24 @@ class OpenedMenu extends Component {
   renderModulesMenu() {
     return (
       <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.selected_module}`]} theme='light'>
-        <Menu.Item key='Job' onClick={() => {
-          this.props.selectModule('Job');
-          this.onMenuItemClick('/job/list');
-        }}>
-          <Icon type='alert' />
+        <Menu.Item
+          key='Job'
+          onClick={() => {
+            this.props.selectModule('Job');
+            this.onMenuItemClick('/job/list');
+          }}
+        >
+          <FaClipboardList />
           <span>Job Manager</span>
         </Menu.Item>
-        <Menu.Item key='CMS' onClick={() => {
-          this.props.selectModule('CMS');
-          this.onMenuItemClick('/contents/list');
-        }}>
-          <Icon type='file' />
+        <Menu.Item
+          key='CMS'
+          onClick={() => {
+            this.props.selectModule('CMS');
+            this.onMenuItemClick('/contents/list');
+          }}
+        >
+          <FiPackage />
           <span>Content Manager</span>
         </Menu.Item>
       </Menu>
@@ -46,17 +54,25 @@ class OpenedMenu extends Component {
 
   renderSettingMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
-        <Menu.Item key='/setting/group' onClick={() => this.onMenuItemClick('/setting/group')}>
-          <Icon type='table' />
-          <span>Group</span>
-        </Menu.Item>
-        <Menu.Item key='/setting/company' onClick={() => this.onMenuItemClick('/setting/company')}>
-          <Icon type='team' />
+      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.selected_module}`]} theme='light'>
+        <Menu.Item
+          key='Company'
+          onClick={() => {
+            this.props.selectModule('Company');
+            this.onMenuItemClick('/company/list');
+          }}
+        >
+          <FaRegBuilding />
           <span>Company</span>
         </Menu.Item>
-        <Menu.Item key='/setting/users' onClick={() => this.onMenuItemClick('/setting/users')}>
-          <Icon type='user-add' />
+        <Menu.Item
+          key='User'
+          onClick={() => {
+            this.props.selectModule('User');
+            this.onMenuItemClick('/user/list');
+          }}
+        >
+          <FaUserFriends />
           <span>User</span>
         </Menu.Item>
       </Menu>
@@ -66,7 +82,7 @@ class OpenedMenu extends Component {
   renderUserMenu() {
     return (
       <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
-        <Menu.Item key='/user/profile' onClick={() => this.onMenuItemClick('/user/profile')}>
+        <Menu.Item key='/profile/info' onClick={() => this.onMenuItemClick('/profile/info')}>
           <Icon type='user' />
           <span>Profile</span>
         </Menu.Item>

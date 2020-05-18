@@ -1,0 +1,109 @@
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Link, withRouter } from 'react-router-dom';
+import { Layout, Menu } from 'antd';
+import styles from './Sidebar.module.css';
+
+const { Sider } = Layout;
+
+class SubMenu extends Component {
+  renderJobMenu() {
+    return (
+      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+        <Menu.Item key='/job/list'>
+          <Link to='/job/list'>Job List</Link>
+        </Menu.Item>
+        <Menu.Item key='/job/create'>
+          <Link to='/job/create'>Job Create</Link>
+        </Menu.Item>
+        <Menu.Item key='/job/assign'>
+          <Link to='/job/assign'>Job Assign</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderCMSMenu() {
+    return (
+      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+        <Menu.Item key='/contents/list'>
+          <Link to='/contents/list'>Contents List</Link>
+        </Menu.Item>
+        <Menu.Item key='/resources/list'>
+          <Link to='/resources/list'>Resources List</Link>
+        </Menu.Item>
+        <Menu.Item key='/resources/add'>
+          <Link to='/resources/add'>Add Resource</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderCompanyMenu() {
+    return (
+      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+        <Menu.Item key='/company/list'>
+          <Link to='/company/list'>Company List</Link>
+        </Menu.Item>
+        <Menu.Item key='/company/domain'>
+          <Link to='/company/domain'>Domain</Link>
+        </Menu.Item>
+        <Menu.Item key='/company/module'>
+          <Link to='/company/module'>Module</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderUserMenu() {
+    return (
+      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+        <Menu.Item key='/user/list'>
+          <Link to='/user/list'>List</Link>
+        </Menu.Item>
+        <Menu.Item key='/user/role'>
+          <Link to='/user/role'>Role</Link>
+        </Menu.Item>
+        <Menu.Item key='/user/group'>
+          <Link to='/user/group'>Group</Link>
+        </Menu.Item>
+        <Menu.Item key='/user/assign'>
+          <Link to='/user/assign'>Assign</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  renderProfileMenu() {
+    return (
+      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+        <Menu.Item key='/profile/info'>
+          <Link to='/profile/info'>Info</Link>
+        </Menu.Item>
+        <Menu.Item key='/profile/security'>
+          <Link to='/profile/security'>Security</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  render() {
+    return (
+      <Sider
+        className={styles.SubMenu}
+        theme='light'
+        width={150}
+      >
+        {this[`render${this.props.selected_module}Menu`]()}
+      </Sider>
+    );
+  }
+}
+
+function mapStateToProps({ selected_module }) {
+  return {
+    selected_module
+  };
+};
+
+export default withRouter(connect(mapStateToProps)(SubMenu));

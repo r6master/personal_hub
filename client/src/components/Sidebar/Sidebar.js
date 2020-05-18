@@ -1,9 +1,11 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
+import { FaChartLine, FaClipboardList, FaRegBuilding, FaUser, FaUserFriends } from 'react-icons/fa';
+import { FiPackage } from 'react-icons/fi';
 import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
-import ModuleSubMenu from './ModuleSubMenu';
+import SubMenu from './SubMenu';
 import OpenedMenu from './OpenedMenu';
 import styles from './Sidebar.module.css';
 
@@ -27,11 +29,21 @@ class Sidebar extends Component {
       this.props.openMenu('');
     };
     if (window.location.pathname.includes('/job')) {
-      this.props.selectModule('Job')
+      this.props.selectModule('Job');
       this.props.openMenu('');
     };
-    if (window.location.pathname.includes('/setting')) return this.props.openMenu('Setting');
-    if (window.location.pathname.includes('/user/profile')) return this.props.openMenu('User');
+    if (window.location.pathname.includes('/company')) {
+      this.props.selectModule('Company');
+      this.props.openMenu('');
+    };
+    if (window.location.pathname.includes('/user')) {
+      this.props.selectModule('User');
+      this.props.openMenu('');
+    };
+    if (window.location.pathname.includes('/profile')) {
+      this.props.selectModule('Profile');
+      this.props.openMenu('');
+    };
   }
 
   onRouteChange() {
@@ -41,19 +53,34 @@ class Sidebar extends Component {
         this.props.openMenu('');
       };
       if (location.pathname.includes('/job')) {
-        this.props.selectModule('Job')
+        this.props.selectModule('Job');
+        this.props.openMenu('');
+      };
+      if (location.pathname.includes('/company')) {
+        this.props.selectModule('Company');
+        this.props.openMenu('');
+      };
+      if (location.pathname.includes('/user')) {
+        this.props.selectModule('User');
+        this.props.openMenu('');
+      };
+      if (location.pathname.includes('/profile')) {
+        this.props.selectModule('Profile');
         this.props.openMenu('');
       };
     });
   }
 
   renderModuleIcon() {
-    let type;
-    if (this.props.selected_module === 'Job') type = 'alert';
-    if (this.props.selected_module === 'CMS') type = 'file';
-    if (this.props.selected_module === 'Analytics') type = 'line-chart';
+    let icon;
+    if (this.props.selected_module === 'Job') icon = <FaClipboardList />;
+    if (this.props.selected_module === 'CMS') icon = <FiPackage />;
+    if (this.props.selected_module === 'Analytics') icon = <FaChartLine />;
+    if (this.props.selected_module === 'Company') icon = <FaRegBuilding />;
+    if (this.props.selected_module === 'User') icon = <FaUserFriends />;
+    if (this.props.selected_module === 'Profile') icon = <FaUser />;
 
-    return <Icon type={type} />;
+    return icon;
   }
 
   renderBasicMenu() {
@@ -65,7 +92,6 @@ class Sidebar extends Component {
       >
         <Menu.Item className={styles.ModuleIcon}>
           {this.renderModuleIcon()}
-          <span>{this.props.selected_module}</span>
         </Menu.Item>
         {BASIC_MENU.map(({ icon, id, title }) => (
           <Menu.Item
@@ -107,7 +133,7 @@ class Sidebar extends Component {
         >
           {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
         </Sider>
-        {!this.props.opened_menu && <ModuleSubMenu />}
+        {!this.props.opened_menu && <SubMenu />}
       </div>
     );
   }
