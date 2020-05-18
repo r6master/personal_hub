@@ -67,7 +67,7 @@ class Sidebar extends Component {
           {this.renderModuleIcon()}
           <span>{this.props.selected_module}</span>
         </Menu.Item>
-        {BASIC_MENU.map(({ icon, id, title }, index) => (
+        {BASIC_MENU.map(({ icon, id, title }) => (
           <Menu.Item
             className={styles.BottomMenu}
             key={id}
@@ -77,7 +77,6 @@ class Sidebar extends Component {
             }}
           >
             <Icon type={icon} />
-            <span>{title}</span>
           </Menu.Item>
         ))}
         <Menu.Item
