@@ -388,15 +388,6 @@ class JobCreate extends Component {
             </Card>
           </Col>
         </Row>
-        <Button
-          className={styles.SaveBtn}
-          htmlType='submit'
-          icon='save'
-          loading={this.state.isSubmitting}
-          type='primary'
-        >
-          Save
-        </Button>
       </Form>
     );
   }
@@ -416,6 +407,15 @@ class JobCreate extends Component {
             <Menu.Item key='summary'>Summary</Menu.Item>
             <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
           </Menu>
+          <Button
+            className={styles.SaveBtn}
+            icon='save'
+            loading={this.state.isSubmitting}
+            type='primary'
+            onClick={this.onFormSubmit}
+          >
+            Save
+          </Button>
         </div>
         {this.state.selectedMenu === 'summary' && this.renderSummary(data)}
         {(this.state.selectedMenu === 'steps' && data.steps && data.steps.length > 0) && <ExpandCollapse />}

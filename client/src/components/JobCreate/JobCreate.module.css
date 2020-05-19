@@ -2,14 +2,6 @@
   width: 100% !important;
 }
 
-.FormColumn, .StepContainer {
-  margin-bottom: 2em;
-}
-
-.StepContainer, .MiddleColumn {
-  margin-top: 37.5px;
-}
-
 .ToolRow {
   display: flex;
   justify-content: space-between;
@@ -95,10 +87,4 @@
 
 .JobCard {
   margin-bottom: 1em;
-}
-
-.SaveBtn {
-  position: absolute;
-  top: 1.75em;
-  right: 2em;
 }
