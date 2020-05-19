@@ -237,9 +237,9 @@ class JobCreate extends Component {
 
   renderSummary(data) {
     return (
-      <Form className={styles.FadeIn} onSubmit={this.onFormSubmit}>
+      <Form onSubmit={this.onFormSubmit}>
         <Row gutter={24}>
-          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+          <Col xs={24} sm={24} md={24} lg={14} xl={14}>
             <Card className={styles.JobCard} size='small' title='Summary'>
               <Form.Item label='Title' required>
                 <DebounceInput
