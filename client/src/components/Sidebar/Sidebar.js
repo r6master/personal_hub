@@ -1,8 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { FaChartLine, FaClipboardList, FaRegBuilding, FaUser, FaUserFriends } from 'react-icons/fa';
-import { FiPackage } from 'react-icons/fi';
+import { AiOutlineProfile } from 'react-icons/ai';
+import { FaChartLine, FaRegBuilding, FaUser } from 'react-icons/fa';
+import { FiPackage, FiUsers } from 'react-icons/fi';
+import { RiTaskLine } from 'react-icons/ri';
 import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import SubMenu from './SubMenu';
@@ -31,12 +33,12 @@ class Sidebar extends Component {
   }
 
   renderModuleIcon() {
-    if (this.props.selected_module === 'job') return <FaClipboardList />;
+    if (this.props.selected_module === 'job') return <RiTaskLine />;
     if (this.props.selected_module === 'contents') return <FiPackage />;
     if (this.props.selected_module === 'analytics') return <FaChartLine />;
     if (this.props.selected_module === 'company') return <FaRegBuilding />;
-    if (this.props.selected_module === 'user') return <FaUserFriends />;
-    if (this.props.selected_module === 'profile') return <FaUser />;
+    if (this.props.selected_module === 'user') return <FiUsers />;
+    if (this.props.selected_module === 'profile') return <AiOutlineProfile />;
     return null;
   }
 
