@@ -23,29 +23,20 @@ class Sidebar extends Component {
   }
 
   handleUrlChange() {
-    if (window.location.pathname.includes('/contents')) this.props.selectModule('CMS');
-    if (window.location.pathname.includes('/job')) this.props.selectModule('Job');
-    if (window.location.pathname.includes('/company')) this.props.selectModule('Company');
-    if (window.location.pathname.includes('/user')) this.props.selectModule('User');
-    if (window.location.pathname.includes('/profile')) this.props.selectModule('Profile');
-
+    this.props.selectModule(window.location.pathname);
     this.props.history.listen(location => {
-      if (location.pathname.includes('/contents')) this.props.selectModule('CMS');
-      if (location.pathname.includes('/job')) this.props.selectModule('Job');
-      if (location.pathname.includes('/company')) this.props.selectModule('Company');
-      if (location.pathname.includes('/user')) this.props.selectModule('User');
-      if (location.pathname.includes('/profile')) this.props.selectModule('Profile');
+      this.props.selectModule(location.pathname);
       this.props.openMenu('');
     });
   }
 
   renderModuleIcon() {
-    if (this.props.selected_module === 'Job') return <FaClipboardList />;
-    if (this.props.selected_module === 'CMS') return <FiPackage />;
-    if (this.props.selected_module === 'Analytics') return <FaChartLine />;
-    if (this.props.selected_module === 'Company') return <FaRegBuilding />;
-    if (this.props.selected_module === 'User') return <FaUserFriends />;
-    if (this.props.selected_module === 'Profile') return <FaUser />;
+    if (this.props.selected_module === 'job') return <FaClipboardList />;
+    if (this.props.selected_module === 'contents') return <FiPackage />;
+    if (this.props.selected_module === 'analytics') return <FaChartLine />;
+    if (this.props.selected_module === 'company') return <FaRegBuilding />;
+    if (this.props.selected_module === 'user') return <FaUserFriends />;
+    if (this.props.selected_module === 'profile') return <FaUser />;
     return null;
   }
 

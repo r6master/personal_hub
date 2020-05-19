@@ -69,7 +69,8 @@ export const fetchUsersList = () => async dispatch => {
   }
 };
 
-export const selectModule = module => {
+export const selectModule = url => {
+  const module = url.split('/')[1];
   localStorage.setItem('module', module);
   return {
     type: types.SELECT_MODULE,

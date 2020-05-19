@@ -7,7 +7,7 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 class SubMenu extends Component {
-  renderJobMenu() {
+  jobMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/job/list'>
@@ -23,7 +23,7 @@ class SubMenu extends Component {
     );
   }
 
-  renderCMSMenu() {
+  contentsMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/contents/list'>
@@ -39,7 +39,17 @@ class SubMenu extends Component {
     );
   }
 
-  renderCompanyMenu() {
+  analyticsMenu() {
+    return (
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+        <Menu.Item key='/analytics/summary'>
+          <Link to='/analytics/summary'>Summary</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
+  companyMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/company/list'>
@@ -55,7 +65,7 @@ class SubMenu extends Component {
     );
   }
 
-  renderUserMenu() {
+  userMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/user/list'>
@@ -74,7 +84,7 @@ class SubMenu extends Component {
     );
   }
 
-  renderProfileMenu() {
+  profileMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/profile/info'>
@@ -94,7 +104,7 @@ class SubMenu extends Component {
         theme='light'
         width={150}
       >
-        {this[`render${this.props.selected_module}Menu`]()}
+        {this[`${this.props.selected_module}Menu`]()}
       </Sider>
     );
   }

@@ -9,6 +9,7 @@ import styles from './Sidebar.module.css';
 class OpenedMenu extends Component {
   onMenuItemClick(route) {
     this.props.toggleDimmer(false);
+    this.props.selectModule(route);
     this.props.history.push(route);
   }
 
@@ -27,22 +28,22 @@ class OpenedMenu extends Component {
     return (
       <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item
-          key='Job'
-          onClick={() => {
-            this.props.selectModule('Job');
-            this.onMenuItemClick('/job/list');
-          }}
+          key='job'
+          onClick={() => this.onMenuItemClick('/job/list')}
         >
           <span>Job Manager</span>
         </Menu.Item>
         <Menu.Item
-          key='CMS'
-          onClick={() => {
-            this.props.selectModule('CMS');
-            this.onMenuItemClick('/contents/list');
-          }}
+          key='contents'
+          onClick={() => this.onMenuItemClick('/contents/list')}
         >
           <span>Content Manager</span>
+        </Menu.Item>
+        <Menu.Item
+          key='analytics'
+          onClick={() => this.onMenuItemClick('/analytics/summary')}
+        >
+          <span>Analytics</span>
         </Menu.Item>
       </Menu>
     );
@@ -52,20 +53,14 @@ class OpenedMenu extends Component {
     return (
       <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item
-          key='Company'
-          onClick={() => {
-            this.props.selectModule('Company');
-            this.onMenuItemClick('/company/list');
-          }}
+          key='company'
+          onClick={() => this.onMenuItemClick('/company/list')}
         >
           <span>Company</span>
         </Menu.Item>
         <Menu.Item
-          key='User'
-          onClick={() => {
-            this.props.selectModule('User');
-            this.onMenuItemClick('/user/list');
-          }}
+          key='user'
+          onClick={() => this.onMenuItemClick('/user/list')}
         >
           <span>User</span>
         </Menu.Item>
@@ -76,7 +71,7 @@ class OpenedMenu extends Component {
   renderUserMenu() {
     return (
       <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
-        <Menu.Item key='Profile' onClick={() => this.onMenuItemClick('/profile/info')}>
+        <Menu.Item key='profile' onClick={() => this.onMenuItemClick('/profile/info')}>
           <span>Profile</span>
         </Menu.Item>
         <Menu.Item onClick={async () => {
@@ -85,7 +80,6 @@ class OpenedMenu extends Component {
           window.location.href = '/';
         }}
         >
-          <Icon type='logout' />
           <span>Logout</span>
         </Menu.Item>
       </Menu>
