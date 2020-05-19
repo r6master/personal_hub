@@ -1,8 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { FaClipboardList, FaRegBuilding, FaUserFriends } from 'react-icons/fa';
-import { FiPackage } from 'react-icons/fi';
 import axios from 'axios';
 import { Button, Divider, Icon, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
@@ -27,7 +25,7 @@ class OpenedMenu extends Component {
 
   renderModulesMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.selected_module}`]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item
           key='Job'
           onClick={() => {
@@ -35,7 +33,6 @@ class OpenedMenu extends Component {
             this.onMenuItemClick('/job/list');
           }}
         >
-          <FaClipboardList />
           <span>Job Manager</span>
         </Menu.Item>
         <Menu.Item
@@ -45,7 +42,6 @@ class OpenedMenu extends Component {
             this.onMenuItemClick('/contents/list');
           }}
         >
-          <FiPackage />
           <span>Content Manager</span>
         </Menu.Item>
       </Menu>
@@ -54,7 +50,7 @@ class OpenedMenu extends Component {
 
   renderSettingMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.selected_module}`]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item
           key='Company'
           onClick={() => {
@@ -62,7 +58,6 @@ class OpenedMenu extends Component {
             this.onMenuItemClick('/company/list');
           }}
         >
-          <FaRegBuilding />
           <span>Company</span>
         </Menu.Item>
         <Menu.Item
@@ -72,7 +67,6 @@ class OpenedMenu extends Component {
             this.onMenuItemClick('/user/list');
           }}
         >
-          <FaUserFriends />
           <span>User</span>
         </Menu.Item>
       </Menu>
@@ -81,14 +75,12 @@ class OpenedMenu extends Component {
 
   renderUserMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
-        <Menu.Item key='/profile/info' onClick={() => this.onMenuItemClick('/profile/info')}>
-          <Icon type='user' />
+      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
+        <Menu.Item key='Profile' onClick={() => this.onMenuItemClick('/profile/info')}>
           <span>Profile</span>
         </Menu.Item>
         <Menu.Item onClick={async () => {
           await axios.get('/api/logout');
-          localStorage.setItem('menu', '');
           localStorage.setItem('token', '');
           window.location.href = '/';
         }}

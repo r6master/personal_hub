@@ -77,13 +77,10 @@ export const selectModule = module => {
   };
 };
 
-export const openMenu = menu => {
-  localStorage.setItem('menu', menu);
-  return {
-    type: types.OPEN_MENU,
-    payload: menu
-  };
-};
+export const openMenu = menu => ({
+  type: types.OPEN_MENU,
+  payload: menu
+});
 
 export const toggleDimmer = value => {
   return {

@@ -42,6 +42,9 @@ class App extends Component {
                       if (!this.props.selected_module) return <Redirect to='/job/list' />;
                       if (this.props.selected_module === 'Job') return <Redirect to='/job/list' />;
                       if (this.props.selected_module === 'CMS') return <Redirect to='/contents/list' />;
+                      if (this.props.selected_module === 'Company') return <Redirect to='/company/list' />;
+                      if (this.props.selected_module === 'User') return <Redirect to='/user/list' />;
+                      if (this.props.selected_module === 'Profile') return <Redirect to='/profile/info' />;
                       return <LandingPage />;
                     } else {
                       return <LandingPage />;

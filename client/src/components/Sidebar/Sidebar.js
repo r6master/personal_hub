@@ -19,68 +19,34 @@ const BASIC_MENU = [
 
 class Sidebar extends Component {
   componentDidMount() {
-    this.onUrlChange();
-    this.onRouteChange();
+    this.handleUrlChange();
   }
 
-  onUrlChange() {
-    if (window.location.pathname.includes('/contents')) {
-      this.props.selectModule('CMS');
-      this.props.openMenu('');
-    };
-    if (window.location.pathname.includes('/job')) {
-      this.props.selectModule('Job');
-      this.props.openMenu('');
-    };
-    if (window.location.pathname.includes('/company')) {
-      this.props.selectModule('Company');
-      this.props.openMenu('');
-    };
-    if (window.location.pathname.includes('/user')) {
-      this.props.selectModule('User');
-      this.props.openMenu('');
-    };
-    if (window.location.pathname.includes('/profile')) {
-      this.props.selectModule('Profile');
-      this.props.openMenu('');
-    };
-  }
+  handleUrlChange() {
+    if (window.location.pathname.includes('/contents')) this.props.selectModule('CMS');
+    if (window.location.pathname.includes('/job')) this.props.selectModule('Job');
+    if (window.location.pathname.includes('/company')) this.props.selectModule('Company');
+    if (window.location.pathname.includes('/user')) this.props.selectModule('User');
+    if (window.location.pathname.includes('/profile')) this.props.selectModule('Profile');
 
-  onRouteChange() {
     this.props.history.listen(location => {
-      if (location.pathname.includes('/contents')) {
-        this.props.selectModule('CMS');
-        this.props.openMenu('');
-      };
-      if (location.pathname.includes('/job')) {
-        this.props.selectModule('Job');
-        this.props.openMenu('');
-      };
-      if (location.pathname.includes('/company')) {
-        this.props.selectModule('Company');
-        this.props.openMenu('');
-      };
-      if (location.pathname.includes('/user')) {
-        this.props.selectModule('User');
-        this.props.openMenu('');
-      };
-      if (location.pathname.includes('/profile')) {
-        this.props.selectModule('Profile');
-        this.props.openMenu('');
-      };
+      if (location.pathname.includes('/contents')) this.props.selectModule('CMS');
+      if (location.pathname.includes('/job')) this.props.selectModule('Job');
+      if (location.pathname.includes('/company')) this.props.selectModule('Company');
+      if (location.pathname.includes('/user')) this.props.selectModule('User');
+      if (location.pathname.includes('/profile')) this.props.selectModule('Profile');
+      this.props.openMenu('');
     });
   }
 
   renderModuleIcon() {
-    let icon;
-    if (this.props.selected_module === 'Job') icon = <FaClipboardList />;
-    if (this.props.selected_module === 'CMS') icon = <FiPackage />;
-    if (this.props.selected_module === 'Analytics') icon = <FaChartLine />;
-    if (this.props.selected_module === 'Company') icon = <FaRegBuilding />;
-    if (this.props.selected_module === 'User') icon = <FaUserFriends />;
-    if (this.props.selected_module === 'Profile') icon = <FaUser />;
-
-    return icon;
+    if (this.props.selected_module === 'Job') return <FaClipboardList />;
+    if (this.props.selected_module === 'CMS') return <FiPackage />;
+    if (this.props.selected_module === 'Analytics') return <FaChartLine />;
+    if (this.props.selected_module === 'Company') return <FaRegBuilding />;
+    if (this.props.selected_module === 'User') return <FaUserFriends />;
+    if (this.props.selected_module === 'Profile') return <FaUser />;
+    return null;
   }
 
   renderBasicMenu() {

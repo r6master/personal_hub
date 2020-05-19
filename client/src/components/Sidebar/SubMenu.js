@@ -9,7 +9,7 @@ const { Sider } = Layout;
 class SubMenu extends Component {
   renderJobMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/job/list'>
           <Link to='/job/list'>Job List</Link>
         </Menu.Item>
@@ -25,7 +25,7 @@ class SubMenu extends Component {
 
   renderCMSMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/contents/list'>
           <Link to='/contents/list'>Contents List</Link>
         </Menu.Item>
@@ -41,9 +41,9 @@ class SubMenu extends Component {
 
   renderCompanyMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/company/list'>
-          <Link to='/company/list'>Company List</Link>
+          <Link to='/company/list'>List</Link>
         </Menu.Item>
         <Menu.Item key='/company/domain'>
           <Link to='/company/domain'>Domain</Link>
@@ -57,7 +57,7 @@ class SubMenu extends Component {
 
   renderUserMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/user/list'>
           <Link to='/user/list'>List</Link>
         </Menu.Item>
@@ -76,7 +76,7 @@ class SubMenu extends Component {
 
   renderProfileMenu() {
     return (
-      <Menu selectedKeys={[`${this.props.location.pathname}`]} theme='light'>
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/profile/info'>
           <Link to='/profile/info'>Info</Link>
         </Menu.Item>
