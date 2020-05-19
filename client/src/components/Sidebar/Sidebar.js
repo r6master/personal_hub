@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { AiOutlineProfile } from 'react-icons/ai';
-import { FaChartLine, FaRegBuilding, FaUser } from 'react-icons/fa';
+import { FaChartLine, FaRegBuilding } from 'react-icons/fa';
 import { FiPackage, FiUsers } from 'react-icons/fi';
 import { RiTaskLine } from 'react-icons/ri';
 import { Avatar, Icon, Layout, Menu } from 'antd';
