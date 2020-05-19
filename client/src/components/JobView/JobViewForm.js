@@ -59,7 +59,7 @@ class JobViewForm extends Component {
       title,
       type,
       warning: { newWarningAttachments, title: warning_title, description: warning_description, attach: warning_attach }
-    } = this.props.job.data
+    } = this.props.job.data;
     const { id, company_id } = this.props.current_user.data;
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {

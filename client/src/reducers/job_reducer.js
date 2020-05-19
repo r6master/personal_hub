@@ -26,7 +26,19 @@ import {
 
 const INITIAL_STATE = {
   data: {
-    steps: []
+    attach: [],
+    description: '',
+    privacy_level: 'PUBLIC',
+    selected_tools: [],
+    steps: [],
+    report_type: null,
+    title: '',
+    type: 'GUIDE',
+    warning: {
+      title: '',
+      description: '',
+      attach: []
+    }
   },
   is_fetching: false,
   is_modifying_job: false,

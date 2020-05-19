@@ -1,19 +1,32 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import { DebounceInput } from 'react-debounce-input';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Col, Row, Button, Form, Input, Radio, Select, Upload, message } from 'antd';
-import { addStep, fetchTools, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
+import { Card, Col, Row, Button, Form, Icon, Menu, Radio, Select, Upload, message } from 'antd';
+import {
+  addStep,
+  changeJobInput,
+  changeWarningInput,
+  changeJobAttach,
+  changeToolsInput,
+  changeWarningAttach,
+  deleteTools,
+  fetchTools,
+  resetJobData,
+  setActiveStepKey,
+  setActiveTaskKey,
+  selectTools,
+  sortSteps
+} from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
-import JobBreadcrumb from '../JobBreadcrumb';
 import StepContainer from '../StepContainer';
 import ExpandCollapse from '../StepContainer/ExpandCollapse';
 import ToolImage from '../ToolImage';
 import styles from './JobCreate.module.css';
 
-const { TextArea } = Input;
 const { Option, OptGroup } = Select;
 
 class JobCreate extends Component {
@@ -21,14 +34,10 @@ class JobCreate extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      jobAttachments: [],
-      jobType: 'GUIDE',
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
-      selectedTools: [],
-      steps: [],
-      warningAttachments: []
+      selectedMenu: 'summary'
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
@@ -44,79 +53,82 @@ class JobCreate extends Component {
     this.props.resetJobData();
   }
 
-  onFormSubmit(e) {
+  async onFormSubmit(e) {
     e.preventDefault();
-    this.props.form.validateFields(async (err, value) => {
-      if (!err) {
-        this.setState({ isSubmitting: true });
-        const { jobAttachments, selectedTools, warningAttachments } = this.state;
-        const { steps } = this.props.job.data;
-        const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level, report_type, type, warning_title, warning_description } = value;
+    this.setState({ isSubmitting: true });
+    const { id, company_id } = this.props.current_user.data;
+    const {
+      attach,
+      description,
+      privacy_level,
+      report_type,
+      selected_tools,
+      steps,
+      title,
+      type,
+      warning: { title: warning_title, description: warning_description, attach: warning_attach }
+    } = this.props.job.data;
 
-        if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
-          this.setState({ isSubmitting: false });
-          return message.error('One or more step and/or task titles are empty');
-        }
+    if (!title || !warning_title) {
+      this.setState({ isSubmitting: false });
+      return message.error('Job title and warning title cannot be empty');
+    }
 
-        const formData = {
-          company_id,
-          description,
-          privacy_level,
-          report_type,
-          title,
+    if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
+      this.setState({ isSubmitting: false });
+      return message.error('One or more step and/or task titles are empty');
+    }
+
+    const formData = {
+      company_id,
+      description,
+      privacy_level,
+      report_type,
+      title,
+      type,
+      warning_title,
+      warning_description,
+      creator_id: id,
+      job_attachments: await Promise.all(attach.map(async ({ name, originFileObj, type }) => ({
+        name,
+        type,
+        url: await getBase64Async(originFileObj)
+      }))),
+      steps: await Promise.all(steps.map(async step => ({
+        ...step,
+        attach: await Promise.all(step.attach.map(async ({ name, originFileObj, type }) => ({
+          name,
           type,
-          warning_title,
-          warning_description,
-          creator_id: id,
-          job_attachments: await Promise.all(jobAttachments.map(async ({ name, originFileObj, type }) => ({
-            name,
-            type,
-            url: await getBase64Async(originFileObj)
-          }))),
-          steps: await Promise.all(steps.map(async step => ({
-            ...step,
-            attach: await Promise.all(step.attach.map(async ({ name, originFileObj, type }) => ({
-              name,
-              type,
-              url: await getBase64Async(originFileObj)
-            }))),
-            tasks: await Promise.all(step.tasks.map(async task => ({
-              ...task,
-              attach: await Promise.all(task.attach.map(async ({ name, originFileObj, type }) => ({
-                name,
-                type,
-                url: await getBase64Async(originFileObj)
-              })))
-            })))
-          }))),
-          time_updated: new Date().toUTCString(),
-          tools: selectedTools,
-          version: 0.1,
-          warning_attachments: await Promise.all(warningAttachments.map(async ({ name, originFileObj, type }) => ({
+          url: await getBase64Async(originFileObj)
+        }))),
+        tasks: await Promise.all(step.tasks.map(async task => ({
+          ...task,
+          attach: await Promise.all(task.attach.map(async ({ name, originFileObj, type }) => ({
             name,
             type,
             url: await getBase64Async(originFileObj)
           })))
-        };
+        })))
+      }))),
+      time_updated: new Date().toUTCString(),
+      tools: selected_tools,
+      version: 0.1,
+      warning_attachments: await Promise.all(warning_attach.map(async ({ name, originFileObj, type }) => ({
+        name,
+        type,
+        url: await getBase64Async(originFileObj)
+      })))
+    };
 
-        try {
-          await axios.post('/api/job', formData, authorizeRequest());
-          this.props.form.resetFields();
-          this.props.resetJobData();
-          this.setState({
-            isSubmitting: false,
-            jobAttachments: [],
-            selectedTools: [],
-            warningAttachments: []
-          });
-          return message.success('Job created successfully');
-        } catch (err) {
-          this.setState({ isSubmitting: false });
-          return message.error('Job could not be added');
-        }
-      }
-    });
+    try {
+      await axios.post('/api/job', formData, authorizeRequest());
+      this.props.form.resetFields();
+      this.props.resetJobData();
+      return message.success('Job created successfully');
+    } catch (err) {
+      this.setState({ isSubmitting: false });
+      return message.error('Job could not be added');
+    }
   }
 
   onPreviewModalCancel() {
@@ -141,18 +153,16 @@ class JobCreate extends Component {
     return preview;
   }
 
-  renderReportType(getFieldDecorator) {
+  renderReportType(data) {
     return (
-      <Form.Item className={styles.FadeIn} label='Report Type'>
-        {getFieldDecorator('report_type', {
-          rules: [{ required: true, message: 'Report type is required' }],
-          initialValue: 'MULTIPLE'
-        })(
-          <Radio.Group>
-            <Radio value='MULTIPLE'>Multiple</Radio>
-            <Radio value='SINGLE'>Single</Radio>
-          </Radio.Group>
-        )}
+      <Form.Item label='Report Type'>
+        <Radio.Group
+          onChange={e => this.props.changeJobInput(e.target.value, 'report_type')}
+          value={!data.report_type ? 'MULTIPLE' : data.report_type}
+        >
+          <Radio value='MULTIPLE'>Multiple</Radio>
+          <Radio value='SINGLE'>Single</Radio>
+        </Radio.Group>
       </Form.Item>
     );
   }
@@ -174,22 +184,17 @@ class JobCreate extends Component {
     ));
   }
 
-  renderSelectedTools() {
-    return this.state.selectedTools.map(({ description, resource_url, title }, index) => (
+  renderSelectedTools(tools) {
+    return tools.map(({ description, resource_url, title }, index) => (
       <div key={index}>
         <p>{title}</p>
         <div className={styles.ToolRow}>
-          <ToolImage resource_url={resource_url} tools={this.state.selectedTools.length} />
-          <Input
+          <ToolImage resource_url={resource_url} tools={tools.length} />
+          <DebounceInput
+            className='ant-input'
+            debounceTimeout={300}
+            onChange={e => this.props.changeToolsInput(index, e.target.value)}
             value={description}
-            onChange={e => this.setState({
-              selectedTools: this.state.selectedTools.map((tool, i) => i === index
-                ? {
-                  ...tool,
-                  description: e.target.value
-                }
-                : tool)
-            })}
           />
           <Button
             ghost
@@ -198,7 +203,7 @@ class JobCreate extends Component {
             shape='circle'
             size='small'
             type='danger'
-            onClick={() => this.setState({ selectedTools: this.state.selectedTools.filter((_x, i) => i !== index) })}
+            onClick={() => this.props.deleteTools(index)}
           />
         </div>
       </div>
@@ -230,202 +235,199 @@ class JobCreate extends Component {
     );
   }
 
-  render() {
-    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
-    const { data } = this.props.job;
-
+  renderSummary(data) {
     return (
-      <Row gutter={24}>
-        <Col className={styles.FormColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
-          <JobBreadcrumb />
-          <Form onSubmit={this.onFormSubmit}>
-            <Form.Item label='Name'>
-              {getFieldDecorator('title', {
-                rules: [{ required: true, message: 'Job name is required' }]
-              })(
-                <Input
-                  className={styles.Input}
-                  type='text'
+      <Form className={styles.FadeIn} onSubmit={this.onFormSubmit}>
+        <Row gutter={24}>
+          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+            <Card className={styles.JobCard} title='Summary'>
+              <Form.Item label='Title' required>
+                <DebounceInput
+                  className={`ant-input ${styles.Input}`}
+                  debounceTimeout={300}
+                  onChange={e => this.props.changeJobInput(e.target.value, 'title')}
+                  value={data.title}
                 />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator('description')(
-                <TextArea
-                  className={styles.Input}
-                  type='text'
+              </Form.Item>
+              <Form.Item label='Description'>
+                <DebounceInput
+                  className={`ant-input ${styles.Input}`}
+                  debounceTimeout={300}
+                  element='textarea'
+                  onChange={e => this.props.changeJobInput(e.target.value, 'description')}
+                  value={data.description}
                 />
-              )}
-            </Form.Item>
-            <Form.Item label='Type'>
-              {getFieldDecorator('type', {
-                rules: [{ required: true, message: 'Job type is required' }],
-                initialValue: this.state.jobType
-              })(
-                <Radio.Group onChange={e => this.setState({ jobType: e.target.value })}>
+              </Form.Item>
+              <Form.Item className={styles.FormItem} label={<span><Icon type='clock-circle' /> Estimated Time</span>}>
+                {data.steps && data.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
+              </Form.Item>
+              <Form.Item className={styles.FormItem} label={<span><Icon type='unordered-list' /> Total Steps</span>}>
+                {data.steps && data.steps.length}
+              </Form.Item>
+              <Form.Item className={styles.FormItem} label='Attachment'>
+                <Upload
+                  multiple
+                  action='/api/job'
+                  beforeUpload={() => false}
+                  listType='picture'
+                  onChange={({ fileList }) => this.props.changeJobAttach(fileList)}
+                  onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+                  onRemove={file => this.props.changeJobAttach(data.attach.filter(({ uid }) => uid !== file.uid))}
+                  previewFile={file => this.onFilePreview(file)}
+                >
+                  <Button icon='upload'>Upload</Button>
+                </Upload>
+              </Form.Item>
+            </Card>
+            <Card className={styles.JobCard} title='Settings'>
+              <Form.Item label='Type'>
+                <Radio.Group
+                  value={data.type}
+                  onChange={e => {
+                    this.props.changeJobInput(e.target.value, 'type');
+                    if (e.target.value !== 'REPORT') {
+                      this.props.changeJobInput(null, 'report_type');
+                    }
+                  }}
+                >
                   <Radio value='GUIDE'>Guide</Radio>
                   <Radio value='REPORT'>Report</Radio>
                   <Radio value='HOLOSHOW'>Holoshow</Radio>
                 </Radio.Group>
-              )}
-            </Form.Item>
-            {this.state.jobType === 'REPORT' ? this.renderReportType(getFieldDecorator) : null}
-            <Form.Item label='Attachment'>
-              <Upload
-                multiple
-                action='/api/job'
-                beforeUpload={() => false}
-                fileList={this.state.jobAttachments}
-                listType='picture'
-                onChange={({ fileList }) => this.setState({ jobAttachments: fileList })}
-                onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-                onRemove={file => this.setState({ jobAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
-                previewFile={file => this.onFilePreview(file)}
-              >
-                <Button icon='upload'>Upload</Button>
-              </Upload>
-            </Form.Item>
-            <div>
-              <Button
-                className={styles.SaveBtn}
-                disabled={!isFieldsTouched()}
-                htmlType='submit'
-                icon='save'
-                loading={this.state.isSubmitting}
-                type='primary'
-              >
-                Save
-              </Button>
-              <Button
-                icon='close'
-                onClick={() => this.props.history.push('/job/list')}
-              >
-                Cancel
-              </Button>
-            </div>
-          </Form>
-        </Col>
-        <Col className={styles.MiddleColumn} xs={24} sm={24} md={24} lg={6} xl={6}>
-          <Form.Item label='Privacy Level'>
-            {getFieldDecorator('privacy_level', {
-              rules: [{ required: true, message: 'Privacy level is required' }],
-              initialValue: 'PUBLIC'
-            })(
-              <Select
-                className={styles.Input}
-                notFoundContent={null}
-              >
-                <Option value='PUBLIC'>PUBLIC</Option>
-                <Option value='COMPANY'>COMPANY</Option>
-                <Option value='GROUP'>GROUP</Option>
-              </Select>
-            )}
-          </Form.Item>
-          <Form.Item label='Tools'>
-            <div className={styles.ToolInputContainer}>
-              {getFieldDecorator('tools', {
-                initialValue: []
-              })(
+              </Form.Item>
+              {data.type === 'REPORT' ? this.renderReportType(data) : null}
+              <Form.Item label='Privacy Level'>
                 <Select
-                  showSearch
                   className={styles.Input}
-                  filterOption={(value, option) => option.key.toLowerCase().includes(value)}
                   notFoundContent={null}
-                  placeholder='Search for a tool'
-                  showArrow={false}
-                  onSelect={(value, option) => {
-                    this.setState({
-                      selectedTools: [
-                        ...this.state.selectedTools,
-                        {
-                          description: option.key,
-                          resource_url: option.props.resourceurl,
-                          title: option.props.tooltype,
-                          tool_id: value
-                        }
-                      ]
-                    });
-                    resetFields('tools');
-                  }}
+                  onChange={value => this.props.changeJobInput(value, 'privacy_level')}
+                  value={data.privacy_level || 'PUBLIC'}
                 >
-                  {this.renderTools()}
+                  <Option value='PUBLIC'>PUBLIC</Option>
+                  <Option value='COMPANY'>COMPANY</Option>
+                  <Option value='GROUP'>GROUP</Option>
                 </Select>
-              )}
-              <Button
-                ghost
-                className={styles.AddToolsBtn}
-                icon='plus'
-                shape='circle'
-                size='small'
-                type='primary'
-                onClick={() => this.setState({
-                  selectedTools: [
-                    ...this.state.selectedTools,
-                    {
+              </Form.Item>
+            </Card>
+          </Col>
+          <Col xs={24} sm={24} md={24} lg={10} xl={10}>
+            <Card className={styles.JobCard} title='Tools'>
+              <Form.Item>
+                <div className={styles.ToolInputContainer}>
+                  <Select
+                    showSearch
+                    className={styles.Input}
+                    filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+                    notFoundContent={null}
+                    placeholder='Search for a tool'
+                    showArrow={false}
+                    value={data.tools && data.tools.map(({ tool_id }) => tool_id)}
+                    onSelect={(value, option) => {
+                      this.props.selectTools({
+                        description: option.key,
+                        resource_url: option.props.resourceurl,
+                        title: option.props.tooltype,
+                        tool_id: value
+                      });
+                    }}
+                  >
+                    {this.renderTools()}
+                  </Select>
+                  <Button
+                    ghost
+                    className={styles.AddToolsBtn}
+                    icon='plus'
+                    shape='circle'
+                    size='small'
+                    type='primary'
+                    onClick={() => this.props.selectTools({
                       description: '',
                       resource_url: 'etc.png',
                       title: 'etc',
-                      tool_id: null
-                    }
-                  ]
-                })}
-              />
-            </div>
-            <div className={this.state.selectedTools.length > 0 ? `${styles.SelectedToolsContainer}` : ''}>
-              {this.renderSelectedTools()}
-            </div>
-          </Form.Item>
-          <div className={styles.WarningSection}>
-            <h1 className={styles.WarningText}>Warning</h1>
-            <Form.Item label='Title' required>
-              {getFieldDecorator('warning_title', {
-                rules: [{ required: true, message: 'Warning is required' }]
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  type='text'
+                      tool_id: null,
+                    })}
+                  />
+                </div>
+                <div className={styles.SelectedToolsContainer}>
+                  {data.selected_tools && this.renderSelectedTools(data.selected_tools)}
+                </div>
+              </Form.Item>
+            </Card>
+            <Card className={styles.JobCard} title='Warning'>
+              <Form.Item label='Title' required>
+                <DebounceInput
+                  className={`ant-input ${styles.Input}`}
+                  debounceTimeout={300}
+                  onChange={e => this.props.changeWarningInput(e.target.value, 'title')}
+                  value={data.warning && data.warning.title}
                 />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator('warning_description')(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  type='text'
+              </Form.Item>
+              <Form.Item label='Description'>
+                <DebounceInput
+                  className={`ant-input ${styles.Input}`}
+                  debounceTimeout={300}
+                  element='textarea'
+                  onChange={e => this.props.changeWarningInput(e.target.value, 'description')}
+                  value={data.warning && data.warning.description}
                 />
-              )}
-            </Form.Item>
-            <Form.Item label='Attachment'>
-              <Upload
-                multiple
-                action='/api/job'
-                beforeUpload={() => false}
-                fileList={this.state.warningAttachments}
-                listType='picture'
-                onChange={({ fileList }) => this.setState({ warningAttachments: fileList })}
-                onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-                onRemove={file => this.setState({ warningAttachments: this.state.jobAttachments.filter(({ uid }) => uid !== file.uid) })}
-                previewFile={file => this.onFilePreview(file)}
-              >
-                <Button icon='upload'>Upload</Button>
-              </Upload>
-            </Form.Item>
-          </div>
-        </Col>
-        <Col className={styles.StepContainer} xs={24} sm={24} md={24} lg={12} xl={12}>
-          {(data.steps && data.steps.length > 0) && <ExpandCollapse />}
-          {(data.steps && data.steps.length === 0) && this.renderAddStepsBtn()}
-          {(data.steps && data.steps.length > 0) && this.renderStepsContainer()}
-        </Col>
+              </Form.Item>
+              <Form.Item className={styles.FormItem} label='Attachment'>
+                <Upload
+                  multiple
+                  action='/api/job'
+                  beforeUpload={() => false}
+                  listType='picture'
+                  onChange={({ fileList }) => this.props.changeWarningAttach(fileList)}
+                  onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+                  onRemove={file => this.props.changeJobAttach(data.warning.warning_attach.filter(({ uid }) => uid !== file.uid))}
+                  previewFile={file => this.onFilePreview(file)}
+                >
+                  <Button icon='upload'>Upload</Button>
+                </Upload>
+              </Form.Item>
+            </Card>
+          </Col>
+        </Row>
+        <Button
+          className={styles.SaveBtn}
+          htmlType='submit'
+          icon='save'
+          loading={this.state.isSubmitting}
+          type='primary'
+        >
+          Save
+        </Button>
+      </Form>
+    );
+  }
+
+  render() {
+    const { data } = this.props.job;
+
+    return (
+      <>
+        <div className={styles.JobMenuContainer}>
+          <Menu
+            className={styles.JobMenu}
+            defaultSelectedKeys={['summary']}
+            mode='horizontal'
+            onClick={e => this.setState({ selectedMenu: e.key })}
+          >
+            <Menu.Item key='summary'>Summary</Menu.Item>
+            <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
+          </Menu>
+        </div>
+        {this.state.selectedMenu === 'summary' && this.renderSummary(data)}
+        {(this.state.selectedMenu === 'steps' && data.steps && data.steps.length > 0) && <ExpandCollapse />}
+        {(this.state.selectedMenu === 'steps' && data.steps && data.steps.length === 0) && this.renderAddStepsBtn()}
+        {(this.state.selectedMenu === 'steps' && data.steps && data.steps.length > 0) && this.renderStepsContainer()}
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
           isVisible={this.state.previewModalVisible}
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-      </Row>
+      </>
     );
   }
 }
@@ -440,5 +442,19 @@ function mapStateToProps({ current_user, job, tools }) {
 
 export default connect(
   mapStateToProps,
-  { addStep, fetchTools, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps }
+  {
+    addStep,
+    changeJobInput,
+    changeWarningInput,
+    changeJobAttach,
+    changeToolsInput,
+    changeWarningAttach,
+    deleteTools,
+    fetchTools,
+    resetJobData,
+    setActiveStepKey,
+    setActiveTaskKey,
+    selectTools,
+    sortSteps
+  }
 )(Form.create({ name: 'job-create' })(JobCreate));

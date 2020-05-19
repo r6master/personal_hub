@@ -10,7 +10,7 @@ class ActionItem extends Component {
     return (
       <div className={`${styles.ActionContainer} ${styles.FadeIn}`}>
         <DebounceInput
-          className={`ant-input ${!this.props.isModifying && 'ant-input-disabled'} ${styles.ActionInput}`}
+          className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.ActionInput}`}
           debounceTimeout={300}
           disabled={this.props.type === 'VIEW' && !this.props.isModifying}
           onChange={e => this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence)}
