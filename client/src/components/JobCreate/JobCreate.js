@@ -240,7 +240,7 @@ class JobCreate extends Component {
       <Form className={styles.FadeIn} onSubmit={this.onFormSubmit}>
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-            <Card className={styles.JobCard} title='Summary'>
+            <Card className={styles.JobCard} size='small' title='Summary'>
               <Form.Item label='Title' required>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
@@ -279,7 +279,7 @@ class JobCreate extends Component {
                 </Upload>
               </Form.Item>
             </Card>
-            <Card className={styles.JobCard} title='Settings'>
+            <Card className={styles.JobCard} size='small' title='Settings'>
               <Form.Item label='Type'>
                 <Radio.Group
                   value={data.type}
@@ -311,7 +311,7 @@ class JobCreate extends Component {
             </Card>
           </Col>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <Card className={styles.JobCard} title='Tools'>
+            <Card className={styles.JobCard} size='small' title='Tools'>
               <Form.Item>
                 <div className={styles.ToolInputContainer}>
                   <Select
@@ -353,7 +353,7 @@ class JobCreate extends Component {
                 </div>
               </Form.Item>
             </Card>
-            <Card className={styles.JobCard} title='Warning'>
+            <Card className={styles.JobCard} size='small' title='Warning'>
               <Form.Item label='Title' required>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
