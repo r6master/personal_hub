@@ -75,7 +75,7 @@ class StepItem extends Component {
           type='primary'
         >
           Upload
-      </Button>
+        </Button>
       </Upload>
     );
   }

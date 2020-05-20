@@ -21,16 +21,16 @@ class JobSummary extends Component {
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
   }
 
-  onPreviewModalCancel() {
-    this.setState({ previewModalVisible: false });
-  }
-
   async onFilePreview(file) {
     const preview = await getBase64Async(file);
     file.thumbUrl = preview;
     if (file.type.includes('video')) return '/icon/video.png';
     if (file.type.includes('pdf')) return '/icon/pdf.png';
     return preview;
+  }
+
+  onPreviewModalCancel() {
+    this.setState({ previewModalVisible: false });
   }
 
   renderReportType(data) {
@@ -126,6 +126,7 @@ class JobSummary extends Component {
                   multiple
                   action='/api/job'
                   beforeUpload={() => false}
+                  fileList={data.attach}
                   listType='picture'
                   onChange={({ fileList }) => this.props.changeJobAttach(fileList)}
                   onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
@@ -233,6 +234,7 @@ class JobSummary extends Component {
                   multiple
                   action='/api/job'
                   beforeUpload={() => false}
+                  fileList={data.warning.attach}
                   listType='picture'
                   onChange={({ fileList }) => this.props.changeWarningAttach(fileList)}
                   onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
