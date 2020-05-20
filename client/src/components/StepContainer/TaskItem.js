@@ -193,34 +193,34 @@ class TaskItem extends Component {
           className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
           header={`Step #${this.props.stepSequence} - Task #${this.props.taskSequence}`}
           key={this.props.taskSequence}
-          extra={
-            <>
-              <Button
-                disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-                icon='plus'
-                shape='circle'
-                size='small'
-                type='primary'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-                  this.props.setActiveTaskKey([`${this.props.taskSequence + 1}`]);
-                }}
-              />
-              <Divider type='vertical' />
-              <Button
-                disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-                icon='minus'
-                shape='circle'
-                size='small'
-                type='danger'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
-                }}
-              />
-            </>
-          }
+        // extra={
+        //   <>
+        //     <Button
+        //       disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+        //       icon='plus'
+        //       shape='circle'
+        //       size='small'
+        //       type='primary'
+        //       onClick={e => {
+        //         e.stopPropagation();
+        //         this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+        //         this.props.setActiveTaskKey([`${this.props.taskSequence + 1}`]);
+        //       }}
+        //     />
+        //     <Divider type='vertical' />
+        //     <Button
+        //       disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+        //       icon='minus'
+        //       shape='circle'
+        //       size='small'
+        //       type='danger'
+        //       onClick={e => {
+        //         e.stopPropagation();
+        //         this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+        //       }}
+        //     />
+        //   </>
+        // }
         >
           <Form.Item label='Name' required>
             <DebounceInput

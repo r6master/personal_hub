@@ -336,3 +336,24 @@ export const changeToolsInput = (index, value) => ({
     value
   }
 });
+
+export const selectStep = (sequence, index) => ({
+  type: types.SELECT_STEP,
+  payload: {
+    sequence,
+    index
+  }
+});
+
+export const selectTask = (sequence, index) => ({
+  type: types.SELECT_TASK,
+  payload: {
+    sequence,
+    index
+  }
+});
+
+export const selectToolbar = type => ({
+  type: types.SELECT_TOOLBAR,
+  payload: type
+});

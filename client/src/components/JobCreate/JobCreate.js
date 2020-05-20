@@ -8,7 +8,6 @@ import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import JobSummary from './JobSummary';
 import StepContainer from '../StepContainer';
-import ExpandCollapse from '../StepContainer/ExpandCollapse';
 import styles from './JobCreate.module.css';
 
 class JobCreate extends Component {
@@ -116,37 +115,9 @@ class JobCreate extends Component {
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
-    this.setState({ activeStepKey: [], steps: movedArray });
-  }
-
-  renderAddStepsBtn() {
-    return (
-      <Button
-        icon='plus'
-        onClick={() => this.props.addStep(-1)}
-      >
-        Add Step
-      </Button>
-    );
-  }
-
-  renderStepsContainer() {
-    return (
-      <StepContainer
-        useDragHandle
-        distance={2}
-        helperClass='is-dragging'
-        lockAxis='y'
-        onSortStart={this.onSortStart}
-        onSortEnd={this.onSortEnd}
-        type='CREATE'
-      />
-    );
   }
 
   render() {
-    const { data } = this.props.job;
-
     return (
       <>
         <div className={styles.JobMenuContainer}>
@@ -170,9 +141,16 @@ class JobCreate extends Component {
           </Button>
         </div>
         {this.state.selectedMenu === 'summary' && <JobSummary />}
-        {(this.state.selectedMenu === 'steps' && data.steps && data.steps.length > 0) && <ExpandCollapse />}
-        {(this.state.selectedMenu === 'steps' && data.steps && data.steps.length === 0) && this.renderAddStepsBtn()}
-        {(this.state.selectedMenu === 'steps' && data.steps && data.steps.length > 0) && this.renderStepsContainer()}
+        {this.state.selectedMenu === 'steps' && (
+          <StepContainer
+            useDragHandle
+            distance={2}
+            lockAxis='y'
+            onSortStart={this.onSortStart}
+            onSortEnd={this.onSortEnd}
+            type='CREATE'
+          />
+        )}
       </>
     );
   }

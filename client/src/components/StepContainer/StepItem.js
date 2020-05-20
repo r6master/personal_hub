@@ -1,20 +1,13 @@
 import React, { Component } from 'react';
-import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { SortableElement, SortableHandle } from 'react-sortable-hoc';
-import { Button, Collapse, Divider, Form, Icon, InputNumber, Upload } from 'antd';
-import { MdDragHandle } from 'react-icons/md';
+import { Button, Card, Form, Icon, InputNumber, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskItem from './TaskItem';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setActiveStepKey, setActiveTaskKey } from '../../actions';
 import styles from './StepContainer.module.css';
-
-const { Panel } = Collapse;
-
-const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
 
 class StepItem extends Component {
   constructor(props) {
@@ -141,38 +134,9 @@ class StepItem extends Component {
 
   render() {
     return (
-      <Panel
-        {...this.props}
+      <Card
         className={styles.FadeIn}
-        header={<span className='dragging-header'>Step #{this.props.stepSequence} ({this.props.tasks.length})</span>}
-        extra={
-          <>
-            {this.props.job.data.steps.length > 1 && (this.props.type === 'CREATE' || this.props.isModifying) && <DragHandle />}
-            <Button
-              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-              icon='plus'
-              shape='circle'
-              size='small'
-              onClick={e => {
-                e.stopPropagation();
-                this.props.addStep(this.props.stepIndex);
-                this.props.setActiveStepKey([`${this.props.stepIndex + 2}`]);
-              }}
-            />
-            <Divider type='vertical' />
-            <Button
-              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-              icon='minus'
-              shape='circle'
-              size='small'
-              type='danger'
-              onClick={e => {
-                e.stopPropagation();
-                this.props.deleteStep(this.props.stepIndex);
-              }}
-            />
-          </>
-        }
+        title={`Step #${this.props.stepSequence} (${this.props.tasks.length})`}
       >
         <Form.Item label='Name' required>
           <DebounceInput
@@ -216,7 +180,7 @@ class StepItem extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-      </Panel>
+      </Card>
     );
   }
 }
@@ -227,7 +191,4 @@ function mapStateToProps({ job }) {
   };
 };
 
-export default compose(
-  connect(mapStateToProps, { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setActiveStepKey, setActiveTaskKey }),
-  SortableElement
-)(StepItem)
+export default connect(mapStateToProps, { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, setActiveStepKey, setActiveTaskKey })(StepItem);

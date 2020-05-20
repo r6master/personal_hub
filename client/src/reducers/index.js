@@ -12,6 +12,9 @@ import jobListReducer from './job_list_reducer';
 import openedMenuReducer from './opened_menu_reducer';
 import modulesReducer from './modules_reducer';
 import selectedModuleReducer from './selected_module_reducer';
+import selectedStepReducer from './selected_step_reducer';
+import selectedTaskReducer from './selected_task_reducer';
+import selectedToolbarReducer from './selected_toolbar_reducer';
 import toolsReducer from './tools_reducer';
 import usersReducer from './users_reducer';
 
@@ -29,6 +32,9 @@ const rootReducer = combineReducers({
   modules: modulesReducer,
   opened_menu: openedMenuReducer,
   selected_module: selectedModuleReducer,
+  selected_step: selectedStepReducer,
+  selected_task: selectedTaskReducer,
+  selected_toolbar: selectedToolbarReducer,
   tools: toolsReducer,
   users: usersReducer
 });

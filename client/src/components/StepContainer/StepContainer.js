@@ -1,55 +1,90 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { SortableContainer } from 'react-sortable-hoc';
-import { isEqual } from 'lodash';
-import { Collapse } from 'antd';
+import { Button, Card, Col, Row } from 'antd';
 import StepItem from './StepItem';
-import { setActiveStepKey, collapseAllPanels, expandAllPanels } from '../../actions';
+import StepList from './StepList';
+import Toolbar from './Toolbar';
+import ExpandCollapse from './ExpandCollapse';
+import { addStep, setActiveStepKey, collapseAllPanels, expandAllPanels, selectStep, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
-  shouldComponentUpdate(nextProps) {
-    const { steps, ...jobData } = this.props.job.data;
-    const { steps: nextSteps, ...nextJobData } = nextProps.job.data;
-    if (this.props.job.is_modifying_steps !== nextProps.job.is_modifying_steps) return true;
-    return isEqual(jobData, nextJobData);
-  }
-
   render() {
     const { data } = this.props.job;
 
     return (
-      <Collapse
-        activeKey={this.props.active_panel.steps}
-        className={styles.Collapse}
-        onChange={this.props.setActiveStepKey}
-      >
-        {data.steps && data.steps.map(({ attach, description, expected_time, newAttach, sequence, tasks, title }, i) => (
-          <StepItem
-            attach={attach}
-            description={description}
-            expectedTime={expected_time}
-            index={i}
-            isModifying={this.props.isModifying}
-            key={sequence}
-            newAttach={newAttach}
-            stepIndex={i}
-            stepSequence={sequence}
-            tasks={tasks}
-            title={title}
-            type={this.props.type}
-          />
-        ))}
-      </Collapse>
+      <Row gutter={24}>
+        <Col xs={24} sm={24} md={24} lg={8} xl={8}>
+          {data.steps.length > 0 && (
+            <Card>
+              {data.steps && data.steps.map(({ expected_time, sequence, tasks, title }, index) => (
+                <StepList
+                  expectedTime={expected_time}
+                  index={index}
+                  isModifying={this.props.isModifying}
+                  key={sequence}
+                  stepIndex={index}
+                  stepSequence={sequence}
+                  tasks={tasks}
+                  title={title}
+                  type={this.props.type}
+                />
+              ))}
+            </Card>
+          )}
+        </Col>
+        <Col xs={24} sm={24} md={24} lg={2} xl={2}>
+          {data.steps.length > 0 && this.props.selected_step.sequence && <Toolbar />}
+        </Col>
+        <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+          {data.steps.length > 0 && <ExpandCollapse />}
+          {data.steps.length === 0 && (
+            <Button
+              icon='plus'
+              onClick={() => {
+                this.props.addStep(-1);
+                this.props.selectStep(1, 0);
+                this.props.selectToolbar('list-step');
+              }}
+            >
+              Add Step
+            </Button>
+          )}
+          {data.steps.length > 0 && (
+            <div className={styles.Collapse}>
+              {data.steps
+                .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
+                .map(({ attach, description, expected_time, newAttach, sequence, tasks, title }, i) => (
+                  <StepItem
+                    attach={attach}
+                    description={description}
+                    expectedTime={expected_time}
+                    index={i}
+                    isModifying={this.props.isModifying}
+                    key={sequence}
+                    newAttach={newAttach}
+                    stepIndex={i}
+                    stepSequence={sequence}
+                    tasks={tasks}
+                    title={title}
+                    type={this.props.type}
+                  />
+                ))}
+            </div>
+          )}
+        </Col>
+      </Row>
     );
   }
 }
 
-function mapStateToProps({ active_panel, job }) {
+function mapStateToProps({ active_panel, job, selected_step }) {
   return {
     active_panel,
-    job
+    job,
+    selected_step
   };
 };
 
-export default connect(mapStateToProps, { setActiveStepKey, collapseAllPanels, expandAllPanels })(SortableContainer(StepContainer));
+export default connect(mapStateToProps, { addStep, setActiveStepKey, collapseAllPanels, expandAllPanels, selectStep, selectToolbar })(SortableContainer(StepContainer));
