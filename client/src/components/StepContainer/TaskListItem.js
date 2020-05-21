@@ -18,24 +18,26 @@ class TaskListItem extends Component {
         >
           <p>{this.props.taskSequence}. {this.props.title}</p>
         </Card>
-        {this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}` && (
-          <div className={styles.TaskListToolbar}>
-            <Button
-              icon='plus'
-              shape='circle'
-              size='small'
-              type='primary'
-              onClick={() => this.props.addTask(this.props.stepSequence, this.props.taskSequence)}
-            />
-            <Button
-              icon='minus'
-              shape='circle'
-              size='small'
-              type='danger'
-              onClick={() => this.props.deleteTask(this.props.stepSequence, this.props.taskIndex)}
-            />
-          </div>
-        )}
+        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
+          && (this.props.mode === 'CREATE' || this.props.isModifying))
+          && (
+            <div className={styles.TaskListToolbar}>
+              <Button
+                icon='plus'
+                shape='circle'
+                size='small'
+                type='primary'
+                onClick={() => this.props.addTask(this.props.stepSequence, this.props.taskSequence)}
+              />
+              <Button
+                icon='minus'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={() => this.props.deleteTask(this.props.stepSequence, this.props.taskIndex)}
+              />
+            </div>
+          )}
       </>
     );
   }

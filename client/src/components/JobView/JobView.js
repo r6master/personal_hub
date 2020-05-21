@@ -5,10 +5,7 @@ import { Button, Form, Menu, Result, message } from 'antd';
 import axios from 'axios';
 import { addStep, fetchJobData, fetchTools, resetJobData, setActiveStepKey, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
-import JobViewForm from './JobViewForm';
-import ExpandCollapse from '../StepContainer/ExpandCollapse';
 import Loader from '../Loader';
-import JobBreadcrumb from '../JobBreadcrumb';
 import checkModules from '../../utils/checkModules';
 import JobSummary from '../JobCreate/JobSummary';
 import StepContainer from '../StepContainer';
@@ -165,17 +162,6 @@ class JobView extends Component {
     );
   }
 
-  renderAddStepsBtn() {
-    return (
-      <Button
-        icon='plus'
-        onClick={() => this.props.addStep(-1)}
-      >
-        Add Step
-      </Button>
-    );
-  }
-
   renderStepsContainer() {
     return (
       <StepContainer
@@ -192,8 +178,6 @@ class JobView extends Component {
   }
 
   render() {
-    const { data } = this.props.job;
-
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
     }

@@ -196,7 +196,7 @@ class StepDetail extends Component {
             url={this.state.previewUrl}
           />
         </div>
-        {this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (
+        {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && (
           <div className={styles.Toolbar}>
             <Button
               disabled={this.props.hasExpectedTime}

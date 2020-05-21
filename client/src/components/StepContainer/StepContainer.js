@@ -39,7 +39,7 @@ class StepContainer extends Component {
               onClick={() => {
                 this.props.addStep(-1);
                 this.props.selectStep(1, 0);
-                this.props.selectToolbar('list-step');
+                this.props.selectToolbar('list-step-1');
               }}
             >
               Add Step

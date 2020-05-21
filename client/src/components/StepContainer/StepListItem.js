@@ -22,7 +22,9 @@ class StepListItem extends Component {
           <h3>{this.props.stepSequence}. {this.props.title}</h3>
           {this.props.tasks.map(({ sequence, title }, index) => (
             <TaskListItem
+              isModifying={this.props.isModifying}
               key={sequence}
+              mode={this.props.mode}
               stepSequence={this.props.stepSequence}
               taskIndex={index}
               taskSequence={sequence}
@@ -30,7 +32,7 @@ class StepListItem extends Component {
             />
           ))}
         </Card>
-        {this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (
+        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && (
           <div className={styles.Toolbar}>
             <Button
               icon='plus'
