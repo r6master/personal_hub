@@ -136,6 +136,7 @@ class TaskDetail extends Component {
         actionIndex={i}
         actionSequence={sequence}
         key={sequence}
+        multiple={false}
         title={title}
       />
     ));
@@ -154,6 +155,7 @@ class TaskDetail extends Component {
               {...this.props}
               actionIndex={i}
               actionSequence={sequence}
+              multiple={true}
               title={title}
             />
           </div>
@@ -175,6 +177,7 @@ class TaskDetail extends Component {
           actionIndex={i}
           actionSequence={sequence}
           key={sequence}
+          multiple={true}
           title={title}
         />
       </div>

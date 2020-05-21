@@ -18,18 +18,20 @@ class ActionItem extends Component {
         />
         {(this.props.type === 'CREATE' || (this.props.type === 'VIEW' && this.props.isModifying)) && (
           <div className={styles.ActionBtns}>
+            {this.props.multiple && (
+              <Button
+                className={styles.ActionAddBtn}
+                ghost
+                icon='plus'
+                shape='circle'
+                size='small'
+                type='primary'
+                onClick={() => this.props.addAction(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence)}
+              />
+            )}
             <Button
-              className={styles.ActionAddBtn}
               ghost
-              icon='plus'
-              shape='circle'
-              size='small'
-              type='primary'
-              onClick={() => this.props.addAction(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence)}
-            />
-            <Button
-              ghost
-              icon='minus'
+              icon='close'
               shape='circle'
               size='small'
               type='danger'
