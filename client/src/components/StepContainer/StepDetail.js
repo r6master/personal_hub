@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Card, Form, Icon, InputNumber, Upload } from 'antd';
+import { Button, Form, Icon, InputNumber, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskDetail from './TaskDetail';
@@ -97,23 +97,6 @@ class StepDetail extends Component {
     ));
   }
 
-  renderAddTaskBtn() {
-    return (
-      <Button
-        disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-        ghost
-        icon='plus'
-        type='primary'
-        onClick={() => {
-          this.props.addTask(this.props.stepSequence, 0);
-          this.props.setActiveTaskKey(['1']);
-        }}
-      >
-        Add Task
-      </Button>
-    );
-  }
-
   renderTaskDetail() {
     return this.props.tasks.map(({ actions, attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, title, type }, i) => (
       <TaskDetail
@@ -137,7 +120,7 @@ class StepDetail extends Component {
 
   render() {
     return (
-      <div>
+      <>
         <div className={styles.FadeIn} onClick={() => this.props.selectToolbar(`detail-step-${this.props.stepSequence}`)}>
           <Form.Item label='Title' required>
             <DebounceInput
@@ -206,7 +189,6 @@ class StepDetail extends Component {
             {this.state.hasAttachments && this.renderUpload()}
             {(this.props.type === 'VIEW' && this.props.attach) && this.renderAttachments()}
           </Form.Item> */}
-          {/* {((this.props.type === 'CREATE' || this.props.isModifying) && this.props.tasks.length === 0) && this.renderAddTaskBtn()} */}
           {this.renderTaskDetail()}
           <AttachModal
             handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
@@ -216,33 +198,31 @@ class StepDetail extends Component {
           />
         </div>
         {this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (
-          <Card style={{ position: 'absolute', top: 0, right: '-6em' }}>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <Button
-                disabled={this.props.hasExpectedTime}
-                icon='clock-circle'
-                shape='circle'
-                size='small'
-                onClick={() => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)}
-              />
-              <Button
-                disabled={this.props.hasAttachments}
-                icon='paper-clip'
-                shape='circle'
-                size='small'
-                onClick={() => this.props.changeStepInput('hasAttachments', true, this.props.stepSequence)}
-              />
-              <Button
-                disabled={this.props.tasks.length > 0}
-                icon='cluster'
-                shape='circle'
-                size='small'
-                onClick={() => this.props.addTask(this.props.stepSequence, 0)}
-              />
-            </div>
-          </Card>
+          <div className={styles.Toolbar}>
+            <Button
+              disabled={this.props.hasExpectedTime}
+              icon='clock-circle'
+              shape='circle'
+              size='small'
+              onClick={() => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)}
+            />
+            <Button
+              disabled={this.props.hasAttachments}
+              icon='paper-clip'
+              shape='circle'
+              size='small'
+              onClick={() => this.props.changeStepInput('hasAttachments', true, this.props.stepSequence)}
+            />
+            <Button
+              disabled={this.props.tasks.length > 0}
+              icon='cluster'
+              shape='circle'
+              size='small'
+              onClick={() => this.props.addTask(this.props.stepSequence, 0)}
+            />
+          </div>
         )}
-      </div>
+      </>
     );
   }
 }

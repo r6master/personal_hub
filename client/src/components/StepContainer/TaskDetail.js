@@ -97,20 +97,6 @@ class TaskDetail extends Component {
     ));
   }
 
-  renderAddActionBtn() {
-    return (
-      <Button
-        disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-        ghost
-        icon='plus'
-        type='primary'
-        onClick={() => this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0)}
-      >
-        Add Action
-      </Button>
-    );
-  }
-
   renderActionType() {
     return (
       <Form.Item className={styles.FadeIn} label='Type' required>
@@ -271,110 +257,108 @@ class TaskDetail extends Component {
           url={this.state.previewUrl}
         />
         {this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}` && (
-          <Card style={{ position: 'absolute', top: 0, right: '-6em' }}>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <Button
-                icon='plus'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-                }}
-              />
-              <Button
-                icon='minus'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
-                }}
-              />
-              <Button
-                disabled={this.props.hasExpectedTime}
-                icon='clock-circle'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.changeTaskInput('hasExpectedTime', true, this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-              <Button
-                disabled={this.props.hasAttachments}
-                icon='paper-clip'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.changeTaskInput('hasAttachments', true, this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-              <Button
-                // disabled={this.props.hasAttachments}
-                icon='check'
-                shape='circle'
-                size='small'
-              // onClick={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
-              />
-              <Button
-                disabled={this.props.taskType !== 'NONE'}
-                icon='select'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-                  this.props.changeTaskInput('type', 'RADIO', this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-              <Button
-                disabled={this.props.taskType !== 'NONE'}
-                icon='check-square'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-                  this.props.changeTaskInput('type', 'CHECK', this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-              <Button
-                disabled={this.props.taskType !== 'NONE'}
-                icon='font-size'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-                  this.props.changeTaskInput('type', 'TEXT', this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-              <Button
-                disabled={this.props.taskType !== 'NONE'}
-                icon='picture'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-                  this.props.changeTaskInput('type', 'PICTURE', this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-              <Button
-                disabled={this.props.taskType !== 'NONE'}
-                icon='video-camera'
-                shape='circle'
-                size='small'
-                onClick={e => {
-                  e.stopPropagation();
-                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-                  this.props.changeTaskInput('type', 'VIDEO', this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-            </div>
-          </Card>
+          <div className={styles.Toolbar}>
+            <Button
+              icon='plus'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+              }}
+            />
+            <Button
+              icon='minus'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+              }}
+            />
+            <Button
+              disabled={this.props.hasExpectedTime}
+              icon='clock-circle'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.changeTaskInput('hasExpectedTime', true, this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+            <Button
+              disabled={this.props.hasAttachments}
+              icon='paper-clip'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.changeTaskInput('hasAttachments', true, this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+            <Button
+              // disabled={this.props.hasAttachments}
+              icon='check'
+              shape='circle'
+              size='small'
+            // onClick={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+            />
+            <Button
+              disabled={this.props.taskType !== 'NONE'}
+              icon='select'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                this.props.changeTaskInput('type', 'RADIO', this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+            <Button
+              disabled={this.props.taskType !== 'NONE'}
+              icon='check-square'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                this.props.changeTaskInput('type', 'CHECK', this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+            <Button
+              disabled={this.props.taskType !== 'NONE'}
+              icon='font-size'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                this.props.changeTaskInput('type', 'TEXT', this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+            <Button
+              disabled={this.props.taskType !== 'NONE'}
+              icon='picture'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                this.props.changeTaskInput('type', 'PICTURE', this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+            <Button
+              disabled={this.props.taskType !== 'NONE'}
+              icon='video-camera'
+              shape='circle'
+              size='small'
+              onClick={e => {
+                e.stopPropagation();
+                this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                this.props.changeTaskInput('type', 'VIDEO', this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+          </div>
         )}
       </>
     );

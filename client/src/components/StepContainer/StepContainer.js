@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { SortableContainer } from 'react-sortable-hoc';
-import { Button, Card, Col, Row } from 'antd';
+import { Button, Col, Row } from 'antd';
 import StepDetail from './StepDetail';
-import StepList from './StepList';
-import Toolbar from './Toolbar';
+import StepListItem from './StepListItem';
 import { addStep, setActiveStepKey, collapseAllPanels, expandAllPanels, selectStep, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -13,12 +12,12 @@ class StepContainer extends Component {
     const { data } = this.props.job;
 
     return (
-      <Row gutter={24}>
+      <Row gutter={80}>
         <Col xs={24} sm={24} md={24} lg={8} xl={8}>
           {data.steps.length > 0 && (
-            <Card>
+            <div>
               {data.steps.map(({ expected_time, sequence, tasks, title }, index) => (
-                <StepList
+                <StepListItem
                   expectedTime={expected_time}
                   index={index}
                   isModifying={this.props.isModifying}
@@ -30,11 +29,8 @@ class StepContainer extends Component {
                   type={this.props.type}
                 />
               ))}
-            </Card>
+            </div>
           )}
-        </Col>
-        <Col xs={24} sm={24} md={24} lg={2} xl={2}>
-          {(this.props.selected_toolbar === 'list-step' || this.props.selected_toolbar === 'list-task') && this.props.selected_step.sequence && <Toolbar />}
         </Col>
         <Col xs={24} sm={24} md={24} lg={12} xl={12}>
           {data.steps.length === 0 && (
