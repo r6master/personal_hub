@@ -41,17 +41,17 @@ class StepDetail extends Component {
         action='/api/job'
         beforeUpload={() => false}
         className='step-attachments'
-        fileList={this.props.type === 'VIEW' ? this.props.newAttach : this.props.attach}
+        fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
         listType='picture'
-        onChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.type)}
+        onChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.mode)}
         onPreview={({ originFileObj, type }) => {
           this.onSetPreviewType(type);
           this.onSetPreviewUrl(originFileObj.thumbUrl);
           this.onSetPreviewModalVisibility(true);
         }}
         onRemove={file => {
-          const newAttach = this.props.type === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
-          this.props.changeStepAttach(newAttach, this.props.stepSequence, this.props.type);
+          const newAttach = this.props.mode === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
+          this.props.changeStepAttach(newAttach, this.props.stepSequence, this.props.mode);
         }}
         previewFile={async file => {
           const preview = await getBase64Async(file);
@@ -63,7 +63,7 @@ class StepDetail extends Component {
       >
         <Button
           ghost
-          disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
           icon='upload'
           type='primary'
         >
@@ -124,29 +124,29 @@ class StepDetail extends Component {
         <div className={styles.FadeIn} onClick={() => this.props.selectToolbar(`detail-step-${this.props.stepSequence}`)}>
           <Form.Item label='Title' required>
             <DebounceInput
-              className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
+              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
               debounceTimeout={300}
-              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
               onChange={e => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
               value={this.props.title}
             />
           </Form.Item>
           <Form.Item label='Description'>
             <DebounceInput
-              className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
+              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
               debounceTimeout={300}
-              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
               element='textarea'
               onChange={e => this.props.changeStepInput('description', e.target.value, this.props.stepSequence)}
               value={this.props.description}
             />
           </Form.Item>
-          {this.props.hasExpectedTime && (
+          {(this.props.expectedTime > 0 || this.props.hasExpectedTime) && (
             <Form.Item className={styles.UploadForm} label='Expected Time (min)'>
               <InputNumber
                 className={styles.Input}
                 defaultValue={this.props.hasExpectedTime ? 1 : 0}
-                disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+                disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                 min={1}
                 max={100}
                 onChange={value => this.props.changeStepInput('expected_time', value, this.props.stepSequence)}
@@ -155,6 +155,7 @@ class StepDetail extends Component {
               />
               <Button
                 ghost
+                disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                 icon='close'
                 shape='circle'
                 size='small'
@@ -166,7 +167,7 @@ class StepDetail extends Component {
               />
             </Form.Item>
           )}
-          {this.props.hasAttachments && (
+          {((this.props.isModifying && this.props.hasAttachments) || (this.props.mode === 'CREATE' && this.props.hasAttachments)) && (
             <Form.Item className={styles.UploadForm} label='Attachment'>
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 {this.renderUpload()}
@@ -178,17 +179,15 @@ class StepDetail extends Component {
                   type='danger'
                   onClick={() => {
                     this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
-                    this.props.changeStepAttach([], this.props.stepSequence, this.props.type);
+                    this.props.changeStepAttach([], this.props.stepSequence, this.props.mode);
                   }}
                 />
               </div>
             </Form.Item>
           )}
-          {/* <Form.Item label='Attachment'>
-            {(this.props.type === 'CREATE' || this.props.isModifying) && this.renderUpload()}
-            {this.state.hasAttachments && this.renderUpload()}
-            {(this.props.type === 'VIEW' && this.props.attach) && this.renderAttachments()}
-          </Form.Item> */}
+          <Form.Item>
+            {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
+          </Form.Item>
           {this.renderTaskDetail()}
           <AttachModal
             handleOnCancel={() => this.onSetPreviewModalVisibility(false)}

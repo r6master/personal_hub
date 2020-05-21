@@ -131,7 +131,6 @@ class JobCreate extends Component {
             <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
           </Menu>
           <Button
-            className={styles.SaveBtn}
             icon='save'
             loading={this.state.isSubmitting}
             type='primary'
@@ -148,7 +147,7 @@ class JobCreate extends Component {
             lockAxis='y'
             onSortStart={this.onSortStart}
             onSortEnd={this.onSortEnd}
-            type='CREATE'
+            mode='CREATE'
           />
         )}
       </>

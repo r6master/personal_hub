@@ -6,6 +6,7 @@ import { changeJobInput, changeWarningInput, changeJobAttach, changeToolsInput, 
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
 import ToolImage from '../ToolImage';
+import Attach from '../Attach';
 import styles from './JobCreate.module.css';
 
 const { Option, OptGroup } = Select;
@@ -37,6 +38,7 @@ class JobSummary extends Component {
     return (
       <Form.Item label='Report Type'>
         <Radio.Group
+          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
           onChange={e => this.props.changeJobInput(e.target.value, 'report_type')}
           value={!data.report_type ? 'MULTIPLE' : data.report_type}
         >
@@ -73,12 +75,14 @@ class JobSummary extends Component {
           <DebounceInput
             className='ant-input'
             debounceTimeout={300}
+            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
             onChange={e => this.props.changeToolsInput(index, e.target.value)}
             value={description}
           />
           <Button
             ghost
             className={styles.CustomToolRemoveBtn}
+            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
             icon='close'
             shape='circle'
             size='small'
@@ -88,6 +92,56 @@ class JobSummary extends Component {
         </div>
       </div>
     ));
+  }
+
+  renderSelectedFiles() {
+    return this.props.job.data.attach.map(({ attach_title, attach_type, attach_url }) => {
+      if (attach_url) {
+        return (
+          <div className={styles.AttachListItem} key={attach_url}>
+            <div className={styles.AttachListItemInner}>
+              <Attach
+                type={attach_type}
+                url={`/resource/${attach_type}/${attach_url}`}
+              />
+              <p>{attach_title}</p>
+            </div>
+            {this.props.isModifying && (
+              <Icon
+                className={styles.AttachRemoveIcon}
+                type='delete'
+                onClick={() => this.props.changeJobAttach(this.props.job.data.attach.filter(({ uid }) => uid !== attach_url))}
+              />
+            )}
+          </div>
+        );
+      }
+
+      return null;
+    });
+  }
+
+  renderSelectedWarningFiles() {
+    return this.props.job.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => {
+      return (
+        <div className={styles.AttachListItem} key={attach_url}>
+          <div className={styles.AttachListItemInner}>
+            <Attach
+              type={attach_type}
+              url={`/resource/${attach_type}/${attach_url}`}
+            />
+            <p>{attach_title}</p>
+          </div>
+          {this.props.isModifying && (
+            <Icon
+              className={styles.AttachRemoveIcon}
+              type='delete'
+              onClick={() => this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== attach_url))}
+            />
+          )}
+        </div>
+      );
+    });
   }
 
   render() {
@@ -102,6 +156,7 @@ class JobSummary extends Component {
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
                   debounceTimeout={300}
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   onChange={e => this.props.changeJobInput(e.target.value, 'title')}
                   value={data.title}
                 />
@@ -110,6 +165,7 @@ class JobSummary extends Component {
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
                   debounceTimeout={300}
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   element='textarea'
                   onChange={e => this.props.changeJobInput(e.target.value, 'description')}
                   value={data.description}
@@ -126,20 +182,23 @@ class JobSummary extends Component {
                   multiple
                   action='/api/job'
                   beforeUpload={() => false}
-                  fileList={data.attach}
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+                  fileList={this.props.mode === 'VIEW' ? data.newJobAttachments : data.attach}
                   listType='picture'
-                  onChange={({ fileList }) => this.props.changeJobAttach(fileList)}
+                  onChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
                   onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-                  onRemove={file => this.props.changeJobAttach(data.attach.filter(({ uid }) => uid !== file.uid))}
+                  onRemove={file => this.props.changeJobAttach(data.attach.filter(({ uid }) => uid !== file.uid), this.props.mode)}
                   previewFile={file => this.onFilePreview(file)}
                 >
                   <Button icon='upload'>Upload</Button>
                 </Upload>
+                {this.props.mode === 'VIEW' && this.renderSelectedFiles()}
               </Form.Item>
             </Card>
             <Card className={styles.JobCard} size='small' title='Settings'>
               <Form.Item label='Type'>
                 <Radio.Group
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   value={data.type}
                   onChange={e => {
                     this.props.changeJobInput(e.target.value, 'type');
@@ -157,6 +216,7 @@ class JobSummary extends Component {
               <Form.Item label='Privacy Level'>
                 <Select
                   className={styles.Input}
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   notFoundContent={null}
                   onChange={value => this.props.changeJobInput(value, 'privacy_level')}
                   value={data.privacy_level}
@@ -175,6 +235,7 @@ class JobSummary extends Component {
                   <Select
                     showSearch
                     className={styles.Input}
+                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                     filterOption={(value, option) => option.key.toLowerCase().includes(value)}
                     notFoundContent={null}
                     placeholder='Search for a tool'
@@ -194,6 +255,7 @@ class JobSummary extends Component {
                   <Button
                     ghost
                     className={styles.AddToolsBtn}
+                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                     icon='plus'
                     shape='circle'
                     size='small'
@@ -216,6 +278,7 @@ class JobSummary extends Component {
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
                   debounceTimeout={300}
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   onChange={e => this.props.changeWarningInput(e.target.value, 'title')}
                   value={data.warning && data.warning.title}
                 />
@@ -224,6 +287,7 @@ class JobSummary extends Component {
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
                   debounceTimeout={300}
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   element='textarea'
                   onChange={e => this.props.changeWarningInput(e.target.value, 'description')}
                   value={data.warning && data.warning.description}
@@ -234,15 +298,17 @@ class JobSummary extends Component {
                   multiple
                   action='/api/job'
                   beforeUpload={() => false}
-                  fileList={data.warning.attach}
+                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+                  fileList={this.props.mode === 'VIEW' ? data.warning.newWarningAttachments : data.warning.attach}
                   listType='picture'
-                  onChange={({ fileList }) => this.props.changeWarningAttach(fileList)}
+                  onChange={({ fileList }) => this.props.changeWarningAttach(fileList, this.props.mode)}
                   onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-                  onRemove={file => this.props.changeJobAttach(data.warning.warning_attach.filter(({ uid }) => uid !== file.uid))}
+                  onRemove={file => this.props.changeJobAttach(data.warning.warning_attach.filter(({ uid }) => uid !== file.uid), this.props.mode)}
                   previewFile={file => this.onFilePreview(file)}
                 >
                   <Button icon='upload'>Upload</Button>
                 </Upload>
+                {this.props.mode === 'VIEW' && this.renderSelectedWarningFiles()}
               </Form.Item>
             </Card>
           </Col>

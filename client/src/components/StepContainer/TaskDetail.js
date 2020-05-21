@@ -41,17 +41,17 @@ class TaskDetail extends Component {
         action='/api/job'
         beforeUpload={() => false}
         className='task-attachments'
-        fileList={this.props.type === 'VIEW' ? this.props.newAttach : this.props.attach}
+        fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
         listType='picture'
-        onChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.type)}
+        onChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
         onPreview={({ originFileObj, type }) => {
           this.onSetPreviewType(type);
           this.onSetPreviewUrl(originFileObj.thumbUrl);
           this.onSetPreviewModalVisibility(true);
         }}
         onRemove={file => {
-          const newAttach = this.props.type === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
-          this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence, this.props.type);
+          const newAttach = this.props.mode === 'VIEW' ? this.props.newAttach.filter(({ uid }) => uid !== file.uid) : this.props.attach.filter(({ uid }) => uid !== file.uid);
+          this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence, this.props.mode);
         }}
         previewFile={async file => {
           const preview = await getBase64Async(file);
@@ -63,7 +63,7 @@ class TaskDetail extends Component {
       >
         <Button
           ghost
-          disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
           icon='upload'
           type='primary'
         >
@@ -101,7 +101,7 @@ class TaskDetail extends Component {
     return (
       <Form.Item className={styles.FadeIn} label='Type' required>
         <Radio.Group
-          disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
           value={this.props.taskType}
           onChange={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
         >
@@ -131,7 +131,7 @@ class TaskDetail extends Component {
   renderRadioActionItem() {
     return (
       <Radio.Group
-        disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+        disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
         onChange={e => console.log(e.target.value, this.props.taskSequence)}
       >
         {this.props.actions.map(({ sequence, title }, i) => (
@@ -155,7 +155,7 @@ class TaskDetail extends Component {
       <div className={styles.CheckContainer} key={i}>
         <Checkbox
           className={styles.ActionCheckbox}
-          disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
           onChange={e => console.log(sequence, e.target.checked)}
         />
         <ActionItem
@@ -182,18 +182,18 @@ class TaskDetail extends Component {
         >
           <Form.Item label='Title' required>
             <DebounceInput
-              className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
+              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
               debounceTimeout={300}
-              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
               onChange={e => this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.title}
             />
           </Form.Item>
           <Form.Item label='Description'>
             <DebounceInput
-              className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
+              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
               debounceTimeout={300}
-              disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
               element='textarea'
               onChange={e => this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.description}
@@ -203,7 +203,7 @@ class TaskDetail extends Component {
             <Form.Item label='Expected Time (min)'>
               <InputNumber
                 className={styles.Input}
-                disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+                disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                 min={1}
                 max={100}
                 onChange={value => this.props.changeTaskInput('expected_time', value, this.props.taskSequence, this.props.stepSequence)}
@@ -223,7 +223,7 @@ class TaskDetail extends Component {
               />
             </Form.Item>
           )}
-          {this.props.hasAttachments && (
+          {((this.props.isModifying && this.props.hasAttachments) || (this.props.mode === 'CREATE' && this.props.hasAttachments)) && (
             <Form.Item className={styles.UploadForm} label='Attachment'>
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 {this.renderUpload()}
@@ -235,20 +235,16 @@ class TaskDetail extends Component {
                   type='danger'
                   onClick={() => {
                     this.props.changeTaskInput('hasAttachments', false, this.props.taskSequence, this.props.stepSequence);
-                    this.props.changeTaskAttach([], this.props.taskSequence, this.props.stepSequence, this.props.type);
+                    this.props.changeTaskAttach([], this.props.taskSequence, this.props.stepSequence, this.props.mode);
                   }}
                 />
               </div>
             </Form.Item>
           )}
-          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
-          {/* <Form.Item label={(this.props.type === 'VIEW' && (this.props.isModifying || this.props.attach.length > 0)) ? 'Attachment' : ''}>
-            {(this.props.type === 'CREATE' || this.props.isModifying) && this.renderUpload()}
-            {(this.props.type === 'VIEW' && this.props.attach) && this.renderAttachments()}
+          <Form.Item>
+            {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
           </Form.Item>
-          {((this.props.type === 'CREATE' || this.props.isModifying) && this.props.actions.length === 0) && this.renderAddActionBtn()}
-          {this.props.actions.length > 0 && this.renderActionType()}
-          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()} */}
+          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
         </Card>
         <AttachModal
           handleOnCancel={() => this.onSetPreviewModalVisibility(false)}

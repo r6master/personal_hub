@@ -22,11 +22,11 @@ class StepContainer extends Component {
                   index={index}
                   isModifying={this.props.isModifying}
                   key={sequence}
+                  mode={this.props.mode}
                   stepIndex={index}
                   stepSequence={sequence}
                   tasks={tasks}
                   title={title}
-                  type={this.props.type}
                 />
               ))}
             </div>
@@ -59,12 +59,12 @@ class StepContainer extends Component {
                     index={i}
                     isModifying={this.props.isModifying}
                     key={sequence}
+                    mode={this.props.mode}
                     newAttach={newAttach}
                     stepIndex={i}
                     stepSequence={sequence}
                     tasks={tasks}
                     title={title}
-                    type={this.props.type}
                   />
                 ))}
             </div>

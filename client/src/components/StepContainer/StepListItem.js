@@ -18,7 +18,7 @@ class StepListItem extends Component {
           this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
           this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
         }}>
-          {this.props.job.data.steps.length > 1 && (this.props.type === 'CREATE' || this.props.isModifying) && <DragHandle />}
+          {this.props.job.data.steps.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && <DragHandle />}
           <h3>{this.props.stepSequence}. {this.props.title}</h3>
           {this.props.tasks.map(({ sequence, title }, index) => (
             <TaskListItem
