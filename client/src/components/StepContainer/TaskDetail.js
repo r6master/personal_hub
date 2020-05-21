@@ -9,7 +9,7 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar, setActiveTaskKey } from '../../actions';
 import styles from './StepContainer.module.css';
 
-class TaskItem extends Component {
+class TaskDetail extends Component {
   constructor(props) {
     super(props);
     this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
@@ -384,4 +384,4 @@ function mapStateToProps({ selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar, setActiveTaskKey })(TaskItem);
+export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar, setActiveTaskKey })(TaskDetail);

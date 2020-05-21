@@ -4,7 +4,7 @@ import { DebounceInput } from 'react-debounce-input';
 import { Button, Card, Form, Icon, InputNumber, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
-import TaskItem from './TaskItem';
+import TaskDetail from './TaskDetail';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, selectToolbar, setActiveStepKey, setActiveTaskKey } from '../../actions';
 import styles from './StepContainer.module.css';
@@ -114,9 +114,9 @@ class StepDetail extends Component {
     );
   }
 
-  renderTaskItem() {
+  renderTaskDetail() {
     return this.props.tasks.map(({ actions, attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, title, type }, i) => (
-      <TaskItem
+      <TaskDetail
         {...this.props}
         actions={actions}
         attach={attach}
@@ -207,7 +207,7 @@ class StepDetail extends Component {
             {(this.props.type === 'VIEW' && this.props.attach) && this.renderAttachments()}
           </Form.Item> */}
           {/* {((this.props.type === 'CREATE' || this.props.isModifying) && this.props.tasks.length === 0) && this.renderAddTaskBtn()} */}
-          {this.renderTaskItem()}
+          {this.renderTaskDetail()}
           <AttachModal
             handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
             isVisible={this.state.previewModalVisible}
