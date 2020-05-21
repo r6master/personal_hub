@@ -2,10 +2,9 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { SortableContainer } from 'react-sortable-hoc';
 import { Button, Card, Col, Row } from 'antd';
-import StepItem from './StepItem';
+import StepDetail from './StepDetail';
 import StepList from './StepList';
 import Toolbar from './Toolbar';
-import ExpandCollapse from './ExpandCollapse';
 import { addStep, setActiveStepKey, collapseAllPanels, expandAllPanels, selectStep, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -35,10 +34,9 @@ class StepContainer extends Component {
           )}
         </Col>
         <Col xs={24} sm={24} md={24} lg={2} xl={2}>
-          {data.steps.length > 0 && this.props.selected_step.sequence && <Toolbar />}
+          {(this.props.selected_toolbar === 'list-step' || this.props.selected_toolbar === 'list-task') && this.props.selected_step.sequence && <Toolbar />}
         </Col>
         <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-          {data.steps.length > 0 && <ExpandCollapse />}
           {data.steps.length === 0 && (
             <Button
               icon='plus'
@@ -55,11 +53,13 @@ class StepContainer extends Component {
             <div className={styles.Collapse}>
               {data.steps
                 .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
-                .map(({ attach, description, expected_time, newAttach, sequence, tasks, title }, i) => (
-                  <StepItem
+                .map(({ attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, i) => (
+                  <StepDetail
                     attach={attach}
                     description={description}
                     expectedTime={expected_time}
+                    hasAttachments={hasAttachments}
+                    hasExpectedTime={hasExpectedTime}
                     index={i}
                     isModifying={this.props.isModifying}
                     key={sequence}
@@ -79,11 +79,12 @@ class StepContainer extends Component {
   }
 }
 
-function mapStateToProps({ active_panel, job, selected_step }) {
+function mapStateToProps({ active_panel, job, selected_step, selected_toolbar }) {
   return {
     active_panel,
     job,
-    selected_step
+    selected_step,
+    selected_toolbar
   };
 };
 

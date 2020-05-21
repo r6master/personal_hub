@@ -31,9 +31,7 @@ class Toolbar extends Component {
           icon='cluster'
           shape='circle'
           size='small'
-          onClick={() => {
-            this.props.addTask(this.props.selected_step.sequence, 0);
-          }}
+          onClick={() => this.props.addTask(this.props.selected_step.sequence, 0)}
         />
       </>
     );

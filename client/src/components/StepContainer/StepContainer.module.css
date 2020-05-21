@@ -86,3 +86,7 @@
 .PanelButtonContainer {
   margin-bottom: 1em;
 }
+
+.UploadForm {
+  display: flex;
+}

@@ -1,15 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Checkbox, Collapse, Divider, Form, Icon, Radio, Upload } from 'antd';
+import { Button, Card, Checkbox, Form, Icon, InputNumber, Radio, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, setActiveTaskKey } from '../../actions';
+import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar, setActiveTaskKey } from '../../actions';
 import styles from './StepContainer.module.css';
-
-const { Panel } = Collapse;
 
 class TaskItem extends Component {
   constructor(props) {
@@ -185,44 +183,15 @@ class TaskItem extends Component {
 
   render() {
     return (
-      <Collapse
-        activeKey={this.props.active_panel.tasks}
-        onChange={this.props.setActiveTaskKey}
-      >
-        <Panel
-          className={`task-panel ${styles.FadeIn} ${styles.TaskPanel}`}
-          header={`Step #${this.props.stepSequence} - Task #${this.props.taskSequence}`}
-          key={this.props.taskSequence}
-        // extra={
-        //   <>
-        //     <Button
-        //       disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-        //       icon='plus'
-        //       shape='circle'
-        //       size='small'
-        //       type='primary'
-        //       onClick={e => {
-        //         e.stopPropagation();
-        //         this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-        //         this.props.setActiveTaskKey([`${this.props.taskSequence + 1}`]);
-        //       }}
-        //     />
-        //     <Divider type='vertical' />
-        //     <Button
-        //       disabled={this.props.type === 'VIEW' && !this.props.isModifying}
-        //       icon='minus'
-        //       shape='circle'
-        //       size='small'
-        //       type='danger'
-        //       onClick={e => {
-        //         e.stopPropagation();
-        //         this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
-        //       }}
-        //     />
-        //   </>
-        // }
+      <>
+        <Card
+          className={styles.FadeIn}
+          onClick={e => {
+            e.stopPropagation();
+            this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
+          }}
         >
-          <Form.Item label='Name' required>
+          <Form.Item label='Title' required>
             <DebounceInput
               className={`ant-input ${(this.props.type === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
               debounceTimeout={300}
@@ -241,29 +210,178 @@ class TaskItem extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          <Form.Item label={(this.props.type === 'VIEW' && (this.props.isModifying || this.props.attach.length > 0)) ? 'Attachment' : ''}>
+          {this.props.hasExpectedTime && (
+            <Form.Item label='Expected Time (min)'>
+              <InputNumber
+                className={styles.Input}
+                disabled={this.props.type === 'VIEW' && !this.props.isModifying}
+                min={1}
+                max={100}
+                onChange={value => this.props.changeTaskInput('expected_time', value, this.props.taskSequence, this.props.stepSequence)}
+                onFocus={e => e.target.select()}
+                value={this.props.expectedTime}
+              />
+              <Button
+                ghost
+                icon='close'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={() => {
+                  this.props.changeTaskInput('hasExpectedTime', false, this.props.taskSequence, this.props.stepSequence);
+                  this.props.changeTaskInput('expected_time', 0, this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+            </Form.Item>
+          )}
+          {this.props.hasAttachments && (
+            <Form.Item className={styles.UploadForm} label='Attachment'>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                {this.renderUpload()}
+                <Button
+                  ghost
+                  icon='close'
+                  shape='circle'
+                  size='small'
+                  type='danger'
+                  onClick={() => {
+                    this.props.changeTaskInput('hasAttachments', false, this.props.taskSequence, this.props.stepSequence);
+                    this.props.changeTaskAttach([], this.props.taskSequence, this.props.stepSequence, this.props.type);
+                  }}
+                />
+              </div>
+            </Form.Item>
+          )}
+          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
+          {/* <Form.Item label={(this.props.type === 'VIEW' && (this.props.isModifying || this.props.attach.length > 0)) ? 'Attachment' : ''}>
             {(this.props.type === 'CREATE' || this.props.isModifying) && this.renderUpload()}
             {(this.props.type === 'VIEW' && this.props.attach) && this.renderAttachments()}
           </Form.Item>
           {((this.props.type === 'CREATE' || this.props.isModifying) && this.props.actions.length === 0) && this.renderAddActionBtn()}
           {this.props.actions.length > 0 && this.renderActionType()}
-          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
-        </Panel>
+          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()} */}
+        </Card>
         <AttachModal
           handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
           isVisible={this.state.previewModalVisible}
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-      </Collapse>
+        {this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}` && (
+          <Card style={{ position: 'absolute', top: 0, right: '-6em' }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <Button
+                icon='plus'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+                }}
+              />
+              <Button
+                icon='minus'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+                }}
+              />
+              <Button
+                disabled={this.props.hasExpectedTime}
+                icon='clock-circle'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.changeTaskInput('hasExpectedTime', true, this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+              <Button
+                disabled={this.props.hasAttachments}
+                icon='paper-clip'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.changeTaskInput('hasAttachments', true, this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+              <Button
+                // disabled={this.props.hasAttachments}
+                icon='check'
+                shape='circle'
+                size='small'
+              // onClick={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+              />
+              <Button
+                disabled={this.props.taskType !== 'NONE'}
+                icon='select'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                  this.props.changeTaskInput('type', 'RADIO', this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+              <Button
+                disabled={this.props.taskType !== 'NONE'}
+                icon='check-square'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                  this.props.changeTaskInput('type', 'CHECK', this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+              <Button
+                disabled={this.props.taskType !== 'NONE'}
+                icon='font-size'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                  this.props.changeTaskInput('type', 'TEXT', this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+              <Button
+                disabled={this.props.taskType !== 'NONE'}
+                icon='picture'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                  this.props.changeTaskInput('type', 'PICTURE', this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+              <Button
+                disabled={this.props.taskType !== 'NONE'}
+                icon='video-camera'
+                shape='circle'
+                size='small'
+                onClick={e => {
+                  e.stopPropagation();
+                  this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+                  this.props.changeTaskInput('type', 'VIDEO', this.props.taskSequence, this.props.stepSequence);
+                }}
+              />
+            </div>
+          </Card>
+        )}
+      </>
     );
   }
 }
 
-function mapStateToProps({ active_panel }) {
+function mapStateToProps({ selected_toolbar }) {
   return {
-    active_panel
+    selected_toolbar
   };
 };
 
-export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, setActiveTaskKey })(TaskItem);
+export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar, setActiveTaskKey })(TaskItem);
