@@ -18,7 +18,7 @@ class StepContainer extends Component {
         <Col xs={24} sm={24} md={24} lg={8} xl={8}>
           {data.steps.length > 0 && (
             <Card>
-              {data.steps && data.steps.map(({ expected_time, sequence, tasks, title }, index) => (
+              {data.steps.map(({ expected_time, sequence, tasks, title }, index) => (
                 <StepList
                   expectedTime={expected_time}
                   index={index}

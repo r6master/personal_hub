@@ -45,4 +45,4 @@ function mapStateToProps({ job }) {
 export default compose(
   connect(mapStateToProps, { addStep, addTask, deleteStep, selectStep, selectTask, selectToolbar }),
   SortableElement
-)(StepList)
+)(StepList);
