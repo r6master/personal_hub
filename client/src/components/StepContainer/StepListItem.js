@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
-import { Button, Card } from 'antd';
+import { Button } from 'antd';
 import { MdDragHandle } from 'react-icons/md';
 import { addStep, addTask, deleteStep, selectStep, selectTask, selectToolbar } from '../../actions';
 import TaskListItem from './TaskListItem';
@@ -13,25 +13,36 @@ const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon
 class StepListItem extends Component {
   render() {
     return (
-      <>
-        <Card className={styles.FadeIn} onClick={() => {
-          this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
-          this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
-        }}>
-          {this.props.job.data.steps.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && <DragHandle />}
-          <h3>{this.props.stepSequence}. {this.props.title}</h3>
+      <div className={styles.StepListItemContainer}>
+        <>
+          {this.props.job.data.steps.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && (
+            <div className={styles.DragIconContainer}>
+              <DragHandle />
+            </div>
+          )}
+          <div
+            className={`${styles.StepTitleContainer} ${this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
+            onClick={() => {
+              this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
+              this.props.selectTask(this.props.stepSequence, '', '');
+              this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
+            }}
+          >
+            <h3 className={this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
+          </div>
           {this.props.tasks.map(({ sequence, title }, index) => (
             <TaskListItem
               isModifying={this.props.isModifying}
               key={sequence}
               mode={this.props.mode}
+              stepIndex={this.props.stepIndex}
               stepSequence={this.props.stepSequence}
               taskIndex={index}
               taskSequence={sequence}
               title={title}
             />
           ))}
-        </Card>
+        </>
         {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && (
           <div className={styles.Toolbar}>
             <Button
@@ -42,6 +53,8 @@ class StepListItem extends Component {
               onClick={() => {
                 this.props.addStep(this.props.stepIndex);
                 this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
+                this.props.selectTask(this.props.stepSequence + 1, '', '');
+                this.props.selectToolbar(`list-step-${this.props.stepSequence + 1}`);
               }}
             />
             <Button
@@ -52,6 +65,8 @@ class StepListItem extends Component {
               onClick={() => {
                 this.props.deleteStep(this.props.stepIndex);
                 this.props.selectStep('', '');
+                this.props.selectTask('', '', '');
+                this.props.selectToolbar('');
               }}
             />
             <Button
@@ -63,14 +78,15 @@ class StepListItem extends Component {
             />
           </div>
         )}
-      </>
+      </div>
     );
   }
 }
 
-function mapStateToProps({ job, selected_toolbar }) {
+function mapStateToProps({ job, selected_step, selected_toolbar }) {
   return {
     job,
+    selected_step,
     selected_toolbar
   };
 };

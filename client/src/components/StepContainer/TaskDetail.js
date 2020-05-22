@@ -174,7 +174,7 @@ class TaskDetail extends Component {
     return (
       <>
         <Card
-          className={styles.FadeIn}
+          className={`${styles.FadeIn} ${this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}` ? styles.ActiveTaskDetail : ''}`}
           onClick={e => {
             e.stopPropagation();
             this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);

@@ -325,10 +325,11 @@ export const selectStep = (sequence, index) => ({
   }
 });
 
-export const selectTask = (sequence, index) => ({
+export const selectTask = (stepSequence, taskSequence, index) => ({
   type: types.SELECT_TASK,
   payload: {
-    sequence,
+    stepSequence,
+    taskSequence,
     index
   }
 });

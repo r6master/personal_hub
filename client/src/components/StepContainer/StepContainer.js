@@ -12,7 +12,7 @@ class StepContainer extends Component {
     const { data } = this.props.job;
 
     return (
-      <Row gutter={80}>
+      <Row className={styles.StepContainer} gutter={80}>
         {data.steps.length === 0 && (
           <Button
             className={styles.AddStepBtn}
@@ -26,9 +26,9 @@ class StepContainer extends Component {
             Add Step
           </Button>
         )}
-        <Col xs={24} sm={24} md={24} lg={8} xl={8}>
+        <Col xs={24} sm={24} md={24} lg={10} xl={10}>
           {data.steps.length > 0 && (
-            <div>
+            <div className={styles.StepListContainer}>
               {data.steps.map(({ expected_time, sequence, tasks, title }, index) => (
                 <StepListItem
                   expectedTime={expected_time}
@@ -45,24 +45,23 @@ class StepContainer extends Component {
             </div>
           )}
         </Col>
-        <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={12} xl={12}>
+        <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
           {data.steps.length > 0 && (
             <div className={styles.StepDetailContainer}>
               {data.steps
                 .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
-                .map(({ attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, i) => (
+                .map(({ attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, index) => (
                   <StepDetail
                     attach={attach}
                     description={description}
                     expectedTime={expected_time}
                     hasAttachments={hasAttachments}
                     hasExpectedTime={hasExpectedTime}
-                    index={i}
                     isModifying={this.props.isModifying}
                     key={sequence}
                     mode={this.props.mode}
                     newAttach={newAttach}
-                    stepIndex={i}
+                    stepIndex={index}
                     stepSequence={sequence}
                     tasks={tasks}
                     title={title}

@@ -1,7 +1,8 @@
 import { SELECT_TASK } from '../actions/types';
 
 const INITIAL_STATE = {
-  sequence: '',
+  stepSequence: '',
+  taskSequence: '',
   index: ''
 };
 
@@ -10,7 +11,8 @@ function selectedTaskReducer(state = INITIAL_STATE, { type, payload }) {
     case SELECT_TASK:
       return {
         ...state,
-        sequence: payload.sequence,
+        stepSequence: payload.stepSequence,
+        taskSequence: payload.taskSequence,
         index: payload.index
       };
     default:

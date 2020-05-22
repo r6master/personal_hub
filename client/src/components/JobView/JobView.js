@@ -26,7 +26,6 @@ class JobView extends Component {
     };
     this.onCancelModify = this.onCancelModify.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
-    this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
   }
 
@@ -139,10 +138,6 @@ class JobView extends Component {
     this.setState({ isModifying: false });
   }
 
-  onSortStart() {
-    this.props.setActiveStepKey([]);
-  }
-
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
@@ -244,7 +239,6 @@ class JobView extends Component {
             distance={2}
             isModifying={this.state.isModifying}
             lockAxis='y'
-            onSortStart={this.onSortStart}
             onSortEnd={this.onSortEnd}
             mode='VIEW'
           />

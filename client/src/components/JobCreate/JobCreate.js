@@ -21,7 +21,6 @@ class JobCreate extends Component {
       selectedMenu: 'summary'
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
-    this.onSortStart = this.onSortStart.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
   }
 
@@ -110,10 +109,6 @@ class JobCreate extends Component {
     }
   }
 
-  onSortStart() {
-    this.props.setActiveStepKey([]);
-  }
-
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
@@ -147,7 +142,6 @@ class JobCreate extends Component {
             useDragHandle
             distance={2}
             lockAxis='y'
-            onSortStart={this.onSortStart}
             onSortEnd={this.onSortEnd}
             mode='CREATE'
           />

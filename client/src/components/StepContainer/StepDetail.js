@@ -121,7 +121,10 @@ class StepDetail extends Component {
   render() {
     return (
       <>
-        <div className={styles.FadeIn} onClick={() => this.props.selectToolbar(`detail-step-${this.props.stepSequence}`)}>
+        <div
+          className={`${styles.StepDetail} ${this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` ? styles.ActiveStepDetail : ''}`}
+          onClick={() => this.props.selectToolbar(`detail-step-${this.props.stepSequence}`)}
+        >
           <Form.Item label='Title' required>
             <DebounceInput
               className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
