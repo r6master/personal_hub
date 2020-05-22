@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, message } from 'antd';
-import { addStep, fetchTools, resetJobData, sortSteps } from '../../actions';
+import { addStep, fetchTools, resetJobData, selectStep, selectTask, sortSteps } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
@@ -30,6 +30,8 @@ class JobCreate extends Component {
 
   componentWillUnmount() {
     this.props.resetJobData();
+    this.props.selectStep('', '');
+    this.props.selectTask('', '', '');
   }
 
   async onFormSubmit(e) {
@@ -162,6 +164,6 @@ function mapStateToProps({ current_user, job, tools }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, fetchTools, resetJobData, sortSteps }),
+  connect(mapStateToProps, { addStep, fetchTools, resetJobData, selectStep, selectTask, sortSteps }),
   Form.create({ name: 'job-create' })
 )(JobCreate);

@@ -6,7 +6,7 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskDetail from './TaskDetail';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, selectToolbar } from '../../actions';
+import { addTask, changeStepAttach, changeStepInput, selectStep, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepDetail extends Component {
@@ -123,7 +123,11 @@ class StepDetail extends Component {
       <>
         <div
           className={`${styles.StepDetail} ${this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` ? styles.ActiveStepDetail : ''}`}
-          onClick={() => this.props.selectToolbar(`detail-step-${this.props.stepSequence}`)}
+          onClick={() => {
+            this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
+            this.props.selectTask(this.props.stepSequence, '', '');
+            this.props.selectToolbar(`detail-step-${this.props.stepSequence}`);
+          }}
         >
           <Form.Item label='Title' required>
             <DebounceInput
@@ -153,6 +157,7 @@ class StepDetail extends Component {
                 max={100}
                 onChange={value => this.props.changeStepInput('expected_time', value, this.props.stepSequence)}
                 onFocus={e => e.target.select()}
+                value={this.props.expectedTime}
               />
               <Button
                 ghost
@@ -234,4 +239,4 @@ function mapStateToProps({ job, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, selectToolbar })(StepDetail);
+export default connect(mapStateToProps, { addTask, changeStepAttach, changeStepInput, selectStep, selectTask, selectToolbar })(StepDetail);

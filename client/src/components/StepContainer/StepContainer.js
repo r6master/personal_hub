@@ -8,6 +8,12 @@ import { addStep, selectStep, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
+  componentDidMount() {
+    if (this.props.job.data.steps.length > 0) {
+      this.props.selectStep(1, 0);
+    }
+  }
+
   render() {
     const { data } = this.props.job;
 
@@ -16,6 +22,7 @@ class StepContainer extends Component {
         {data.steps.length === 0 && (
           <Button
             className={styles.AddStepBtn}
+            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
             icon='plus'
             onClick={() => {
               this.props.addStep(-1);

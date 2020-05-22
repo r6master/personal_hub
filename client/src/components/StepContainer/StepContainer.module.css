@@ -115,7 +115,7 @@
 }
 
 .StepDetailContainer {
-  height: 80vh;
+  height: 83vh;
   padding: 1em;
   overflow-x: hidden;
   overflow-y: scroll;
@@ -125,7 +125,7 @@
 }
 
 .StepListContainer {
-  height: 80vh;
+  height: 83vh;
   overflow-x: hidden;
   overflow-y: scroll;
   margin-bottom: 1em;
@@ -150,7 +150,9 @@
 }
 
 .StepDetail {
+  border: 1px solid #e8e8e8;
   cursor: pointer;
+  padding: 1em;
 }
 
 .TaskTitleContainer {
@@ -171,7 +173,8 @@
 }
 
 .ActiveStepDetail {
-  border-left: 0.5em solid #3f51b5;
+  border-left: 0.3em solid #3f51b5;
+  transition: all 0.2s ease-in-out;
 }
 
 .ActiveTaskDetail {

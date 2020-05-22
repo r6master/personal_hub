@@ -6,7 +6,7 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar } from '../../actions';
+import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class TaskDetail extends Component {
@@ -174,9 +174,15 @@ class TaskDetail extends Component {
     return (
       <>
         <Card
-          className={`${styles.FadeIn} ${this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}` ? styles.ActiveTaskDetail : ''}`}
+          className={`
+          ${styles.FadeIn} 
+          ${this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
+              ? styles.ActiveTaskDetail
+              : ''}
+          `}
           onClick={e => {
             e.stopPropagation();
+            this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
             this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
           }}
         >
@@ -208,6 +214,7 @@ class TaskDetail extends Component {
                 max={100}
                 onChange={value => this.props.changeTaskInput('expected_time', value, this.props.taskSequence, this.props.stepSequence)}
                 onFocus={e => e.target.select()}
+                value={this.props.expectedTime}
               />
               <Button
                 ghost
@@ -263,6 +270,8 @@ class TaskDetail extends Component {
                 onClick={e => {
                   e.stopPropagation();
                   this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+                  this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
+                  this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
                 }}
               />
               <Button
@@ -272,6 +281,8 @@ class TaskDetail extends Component {
                 onClick={e => {
                   e.stopPropagation();
                   this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+                  this.props.selectTask(this.props.stepSequence, '', '');
+                  this.props.selectToolbar('');
                 }}
               />
               <Button
@@ -363,10 +374,11 @@ class TaskDetail extends Component {
   }
 }
 
-function mapStateToProps({ selected_toolbar }) {
+function mapStateToProps({ selected_task, selected_toolbar }) {
   return {
+    selected_task,
     selected_toolbar
   };
 };
 
-export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar })(TaskDetail);
+export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectTask, selectToolbar })(TaskDetail);
