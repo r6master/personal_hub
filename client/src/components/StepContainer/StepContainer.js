@@ -45,9 +45,9 @@ class StepContainer extends Component {
             </div>
           )}
         </Col>
-        <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+        <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={12} xl={12}>
           {data.steps.length > 0 && (
-            <div className={styles.Collapse}>
+            <div className={styles.StepDetailContainer}>
               {data.steps
                 .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
                 .map(({ attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, i) => (

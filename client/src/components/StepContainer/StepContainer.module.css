@@ -2,8 +2,13 @@
   width: 25em !important;
 }
 
-.Collapse {
-  height: 62vh;
+.StepDetailCol {
+  position: sticky;
+  top: 1em;
+}
+
+.StepDetailContainer {
+  height: 80vh;
   padding: 1em;
   overflow-x: hidden;
   overflow-y: scroll;
