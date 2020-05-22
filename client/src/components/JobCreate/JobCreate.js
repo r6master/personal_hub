@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, message } from 'antd';
-import { addStep, fetchTools, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps } from '../../actions';
+import { addStep, fetchTools, resetJobData, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import JobSummary from './JobSummary';
@@ -163,4 +163,4 @@ function mapStateToProps({ current_user, job, tools }) {
   };
 }
 
-export default connect(mapStateToProps, { addStep, fetchTools, resetJobData, setActiveStepKey, setActiveTaskKey, sortSteps })(Form.create({ name: 'job-create' })(JobCreate));
+export default connect(mapStateToProps, { addStep, fetchTools, resetJobData, sortSteps })(Form.create({ name: 'job-create' })(JobCreate));

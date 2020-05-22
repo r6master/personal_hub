@@ -4,7 +4,7 @@ import { SortableContainer } from 'react-sortable-hoc';
 import { Button, Col, Row } from 'antd';
 import StepDetail from './StepDetail';
 import StepListItem from './StepListItem';
-import { addStep, setActiveStepKey, collapseAllPanels, expandAllPanels, selectStep, selectToolbar } from '../../actions';
+import { addStep, selectStep, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
@@ -75,13 +75,12 @@ class StepContainer extends Component {
   }
 }
 
-function mapStateToProps({ active_panel, job, selected_step, selected_toolbar }) {
+function mapStateToProps({ job, selected_step, selected_toolbar }) {
   return {
-    active_panel,
     job,
     selected_step,
     selected_toolbar
   };
 };
 
-export default connect(mapStateToProps, { addStep, setActiveStepKey, collapseAllPanels, expandAllPanels, selectStep, selectToolbar })(SortableContainer(StepContainer));
+export default connect(mapStateToProps, { addStep, selectStep, selectToolbar })(SortableContainer(StepContainer));

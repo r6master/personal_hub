@@ -6,7 +6,7 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar, setActiveTaskKey } from '../../actions';
+import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class TaskDetail extends Component {
@@ -199,19 +199,19 @@ class TaskDetail extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          {this.props.hasExpectedTime && (
+          {(this.props.expectedTime > 0 || this.props.hasExpectedTime) && (
             <Form.Item label='Expected Time (min)'>
               <InputNumber
                 className={styles.Input}
                 disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                min={1}
+                min={0}
                 max={100}
                 onChange={value => this.props.changeTaskInput('expected_time', value, this.props.taskSequence, this.props.stepSequence)}
                 onFocus={e => e.target.select()}
-                value={this.props.expectedTime}
               />
               <Button
                 ghost
+                disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                 icon='close'
                 shape='circle'
                 size='small'
@@ -369,4 +369,4 @@ function mapStateToProps({ selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar, setActiveTaskKey })(TaskDetail);
+export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectToolbar })(TaskDetail);

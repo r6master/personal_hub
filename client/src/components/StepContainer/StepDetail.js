@@ -6,7 +6,7 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskDetail from './TaskDetail';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, selectToolbar, setActiveStepKey, setActiveTaskKey } from '../../actions';
+import { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepDetail extends Component {
@@ -98,7 +98,7 @@ class StepDetail extends Component {
   }
 
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, title, type }, i) => (
+    return this.props.tasks.map(({ actions, attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, title, type }, index) => (
       <TaskDetail
         {...this.props}
         actions={actions}
@@ -111,7 +111,7 @@ class StepDetail extends Component {
         newAttach={newAttach}
         taskSequence={sequence}
         tasks={this.props.tasks}
-        taskIndex={i}
+        taskIndex={index}
         title={title}
         taskType={type}
       />
@@ -142,16 +142,14 @@ class StepDetail extends Component {
             />
           </Form.Item>
           {(this.props.expectedTime > 0 || this.props.hasExpectedTime) && (
-            <Form.Item className={styles.UploadForm} label='Expected Time (min)'>
+            <Form.Item label='Expected Time (min)'>
               <InputNumber
                 className={styles.Input}
-                defaultValue={this.props.hasExpectedTime ? 1 : 0}
                 disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                min={1}
+                min={0}
                 max={100}
                 onChange={value => this.props.changeStepInput('expected_time', value, this.props.stepSequence)}
                 onFocus={e => e.target.select()}
-                value={this.props.expectedTime}
               />
               <Button
                 ghost
@@ -233,4 +231,4 @@ function mapStateToProps({ job, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, selectToolbar, setActiveStepKey, setActiveTaskKey })(StepDetail);
+export default connect(mapStateToProps, { addStep, addTask, changeStepAttach, changeStepInput, deleteStep, selectToolbar })(StepDetail);

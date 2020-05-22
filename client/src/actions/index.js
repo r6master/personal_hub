@@ -284,26 +284,6 @@ export const changeActionInput = (value, actionSequence, taskSequence, stepSeque
   }
 });
 
-export const setActiveStepKey = keys => ({
-  type: types.SET_ACTIVE_STEP_PANEL_KEY,
-  payload: keys
-});
-
-export const setActiveTaskKey = keys => ({
-  type: types.SET_ACTIVE_TASK_PANEL_KEY,
-  payload: keys
-});
-
-export const collapseAllPanels = () => ({
-  type: types.COLLAPSE_ALL_PANELS,
-  payload: []
-});
-
-export const expandAllPanels = keys => ({
-  type: types.EXPAND_ALL_PANELS,
-  payload: keys
-});
-
 export const sortSteps = data => ({
   type: types.SORT_STEPS,
   payload: data

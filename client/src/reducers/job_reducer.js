@@ -122,7 +122,15 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           steps: [
             ...state.data.steps.slice(0, payload + 1),
-            { sequence: payload + 2, title: '', description: '', tasks: [], attach: [], newAttach: [], expected_time: 0 },
+            {
+              sequence: payload + 2,
+              title: '',
+              description: '',
+              tasks: [],
+              attach: [],
+              newAttach: [],
+              expected_time: 0
+            },
             ...state.data.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(payload + 1)
           ]
         },
@@ -150,7 +158,16 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
               ...step,
               tasks: [
                 ...step.tasks.slice(0, payload.taskSequence),
-                { sequence: payload.taskSequence + 1, title: '', description: '', attach: [], newAttach: [], type: 'NONE', actions: [] },
+                {
+                  sequence: payload.taskSequence + 1,
+                  title: '',
+                  description: '',
+                  attach: [],
+                  newAttach: [],
+                  type: 'NONE',
+                  actions: [],
+                  expected_time: 0
+                },
                 ...step.tasks.map(task => ({ ...task, sequence: task.sequence + 1 })).slice(payload.taskSequence)
               ]
             }
