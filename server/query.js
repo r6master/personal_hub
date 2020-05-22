@@ -256,10 +256,10 @@ const query = {
   create_job_attach: (job_id, content_id, is_show) => job_manager_pool.query('INSERT INTO job_attach (job_id, content_id, is_show) VALUES ($1, $2, $3)', [job_id, content_id, is_show]),
   create_step_attach: (step_id, content_id, is_show) => job_manager_pool.query('INSERT INTO step_attach (step_id, content_id, is_show) VALUES ($1, $2, $3)', [step_id, content_id, is_show]),
   create_task_attach: (task_id, content_id, is_show) => job_manager_pool.query('INSERT INTO task_attach (task_id, content_id, is_show) VALUES ($1, $2, $3)', [task_id, content_id, is_show]),
-  create_warning: (job_id, title, description) => job_manager_pool.query('INSERT INTO warning (job_id, title, description) VALUES ($1, $2, $3) RETURNING *', [job_id, title, description]),
+  create_warning: (job_id, description) => job_manager_pool.query('INSERT INTO warning (job_id, description) VALUES ($1, $2) RETURNING *', [job_id, description]),
   create_warning_attach: (warning_id, content_id, is_show) => job_manager_pool.query('INSERT INTO warning_attach (warning_id, content_id, is_show) VALUES ($1, $2, $3)', [warning_id, content_id, is_show]),
   get_warning_detail: id => job_manager_pool.query(`
-    SELECT WN.id, WN.title, WN.description, WR.*
+    SELECT WN.id, WN.description, WR.*
     FROM warning AS WN
     LEFT OUTER JOIN (
       SELECT ATT.warning_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
@@ -276,7 +276,7 @@ const query = {
   delete_warning_attach: id => job_manager_pool.query('DELETE FROM warning_attach WHERE warning_id = $1', [id]),
   delete_step: id => job_manager_pool.query('DELETE FROM step WHERE job_id = $1', [id]),
   modify_job: ({ title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id }) => job_manager_pool.query('UPDATE job SET title = $1, description = $2, time_updated = $3, version = $4, report_type = $5, company_id = $6, privacy_level = $7, warning = $8, type = $9 WHERE id = $10', [title, description, time_updated, version, report_type, company_id, privacy_level, warning, type, id]),
-  modify_warning: (job_id, title, description) => job_manager_pool.query('UPDATE warning SET title = $2, description = $3 WHERE job_id = $1', [job_id, title, description]),
+  modify_warning: (job_id, description) => job_manager_pool.query('UPDATE warning SET description = $2 WHERE job_id = $1', [job_id, description]),
   get_tool_type: () => job_manager_pool.query(`
     SELECT tool_type.id, tool_type.title, RS.id AS resource_id, RS.url AS resource_url FROM tool_type 
     LEFT OUTER JOIN resource AS RS ON RS.id = resource_id

@@ -96,7 +96,7 @@ module.exports = app => {
   app.post('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       const new_job = await query.create_job(req.body);
-      const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_title, req.body.warning_description);
+      const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_description);
 
       req.body.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
 
@@ -141,7 +141,7 @@ module.exports = app => {
   app.put('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       await query.modify_job(req.body);
-      await query.modify_warning(req.body.id, req.body.warning_title, req.body.warning_description);
+      await query.modify_warning(req.body.id, req.body.warning_description);
       await query.delete_job_attach(req.body.id);
       await query.delete_warning_attach(req.body.warning_id);
       await query.delete_step(req.body.id);

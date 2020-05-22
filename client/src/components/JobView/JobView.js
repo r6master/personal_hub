@@ -51,6 +51,7 @@ class JobView extends Component {
   async onFormSubmit(e) {
     e.preventDefault();
     this.setState({ isSubmitting: true });
+    const { id, company_id } = this.props.current_user.data;
     const {
       attach,
       description,
@@ -61,18 +62,17 @@ class JobView extends Component {
       steps,
       title,
       type,
-      warning: { newWarningAttachments, title: warning_title, description: warning_description, attach: warning_attach }
+      warning: { newWarningAttachments, description: warning_description, attach: warning_attach }
     } = this.props.job.data;
-    const { id, company_id } = this.props.current_user.data;
+
+    if (!title) {
+      this.setState({ isSubmitting: false });
+      return message.error('Job title cannot be empty');
+    }
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
       return message.error('One or more step and/or task titles are empty');
-    }
-
-    if (!title || !warning_title) {
-      this.setState({ isSubmitting: false });
-      return message.error('Job title and warning title cannot be empty');
     }
 
     const formData = {
@@ -84,7 +84,6 @@ class JobView extends Component {
       title,
       type,
       warning_attach,
-      warning_title,
       warning_description,
       creator_id: id,
       id: this.props.match.params.id,

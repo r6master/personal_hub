@@ -46,12 +46,12 @@ class JobCreate extends Component {
       steps,
       title,
       type,
-      warning: { title: warning_title, description: warning_description, attach: warning_attach }
+      warning: { description: warning_description, attach: warning_attach }
     } = this.props.job.data;
 
-    if (!title || !warning_title) {
+    if (!title) {
       this.setState({ isSubmitting: false });
-      return message.error('Job title and warning title cannot be empty');
+      return message.error('Job title cannot be empty');
     }
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
@@ -66,7 +66,6 @@ class JobCreate extends Component {
       report_type,
       title,
       type,
-      warning_title,
       warning_description,
       creator_id: id,
       job_attachments: await Promise.all(attach.map(async ({ name, originFileObj, type }) => ({

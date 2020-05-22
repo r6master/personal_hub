@@ -274,7 +274,7 @@ class JobSummary extends Component {
               </Form.Item>
             </Card>
             <Card className={styles.JobCard} size='small' title='Warning'>
-              <Form.Item label='Title' required>
+              {/* <Form.Item label='Title' required>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
                   debounceTimeout={300}
@@ -282,7 +282,7 @@ class JobSummary extends Component {
                   onChange={e => this.props.changeWarningInput(e.target.value, 'title')}
                   value={data.warning && data.warning.title}
                 />
-              </Form.Item>
+              </Form.Item> */}
               <Form.Item label='Description'>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
