@@ -1,12 +1,15 @@
 import React, { Component } from 'react';
+import { compose } from 'redux';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, message } from 'antd';
 import { addStep, fetchTools, resetJobData, sortSteps } from '../../actions';
+import checkModules from '../../utils/checkModules';
+import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
-import JobSummary from './JobSummary';
+import JobSummary from '../JobSummary';
 import StepContainer from '../StepContainer';
 import styles from './JobCreate.module.css';
 
@@ -163,4 +166,9 @@ function mapStateToProps({ current_user, job, tools }) {
   };
 }
 
-export default connect(mapStateToProps, { addStep, fetchTools, resetJobData, sortSteps })(Form.create({ name: 'job-create' })(JobCreate));
+export default compose(
+  checkModules,
+  requireAuth,
+  connect(mapStateToProps, { addStep, fetchTools, resetJobData, sortSteps }),
+  Form.create({ name: 'job-create' })
+)(JobCreate);

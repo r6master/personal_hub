@@ -10,10 +10,6 @@
   display: flex;
 }
 
-.SaveButton {
-  margin-right: 0.5em;
-}
-
 .StepContainer, .MiddleColumn {
   margin-bottom: 2em;
 }

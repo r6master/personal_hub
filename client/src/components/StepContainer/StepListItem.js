@@ -14,7 +14,7 @@ class StepListItem extends Component {
   render() {
     return (
       <>
-        <Card onClick={() => {
+        <Card className={styles.FadeIn} onClick={() => {
           this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
           this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
         }}>

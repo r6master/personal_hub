@@ -13,6 +13,19 @@ class StepContainer extends Component {
 
     return (
       <Row gutter={80}>
+        {data.steps.length === 0 && (
+          <Button
+            className={styles.AddStepBtn}
+            icon='plus'
+            onClick={() => {
+              this.props.addStep(-1);
+              this.props.selectStep(1, 0);
+              this.props.selectToolbar('list-step-1');
+            }}
+          >
+            Add Step
+          </Button>
+        )}
         <Col xs={24} sm={24} md={24} lg={8} xl={8}>
           {data.steps.length > 0 && (
             <div>
@@ -33,18 +46,6 @@ class StepContainer extends Component {
           )}
         </Col>
         <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-          {data.steps.length === 0 && (
-            <Button
-              icon='plus'
-              onClick={() => {
-                this.props.addStep(-1);
-                this.props.selectStep(1, 0);
-                this.props.selectToolbar('list-step-1');
-              }}
-            >
-              Add Step
-            </Button>
-          )}
           {data.steps.length > 0 && (
             <div className={styles.Collapse}>
               {data.steps

@@ -7,7 +7,7 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
 import ToolImage from '../ToolImage';
 import Attach from '../Attach';
-import styles from './JobCreate.module.css';
+import styles from './JobSummary.module.css';
 
 const { Option, OptGroup } = Select;
 
