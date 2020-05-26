@@ -148,7 +148,7 @@ class StepDetail extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          {(this.props.expectedTime > 0 || this.props.hasExpectedTime) && (
+          {this.props.hasExpectedTime && (
             <Form.Item label='Expected Time (min)'>
               <InputNumber
                 className={styles.Input}
@@ -159,41 +159,44 @@ class StepDetail extends Component {
                 onFocus={e => e.target.select()}
                 value={this.props.expectedTime}
               />
-              <Button
-                ghost
-                disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                icon='close'
-                shape='circle'
-                size='small'
-                type='danger'
-                onClick={() => {
-                  this.props.changeStepInput('hasExpectedTime', false, this.props.stepSequence);
-                  this.props.changeStepInput('expected_time', 0, this.props.stepSequence)
-                }}
-              />
-            </Form.Item>
-          )}
-          {((this.props.isModifying && this.props.hasAttachments) || (this.props.mode === 'CREATE' && this.props.hasAttachments)) && (
-            <Form.Item className={styles.UploadForm} label='Attachment'>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                {this.renderUpload()}
+              {(this.props.mode === 'CREATE' || this.props.isModifying) && (
                 <Button
                   ghost
+                  className={styles.CancelBtn}
                   icon='close'
                   shape='circle'
                   size='small'
                   type='danger'
                   onClick={() => {
-                    this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
-                    this.props.changeStepAttach([], this.props.stepSequence, this.props.mode);
+                    this.props.changeStepInput('hasExpectedTime', false, this.props.stepSequence);
+                    this.props.changeStepInput('expected_time', 0, this.props.stepSequence)
                   }}
                 />
-              </div>
+              )}
             </Form.Item>
           )}
-          <Form.Item>
-            {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
-          </Form.Item>
+          {this.props.hasAttachments && (
+            <Form.Item className={styles.UploadForm} label='Attachment'>
+              <div>
+                {this.renderUpload()}
+                {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+                  <Button
+                    ghost
+                    className={styles.CancelAttachBtn}
+                    icon='close'
+                    shape='circle'
+                    size='small'
+                    type='danger'
+                    onClick={() => {
+                      this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
+                      this.props.changeStepAttach([], this.props.stepSequence, this.props.mode);
+                    }}
+                  />
+                )}
+              </div>
+              {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
+            </Form.Item>
+          )}
           {this.renderTaskDetail()}
           <AttachModal
             handleOnCancel={() => this.onSetPreviewModalVisibility(false)}

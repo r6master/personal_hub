@@ -65,11 +65,15 @@ module.exports = app => {
         steps: merged_step.map(step => ({
           ...step,
           attach: step_attach.filter(({ step_id }) => step_id === step.id),
+          hasAttachments: step_attach.filter(({ step_id }) => step_id === step.id).length > 0 ? true : false,
+          hasExpectedTime: step.attach && step.attach.length > 0 ? true : false,
           newAttach: [],
           tasks: merged_task.filter(({ step_id }) => step_id === step.id).map(task => ({
             ...task,
             actions: task_actions.rows.filter(({ task_id }) => task_id === task.id),
             attach: task_attach.filter(({ task_id }) => task_id === task.id),
+            hasAttachments: task_attach.filter(({ task_id }) => task_id === task.id).length > 0 ? true : false,
+            hasExpectedTime: task.expected_time > 0 ? true : false,
             newAttach: []
           }))
         })),

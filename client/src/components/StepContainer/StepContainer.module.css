@@ -180,3 +180,13 @@
 .ActiveTaskDetail {
   border-left: 0.5em solid #e6ebf5;
 }
+
+.CancelBtn {
+  margin-left: 0.5em;
+}
+
+.CancelAttachBtn {
+  position: absolute;
+  top: 0.5em;
+  left: 7.5em;
+}

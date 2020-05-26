@@ -182,7 +182,6 @@ class JobSummary extends Component {
                   multiple
                   action='/api/job'
                   beforeUpload={() => false}
-                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   fileList={this.props.mode === 'VIEW' ? data.newJobAttachments : data.attach}
                   listType='picture'
                   onChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
@@ -190,7 +189,12 @@ class JobSummary extends Component {
                   onRemove={file => this.props.changeJobAttach(data.attach.filter(({ uid }) => uid !== file.uid), this.props.mode)}
                   previewFile={file => this.onFilePreview(file)}
                 >
-                  <Button icon='upload'>Upload</Button>
+                  <Button
+                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+                    icon='upload'
+                  >
+                    Upload
+                  </Button>
                 </Upload>
                 {this.props.mode === 'VIEW' && this.renderSelectedFiles()}
               </Form.Item>
@@ -289,7 +293,6 @@ class JobSummary extends Component {
                   multiple
                   action='/api/job'
                   beforeUpload={() => false}
-                  disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   fileList={this.props.mode === 'VIEW' ? data.warning.newWarningAttachments : data.warning.attach}
                   listType='picture'
                   onChange={({ fileList }) => this.props.changeWarningAttach(fileList, this.props.mode)}
@@ -297,7 +300,12 @@ class JobSummary extends Component {
                   onRemove={file => this.props.changeJobAttach(data.warning.warning_attach.filter(({ uid }) => uid !== file.uid), this.props.mode)}
                   previewFile={file => this.onFilePreview(file)}
                 >
-                  <Button icon='upload'>Upload</Button>
+                  <Button
+                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+                    icon='upload'
+                  >
+                    Upload
+                  </Button>
                 </Upload>
                 {this.props.mode === 'VIEW' && this.renderSelectedWarningFiles()}
               </Form.Item>

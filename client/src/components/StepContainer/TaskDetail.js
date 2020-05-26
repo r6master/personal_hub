@@ -205,7 +205,7 @@ class TaskDetail extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          {(this.props.expectedTime > 0 || this.props.hasExpectedTime) && (
+          {this.props.hasExpectedTime && (
             <Form.Item label='Expected Time (min)'>
               <InputNumber
                 className={styles.Input}
@@ -216,41 +216,44 @@ class TaskDetail extends Component {
                 onFocus={e => e.target.select()}
                 value={this.props.expectedTime}
               />
-              <Button
-                ghost
-                disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                icon='close'
-                shape='circle'
-                size='small'
-                type='danger'
-                onClick={() => {
-                  this.props.changeTaskInput('hasExpectedTime', false, this.props.taskSequence, this.props.stepSequence);
-                  this.props.changeTaskInput('expected_time', 0, this.props.taskSequence, this.props.stepSequence);
-                }}
-              />
-            </Form.Item>
-          )}
-          {((this.props.isModifying && this.props.hasAttachments) || (this.props.mode === 'CREATE' && this.props.hasAttachments)) && (
-            <Form.Item className={styles.UploadForm} label='Attachment'>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                {this.renderUpload()}
+              {(this.props.mode === 'CREATE' || this.props.isModifying) && (
                 <Button
                   ghost
+                  className={styles.CancelBtn}
                   icon='close'
                   shape='circle'
                   size='small'
                   type='danger'
                   onClick={() => {
-                    this.props.changeTaskInput('hasAttachments', false, this.props.taskSequence, this.props.stepSequence);
-                    this.props.changeTaskAttach([], this.props.taskSequence, this.props.stepSequence, this.props.mode);
+                    this.props.changeTaskInput('hasExpectedTime', false, this.props.taskSequence, this.props.stepSequence);
+                    this.props.changeTaskInput('expected_time', 0, this.props.taskSequence, this.props.stepSequence);
                   }}
                 />
-              </div>
+              )}
             </Form.Item>
           )}
-          <Form.Item>
-            {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
-          </Form.Item>
+          {this.props.hasAttachments && (
+            <Form.Item className={styles.UploadForm} label='Attachment'>
+              <div>
+                {this.renderUpload()}
+                {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+                  <Button
+                    ghost
+                    className={styles.CancelAttachBtn}
+                    icon='close'
+                    shape='circle'
+                    size='small'
+                    type='danger'
+                    onClick={() => {
+                      this.props.changeTaskInput('hasExpectedTime', false, this.props.taskSequence, this.props.stepSequence);
+                      this.props.changeTaskInput('expected_time', 0, this.props.taskSequence, this.props.stepSequence);
+                    }}
+                  />
+                )}
+              </div>
+              {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
+            </Form.Item>
+          )}
           {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
         </Card>
         <AttachModal
