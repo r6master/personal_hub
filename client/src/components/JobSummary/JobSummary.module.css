@@ -29,11 +29,27 @@
   display: flex;
 }
 
-.JobCard {
+.SummaryCard, .SettingsCard, .ToolsCard, .WarningCard {
   margin-bottom: 1em;
   animation: fadeIn 0.6s;
   box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
   border-radius: 0.5em;
+}
+
+.SummaryCard {
+  border-left: 0.3em solid #3f51b5;
+}
+
+.SettingsCard {
+  border-left: 0.3em solid #e6ebf5;
+}
+
+.ToolsCard {
+  border-left: 0.3em solid #f9a826;
+}
+
+.WarningCard {
+  border-left: 0.3em solid #ff7597;
 }
 
 .Input {
@@ -52,6 +68,10 @@
 .SelectedToolsContainer {
   height: 16.5vh;
   overflow-y: scroll;
+}
+
+.WarningIcon {
+  color: #ff7597;
 }
 
 @keyframes fadeIn {

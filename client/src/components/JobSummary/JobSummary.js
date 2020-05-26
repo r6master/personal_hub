@@ -151,7 +151,7 @@ class JobSummary extends Component {
       <Form onSubmit={this.onFormSubmit}>
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={14} xl={14}>
-            <Card className={styles.JobCard} size='small' title='Summary'>
+            <Card className={styles.SummaryCard} size='small' title='Summary'>
               <Form.Item label='Title' required>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
@@ -199,7 +199,7 @@ class JobSummary extends Component {
                 {this.props.mode === 'VIEW' && this.renderSelectedFiles()}
               </Form.Item>
             </Card>
-            <Card className={styles.JobCard} size='small' title='Settings'>
+            <Card className={styles.SettingsCard} size='small' title='Settings'>
               <Form.Item label='Type'>
                 <Radio.Group
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
@@ -233,7 +233,7 @@ class JobSummary extends Component {
             </Card>
           </Col>
           <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-            <Card className={styles.JobCard} size='small' title='Tools'>
+            <Card className={styles.ToolsCard} size='small' title='Tools'>
               <Form.Item>
                 <div className={styles.ToolInputContainer}>
                   <Select
@@ -277,7 +277,7 @@ class JobSummary extends Component {
                 </div>
               </Form.Item>
             </Card>
-            <Card className={styles.JobCard} size='small' title='Warning'>
+            <Card className={styles.WarningCard} size='small' title={<div><Icon className={styles.WarningIcon} type='warning' /> Warning</div>}>
               <Form.Item label='Description'>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
