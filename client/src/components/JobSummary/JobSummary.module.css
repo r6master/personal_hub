@@ -49,7 +49,7 @@
 }
 
 .WarningCard {
-  border-left: 0.3em solid #ff7597;
+  border-left: 0.3em solid #ff4f00;
 }
 
 .Input {
@@ -71,7 +71,7 @@
 }
 
 .WarningIcon {
-  color: #ff7597;
+  color: #ff4f00;
 }
 
 @keyframes fadeIn {
