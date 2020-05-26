@@ -37,19 +37,19 @@
 }
 
 .SummaryCard {
-  border-left: 0.3em solid #3f51b5;
+  border-left: 0.5em solid #3f51b5;
 }
 
 .SettingsCard {
-  border-left: 0.3em solid #e6ebf5;
+  border-left: 0.5em solid #e6ebf5;
 }
 
 .ToolsCard {
-  border-left: 0.3em solid #f9a826;
+  border-left: 0.5em solid #fcdb30;
 }
 
 .WarningCard {
-  border-left: 0.3em solid #ff4f00;
+  border-left: 0.5em solid #ff4f00;
 }
 
 .Input {
