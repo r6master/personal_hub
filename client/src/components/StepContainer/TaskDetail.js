@@ -348,6 +348,7 @@ class TaskDetail extends Component {
             this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
           }}
         >
+          <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
             <DebounceInput
               className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
