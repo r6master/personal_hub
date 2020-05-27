@@ -58,7 +58,7 @@ class JobDetailCard extends Component {
         <Card
           bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
-          title={'Job Detail'}
+          title={'Guide Detail'}
         >
           <Loader
             delay={1000}
@@ -74,32 +74,29 @@ class JobDetailCard extends Component {
         <Card
           bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
-          title={'Job Detail'}
+          title={'Guide Detail'}
         >
-          <Typography>Please select a row for detail</Typography>
+          <Typography>Please select a guide for detail</Typography>
         </Card>
       );
     }
 
     if (data) {
-      const total_tasks = data.steps.reduce((acc, curr) => acc + curr.tasks.length, 0);
-
       return (
         <Card
           bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           extra={this.renderActions()}
-          title={'Job Detail'}
+          title={'Guide Detail'}
         >
           <Typography>Title: {data.title}</Typography>
           <Typography>Description: {data.description || 'N/A'}</Typography>
-          <Typography>Steps: {data.steps.length}</Typography>
-          <Typography>Tasks: {total_tasks}</Typography>
-          <Typography>Company: {data.company_name || 'N/A'}</Typography>
-          <Typography>Creator: {data.creator_name || 'N/A'}</Typography>
-          <Typography>Privacy Level: {data.privacy_level || 'N/A'}</Typography>
-          <Typography>Last Updated: {data.time_updated}</Typography>
-        </Card >
+          <Typography>Type: {data.type}</Typography>
+          <Typography>Creator: {data.first_name} {data.last_name}</Typography>
+          <Typography>Version: {data.version || 'N/A'}</Typography>
+          <Typography>Time Created: {data.time_created}</Typography>
+          <Typography>Time Updated: {data.updated || 'N/A'}</Typography>
+        </Card>
       );
     }
   }

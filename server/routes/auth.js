@@ -107,16 +107,20 @@ module.exports = app => {
   });
 
   app.get('/api/current_user', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    const currentUserData = await query.get_single_user(req.user.id);
-    let user_data;
+    try {
+      const currentUserData = await query.authorize_user(req.user.id);
+      let user_data;
 
-    if (currentUserData.rowCount === 0) {
-      user_data = { ...req.user };
-    } else {
-      user_data = { ...req.user, ...currentUserData.rows[0] };
+      if (currentUserData.rowCount === 0) {
+        user_data = { ...req.user };
+      } else {
+        user_data = { ...req.user, ...currentUserData.rows[0] };
+      }
+
+      const { password, ...without_password } = user_data;
+      return res.status(200).send(without_password);
+    } catch (err) {
+      console.log(err)
     }
-
-    const { password, ...without_password } = user_data;
-    return res.status(200).send(without_password);
   });
 }

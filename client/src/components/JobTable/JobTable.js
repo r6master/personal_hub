@@ -35,13 +35,8 @@ class JobTable extends Component {
         searchable: false
       },
       {
-        title: 'Steps',
-        render: ({ steps }) => steps.length,
-        searchable: false
-      },
-      {
         title: 'Creator',
-        field: 'creator_id',
+        field: 'first_name',
         searchable: false
       },
       {
@@ -63,7 +58,7 @@ class JobTable extends Component {
         isLoading={this.props.job_list.is_fetching}
         localization={{
           toolbar: {
-            searchPlaceholder: 'Job Name'
+            searchPlaceholder: 'Guide Name'
           }
         }}
         options={{
@@ -88,7 +83,7 @@ class JobTable extends Component {
           this.props.fetchJobData(data.id);
         }}
         style={style}
-        title={<h1><Icon type='file' /> List of Jobs</h1>}
+        title={<h1><Icon type='file' /> List of Guides</h1>}
       />
     );
   }

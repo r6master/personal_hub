@@ -5,6 +5,25 @@ const createFile = require('../utils/createFile');
 const createResource = require('../utils/createResource');
 
 module.exports = app => {
+  app.get('/api/guides', AUTHENTICATE, async (req, res) => {
+    try {
+      const domain = req.user.email.split('@')[1];
+      const data = await query.get_guides_list(domain, req.user.id);
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/guide', AUTHENTICATE, async (req, res) => {
+    try {
+      const data = await query.get_guide_detail(req.query.id);
+      return res.status(200).send(data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.get('/api/jobs', AUTHENTICATE, async (_req, res) => {
     try {
       const job_list = await query.get_job_list();

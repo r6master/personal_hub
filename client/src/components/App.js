@@ -22,8 +22,8 @@ const Users = lazy(() => import('./Users'));
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
-    if (this.props.current_user.data.is_admin) return;
-    else await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
+    // if (this.props.current_user.data.is_admin) return;
+    // else await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
   };
 
   render() {

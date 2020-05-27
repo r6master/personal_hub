@@ -139,7 +139,7 @@ export const fetchCompanyModules = company_id => async dispatch => {
 export const fetchJobList = () => async dispatch => {
   dispatch({ type: types.FETCH_JOB_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/jobs', authorizeRequest());
+    const request = await axios.get('/api/guides', authorizeRequest());
     return dispatch({ type: types.FETCH_JOB_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_JOB_LIST_FAIL, payload: err });
@@ -149,7 +149,7 @@ export const fetchJobList = () => async dispatch => {
 export const fetchJobData = id => async dispatch => {
   dispatch({ type: types.FETCH_JOB_DATA_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/job?id=${id}`, authorizeRequest());
+    const request = await axios.get(`/api/guide?id=${id}`, authorizeRequest());
     return dispatch({ type: types.FETCH_JOB_DATA_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_JOB_DATA_FAIL, payload: err });
