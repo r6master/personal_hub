@@ -1,6 +1,5 @@
 .ToolRow {
   display: flex;
-  justify-content: space-between;
   align-items: center;
 }
 
@@ -58,7 +57,11 @@
 }
 
 .Input {
-  width: 100% !important;
+  width: 60% !important;
+}
+
+.SelectedToolsInput {
+  width: 54%;
 }
 
 .AddToolsBtn {

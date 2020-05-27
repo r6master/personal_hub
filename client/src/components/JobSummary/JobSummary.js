@@ -73,7 +73,7 @@ class JobSummary extends Component {
         <div className={styles.ToolRow}>
           <ToolImage resource_url={resource_url} tools={tools.length} />
           <DebounceInput
-            className='ant-input'
+            className={`ant-input ${styles.SelectedToolsInput}`}
             debounceTimeout={300}
             disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
             onChange={e => this.props.changeToolsInput(index, e.target.value)}
@@ -148,7 +148,7 @@ class JobSummary extends Component {
     return (
       <Form onSubmit={this.onFormSubmit}>
         <Row gutter={24}>
-          <Col xs={24} sm={24} md={24} lg={14} xl={14}>
+          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <Card className={styles.SummaryCard} size='small' title='Summary'>
               <Form.Item label='Title' required>
                 <DebounceInput
@@ -235,7 +235,7 @@ class JobSummary extends Component {
               </Form.Item>
             </Card>
           </Col>
-          <Col xs={24} sm={24} md={24} lg={10} xl={10}>
+          <Col xs={24} sm={24} md={24} lg={12} xl={12}>
             <Card className={styles.ToolsCard} size='small' title='Tools'>
               <Form.Item>
                 <div className={styles.ToolInputContainer}>

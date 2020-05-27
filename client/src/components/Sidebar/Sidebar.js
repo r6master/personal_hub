@@ -88,7 +88,7 @@ class Sidebar extends Component {
           collapsed={!this.props.opened_menu}
           collapsedWidth={60}
           theme='light'
-          width={210}
+          width={200}
         >
           {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
         </Sider>

@@ -38,12 +38,10 @@ class TaskListItem extends Component {
     return (
       <>
         <Card
-          className={`
-          ${styles.TaskTitleContainer} 
+          className={`${styles.TaskTitleContainer} 
           ${this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
               ? styles.ActiveTaskContainer
-              : ''}
-          `}
+              : ''}`}
           size='small'
           onClick={e => {
             e.stopPropagation();
