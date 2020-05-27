@@ -1,7 +1,7 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Card, Checkbox, Form, Icon, InputNumber, Radio, Upload } from 'antd';
+import { Button, Card, Checkbox, Form, Icon, Radio, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -146,36 +146,6 @@ class TaskDetail extends Component {
     ));
   }
 
-  renderExpectedTime() {
-    return (
-      <Form.Item label='Expected Time (min)'>
-        <InputNumber
-          className={styles.Input}
-          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-          min={0}
-          max={100}
-          onChange={value => this.props.changeTaskInput('expected_time', value, this.props.taskSequence, this.props.stepSequence)}
-          onFocus={e => e.target.select()}
-          value={this.props.expectedTime}
-        />
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
-          <Button
-            ghost
-            className={styles.CancelBtn}
-            icon='close'
-            shape='circle'
-            size='small'
-            type='danger'
-            onClick={() => {
-              this.props.changeTaskInput('hasExpectedTime', false, this.props.taskSequence, this.props.stepSequence);
-              this.props.changeTaskInput('expected_time', 0, this.props.taskSequence, this.props.stepSequence);
-            }}
-          />
-        )}
-      </Form.Item>
-    );
-  }
-
   renderUpload() {
     return (
       <Form.Item className={styles.UploadForm} label='Attachment'>
@@ -259,16 +229,6 @@ class TaskDetail extends Component {
             this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
             this.props.selectTask(this.props.stepSequence, '', '');
             this.props.selectToolbar('');
-          }}
-        />
-        <Button
-          disabled={this.props.hasExpectedTime}
-          icon='clock-circle'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.changeTaskInput('hasExpectedTime', true, this.props.taskSequence, this.props.stepSequence);
           }}
         />
         <Button
@@ -383,7 +343,6 @@ class TaskDetail extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          {this.props.hasExpectedTime && this.renderExpectedTime()}
           {this.props.hasAttachments && this.renderUpload()}
           {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
         </Card>
