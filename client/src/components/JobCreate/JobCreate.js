@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Button, Form, Menu, message } from 'antd';
+import { Button, Form, Menu, notification } from 'antd';
 import { addStep, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -52,12 +52,18 @@ class JobCreate extends Component {
 
     if (!title) {
       this.setState({ isSubmitting: false });
-      return message.error('Job title cannot be empty');
+      return notification.error({
+        message: 'Job Create Error',
+        description: 'Job title cannot be empty'
+      });
     }
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
-      return message.error('One or more step and/or task titles are empty');
+      return notification.error({
+        message: 'Job Create Error',
+        description: 'One or more step and/or task titles are empty'
+      });
     }
 
     const formData = {
@@ -104,10 +110,13 @@ class JobCreate extends Component {
       await axios.post('/api/job', formData, authorizeRequest());
       this.props.form.resetFields();
       this.props.resetJobData();
-      return message.success('Job created successfully');
+      return notification.success({ message: 'Job created successfully' });
     } catch (err) {
       this.setState({ isSubmitting: false });
-      return message.error('Job could not be added');
+      return notification.error({
+        message: 'Job Create Error',
+        description: 'Unexpected error! Job could not be created'
+      });
     }
   }
 

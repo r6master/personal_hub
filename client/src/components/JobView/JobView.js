@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Button, Form, Menu, Result, message } from 'antd';
+import { Button, Form, Menu, Result, notification } from 'antd';
 import axios from 'axios';
 import { addStep, fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
@@ -68,12 +68,18 @@ class JobView extends Component {
 
     if (!title) {
       this.setState({ isSubmitting: false });
-      return message.error('Job title cannot be empty');
+      return notification.error({
+        message: 'Job Modify Error',
+        description: 'Job title cannot be empty'
+      });
     }
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
-      return message.error('One or more step and/or task titles are empty');
+      return notification.error({
+        message: 'Job Modify Error',
+        description: 'One or more step and/or task titles are empty'
+      });
     }
 
     const formData = {
@@ -129,10 +135,13 @@ class JobView extends Component {
       this.setState({ isSubmitting: false });
       this.onCancelModify();
       this.props.fetchJobData(this.props.match.params.id);
-      return message.success('Job successfully modified');
+      return notification.success({ message: 'Job successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });
-      return message.error('Unexpected error! Changes to job detail could not be saved');
+      return notification.error({
+        message: 'Job Modify Error',
+        description: 'Unexpected error! Changes to job detail could not be saved'
+      });
     }
   }
 
