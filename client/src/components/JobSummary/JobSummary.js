@@ -122,26 +122,24 @@ class JobSummary extends Component {
   }
 
   renderSelectedWarningFiles() {
-    return this.props.job.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => {
-      return (
-        <div className={styles.AttachListItem} key={attach_url}>
-          <div className={styles.AttachListItemInner}>
-            <Attach
-              type={attach_type}
-              url={`/resource/${attach_type}/${attach_url}`}
-            />
-            <p>{attach_title}</p>
-          </div>
-          {this.props.isModifying && (
-            <Icon
-              className={styles.AttachRemoveIcon}
-              type='delete'
-              onClick={() => this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== attach_url))}
-            />
-          )}
+    return this.props.job.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => (
+      <div className={styles.AttachListItem} key={attach_url}>
+        <div className={styles.AttachListItemInner}>
+          <Attach
+            type={attach_type}
+            url={`/resource/${attach_type}/${attach_url}`}
+          />
+          <p>{attach_title}</p>
         </div>
-      );
-    });
+        {this.props.isModifying && (
+          <Icon
+            className={styles.AttachRemoveIcon}
+            type='delete'
+            onClick={() => this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== attach_url))}
+          />
+        )}
+      </div>
+    ));
   }
 
   render() {
@@ -186,7 +184,10 @@ class JobSummary extends Component {
                   listType='picture'
                   onChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
                   onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-                  onRemove={file => this.props.changeJobAttach(data.attach.filter(({ uid }) => uid !== file.uid), this.props.mode)}
+                  onRemove={file => {
+                    const fileList = this.props.mode === 'VIEW' ? data.newJobAttachments : data.attach;
+                    this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
+                  }}
                   previewFile={file => this.onFilePreview(file)}
                 >
                   <Button
@@ -196,7 +197,9 @@ class JobSummary extends Component {
                     Upload
                   </Button>
                 </Upload>
-                {this.props.mode === 'VIEW' && this.renderSelectedFiles()}
+                <div className={styles.AttachContainer}>
+                  {this.props.mode === 'VIEW' && this.renderSelectedFiles()}
+                </div>
               </Form.Item>
             </Card>
             <Card className={styles.SettingsCard} size='small' title='Settings'>
@@ -297,7 +300,10 @@ class JobSummary extends Component {
                   listType='picture'
                   onChange={({ fileList }) => this.props.changeWarningAttach(fileList, this.props.mode)}
                   onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-                  onRemove={file => this.props.changeJobAttach(data.warning.warning_attach.filter(({ uid }) => uid !== file.uid), this.props.mode)}
+                  onRemove={file => {
+                    const fileList = this.props.mode === 'VIEW' ? data.warning.newWarningAttachments : data.warning.attach;
+                    this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
+                  }}
                   previewFile={file => this.onFilePreview(file)}
                 >
                   <Button
@@ -307,7 +313,9 @@ class JobSummary extends Component {
                     Upload
                   </Button>
                 </Upload>
-                {this.props.mode === 'VIEW' && this.renderSelectedWarningFiles()}
+                <div className={styles.AttachContainer}>
+                  {this.props.mode === 'VIEW' && this.renderSelectedWarningFiles()}
+                </div>
               </Form.Item>
             </Card>
           </Col>

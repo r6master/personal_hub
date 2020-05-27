@@ -11,6 +11,44 @@ import styles from './StepContainer.module.css';
 const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
 
 class StepListItem extends Component {
+  renderToolbar() {
+    return (
+      <div className={styles.Toolbar}>
+        <Button
+          icon='plus'
+          shape='circle'
+          size='small'
+          type='primary'
+          onClick={() => {
+            this.props.addStep(this.props.stepIndex);
+            this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
+            this.props.selectTask(this.props.stepSequence + 1, '', '');
+            this.props.selectToolbar(`list-step-${this.props.stepSequence + 1}`);
+          }}
+        />
+        <Button
+          icon='minus'
+          shape='circle'
+          size='small'
+          type='danger'
+          onClick={() => {
+            this.props.deleteStep(this.props.stepIndex);
+            this.props.selectStep('', '');
+            this.props.selectTask('', '', '');
+            this.props.selectToolbar('');
+          }}
+        />
+        <Button
+          disabled={this.props.tasks.length > 0}
+          icon='cluster'
+          shape='circle'
+          size='small'
+          onClick={() => this.props.addTask(this.props.stepSequence, 0)}
+        />
+      </div>
+    );
+  }
+
   render() {
     return (
       <div className={styles.StepListItemContainer}>
@@ -43,41 +81,7 @@ class StepListItem extends Component {
             />
           ))}
         </>
-        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && (
-          <div className={styles.Toolbar}>
-            <Button
-              icon='plus'
-              shape='circle'
-              size='small'
-              type='primary'
-              onClick={() => {
-                this.props.addStep(this.props.stepIndex);
-                this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
-                this.props.selectTask(this.props.stepSequence + 1, '', '');
-                this.props.selectToolbar(`list-step-${this.props.stepSequence + 1}`);
-              }}
-            />
-            <Button
-              icon='minus'
-              shape='circle'
-              size='small'
-              type='danger'
-              onClick={() => {
-                this.props.deleteStep(this.props.stepIndex);
-                this.props.selectStep('', '');
-                this.props.selectTask('', '', '');
-                this.props.selectToolbar('');
-              }}
-            />
-            <Button
-              disabled={this.props.tasks.length > 0}
-              icon='cluster'
-              shape='circle'
-              size='small'
-              onClick={() => this.props.addTask(this.props.stepSequence, 0)}
-            />
-          </div>
-        )}
+        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && this.renderToolbar()}
       </div>
     );
   }

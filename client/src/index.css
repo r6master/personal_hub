@@ -51,11 +51,11 @@
   color: #000000 !important;
 }
 
-.step-attachments .ant-upload-list-item,
+/* .step-attachments .ant-upload-list-item,
 .task-attachments .ant-upload-list-item {
   margin-bottom: 0.5em;
   width: 25em !important;
-}
+} */
 
 .ant-layout-sider {
   transition: none;

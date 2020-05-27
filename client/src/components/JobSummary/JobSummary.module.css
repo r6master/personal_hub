@@ -8,6 +8,11 @@
   margin-left: 1em;
 }
 
+.AttachContainer {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 .AttachListItem {
   display: flex;
   justify-content: space-between;
