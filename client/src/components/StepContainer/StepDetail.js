@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import { Button, Form, Icon, InputNumber, Upload } from 'antd';
@@ -20,6 +20,21 @@ class StepDetail extends Component {
       previewType: null,
       previewUrl: null
     };
+    this.stepRef = createRef();
+  }
+
+  componentDidMount() {
+    this.onScrollToTaskDetail();
+  }
+
+  componentDidUpdate() {
+    this.onScrollToTaskDetail();
+  }
+
+  onScrollToTaskDetail() {
+    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}`) {
+      this.stepRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   onSetPreviewModalVisibility(value) {
@@ -199,7 +214,7 @@ class StepDetail extends Component {
 
   render() {
     return (
-      <>
+      <div ref={this.stepRef}>
         <div
           className={`${styles.StepDetail} ${this.props.stepSequence === this.props.selected_step.sequence ? styles.ActiveStepDetail : ''}`}
           onClick={() => {
@@ -238,7 +253,7 @@ class StepDetail extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-      </>
+      </div>
     );
   }
 }

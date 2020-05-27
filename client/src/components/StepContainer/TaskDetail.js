@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import { Button, Card, Checkbox, Form, Icon, InputNumber, Radio, Upload } from 'antd';
@@ -20,6 +20,21 @@ class TaskDetail extends Component {
       previewType: null,
       previewUrl: null
     };
+    this.taskRef = createRef();
+  }
+
+  componentDidMount() {
+    this.onScrollToTaskDetail();
+  }
+
+  componentDidUpdate() {
+    this.onScrollToTaskDetail();
+  }
+
+  onScrollToTaskDetail() {
+    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) {
+      this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   onSetPreviewModalVisibility(value) {
@@ -334,7 +349,7 @@ class TaskDetail extends Component {
 
   render() {
     return (
-      <>
+      <div ref={this.taskRef}>
         <Card
           className={`
           ${styles.FadeIn} 
@@ -381,7 +396,7 @@ class TaskDetail extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-      </>
+      </div>
     );
   }
 }
