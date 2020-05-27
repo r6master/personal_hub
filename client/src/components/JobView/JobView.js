@@ -175,12 +175,10 @@ class JobView extends Component {
       <StepContainer
         useDragHandle
         distance={2}
-        helperClass='is-dragging'
         isModifying={this.state.isModifying}
         lockAxis='y'
-        onSortStart={this.onSortStart}
         onSortEnd={this.onSortEnd}
-        type='VIEW'
+        mode='VIEW'
       />
     );
   }
@@ -247,16 +245,7 @@ class JobView extends Component {
           )}
         </div>
         {this.state.selectedMenu === 'summary' && <JobSummary isModifying={this.state.isModifying} mode='VIEW' />}
-        {this.state.selectedMenu === 'steps' && (
-          <StepContainer
-            useDragHandle
-            distance={2}
-            isModifying={this.state.isModifying}
-            lockAxis='y'
-            onSortEnd={this.onSortEnd}
-            mode='VIEW'
-          />
-        )}
+        {this.state.selectedMenu === 'steps' && this.renderStepsContainer()}
       </>
     );
   }
