@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Button, Form, Menu, Result, message } from 'antd';
 import axios from 'axios';
-import { addStep, fetchJobData, fetchTools, resetJobData, selectStep, selectTask, sortSteps } from '../../actions';
+import { addStep, fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import JobSummary from '../JobSummary';
@@ -143,6 +143,9 @@ class JobView extends Component {
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
+    this.props.selectStep(newIndex + 1, newIndex);
+    this.props.selectTask(newIndex + 1);
+    this.props.selectToolbar(`list-step-${newIndex + 1}`);
   }
 
   renderModifyBtn() {
@@ -259,6 +262,6 @@ function mapStateToProps({ job }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, fetchJobData, fetchTools, resetJobData, selectStep, selectTask, sortSteps }),
+  connect(mapStateToProps, { addStep, fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'job-modify' })
 )(JobView);

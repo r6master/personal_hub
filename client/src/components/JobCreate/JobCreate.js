@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, message } from 'antd';
-import { addStep, fetchTools, resetJobData, selectStep, selectTask, sortSteps } from '../../actions';
+import { addStep, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
@@ -114,6 +114,9 @@ class JobCreate extends Component {
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
+    this.props.selectStep(newIndex + 1, newIndex);
+    this.props.selectTask(newIndex + 1);
+    this.props.selectToolbar(`list-step-${newIndex + 1}`);
   }
 
   render() {
@@ -164,6 +167,6 @@ function mapStateToProps({ current_user, job, tools }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, fetchTools, resetJobData, selectStep, selectTask, sortSteps }),
+  connect(mapStateToProps, { addStep, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'job-create' })
 )(JobCreate);
