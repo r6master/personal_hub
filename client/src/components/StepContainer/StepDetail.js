@@ -201,7 +201,7 @@ class StepDetail extends Component {
     return (
       <>
         <div
-          className={`${styles.StepDetail} ${this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` ? styles.ActiveStepDetail : ''}`}
+          className={`${styles.StepDetail} ${this.props.stepSequence === this.props.selected_step.sequence ? styles.ActiveStepDetail : ''}`}
           onClick={() => {
             this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
             this.props.selectTask(this.props.stepSequence, '', '');
@@ -243,9 +243,10 @@ class StepDetail extends Component {
   }
 }
 
-function mapStateToProps({ job, selected_toolbar }) {
+function mapStateToProps({ job, selected_step, selected_toolbar }) {
   return {
     job,
+    selected_step,
     selected_toolbar
   };
 };
