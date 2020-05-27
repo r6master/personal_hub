@@ -26,8 +26,8 @@ module.exports = app => {
   app.get('/api/job', AUTHENTICATE, async (req, res) => {
     try {
       const job_detail = await query.get_job_detail(req.query.id);
-      const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, uid: attach_url }));
       const job_tool = await query.get_job_tool(req.query.id);
+      const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, uid: attach_url }));
       const merged_job = job_detail.rows.reduce((acc, curr) => {
         const duplicate = acc.find(item => item.id === curr.id);
         const { attach_title, attach_type, attach_desc, attach_url, resource_id, ...withoutAttach } = curr;

@@ -109,23 +109,6 @@ class StepDetail extends Component {
     );
   }
 
-  renderCancelAttachBtn() {
-    return (
-      <Button
-        ghost
-        className={styles.CancelAttachBtn}
-        icon='close'
-        shape='circle'
-        size='small'
-        type='danger'
-        onClick={() => {
-          this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
-          this.props.changeStepAttach([], this.props.stepSequence, this.props.mode);
-        }}
-      />
-    );
-  }
-
   renderUpload() {
     return (
       <Form.Item className={styles.UploadForm} label='Attachment'>
@@ -164,7 +147,20 @@ class StepDetail extends Component {
               Upload
             </Button>
           </Upload>
-          {(this.props.mode === 'CREATE' || this.props.isModifying) && this.renderCancelAttachBtn()}
+          {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+            <Button
+              ghost
+              className={styles.CancelAttachBtn}
+              icon='close'
+              shape='circle'
+              size='small'
+              type='danger'
+              onClick={() => {
+                this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
+                this.props.changeStepAttach([], this.props.stepSequence);
+              }}
+            />
+          )}
         </div>
         <div className={styles.AttachContainer}>
           {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}

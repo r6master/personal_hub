@@ -161,23 +161,6 @@ class TaskDetail extends Component {
     );
   }
 
-  renderCancelAttachBtn() {
-    return (
-      <Button
-        ghost
-        className={styles.CancelAttachBtn}
-        icon='close'
-        shape='circle'
-        size='small'
-        type='danger'
-        onClick={() => {
-          this.props.changeTaskInput('hasExpectedTime', false, this.props.taskSequence, this.props.stepSequence);
-          this.props.changeTaskInput('expected_time', 0, this.props.taskSequence, this.props.stepSequence);
-        }}
-      />
-    );
-  }
-
   renderUpload() {
     return (
       <Form.Item className={styles.UploadForm} label='Attachment'>
@@ -216,7 +199,20 @@ class TaskDetail extends Component {
               Upload
             </Button>
           </Upload>
-          {(this.props.mode === 'CREATE' || this.props.isModifying) && this.renderCancelAttachBtn()}
+          {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+            <Button
+              ghost
+              className={styles.CancelAttachBtn}
+              icon='close'
+              shape='circle'
+              size='small'
+              type='danger'
+              onClick={() => {
+                this.props.changeTaskInput('hasAttachments', false, this.props.taskSequence, this.props.stepSequence);
+                this.props.changeTaskAttach([], this.props.taskSequence, this.props.stepSequence);
+              }}
+            />
+          )}
         </div>
         <div className={styles.AttachContainer}>
           {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}

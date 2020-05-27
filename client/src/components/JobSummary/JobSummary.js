@@ -173,7 +173,7 @@ class JobSummary extends Component {
                 {data.steps && data.steps.reduce((acc, curr) => typeof curr.expected_time === 'number' ? acc + curr.expected_time : null, 0)} min
               </Form.Item>
               <Form.Item className={styles.FormItem} label={<span><Icon type='unordered-list' /> Total Steps</span>}>
-                {data.steps && data.steps.length}
+                {data.step_count}
               </Form.Item>
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <Upload
