@@ -75,7 +75,8 @@ class JobCreate extends Component {
       type,
       warning_description,
       creator_id: id,
-      job_attachments: await Promise.all(attach.map(async ({ name, originFileObj, type }) => ({
+      is_assignable: false,
+      guide_attachments: await Promise.all(attach.map(async ({ name, originFileObj, type }) => ({
         name,
         type,
         url: await getBase64Async(originFileObj)
@@ -96,9 +97,8 @@ class JobCreate extends Component {
           })))
         })))
       }))),
-      time_updated: new Date().toUTCString(),
+      time_created: new Date().toUTCString(),
       tools: selected_tools,
-      version: 0.1,
       warning_attachments: await Promise.all(warning_attach.map(async ({ name, originFileObj, type }) => ({
         name,
         type,
@@ -107,7 +107,7 @@ class JobCreate extends Component {
     };
 
     try {
-      await axios.post('/api/job', formData, authorizeRequest());
+      await axios.post('/api/guide', formData, authorizeRequest());
       this.props.form.resetFields();
       this.props.resetJobData();
       return notification.success({ message: 'Job created successfully' });

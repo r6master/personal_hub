@@ -11,6 +11,7 @@ module.exports = app => {
       const data = await query.get_guides_list(domain, req.user.id);
       return res.status(200).send(data.rows);
     } catch (err) {
+      console.log(err);
       return res.status(400).send(err);
     }
   });
@@ -21,13 +22,14 @@ module.exports = app => {
       const guide_attach = await query.get_guide_attach(req.query.id);
       const warning = await query.get_warning(req.query.id);
       const warning_attach = await query.get_warning_attach(req.query.id);
-      const tools = await query.get_tools(req.query.id);
+      const guide_tools = await query.get_guide_tool(req.query.id);
       const stepsAndTasks = await query.get_steps_and_tasks(req.query.id);
 
       const merged_steps = stepsAndTasks.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ id }) => id === curr.step_id);
         if (duplicate) {
           duplicate.tasks.push({
+            description: curr.task_description,
             id: curr.task_id,
             sequence: curr.task_sequence,
             title: curr.task_title,
@@ -36,11 +38,14 @@ module.exports = app => {
           return acc;
         } else {
           return acc.concat({
+            description: curr.step_description,
+            expected_time: curr.expected_time,
             guide_id: curr.guide_id,
             id: curr.step_id,
             sequence: curr.step_sequence,
             title: curr.step_title,
             tasks: [{
+              description: curr.task_description,
               id: curr.task_id,
               sequence: curr.task_sequence,
               title: curr.task_title,
@@ -60,6 +65,7 @@ module.exports = app => {
             attach: stepAttach.rows,
             hasAttachments: stepAttach.rowCount > 0 ? true : false,
             hasExpectedTime: step.expected_time > 0 ? true : false,
+            newAttach: [],
             tasks: await Promise.all(step.tasks.map(async task => {
               const taskAction = await query.get_task_action(task.id);
               const taskAttach = await query.get_task_attach(task.id);
@@ -67,12 +73,13 @@ module.exports = app => {
                 ...task,
                 actions: taskAction.rows,
                 attach: taskAttach.rows,
-                hasAttachments: taskAttach.rowCount > 0 ? true : false
+                hasAttachments: taskAttach.rowCount > 0 ? true : false,
+                newAttach: []
               };
             }))
           };
         })),
-        tools: tools.rows,
+        selected_tools: guide_tools.rows,
         warning: {
           ...warning.rows[0],
           attach: warning_attach.rows
@@ -176,23 +183,23 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/job', AUTHENTICATE, async (req, res) => {
+  app.post('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
-      const new_job = await query.create_job(req.body);
+      const new_job = await query.create_guide(req.body);
       const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_description);
 
-      req.body.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(new_job.rows[0].id, tool_id, description));
+      req.body.tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_job.rows[0].id, tool_id, title));
 
-      req.body.job_attachments.forEach(async ({ name, type, url }) => {
+      req.body.guide_attachments.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, type);
         const resource = await createResource(name, type, path_to_file);
-        await query.create_job_attach(new_job.rows[0].id, resource.rows[0].id, false);
+        await query.create_guide_attach(new_job.rows[0].id, resource.rows[0].id, name);
       });
 
       req.body.warning_attachments.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, type);
         const resource = await createResource(name, type, path_to_file);
-        await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, false);
+        await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, name);
       });
 
       req.body.steps.forEach(async ({ title, description, sequence, tasks, expected_time, attach }) => {
@@ -200,7 +207,7 @@ module.exports = app => {
         attach.forEach(async ({ name, type, url }) => {
           const path_to_file = createFile(name, url, type);
           const resource = await createResource(name, type, path_to_file);
-          await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
+          await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, name);
         });
         tasks.forEach(async ({ actions, type, title, description, sequence, expected_time, attach }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
@@ -210,63 +217,64 @@ module.exports = app => {
           attach.forEach(async ({ name, type, url }) => {
             const path_to_file = createFile(name, url, type);
             const resource = await createResource(name, type, path_to_file);
-            await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
+            await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, name);
           });
         });
       });
 
       return res.status(201).send('Job successfully created');
     } catch (err) {
+      console.log(err);
       return res.status(400).send(err);
     }
   });
 
-  app.put('/api/job', AUTHENTICATE, async (req, res) => {
+  app.put('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
-      await query.modify_job(req.body);
+      await query.modify_guide(req.body);
       await query.modify_warning(req.body.id, req.body.warning_description);
-      await query.delete_job_attach(req.body.id);
+      await query.delete_guide_attach(req.body.id);
       await query.delete_warning_attach(req.body.warning_id);
       await query.delete_step(req.body.id);
       await query.delete_job_tool(req.body.id);
 
-      req.body.attach.forEach(async ({ resource_id }) => resource_id ? await query.create_job_attach(req.body.id, resource_id, false) : false);
-      req.body.warning_attach.forEach(async ({ resource_id }) => resource_id ? await query.create_warning_attach(req.body.warning_id, resource_id, false) : false);
-      req.body.tools.forEach(async ({ tool_id, description }) => await query.create_job_tool(req.body.id, tool_id, description));
+      req.body.attach.forEach(async ({ resource_id, title }) => await query.create_guide_attach(req.body.id, resource_id, title));
+      req.body.warning_attach.forEach(async ({ resource_id, title }) => await query.create_warning_attach(req.body.warning_id, resource_id, title));
+      req.body.tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(req.body.id, tool_id, title));
 
-      req.body.new_job_attachments.forEach(async ({ name, type, url }) => {
+      req.body.new_guide_attachments.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, type);
         const resource = await createResource(name, type, path_to_file);
-        await query.create_job_attach(req.body.id, resource.rows[0].id, false);
+        await query.create_guide_attach(req.body.id, resource.rows[0].id, name);
       });
 
       req.body.new_warning_attachments.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, type);
         const resource = await createResource(name, type, path_to_file);
-        await query.create_warning_attach(req.body.warning_id, resource.rows[0].id, false);
+        await query.create_warning_attach(req.body.warning_id, resource.rows[0].id, name);
       });
 
       req.body.steps.forEach(async ({ attach, description, expected_time, newAttach, sequence, tasks, title }) => {
         const new_step = await query.create_step(req.body.id, title, description, sequence, expected_time);
-        attach.forEach(async ({ resource_id }) => resource_id ? await query.create_step_attach(new_step.rows[0].id, resource_id, false) : false);
+        attach.forEach(async ({ resource_id, title }) => await query.create_step_attach(new_step.rows[0].id, resource_id, title));
         if (newAttach) {
           newAttach.forEach(async ({ name, type, url }) => {
             const path_to_file = createFile(name, url, type);
             const resource = await createResource(name, type, path_to_file);
-            await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, false);
+            await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, name);
           });
         }
-        tasks.forEach(async ({ actions, attach, description, expected_time, newAttach, sequence, title, type }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
+        tasks.forEach(async ({ actions, attach, description, newAttach, sequence, title, type }) => {
+          const new_task = await query.create_task(new_step.rows[0].id, title, description, sequence, type);
           actions.forEach(async ({ title, description, sequence }) => {
             await query.create_task_action(new_task.rows[0].id, title, description, sequence);
           });
-          attach.forEach(async ({ resource_id }) => resource_id ? await query.create_task_attach(new_task.rows[0].id, resource_id, false) : false);
+          attach.forEach(async ({ resource_id, title }) => await query.create_task_attach(new_task.rows[0].id, resource_id, title));
           if (newAttach) {
             newAttach.forEach(async ({ name, type, url }) => {
               const path_to_file = createFile(name, url, type);
               const resource = await createResource(name, type, path_to_file);
-              await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, false);
+              await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, name);
             });
           }
         });
@@ -274,6 +282,7 @@ module.exports = app => {
 
       return res.status(200).send('Job successfully modified');
     } catch (err) {
+      console.log(err);
       return res.status(400).send(err);
     }
   });
@@ -282,7 +291,7 @@ module.exports = app => {
     const { id } = req.body.data;
 
     try {
-      await query.delete_job(id);
+      await query.delete_guide(id);
       return res.status(200).send('Job successfully deleted');
     } catch (err) {
       return res.status(400).send(err);

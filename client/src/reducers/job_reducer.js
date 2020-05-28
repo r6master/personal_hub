@@ -99,7 +99,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          [payload.type === 'VIEW' ? 'newJobAttachments' : 'attach']: payload.fileList
+          [payload.type === 'VIEW' ? 'newGuideAttachments' : 'attach']: payload.fileList
         },
         is_modifying_job: true
       };
@@ -126,12 +126,14 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
               attach: [],
               description: '',
               expected_time: 0,
+              hasAttachments: false,
+              hasExpectedTime: false,
               newAttach: [],
-              step_sequence: payload + 2,
-              step_title: '',
+              sequence: payload + 2,
+              title: '',
               tasks: []
             },
-            ...state.data.steps.map(step => ({ ...step, step_sequence: step.step_sequence + 1 })).slice(payload + 1)
+            ...state.data.steps.map(step => ({ ...step, sequence: step.sequence + 1 })).slice(payload + 1)
           ]
         },
         is_modifying_steps: true
@@ -363,7 +365,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           selected_tools: state.data.selected_tools.map((tool, i) => i === payload.index
             ? {
               ...tool,
-              description: payload.value
+              title: payload.value
             }
             : tool)
         },

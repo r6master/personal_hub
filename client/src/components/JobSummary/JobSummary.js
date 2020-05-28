@@ -67,11 +67,11 @@ class JobSummary extends Component {
   }
 
   renderSelectedTools(tools) {
-    return tools.map(({ title, type, url }, index) => (
+    return tools.map(({ resource_url, title, tool_type }, index) => (
       <div key={index}>
-        <p>{title}</p>
+        <p>{tool_type}</p>
         <div className={styles.ToolRow}>
-          <ToolImage resource_url={url} tools={tools.length} />
+          <ToolImage resource_url={resource_url} tools={tools.length} />
           <DebounceInput
             className={`ant-input ${styles.SelectedToolsInput}`}
             debounceTimeout={300}
@@ -95,30 +95,24 @@ class JobSummary extends Component {
   }
 
   renderSelectedFiles() {
-    return this.props.job.data.attach.map(({ title, type, url }) => {
-      if (url) {
-        return (
-          <div className={styles.AttachListItem} key={url}>
-            <div className={styles.AttachListItemInner}>
-              <Attach
-                type={type}
-                url={`/resource/${type}/${url}`}
-              />
-              <p>{title}</p>
-            </div>
-            {this.props.isModifying && (
-              <Icon
-                className={styles.AttachRemoveIcon}
-                type='delete'
-                onClick={() => this.props.changeJobAttach(this.props.job.data.attach.filter(({ uid }) => uid !== url))}
-              />
-            )}
-          </div>
-        );
-      }
-
-      return null;
-    });
+    return this.props.job.data.attach.map(({ title, type, url }) => (
+      <div className={styles.AttachListItem} key={url}>
+        <div className={styles.AttachListItemInner}>
+          <Attach
+            type={type}
+            url={`/resource/${url}`}
+          />
+          <p>{title}</p>
+        </div>
+        {this.props.isModifying && (
+          <Icon
+            className={styles.AttachRemoveIcon}
+            type='delete'
+            onClick={() => this.props.changeJobAttach(this.props.job.data.attach.filter(attach => attach.url !== url))}
+          />
+        )}
+      </div>
+    ));
   }
 
   renderSelectedWarningFiles() {
@@ -127,7 +121,7 @@ class JobSummary extends Component {
         <div className={styles.AttachListItemInner}>
           <Attach
             type={type}
-            url={`/resource/${type}/${url}`}
+            url={`/resource/${url}`}
           />
           <p>{title}</p>
         </div>
@@ -135,7 +129,7 @@ class JobSummary extends Component {
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
-            onClick={() => this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== url))}
+            onClick={() => this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(attach => attach.url !== url))}
           />
         )}
       </div>
@@ -180,12 +174,12 @@ class JobSummary extends Component {
                   multiple
                   action='/api/job'
                   beforeUpload={() => false}
-                  fileList={this.props.mode === 'VIEW' ? data.newJobAttachments : data.attach}
+                  fileList={this.props.mode === 'VIEW' ? data.newGuideAttachments : data.attach}
                   listType='picture'
                   onChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
                   onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
                   onRemove={file => {
-                    const fileList = this.props.mode === 'VIEW' ? data.newJobAttachments : data.attach;
+                    const fileList = this.props.mode === 'VIEW' ? data.newGuideAttachments : data.attach;
                     this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
                   }}
                   previewFile={file => this.onFilePreview(file)}
@@ -250,10 +244,10 @@ class JobSummary extends Component {
                     value={data.tools && data.tools.map(({ tool_id }) => tool_id)}
                     onSelect={(value, option) => {
                       this.props.selectTools({
-                        description: option.key,
                         resource_url: option.props.resourceurl,
-                        title: option.props.tooltype,
-                        tool_id: value
+                        title: option.key,
+                        tool_id: value,
+                        tool_type: option.props.tooltype
                       });
                     }}
                   >
@@ -268,15 +262,15 @@ class JobSummary extends Component {
                     size='small'
                     type='primary'
                     onClick={() => this.props.selectTools({
-                      description: '',
-                      resource_url: 'etc.png',
-                      title: 'etc',
+                      resource_url: '/image/etc/etc.png',
+                      title: '',
                       tool_id: null,
+                      tool_type: 'etc'
                     })}
                   />
                 </div>
                 <div className={styles.SelectedToolsContainer}>
-                  {data.tools && this.renderSelectedTools(data.tools)}
+                  {data.selected_tools && this.renderSelectedTools(data.selected_tools)}
                 </div>
               </Form.Item>
             </Card>

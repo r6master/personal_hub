@@ -32,7 +32,7 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
-    // this.props.fetchTools();
+    this.props.fetchTools();
 
     if (currentJob.payload.id) {
       this.setState({ jobNotFound: false });
@@ -56,9 +56,8 @@ class JobView extends Component {
     const {
       attach,
       description,
-      newJobAttachments,
+      newGuideAttachments,
       privacy_level,
-      report_type,
       selected_tools,
       steps,
       title,
@@ -87,15 +86,15 @@ class JobView extends Component {
       company_id,
       description,
       privacy_level,
-      report_type,
       title,
       type,
       warning_attach,
       warning_description,
       creator_id: id,
       id: this.props.match.params.id,
-      new_job_attachments: newJobAttachments
-        ? await Promise.all(newJobAttachments.map(async ({ name, originFileObj, type }) => ({
+      is_assignable: false,
+      new_guide_attachments: newGuideAttachments
+        ? await Promise.all(newGuideAttachments.map(async ({ name, originFileObj, type }) => ({
           name,
           type,
           url: await getBase64Async(originFileObj)
@@ -124,14 +123,14 @@ class JobView extends Component {
           })))
         })))
       }))),
-      time_updated: new Date().toUTCString(),
+      time_created: new Date().toUTCString(),
       tools: selected_tools,
-      version: 0.1,
       warning_id: this.props.job.data.warning.id
     };
 
     try {
-      await axios.put('/api/job', formData, authorizeRequest());
+      console.log(formData)
+      await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
       this.onCancelModify();
       this.props.fetchJobData(this.props.match.params.id);

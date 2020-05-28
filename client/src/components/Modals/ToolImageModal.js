@@ -10,7 +10,7 @@ const ToolImageModal = props => (
   >
     <img
       alt='tools'
-      src={`/resource/image/${props.resource_url}`}
+      src={`/resource/${props.resource_url}`}
       style={{ width: '100%' }}
     />
   </Modal>
