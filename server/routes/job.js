@@ -24,61 +24,54 @@ module.exports = app => {
       const tools = await query.get_tools(req.query.id);
       const stepsAndTasks = await query.get_steps_and_tasks(req.query.id);
 
-      // const merged_steps = stepsAndTasks.rows.reduce((acc, curr) => {
-      //   const duplicate = acc.find(({ id }) => id === curr.step_id);
-      //   if (duplicate) {
-      //     duplicate.tasks.push({
-      //       id: curr.task_id,
-      //       sequence: curr.task_sequence,
-      //       title: curr.task_title
-      //     });
-      //     return acc;
-      //   } else {
-      //     return acc.concat({
-      //       guide_id: curr.guide_id,
-      //       hasAttachments: false,
-      //       hasExpectedTime: false,
-      //       id: curr.step_id,
-      //       sequence: curr.step_sequence,
-      //       title: curr.step_title,
-      //       tasks: [{
-      //         id: curr.task_id,
-      //         sequence: curr.task_sequence,
-      //         title: curr.task_title
-      //       }]
-      //     });
-      //   }
-      // }, []);
-
-      // const stepsAndTasksDetail = await Promise.all(merged_steps.map(async step => {
-      //   const stepAttach = await query.get_step_attach(step.id);
-      //   return {
-      //     ...step,
-      //     attach: stepAttach.rows,
-      //     tasks: await Promise.all(step.tasks.map(async task => {
-      //       const taskAttach = await query.get_task_attach(task.id);
-      //       const taskAction = await query.get_task_action(task.id);
-      //       return {
-      //         ...task,
-      //         attach: taskAttach.rows,
-      //         actions: taskAction.rows
-      //       }
-      //     }))
-      //   }
-      // }));
-
-      // const stepsAndTasksDetail = await Promise.all(merged_steps.map(async step => {
-      //   const stepDetail = await query.get_step_detail(step.id);
-      //   console.log(stepDetail.rows)
-      //   return {
-      //     ...step
-      //   }
-      // }));
+      const merged_steps = stepsAndTasks.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ id }) => id === curr.step_id);
+        if (duplicate) {
+          duplicate.tasks.push({
+            id: curr.task_id,
+            sequence: curr.task_sequence,
+            title: curr.task_title,
+            type: curr.task_type
+          });
+          return acc;
+        } else {
+          return acc.concat({
+            guide_id: curr.guide_id,
+            id: curr.step_id,
+            sequence: curr.step_sequence,
+            title: curr.step_title,
+            tasks: [{
+              id: curr.task_id,
+              sequence: curr.task_sequence,
+              title: curr.task_title,
+              type: curr.task_type
+            }]
+          });
+        }
+      }, []);
 
       const data = {
         ...guide.rows[0],
         attach: guide_attach.rows,
-        steps: stepsAndTasksDetail,
+        steps: await Promise.all(merged_steps.map(async step => {
+          const stepAttach = await query.get_step_attach(step.id);
+          return {
+            ...step,
+            attach: stepAttach.rows,
+            hasAttachments: stepAttach.rowCount > 0 ? true : false,
+            hasExpectedTime: step.expected_time > 0 ? true : false,
+            tasks: await Promise.all(step.tasks.map(async task => {
+              const taskAction = await query.get_task_action(task.id);
+              const taskAttach = await query.get_task_attach(task.id);
+              return {
+                ...task,
+                actions: taskAction.rows,
+                attach: taskAttach.rows,
+                hasAttachments: taskAttach.rowCount > 0 ? true : false
+              };
+            }))
+          };
+        })),
         tools: tools.rows,
         warning: {
           ...warning.rows[0],

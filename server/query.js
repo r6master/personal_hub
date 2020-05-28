@@ -129,7 +129,7 @@ const query = {
     SELECT 
     GD.id AS guide_id,
     ST.id AS step_id, ST.title AS step_title,
-    TK.id AS task_id, TK.title AS task_title,
+    TK.id AS task_id, TK.title AS task_title, TK.type AS task_type,
     ST.sequence AS Step_sequence, TK.sequence AS task_sequence
     FROM guide AS GD
     JOIN step AS ST
@@ -172,8 +172,22 @@ const query = {
     WHERE ST.id = $1
     ORDER BY TK.sequence, TA.sequence
   `, [step_id]),
-  get_step_attach: step_id => pool.query('SELECT id, step_id, resource_id, title FROM step_attach WHERE step_id = $1', [step_id]),
-  get_task_attach: task_id => pool.query('SELECT id, task_id, resource_id, title FROM task_attach WHERE task_id = $1', [task_id]),
+  get_step_attach: step_id => pool.query(`
+    SELECT ATT.step_id, RS.title AS attach_title, RS.type AS attach_type,
+    RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
+    FROM step_attach AS ATT
+    INNER JOIN resource AS RS
+    ON ATT.id = RS.id
+    WHERE ATT.step_id = $1
+  `, [step_id]),
+  get_task_attach: task_id => pool.query(`
+    SELECT ATT.task_id, RS.title AS attach_title, RS.type AS attach_type,
+    RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
+    FROM task_attach AS ATT
+    INNER JOIN resource AS RS
+    ON ATT.id = RS.id
+    WHERE ATT.task_id = $1;
+  `, [task_id]),
   get_task_action: task_id => pool.query('SELECT id, task_id, title, description, sequence FROM task_action WHERE task_id = $1', [task_id]),
   get_user_by_value: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
   create_user: (email, password, first_name, last_name, profile_pic) => pool.query('INSERT INTO users (email, password, first_name, last_name, profile_pic) VALUES ($1, $2, $3, $4, $5) RETURNING *', [email, password, first_name, last_name, profile_pic]),

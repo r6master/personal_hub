@@ -241,13 +241,13 @@ class TaskDetail extends Component {
             this.props.changeTaskInput('hasAttachments', true, this.props.taskSequence, this.props.stepSequence);
           }}
         />
-        {/* <Button
+        <Button
           disabled={this.props.hasAttachments}
           icon='check'
           shape='circle'
           size='small'
           onClick={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
-        /> */}
+        />
         <Button
           disabled={this.props.taskType !== 'NONE'}
           icon='select'
@@ -344,7 +344,7 @@ class TaskDetail extends Component {
             />
           </Form.Item>
           {this.props.hasAttachments && this.renderUpload()}
-          {/* {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()} */}
+          {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
         </Card>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
           && (this.props.mode === 'CREATE' || this.props.isModifying))
