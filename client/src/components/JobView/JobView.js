@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Button, Form, Menu, Result, notification } from 'antd';
 import axios from 'axios';
-import { addStep, fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import JobSummary from '../JobSummary';
@@ -32,7 +32,7 @@ class JobView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentJob = await this.props.fetchJobData(this.props.match.params.id);
-    this.props.fetchTools();
+    // this.props.fetchTools();
 
     if (currentJob.payload.id) {
       this.setState({ jobNotFound: false });
@@ -260,6 +260,6 @@ function mapStateToProps({ job }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'job-modify' })
 )(JobView);

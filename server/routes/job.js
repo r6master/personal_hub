@@ -17,8 +17,76 @@ module.exports = app => {
 
   app.get('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
-      const data = await query.get_guide_detail(req.query.id);
-      return res.status(200).send(data.rows[0]);
+      const guide = await query.get_guide_detail(req.query.id);
+      const guide_attach = await query.get_guide_attach(req.query.id);
+      const warning = await query.get_warning(req.query.id);
+      const warning_attach = await query.get_warning_attach(req.query.id);
+      const tools = await query.get_tools(req.query.id);
+      const stepsAndTasks = await query.get_steps_and_tasks(req.query.id);
+
+      // const merged_steps = stepsAndTasks.rows.reduce((acc, curr) => {
+      //   const duplicate = acc.find(({ id }) => id === curr.step_id);
+      //   if (duplicate) {
+      //     duplicate.tasks.push({
+      //       id: curr.task_id,
+      //       sequence: curr.task_sequence,
+      //       title: curr.task_title
+      //     });
+      //     return acc;
+      //   } else {
+      //     return acc.concat({
+      //       guide_id: curr.guide_id,
+      //       hasAttachments: false,
+      //       hasExpectedTime: false,
+      //       id: curr.step_id,
+      //       sequence: curr.step_sequence,
+      //       title: curr.step_title,
+      //       tasks: [{
+      //         id: curr.task_id,
+      //         sequence: curr.task_sequence,
+      //         title: curr.task_title
+      //       }]
+      //     });
+      //   }
+      // }, []);
+
+      // const stepsAndTasksDetail = await Promise.all(merged_steps.map(async step => {
+      //   const stepAttach = await query.get_step_attach(step.id);
+      //   return {
+      //     ...step,
+      //     attach: stepAttach.rows,
+      //     tasks: await Promise.all(step.tasks.map(async task => {
+      //       const taskAttach = await query.get_task_attach(task.id);
+      //       const taskAction = await query.get_task_action(task.id);
+      //       return {
+      //         ...task,
+      //         attach: taskAttach.rows,
+      //         actions: taskAction.rows
+      //       }
+      //     }))
+      //   }
+      // }));
+
+      // const stepsAndTasksDetail = await Promise.all(merged_steps.map(async step => {
+      //   const stepDetail = await query.get_step_detail(step.id);
+      //   console.log(stepDetail.rows)
+      //   return {
+      //     ...step
+      //   }
+      // }));
+
+      const data = {
+        ...guide.rows[0],
+        attach: guide_attach.rows,
+        steps: stepsAndTasksDetail,
+        tools: tools.rows,
+        warning: {
+          ...warning.rows[0],
+          attach: warning_attach.rows
+        }
+      };
+
+      return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);
     }

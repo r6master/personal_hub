@@ -22,40 +22,42 @@ class Attach extends Component {
   }
 
   renderPreview() {
-    if (this.props.type.includes('image')) {
-      return (
-        <img
-          alt='attachment'
-          className={styles.Attach}
-          src={this.props.url}
-          width={48}
-          onClick={() => this.setState({ isVisible: true })}
-        />
-      );
-    }
+    if (this.props.type) {
+      if (this.props.type.includes('image')) {
+        return (
+          <img
+            alt='attachment'
+            className={styles.Attach}
+            src={this.props.url}
+            width={48}
+            onClick={() => this.setState({ isVisible: true })}
+          />
+        );
+      }
 
-    if (this.props.type.includes('video')) {
-      return (
-        <img
-          alt='video-preview'
-          className={styles.Attach}
-          src='/icon/video.png'
-          width={48}
-          onClick={() => this.setState({ isVisible: true })}
-        />
-      );
-    }
+      if (this.props.type.includes('video')) {
+        return (
+          <img
+            alt='video-preview'
+            className={styles.Attach}
+            src='/icon/video.png'
+            width={48}
+            onClick={() => this.setState({ isVisible: true })}
+          />
+        );
+      }
 
-    if (this.props.type.includes('pdf')) {
-      return (
-        <img
-          alt='pdf-preview'
-          className={styles.Attach}
-          src='/icon/pdf.png'
-          width={48}
-          onClick={() => this.setState({ isVisible: true })}
-        />
-      );
+      if (this.props.type.includes('pdf')) {
+        return (
+          <img
+            alt='pdf-preview'
+            className={styles.Attach}
+            src='/icon/pdf.png'
+            width={48}
+            onClick={() => this.setState({ isVisible: true })}
+          />
+        );
+      }
     }
   }
 

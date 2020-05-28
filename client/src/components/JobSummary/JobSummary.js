@@ -67,17 +67,17 @@ class JobSummary extends Component {
   }
 
   renderSelectedTools(tools) {
-    return tools.map(({ description, resource_url, title }, index) => (
+    return tools.map(({ title, type, url }, index) => (
       <div key={index}>
         <p>{title}</p>
         <div className={styles.ToolRow}>
-          <ToolImage resource_url={resource_url} tools={tools.length} />
+          <ToolImage resource_url={url} tools={tools.length} />
           <DebounceInput
             className={`ant-input ${styles.SelectedToolsInput}`}
             debounceTimeout={300}
             disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
             onChange={e => this.props.changeToolsInput(index, e.target.value)}
-            value={description}
+            value={title}
           />
           <Button
             ghost
@@ -95,22 +95,22 @@ class JobSummary extends Component {
   }
 
   renderSelectedFiles() {
-    return this.props.job.data.attach.map(({ attach_title, attach_type, attach_url }) => {
-      if (attach_url) {
+    return this.props.job.data.attach.map(({ title, type, url }) => {
+      if (url) {
         return (
-          <div className={styles.AttachListItem} key={attach_url}>
+          <div className={styles.AttachListItem} key={url}>
             <div className={styles.AttachListItemInner}>
               <Attach
-                type={attach_type}
-                url={`/resource/${attach_type}/${attach_url}`}
+                type={type}
+                url={`/resource/${type}/${url}`}
               />
-              <p>{attach_title}</p>
+              <p>{title}</p>
             </div>
             {this.props.isModifying && (
               <Icon
                 className={styles.AttachRemoveIcon}
                 type='delete'
-                onClick={() => this.props.changeJobAttach(this.props.job.data.attach.filter(({ uid }) => uid !== attach_url))}
+                onClick={() => this.props.changeJobAttach(this.props.job.data.attach.filter(({ uid }) => uid !== url))}
               />
             )}
           </div>
@@ -122,20 +122,20 @@ class JobSummary extends Component {
   }
 
   renderSelectedWarningFiles() {
-    return this.props.job.data.warning.attach.map(({ attach_title, attach_type, attach_url }) => (
-      <div className={styles.AttachListItem} key={attach_url}>
+    return this.props.job.data.warning.attach.map(({ title, type, url }) => (
+      <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
           <Attach
-            type={attach_type}
-            url={`/resource/${attach_type}/${attach_url}`}
+            type={type}
+            url={`/resource/${type}/${url}`}
           />
-          <p>{attach_title}</p>
+          <p>{title}</p>
         </div>
         {this.props.isModifying && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
-            onClick={() => this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== attach_url))}
+            onClick={() => this.props.changeWarningAttach(this.props.job.data.warning.attach.filter(({ uid }) => uid !== url))}
           />
         )}
       </div>
@@ -276,7 +276,7 @@ class JobSummary extends Component {
                   />
                 </div>
                 <div className={styles.SelectedToolsContainer}>
-                  {data.selected_tools && this.renderSelectedTools(data.selected_tools)}
+                  {data.tools && this.renderSelectedTools(data.tools)}
                 </div>
               </Form.Item>
             </Card>

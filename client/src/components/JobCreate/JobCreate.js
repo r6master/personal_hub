@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, notification } from 'antd';
-import { addStep, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
@@ -176,6 +176,6 @@ function mapStateToProps({ current_user, job, tools }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { addStep, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'job-create' })
 )(JobCreate);

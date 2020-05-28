@@ -81,6 +81,100 @@ const query = {
     WHERE GD.id = $1
     AND GH2.id IS NULL
 `, [guide_id]),
+  get_guide_attach: guide_id => pool.query(`
+    SELECT 
+    GD.id AS guide_id,
+    ATT.title, 
+    RS.type, 
+    RS.url
+    FROM guide AS GD
+    LEFT OUTER JOIN guide_attach AS ATT
+      ON GD.id = ATT.guide_id
+    LEFT OUTER JOIN resource AS RS
+      ON ATT.resource_id = RS.id
+    WHERE GD.id = $1
+  `, [guide_id]),
+  get_warning: guide_id => pool.query('SELECT guide_id, description FROM warning WHERE guide_id = $1', [guide_id]),
+  get_warning_attach: guide_id => pool.query(`
+    SELECT 
+    GD.id AS guide_id,
+    ATT.title, 
+    RS.type, 
+    RS.url
+    FROM guide AS GD
+    LEFT OUTER JOIN warning AS WN
+      ON GD.id = WN.guide_id
+    LEFT OUTER JOIN warning_attach AS ATT
+      ON WN.id = ATT.warning_id
+    LEFT OUTER JOIN resource AS RS
+      ON ATT.resource_id = RS.id
+    WHERE GD.id = $1
+  `, [guide_id]),
+  get_tools: guide_id => pool.query(`
+    SELECT 
+    GD.id AS guide_id,
+    CASE WHEN GT.title IS NOT NULL THEN GT.title ELSE TL.title END AS title,
+    RS.type, 
+    RS.url
+    FROM guide AS GD
+    LEFT OUTER JOIN guide_tool GT
+      ON GD.id = GT.guide_id
+    LEFT OUTER JOIN tool AS TL
+      ON GT.tool_id = TL.id
+    LEFT OUTER JOIN resource AS RS
+      ON TL.resource_id = RS.id
+    WHERE GD.id = $1
+  `, [guide_id]),
+  get_steps_and_tasks: guide_id => pool.query(`
+    SELECT 
+    GD.id AS guide_id,
+    ST.id AS step_id, ST.title AS step_title,
+    TK.id AS task_id, TK.title AS task_title,
+    ST.sequence AS Step_sequence, TK.sequence AS task_sequence
+    FROM guide AS GD
+    JOIN step AS ST
+      ON GD.id = ST.guide_id
+    JOIN task AS TK
+      ON ST.id = TK.step_id
+    WHERE GD.id = $1
+    ORDER BY ST.sequence, TK.sequence
+  `, [guide_id]),
+  get_step_detail: step_id => pool.query(`
+    SELECT 
+    ST.id AS step_id, ST.title, ST.description, ST.expected_time,
+    ATT.title AS attach_title,
+    RS.type AS attach_type,
+    RS.url AS attach_url
+    FROM step AS ST
+    LEFT OUTER JOIN step_attach AS ATT
+      ON ST.id = ATT.step_id
+    LEFT OUTER JOIN resource AS RS
+      ON ATT.resource_id = RS.id
+    WHERE ST.id = $1
+  `, [step_id]),
+  get_task_detail: step_id => pool.query(`
+    SELECT 
+    ST.id AS step_id,
+    TK.id AS task_id, TK.title, TK.description, TK.type,
+    TA.title AS action_title, TA.description AS action_description,
+    ATT.title,
+    RS.type, 
+    RS.url
+    FROM step AS ST
+    JOIN task AS TK
+      ON ST.id = TK.step_id
+    LEFT OUTER JOIN task_action AS TA
+      ON TK.id = TA.task_id
+    LEFT OUTER JOIN step_attach AS ATT
+      ON TK.id = ATT.step_id
+    LEFT OUTER JOIN resource AS RS
+      ON ATT.resource_id = RS.id
+    WHERE ST.id = $1
+    ORDER BY TK.sequence, TA.sequence
+  `, [step_id]),
+  get_step_attach: step_id => pool.query('SELECT id, step_id, resource_id, title FROM step_attach WHERE step_id = $1', [step_id]),
+  get_task_attach: task_id => pool.query('SELECT id, task_id, resource_id, title FROM task_attach WHERE task_id = $1', [task_id]),
+  get_task_action: task_id => pool.query('SELECT id, task_id, title, description, sequence FROM task_action WHERE task_id = $1', [task_id]),
   get_user_by_value: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
   create_user: (email, password, first_name, last_name, profile_pic) => pool.query('INSERT INTO users (email, password, first_name, last_name, profile_pic) VALUES ($1, $2, $3, $4, $5) RETURNING *', [email, password, first_name, last_name, profile_pic]),
   update_profile_pic: (id, profile_pic) => pool.query('UPDATE users SET profile_pic = $2 WHERE id = $1', [id, profile_pic]),
@@ -284,18 +378,18 @@ const query = {
   //   WHERE JB.id = $1
   // `, [id]),
   // get_step_detail: id => job_manager_pool.query(`
-  //   SELECT ST.id, ST.title, ST.description, ST.expected_time, ST.sequence, SR.*
-  //   FROM step AS ST
-  //   LEFT OUTER JOIN (
-  //     SELECT ATT.step_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
-  //       RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
-  //     FROM step_attach AS ATT
-  //     INNER JOIN resource AS RS
-  //     ON ATT.content_id = RS.id
-  //   ) AS SR
-  //   ON ST.id = SR.step_id
-  //   WHERE ST.job_id = $1--$1
-  //   ORDER BY ST.sequence
+  // SELECT ST.id, ST.title, ST.description, ST.expected_time, ST.sequence, SR.*
+  // FROM step AS ST
+  // LEFT OUTER JOIN (
+  //   SELECT ATT.step_id, ATT.is_show AS is_show_attach, RS.title AS attach_title, RS.type AS attach_type,
+  //     RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
+  //   FROM step_attach AS ATT
+  //   INNER JOIN resource AS RS
+  //   ON ATT.content_id = RS.id
+  // ) AS SR
+  // ON ST.id = SR.step_id
+  // WHERE ST.job_id = $1--$1
+  // ORDER BY ST.sequence
   // `, [id]),
   // get_task_detail: () => job_manager_pool.query(`
   //   SELECT TA.id, TA.step_id, TA.type, TA.title, TA.description, TA.expected_time, TA.sequence, TR.*
