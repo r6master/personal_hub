@@ -25,22 +25,7 @@
   width: 0.3em;
 }
 
-/* .is-dragging.ant-collapse-item .ant-collapse-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  line-height: 22px;
-  border-radius: 0 0 4px 4px;
-  height: 46px;
-}
-
-.is-dragging .dragging-header {
-  position: absolute;
-  margin-left: 23px;
-} */
-
-.ant-input-disabled, 
+.ant-input[disabled], 
 .ant-input-number-disabled,
 .ant-radio-wrapper-disabled span,
 .ant-select-disabled, .ant-select-selection__choice {

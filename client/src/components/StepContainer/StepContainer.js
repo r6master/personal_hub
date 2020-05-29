@@ -4,13 +4,14 @@ import { SortableContainer } from 'react-sortable-hoc';
 import { Button, Col, Row } from 'antd';
 import StepDetail from './StepDetail';
 import StepListItem from './StepListItem';
-import { addStep, selectStep, selectToolbar } from '../../actions';
+import { addStep, selectStep, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
   componentDidMount() {
     if (this.props.job.data.steps.length > 0) {
       this.props.selectStep(1, 0);
+      this.props.selectTask(1, '', '');
       this.props.selectToolbar('list-step-1');
     }
   }
@@ -91,4 +92,4 @@ function mapStateToProps({ job, selected_step, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addStep, selectStep, selectToolbar })(SortableContainer(StepContainer));
+export default connect(mapStateToProps, { addStep, selectStep, selectTask, selectToolbar })(SortableContainer(StepContainer));
