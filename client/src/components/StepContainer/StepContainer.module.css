@@ -195,3 +195,7 @@
   display: flex;
   flex-wrap: wrap;
 }
+
+.ToolBtn {
+  margin: 0.2em 0;
+}

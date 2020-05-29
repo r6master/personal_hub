@@ -15,6 +15,7 @@ class StepListItem extends Component {
     return (
       <div className={styles.Toolbar}>
         <Button
+          className={styles.ToolBtn}
           icon='plus'
           shape='circle'
           size='small'
@@ -27,6 +28,7 @@ class StepListItem extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           icon='minus'
           shape='circle'
           size='small'
@@ -39,6 +41,7 @@ class StepListItem extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.tasks.length > 0}
           icon='cluster'
           shape='circle'

@@ -186,6 +186,7 @@ class StepDetail extends Component {
     return (
       <div className={styles.Toolbar}>
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.hasExpectedTime || this.props.expectedTime > 0}
           icon='clock-circle'
           shape='circle'
@@ -193,6 +194,7 @@ class StepDetail extends Component {
           onClick={() => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.hasAttachments || this.props.attach.length > 0}
           icon='paper-clip'
           shape='circle'
@@ -200,6 +202,7 @@ class StepDetail extends Component {
           onClick={() => this.props.changeStepInput('hasAttachments', true, this.props.stepSequence)}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.tasks.length > 0}
           icon='cluster'
           shape='circle'

@@ -9,6 +9,7 @@ class TaskListItem extends Component {
     return (
       <div className={styles.Toolbar}>
         <Button
+          className={styles.ToolBtn}
           icon='plus'
           shape='circle'
           size='small'
@@ -20,6 +21,7 @@ class TaskListItem extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           icon='minus'
           shape='circle'
           size='small'

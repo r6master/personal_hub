@@ -210,6 +210,7 @@ class TaskDetail extends Component {
     return (
       <div className={styles.Toolbar}>
         <Button
+          className={styles.ToolBtn}
           icon='plus'
           shape='circle'
           size='small'
@@ -221,6 +222,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           icon='minus'
           shape='circle'
           size='small'
@@ -232,6 +234,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.hasAttachments || this.props.attach.length > 0}
           icon='paper-clip'
           shape='circle'
@@ -242,6 +245,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.taskType !== 'NONE'}
           icon='select'
           shape='circle'
@@ -253,6 +257,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.taskType !== 'NONE'}
           icon='check-square'
           shape='circle'
@@ -264,6 +269,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.taskType !== 'NONE'}
           icon='font-size'
           shape='circle'
@@ -275,6 +281,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.taskType !== 'NONE'}
           icon='picture'
           shape='circle'
@@ -286,6 +293,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
+          className={styles.ToolBtn}
           disabled={this.props.taskType !== 'NONE'}
           icon='video-camera'
           shape='circle'
