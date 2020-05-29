@@ -11,12 +11,6 @@ class Attach extends Component {
     this.handleOnCancel = this.handleOnCancel.bind(this);
   }
 
-  shouldComponentUpdate(nextProps, nextState) {
-    if (this.state.isVisible !== nextState.isVisible) return true;
-    else if (this.props.url !== nextProps.url) return true;
-    else return false;
-  }
-
   handleOnCancel() {
     this.setState({ isVisible: false });
   }
