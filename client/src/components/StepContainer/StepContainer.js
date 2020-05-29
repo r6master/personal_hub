@@ -55,29 +55,27 @@ class StepContainer extends Component {
           )}
         </Col>
         <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
-          {data.steps.length > 0 && (
-            <div className={styles.StepDetailContainer}>
-              {data.steps
-                .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
-                .map(({ attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, index) => (
-                  <StepDetail
-                    attach={attach}
-                    description={description}
-                    expectedTime={expected_time}
-                    hasAttachments={hasAttachments}
-                    hasExpectedTime={hasExpectedTime}
-                    isModifying={this.props.isModifying}
-                    key={sequence}
-                    mode={this.props.mode}
-                    newAttach={newAttach}
-                    stepIndex={index}
-                    stepSequence={sequence}
-                    tasks={tasks}
-                    title={title}
-                  />
-                ))}
-            </div>
-          )}
+          <div className={styles.StepDetailContainer}>
+            {data.steps
+              .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
+              .map(({ attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, index) => (
+                <StepDetail
+                  attach={attach}
+                  description={description}
+                  expectedTime={expected_time}
+                  hasAttachments={hasAttachments}
+                  hasExpectedTime={hasExpectedTime}
+                  isModifying={this.props.isModifying}
+                  key={sequence}
+                  mode={this.props.mode}
+                  newAttach={newAttach}
+                  stepIndex={index}
+                  stepSequence={sequence}
+                  tasks={tasks}
+                  title={title}
+                />
+              ))}
+          </div>
         </Col>
       </Row>
     );
