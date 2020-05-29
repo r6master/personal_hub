@@ -356,10 +356,18 @@ const query = {
     SELECT
     GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level,
     US.first_name, US.last_name,
-    GH.version, GH.time_updated
+    GH.version, GH.time_updated,
+    ST.guide_time, ST.step_count
     FROM guide AS GD
     JOIN users AS US
       ON GD.creator_id = US.id
+    LEFT OUTER JOIN (
+      SELECT max(guide_id) AS guide_id, count(id) AS step_count, sum(expected_time) AS guide_time
+      FROM step
+      WHERE guide_id = $1--$1
+      GROUP BY guide_id
+    ) AS ST
+      ON GD.id = ST.guide_id
     LEFT OUTER JOIN guide_history AS GH
       ON GD.id = GH.guide_id
     LEFT OUTER JOIN guide_history AS GH2
@@ -457,7 +465,7 @@ const query = {
     RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
     FROM step_attach AS ATT
     INNER JOIN resource AS RS
-    ON ATT.id = RS.id
+    ON ATT.resource_id = RS.id
     WHERE ATT.step_id = $1
   `, [step_id]),
   get_task_attach: task_id => pool.query(`
@@ -465,7 +473,7 @@ const query = {
     RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
     FROM task_attach AS ATT
     INNER JOIN resource AS RS
-    ON ATT.id = RS.id
+    ON ATT.resource_id = RS.id
     WHERE ATT.task_id = $1;
   `, [task_id]),
   get_task_action: task_id => pool.query('SELECT id, task_id, title, description, sequence FROM task_action WHERE task_id = $1', [task_id]),

@@ -55,7 +55,7 @@ class StepDetail extends Component {
         <div className={styles.AttachListItemInner}>
           <Attach
             type={attach_type}
-            url={`/resource/${attach_type}/${attach_url}`}
+            url={`/resource/${attach_url}`}
           />
           <p>{attach_title}</p>
         </div>
@@ -64,7 +64,7 @@ class StepDetail extends Component {
             className={styles.AttachRemoveIcon}
             type='delete'
             onClick={() => {
-              const newAttach = this.props.attach.filter(({ uid }) => uid !== attach_url);
+              const newAttach = this.props.attach.filter(file => file.attach_url !== attach_url);
               this.props.changeStepAttach(newAttach, this.props.stepSequence);
             }}
           />

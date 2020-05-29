@@ -164,7 +164,7 @@ class JobSummary extends Component {
                 />
               </Form.Item>
               <Form.Item className={styles.FormItem} label={<span><Icon type='clock-circle' /> Estimated Time</span>}>
-                {data.job_time} min
+                {data.guide_time} min
               </Form.Item>
               <Form.Item className={styles.FormItem} label={<span><Icon type='unordered-list' /> Total Steps</span>}>
                 {data.step_count}
