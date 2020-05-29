@@ -186,14 +186,14 @@ class StepDetail extends Component {
     return (
       <div className={styles.Toolbar}>
         <Button
-          disabled={this.props.hasExpectedTime}
+          disabled={this.props.hasExpectedTime || this.props.expectedTime > 0}
           icon='clock-circle'
           shape='circle'
           size='small'
           onClick={() => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)}
         />
         <Button
-          disabled={this.props.hasAttachments}
+          disabled={this.props.hasAttachments || this.props.attach.length > 0}
           icon='paper-clip'
           shape='circle'
           size='small'
@@ -240,8 +240,8 @@ class StepDetail extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          {this.props.hasExpectedTime && this.renderExpectedTime()}
-          {this.props.hasAttachments && this.renderUpload()}
+          {(this.props.hasExpectedTime || this.props.expectedTime > 0) && this.renderExpectedTime()}
+          {(this.props.hasAttachments || this.props.attach.length > 0) && this.renderUpload()}
           {this.renderTaskDetail()}
         </div>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && this.renderToolbar()}

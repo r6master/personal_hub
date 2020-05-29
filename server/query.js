@@ -401,6 +401,7 @@ const query = {
     SELECT 
     GD.id AS guide_id,
     CASE WHEN GT.title IS NOT NULL THEN GT.title ELSE TL.title END AS title,
+    GT.tool_id,
     RS.url AS resource_url,
     TT.title AS tool_type
     FROM guide AS GD

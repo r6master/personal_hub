@@ -56,9 +56,9 @@ class JobView extends Component {
     const {
       attach,
       description,
+      guide_tools,
       newGuideAttachments,
       privacy_level,
-      selected_tools,
       steps,
       title,
       type,
@@ -85,6 +85,7 @@ class JobView extends Component {
       attach,
       company_id,
       description,
+      guide_tools,
       privacy_level,
       title,
       type,
@@ -124,7 +125,6 @@ class JobView extends Component {
         })))
       }))),
       time_created: new Date().toUTCString(),
-      tools: selected_tools,
       warning_id: this.props.job.data.warning.id
     };
 

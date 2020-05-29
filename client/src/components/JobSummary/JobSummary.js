@@ -66,7 +66,7 @@ class JobSummary extends Component {
     ));
   }
 
-  renderSelectedTools(tools) {
+  renderGuideTools(tools) {
     return tools.map(({ resource_url, title, tool_type }, index) => (
       <div key={index}>
         <p>{tool_type}</p>
@@ -269,7 +269,7 @@ class JobSummary extends Component {
                   />
                 </div>
                 <div className={styles.SelectedToolsContainer}>
-                  {data.selected_tools && this.renderSelectedTools(data.selected_tools)}
+                  {data.guide_tools && this.renderGuideTools(data.guide_tools)}
                 </div>
               </Form.Item>
             </Card>

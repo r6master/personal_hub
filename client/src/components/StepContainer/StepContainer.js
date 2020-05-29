@@ -11,6 +11,7 @@ class StepContainer extends Component {
   componentDidMount() {
     if (this.props.job.data.steps.length > 0) {
       this.props.selectStep(1, 0);
+      this.props.selectToolbar('list-step-1');
     }
   }
 

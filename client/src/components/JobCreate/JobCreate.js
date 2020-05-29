@@ -41,9 +41,9 @@ class JobCreate extends Component {
     const {
       attach,
       description,
+      guide_tools,
       privacy_level,
       report_type,
-      selected_tools,
       steps,
       title,
       type,
@@ -69,6 +69,7 @@ class JobCreate extends Component {
     const formData = {
       company_id,
       description,
+      guide_tools,
       privacy_level,
       report_type,
       title,
@@ -98,7 +99,6 @@ class JobCreate extends Component {
         })))
       }))),
       time_created: new Date().toUTCString(),
-      tools: selected_tools,
       warning_attachments: await Promise.all(warning_attach.map(async ({ name, originFileObj, type }) => ({
         name,
         type,

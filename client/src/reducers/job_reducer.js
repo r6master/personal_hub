@@ -28,8 +28,8 @@ const INITIAL_STATE = {
   data: {
     attach: [],
     description: '',
+    guide_tools: [],
     privacy_level: 'PUBLIC',
-    selected_tools: [],
     steps: [],
     report_type: null,
     title: '',
@@ -341,8 +341,8 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          selected_tools: [
-            ...state.data.selected_tools,
+          guide_tools: [
+            ...state.data.guide_tools,
             payload
           ]
         },
@@ -353,7 +353,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          selected_tools: state.data.selected_tools.filter((_x, i) => i !== payload)
+          guide_tools: state.data.guide_tools.filter((_x, i) => i !== payload)
         },
         is_modifying_job: true
       };
@@ -362,7 +362,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          selected_tools: state.data.selected_tools.map((tool, i) => i === payload.index
+          guide_tools: state.data.guide_tools.map((tool, i) => i === payload.index
             ? {
               ...tool,
               title: payload.value

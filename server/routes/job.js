@@ -59,13 +59,20 @@ module.exports = app => {
       const data = {
         ...guide.rows[0],
         attach: guide_attach.rows,
+        guide_tools: guide_tools.rows.map(tool => tool.resource_url
+          ? tool
+          : {
+            guide_id: tool.guide_id,
+            title: tool.title,
+            tool_id: tool.tool_id,
+            resource_url: 'image/etc/etc.png',
+            tool_type: 'Etc'
+          }),
         steps: await Promise.all(merged_steps.map(async step => {
           const stepAttach = await query.get_step_attach(step.id);
           return {
             ...step,
             attach: stepAttach.rows,
-            hasAttachments: stepAttach.rowCount > 0 ? true : false,
-            hasExpectedTime: step.expected_time > 0 ? true : false,
             newAttach: [],
             tasks: await Promise.all(step.tasks.map(async task => {
               const taskAction = await query.get_task_action(task.id);
@@ -74,13 +81,11 @@ module.exports = app => {
                 ...task,
                 actions: taskAction.rows,
                 attach: taskAttach.rows,
-                hasAttachments: taskAttach.rowCount > 0 ? true : false,
                 newAttach: []
               };
             }))
           };
         })),
-        selected_tools: guide_tools.rows,
         warning: {
           ...warning.rows[0],
           attach: warning_attach.rows
@@ -98,7 +103,7 @@ module.exports = app => {
       const new_job = await query.create_guide(req.body);
       const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_description);
 
-      req.body.tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_job.rows[0].id, tool_id, title));
+      req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_job.rows[0].id, tool_id, title));
 
       req.body.guide_attachments.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, type);
@@ -149,7 +154,7 @@ module.exports = app => {
 
       req.body.attach.forEach(async ({ resource_id, title }) => await query.create_guide_attach(req.body.id, resource_id, title));
       req.body.warning_attach.forEach(async ({ resource_id, title }) => await query.create_warning_attach(req.body.warning_id, resource_id, title));
-      req.body.tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(req.body.id, tool_id, title));
+      req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(req.body.id, tool_id, title));
 
       req.body.new_guide_attachments.forEach(async ({ name, type, url }) => {
         const path_to_file = createFile(name, url, type);

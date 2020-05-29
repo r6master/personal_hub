@@ -232,7 +232,7 @@ class TaskDetail extends Component {
           }}
         />
         <Button
-          disabled={this.props.hasAttachments}
+          disabled={this.props.hasAttachments || this.props.attach.length > 0}
           icon='paper-clip'
           shape='circle'
           size='small'
@@ -336,7 +336,7 @@ class TaskDetail extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          {this.props.hasAttachments && this.renderUpload()}
+          {(this.props.hasAttachments || this.props.attach.length > 0) && this.renderUpload()}
           {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
         </Card>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
