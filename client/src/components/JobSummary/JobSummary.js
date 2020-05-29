@@ -143,7 +143,7 @@ class JobSummary extends Component {
       <Form onSubmit={this.onFormSubmit}>
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-            <Card className={styles.SummaryCard} size='small' title='Summary'>
+            <Card className={styles.SummaryCard} size='small' title={<div><Icon type='project' /> Summary</div>}>
               <Form.Item label='Title' required>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
@@ -196,23 +196,17 @@ class JobSummary extends Component {
                 </div>
               </Form.Item>
             </Card>
-            <Card className={styles.SettingsCard} size='small' title='Settings'>
+            <Card className={styles.SettingsCard} size='small' title={<div><Icon type='setting' /> Settings</div>}>
               <Form.Item label='Type'>
                 <Radio.Group
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   value={data.type}
-                  onChange={e => {
-                    this.props.changeJobInput(e.target.value, 'type');
-                    // if (e.target.value !== 'REPORT') {
-                    //   this.props.changeJobInput(null, 'report_type');
-                    // }
-                  }}
+                  onChange={e => this.props.changeJobInput(e.target.value, 'type')}
                 >
                   <Radio value='AR'>AR</Radio>
                   <Radio value='PROCEDURE'>Procedure</Radio>
                 </Radio.Group>
               </Form.Item>
-              {/* {data.type === 'REPORT' ? this.renderReportType(data) : null} */}
               <Form.Item label='Privacy Level'>
                 <Select
                   className={styles.Input}
@@ -229,7 +223,7 @@ class JobSummary extends Component {
             </Card>
           </Col>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-            <Card className={styles.ToolsCard} size='small' title='Tools'>
+            <Card className={styles.ToolsCard} size='small' title={<div><Icon type='tool' /> Tools</div>}>
               <Form.Item>
                 <div className={styles.ToolInputContainer}>
                   <Select
