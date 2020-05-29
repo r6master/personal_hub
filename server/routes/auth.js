@@ -120,7 +120,7 @@ module.exports = app => {
       const { password, ...without_password } = user_data;
       return res.status(200).send(without_password);
     } catch (err) {
-      console.log(err)
+      return res.status(500).send('Cannot retreive user information');
     }
   });
 }

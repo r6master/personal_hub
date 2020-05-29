@@ -164,7 +164,7 @@ class JobSummary extends Component {
                 />
               </Form.Item>
               <Form.Item className={styles.FormItem} label={<span><Icon type='clock-circle' /> Estimated Time</span>}>
-                {data.guide_time} min
+                {data.guide_time || 0} min
               </Form.Item>
               <Form.Item className={styles.FormItem} label={<span><Icon type='unordered-list' /> Total Steps</span>}>
                 {data.step_count}
@@ -203,17 +203,16 @@ class JobSummary extends Component {
                   value={data.type}
                   onChange={e => {
                     this.props.changeJobInput(e.target.value, 'type');
-                    if (e.target.value !== 'REPORT') {
-                      this.props.changeJobInput(null, 'report_type');
-                    }
+                    // if (e.target.value !== 'REPORT') {
+                    //   this.props.changeJobInput(null, 'report_type');
+                    // }
                   }}
                 >
-                  <Radio value='GUIDE'>Guide</Radio>
-                  <Radio value='REPORT'>Report</Radio>
-                  <Radio value='HOLOSHOW'>Holoshow</Radio>
+                  <Radio value='AR'>AR</Radio>
+                  <Radio value='PROCEDURE'>Procedure</Radio>
                 </Radio.Group>
               </Form.Item>
-              {data.type === 'REPORT' ? this.renderReportType(data) : null}
+              {/* {data.type === 'REPORT' ? this.renderReportType(data) : null} */}
               <Form.Item label='Privacy Level'>
                 <Select
                   className={styles.Input}

@@ -11,7 +11,6 @@ module.exports = app => {
       const data = await query.get_guides_list(domain, req.user.id);
       return res.status(200).send(data.rows);
     } catch (err) {
-      console.log(err);
       return res.status(400).send(err);
     }
   });
@@ -50,7 +49,7 @@ module.exports = app => {
                 id: curr.task_id,
                 sequence: curr.task_sequence,
                 title: curr.task_title,
-                type: curr.task_type
+                type: curr.task_type || 'NONE'
               }]
               : []
           });
@@ -94,97 +93,6 @@ module.exports = app => {
     }
   });
 
-  // app.get('/api/jobs', AUTHENTICATE, async (_req, res) => {
-  //   try {
-  //     const job_list = await query.get_job_list();
-  //     const step_list = await query.get_step_list();
-  //     const task_list = await query.get_task_list();
-  //     const data = job_list.rows.map(job => ({
-  //       ...job,
-  //       steps: step_list.rows.filter(({ job_id }) => job_id === job.id).sort((a, b) => a.sequence - b.sequence).map(step => ({
-  //         ...step,
-  //         tasks: task_list.rows.filter(({ step_id }) => step_id === step.id).sort((a, b) => a.sequence - b.sequence)
-  //       }))
-  //     }));
-  //     return res.status(200).send(data);
-  //   } catch (err) {
-  //     return res.status(400).send(err);
-  //   }
-  // });
-
-  // app.get('/api/job', AUTHENTICATE, async (req, res) => {
-  //   try {
-  //     const job_detail = await query.get_job_detail(req.query.id);
-  //     const job_tool = await query.get_job_tool(req.query.id);
-  //     const job_attach = job_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, uid: attach_url }));
-  //     const merged_job = job_detail.rows.reduce((acc, curr) => {
-  //       const duplicate = acc.find(item => item.id === curr.id);
-  //       const { attach_title, attach_type, attach_desc, attach_url, resource_id, ...withoutAttach } = curr;
-  //       return !duplicate ? acc.concat(withoutAttach) : acc;
-  //     }, []);
-
-  //     const step_detail = await query.get_step_detail(req.query.id);
-  //     const step_attach = step_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id, step_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, step_id, uid: attach_url }));
-  //     const merged_step = step_detail.rows.reduce((acc, curr) => {
-  //       const duplicate = acc.find(item => item.id === curr.id);
-  //       const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
-  //       return !duplicate ? acc.concat(withoutAttach) : acc;
-  //     }, []);
-
-  //     const task_detail = await query.get_task_detail();
-  //     const task_actions = await query.get_task_actions();
-  //     const task_attach = task_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id, task_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, task_id, uid: attach_url }));
-  //     const merged_task = task_detail.rows.reduce((acc, curr) => {
-  //       const duplicate = acc.find(item => item.id === curr.id);
-  //       const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
-  //       return !duplicate ? acc.concat(withoutAttach) : acc;
-  //     }, []);
-
-  //     const warning_detail = await query.get_warning_detail(req.query.id);
-  //     const warning_attach = warning_detail.rows.map(({ attach_title, attach_type, attach_desc, attach_url, resource_id, warning_id }) => ({ attach_title, attach_type, attach_desc, attach_url, resource_id, warning_id, uid: attach_url }));
-  //     const merged_warning = warning_detail.rows.reduce((acc, curr) => {
-  //       const duplicate = acc.find(item => item.id === curr.id);
-  //       const { attach_title, attach_type, attach_desc, attach_url, ...withoutAttach } = curr;
-  //       return !duplicate ? acc.concat(withoutAttach) : acc;
-  //     }, []);
-
-  //     const data = {
-  //       ...merged_job[0],
-  //       attach: job_attach,
-  //       steps: merged_step.map(step => ({
-  //         ...step,
-  //         attach: step_attach.filter(({ step_id }) => step_id === step.id),
-  //         hasAttachments: step_attach.filter(({ step_id }) => step_id === step.id).length > 0 ? true : false,
-  //         hasExpectedTime: step.expected_time > 0 ? true : false,
-  //         newAttach: [],
-  //         tasks: merged_task.filter(({ step_id }) => step_id === step.id).map(task => ({
-  //           ...task,
-  //           actions: task_actions.rows.filter(({ task_id }) => task_id === task.id),
-  //           attach: task_attach.filter(({ task_id }) => task_id === task.id),
-  //           hasAttachments: task_attach.filter(({ task_id }) => task_id === task.id).length > 0 ? true : false,
-  //           newAttach: []
-  //         }))
-  //       })),
-  //       selected_tools: job_tool.rows.map(tool => !tool.title
-  //         ? {
-  //           ...tool,
-  //           resource_id: 180,
-  //           resource_url: 'etc.png',
-  //           title: 'etc'
-  //         }
-  //         : tool),
-  //       warning: merged_warning.map(warning => ({
-  //         ...warning,
-  //         attach: warning_attach.filter(({ warning_id }) => warning_id === warning.id)
-  //       }))[0]
-  //     };
-
-  //     return res.status(200).send(data);
-  //   } catch (err) {
-  //     return res.status(400).send(err);
-  //   }
-  // });
-
   app.post('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
       const new_job = await query.create_guide(req.body);
@@ -224,9 +132,8 @@ module.exports = app => {
         });
       });
 
-      return res.status(201).send('Job successfully created');
+      return res.status(201).send('Guide successfully created');
     } catch (err) {
-      console.log(err);
       return res.status(400).send(err);
     }
   });
@@ -238,7 +145,7 @@ module.exports = app => {
       await query.delete_guide_attach(req.body.id);
       await query.delete_warning_attach(req.body.warning_id);
       await query.delete_step(req.body.id);
-      await query.delete_job_tool(req.body.id);
+      await query.delete_guide_tool(req.body.id);
 
       req.body.attach.forEach(async ({ resource_id, title }) => await query.create_guide_attach(req.body.id, resource_id, title));
       req.body.warning_attach.forEach(async ({ resource_id, title }) => await query.create_warning_attach(req.body.warning_id, resource_id, title));
@@ -267,7 +174,7 @@ module.exports = app => {
           });
         }
         tasks.forEach(async ({ actions, attach, description, newAttach, sequence, title, type }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, title, description, sequence, type);
+          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence);
           actions.forEach(async ({ title, description, sequence }) => {
             await query.create_task_action(new_task.rows[0].id, title, description, sequence);
           });
@@ -282,19 +189,18 @@ module.exports = app => {
         });
       });
 
-      return res.status(200).send('Job successfully modified');
+      return res.status(200).send('Guide successfully modified');
     } catch (err) {
-      console.log(err);
       return res.status(400).send(err);
     }
   });
 
-  app.delete('/api/job', AUTHENTICATE, async (req, res) => {
+  app.delete('/api/guide', AUTHENTICATE, async (req, res) => {
     const { id } = req.body.data;
 
     try {
       await query.delete_guide(id);
-      return res.status(200).send('Job successfully deleted');
+      return res.status(200).send('Guide successfully deleted');
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -242,13 +242,6 @@ class TaskDetail extends Component {
           }}
         />
         <Button
-          disabled={this.props.hasAttachments}
-          icon='check'
-          shape='circle'
-          size='small'
-          onClick={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
-        />
-        <Button
           disabled={this.props.taskType !== 'NONE'}
           icon='select'
           shape='circle'

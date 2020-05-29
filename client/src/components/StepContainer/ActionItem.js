@@ -8,7 +8,7 @@ import styles from './StepContainer.module.css';
 class ActionItem extends Component {
   render() {
     return (
-      <div className={`${styles.ActionContainer} ${styles.FadeIn}`}>
+      <div className={styles.ActionContainer}>
         <DebounceInput
           className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.ActionInput}`}
           debounceTimeout={300}

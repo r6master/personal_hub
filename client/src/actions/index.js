@@ -150,7 +150,6 @@ export const fetchJobData = id => async dispatch => {
   dispatch({ type: types.FETCH_JOB_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/guide?id=${id}`, authorizeRequest());
-    console.log(request.data);
     return dispatch({ type: types.FETCH_JOB_DATA_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_JOB_DATA_FAIL, payload: err });

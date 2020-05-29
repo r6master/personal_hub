@@ -68,15 +68,15 @@ class JobView extends Component {
     if (!title) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Job Modify Error',
-        description: 'Job title cannot be empty'
+        message: 'Guide Modify Error',
+        description: 'Guide title cannot be empty'
       });
     }
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Job Modify Error',
+        message: 'Guide Modify Error',
         description: 'One or more step and/or task titles are empty'
       });
     }
@@ -129,16 +129,15 @@ class JobView extends Component {
     };
 
     try {
-      console.log(formData)
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
       this.onCancelModify();
       this.props.fetchJobData(this.props.match.params.id);
-      return notification.success({ message: 'Job successfully modified' });
+      return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Job Modify Error',
+        message: 'Guide Modify Error',
         description: 'Unexpected error! Changes to job detail could not be saved'
       });
     }

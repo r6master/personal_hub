@@ -18,14 +18,14 @@ class DeleteJobModal extends Component {
       return (
         <Modal
           destroyOnClose
-          title='Delete Job'
+          title='Delete Guide'
           footer={null}
           closable={false}
           visible={visible}
           onOk={onOk}
           onCancel={onCancel}
         >
-          <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this job? This action is irreversible</p>
+          <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this guide? This action is irreversible</p>
           <p>Title: {data.title}</p>
           <Button
             className={styles.ModalBtn}
@@ -35,22 +35,22 @@ class DeleteJobModal extends Component {
             onClick={async () => {
               try {
                 this.setState({ isDeleting: true });
-                await axios.delete('/api/job', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
+                await axios.delete('/api/guide', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
                 this.setState({ isDeleting: false });
                 onOk();
                 fetchJobList();
-                message.info('Job has been deleted successfully');
+                message.info('Guide has been deleted successfully');
               } catch (err) {
                 this.setState({ isDeleting: false });
                 onCancel();
-                message.error('Unexpected error! Job could not be deleted');
+                message.error('Unexpected error! Guide could not be deleted');
               }
             }}
           >
             Delete
           </Button>
           <Button icon='close' onClick={onCancel}>Cancel</Button>
-        </Modal >
+        </Modal>
       );
     }
 

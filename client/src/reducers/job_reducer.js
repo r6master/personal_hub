@@ -33,7 +33,7 @@ const INITIAL_STATE = {
     steps: [],
     report_type: null,
     title: '',
-    type: 'GUIDE',
+    type: 'AR',
     warning: {
       title: '',
       description: '',

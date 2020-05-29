@@ -53,15 +53,15 @@ class JobCreate extends Component {
     if (!title) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Job Create Error',
-        description: 'Job title cannot be empty'
+        message: 'Guide Create Error',
+        description: 'Guide title cannot be empty'
       });
     }
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Job Create Error',
+        message: 'Guide Create Error',
         description: 'One or more step and/or task titles are empty'
       });
     }
@@ -110,12 +110,12 @@ class JobCreate extends Component {
       await axios.post('/api/guide', formData, authorizeRequest());
       this.props.form.resetFields();
       this.props.resetJobData();
-      return notification.success({ message: 'Job created successfully' });
+      return notification.success({ message: 'Guide created successfully' });
     } catch (err) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Job Create Error',
-        description: 'Unexpected error! Job could not be created'
+        message: 'Guide Create Error',
+        description: 'Unexpected error! Guide could not be created'
       });
     }
   }
