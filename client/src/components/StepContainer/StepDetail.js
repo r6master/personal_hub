@@ -5,6 +5,7 @@ import { Button, Form, Icon, InputNumber, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import TaskDetail from './TaskDetail';
+import Toolbar from '../Toolbar';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { addTask, changeStepAttach, changeStepInput, selectStep, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
@@ -183,34 +184,24 @@ class StepDetail extends Component {
   }
 
   renderToolbar() {
-    return (
-      <div className={styles.Toolbar}>
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.hasExpectedTime || this.props.expectedTime > 0}
-          icon='clock-circle'
-          shape='circle'
-          size='small'
-          onClick={() => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.hasAttachments || this.props.attach.length > 0}
-          icon='paper-clip'
-          shape='circle'
-          size='small'
-          onClick={() => this.props.changeStepInput('hasAttachments', true, this.props.stepSequence)}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.tasks.length > 0}
-          icon='cluster'
-          shape='circle'
-          size='small'
-          onClick={() => this.props.addTask(this.props.stepSequence, 0)}
-        />
-      </div>
-    );
+    const tools = [
+      {
+        disabled: this.props.hasExpectedTime || this.props.expectedTime > 0,
+        icon: 'clock-circle',
+        onClick: () => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)
+      },
+      {
+        disabled: this.props.hasAttachments || this.props.attach.length > 0,
+        icon: 'paper-clip',
+        onClick: () => this.props.changeStepInput('hasAttachments', true, this.props.stepSequence)
+      },
+      {
+        disabled: this.props.tasks.length > 0,
+        icon: 'cluster',
+        onClick: () => this.props.addTask(this.props.stepSequence, 0)
+      }
+    ];
+    return <Toolbar tools={tools} />;
   }
 
   render() {

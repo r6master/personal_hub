@@ -5,6 +5,7 @@ import { Button, Card, Checkbox, Form, Icon, Radio, Upload } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
+import Toolbar from '../Toolbar';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
@@ -207,105 +208,84 @@ class TaskDetail extends Component {
   }
 
   renderToolbar() {
-    return (
-      <div className={styles.Toolbar}>
-        <Button
-          className={styles.ToolBtn}
-          icon='plus'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-            this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
-            this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          icon='minus'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
-            this.props.selectTask(this.props.stepSequence, '', '');
-            this.props.selectToolbar('');
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.hasAttachments || this.props.attach.length > 0}
-          icon='paper-clip'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.changeTaskInput('hasAttachments', true, this.props.taskSequence, this.props.stepSequence);
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.taskType !== 'NONE'}
-          icon='select'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-            this.props.changeTaskInput('type', 'RADIO', this.props.taskSequence, this.props.stepSequence);
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.taskType !== 'NONE'}
-          icon='check-square'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-            this.props.changeTaskInput('type', 'CHECK', this.props.taskSequence, this.props.stepSequence);
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.taskType !== 'NONE'}
-          icon='font-size'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-            this.props.changeTaskInput('type', 'TEXT', this.props.taskSequence, this.props.stepSequence);
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.taskType !== 'NONE'}
-          icon='picture'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-            this.props.changeTaskInput('type', 'PICTURE', this.props.taskSequence, this.props.stepSequence);
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          disabled={this.props.taskType !== 'NONE'}
-          icon='video-camera'
-          shape='circle'
-          size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-            this.props.changeTaskInput('type', 'VIDEO', this.props.taskSequence, this.props.stepSequence);
-          }}
-        />
-      </div>
-    );
+    const tools = [
+      {
+        disabled: false,
+        icon: 'plus',
+        type: 'primary',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+          this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
+          this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+        },
+      },
+      {
+        disabled: false,
+        icon: 'minus',
+        type: 'danger',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+          this.props.selectTask(this.props.stepSequence, '', '');
+          this.props.selectToolbar('');
+        },
+      },
+      {
+        disabled: this.props.hasAttachments || this.props.attach.length > 0,
+        icon: 'paper-clip',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.changeTaskInput('hasAttachments', true, this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+      {
+        disabled: this.props.taskType !== 'NONE',
+        icon: 'select',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+          this.props.changeTaskInput('type', 'RADIO', this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+      {
+        disabled: this.props.taskType !== 'NONE',
+        icon: 'check-square',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+          this.props.changeTaskInput('type', 'CHECK', this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+      {
+        disabled: this.props.taskType !== 'NONE',
+        icon: 'font-size',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+          this.props.changeTaskInput('type', 'TEXT', this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+      {
+        disabled: this.props.taskType !== 'NONE',
+        icon: 'picture',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+          this.props.changeTaskInput('type', 'PICTURE', this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+      {
+        disabled: this.props.taskType !== 'NONE',
+        icon: 'video-camera',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+          this.props.changeTaskInput('type', 'VIDEO', this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+    ];
+    return <Toolbar tools={tools} />;
   }
 
   render() {

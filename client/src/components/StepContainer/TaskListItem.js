@@ -1,39 +1,35 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card } from 'antd';
+import { Card } from 'antd';
 import { addTask, deleteTask, selectStep, selectTask, selectToolbar } from '../../actions';
+import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
 
 class TaskListItem extends Component {
   renderToolbar() {
-    return (
-      <div className={styles.Toolbar}>
-        <Button
-          className={styles.ToolBtn}
-          icon='plus'
-          shape='circle'
-          size='small'
-          type='primary'
-          onClick={() => {
-            this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-            this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
-            this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
-          }}
-        />
-        <Button
-          className={styles.ToolBtn}
-          icon='minus'
-          shape='circle'
-          size='small'
-          type='danger'
-          onClick={() => {
-            this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
-            this.props.selectTask(this.props.stepSequence, '', '');
-            this.props.selectToolbar('');
-          }}
-        />
-      </div>
-    );
+    const tools = [
+      {
+        disabled: false,
+        icon: 'plus',
+        type: 'primary',
+        onClick: () => {
+          this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+          this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
+          this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+        },
+      },
+      {
+        disabled: false,
+        icon: 'minus',
+        type: 'danger',
+        onClick: () => {
+          this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+          this.props.selectTask(this.props.stepSequence, '', '');
+          this.props.selectToolbar('');
+        },
+      }
+    ];
+    return <Toolbar tools={tools} />;
   }
 
   render() {
