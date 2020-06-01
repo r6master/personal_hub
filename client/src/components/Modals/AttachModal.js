@@ -4,12 +4,14 @@ import { Modal } from 'antd';
 
 const AttachModal = props => {
   const width = props.type && props.type.includes('pdf') ? '40%' : 416;
+
   const Attach = () => {
+    const src = props.url.includes('data:') ? props.url : `/${props.url}`;
     if (props.type.includes('image')) {
       return (
         <img
           alt='attachment'
-          src={props.url}
+          src={src}
           style={{ width: '100%' }}
         />
       );
@@ -18,13 +20,13 @@ const AttachModal = props => {
     if (props.type.includes('video')) {
       return (
         <video controls autoPlay={false} width='100%'>
-          <source src={props.url} type='video/mp4' />
+          <source src={src} type='video/mp4' />
         </video>
       );
     }
 
     if (props.type.includes('pdf')) {
-      return <PDFViewer document={{ url: props.url }} />;
+      return <PDFViewer document={{ url: src }} />;
     }
 
     return <h3>Preview is not supported for this file</h3>;

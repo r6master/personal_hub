@@ -6,7 +6,7 @@ module.exports = (name, url, type) => {
   const file_type = type === 'application/pdf' ? type.split('/')[1] : type.split('/')[0];
   const base64_data = url.split(';base64,').pop();
   const extension = name.split('.')[1];
-  const dir = `client/public/resource/${file_type}`;
+  const dir = `./resource/${file_type}`;
   const new_filename = `${file_name}/${file_name}.${extension}`;
   const new_path = `${dir}/${new_filename}`;
 

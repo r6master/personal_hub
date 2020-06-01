@@ -56,7 +56,7 @@ class StepDetail extends Component {
         <div className={styles.AttachListItemInner}>
           <Attach
             type={attach_type}
-            url={`/resource/${attach_url}`}
+            url={attach_url}
           />
           <p>{attach_title}</p>
         </div>

@@ -100,7 +100,7 @@ class JobSummary extends Component {
         <div className={styles.AttachListItemInner}>
           <Attach
             type={type}
-            url={`/resource/${url}`}
+            url={url}
           />
           <p>{title}</p>
         </div>
@@ -121,7 +121,7 @@ class JobSummary extends Component {
         <div className={styles.AttachListItemInner}>
           <Attach
             type={type}
-            url={`/resource/${url}`}
+            url={url}
           />
           <p>{title}</p>
         </div>
@@ -255,7 +255,7 @@ class JobSummary extends Component {
                     size='small'
                     type='primary'
                     onClick={() => this.props.selectTools({
-                      resource_url: '/image/etc/etc.png',
+                      resource_url: 'image/etc/etc.png',
                       title: '',
                       tool_id: null,
                       tool_type: 'etc'

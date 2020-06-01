@@ -22,7 +22,7 @@ class Attach extends Component {
           <img
             alt='attachment'
             className={styles.Attach}
-            src={this.props.url}
+            src={`/${this.props.url}`}
             width={48}
             onClick={() => this.setState({ isVisible: true })}
           />

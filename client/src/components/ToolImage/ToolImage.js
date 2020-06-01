@@ -21,7 +21,7 @@ class ToolImage extends Component {
         <img
           alt='tools'
           className={styles.ToolImg}
-          src={`/resource/${this.props.resource_url}`}
+          src={`/${this.props.resource_url}`}
           onClick={() => this.setState({ isVisible: true })}
         />
         <ToolImageModal
