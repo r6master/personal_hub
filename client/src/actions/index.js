@@ -45,6 +45,10 @@ export const fetchFileData = (type, id) => async dispatch => {
   }
 };
 
+export const resetResourceData = () => ({
+  type: types.RESET_RESOURCE_DATA
+});
+
 export const resetFileData = () => ({
   type: types.RESET_FILE_DATA
 });

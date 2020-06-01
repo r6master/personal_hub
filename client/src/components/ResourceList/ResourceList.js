@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Row, Col } from 'antd';
 import ResourceTable from './ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
-import { fetchResourceList, resetFileData } from '../../actions';
+import { fetchResourceList, resetResourceData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import styles from './ResourceList.module.css';
@@ -18,12 +18,12 @@ class ResourceList extends Component {
   }
 
   componentDidMount() {
-    this.props.resetFileData();
+    this.props.resetResourceData();
     this.props.fetchResourceList();
   }
 
   componentWillUnmount() {
-    this.props.resetFileData();
+    this.props.resetResourceData();
   }
 
   handleOnRowSelect(index) {
@@ -53,4 +53,4 @@ function mapStateToProps({ file_list }) {
   };
 }
 
-export default checkModules(requireAuth(connect(mapStateToProps, { fetchResourceList, resetFileData })(ResourceList)));
+export default checkModules(requireAuth(connect(mapStateToProps, { fetchResourceList, resetResourceData })(ResourceList)));

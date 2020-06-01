@@ -4,7 +4,7 @@ import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteContentModal from '../Modals/DeleteContentModal';
-import { resetFileData } from '../../actions';
+import { resetResourceData } from '../../actions';
 import styles from './ResourceList.module.css';
 
 class ResourceDetailCard extends Component {
@@ -20,7 +20,7 @@ class ResourceDetailCard extends Component {
 
   handleOnOk() {
     this.setState({ deleteContentModalVisible: false });
-    this.props.resetFileData();
+    this.props.resetResourceData();
   }
 
   handleOnCancel() {
@@ -120,4 +120,4 @@ function mapStateToProps({ current_user, resource_data }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { resetFileData })(ResourceDetailCard));
+export default withRouter(connect(mapStateToProps, { resetResourceData })(ResourceDetailCard));

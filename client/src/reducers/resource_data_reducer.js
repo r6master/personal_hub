@@ -1,4 +1,4 @@
-import { FETCH_RESOURCE_DATA_REQUEST, FETCH_RESOURCE_DATA_SUCCESS, FETCH_RESOURCE_DATA_FAIL } from '../actions/types';
+import { FETCH_RESOURCE_DATA_REQUEST, FETCH_RESOURCE_DATA_SUCCESS, FETCH_RESOURCE_DATA_FAIL, RESET_RESOURCE_DATA } from '../actions/types';
 
 const INITIAL_STATE = {
   data: {},
@@ -27,6 +27,8 @@ function resourceDataReducer(state = INITIAL_STATE, { type, payload }) {
         is_fetching: false,
         error_msg: payload
       };
+    case RESET_RESOURCE_DATA:
+      return INITIAL_STATE;
     default:
       return state;
   };

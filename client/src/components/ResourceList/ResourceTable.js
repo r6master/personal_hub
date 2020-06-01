@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Icon } from 'antd';
-import { fetchResourceData, resetFileData } from '../../actions';
+import { fetchResourceData, resetResourceData } from '../../actions';
 
 const columns = [
   {
@@ -58,7 +58,7 @@ class ContentsTable extends Component {
         }}
         onChangePage={() => {
           this.props.onRowSelect(null);
-          this.props.resetFileData();
+          this.props.resetResourceData();
         }}
         onRowClick={(_e, data) => {
           this.props.onRowSelect(data.tableData.id);
@@ -76,4 +76,4 @@ const mapStateToProps = ({ resources }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchResourceData, resetFileData })(ContentsTable);
+export default connect(mapStateToProps, { fetchResourceData, resetResourceData })(ContentsTable);
