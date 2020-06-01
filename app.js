@@ -21,19 +21,18 @@ app.use(express.static('resource'));
 app.use('/api/login', apiLimiter);
 
 require('./server/routes/auth')(app);
+require('./server/routes/company')(app);
+require('./server/routes/company_group')(app);
+require('./server/routes/custom_scenario_auth')(app);
+require('./server/routes/group_level')(app);
+require('./server/routes/guide')(app);
+require('./server/routes/module')(app);
+require('./server/routes/privacy_level')(app);
+require('./server/routes/profile_pic')(app);
+require('./server/routes/scenario_auth')(app);
+require('./server/routes/tools')(app);
 require('./server/routes/user')(app);
 require('./server/routes/users')(app);
-require('./server/routes/company')(app);
-require('./server/routes/files')(app);
-require('./server/routes/company_group')(app);
-require('./server/routes/group_level')(app);
-require('./server/routes/privacy_level')(app);
-require('./server/routes/scenario_auth')(app);
-require('./server/routes/custom_scenario_auth')(app);
-require('./server/routes/module')(app);
-require('./server/routes/profile_pic')(app);
-require('./server/routes/job')(app);
-require('./server/routes/tools')(app);
 
 app.use((err, _req, res, _next) => {
   // If error code was not provided, default to status code 500
