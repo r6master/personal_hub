@@ -10,6 +10,8 @@ import jobReducer from './job_reducer';
 import jobListReducer from './job_list_reducer';
 import openedMenuReducer from './opened_menu_reducer';
 import modulesReducer from './modules_reducer';
+import resourceReducer from './resource_reducer';
+import resourceDataReducer from './resource_data_reducer';
 import selectedModuleReducer from './selected_module_reducer';
 import selectedStepReducer from './selected_step_reducer';
 import selectedTaskReducer from './selected_task_reducer';
@@ -29,6 +31,8 @@ const rootReducer = combineReducers({
   job_list: jobListReducer,
   modules: modulesReducer,
   opened_menu: openedMenuReducer,
+  resource_data: resourceDataReducer,
+  resources: resourceReducer,
   selected_module: selectedModuleReducer,
   selected_step: selectedStepReducer,
   selected_task: selectedTaskReducer,

@@ -2,6 +2,28 @@ import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest } from '../utils/token';
 
+export const fetchResourceList = () => async dispatch => {
+  dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
+  try {
+    const request = await axios.get('/api/resources', authorizeRequest());
+    const { data } = request;
+    return dispatch({ type: types.FETCH_RESOURCE_LIST_SUCCESS, payload: data });
+  } catch (err) {
+    return dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
+  }
+};
+
+export const fetchResourceData = id => async dispatch => {
+  dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/resource?id=${id}`, authorizeRequest());
+    const { data } = request;
+    return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: data });
+  } catch (err) {
+    return dispatch({ type: types.FETCH_RESOURCE_DATA_FAIL, payload: err });
+  }
+};
+
 export const fetchFileList = type_id => async dispatch => {
   dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
   try {

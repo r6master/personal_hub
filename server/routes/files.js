@@ -15,6 +15,26 @@ const upload = multer({ storage }).array('files');
 const requireAuth = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
+  app.get('/api/resources', requireAuth, async (req, res) => {
+    try {
+      const domain = req.user.email.split('@')[1];
+      const resources_list = await query.get_resources_list(domain, req.user.id);
+      return res.status(200).send(resources_list.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/resource', requireAuth, async (req, res) => {
+    try {
+      const domain = req.user.email.split('@')[1];
+      const resource_data = await query.get_resource_data(domain, req.user.id, req.query.id);
+      return res.status(200).send(resource_data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.get('/api/files', requireAuth, async (req, res) => {
     const { type_id } = req.query;
 
@@ -259,20 +279,9 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/files', requireAuth, async (req, res) => {
-    const { name, description, id, type, privacy_level } = req.body
-
-    if (!id) {
-      return res.status(400).send('You must specify the content id');
-    }
-
+  app.put('/api/resource', requireAuth, async (req, res) => {
     try {
-      if (type === 'scenario') {
-        await query.modify_scenario(id, name, description, privacy_level);
-      } else {
-        await query.modify_resource(id, name, description);
-      }
-
+      await query.modify_resource(req.body);
       return res.status(200).send('Content has been modified');
     } catch (err) {
       return res.status(400).send(err);

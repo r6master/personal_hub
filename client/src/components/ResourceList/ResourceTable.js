@@ -1,0 +1,79 @@
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import MaterialTable from 'material-table';
+import { Icon } from 'antd';
+import { fetchResourceData, resetFileData } from '../../actions';
+
+const columns = [
+  {
+    title: 'ID',
+    field: 'id',
+    searchable: false
+  },
+  {
+    title: 'Title',
+    field: 'title'
+  },
+  {
+    title: 'Description',
+    field: 'description',
+    searchable: false
+  },
+  {
+    title: 'Creator',
+    field: 'first_name',
+    searchable: false
+  },
+  {
+    title: 'Type',
+    field: 'type',
+    searchable: false
+  }
+];
+
+class ContentsTable extends Component {
+  render() {
+    return (
+      <MaterialTable
+        columns={columns}
+        data={this.props.resources.data}
+        isLoading={this.props.resources.is_fetching}
+        localization={{
+          toolbar: {
+            searchPlaceholder: 'Content Name'
+          }
+        }}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+          maxBodyHeight: '60vh',
+          minBodyHeight: '60vh',
+          pageSize: 10,
+          paginationType: 'stepped',
+          rowStyle: rowData => ({
+            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e6ebf5' : '#ffffff',
+            borderLeft: (rowData && rowData.tableData.id === this.props.selectedRow) ? '0.3em solid #3f51b5' : 'none',
+          }),
+          search: true
+        }}
+        onChangePage={() => {
+          this.props.onRowSelect(null);
+          this.props.resetFileData();
+        }}
+        onRowClick={(_e, data) => {
+          this.props.onRowSelect(data.tableData.id);
+          this.props.fetchResourceData(data.id);
+        }}
+        title={<h1><Icon type='file' /> List of Resources</h1>}
+      />
+    );
+  }
+}
+
+const mapStateToProps = ({ resources }) => {
+  return {
+    resources
+  };
+};
+
+export default connect(mapStateToProps, { fetchResourceData, resetFileData })(ContentsTable);

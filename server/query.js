@@ -38,46 +38,97 @@ const query = {
     AND (l3_id = $5 OR l3_id IS NULL)
     AND (l4_id = $6 OR l4_id IS NULL)
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
-  get_all_scenario_list: () => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, company.name AS company_name, SC.time_created, SC.privacy_level, SC.description, l1_id, l2_id, l3_id, l4_id 
-    FROM scenario AS SC
-    LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
-    LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
-    LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
-    LEFT OUTER JOIN company ON SC.company_id = company.id
-    ORDER BY SC.id
-  `),
-  get_accessible_scenario_per_user: user_id => pool.query(`
-    SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, company.name AS company_name, SC.time_created, SC.privacy_level, CA.role custom_scenario_auth_role, SC.description, SC.description, l1_id, l2_id, l3_id, l4_id
-    FROM scenario AS SC
-    LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
-    LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
-    LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id AND CA.user_id = $1
-    LEFT OUTER JOIN company ON SC.company_id = company.id
-    WHERE 
-      SC.privacy_level = 'PUBLIC'
-      OR
-      (SC.privacy_level = 'COMPANY' AND 
-        SC.company_id IN (SELECT company_id FROM users WHERE id = $1)
-      )
-      OR
-      (SC.privacy_level = 'GROUP' AND 
-        CONCAT(SA.l1_id, SA.l2_id, SA.l3_id, SA.l4_id) IN (
-          SELECT CONCAT(UG.group_l1, UG.group_l2, UG.group_l3, UG.group_l4)
-          FROM users AS USR
-          LEFT OUTER JOIN user_group_role AS UG
-          ON USR.id = UG.user_id
-          WHERE USR.id = $1
+  // get_all_scenario_list: () => pool.query(`
+  //   SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, company.name AS company_name, SC.time_created, SC.privacy_level, SC.description, l1_id, l2_id, l3_id, l4_id 
+  //   FROM scenario AS SC
+  //   LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
+  //   LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id
+  //   LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
+  //   LEFT OUTER JOIN company ON SC.company_id = company.id
+  //   ORDER BY SC.id
+  // `),
+  // get_accessible_scenario_per_user: user_id => pool.query(`
+  //   SELECT DISTINCT ON (SC.id) SC.id, SC.name, SC.scenario_type, SC.type type_name, SC.creator_id, USR.first_name creator_name, SC.company_id, company.name AS company_name, SC.time_created, SC.privacy_level, CA.role custom_scenario_auth_role, SC.description, SC.description, l1_id, l2_id, l3_id, l4_id
+  //   FROM scenario AS SC
+  //   LEFT OUTER JOIN scenario_auth AS SA ON SC.id = SA.scenario_id
+  //   LEFT OUTER JOIN users AS USR ON SC.creator_id::integer = USR.id
+  //   LEFT OUTER JOIN custom_scenario_auth AS CA ON SC.id = CA.scenario_id AND CA.user_id = $1
+  //   LEFT OUTER JOIN company ON SC.company_id = company.id
+  //   WHERE 
+  //     SC.privacy_level = 'PUBLIC'
+  //     OR
+  //     (SC.privacy_level = 'COMPANY' AND 
+  //       SC.company_id IN (SELECT company_id FROM users WHERE id = $1)
+  //     )
+  //     OR
+  //     (SC.privacy_level = 'GROUP' AND 
+  //       CONCAT(SA.l1_id, SA.l2_id, SA.l3_id, SA.l4_id) IN (
+  //         SELECT CONCAT(UG.group_l1, UG.group_l2, UG.group_l3, UG.group_l4)
+  //         FROM users AS USR
+  //         LEFT OUTER JOIN user_group_role AS UG
+  //         ON USR.id = UG.user_id
+  //         WHERE USR.id = $1
+  //       )
+  //     )
+  //     OR
+  //     (
+  //       CA.user_id = $1
+  //     )
+  //   ORDER BY SC.id
+  // `, [user_id]),
+  // get_all_resource_list: () => pool.query('SELECT * FROM resource ORDER BY id'),
+  // get_resource_by_type: type_id => pool.query('SELECT * FROM resource WHERE type_id = $1 ORDER BY id', [type_id]),
+  get_resources_list: (domain, id) => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated
+    FROM resource AS RS
+    LEFT OUTER JOIN company AS CP
+      ON RS.company_id = CP.id
+    JOIN users AS US
+      ON RS.updator_id = US.id
+    WHERE (RS.privacy_level = 'PUBLIC'
+      OR (RS.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (RS.privacy_level = 'GROUP' AND 
+        RS.id IN (
+          SELECT
+            distinct(guide_id)
+          FROM guide_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
         )
       )
-      OR
-      (
-        CA.user_id = $1
+    ORDER BY RS.title, RS.type
+  `, [domain, id]),
+  get_resource_data: (domain, user_id, resource_id) => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level
+    FROM resource AS RS
+    LEFT OUTER JOIN company AS CP
+      ON RS.company_id = CP.id
+    JOIN users AS US
+      ON RS.updator_id = US.id
+    WHERE (RS.privacy_level = 'PUBLIC'
+      OR (RS.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (RS.privacy_level = 'GROUP' AND 
+        RS.id IN (
+          SELECT
+            distinct(guide_id)
+          FROM guide_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
+        )
       )
-    ORDER BY SC.id
-  `, [user_id]),
-  get_all_resource_list: () => pool.query('SELECT * FROM resource ORDER BY id'),
-  get_resource_by_type: type_id => pool.query('SELECT * FROM resource WHERE type_id = $1 ORDER BY id', [type_id]),
+      AND RS.id = $3
+    ORDER BY RS.title, RS.type
+  `, [domain, user_id, resource_id]),
   save_scenario_data: (id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) => pool.query(`
     INSERT INTO scenario (id, type, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) 
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
@@ -90,7 +141,7 @@ const query = {
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
   delete_scenario_resource: (type, id) => pool.query(`DELETE FROM scenario_resource WHERE ${type} = $1`, [id]),
   modify_scenario: (id, name, description, privacy_level) => pool.query('UPDATE scenario SET name = $2, description = $3, privacy_level = $4 WHERE id = $1', [id, name, description, privacy_level]),
-  modify_resource: (id, name, description) => pool.query('UPDATE resource SET name = $2, description = $3 WHERE id = $1', [id, name, description]),
+  modify_resource: ({ title, description, time_updated, privacy_level, id }) => pool.query('UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5', [title, description, time_updated, privacy_level, id]),
   delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
   get_all_users: () => pool.query(`
     SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, profile_pic,
@@ -211,62 +262,62 @@ const query = {
   create_guide_tool: (guide_id, tool_id, title) => pool.query('INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)', [guide_id, tool_id, title]),
   delete_guide_tool: guide_id => pool.query('DELETE FROM guide_tool WHERE guide_id = $1', [guide_id]),
   authorize_user: id => pool.query(`
-  SELECT US.id, GR.g1_id, GR.g1_name, GR.g2_id, GR.g2_name, GR.g3_id, GR.g3_name, RL.company_id, RL.name
-    FROM users US
-    JOIN user_group_role AS UG
-      ON US.id = UG.user_id
-    JOIN role AS RL
-      ON UG.role_id = RL.id
-    JOIN (
-      SELECT
-        G1.id AS g1_id, G1.name AS g1_name,
-        G2.id AS g2_id, G2.name AS g2_name,
-        G3.id AS g3_id, G3.name AS g3_name
-      FROM groups AS G1
-      LEFT OUTER JOIN groups AS G2
-        ON G1.id = G2.parent_id AND G2.level = 2
-      LEFT OUTER JOIN groups AS G3
-        ON G2.id = G3.parent_id AND G3.level = 3
-      WHERE G1.level = 1
-      ORDER BY g1.id, g2.id, g3.id
-    ) AS GR	
-      ON (UG.role_id = GR.g1_id
-        OR UG.role_id = GR.g2_id
-        OR UG.role_id = GR.g3_id
-        )
-    WHERE US.id = $1
+    SELECT US.id, GR.g1_id, GR.g1_name, GR.g2_id, GR.g2_name, GR.g3_id, GR.g3_name, RL.company_id, RL.name
+      FROM users US
+      JOIN user_group_role AS UG
+        ON US.id = UG.user_id
+      JOIN role AS RL
+        ON UG.role_id = RL.id
+      JOIN (
+        SELECT
+          G1.id AS g1_id, G1.name AS g1_name,
+          G2.id AS g2_id, G2.name AS g2_name,
+          G3.id AS g3_id, G3.name AS g3_name
+        FROM groups AS G1
+        LEFT OUTER JOIN groups AS G2
+          ON G1.id = G2.parent_id AND G2.level = 2
+        LEFT OUTER JOIN groups AS G3
+          ON G2.id = G3.parent_id AND G3.level = 3
+        WHERE G1.level = 1
+        ORDER BY g1.id, g2.id, g3.id
+      ) AS GR	
+        ON (UG.role_id = GR.g1_id
+          OR UG.role_id = GR.g2_id
+          OR UG.role_id = GR.g3_id
+          )
+      WHERE US.id = $1
   `, [id]),
   get_guides_list: (domain, id) => pool.query(`
-  SELECT 
-    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
-    GH.version, GH.time_updated
-  FROM guide AS GD
-  JOIN company AS CP
-    ON GD.company_id = CP.id
-  JOIN users AS US
-    ON GD.creator_id = US.id
-  LEFT OUTER JOIN guide_history AS GH
-    ON GD.id = GH.guide_id
-  LEFT OUTER JOIN guide_history AS GH2
-    ON GD.id = GH2.guide_id
-    AND GH.time_updated < GH2.time_updated
-  WHERE (GD.privacy_level = 'PUBLIC'
-    OR (GD.privacy_level = 'COMPANY' AND CP.domain = $1)
-    OR (GD.privacy_level = 'GROUP' AND 
-      GD.id IN (
-        SELECT
-          distinct(guide_id)
-        FROM guide_group
-        WHERE guide_id IN (
-          SELECT user_group_role.role_id 
-          FROM user_group_role
-          WHERE user_id = $2
+    SELECT 
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+      GH.version, GH.time_updated
+    FROM guide AS GD
+    JOIN company AS CP
+      ON GD.company_id = CP.id
+    JOIN users AS US
+      ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH2.guide_id
+      AND GH.time_updated < GH2.time_updated
+    WHERE (GD.privacy_level = 'PUBLIC'
+      OR (GD.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (GD.privacy_level = 'GROUP' AND 
+        GD.id IN (
+          SELECT
+            distinct(guide_id)
+          FROM guide_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
           )
         )
       )
-    )
-    AND GH2.id IS NULL
-  ORDER BY GD.id
+      AND GH2.id IS NULL
+    ORDER BY GD.id
   `, [domain, id]),
   get_guide_detail: guide_id => pool.query(`
     SELECT
