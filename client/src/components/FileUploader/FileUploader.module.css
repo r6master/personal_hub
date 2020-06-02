@@ -1,0 +1,13 @@
+.Avatar {
+  background-color: #3f51b5;
+}
+
+.ListItem {
+  padding: 1em;
+  cursor: pointer;
+}
+
+.ListItem:hover {
+  background-color: #e6ebf5;
+  color: #ffffff !important
+}

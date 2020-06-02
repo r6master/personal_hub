@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Card, Col, Row, Button, Form, Icon, Radio, Select, Upload } from 'antd';
+import { Card, Col, Row, Button, Form, Icon, Radio, Select } from 'antd';
 import { changeJobInput, changeWarningInput, changeJobAttach, changeToolsInput, changeWarningAttach, deleteTools, selectTools } from '../../actions';
-import { getBase64Async } from '../../utils/getBase64Async';
-import AttachModal from '../Modals/AttachModal';
-import ToolImage from '../ToolImage';
 import Attach from '../Attach';
+import AttachModal from '../Modals/AttachModal';
+import FileUploader from '../FileUploader';
+import ToolImage from '../ToolImage';
 import styles from './JobSummary.module.css';
 
 const { Option, OptGroup } = Select;
@@ -20,14 +20,6 @@ class JobSummary extends Component {
       previewUrl: null
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-  }
-
-  async onFilePreview(file) {
-    const preview = await getBase64Async(file);
-    file.thumbUrl = preview;
-    if (file.type.includes('video')) return '/icon/video.png';
-    if (file.type.includes('pdf')) return '/icon/pdf.png';
-    return preview;
   }
 
   onPreviewModalCancel() {
@@ -170,27 +162,17 @@ class JobSummary extends Component {
                 {data.step_count}
               </Form.Item>
               <Form.Item className={styles.FormItem} label='Attachment'>
-                <Upload
-                  multiple
-                  action='/api/job'
-                  beforeUpload={() => false}
+                <FileUploader
+                  className=''
                   fileList={this.props.mode === 'VIEW' ? data.newGuideAttachments : data.attach}
-                  listType='picture'
+                  isModifying={this.props.isModifying}
+                  mode={this.props.mode}
                   onChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
-                  onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
                   onRemove={file => {
                     const fileList = this.props.mode === 'VIEW' ? data.newGuideAttachments : data.attach;
                     this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
                   }}
-                  previewFile={file => this.onFilePreview(file)}
-                >
-                  <Button
-                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                    icon='upload'
-                  >
-                    Upload
-                  </Button>
-                </Upload>
+                />
                 <div className={styles.AttachContainer}>
                   {this.props.mode === 'VIEW' && this.renderSelectedFiles()}
                 </div>
@@ -279,27 +261,17 @@ class JobSummary extends Component {
                 />
               </Form.Item>
               <Form.Item className={styles.FormItem} label='Attachment'>
-                <Upload
-                  multiple
-                  action='/api/job'
-                  beforeUpload={() => false}
+                <FileUploader
+                  className=''
                   fileList={this.props.mode === 'VIEW' ? data.warning.newWarningAttachments : data.warning.attach}
-                  listType='picture'
+                  isModifying={this.props.isModifying}
+                  mode={this.props.mode}
                   onChange={({ fileList }) => this.props.changeWarningAttach(fileList, this.props.mode)}
-                  onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
                   onRemove={file => {
                     const fileList = this.props.mode === 'VIEW' ? data.warning.newWarningAttachments : data.warning.attach;
-                    this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
+                    this.props.changeWarningAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
                   }}
-                  previewFile={file => this.onFilePreview(file)}
-                >
-                  <Button
-                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                    icon='upload'
-                  >
-                    Upload
-                  </Button>
-                </Upload>
+                />
                 <div className={styles.AttachContainer}>
                   {this.props.mode === 'VIEW' && this.renderSelectedWarningFiles()}
                 </div>

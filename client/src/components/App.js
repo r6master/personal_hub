@@ -7,10 +7,10 @@ import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
-const ContentList = lazy(() => import('./ContentList'));
+// const ContentList = lazy(() => import('./ContentList'));
 const Company = lazy(() => import('./Company'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
-const ContentModify = lazy(() => import('./ContentModify'));
+// const ContentModify = lazy(() => import('./ContentModify'));
 const GroupData = lazy(() => import('./GroupData'));
 const JobList = lazy(() => import('./JobList'));
 const JobCreate = lazy(() => import('./JobCreate'));

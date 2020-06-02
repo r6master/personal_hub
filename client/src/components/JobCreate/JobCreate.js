@@ -78,31 +78,51 @@ class JobCreate extends Component {
       creator_id: id,
       is_assignable: false,
       guide_attachments: await Promise.all(attach.map(async ({ name, originFileObj, type }) => ({
+        company_id,
         name,
         type,
-        url: await getBase64Async(originFileObj)
+        description: '',
+        privacy_level: 'PUBLIC',
+        time_updated: new Date().toUTCString(),
+        url: await getBase64Async(originFileObj),
+        updator_id: id
       }))),
       steps: await Promise.all(steps.map(async step => ({
         ...step,
         attach: await Promise.all(step.attach.map(async ({ name, originFileObj, type }) => ({
+          company_id,
           name,
           type,
-          url: await getBase64Async(originFileObj)
+          description: '',
+          privacy_level: 'PUBLIC',
+          time_updated: new Date().toUTCString(),
+          url: await getBase64Async(originFileObj),
+          updator_id: id
         }))),
         tasks: await Promise.all(step.tasks.map(async task => ({
           ...task,
           attach: await Promise.all(task.attach.map(async ({ name, originFileObj, type }) => ({
+            company_id,
             name,
             type,
-            url: await getBase64Async(originFileObj)
+            description: '',
+            privacy_level: 'PUBLIC',
+            time_updated: new Date().toUTCString(),
+            url: await getBase64Async(originFileObj),
+            updator_id: id
           })))
         })))
       }))),
       time_created: new Date().toUTCString(),
       warning_attachments: await Promise.all(warning_attach.map(async ({ name, originFileObj, type }) => ({
+        company_id,
         name,
         type,
-        url: await getBase64Async(originFileObj)
+        description: '',
+        privacy_level: 'PUBLIC',
+        time_updated: new Date().toUTCString(),
+        url: await getBase64Async(originFileObj),
+        updator_id: id
       })))
     };
 

@@ -1,12 +1,12 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Card, Checkbox, Form, Icon, Radio, Upload } from 'antd';
+import { Button, Card, Checkbox, Form, Icon, Radio } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
+import FileUploader from '../FileUploader';
 import Toolbar from '../Toolbar';
-import { getBase64Async } from '../../utils/getBase64Async';
 import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -151,40 +151,17 @@ class TaskDetail extends Component {
     return (
       <Form.Item className={styles.UploadForm} label='Attachment'>
         <div>
-          <Upload
-            multiple
-            action='/api/job'
-            beforeUpload={() => false}
+          <FileUploader
             className='task-attachments'
             fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
-            listType='picture'
+            isModifying={this.props.isModifying}
+            mode={this.props.mode}
             onChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
-            onPreview={({ originFileObj, type }) => {
-              this.onSetPreviewType(type);
-              this.onSetPreviewUrl(originFileObj.thumbUrl);
-              this.onSetPreviewModalVisibility(true);
-            }}
             onRemove={file => {
               const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
               this.props.changeTaskAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.taskSequence, this.props.stepSequence, this.props.mode);
             }}
-            previewFile={async file => {
-              const preview = await getBase64Async(file);
-              file.thumbUrl = preview;
-              if (file.type.includes('video')) return '/icon/video.png';
-              if (file.type.includes('pdf')) return '/icon/pdf.png';
-              return preview;
-            }}
-          >
-            <Button
-              ghost
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-              icon='upload'
-              type='primary'
-            >
-              Upload
-            </Button>
-          </Upload>
+          />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
             <Button
               ghost

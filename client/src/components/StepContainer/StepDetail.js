@@ -1,12 +1,12 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Form, Icon, InputNumber, Upload } from 'antd';
+import { Button, Form, Icon, InputNumber } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
+import FileUploader from '../FileUploader';
 import TaskDetail from './TaskDetail';
 import Toolbar from '../Toolbar';
-import { getBase64Async } from '../../utils/getBase64Async';
 import { addTask, changeStepAttach, changeStepInput, selectStep, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -127,40 +127,17 @@ class StepDetail extends Component {
     return (
       <Form.Item className={styles.UploadForm} label='Attachment'>
         <div>
-          <Upload
-            multiple
-            action='/api/job'
-            beforeUpload={() => false}
+          <FileUploader
             className='step-attachments'
             fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
-            listType='picture'
+            isModifying={this.props.isModifying}
+            mode={this.props.mode}
             onChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.mode)}
-            onPreview={({ originFileObj, type }) => {
-              this.onSetPreviewType(type);
-              this.onSetPreviewUrl(originFileObj.thumbUrl);
-              this.onSetPreviewModalVisibility(true);
-            }}
             onRemove={file => {
               const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
               this.props.changeStepAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.stepSequence, this.props.mode);
             }}
-            previewFile={async file => {
-              const preview = await getBase64Async(file);
-              file.thumbUrl = preview;
-              if (file.type.includes('video')) return '/icon/video.png';
-              if (file.type.includes('pdf')) return '/icon/pdf.png';
-              return preview;
-            }}
-          >
-            <Button
-              ghost
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-              icon='upload'
-              type='primary'
-            >
-              Upload
-            </Button>
-          </Upload>
+          />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
             <Button
               ghost

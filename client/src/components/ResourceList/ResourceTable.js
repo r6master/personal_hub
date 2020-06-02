@@ -37,6 +37,18 @@ const columns = [
 ];
 
 class ContentsTable extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      selectedRow: null
+    };
+    this.onRowSelect = this.onRowSelect.bind(this);
+  }
+
+  onRowSelect(index) {
+    this.setState({ selectedRow: index });
+  }
+
   render() {
     return (
       <MaterialTable
@@ -56,17 +68,17 @@ class ContentsTable extends Component {
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e6ebf5' : '#ffffff',
-            borderLeft: (rowData && rowData.tableData.id === this.props.selectedRow) ? '0.3em solid #3f51b5' : 'none',
+            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
+            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
           }),
           search: true
         }}
         onChangePage={() => {
-          this.props.onRowSelect(null);
+          this.onRowSelect(null);
           this.props.resetResourceData();
         }}
         onRowClick={(_e, data) => {
-          this.props.onRowSelect(data.tableData.id);
+          this.onRowSelect(data.tableData.id);
           this.props.fetchResourceData(data.id);
         }}
         title={<h1><Icon type='file' /> List of Resources</h1>}

@@ -96,31 +96,51 @@ class JobView extends Component {
       is_assignable: false,
       new_guide_attachments: newGuideAttachments
         ? await Promise.all(newGuideAttachments.map(async ({ name, originFileObj, type }) => ({
+          company_id,
           name,
           type,
-          url: await getBase64Async(originFileObj)
+          description: '',
+          privacy_level: 'PUBLIC',
+          time_updated: new Date().toUTCString(),
+          url: await getBase64Async(originFileObj),
+          updator_id: id
         })))
         : [],
       new_warning_attachments: newWarningAttachments
         ? await Promise.all(newWarningAttachments.map(async ({ name, originFileObj, type }) => ({
+          company_id,
           name,
           type,
-          url: await getBase64Async(originFileObj)
+          description: '',
+          privacy_level: 'PUBLIC',
+          time_updated: new Date().toUTCString(),
+          url: await getBase64Async(originFileObj),
+          updator_id: id
         })))
         : [],
       steps: await Promise.all(steps.map(async step => ({
         ...step,
         newAttach: await Promise.all(step.newAttach.map(async ({ name, originFileObj, type }) => ({
+          company_id,
           name,
           type,
-          url: await getBase64Async(originFileObj)
+          description: '',
+          privacy_level: 'PUBLIC',
+          time_updated: new Date().toUTCString(),
+          url: await getBase64Async(originFileObj),
+          updator_id: id
         }))),
         tasks: await Promise.all(step.tasks.map(async task => ({
           ...task,
           newAttach: await Promise.all(task.newAttach.map(async ({ name, originFileObj, type }) => ({
+            company_id,
             name,
             type,
-            url: await getBase64Async(originFileObj)
+            description: '',
+            privacy_level: 'PUBLIC',
+            time_updated: new Date().toUTCString(),
+            url: await getBase64Async(originFileObj),
+            updator_id: id
           })))
         })))
       }))),
