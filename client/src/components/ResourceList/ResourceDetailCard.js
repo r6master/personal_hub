@@ -92,6 +92,7 @@ class ResourceDetailCard extends Component {
           <Typography>Title: {data.title}</Typography>
           <Typography>Description: {data.description || 'N/A'}</Typography>
           <Typography>Type: {data.type}</Typography>
+          <Typography>Privacy Level: {data.privacy_level}</Typography>
           <Typography>Creator: {data.first_name} {data.last_name}</Typography>
           <Typography>Time Updated: {data.time_updated}</Typography>
         </Card>

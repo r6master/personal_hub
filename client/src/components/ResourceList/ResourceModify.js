@@ -3,9 +3,9 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Breadcrumb, Button, Icon, Input, Form, message, Select, Result, Row, Col } from 'antd';
+import { Breadcrumb, Button, Icon, Input, Form, message, Select } from 'antd';
 import { fetchCompanyGroup, fetchResourceData, fetchUsersList } from '../../actions';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { authorizeRequest } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import Loader from '../Loader';
@@ -67,7 +67,7 @@ class ResourceModify extends Component {
 
   render() {
     const { data, is_fetching } = this.props.resource_data;
-    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
     const { id } = this.props.match.params;
 
     if (is_fetching) {
@@ -121,13 +121,14 @@ class ResourceModify extends Component {
           <Form.Item className={styles.SaveForm}>
             <Button
               className={styles.SaveButton}
+              disabled={!isFieldsTouched()}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
               type='primary'
             >
               Save
-                </Button>
+            </Button>
             <Button icon='close' onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
           </Form.Item>
         </Form>

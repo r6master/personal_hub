@@ -80,7 +80,7 @@ const query = {
   // get_resource_by_type: type_id => pool.query('SELECT * FROM resource WHERE type_id = $1 ORDER BY id', [type_id]),
   get_resources_list: (domain, id) => pool.query(`
     SELECT 
-      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type
+      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level
     FROM resource AS RS
     LEFT OUTER JOIN company AS CP
       ON RS.company_id = CP.id
