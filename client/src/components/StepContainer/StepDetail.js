@@ -132,7 +132,7 @@ class StepDetail extends Component {
             fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.mode)}
+            onLocalAttachChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.mode)}
             onRemove={file => {
               const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
               this.props.changeStepAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.stepSequence, this.props.mode);

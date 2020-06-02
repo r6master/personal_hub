@@ -156,7 +156,7 @@ class TaskDetail extends Component {
             fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
+            onLocalAttachChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
             onRemove={file => {
               const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
               this.props.changeTaskAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.taskSequence, this.props.stepSequence, this.props.mode);

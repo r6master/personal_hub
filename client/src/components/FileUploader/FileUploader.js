@@ -56,7 +56,7 @@ class FileUploader extends Component {
             className={this.props.className}
             fileList={this.props.fileList}
             listType='picture'
-            onChange={this.props.onChange}
+            onChange={this.props.onLocalAttachChange}
             onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
             onRemove={this.props.onRemove}
             previewFile={file => this.onFilePreview(file)}
