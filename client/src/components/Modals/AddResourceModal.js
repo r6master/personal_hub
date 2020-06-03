@@ -74,7 +74,7 @@ class AddResourceModal extends Component {
           this.props.onCancel();
         }
 
-        this.setState({ isSubmitting: false });
+        this.setState({ attach: [], isSubmitting: false });
       }
     });
   }
