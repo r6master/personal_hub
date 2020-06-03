@@ -42,6 +42,12 @@ class AddResourceModal extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
+
+        if (this.state.attach.length === 0) {
+          this.setState({ isSubmitting: false });
+          return message.error('Please attach at least one file');
+        }
+
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level } = value;
         const { name, originFileObj, type } = this.state.attach[0];
