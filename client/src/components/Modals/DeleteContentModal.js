@@ -4,6 +4,7 @@ import PDFViewer from 'pdf-viewer-reactjs';
 import { connect } from 'react-redux';
 import { Button, Icon, Modal, message } from 'antd';
 import { fetchToken } from '../../utils/token';
+import { fetchResourceList } from '../../actions';
 import styles from './Modals.module.css';
 
 class DeleteContentModal extends Component {
@@ -71,6 +72,7 @@ class DeleteContentModal extends Component {
                 await axios.delete('/api/resource', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, url: data.url } });
                 this.setState({ isDeleting: false });
                 onOk();
+                this.props.fetchResourceList(data.type);
                 message.info('Resource has been deleted successfully');
               } catch (err) {
                 this.setState({ isDeleting: false });
@@ -96,4 +98,4 @@ function mapStateToProps({ resource_data }) {
   };
 }
 
-export default connect(mapStateToProps)(DeleteContentModal);
+export default connect(mapStateToProps, { fetchResourceList })(DeleteContentModal);

@@ -294,35 +294,37 @@ module.exports = app => {
   });
 
   app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
+    const { id, url } = req.body;
+
     try {
-      await query.delete_resource(req.body.id);
+      await query.delete_resource(id);
     } catch (err) {
-      console.log('ERROR LINE 300: ', err)
       return res.status(400).send(err);
     }
 
-    const folder = `./resource/${req.body.url}`;
+    const file = `./resource/${url}`;
+    const type = url.split('/')[0];
+    const folder = url.split('/')[1];
 
-    // Check if the folder you are trying to delete exists
-    if (!fs.existsSync(folder)) {
+    // Check if the file you are trying to delete exists
+    if (!fs.existsSync(file)) {
       return res.status(200).send({ message: 'Resource has been removed from the database' });
     } else {
       try {
-        fs.unlinkSync(folder);
-        return res.status(200).send({ message: `Resource ${req.body.id} has been successfully deleted` });
+        fs.unlinkSync(file);
+        fs.rmdirSync(`./resource/${type}/${folder}`);
+        return res.status(200).send({ message: `Resource ${id} has been successfully deleted` });
       } catch (err) {
-        console.log('ERROR LINE 316: ', err);
         return res.status(400).send(err);
       }
     }
   });
 
   app.post('/api/add_resource', AUTHENTICATE, async (req, res) => {
+    const { company_id, description, name, privacy_level, time_updated, title, type, updator_id, url } = req.body;
     try {
-      req.body.attach.forEach(async ({ company_id, description, name, privacy_level, time_updated, title, type, updator_id, url }) => {
-        const path_to_file = createFile(name, url, type);
-        await createResource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
-      });
+      const path_to_file = createFile(name, url, type);
+      await createResource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
       return res.status(201).send({ message: 'Resource has been added successfully' });
     } catch (err) {
       return res.status(400).send(err);

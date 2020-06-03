@@ -4,6 +4,7 @@ import { Button, Form, Input, Upload, Modal, Select, message } from 'antd';
 import axios from 'axios';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
+import { fetchResourceList } from '../../actions';
 import AttachModal from './AttachModal';
 import styles from './Modals.module.css';
 
@@ -43,22 +44,24 @@ class AddResourceModal extends Component {
         this.setState({ isSubmitting: true });
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level } = value;
+        const { name, originFileObj, type } = this.state.attach[0];
+
         const formData = {
-          attach: await Promise.all(this.state.attach.map(async ({ name, originFileObj, type }) => ({
-            company_id,
-            description,
-            name,
-            privacy_level,
-            title,
-            type,
-            time_updated: new Date().toUTCString(),
-            url: await getBase64Async(originFileObj),
-            updator_id: id
-          }))),
-        }
+          company_id,
+          description,
+          name,
+          privacy_level,
+          title,
+          type,
+          time_updated: new Date().toUTCString(),
+          url: await getBase64Async(originFileObj),
+          updator_id: id
+        };
         try {
+          const fileType = formData.type === 'application/pdf' ? type.split('/')[1] : type.split('/')[0];
           await axios.post('/api/add_resource', formData, authorizeRequest());
           message.success('Resource has been added');
+          this.props.fetchResourceList(fileType);
           this.props.onResourceModalClose();
         } catch (error) {
           message.error('Something went wrong! Resource could not be added');
@@ -148,4 +151,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps)(Form.create({ name: 'add-resource' })(AddResourceModal));
+export default connect(mapStateToProps, { fetchResourceList })(Form.create({ name: 'add-resource' })(AddResourceModal));
