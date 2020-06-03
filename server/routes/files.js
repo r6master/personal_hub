@@ -3,6 +3,8 @@ const fs = require('fs');
 const mv = require('mv');
 const multer = require('multer');
 const query = require('../query');
+const createFile = require('../utils/createFile');
+const createResource = require('../utils/createResource');
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, './files');
@@ -12,10 +14,10 @@ const storage = multer.diskStorage({
   }
 });
 const upload = multer({ storage }).array('files');
-const requireAuth = passport.authenticate('jwt', { session: false });
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/resources', requireAuth, async (req, res) => {
+  app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     const { type } = req.query;
     const { email, id } = req.user;
 
@@ -28,7 +30,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/resource', requireAuth, async (req, res) => {
+  app.get('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
       const domain = req.user.email.split('@')[1];
       const resource_data = await query.get_resource_data(domain, req.user.id, req.query.id);
@@ -38,7 +40,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/files', requireAuth, async (req, res) => {
+  app.get('/api/files', AUTHENTICATE, async (req, res) => {
     const { type_id } = req.query;
 
     if (!type_id) {
@@ -60,7 +62,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/file', requireAuth, async (req, res) => {
+  app.get('/api/file', AUTHENTICATE, async (req, res) => {
     const { id, type } = req.query;
 
     if (!id || !type) {
@@ -84,7 +86,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/files', requireAuth, (req, res) => {
+  app.post('/api/files', AUTHENTICATE, (req, res) => {
     const { file_type_id } = req.query;
 
     upload(req, res, async err => {
@@ -208,7 +210,7 @@ module.exports = app => {
     });
   });
 
-  app.delete('/api/files', requireAuth, async (req, res) => {
+  app.delete('/api/files', AUTHENTICATE, async (req, res) => {
     const { id, company_id, type_id } = req.body;
 
     if (!id) {
@@ -254,7 +256,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/files/download', requireAuth, async (req, res) => {
+  app.get('/api/files/download', AUTHENTICATE, async (req, res) => {
     const { type_id, id } = req.query;
 
     if (!type_id) {
@@ -282,10 +284,22 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/resource', requireAuth, async (req, res) => {
+  app.put('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
       await query.modify_resource(req.body);
       return res.status(200).send('Content has been modified');
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.post('/api/add_resource', AUTHENTICATE, async (req, res) => {
+    try {
+      req.body.attach.forEach(async ({ company_id, description, name, privacy_level, time_updated, title, type, updator_id, url }) => {
+        const path_to_file = createFile(name, url, type);
+        await createResource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
+      });
+      return res.status(201).send({ message: 'Resource has been added successfully' });
     } catch (err) {
       return res.status(400).send(err);
     }

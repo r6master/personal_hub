@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Row, Col, Tabs, Modal } from 'antd';
+import { Button, Row, Col, Tabs } from 'antd';
 import ResourceTable from './ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
+import AddResourceModal from '../Modals/AddResourceModal';
 import { fetchResourceList, resetResourceData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -22,7 +23,7 @@ class ResourceList extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      addResourceModalVisible: false
+      visible: false
     };
     this.onTabChange = this.onTabChange.bind(this);
     this.onResourceModalOpen = this.onResourceModalOpen.bind(this);
@@ -39,11 +40,11 @@ class ResourceList extends Component {
   }
 
   onResourceModalOpen() {
-    this.setState({ addResourceModalVisible: true });
+    this.setState({ visible: true });
   }
 
   onResourceModalClose() {
-    this.setState({ addResourceModalVisible: false });
+    this.setState({ visible: false });
   }
 
   onTabChange(type) {
@@ -77,13 +78,11 @@ class ResourceList extends Component {
         <Col xl={6} lg={8} md={8} sm={12} xs={24} className={styles.ResourceDetailCard}>
           <ResourceDetailCard />
         </Col>
-        <Modal
-          title='Upload Resource'
-          visible={this.state.addResourceModalVisible}
-          onOk={this.onResourceModalClose}
-          onCancel={this.onResourceModalClose}
-        >
-        </Modal>
+        <AddResourceModal
+          visible={this.state.visible}
+          onResourceModalOpen={this.onResourceModalOpen}
+          onResourceModalClose={this.onResourceModalClose}
+        />
       </Row>
     );
   }
