@@ -1,44 +1,16 @@
 import axios from 'axios';
 import React, { Component } from 'react';
-import PDFViewer from 'pdf-viewer-reactjs';
 import { connect } from 'react-redux';
 import { Button, Icon, Modal, message } from 'antd';
 import { fetchToken } from '../../utils/token';
 import { fetchResourceList } from '../../actions';
+import Preview from '../Preview';
 import styles from './Modals.module.css';
 
 class DeleteContentModal extends Component {
   state = {
     isDeleting: false
   };
-
-  renderResourcePreview(type, url) {
-    if (type.includes('image')) {
-      return (
-        <img
-          alt='resource'
-          src={`/${url}`}
-          width={200}
-        />
-      );
-    }
-
-    if (type.includes('video')) {
-      return (
-        <video
-          controls
-          autoPlay={false}
-          width={200}
-        >
-          <source src={`/${url}`} type='video/mp4' />
-        </video>
-      );
-    }
-
-    if (type.includes('pdf')) {
-      return <PDFViewer document={{ url: `/${url}` }} />;
-    }
-  }
 
   render() {
     const { resource_data: { data }, visible, onOk, onCancel } = this.props;
@@ -55,7 +27,11 @@ class DeleteContentModal extends Component {
           onCancel={onCancel}
         >
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this resource?</p>
-          {data.type && this.renderResourcePreview(data.type, data.url)}
+          <Preview
+            type={data.type}
+            url={data.url}
+            width='20em'
+          />
           <p>Title: {data.title}</p>
           <p>Description: {data.description || 'N/A'}</p>
           <p>Type: {data.type}</p>

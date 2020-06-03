@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
+import Preview from '../Preview';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import { resetResourceData } from '../../actions';
 import styles from './ResourceList.module.css';
@@ -56,7 +57,7 @@ class ResourceDetailCard extends Component {
     if (is_fetching) {
       return (
         <Card
-          bodyStyle={{ height: '25vh' }}
+          bodyStyle={{ height: '35vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -72,7 +73,7 @@ class ResourceDetailCard extends Component {
     if (!data || Object.entries(data).length === 0) {
       return (
         <Card
-          bodyStyle={{ height: '25vh' }}
+          bodyStyle={{ height: '35vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -84,11 +85,16 @@ class ResourceDetailCard extends Component {
     if (data) {
       return (
         <Card
-          bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
+          bodyStyle={{ height: '35vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           extra={this.renderActions()}
           title={'Detail'}
         >
+          <Preview
+            type={data.type}
+            url={data.url}
+            width='15em'
+          />
           <Typography>Title: {data.title}</Typography>
           <Typography>Description: {data.description || 'N/A'}</Typography>
           <Typography>Type: {data.type}</Typography>

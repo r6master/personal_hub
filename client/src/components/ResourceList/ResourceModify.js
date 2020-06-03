@@ -4,11 +4,12 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Breadcrumb, Button, Icon, Input, Form, message, Select } from 'antd';
-import { fetchCompanyGroup, fetchResourceData, fetchUsersList } from '../../actions';
+import { fetchResourceData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import Loader from '../Loader';
+import Preview from '../Preview';
 import styles from './ResourceList.module.css';
 
 const { TextArea } = Input;
@@ -19,10 +20,7 @@ class ResourceModify extends Component {
     super(props);
     this.state = {
       isFetching: false,
-      isSubmitting: false,
-      scenarioAuth: [],
-      scenarioAuthChanged: false,
-      selectedRowKeys: []
+      isSubmitting: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -82,6 +80,9 @@ class ResourceModify extends Component {
           </Breadcrumb.Item>
           <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
         </Breadcrumb>
+        <div style={{ width: '20em' }}>
+          {data.url && <Preview type={data.type} url={data.url} width='20em' />}
+        </div>
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
@@ -137,11 +138,10 @@ class ResourceModify extends Component {
   }
 }
 
-function mapStateToProps({ current_user, resource_data }) {
+function mapStateToProps({ resource_data }) {
   return {
-    current_user,
     resource_data
   };
 }
 
-export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchCompanyGroup, fetchResourceData, fetchUsersList }))(Form.create({ name: 'modify-content' })(ResourceModify));
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchResourceData }))(Form.create({ name: 'modify-content' })(ResourceModify));
