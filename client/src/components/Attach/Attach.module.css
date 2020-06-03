@@ -1,9 +1,9 @@
 .Attach {
   cursor: pointer;
-  mix-blend-mode: multiply;
 }
 
 .AttachContainer {
   margin: 0 0.5em;
   display: flex;
+  align-items: center;
 }

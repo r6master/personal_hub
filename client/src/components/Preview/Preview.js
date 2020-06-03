@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from 'antd';
 import PDFViewer from 'pdf-viewer-reactjs';
 
 const AttachModal = ({ type, url, width }) => {
@@ -32,7 +33,7 @@ const AttachModal = ({ type, url, width }) => {
     return <PDFViewer document={{ url: src }} />;
   }
 
-  return <h3>Preview is not supported for this file</h3>;
+  return <h1><Icon type='warning' /> Preview is not supported for this file</h1>;
 };
 
 export default AttachModal;

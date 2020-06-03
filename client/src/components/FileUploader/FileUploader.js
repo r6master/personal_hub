@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { FiPackage } from 'react-icons/fi';
+import { FaRegFilePdf, FaRegFileVideo } from 'react-icons/fa';
 import { Avatar, Button, List, Modal, Upload } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { changeJobAttach, fetchResourceList } from '../../actions';
@@ -43,6 +44,30 @@ class FileUploader extends Component {
 
   onResourceListModalCancel() {
     this.setState({ resourceListModalVisible: false });
+  }
+
+  renderFileIcon(url) {
+    const Icon = () => {
+      if (url.includes('model/')) {
+        return <FiPackage size={'2em'} />;
+      }
+
+      if (url.includes('pdf/')) {
+        return <FaRegFilePdf size={'2em'} />;
+      }
+
+      if (url.includes('video/')) {
+        return <FaRegFileVideo size={'2em'} />;
+      }
+
+      return <Avatar src={`/${url}`} />
+    }
+
+    return (
+      <Avatar className={styles.Avatar}>
+        <Icon />
+      </Avatar>
+    );
   }
 
   render() {
@@ -103,13 +128,7 @@ class FileUploader extends Component {
                 }}
               >
                 <List.Item.Meta
-                  avatar={file.url.includes('model/')
-                    ? (
-                      <Avatar className={styles.Avatar}>
-                        <FiPackage />
-                      </Avatar>
-                    )
-                    : <Avatar src={`/${file.url}`} />}
+                  avatar={this.renderFileIcon(file.url)}
                   title={file.title}
                   description={file.description}
                 />

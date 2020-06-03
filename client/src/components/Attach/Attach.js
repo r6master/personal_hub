@@ -1,4 +1,6 @@
 import React, { Component } from 'react';
+import { FiPackage } from 'react-icons/fi';
+import { FaRegFilePdf, FaRegFileVideo } from 'react-icons/fa';
 import AttachModal from '../Modals/AttachModal';
 import styles from './Attach.module.css';
 
@@ -15,7 +17,7 @@ class Attach extends Component {
     this.setState({ isVisible: false });
   }
 
-  renderPreview() {
+  renderAttachPreview() {
     if (this.props.type) {
       if (this.props.type.includes('image')) {
         return (
@@ -30,27 +32,15 @@ class Attach extends Component {
       }
 
       if (this.props.type.includes('video')) {
-        return (
-          <img
-            alt='video-preview'
-            className={styles.Attach}
-            src='/icon/video.png'
-            width={48}
-            onClick={() => this.setState({ isVisible: true })}
-          />
-        );
+        return <FaRegFileVideo className={styles.Attach} size={'2em'} />;
+      }
+
+      if (this.props.type.includes('model')) {
+        return <FiPackage className={styles.Attach} size={'2em'} />;
       }
 
       if (this.props.type.includes('pdf')) {
-        return (
-          <img
-            alt='pdf-preview'
-            className={styles.Attach}
-            src='/icon/pdf.png'
-            width={48}
-            onClick={() => this.setState({ isVisible: true })}
-          />
-        );
+        return <FaRegFilePdf className={styles.Attach} size={'2em'} />;
       }
     }
   }
@@ -58,7 +48,7 @@ class Attach extends Component {
   render() {
     return (
       <div className={styles.AttachContainer}>
-        {this.renderPreview()}
+        {this.renderAttachPreview()}
         <AttachModal
           handleOnCancel={this.handleOnCancel}
           isVisible={this.state.isVisible}
