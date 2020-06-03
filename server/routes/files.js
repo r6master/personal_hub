@@ -17,29 +17,6 @@ const upload = multer({ storage }).array('files');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/resources', AUTHENTICATE, async (req, res) => {
-    const { type } = req.query;
-    const { email, id } = req.user;
-
-    try {
-      const domain = email.split('@')[1];
-      const resource_list = type ? await query.get_resource_list_by_type(domain, id, type) : await query.get_resource_list(domain, id);
-      return res.status(200).send(resource_list.rows);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/resource', AUTHENTICATE, async (req, res) => {
-    try {
-      const domain = req.user.email.split('@')[1];
-      const resource_data = await query.get_resource_data(domain, req.user.id, req.query.id);
-      return res.status(200).send(resource_data.rows[0]);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
   app.get('/api/files', AUTHENTICATE, async (req, res) => {
     const { type_id } = req.query;
 
@@ -284,12 +261,59 @@ module.exports = app => {
     }
   });
 
+  app.get('/api/resources', AUTHENTICATE, async (req, res) => {
+    const { type } = req.query;
+    const { email, id } = req.user;
+
+    try {
+      const domain = email.split('@')[1];
+      const resource_list = type ? await query.get_resource_list_by_type(domain, id, type) : await query.get_resource_list(domain, id);
+      return res.status(200).send(resource_list.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/resource', AUTHENTICATE, async (req, res) => {
+    try {
+      const domain = req.user.email.split('@')[1];
+      const resource_data = await query.get_resource_data(domain, req.user.id, req.query.id);
+      return res.status(200).send(resource_data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.put('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
       await query.modify_resource(req.body);
       return res.status(200).send('Content has been modified');
     } catch (err) {
       return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.delete_resource(req.body.id);
+    } catch (err) {
+      console.log('ERROR LINE 300: ', err)
+      return res.status(400).send(err);
+    }
+
+    const folder = `./resource/${req.body.url}`;
+
+    // Check if the folder you are trying to delete exists
+    if (!fs.existsSync(folder)) {
+      return res.status(200).send({ message: 'Resource has been removed from the database' });
+    } else {
+      try {
+        fs.unlinkSync(folder);
+        return res.status(200).send({ message: `Resource ${req.body.id} has been successfully deleted` });
+      } catch (err) {
+        console.log('ERROR LINE 316: ', err);
+        return res.status(400).send(err);
+      }
     }
   });
 

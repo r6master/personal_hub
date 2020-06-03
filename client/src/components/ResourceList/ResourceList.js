@@ -48,6 +48,7 @@ class ResourceList extends Component {
   }
 
   onTabChange(type) {
+    this.props.resetResourceData();
     this.props.fetchResourceList(type);
   }
 
