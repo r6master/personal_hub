@@ -2,10 +2,11 @@ import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest } from '../utils/token';
 
-export const fetchResourceList = () => async dispatch => {
+export const fetchResourceList = type => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/resources', authorizeRequest());
+    const url = type ? `/api/resources?type=${type}` : '/api/resources';
+    const request = await axios.get(url, authorizeRequest());
     const { data } = request;
     return dispatch({ type: types.FETCH_RESOURCE_LIST_SUCCESS, payload: data });
   } catch (err) {

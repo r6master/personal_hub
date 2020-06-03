@@ -78,7 +78,7 @@ const query = {
   // `, [user_id]),
   // get_all_resource_list: () => pool.query('SELECT * FROM resource ORDER BY id'),
   // get_resource_by_type: type_id => pool.query('SELECT * FROM resource WHERE type_id = $1 ORDER BY id', [type_id]),
-  get_resources_list: (domain, id) => pool.query(`
+  get_resource_list: (domain, id) => pool.query(`
     SELECT 
       RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level
     FROM resource AS RS
@@ -103,6 +103,32 @@ const query = {
       )
     ORDER BY RS.title, RS.type
   `, [domain, id]),
+  get_resource_list_by_type: (domain, id, type) => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level
+    FROM resource AS RS
+    LEFT OUTER JOIN company AS CP
+      ON RS.company_id = CP.id
+    JOIN users AS US
+      ON RS.updator_id = US.id
+    WHERE (RS.privacy_level = 'PUBLIC'
+      OR (RS.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (RS.privacy_level = 'GROUP' AND 
+        RS.id IN (
+          SELECT
+            distinct(guide_id)
+          FROM guide_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
+        )
+      )
+      AND RS.type = $3
+    ORDER BY RS.title, RS.type
+  `, [domain, id, type]),
   get_resource_data: (domain, user_id, resource_id) => pool.query(`
     SELECT 
       RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level

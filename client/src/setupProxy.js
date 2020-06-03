@@ -4,6 +4,7 @@ module.exports = app => {
   app.use(proxy(
     [
       '/api',
+      '/etc',
       '/image',
       '/model',
       '/pdf',

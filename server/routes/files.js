@@ -16,10 +16,13 @@ const requireAuth = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
   app.get('/api/resources', requireAuth, async (req, res) => {
+    const { type } = req.query;
+    const { email, id } = req.user;
+
     try {
-      const domain = req.user.email.split('@')[1];
-      const resources_list = await query.get_resources_list(domain, req.user.id);
-      return res.status(200).send(resources_list.rows);
+      const domain = email.split('@')[1];
+      const resource_list = type ? await query.get_resource_list_by_type(domain, id, type) : await query.get_resource_list(domain, id);
+      return res.status(200).send(resource_list.rows);
     } catch (err) {
       return res.status(400).send(err);
     }

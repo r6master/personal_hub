@@ -61,7 +61,7 @@ class DeleteGroupModal extends Component {
           Delete
         </Button>
         <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
-      </Modal >
+      </Modal>
     );
   }
 }

@@ -6,11 +6,6 @@ import { fetchResourceData, resetResourceData } from '../../actions';
 
 const columns = [
   {
-    title: 'ID',
-    field: 'id',
-    searchable: false
-  },
-  {
     title: 'Title',
     field: 'title'
   },
@@ -57,7 +52,7 @@ class ContentsTable extends Component {
         isLoading={this.props.resources.is_fetching}
         localization={{
           toolbar: {
-            searchPlaceholder: 'Content Name'
+            searchPlaceholder: 'Resource Name'
           }
         }}
         options={{
@@ -81,7 +76,7 @@ class ContentsTable extends Component {
           this.onRowSelect(data.tableData.id);
           this.props.fetchResourceData(data.id);
         }}
-        title={<h1><Icon type='file' /> List of Resources</h1>}
+        title={<h1><Icon type='file' /> List of {this.props.tab}</h1>}
       />
     );
   }

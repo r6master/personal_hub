@@ -24,15 +24,15 @@ class DeleteContentModal extends Component {
       return (
         <Modal
           destroyOnClose
-          title='Delete Content'
+          title='Delete Resource'
           footer={null}
           closable={false}
           visible={visible}
           onOk={onOk}
           onCancel={onCancel}
         >
-          <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this content? This action is irreversible</p>
-          <p>Name: {data.name}</p>
+          <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this resource? This action is irreversible</p>
+          <p>Title: {data.title}</p>
           <Button
             className={styles.ModalBtn}
             icon='delete'
@@ -45,7 +45,7 @@ class DeleteContentModal extends Component {
                 this.setState({ isDeleting: false });
                 onOk();
                 fetchFileList(type_id);
-                message.info('Content has been deleted successfully');
+                message.info('Resource has been deleted successfully');
               } catch (err) {
                 this.setState({ isDeleting: false });
                 onCancel();
@@ -56,7 +56,7 @@ class DeleteContentModal extends Component {
             Delete
           </Button>
           <Button icon='close' onClick={onCancel}>Cancel</Button>
-        </Modal >
+        </Modal>
       );
     }
 
