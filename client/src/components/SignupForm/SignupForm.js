@@ -132,7 +132,7 @@ class SignupForm extends Component {
         onRemove={() => this.setState({ file: [], imagePreviewUrl: null })}
       >
         {this.state.imagePreviewUrl ? <img alt='profile' src={this.state.imagePreviewUrl} width={200} /> : <UploadButton />}
-      </Upload >
+      </Upload>
     );
   }
 

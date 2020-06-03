@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Row, Col, Tabs } from 'antd';
+import { Button, Row, Col, Tabs, Modal } from 'antd';
 import ResourceTable from './ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
 import { fetchResourceList, resetResourceData } from '../../actions';
@@ -21,7 +21,12 @@ const TABPANE = [
 class ResourceList extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      addResourceModalVisible: false
+    };
     this.onTabChange = this.onTabChange.bind(this);
+    this.onResourceModalOpen = this.onResourceModalOpen.bind(this);
+    this.onResourceModalClose = this.onResourceModalClose.bind(this);
   }
 
   componentDidMount() {
@@ -33,6 +38,14 @@ class ResourceList extends Component {
     this.props.resetResourceData();
   }
 
+  onResourceModalOpen() {
+    this.setState({ addResourceModalVisible: true });
+  }
+
+  onResourceModalClose() {
+    this.setState({ addResourceModalVisible: false });
+  }
+
   onTabChange(type) {
     this.props.fetchResourceList(type);
   }
@@ -41,6 +54,13 @@ class ResourceList extends Component {
     return (
       <Row gutter={24}>
         <Col xl={18} lg={16} md={16} sm={12} xs={24}>
+          <Button
+            className={styles.AddResourceBtn}
+            icon='plus'
+            onClick={this.onResourceModalOpen}
+          >
+            Add
+          </Button>
           <Tabs
             type='card'
             animated={false}
@@ -57,6 +77,13 @@ class ResourceList extends Component {
         <Col xl={6} lg={8} md={8} sm={12} xs={24} className={styles.ResourceDetailCard}>
           <ResourceDetailCard />
         </Col>
+        <Modal
+          title='Upload Resource'
+          visible={this.state.addResourceModalVisible}
+          onOk={this.onResourceModalClose}
+          onCancel={this.onResourceModalClose}
+        >
+        </Modal>
       </Row>
     );
   }

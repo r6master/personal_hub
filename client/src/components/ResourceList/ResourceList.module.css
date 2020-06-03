@@ -30,3 +30,7 @@
 .GroupCustomAuthTable {
   margin-bottom: 2em;
 }
+
+.AddResourceBtn {
+  float: right;
+}
