@@ -40,6 +40,7 @@ class JobCreate extends Component {
     const { id, company_id } = this.props.current_user.data;
     const {
       attach,
+      attachFromServer,
       description,
       guide_tools,
       privacy_level,
@@ -47,7 +48,7 @@ class JobCreate extends Component {
       steps,
       title,
       type,
-      warning: { description: warning_description, attach: warning_attach }
+      warning: { attach: warning_attach, attachFromServer: warning_attachments_from_server, description: warning_description }
     } = this.props.job.data;
 
     if (!title) {
@@ -74,6 +75,7 @@ class JobCreate extends Component {
       report_type,
       title,
       type,
+      warning_attachments_from_server,
       warning_description,
       creator_id: id,
       is_assignable: false,
@@ -87,6 +89,7 @@ class JobCreate extends Component {
         url: await getBase64Async(originFileObj),
         updator_id: id
       }))),
+      guide_attachments_from_server: attachFromServer,
       steps: await Promise.all(steps.map(async step => ({
         ...step,
         attach: await Promise.all(step.attach.map(async ({ name, originFileObj, type }) => ({
@@ -99,6 +102,7 @@ class JobCreate extends Component {
           url: await getBase64Async(originFileObj),
           updator_id: id
         }))),
+        attach_from_server: step.attachFromServer,
         tasks: await Promise.all(step.tasks.map(async task => ({
           ...task,
           attach: await Promise.all(task.attach.map(async ({ name, originFileObj, type }) => ({
@@ -110,7 +114,8 @@ class JobCreate extends Component {
             time_updated: new Date().toUTCString(),
             url: await getBase64Async(originFileObj),
             updator_id: id
-          })))
+          }))),
+          attach_from_server: task.attachFromServer
         })))
       }))),
       time_created: new Date().toUTCString(),
@@ -170,7 +175,7 @@ class JobCreate extends Component {
             Save
           </Button>
         </div>
-        {this.state.selectedMenu === 'summary' && <JobSummary />}
+        {this.state.selectedMenu === 'summary' && <JobSummary mode='CREATE' />}
         {this.state.selectedMenu === 'steps' && (
           <StepContainer
             useDragHandle

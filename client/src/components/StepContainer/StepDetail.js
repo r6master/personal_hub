@@ -7,7 +7,16 @@ import AttachModal from '../Modals/AttachModal';
 import FileUploader from '../FileUploader';
 import TaskDetail from './TaskDetail';
 import Toolbar from '../Toolbar';
-import { addTask, changeStepAttach, changeStepInput, selectStep, selectTask, selectToolbar } from '../../actions';
+import {
+  addTask,
+  changeStepAttach,
+  changeStepAttachFromServer,
+  changeStepInput,
+  deleteStepAttachFromServer,
+  selectStep,
+  selectTask,
+  selectToolbar
+} from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepDetail extends Component {
@@ -50,22 +59,22 @@ class StepDetail extends Component {
     this.setState({ previewUrl: url });
   }
 
-  renderAttachments() {
-    return this.props.attach.map(({ attach_title, attach_type, attach_url }) => (
-      <div className={styles.AttachListItem} key={attach_url}>
+  renderAttach(data) {
+    return data.map(({ title, type, url }) => (
+      <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
           <Attach
-            type={attach_type}
-            url={attach_url}
+            type={type}
+            url={url}
           />
-          <p>{attach_title}</p>
+          <p>{title}</p>
         </div>
         {this.props.isModifying && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
             onClick={() => {
-              const newAttach = this.props.attach.filter(file => file.attach_url !== attach_url);
+              const newAttach = data.filter(file => file.url !== url);
               this.props.changeStepAttach(newAttach, this.props.stepSequence);
             }}
           />
@@ -74,12 +83,34 @@ class StepDetail extends Component {
     ));
   }
 
+  renderAttachFromServer(data) {
+    return data.map(({ title, type, url }) => (
+      <div className={styles.AttachListItem} key={url}>
+        <div className={styles.AttachListItemInner}>
+          <Attach
+            type={type}
+            url={url}
+          />
+          <p>{title}</p>
+        </div>
+        {this.props.isModifying && (
+          <Icon
+            className={styles.AttachRemoveIcon}
+            type='delete'
+            onClick={() => this.props.deleteStepAttachFromServer(url, this.props.stepSequence)}
+          />
+        )}
+      </div>
+    ));
+  }
+
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attach, description, hasAttachments, newAttach, sequence, title, type }, index) => (
+    return this.props.tasks.map(({ actions, attach, attachFromServer, description, hasAttachments, newAttach, sequence, title, type }, index) => (
       <TaskDetail
         {...this.props}
         actions={actions}
         attach={attach}
+        attachFromServer={attachFromServer}
         description={description}
         hasAttachments={hasAttachments}
         key={sequence}
@@ -133,6 +164,7 @@ class StepDetail extends Component {
             isModifying={this.props.isModifying}
             mode={this.props.mode}
             onLocalAttachChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.mode)}
+            onServerAttachChange={file => this.props.changeStepAttachFromServer(file, this.props.stepSequence, this.props.mode)}
             onRemove={file => {
               const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
               this.props.changeStepAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.stepSequence, this.props.mode);
@@ -154,7 +186,7 @@ class StepDetail extends Component {
           )}
         </div>
         <div className={styles.AttachContainer}>
-          {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
+          {(this.props.mode === 'VIEW' && this.props.attach) ? this.renderAttach(this.props.attach) : this.renderAttachFromServer(this.props.attachFromServer)}
         </div>
       </Form.Item>
     );
@@ -235,4 +267,14 @@ function mapStateToProps({ job, selected_step, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addTask, changeStepAttach, changeStepInput, selectStep, selectTask, selectToolbar })(StepDetail);
+export default connect(mapStateToProps,
+  {
+    addTask,
+    changeStepAttach,
+    changeStepAttachFromServer,
+    changeStepInput,
+    deleteStepAttachFromServer,
+    selectStep,
+    selectTask,
+    selectToolbar
+  })(StepDetail);

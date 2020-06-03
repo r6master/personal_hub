@@ -91,21 +91,24 @@ class FileUploader extends Component {
             dataSource={this.props.resources.data}
             itemLayout='horizontal'
             header='List of Resources'
-            renderItem={item => (
+            renderItem={file => (
               <List.Item
                 className={styles.ListItem}
-                onClick={() => console.log(item)}
+                onClick={() => {
+                  this.props.onServerAttachChange(file);
+                  this.onResourceListModalCancel();
+                }}
               >
                 <List.Item.Meta
-                  avatar={item.url.includes('model/')
+                  avatar={file.url.includes('model/')
                     ? (
                       <Avatar className={styles.Avatar}>
                         <FiPackage />
                       </Avatar>
                     )
-                    : <Avatar src={`/${item.url}`} />}
-                  title={item.title}
-                  description={item.description}
+                    : <Avatar src={`/${file.url}`} />}
+                  title={file.title}
+                  description={file.description}
                 />
               </List.Item>
             )}

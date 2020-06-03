@@ -58,9 +58,10 @@ class StepContainer extends Component {
           <div className={styles.StepDetailContainer}>
             {data.steps
               .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
-              .map(({ attach, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, index) => (
+              .map(({ attach, attachFromServer, description, expected_time, hasAttachments, hasExpectedTime, newAttach, sequence, tasks, title }, index) => (
                 <StepDetail
                   attach={attach}
+                  attachFromServer={attachFromServer}
                   description={description}
                   expectedTime={expected_time}
                   hasAttachments={hasAttachments}

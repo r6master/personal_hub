@@ -396,16 +396,16 @@ const query = {
     ORDER BY ST.sequence, TK.sequence
   `, [guide_id]),
   get_step_attach: step_id => pool.query(`
-    SELECT ATT.step_id, RS.title AS attach_title, RS.type AS attach_type,
-    RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
+    SELECT ATT.step_id, RS.title, RS.type,
+    RS.description, RS.url, RS.id AS resource_id
     FROM step_attach AS ATT
     INNER JOIN resource AS RS
     ON ATT.resource_id = RS.id
     WHERE ATT.step_id = $1
   `, [step_id]),
   get_task_attach: task_id => pool.query(`
-    SELECT ATT.task_id, RS.title AS attach_title, RS.type AS attach_type,
-    RS.description AS attach_desc, RS.url AS attach_url, RS.id AS resource_id
+    SELECT ATT.task_id, RS.title, RS.type,
+    RS.description, RS.url, RS.id AS resource_id
     FROM task_attach AS ATT
     INNER JOIN resource AS RS
     ON ATT.resource_id = RS.id

@@ -7,7 +7,17 @@ import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import FileUploader from '../FileUploader';
 import Toolbar from '../Toolbar';
-import { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectTask, selectToolbar } from '../../actions';
+import {
+  addAction,
+  addTask,
+  changeTaskAttach,
+  changeTaskAttachFromServer,
+  changeTaskInput,
+  deleteTaskAttachFromServer,
+  deleteTask,
+  selectTask,
+  selectToolbar
+} from '../../actions';
 import styles from './StepContainer.module.css';
 
 class TaskDetail extends Component {
@@ -50,24 +60,45 @@ class TaskDetail extends Component {
     this.setState({ previewUrl: url });
   }
 
-  renderAttachments() {
-    return this.props.attach.map(({ attach_title, attach_type, attach_url }) => (
-      <div className={styles.AttachListItem} key={attach_url}>
+  renderAttach(data) {
+    return data.map(({ title, type, url }) => (
+      <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
           <Attach
-            type={attach_type}
-            url={attach_url}
+            type={type}
+            url={url}
           />
-          <p>{attach_title}</p>
+          <p>{title}</p>
         </div>
         {this.props.isModifying && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
             onClick={() => {
-              const newAttach = this.props.attach.filter(file => file.attach_url !== attach_url);
+              const newAttach = data.filter(file => file.url !== url);
               this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence);
             }}
+          />
+        )}
+      </div>
+    ));
+  }
+
+  renderAttachFromServer(data) {
+    return data.map(({ title, type, url }) => (
+      <div className={styles.AttachListItem} key={url}>
+        <div className={styles.AttachListItemInner}>
+          <Attach
+            type={type}
+            url={url}
+          />
+          <p>{title}</p>
+        </div>
+        {this.props.isModifying && (
+          <Icon
+            className={styles.AttachRemoveIcon}
+            type='delete'
+            onClick={() => this.props.deleteTaskAttachFromServer(url, this.props.taskSequence, this.props.stepSequence)}
           />
         )}
       </div>
@@ -157,6 +188,7 @@ class TaskDetail extends Component {
             isModifying={this.props.isModifying}
             mode={this.props.mode}
             onLocalAttachChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
+            onServerAttachChange={file => this.props.changeTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
             onRemove={file => {
               const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
               this.props.changeTaskAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.taskSequence, this.props.stepSequence, this.props.mode);
@@ -178,7 +210,7 @@ class TaskDetail extends Component {
           )}
         </div>
         <div className={styles.AttachContainer}>
-          {(this.props.mode === 'VIEW' && this.props.attach) && this.renderAttachments()}
+          {(this.props.mode === 'VIEW' && this.props.attach) ? this.renderAttach(this.props.attach) : this.renderAttachFromServer(this.props.attachFromServer)}
         </div>
       </Form.Item>
     );
@@ -325,4 +357,15 @@ function mapStateToProps({ selected_task, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addAction, addTask, changeTaskAttach, changeTaskInput, deleteTask, selectTask, selectToolbar })(TaskDetail);
+export default connect(mapStateToProps,
+  {
+    addAction,
+    addTask,
+    changeTaskAttach,
+    changeTaskAttachFromServer,
+    changeTaskInput,
+    deleteTaskAttachFromServer,
+    deleteTask,
+    selectTask,
+    selectToolbar
+  })(TaskDetail);

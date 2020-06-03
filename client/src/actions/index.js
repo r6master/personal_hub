@@ -210,6 +210,19 @@ export const changeJobAttach = (fileList, type) => ({
   }
 });
 
+export const changeJobAttachFromServer = (file, type) => ({
+  type: types.CHANGE_JOB_ATTACH_FROM_SERVER,
+  payload: {
+    file,
+    type
+  }
+});
+
+export const deleteJobAttachFromServer = url => ({
+  type: types.DELETE_JOB_ATTACH_FROM_SERVER,
+  payload: url
+});
+
 export const changeWarningAttach = (fileList, type) => ({
   type: types.CHANGE_WARNING_ATTACH,
   payload: {
@@ -217,6 +230,20 @@ export const changeWarningAttach = (fileList, type) => ({
     type
   }
 });
+
+export const changeWarningAttachFromServer = (file, type) => ({
+  type: types.CHANGE_WARNING_ATTACH_FROM_SERVER,
+  payload: {
+    file,
+    type
+  }
+});
+
+export const deleteWarningAttachFromServer = url => ({
+  type: types.DELETE_WARNING_ATTACH_FROM_SERVER,
+  payload: url
+});
+
 
 export const addStep = index => ({
   type: types.ADD_STEP,
@@ -271,6 +298,23 @@ export const changeStepAttach = (fileList, sequence, type) => ({
   }
 });
 
+export const changeStepAttachFromServer = (file, sequence, type) => ({
+  type: types.CHANGE_STEP_ATTACH_FROM_SERVER,
+  payload: {
+    file,
+    sequence,
+    type
+  }
+});
+
+export const deleteStepAttachFromServer = (url, sequence) => ({
+  type: types.DELETE_STEP_ATTACH_FROM_SERVER,
+  payload: {
+    url,
+    sequence
+  }
+});
+
 export const changeStepInput = (type, value, sequence) => ({
   type: types.CHANGE_STEP_INPUT,
   payload: {
@@ -287,6 +331,25 @@ export const changeTaskAttach = (fileList, taskSequence, stepSequence, type) => 
     taskSequence,
     stepSequence,
     type
+  }
+});
+
+export const changeTaskAttachFromServer = (file, taskSequence, stepSequence, type) => ({
+  type: types.CHANGE_TASK_ATTACH_FROM_SERVER,
+  payload: {
+    file,
+    type,
+    taskSequence,
+    stepSequence
+  }
+});
+
+export const deleteTaskAttachFromServer = (url, taskSequence, stepSequence) => ({
+  type: types.DELETE_TASK_ATTACH_FROM_SERVER,
+  payload: {
+    url,
+    taskSequence,
+    stepSequence
   }
 });
 
