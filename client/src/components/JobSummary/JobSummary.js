@@ -214,18 +214,18 @@ class JobSummary extends Component {
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <FileUploader
                   className=''
-                  fileList={this.props.mode === 'VIEW' ? data.newGuideAttachments : data.attach}
+                  fileList={this.props.mode === 'VIEW' ? data.new_attach : data.attach}
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
                   onLocalAttachChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
                   onServerAttachChange={file => this.props.changeJobAttachFromServer(file, this.props.mode)}
                   onRemove={file => {
-                    const fileList = this.props.mode === 'VIEW' ? data.newGuideAttachments : data.attach;
+                    const fileList = this.props.mode === 'VIEW' ? data.new_attach : data.attach;
                     this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
                   }}
                 />
                 <div className={styles.AttachContainer}>
-                  {this.props.mode === 'VIEW' ? this.renderAttach(data.attach) : this.renderAttachFromServer(data.attachFromServer)}
+                  {this.props.mode === 'VIEW' ? this.renderAttach(data.attach) : this.renderAttachFromServer(data.attach_from_server)}
                 </div>
               </Form.Item>
             </Card>
@@ -314,18 +314,18 @@ class JobSummary extends Component {
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <FileUploader
                   className=''
-                  fileList={this.props.mode === 'VIEW' ? data.warning.newWarningAttachments : data.warning.attach}
+                  fileList={this.props.mode === 'VIEW' ? data.warning.new_attach : data.warning.attach}
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
                   onLocalAttachChange={({ fileList }) => this.props.changeWarningAttach(fileList, this.props.mode)}
                   onServerAttachChange={file => this.props.changeWarningAttachFromServer(file, this.props.mode)}
                   onRemove={file => {
-                    const fileList = this.props.mode === 'VIEW' ? data.warning.newWarningAttachments : data.warning.attach;
+                    const fileList = this.props.mode === 'VIEW' ? data.warning.new_attach : data.warning.attach;
                     this.props.changeWarningAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
                   }}
                 />
                 <div className={styles.AttachContainer}>
-                  {this.props.mode === 'VIEW' ? this.renderWarningAttach(data.warning.attach) : this.renderWarningAttachFromServer(data.warning.attachFromServer)}
+                  {this.props.mode === 'VIEW' ? this.renderWarningAttach(data.warning.attach) : this.renderWarningAttachFromServer(data.warning.attach_from_server)}
                 </div>
               </Form.Item>
             </Card>

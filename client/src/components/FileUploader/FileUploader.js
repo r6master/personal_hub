@@ -48,13 +48,16 @@ class FileUploader extends Component {
   render() {
     return (
       <>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div>
           <Upload
             multiple
             action='/api/job'
             beforeUpload={() => false}
             className={this.props.className}
-            fileList={this.props.fileList}
+            fileList={this.props.fileList && this.props.fileList.map((file, index) => ({
+              ...file,
+              uid: index
+            }))}
             listType='picture'
             onChange={this.props.onLocalAttachChange}
             onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}

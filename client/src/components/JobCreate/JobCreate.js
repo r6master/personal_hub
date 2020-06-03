@@ -40,7 +40,7 @@ class JobCreate extends Component {
     const { id, company_id } = this.props.current_user.data;
     const {
       attach,
-      attachFromServer,
+      attach_from_server,
       description,
       guide_tools,
       privacy_level,
@@ -48,7 +48,7 @@ class JobCreate extends Component {
       steps,
       title,
       type,
-      warning: { attach: warning_attach, attachFromServer: warning_attachments_from_server, description: warning_description }
+      warning: { attach: warning_attach, attach_from_server: warning_attach_from_server, description: warning_description }
     } = this.props.job.data;
 
     if (!title) {
@@ -68,6 +68,7 @@ class JobCreate extends Component {
     }
 
     const formData = {
+      attach_from_server,
       company_id,
       description,
       guide_tools,
@@ -75,11 +76,9 @@ class JobCreate extends Component {
       report_type,
       title,
       type,
-      warning_attachments_from_server,
+      warning_attach_from_server,
       warning_description,
-      creator_id: id,
-      is_assignable: false,
-      guide_attachments: await Promise.all(attach.map(async ({ name, originFileObj, type }) => ({
+      attach: await Promise.all(attach.map(async ({ name, originFileObj, type }) => ({
         company_id,
         name,
         type,
@@ -89,7 +88,8 @@ class JobCreate extends Component {
         url: await getBase64Async(originFileObj),
         updator_id: id
       }))),
-      guide_attachments_from_server: attachFromServer,
+      creator_id: id,
+      is_assignable: false,
       steps: await Promise.all(steps.map(async step => ({
         ...step,
         attach: await Promise.all(step.attach.map(async ({ name, originFileObj, type }) => ({
@@ -102,7 +102,7 @@ class JobCreate extends Component {
           url: await getBase64Async(originFileObj),
           updator_id: id
         }))),
-        attach_from_server: step.attachFromServer,
+        attach_from_server: step.attach_from_server,
         tasks: await Promise.all(step.tasks.map(async task => ({
           ...task,
           attach: await Promise.all(task.attach.map(async ({ name, originFileObj, type }) => ({
@@ -115,11 +115,11 @@ class JobCreate extends Component {
             url: await getBase64Async(originFileObj),
             updator_id: id
           }))),
-          attach_from_server: task.attachFromServer
+          attach_from_server: task.attach_from_server
         })))
       }))),
       time_created: new Date().toUTCString(),
-      warning_attachments: await Promise.all(warning_attach.map(async ({ name, originFileObj, type }) => ({
+      warning_attach: await Promise.all(warning_attach.map(async ({ name, originFileObj, type }) => ({
         company_id,
         name,
         type,

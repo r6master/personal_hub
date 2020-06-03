@@ -74,8 +74,8 @@ class StepDetail extends Component {
             className={styles.AttachRemoveIcon}
             type='delete'
             onClick={() => {
-              const newAttach = data.filter(file => file.url !== url);
-              this.props.changeStepAttach(newAttach, this.props.stepSequence);
+              const fileList = data.filter(file => file.url !== url);
+              this.props.changeStepAttach(fileList, this.props.stepSequence);
             }}
           />
         )}
@@ -93,28 +93,26 @@ class StepDetail extends Component {
           />
           <p>{title}</p>
         </div>
-        {this.props.isModifying && (
-          <Icon
-            className={styles.AttachRemoveIcon}
-            type='delete'
-            onClick={() => this.props.deleteStepAttachFromServer(url, this.props.stepSequence)}
-          />
-        )}
+        <Icon
+          className={styles.AttachRemoveIcon}
+          type='delete'
+          onClick={() => this.props.deleteStepAttachFromServer(url, this.props.stepSequence)}
+        />
       </div>
     ));
   }
 
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attach, attachFromServer, description, hasAttachments, newAttach, sequence, title, type }, index) => (
+    return this.props.tasks.map(({ actions, attach, attach_from_server, description, hasAttachments, new_attach, sequence, title, type }, index) => (
       <TaskDetail
         {...this.props}
         actions={actions}
         attach={attach}
-        attachFromServer={attachFromServer}
+        attachFromServer={attach_from_server}
         description={description}
         hasAttachments={hasAttachments}
         key={sequence}
-        newAttach={newAttach}
+        newAttach={new_attach}
         taskSequence={sequence}
         tasks={this.props.tasks}
         taskIndex={index}
@@ -267,7 +265,8 @@ function mapStateToProps({ job, selected_step, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps,
+export default connect(
+  mapStateToProps,
   {
     addTask,
     changeStepAttach,

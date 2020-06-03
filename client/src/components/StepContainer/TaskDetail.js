@@ -75,8 +75,8 @@ class TaskDetail extends Component {
             className={styles.AttachRemoveIcon}
             type='delete'
             onClick={() => {
-              const newAttach = data.filter(file => file.url !== url);
-              this.props.changeTaskAttach(newAttach, this.props.taskSequence, this.props.stepSequence);
+              const fileList = data.filter(file => file.url !== url);
+              this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence);
             }}
           />
         )}
@@ -94,13 +94,11 @@ class TaskDetail extends Component {
           />
           <p>{title}</p>
         </div>
-        {this.props.isModifying && (
-          <Icon
-            className={styles.AttachRemoveIcon}
-            type='delete'
-            onClick={() => this.props.deleteTaskAttachFromServer(url, this.props.taskSequence, this.props.stepSequence)}
-          />
-        )}
+        <Icon
+          className={styles.AttachRemoveIcon}
+          type='delete'
+          onClick={() => this.props.deleteTaskAttachFromServer(url, this.props.taskSequence, this.props.stepSequence)}
+        />
       </div>
     ));
   }
@@ -357,7 +355,8 @@ function mapStateToProps({ selected_task, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps,
+export default connect(
+  mapStateToProps,
   {
     addAction,
     addTask,

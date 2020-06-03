@@ -57,12 +57,12 @@ class JobView extends Component {
       attach,
       description,
       guide_tools,
-      newGuideAttachments,
+      new_attach,
       privacy_level,
       steps,
       title,
       type,
-      warning: { newWarningAttachments, description: warning_description, attach: warning_attach }
+      warning: { attach: warning_attach, description: warning_description, new_attach: new_warning_attach }
     } = this.props.job.data;
 
     if (!title) {
@@ -94,8 +94,8 @@ class JobView extends Component {
       creator_id: id,
       id: this.props.match.params.id,
       is_assignable: false,
-      new_guide_attachments: newGuideAttachments
-        ? await Promise.all(newGuideAttachments.map(async ({ name, originFileObj, type }) => ({
+      new_attach: new_attach
+        ? await Promise.all(new_attach.map(async ({ name, originFileObj, type }) => ({
           company_id,
           name,
           type,
@@ -106,8 +106,8 @@ class JobView extends Component {
           updator_id: id
         })))
         : [],
-      new_warning_attachments: newWarningAttachments
-        ? await Promise.all(newWarningAttachments.map(async ({ name, originFileObj, type }) => ({
+      new_warning_attach: new_warning_attach
+        ? await Promise.all(new_warning_attach.map(async ({ name, originFileObj, type }) => ({
           company_id,
           name,
           type,
@@ -120,7 +120,7 @@ class JobView extends Component {
         : [],
       steps: await Promise.all(steps.map(async step => ({
         ...step,
-        newAttach: await Promise.all(step.newAttach.map(async ({ name, originFileObj, type }) => ({
+        new_attach: await Promise.all(step.new_attach.map(async ({ name, originFileObj, type }) => ({
           company_id,
           name,
           type,
@@ -132,7 +132,7 @@ class JobView extends Component {
         }))),
         tasks: await Promise.all(step.tasks.map(async task => ({
           ...task,
-          newAttach: await Promise.all(task.newAttach.map(async ({ name, originFileObj, type }) => ({
+          new_attach: await Promise.all(task.new_attach.map(async ({ name, originFileObj, type }) => ({
             company_id,
             name,
             type,
