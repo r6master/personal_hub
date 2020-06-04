@@ -60,6 +60,6 @@
   display: block;
 }
 
-.anticon.anticon-delete {
+.ant-upload-list-item-info .anticon.anticon-delete {
   color: red;
 }

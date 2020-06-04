@@ -1,10 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { SortableContainer } from 'react-sortable-hoc';
-import { Button, Col, Row } from 'antd';
+import { Col, Row } from 'antd';
 import StepDetail from './StepDetail';
 import StepListItem from './StepListItem';
-import { addStep, selectStep, selectTask, selectToolbar } from '../../actions';
+import { selectStep, selectTask, selectToolbar } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
@@ -21,20 +21,6 @@ class StepContainer extends Component {
 
     return (
       <Row className={styles.StepContainer} gutter={80}>
-        {data.steps.length === 0 && (
-          <Button
-            className={styles.AddStepBtn}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-            icon='plus'
-            onClick={() => {
-              this.props.addStep(-1);
-              this.props.selectStep(1, 0);
-              this.props.selectToolbar('list-step-1');
-            }}
-          >
-            Add Step
-          </Button>
-        )}
         <Col xs={24} sm={24} md={24} lg={10} xl={10}>
           {data.steps.length > 0 && (
             <div className={styles.StepListContainer}>
@@ -91,4 +77,4 @@ function mapStateToProps({ job, selected_step, selected_toolbar }) {
   };
 };
 
-export default connect(mapStateToProps, { addStep, selectStep, selectTask, selectToolbar })(SortableContainer(StepContainer));
+export default connect(mapStateToProps, { selectStep, selectTask, selectToolbar })(SortableContainer(StepContainer));

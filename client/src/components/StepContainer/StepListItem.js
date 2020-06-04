@@ -25,7 +25,7 @@ class StepListItem extends Component {
         },
       },
       {
-        disabled: false,
+        disabled: this.props.job.data.steps.length === 1 ? true : false,
         icon: 'minus',
         type: 'danger',
         onClick: () => {
