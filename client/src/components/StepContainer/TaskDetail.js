@@ -60,7 +60,7 @@ class TaskDetail extends Component {
     this.setState({ previewUrl: url });
   }
 
-  renderAttach(data) {
+  renderAttaches(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -84,7 +84,7 @@ class TaskDetail extends Component {
     ));
   }
 
-  renderAttachFromServer(data) {
+  renderAttachesFromServer(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -182,13 +182,13 @@ class TaskDetail extends Component {
         <div>
           <FileUploader
             className='task-attachments'
-            fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
+            fileList={this.props.mode === 'VIEW' ? this.props.newAttaches : this.props.attaches}
             isModifying={this.props.isModifying}
             mode={this.props.mode}
             onLocalAttachChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
             onServerAttachChange={file => this.props.changeTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
             onRemove={file => {
-              const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
+              const fileList = this.props.mode === 'VIEW' ? this.props.newAttaches : this.props.attaches;
               this.props.changeTaskAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.taskSequence, this.props.stepSequence, this.props.mode);
             }}
           />
@@ -208,7 +208,7 @@ class TaskDetail extends Component {
           )}
         </div>
         <div className={styles.AttachContainer}>
-          {(this.props.mode === 'VIEW' && this.props.attach) ? this.renderAttach(this.props.attach) : this.renderAttachFromServer(this.props.attachFromServer)}
+          {(this.props.mode === 'VIEW' && this.props.attaches) ? this.renderAttaches(this.props.attaches) : this.renderAttachesFromServer(this.props.attachesFromServer)}
         </div>
       </Form.Item>
     );
@@ -239,7 +239,7 @@ class TaskDetail extends Component {
         },
       },
       {
-        disabled: this.props.hasAttachments || this.props.attach.length > 0,
+        disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         icon: 'paper-clip',
         onClick: e => {
           e.stopPropagation();
@@ -331,7 +331,7 @@ class TaskDetail extends Component {
               value={this.props.description}
             />
           </Form.Item>
-          {(this.props.hasAttachments || this.props.attach.length > 0) && this.renderUpload()}
+          {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
           {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
         </Card>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`

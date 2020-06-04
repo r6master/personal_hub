@@ -59,7 +59,7 @@ class StepDetail extends Component {
     this.setState({ previewUrl: url });
   }
 
-  renderAttach(data) {
+  renderAttaches(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -83,7 +83,7 @@ class StepDetail extends Component {
     ));
   }
 
-  renderAttachFromServer(data) {
+  renderAttachesFromServer(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -103,16 +103,16 @@ class StepDetail extends Component {
   }
 
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attach, attach_from_server, description, hasAttachments, new_attach, sequence, title, type }, index) => (
+    return this.props.tasks.map(({ actions, attaches, attaches_from_server, description, hasAttachments, new_attaches, sequence, title, type }, index) => (
       <TaskDetail
         {...this.props}
         actions={actions}
-        attach={attach}
-        attachFromServer={attach_from_server}
+        attaches={attaches}
+        attachesFromServer={attaches_from_server}
         description={description}
         hasAttachments={hasAttachments}
         key={sequence}
-        newAttach={new_attach}
+        newAttaches={new_attaches}
         taskSequence={sequence}
         tasks={this.props.tasks}
         taskIndex={index}
@@ -158,13 +158,13 @@ class StepDetail extends Component {
         <div>
           <FileUploader
             className='step-attachments'
-            fileList={this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach}
+            fileList={this.props.mode === 'VIEW' ? this.props.newAttaches : this.props.attaches}
             isModifying={this.props.isModifying}
             mode={this.props.mode}
             onLocalAttachChange={({ fileList }) => this.props.changeStepAttach(fileList, this.props.stepSequence, this.props.mode)}
             onServerAttachChange={file => this.props.changeStepAttachFromServer(file, this.props.stepSequence, this.props.mode)}
             onRemove={file => {
-              const fileList = this.props.mode === 'VIEW' ? this.props.newAttach : this.props.attach;
+              const fileList = this.props.mode === 'VIEW' ? this.props.newAttaches : this.props.attaches;
               this.props.changeStepAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.stepSequence, this.props.mode);
             }}
           />
@@ -184,7 +184,7 @@ class StepDetail extends Component {
           )}
         </div>
         <div className={styles.AttachContainer}>
-          {(this.props.mode === 'VIEW' && this.props.attach) ? this.renderAttach(this.props.attach) : this.renderAttachFromServer(this.props.attachFromServer)}
+          {(this.props.mode === 'VIEW' && this.props.attaches) ? this.renderAttaches(this.props.attaches) : this.renderAttachesFromServer(this.props.attachesFromServer)}
         </div>
       </Form.Item>
     );
@@ -198,7 +198,7 @@ class StepDetail extends Component {
         onClick: () => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)
       },
       {
-        disabled: this.props.hasAttachments || this.props.attach.length > 0,
+        disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         icon: 'paper-clip',
         onClick: () => this.props.changeStepInput('hasAttachments', true, this.props.stepSequence)
       },
@@ -242,7 +242,7 @@ class StepDetail extends Component {
             />
           </Form.Item>
           {(this.props.hasExpectedTime || this.props.expectedTime > 0) && this.renderExpectedTime()}
-          {(this.props.hasAttachments || this.props.attach.length > 0) && this.renderUpload()}
+          {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
           {this.renderTaskDetail()}
         </div>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && this.renderToolbar()}

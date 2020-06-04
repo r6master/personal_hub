@@ -34,11 +34,11 @@ import {
 
 const INITIAL_STATE = {
   data: {
-    attach: [],
-    attach_from_server: [],
+    attaches: [],
+    attaches_from_server: [],
     description: '',
     guide_tools: [],
-    new_attach: [],
+    new_attaches: [],
     privacy_level: 'PUBLIC',
     steps: [],
     report_type: null,
@@ -47,9 +47,9 @@ const INITIAL_STATE = {
     warning: {
       title: '',
       description: '',
-      attach: [],
-      attach_from_server: [],
-      new_attach: []
+      attaches: [],
+      attaches_from_server: [],
+      new_attaches: []
     }
   },
   is_fetching: false,
@@ -111,12 +111,12 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          [payload.type === 'VIEW' ? 'new_attach' : 'attach']: payload.fileList
+          [payload.type === 'VIEW' ? 'new_attaches' : 'attaches']: payload.fileList
         },
         is_modifying_job: true
       };
     case CHANGE_JOB_ATTACH_FROM_SERVER:
-      const attachType = payload.type === 'VIEW' ? 'attach' : 'attach_from_server';
+      const attachType = payload.type === 'VIEW' ? 'attaches' : 'attaches_from_server';
       return {
         ...state,
         data: {
@@ -138,7 +138,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          attach_from_server: state.data.attach_from_server.filter(file => file.url !== payload)
+          attaches_from_server: state.data.attaches_from_server.filter(file => file.url !== payload)
         },
         is_modifying_job: true
       };
@@ -149,13 +149,13 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           warning: {
             ...state.data.warning,
-            [payload.type === 'VIEW' ? 'new_attach' : 'attach']: payload.fileList
+            [payload.type === 'VIEW' ? 'new_attaches' : 'attaches']: payload.fileList
           }
         },
         is_modifying_job: true
       };
     case CHANGE_WARNING_ATTACH_FROM_SERVER:
-      const warningAttachType = payload.type === 'VIEW' ? 'attach' : 'attach_from_server';
+      const warningAttachType = payload.type === 'VIEW' ? 'attaches' : 'attaches_from_server';
       return {
         ...state,
         data: {
@@ -182,7 +182,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           warning: {
             ...state.data.warning,
-            attach_from_server: state.data.warning.attach_from_server.filter(file => file.url !== payload)
+            attaches_from_server: state.data.warning.attaches_from_server.filter(file => file.url !== payload)
           }
         },
         is_modifying_job: true
@@ -195,13 +195,13 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           steps: [
             ...state.data.steps.slice(0, payload + 1),
             {
-              attach: [],
-              attach_from_server: [],
+              attaches: [],
+              attaches_from_server: [],
               description: '',
               expected_time: 0,
               hasAttachments: false,
               hasExpectedTime: false,
-              new_attach: [],
+              new_attaches: [],
               sequence: payload + 2,
               title: '',
               tasks: []
@@ -235,11 +235,11 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...step.tasks.slice(0, payload.taskSequence),
                 {
                   actions: [],
-                  attach: [],
-                  attach_from_server: [],
+                  attaches: [],
+                  attaches_from_server: [],
                   description: '',
                   hasAttachments: false,
-                  new_attach: [],
+                  new_attaches: [],
                   sequence: payload.taskSequence + 1,
                   title: '',
                   type: 'NONE'
@@ -320,14 +320,14 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           steps: state.data.steps.map(step => step.sequence === payload.sequence
             ? {
               ...step,
-              [payload.type === 'VIEW' ? 'new_attach' : 'attach']: payload.fileList
+              [payload.type === 'VIEW' ? 'new_attaches' : 'attaches']: payload.fileList
             }
             : step)
         },
         is_modifying_steps: true
       };
     case CHANGE_STEP_ATTACH_FROM_SERVER:
-      const stepType = payload.type === 'VIEW' ? 'attach' : 'attach_from_server';
+      const stepType = payload.type === 'VIEW' ? 'attaches' : 'attaches_from_server';
       return {
         ...state,
         data: {
@@ -357,7 +357,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           steps: state.data.steps.map(step => step.sequence === payload.sequence
             ? {
               ...step,
-              attach_from_server: step.attach_from_server.filter(file => file.url !== payload)
+              attaches_from_server: step.attaches_from_server.filter(file => file.url !== payload)
             }
             : step)
         },
@@ -388,7 +388,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
               tasks: step.tasks.map(task => task.sequence === payload.taskSequence
                 ? {
                   ...task,
-                  [payload.type === 'VIEW' ? 'new_attach' : 'attach']: payload.fileList
+                  [payload.type === 'VIEW' ? 'new_attaches' : 'attaches']: payload.fileList
                 }
                 : task)
             }
@@ -397,7 +397,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         is_modifying_steps: true
       };
     case CHANGE_TASK_ATTACH_FROM_SERVER:
-      const taskType = payload.type === 'VIEW' ? 'attach' : 'attach_from_server';
+      const taskType = payload.type === 'VIEW' ? 'attaches' : 'attaches_from_server';
       return {
         ...state,
         data: {
@@ -435,7 +435,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
               tasks: step.tasks.map(task => task.sequence === payload.taskSequence
                 ? {
                   ...task,
-                  attach_from_server: task.attach_from_server.filter(file => file.url !== payload)
+                  attaches_from_server: task.attaches_from_server.filter(file => file.url !== payload)
                 }
                 : task)
             }

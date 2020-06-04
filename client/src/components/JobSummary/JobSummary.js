@@ -98,7 +98,7 @@ class JobSummary extends Component {
     ));
   }
 
-  renderAttach(data) {
+  renderAttaches(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -119,7 +119,7 @@ class JobSummary extends Component {
     ));
   }
 
-  renderAttachFromServer(data) {
+  renderAttachesFromServer(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -138,7 +138,7 @@ class JobSummary extends Component {
     ));
   }
 
-  renderWarningAttach(data) {
+  renderWarningAttaches(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -159,7 +159,7 @@ class JobSummary extends Component {
     ));
   }
 
-  renderWarningAttachFromServer(data) {
+  renderWarningAttachesFromServer(data) {
     return data.map(({ title, type, url }) => (
       <div className={styles.AttachListItem} key={url}>
         <div className={styles.AttachListItemInner}>
@@ -214,18 +214,18 @@ class JobSummary extends Component {
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <FileUploader
                   className=''
-                  fileList={this.props.mode === 'VIEW' ? data.new_attach : data.attach}
+                  fileList={this.props.mode === 'VIEW' ? data.new_attaches : data.attaches}
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
                   onLocalAttachChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
                   onServerAttachChange={file => this.props.changeJobAttachFromServer(file, this.props.mode)}
                   onRemove={file => {
-                    const fileList = this.props.mode === 'VIEW' ? data.new_attach : data.attach;
+                    const fileList = this.props.mode === 'VIEW' ? data.new_attaches : data.attaches;
                     this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
                   }}
                 />
                 <div className={styles.AttachContainer}>
-                  {this.props.mode === 'VIEW' ? this.renderAttach(data.attach) : this.renderAttachFromServer(data.attach_from_server)}
+                  {this.props.mode === 'VIEW' ? this.renderAttaches(data.attaches) : this.renderAttachesFromServer(data.attaches_from_server)}
                 </div>
               </Form.Item>
             </Card>
@@ -314,18 +314,18 @@ class JobSummary extends Component {
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <FileUploader
                   className=''
-                  fileList={this.props.mode === 'VIEW' ? data.warning.new_attach : data.warning.attach}
+                  fileList={this.props.mode === 'VIEW' ? data.warning.new_attaches : data.warning.attaches}
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
                   onLocalAttachChange={({ fileList }) => this.props.changeWarningAttach(fileList, this.props.mode)}
                   onServerAttachChange={file => this.props.changeWarningAttachFromServer(file, this.props.mode)}
                   onRemove={file => {
-                    const fileList = this.props.mode === 'VIEW' ? data.warning.new_attach : data.warning.attach;
+                    const fileList = this.props.mode === 'VIEW' ? data.warning.new_attaches : data.warning.attaches;
                     this.props.changeWarningAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
                   }}
                 />
                 <div className={styles.AttachContainer}>
-                  {this.props.mode === 'VIEW' ? this.renderWarningAttach(data.warning.attach) : this.renderWarningAttachFromServer(data.warning.attach_from_server)}
+                  {this.props.mode === 'VIEW' ? this.renderWarningAttaches(data.warning.attaches) : this.renderWarningAttachesFromServer(data.warning.attaches_from_server)}
                 </div>
               </Form.Item>
             </Card>

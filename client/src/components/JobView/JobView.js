@@ -54,15 +54,15 @@ class JobView extends Component {
     this.setState({ isSubmitting: true });
     const { id, company_id } = this.props.current_user.data;
     const {
-      attach,
+      attaches,
       description,
       guide_tools,
-      new_attach,
+      new_attaches,
       privacy_level,
       steps,
       title,
       type,
-      warning: { attach: warning_attach, description: warning_description, new_attach: new_warning_attach }
+      warning: { attaches: warning_attach, description: warning_description, new_attaches: new_warning_attach }
     } = this.props.job.data;
 
     if (!title) {
@@ -82,7 +82,7 @@ class JobView extends Component {
     }
 
     const formData = {
-      attach,
+      attaches,
       company_id,
       description,
       guide_tools,
@@ -94,8 +94,8 @@ class JobView extends Component {
       creator_id: id,
       id: this.props.match.params.id,
       is_assignable: false,
-      new_attach: new_attach
-        ? await Promise.all(new_attach.map(async ({ name, originFileObj, type }) => ({
+      new_attaches: new_attaches
+        ? await Promise.all(new_attaches.map(async ({ name, originFileObj, type }) => ({
           company_id,
           name,
           type,
@@ -120,7 +120,7 @@ class JobView extends Component {
         : [],
       steps: await Promise.all(steps.map(async step => ({
         ...step,
-        new_attach: await Promise.all(step.new_attach.map(async ({ name, originFileObj, type }) => ({
+        new_attaches: await Promise.all(step.new_attaches.map(async ({ name, originFileObj, type }) => ({
           company_id,
           name,
           type,
@@ -132,7 +132,7 @@ class JobView extends Component {
         }))),
         tasks: await Promise.all(step.tasks.map(async task => ({
           ...task,
-          new_attach: await Promise.all(task.new_attach.map(async ({ name, originFileObj, type }) => ({
+          new_attaches: await Promise.all(task.new_attaches.map(async ({ name, originFileObj, type }) => ({
             company_id,
             name,
             type,
