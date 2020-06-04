@@ -209,7 +209,7 @@ class JobSummary extends Component {
                 {data.guide_time || 0} min
               </Form.Item>
               <Form.Item className={styles.FormItem} label={<span><Icon type='unordered-list' /> Total Steps</span>}>
-                {data.step_count}
+                {this.props.mode === 'CREATE' ? 1 : data.step_count}
               </Form.Item>
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <FileUploader
