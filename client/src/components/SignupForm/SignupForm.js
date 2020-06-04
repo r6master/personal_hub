@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
-import { Button, Form, Icon, Input, Upload, Progress } from 'antd';
+import { Button, Form, Icon, Input } from 'antd';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
@@ -35,19 +35,12 @@ class SignupForm extends Component {
       if (!err) {
         this.setState({ isSubmitting: true });
         const { email, password, first_name, last_name } = value;
-        const formData = new FormData();
-        const jsonData = {
-          ...value,
+        const formData = {
           email: email.toLowerCase().trim(),
           password: password.trim(),
           first_name: first_name.trim(),
           last_name: last_name.trim()
         };
-
-        if (this.state.file) {
-          formData.append('profile_pic', this.state.file[0].originFileObj);
-        }
-        formData.append('data', JSON.stringify(jsonData));
 
         try {
           const request = await axios.post('/api/signup', formData);
@@ -103,55 +96,6 @@ class SignupForm extends Component {
     ));
   }
 
-  renderUploader() {
-    const UploadButton = () => (
-      <Button
-        ghost
-        icon={this.state.isUploading ? 'loading' : 'upload'}
-        type='primary'
-      >
-        {this.state.isUploading ? 'Please wait...' : 'Upload'}
-      </Button>
-    );
-
-    return (
-      <Upload
-        action='/api/profile_pic'
-        beforeUpload={() => false}
-        name='profile_pic'
-        onChange={({ fileList }) => {
-          const reader = new FileReader();
-          reader.onloadend = () => this.setState({ imagePreviewUrl: reader.result });
-
-          this.setState({ file: fileList }, () => {
-            if (this.state.file.length > 0) {
-              reader.readAsDataURL(fileList[0].originFileObj);
-            }
-          });
-        }}
-        onRemove={() => this.setState({ file: [], imagePreviewUrl: null })}
-      >
-        {this.state.imagePreviewUrl ? <img alt='profile' src={this.state.imagePreviewUrl} width={200} /> : <UploadButton />}
-      </Upload>
-    );
-  }
-
-  renderUploadProgress() {
-    if (this.state.isUploading) {
-      return (
-        <Progress
-          percent={this.state.uploadProgress}
-          showInfo={false}
-          size='small'
-          status='active'
-          strokeColor='#3f51b5'
-        />
-      );
-    }
-
-    return null;
-  }
-
   render() {
     return (
       <Form
@@ -172,10 +116,6 @@ class SignupForm extends Component {
             </Button>
             <Button icon='close' onClick={this.props.onClose}>Cancel</Button>
           </Form.Item>
-        </div>
-        <div>
-          {this.renderUploader()}
-          {this.renderUploadProgress()}
         </div>
       </Form>
     );

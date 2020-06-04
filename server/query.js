@@ -9,8 +9,9 @@ const pool = new Pool({
 });
 
 const query = {
-  get_user_by_value: (key, value) => pool.query(`SELECT * FROM users WHERE ${key} = $1`, [value]),
-  create_user: (email, password, first_name, last_name, profile_pic) => pool.query('INSERT INTO users (email, password, first_name, last_name, profile_pic) VALUES ($1, $2, $3, $4, $5) RETURNING *', [email, password, first_name, last_name, profile_pic]),
+  get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, is_support_remote FROM users WHERE ${key} = $1`, [value]),
+  get_user_company_id: domain => pool.query('SELECT id FROM company WHERE domain = $1', [domain]),
+  create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   update_profile_pic: (id, profile_pic) => pool.query('UPDATE users SET profile_pic = $2 WHERE id = $1', [id, profile_pic]),
   delete_profile_pic: id => pool.query('UPDATE users SET profile_pic = NULL WHERE id = $1', [id]),
   remove_user_from_company: id => pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
@@ -247,32 +248,6 @@ const query = {
   get_tools: () => pool.query('SELECT * FROM tool'),
   create_guide_tool: (guide_id, tool_id, title) => pool.query('INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)', [guide_id, tool_id, title]),
   delete_guide_tool: guide_id => pool.query('DELETE FROM guide_tool WHERE guide_id = $1', [guide_id]),
-  authorize_user: id => pool.query(`
-    SELECT US.id, GR.g1_id, GR.g1_name, GR.g2_id, GR.g2_name, GR.g3_id, GR.g3_name, RL.company_id, RL.name
-      FROM users US
-      JOIN user_group_role AS UG
-        ON US.id = UG.user_id
-      JOIN role AS RL
-        ON UG.role_id = RL.id
-      JOIN (
-        SELECT
-          G1.id AS g1_id, G1.name AS g1_name,
-          G2.id AS g2_id, G2.name AS g2_name,
-          G3.id AS g3_id, G3.name AS g3_name
-        FROM groups AS G1
-        LEFT OUTER JOIN groups AS G2
-          ON G1.id = G2.parent_id AND G2.level = 2
-        LEFT OUTER JOIN groups AS G3
-          ON G2.id = G3.parent_id AND G3.level = 3
-        WHERE G1.level = 1
-        ORDER BY g1.id, g2.id, g3.id
-      ) AS GR	
-        ON (UG.role_id = GR.g1_id
-          OR UG.role_id = GR.g2_id
-          OR UG.role_id = GR.g3_id
-          )
-      WHERE US.id = $1
-  `, [id]),
   get_user_group_and_role: id => pool.query(`
     SELECT US.id, UG.group_id AS group_id, RL.name AS role
       FROM users AS US

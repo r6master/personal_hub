@@ -66,9 +66,9 @@ class AddResourceModal extends Component {
         try {
           const fileType = formData.type === 'application/pdf' ? type.split('/')[1] : type.split('/')[0];
           await axios.post('/api/add_resource', formData, authorizeRequest());
-          message.success('Resource has been added');
-          this.props.fetchResourceList(fileType);
           this.props.onResourceModalClose();
+          this.props.fetchResourceList(fileType);
+          message.success('Resource has been added');
         } catch (error) {
           message.error('Something went wrong! Resource could not be added');
           this.props.onCancel();
