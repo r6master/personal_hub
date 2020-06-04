@@ -34,7 +34,7 @@ class ResourceList extends Component {
   render() {
     return (
       <Row gutter={24}>
-        <Col xl={18} lg={16} md={16} sm={12} xs={24}>
+        <Col xl={16} lg={16} md={16} sm={12} xs={24}>
           <Button
             className={styles.AddResourceBtn}
             icon='plus'
@@ -44,7 +44,7 @@ class ResourceList extends Component {
           </Button>
           <ResourceTable onRowClick={data => this.props.fetchResourceData(data.id)} />
         </Col>
-        <Col xl={6} lg={8} md={8} sm={12} xs={24} className={styles.ResourceDetailCard}>
+        <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.ResourceDetailCard}>
           <ResourceDetailCard onRowClick={(_e, data) => console.log(data)} />
         </Col>
         <AddResourceModal

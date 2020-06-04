@@ -1,44 +1,87 @@
+import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Typography } from 'antd';
+import { Button, Card, Divider, Form, Input, Select, message } from 'antd';
+import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
-import DeleteContentModal from '../Modals/DeleteContentModal';
-import { resetResourceData } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
+import { fetchResourceData, fetchResourceList, resetResourceData } from '../../actions';
 import styles from './ResourceList.module.css';
+
+const { TextArea } = Input;
+const { Option } = Select;
 
 class ResourceDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
       deleteContentModalVisible: false,
-      hasActions: false
+      isModifying: false
     };
-    this.handleOnOk = this.handleOnOk.bind(this);
-    this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onOk = this.onOk.bind(this);
+    this.onCancel = this.onCancel.bind(this);
   }
 
-  handleOnOk() {
+  componentDidUpdate(prevProps) {
+    if (prevProps.resource_data.data !== this.props.resource_data.data) {
+      this.setState({ isModifying: false });
+    }
+  }
+
+  onFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      const { resource_data: { data } } = this.props;
+      const { id } = data;
+      const formData = {
+        ...value,
+        id,
+        time_updated: new Date().toUTCString()
+      };
+
+      if (!err) {
+        try {
+          this.setState({ isSubmitting: true });
+          await axios.put('/api/resource', formData, authorizeRequest());
+          this.setState({ isModifying: false, isSubmitting: false });
+          this.props.fetchResourceList(this.props.resource_data.data.type);
+          this.props.fetchResourceData(this.props.resource_data.data.id);
+          message.success('Resource successfully updated');
+        } catch (err) {
+          this.setState({ isModifying: false, isSubmitting: false });
+          message.error('Something went wrong! Resource could not be modified');
+        }
+      }
+    });
+  }
+
+  onOk() {
     this.setState({ deleteContentModalVisible: false });
     this.props.resetResourceData();
   }
 
-  handleOnCancel() {
+  onCancel() {
     this.setState({ deleteContentModalVisible: false });
   }
 
-  renderActions() {
+  renderButtons() {
     return (
       <div>
-        <Button
-          icon='edit'
-          shape='circle'
-          size='small'
-          type='primary'
-          onClick={() => this.props.history.push(`/contents/modify/${this.props.resource_data.data.id}`)}
-        />
-        <Divider type='vertical' />
+        {!this.state.isModifying && (
+          <>
+            <Button
+              icon='edit'
+              shape='circle'
+              size='small'
+              type='primary'
+              onClick={() => this.setState({ isModifying: true })}
+            />
+            <Divider type='vertical' />
+          </>
+        )}
         <Button
           ghost
           icon='delete'
@@ -51,13 +94,14 @@ class ResourceDetailCard extends Component {
     );
   }
 
-  renderSelectedContentData() {
+  renderResourceDetail() {
     const { data, is_fetching } = this.props.resource_data;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     if (is_fetching) {
       return (
         <Card
-          bodyStyle={{ height: '35vh' }}
+          bodyStyle={{ height: '50vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
@@ -73,11 +117,11 @@ class ResourceDetailCard extends Component {
     if (!data || Object.entries(data).length === 0) {
       return (
         <Card
-          bodyStyle={{ height: '35vh' }}
+          bodyStyle={{ height: '50vh' }}
           className={styles.DetailCard}
           title={'Detail'}
         >
-          <Typography>Please select a row for detail</Typography>
+          <h1>Please select a row for detail</h1>
         </Card>
       );
     }
@@ -85,9 +129,9 @@ class ResourceDetailCard extends Component {
     if (data) {
       return (
         <Card
-          bodyStyle={{ height: '35vh', overflowY: 'scroll' }}
+          bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
-          extra={this.renderActions()}
+          extra={this.renderButtons()}
           title={'Detail'}
         >
           <Preview
@@ -95,12 +139,73 @@ class ResourceDetailCard extends Component {
             url={data.url}
             width='15em'
           />
-          <Typography>Title: {data.title}</Typography>
-          <Typography>Description: {data.description || 'N/A'}</Typography>
-          <Typography>Type: {data.type}</Typography>
-          <Typography>Privacy Level: {data.privacy_level}</Typography>
-          <Typography>Creator: {data.first_name} {data.last_name}</Typography>
-          <Typography>Time Updated: {data.time_updated}</Typography>
+          <Form onSubmit={this.onFormSubmit}>
+            <Form.Item label='Title'>
+              {getFieldDecorator('title', {
+                initialValue: data.title,
+                rules: [{ required: true, message: 'Resource title is required' }]
+              })(
+                <Input
+                  autoComplete='off'
+                  className={styles.Input}
+                  disabled={!this.state.isModifying}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Description'>
+              {getFieldDecorator('description', {
+                initialValue: data.description
+              })(
+                <TextArea
+                  autoComplete='off'
+                  className={styles.Input}
+                  disabled={!this.state.isModifying}
+                  type='text'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Privacy Level'>
+              {getFieldDecorator('privacy_level', {
+                initialValue: data.privacy_level
+              })(
+                <Select
+                  className={styles.Input}
+                  disabled={!this.state.isModifying}
+                >
+                  <Option key='PUBLIC'>PUBLIC</Option>
+                  <Option key='COMPANY'>COMPANY</Option>
+                  <Option key='GROUP'>GROUP</Option>
+                </Select>
+              )}
+            </Form.Item>
+            <h1>Type: {data.type}</h1>
+            <h1>Creator: {data.first_name} {data.last_name}</h1>
+            <h1>Time Updated: {data.time_updated}</h1>
+            {this.state.isModifying && (
+              <Form.Item className={styles.SaveForm}>
+                <Button
+                  className={styles.SaveButton}
+                  disabled={!isFieldsTouched()}
+                  htmlType='submit'
+                  icon='save'
+                  loading={this.state.isSubmitting}
+                  type='primary'
+                >
+                  Save
+                </Button>
+                <Button
+                  icon='close'
+                  onClick={() => {
+                    this.setState({ isModifying: false });
+                    this.props.fetchResourceData(this.props.resource_data.data.id);
+                  }}
+                >
+                  Cancel
+                </Button>
+              </Form.Item>
+            )}
+          </Form>
         </Card>
       );
     }
@@ -109,22 +214,21 @@ class ResourceDetailCard extends Component {
   render() {
     return (
       <>
-        {this.renderSelectedContentData()}
+        {this.renderResourceDetail()}
         <DeleteContentModal
           visible={this.state.deleteContentModalVisible}
-          onOk={this.handleOnOk}
-          onCancel={this.handleOnCancel}
+          onOk={this.onOk}
+          onCancel={this.onCancel}
         />
       </>
     );
   }
 }
 
-function mapStateToProps({ current_user, resource_data }) {
+function mapStateToProps({ resource_data }) {
   return {
-    current_user,
     resource_data
   };
 };
 
-export default withRouter(connect(mapStateToProps, { resetResourceData })(ResourceDetailCard));
+export default withRouter(connect(mapStateToProps, { fetchResourceData, fetchResourceList, resetResourceData })(Form.create({ name: 'modify-resource' })(ResourceDetailCard)));

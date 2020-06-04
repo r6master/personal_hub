@@ -18,7 +18,7 @@ const JobView = lazy(() => import('./JobView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ResourcesList = lazy(() => import('./ResourceList'));
-const ResourceModify = lazy(() => import('./ResourceList/ResourceModify'));
+// const ResourceModify = lazy(() => import('./ResourceList/ResourceModify'));
 const Users = lazy(() => import('./Users'));
 
 class App extends Component {
@@ -58,11 +58,11 @@ class App extends Component {
                   path='/contents/list'
                   render={props => <ResourcesList {...props} />}
                 />
-                <Route
+                {/* <Route
                   exact
                   path='/contents/modify/:id'
                   render={props => <ResourceModify {...props} />}
-                />
+                /> */}
                 {/* <Route
                   exact
                   path='/contents/modify/:type/:id'
