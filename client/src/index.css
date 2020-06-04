@@ -59,3 +59,7 @@
   text-align: center;
   display: block;
 }
+
+.anticon.anticon-delete {
+  color: red;
+}

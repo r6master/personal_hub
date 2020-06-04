@@ -171,3 +171,8 @@
   display: flex;
   flex-wrap: wrap;
 }
+
+.FileUploaderContainer {
+  display: flex;
+  align-items: center;
+}

@@ -66,7 +66,7 @@ class FileUploader extends Component {
   render() {
     return (
       <>
-        <div>
+        <div className={styles.BtnContainer}>
           <Upload
             multiple
             action='/api/job'
@@ -90,6 +90,7 @@ class FileUploader extends Component {
             </Button>
           </Upload>
           <Button
+            className={styles.UploadFromServerBtn}
             disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
             icon='cloud-server'
             onClick={() => this.onResourceListModalOpen()}
