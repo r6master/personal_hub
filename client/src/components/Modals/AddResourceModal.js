@@ -86,7 +86,7 @@ class AddResourceModal extends Component {
         destroyOnClose
         footer={null}
         title='Upload Resource'
-        visible={this.props.visible}
+        visible={this.props.isVisible}
         onOk={this.props.onResourceModalClose}
         onCancel={this.props.onResourceModalClose}
       >

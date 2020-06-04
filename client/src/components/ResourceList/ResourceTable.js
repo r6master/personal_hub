@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Icon } from 'antd';
-import { fetchResourceData, resetResourceData } from '../../actions';
+import { Icon, Tabs } from 'antd';
+import { fetchResourceList, resetResourceData } from '../../actions';
 
 const columns = [
   {
@@ -31,6 +31,16 @@ const columns = [
   }
 ];
 
+const TABPANE = [
+  { tab: 'Model', key: 'model' },
+  { tab: 'Video', key: 'video' },
+  { tab: 'Image', key: 'image' },
+  { tab: 'PDF', key: 'pdf' },
+  { tab: 'Etc', key: 'etc' },
+];
+
+const { TabPane } = Tabs;
+
 class ContentsTable extends Component {
   constructor(props) {
     super(props);
@@ -38,46 +48,69 @@ class ContentsTable extends Component {
       selectedRow: null
     };
     this.onRowSelect = this.onRowSelect.bind(this);
+    this.onTabChange = this.onTabChange.bind(this);
+  }
+
+  componentDidMount() {
+    this.props.resetResourceData();
+    this.props.fetchResourceList('model');
   }
 
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }
 
+  onTabChange(type) {
+    this.onRowSelect(null);
+    this.props.resetResourceData();
+    this.props.fetchResourceList(type);
+  }
+
   render() {
     return (
-      <MaterialTable
-        columns={columns}
-        data={this.props.resources.data}
-        isLoading={this.props.resources.is_fetching}
-        localization={{
-          toolbar: {
-            searchPlaceholder: 'Resource Name'
-          }
-        }}
-        options={{
-          draggable: false,
-          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-          maxBodyHeight: '60vh',
-          minBodyHeight: '60vh',
-          pageSize: 10,
-          paginationType: 'stepped',
-          rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
-            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
-          }),
-          search: true
-        }}
-        onChangePage={() => {
-          this.onRowSelect(null);
-          this.props.resetResourceData();
-        }}
-        onRowClick={(_e, data) => {
-          this.onRowSelect(data.tableData.id);
-          this.props.fetchResourceData(data.id);
-        }}
-        title={<h1><Icon type='file' /> List of {this.props.tab}</h1>}
-      />
+      <Tabs
+        type='card'
+        animated={false}
+        defaultActiveKey='model'
+        onChange={this.onTabChange}
+      >
+        {TABPANE.map(({ tab, key }) => (
+          <TabPane tab={tab} key={key}>
+            <MaterialTable
+              columns={columns}
+              data={this.props.resources.data}
+              isLoading={this.props.resources.is_fetching}
+              localization={{
+                toolbar: {
+                  searchPlaceholder: 'Resource Name'
+                }
+              }}
+              options={{
+                draggable: false,
+                headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+                maxBodyHeight: '60vh',
+                minBodyHeight: '60vh',
+                pageSize: 10,
+                paginationType: 'stepped',
+                rowStyle: rowData => ({
+                  backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
+                  borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
+                }),
+                search: true
+              }}
+              onChangePage={() => {
+                this.onRowSelect(null);
+                this.props.resetResourceData();
+              }}
+              onRowClick={(_e, data) => {
+                this.onRowSelect(data.tableData.id);
+                this.props.onRowClick(data);
+              }}
+              title={<h1><Icon type='file' /> List of {tab}</h1>}
+            />
+          </TabPane>
+        ))}
+      </Tabs>
     );
   }
 }
@@ -88,4 +121,4 @@ const mapStateToProps = ({ resources }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchResourceData, resetResourceData })(ContentsTable);
+export default connect(mapStateToProps, { fetchResourceList, resetResourceData })(ContentsTable);

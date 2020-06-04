@@ -32,15 +32,33 @@ class Attach extends Component {
       }
 
       if (this.props.type.includes('video')) {
-        return <FaRegFileVideo className={styles.Attach} size={'2em'} />;
+        return (
+          <FaRegFileVideo
+            className={styles.Attach}
+            size={'2em'}
+            onClick={() => this.setState({ isVisible: true })}
+          />
+        );
       }
 
       if (this.props.type.includes('model')) {
-        return <FiPackage className={styles.Attach} size={'2em'} />;
+        return (
+          <FiPackage
+            className={styles.Attach}
+            size={'2em'}
+            onClick={() => this.setState({ isVisible: true })}
+          />
+        );
       }
 
       if (this.props.type.includes('pdf')) {
-        return <FaRegFilePdf className={styles.Attach} size={'2em'} />;
+        return (
+          <FaRegFilePdf
+            className={styles.Attach}
+            size={'2em'}
+            onClick={() => this.setState({ isVisible: true })}
+          />
+        );
       }
     }
   }

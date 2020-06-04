@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
-import { connect } from 'react-redux';
 import { FiPackage } from 'react-icons/fi';
 import { FaRegFilePdf, FaRegFileVideo } from 'react-icons/fa';
-import { Avatar, Button, List, Modal, Upload } from 'antd';
+import { Avatar, Button, Modal, Upload } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { changeJobAttach, fetchResourceList } from '../../actions';
+import ResourceTable from '../ResourceList/ResourceTable';
 import AttachModal from '../Modals/AttachModal';
 import styles from './FileUploader.module.css';
 
@@ -26,12 +25,6 @@ class FileUploader extends Component {
     if (file.type.includes('video')) return '/icon/video.png';
     if (file.type.includes('pdf')) return '/icon/pdf.png';
     return preview;
-  }
-
-  componentDidUpdate(_prevProps, prevState) {
-    if (!prevState.resourceListModalVisible && this.state.resourceListModalVisible) {
-      this.props.fetchResourceList();
-    }
   }
 
   onPreviewModalCancel() {
@@ -111,29 +104,17 @@ class FileUploader extends Component {
           url={this.state.previewUrl}
         />
         <Modal
+          centered
           footer={null}
           onCancel={() => this.onResourceListModalCancel()}
           visible={this.state.resourceListModalVisible}
+          width={'60%'}
         >
-          <List
-            dataSource={this.props.resources.data}
-            itemLayout='horizontal'
-            header='List of Resources'
-            renderItem={file => (
-              <List.Item
-                className={styles.ListItem}
-                onClick={() => {
-                  this.props.onServerAttachChange(file);
-                  this.onResourceListModalCancel();
-                }}
-              >
-                <List.Item.Meta
-                  avatar={this.renderFileIcon(file.url)}
-                  title={file.title}
-                  description={file.description}
-                />
-              </List.Item>
-            )}
+          <ResourceTable
+            onRowClick={data => {
+              this.props.onServerAttachChange(data);
+              this.onResourceListModalCancel();
+            }}
           />
         </Modal>
       </>
@@ -141,10 +122,4 @@ class FileUploader extends Component {
   }
 }
 
-function mapStateToProps({ resources }) {
-  return {
-    resources
-  };
-};
-
-export default connect(mapStateToProps, { changeJobAttach, fetchResourceList })(FileUploader);
+export default FileUploader;
