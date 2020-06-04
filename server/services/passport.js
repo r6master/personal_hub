@@ -18,8 +18,11 @@ passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
 
     // Send error if user is not found
     if (user.rowCount === 0) {
-      const err = new Error('Provided email is not found.');
-      err.statusCode = 401;
+      const err = {
+        token: null,
+        iat: null,
+        message: 'Provided email is not found'
+      };
       return done(err);
     } else {
       // Set req.user to user_data. Any routes that use passport.authenticate('jwt') middleware can now have access to req.user object
@@ -38,8 +41,11 @@ passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, passwor
 
     // Send error if user is not found
     if (user.rowCount === 0) {
-      const err = new Error('Email is incorrect');
-      err.statusCode = 401;
+      const err = {
+        token: null,
+        iat: null,
+        message: 'Email is incorrect'
+      };
       return done(err);
     }
 
@@ -52,8 +58,11 @@ passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, passwor
     }
 
     // Send error if password provided by user is incorrect
-    const err = new Error('Password is incorrect');
-    err.statusCode = 401;
+    const err = {
+      token: null,
+      iat: null,
+      message: 'Password is incorrect'
+    };
     return done(err);
   } catch (err) {
     return done(err);

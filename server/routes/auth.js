@@ -18,15 +18,34 @@ const upload = multer({ storage }).array('profile_pic');
 
 module.exports = app => {
   app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
+    if (!req.user.rows) {
+      return res.status(200).send(req.user);
+    }
+
     const { id, email, first_name, last_name } = req.user.rows[0];
 
     // Issue token after login
-    jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
+    jwt.sign({ id, email, first_name, last_name }, 'supersecretkey', { expiresIn: '8h' }, async (err, token) => {
       if (err) {
         return res.status(400).send(err);
       }
 
-      return res.status(201).send({ token, iat: new Date().getTime() });
+      try {
+        const user_group_and_role = await query.get_user_group_and_role(id);
+        const user_data = {
+          ...req.user.rows[0],
+          group_roles: user_group_and_role.rows.map(({ group_id, role }) => ({
+            group_id,
+            role
+          }))
+        };
+        const { is_auth_email, is_system_admin, password, ...user_info } = user_data;
+        const data = { ...user_info, token };
+
+        return res.status(200).send(data);
+      } catch (err) {
+        return res.status(400).send(err);
+      }
     });
   });
 
@@ -103,22 +122,22 @@ module.exports = app => {
 
   app.get('/api/logout', (req, res) => {
     req.logout();
-    res.status(200).send('You have successfully logged out');
+    res.status(200).send({ message: 'You have successfully logged out' });
   });
 
   app.get('/api/current_user', passport.authenticate('jwt', { session: false }), async (req, res) => {
     try {
-      const currentUserData = await query.authorize_user(req.user.id);
-      let user_data;
+      const user_group_and_role = await query.get_user_group_and_role(req.user.id);
+      const user_data = {
+        ...req.user,
+        group_roles: user_group_and_role.rows.map(({ group_id, role }) => ({
+          group_id,
+          role
+        }))
+      };
+      const { is_auth_email, is_system_admin, password, ...user_info } = user_data;
 
-      if (currentUserData.rowCount === 0) {
-        user_data = { ...req.user };
-      } else {
-        user_data = { ...req.user, ...currentUserData.rows[0] };
-      }
-
-      const { password, ...without_password } = user_data;
-      return res.status(200).send(without_password);
+      return res.status(200).send(user_info);
     } catch (err) {
       return res.status(500).send('Cannot retreive user information');
     }
