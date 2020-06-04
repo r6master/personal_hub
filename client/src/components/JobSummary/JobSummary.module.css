@@ -57,11 +57,12 @@
 }
 
 .Input {
-  width: 70% !important;
+  max-width: 100%;
+  width: 30em !important;
 }
 
 .SelectedToolsInput {
-  width: 64%;
+  width: 27em;
 }
 
 .AddToolsBtn {

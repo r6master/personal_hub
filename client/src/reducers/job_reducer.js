@@ -127,6 +127,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
               resource_id: payload.file.id,
               title: payload.file.title,
               type: payload.file.type,
+              uid: payload.file.id,
               url: payload.file.url
             }
           ]
@@ -168,6 +169,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
                 resource_id: payload.file.id,
                 title: payload.file.title,
                 type: payload.file.type,
+                uid: payload.file.id,
                 url: payload.file.url
               }
             ]
@@ -341,6 +343,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
                   resource_id: payload.file.id,
                   title: payload.file.title,
                   type: payload.file.type,
+                  uid: payload.file.id,
                   url: payload.file.url
                 }
               ]
@@ -414,6 +417,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
                       resource_id: payload.file.id,
                       title: payload.file.title,
                       type: payload.file.type,
+                      uid: payload.file.id,
                       url: payload.file.url
                     }
                   ]

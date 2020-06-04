@@ -58,7 +58,10 @@ module.exports = app => {
 
       const data = {
         ...guide.rows[0],
-        attaches: guide_attach.rows,
+        attaches: guide_attach.rows.map(attach => ({
+          ...attach,
+          uid: attach.resource_id
+        })),
         attaches_from_server: [],
         guide_tools: guide_tools.rows.map(tool => tool.resource_url
           ? tool
@@ -74,7 +77,10 @@ module.exports = app => {
           const step_attach = await query.get_step_attach(step.id);
           return {
             ...step,
-            attaches: step_attach.rows,
+            attaches: step_attach.rows.map(attach => ({
+              ...attach,
+              uid: attach.resource_id
+            })),
             new_attaches: [],
             tasks: await Promise.all(step.tasks.map(async task => {
               const task_action = await query.get_task_action(task.id);
@@ -82,7 +88,10 @@ module.exports = app => {
               return {
                 ...task,
                 actions: task_action.rows,
-                attaches: task_attach.rows,
+                attaches: task_attach.rows.map(attach => ({
+                  ...attach,
+                  uid: attach.resource_id
+                })),
                 new_attaches: []
               };
             }))
@@ -90,7 +99,10 @@ module.exports = app => {
         })),
         warning: {
           ...warning.rows[0],
-          attaches: warning_attach.rows,
+          attaches: warning_attach.rows.map(attach => ({
+            ...attach,
+            uid: attach.resource_id
+          })),
           attaches_from_server: [],
           new_attaches: []
         }
