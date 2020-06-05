@@ -8,9 +8,7 @@ module.exports = app => {
       '/image',
       '/model',
       '/pdf',
-      '/video',
-      '/icon',
-      '/profile'
+      '/video'
     ],
     { target: 'http://localhost:5000' }
   ));

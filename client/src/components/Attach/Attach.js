@@ -1,6 +1,4 @@
 import React, { Component } from 'react';
-import { FiPackage } from 'react-icons/fi';
-import { FaRegFilePdf, FaRegFileVideo } from 'react-icons/fa';
 import AttachModal from '../Modals/AttachModal';
 import styles from './Attach.module.css';
 
@@ -18,55 +16,35 @@ class Attach extends Component {
   }
 
   renderAttachPreview() {
-    if (this.props.type) {
-      if (this.props.type.includes('image')) {
-        return (
-          <img
-            alt='attachment'
-            className={styles.Attach}
-            src={`/${this.props.url}`}
-            width={48}
-            onClick={() => this.setState({ isVisible: true })}
-          />
-        );
-      }
+    const props = {
+      className: styles.Attach,
+      width: 48,
+      onClick: () => this.setState({ isVisible: true })
+    };
 
-      if (this.props.type.includes('video')) {
-        return (
-          <FaRegFileVideo
-            className={styles.Attach}
-            size={'2em'}
-            onClick={() => this.setState({ isVisible: true })}
-          />
-        );
-      }
-
-      if (this.props.type.includes('model')) {
-        return (
-          <FiPackage
-            className={styles.Attach}
-            size={'2em'}
-            onClick={() => this.setState({ isVisible: true })}
-          />
-        );
-      }
-
-      if (this.props.type.includes('pdf')) {
-        return (
-          <FaRegFilePdf
-            className={styles.Attach}
-            size={'2em'}
-            onClick={() => this.setState({ isVisible: true })}
-          />
-        );
-      }
+    if (this.props.type === 'image') {
+      return (
+        <img
+          {...props}
+          alt='attachment'
+          src={`/${this.props.url}`}
+        />
+      );
     }
+
+    return (
+      <img
+        {...props}
+        alt='attachment'
+        src={`/icon/${this.props.type}.png`}
+      />
+    );
   }
 
   render() {
     return (
       <div className={styles.AttachContainer}>
-        {this.renderAttachPreview()}
+        {this.props.type && this.renderAttachPreview()}
         <AttachModal
           handleOnCancel={this.handleOnCancel}
           isVisible={this.state.isVisible}

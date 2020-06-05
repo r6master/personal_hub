@@ -1,7 +1,5 @@
 import React, { Component } from 'react';
-import { FiPackage } from 'react-icons/fi';
-import { FaRegFilePdf, FaRegFileVideo } from 'react-icons/fa';
-import { Avatar, Button, Modal, Upload } from 'antd';
+import { Button, Modal, Upload } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import ResourceTable from '../ResourceList/ResourceTable';
 import AttachModal from '../Modals/AttachModal';
@@ -37,30 +35,6 @@ class FileUploader extends Component {
 
   onResourceListModalCancel() {
     this.setState({ resourceListModalVisible: false });
-  }
-
-  renderFileIcon(url) {
-    const Icon = () => {
-      if (url.includes('model/')) {
-        return <FiPackage size={'2em'} />;
-      }
-
-      if (url.includes('pdf/')) {
-        return <FaRegFilePdf size={'2em'} />;
-      }
-
-      if (url.includes('video/')) {
-        return <FaRegFileVideo size={'2em'} />;
-      }
-
-      return <Avatar src={`/${url}`} />
-    }
-
-    return (
-      <Avatar className={styles.Avatar}>
-        <Icon />
-      </Avatar>
-    );
   }
 
   render() {
