@@ -354,9 +354,8 @@ const query = {
   get_steps_and_tasks: guide_id => pool.query(`
     SELECT 
     GD.id AS guide_id,
-    ST.id AS step_id, ST.title AS step_title, ST.description AS step_description, ST.expected_time,
-    TK.id AS task_id, TK.title AS task_title, TK.description AS task_description, TK.type AS task_type,
-    ST.sequence AS Step_sequence, TK.sequence AS task_sequence
+    ST.id AS step_id, ST.title AS step_title, ST.description AS step_description, ST.expected_time,ST.sequence AS Step_sequence,
+    TK.id AS task_id, TK.title AS task_title, TK.description AS task_description, TK.type AS task_type,TK.sequence AS task_sequence
     FROM guide AS GD
     JOIN step AS ST
       ON GD.id = ST.guide_id
@@ -366,19 +365,33 @@ const query = {
     ORDER BY ST.sequence, TK.sequence
   `, [guide_id]),
   get_step_attach: step_id => pool.query(`
-    SELECT ATT.step_id, RS.title, RS.type,
-    RS.description, RS.url, RS.id AS resource_id
+    SELECT 
+    ATT.step_id,
+    CASE WHEN ATT.guide_id IS NOT NULL THEN 'procedure' ELSE RS.type END AS type,
+	  CASE WHEN ATT.guide_id IS NOT NULL THEN ATT.guide_id ELSE RS.id END AS original_id, 
+    RS.title, RS.type, RS.description, RS.url, RS.id AS resource_id, RS.thumbnail_url,
+    ATT.guide_id AS attached_guide, 
+    GD.title AS attached_guide_name
     FROM step_attach AS ATT
     INNER JOIN resource AS RS
-    ON ATT.resource_id = RS.id
+      ON ATT.resource_id = RS.id
+    LEFT OUTER JOIN guide AS GD
+	    ON ATT.guide_id = GD.id
     WHERE ATT.step_id = $1
   `, [step_id]),
   get_task_attach: task_id => pool.query(`
-    SELECT ATT.task_id, RS.title, RS.type,
-    RS.description, RS.url, RS.id AS resource_id
+    SELECT 
+    ATT.task_id, 
+    CASE WHEN ATT.guide_id IS NOT NULL THEN 'procedure' ELSE RS.type END AS type,
+	  CASE WHEN ATT.guide_id IS NOT NULL THEN ATT.guide_id ELSE RS.id END AS original_id,
+    RS.title, RS.type, RS.description, RS.url, RS.id AS resource_id, RS.thumbnail_url,
+    ATT.guide_id AS attached_guide, 
+    GD.title AS attached_guide_name
     FROM task_attach AS ATT
     INNER JOIN resource AS RS
-    ON ATT.resource_id = RS.id
+      ON ATT.resource_id = RS.id
+    LEFT OUTER JOIN guide AS GD
+	    ON ATT.guide_id = GD.id
     WHERE ATT.task_id = $1;
   `, [task_id]),
   get_task_action: task_id => pool.query('SELECT id, task_id, title, description, sequence FROM task_action WHERE task_id = $1', [task_id]),

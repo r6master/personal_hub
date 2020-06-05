@@ -308,10 +308,26 @@ export const changeStepAttachFromServer = (file, sequence, type) => ({
   }
 });
 
+export const changeStepGuideUpload = (guide, sequence) => ({
+  type: types.CHANGE_STEP_GUIDE_UPLOAD,
+  payload: {
+    guide,
+    sequence,
+  }
+});
+
 export const deleteStepAttachFromServer = (url, sequence) => ({
   type: types.DELETE_STEP_ATTACH_FROM_SERVER,
   payload: {
     url,
+    sequence
+  }
+});
+
+export const deleteStepGuideUpload = (guide_id, sequence) => ({
+  type: types.DELETE_STEP_GUIDE_UPLOAD,
+  payload: {
+    guide_id,
     sequence
   }
 });

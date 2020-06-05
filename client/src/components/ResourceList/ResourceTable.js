@@ -42,7 +42,7 @@ const TABPANE = [
 
 const { TabPane } = Tabs;
 
-class ContentsTable extends Component {
+class ResourceTable extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -131,4 +131,4 @@ const mapStateToProps = ({ resources }) => {
   };
 };
 
-export default connect(mapStateToProps, { fetchResourceList, resetResourceData })(ContentsTable);
+export default connect(mapStateToProps, { fetchResourceList, resetResourceData })(ResourceTable);

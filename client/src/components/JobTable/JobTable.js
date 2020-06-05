@@ -7,50 +7,57 @@ import { fetchJobList, fetchJobData, resetJobData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 
+const style = { 'marginTop': '1em', 'marginBottom': '2em' };
+const columns = [
+  {
+    title: 'ID',
+    field: 'id',
+    searchable: false
+  },
+  {
+    title: 'Title',
+    field: 'title'
+  },
+  {
+    title: 'Description',
+    field: 'description',
+    searchable: false
+  },
+  {
+    title: 'Creator',
+    field: 'first_name',
+    searchable: false
+  },
+  {
+    title: 'Type',
+    field: 'type',
+    searchable: false
+  },
+  {
+    title: 'Privacy Level',
+    field: 'privacy_level',
+    searchable: false
+  }
+];
+
 class JobTable extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      selectedRow: null
+    };
+    this.onRowSelect = this.onRowSelect.bind(this);
+  }
+
   componentDidMount() {
-    this.props.resetJobData();
     this.props.fetchJobList();
   }
 
-  componentWillUnmount() {
-    this.props.resetJobData();
+  onRowSelect(index) {
+    this.setState({ selectedRow: index });
   }
 
-  renderJobTable() {
-    const style = { 'marginTop': '1em', 'marginBottom': '2em' };
-    const columns = [
-      {
-        title: 'ID',
-        field: 'id',
-        searchable: false
-      },
-      {
-        title: 'Title',
-        field: 'title'
-      },
-      {
-        title: 'Description',
-        field: 'description',
-        searchable: false
-      },
-      {
-        title: 'Creator',
-        field: 'first_name',
-        searchable: false
-      },
-      {
-        title: 'Type',
-        field: 'type',
-        searchable: false
-      },
-      {
-        title: 'Privacy Level',
-        field: 'privacy_level',
-        searchable: false
-      }
-    ];
-
+  render() {
     return (
       <MaterialTable
         columns={columns}
@@ -69,27 +76,23 @@ class JobTable extends Component {
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.props.selectedRow) ? '#e6ebf5' : '#ffffff',
-            borderLeft: (rowData && rowData.tableData.id === this.props.selectedRow) ? '0.3em solid #3f51b5' : 'none',
+            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
+            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
           }),
           search: true
         }}
         onChangePage={() => {
-          this.props.onRowSelect(null);
+          this.onRowSelect(null);
           this.props.resetJobData();
         }}
         onRowClick={(_e, data) => {
-          this.props.onRowSelect(data.tableData.id);
-          this.props.fetchJobData(data.id);
+          this.onRowSelect(data.tableData.id);
+          this.props.onRowClick(data);
         }}
         style={style}
         title={<h1><Icon type='file' /> List of Guides</h1>}
       />
     );
-  }
-
-  render() {
-    return this.renderJobTable();
   }
 }
 

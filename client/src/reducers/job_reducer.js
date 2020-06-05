@@ -19,7 +19,9 @@ import {
   DELETE_ACTION,
   CHANGE_STEP_ATTACH,
   CHANGE_STEP_ATTACH_FROM_SERVER,
+  CHANGE_STEP_GUIDE_UPLOAD,
   DELETE_STEP_ATTACH_FROM_SERVER,
+  DELETE_STEP_GUIDE_UPLOAD,
   CHANGE_STEP_INPUT,
   CHANGE_TASK_ATTACH,
   CHANGE_TASK_ATTACH_FROM_SERVER,
@@ -45,6 +47,7 @@ const INITIAL_STATE = {
       attaches_from_server: [],
       description: '',
       expected_time: 0,
+      guide_attaches: [],
       hasAttachments: false,
       hasExpectedTime: false,
       new_attaches: [],
@@ -363,6 +366,26 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
+    case CHANGE_STEP_GUIDE_UPLOAD:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step => step.sequence === payload.sequence
+            ? {
+              ...step,
+              guide_attaches: [
+                ...step.guide_attaches,
+                {
+                  guide_id: payload.guide.id,
+                  title: payload.guide.title
+                }
+              ]
+            }
+            : step)
+        },
+        is_modifying_steps: true
+      };
     case DELETE_STEP_ATTACH_FROM_SERVER:
       return {
         ...state,
@@ -371,7 +394,21 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           steps: state.data.steps.map(step => step.sequence === payload.sequence
             ? {
               ...step,
-              attaches_from_server: step.attaches_from_server.filter(file => file.url !== payload)
+              attaches_from_server: step.attaches_from_server.filter(file => file.url !== payload.url)
+            }
+            : step)
+        },
+        is_modifying_steps: true
+      };
+    case DELETE_STEP_GUIDE_UPLOAD:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step => step.sequence === payload.sequence
+            ? {
+              ...step,
+              guide_attaches: step.guide_attaches.filter(file => file.guide_id !== payload.guide_id)
             }
             : step)
         },
@@ -450,7 +487,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
               tasks: step.tasks.map(task => task.sequence === payload.taskSequence
                 ? {
                   ...task,
-                  attaches_from_server: task.attaches_from_server.filter(file => file.url !== payload)
+                  attaches_from_server: task.attaches_from_server.filter(file => file.url !== payload.url)
                 }
                 : task)
             }
