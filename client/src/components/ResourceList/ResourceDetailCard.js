@@ -67,6 +67,101 @@ class ResourceDetailCard extends Component {
     this.setState({ deleteContentModalVisible: false });
   }
 
+  renderLoading() {
+    return (
+      <Loader
+        delay={1000}
+        height='100%'
+        tip=''
+      />
+    );
+  }
+
+  renderDefaultMessage() {
+    return <h1>Please select a row for detail</h1>;
+  }
+
+  renderResourceDetail(data) {
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+
+    return (
+      <>
+        <Preview
+          type={data.type}
+          url={data.url}
+          width='15em'
+        />
+        <Form onSubmit={this.onFormSubmit}>
+          <Form.Item label='Title'>
+            {getFieldDecorator('title', {
+              initialValue: data.title,
+              rules: [{ required: true, message: 'Resource title is required' }]
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Description'>
+            {getFieldDecorator('description', {
+              initialValue: data.description
+            })(
+              <TextArea
+                autoComplete='off'
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+                type='text'
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Privacy Level'>
+            {getFieldDecorator('privacy_level', {
+              initialValue: data.privacy_level
+            })(
+              <Select
+                className={styles.Input}
+                disabled={!this.state.isModifying}
+              >
+                <Option key='PUBLIC'>PUBLIC</Option>
+                <Option key='COMPANY'>COMPANY</Option>
+                <Option key='GROUP'>GROUP</Option>
+              </Select>
+            )}
+          </Form.Item>
+          <h1>Type: {data.type}</h1>
+          <h1>Creator: {data.first_name} {data.last_name}</h1>
+          <h1>Time Updated: {data.time_updated}</h1>
+          {this.state.isModifying && (
+            <Form.Item className={styles.SaveForm}>
+              <Button
+                className={styles.SaveButton}
+                disabled={!isFieldsTouched()}
+                htmlType='submit'
+                icon='save'
+                loading={this.state.isSubmitting}
+                type='primary'
+              >
+                Save
+              </Button>
+              <Button
+                icon='close'
+                onClick={() => {
+                  this.setState({ isModifying: false });
+                  this.props.fetchResourceData(this.props.resource_data.data.id);
+                }}
+              >
+                Cancel
+             </Button>
+            </Form.Item>
+          )}
+        </Form>
+      </>
+    );
+  }
+
   renderButtons() {
     return (
       <div>
@@ -94,127 +189,21 @@ class ResourceDetailCard extends Component {
     );
   }
 
-  renderResourceDetail() {
+  render() {
     const { data, is_fetching } = this.props.resource_data;
-    const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
-    if (is_fetching) {
-      return (
-        <Card
-          bodyStyle={{ height: '50vh' }}
-          className={styles.DetailCard}
-          title={'Detail'}
-        >
-          <Loader
-            delay={1000}
-            height='100%'
-            tip=''
-          />
-        </Card>
-      );
-    }
-
-    if (!data || Object.entries(data).length === 0) {
-      return (
-        <Card
-          bodyStyle={{ height: '50vh' }}
-          className={styles.DetailCard}
-          title={'Detail'}
-        >
-          <h1>Please select a row for detail</h1>
-        </Card>
-      );
-    }
-
-    if (data) {
-      return (
+    return (
+      <>
         <Card
           bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           extra={this.renderButtons()}
           title={'Detail'}
         >
-          <Preview
-            type={data.type}
-            url={data.url}
-            width='15em'
-          />
-          <Form onSubmit={this.onFormSubmit}>
-            <Form.Item label='Title'>
-              {getFieldDecorator('title', {
-                initialValue: data.title,
-                rules: [{ required: true, message: 'Resource title is required' }]
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator('description', {
-                initialValue: data.description
-              })(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                  type='text'
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Privacy Level'>
-              {getFieldDecorator('privacy_level', {
-                initialValue: data.privacy_level
-              })(
-                <Select
-                  className={styles.Input}
-                  disabled={!this.state.isModifying}
-                >
-                  <Option key='PUBLIC'>PUBLIC</Option>
-                  <Option key='COMPANY'>COMPANY</Option>
-                  <Option key='GROUP'>GROUP</Option>
-                </Select>
-              )}
-            </Form.Item>
-            <h1>Type: {data.type}</h1>
-            <h1>Creator: {data.first_name} {data.last_name}</h1>
-            <h1>Time Updated: {data.time_updated}</h1>
-            {this.state.isModifying && (
-              <Form.Item className={styles.SaveForm}>
-                <Button
-                  className={styles.SaveButton}
-                  disabled={!isFieldsTouched()}
-                  htmlType='submit'
-                  icon='save'
-                  loading={this.state.isSubmitting}
-                  type='primary'
-                >
-                  Save
-                </Button>
-                <Button
-                  icon='close'
-                  onClick={() => {
-                    this.setState({ isModifying: false });
-                    this.props.fetchResourceData(this.props.resource_data.data.id);
-                  }}
-                >
-                  Cancel
-                </Button>
-              </Form.Item>
-            )}
-          </Form>
+          {is_fetching && this.renderLoading()}
+          {(!is_fetching && Object.entries(data).length === 0) && this.renderDefaultMessage()}
+          {(!is_fetching && Object.entries(data).length > 0) && this.renderResourceDetail(data)}
         </Card>
-      );
-    }
-  }
-
-  render() {
-    return (
-      <>
-        {this.renderResourceDetail()}
         <DeleteContentModal
           visible={this.state.deleteContentModalVisible}
           onOk={this.onOk}
