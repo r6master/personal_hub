@@ -1,8 +1,8 @@
 const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
-const createFile = require('../utils/createFile');
-const createResource = require('../utils/createResource');
+const create_file = require('../utils/create_file');
+const create_resource = require('../utils/create_resource');
 
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
@@ -124,14 +124,14 @@ module.exports = app => {
       req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_job.rows[0].id, tool_id, title));
 
       req.body.attaches.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-        const path_to_file = createFile(name, url, type);
-        const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+        const path_to_file = create_file(name, url, type);
+        const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
         await query.create_guide_attach(new_job.rows[0].id, resource.rows[0].id, name);
       });
 
       req.body.warning_attach.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-        const path_to_file = createFile(name, url, type);
-        const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+        const path_to_file = create_file(name, url, type);
+        const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
         await query.create_warning_attach(new_warning.rows[0].id, resource.rows[0].id, name);
       });
 
@@ -139,8 +139,8 @@ module.exports = app => {
         const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence, expected_time);
         attaches_from_server.forEach(async ({ resource_id, name }) => await query.create_step_attach(new_step.rows[0].id, resource_id, name));
         attaches.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-          const path_to_file = createFile(name, url, type);
-          const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+          const path_to_file = create_file(name, url, type);
+          const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
           await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, name);
         });
         tasks.forEach(async ({ actions, attaches, attaches_from_server, description, expected_time, sequence, title, type }) => {
@@ -150,8 +150,8 @@ module.exports = app => {
           });
           attaches_from_server.forEach(async ({ resource_id, name }) => await query.create_task_attach(new_task.rows[0].id, resource_id, name));
           attaches.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-            const path_to_file = createFile(name, url, type);
-            const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+            const path_to_file = create_file(name, url, type);
+            const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
             await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, name);
           });
         });
@@ -177,14 +177,14 @@ module.exports = app => {
       req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(req.body.id, tool_id, title));
 
       req.body.new_attaches.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-        const path_to_file = createFile(name, url, type);
-        const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+        const path_to_file = create_file(name, url, type);
+        const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
         await query.create_guide_attach(req.body.id, resource.rows[0].id, name);
       });
 
       req.body.new_warning_attach.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-        const path_to_file = createFile(name, url, type);
-        const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+        const path_to_file = create_file(name, url, type);
+        const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
         await query.create_warning_attach(req.body.warning_id, resource.rows[0].id, name);
       });
 
@@ -193,8 +193,8 @@ module.exports = app => {
         attaches.forEach(async ({ resource_id, title }) => await query.create_step_attach(new_step.rows[0].id, resource_id, title));
         if (new_attaches) {
           new_attaches.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-            const path_to_file = createFile(name, url, type);
-            const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+            const path_to_file = create_file(name, url, type);
+            const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
             await query.create_step_attach(new_step.rows[0].id, resource.rows[0].id, name);
           });
         }
@@ -206,8 +206,8 @@ module.exports = app => {
           attaches.forEach(async ({ resource_id, title }) => await query.create_task_attach(new_task.rows[0].id, resource_id, title));
           if (new_attaches) {
             new_attaches.forEach(async ({ company_id, description, name, privacy_level, time_updated, type, updator_id, url }) => {
-              const path_to_file = createFile(name, url, type);
-              const resource = await createResource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+              const path_to_file = create_file(name, url, type);
+              const resource = await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
               await query.create_task_attach(new_task.rows[0].id, resource.rows[0].id, name);
             });
           }

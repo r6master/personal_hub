@@ -3,8 +3,8 @@ const fs = require('fs');
 const mv = require('mv');
 const multer = require('multer');
 const query = require('../query');
-const createFile = require('../utils/createFile');
-const createResource = require('../utils/createResource');
+const create_file = require('../utils/create_file');
+const create_resource = require('../utils/create_resource');
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, './files');
@@ -323,8 +323,8 @@ module.exports = app => {
   app.post('/api/add_resource', AUTHENTICATE, async (req, res) => {
     const { company_id, description, name, privacy_level, time_updated, title, type, updator_id, url } = req.body;
     try {
-      const path_to_file = createFile(name, url, type);
-      const new_resource_data = await createResource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
+      const path_to_file = create_file(name, url, type);
+      const new_resource_data = await create_resource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
       const file_type = new_resource_data.rows[0].type;
       return res.status(201).send({ file_type, message: 'Resource has been added successfully' });
     } catch (err) {
