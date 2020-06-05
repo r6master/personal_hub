@@ -324,8 +324,9 @@ module.exports = app => {
     const { company_id, description, name, privacy_level, time_updated, title, type, updator_id, url } = req.body;
     try {
       const path_to_file = createFile(name, url, type);
-      await createResource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
-      return res.status(201).send({ message: 'Resource has been added successfully' });
+      const new_resource_data = await createResource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
+      const file_type = new_resource_data.rows[0].type;
+      return res.status(201).send({ file_type, message: 'Resource has been added successfully' });
     } catch (err) {
       return res.status(400).send(err);
     }

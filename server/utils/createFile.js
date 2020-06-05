@@ -1,9 +1,10 @@
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
+const getFileType = require('./getFileType');
 
 module.exports = (name, url, type) => {
   const file_name = uuidv4();
-  const file_type = type === 'application/pdf' ? type.split('/')[1] : type.split('/')[0];
+  const file_type = getFileType(type);
   const base64_data = url.split(';base64,').pop();
   const extension = name.split('.')[1];
   const dir = `./resource/${file_type}`;

@@ -64,10 +64,9 @@ class AddResourceModal extends Component {
           updator_id: id
         };
         try {
-          const fileType = formData.type === 'application/pdf' ? type.split('/')[1] : type.split('/')[0];
-          await axios.post('/api/add_resource', formData, authorizeRequest());
+          const request = await axios.post('/api/add_resource', formData, authorizeRequest());
           this.props.onResourceModalClose();
-          this.props.fetchResourceList(fileType);
+          this.props.fetchResourceList(request.data.file_type);
           message.success('Resource has been added');
         } catch (error) {
           message.error('Something went wrong! Resource could not be added');
@@ -105,12 +104,6 @@ class AddResourceModal extends Component {
           >
             <Button icon='upload'>Upload</Button>
           </Upload>
-          <AttachModal
-            handleOnCancel={this.onPreviewModalCancel}
-            isVisible={this.state.previewModalVisible}
-            type={this.state.previewType}
-            url={this.state.previewUrl}
-          />
         </Form.Item>
         <Form onSubmit={this.onFormSubmit}>
           <Form.Item label='Title'>
@@ -146,6 +139,12 @@ class AddResourceModal extends Component {
             <Button icon='close' onClick={this.props.onResourceModalClose}>Cancel</Button>
           </Form.Item>
         </Form>
+        <AttachModal
+          handleOnCancel={this.onPreviewModalCancel}
+          isVisible={this.state.previewModalVisible}
+          type={this.state.previewType}
+          url={this.state.previewUrl}
+        />
       </Modal>
     );
   }
