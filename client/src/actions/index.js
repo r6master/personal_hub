@@ -361,10 +361,28 @@ export const changeTaskAttachFromServer = (file, taskSequence, stepSequence, typ
   }
 });
 
+export const changeTaskGuideUpload = (guide, taskSequence, stepSequence) => ({
+  type: types.CHANGE_TASK_GUIDE_UPLOAD,
+  payload: {
+    guide,
+    taskSequence,
+    stepSequence
+  }
+});
+
 export const deleteTaskAttachFromServer = (url, taskSequence, stepSequence) => ({
   type: types.DELETE_TASK_ATTACH_FROM_SERVER,
   payload: {
     url,
+    taskSequence,
+    stepSequence
+  }
+});
+
+export const deleteTaskGuideUpload = (guide_id, taskSequence, stepSequence) => ({
+  type: types.DELETE_TASK_GUIDE_UPLOAD,
+  payload: {
+    guide_id,
     taskSequence,
     stepSequence
   }

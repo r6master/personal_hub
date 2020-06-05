@@ -6,14 +6,17 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import FileUploader from '../FileUploader';
+import GuideUploader from '../GuideUploader';
 import Toolbar from '../Toolbar';
 import {
   addAction,
   addTask,
   changeTaskAttach,
   changeTaskAttachFromServer,
+  changeTaskGuideUpload,
   changeTaskInput,
   deleteTaskAttachFromServer,
+  deleteTaskGuideUpload,
   deleteTask,
   selectTask,
   selectToolbar
@@ -98,6 +101,19 @@ class TaskDetail extends Component {
           className={styles.AttachRemoveIcon}
           type='delete'
           onClick={() => this.props.deleteTaskAttachFromServer(url, this.props.taskSequence, this.props.stepSequence)}
+        />
+      </div>
+    ));
+  }
+
+  renderGuideAttaches(data) {
+    return data.map(({ guide_id, title }) => (
+      <div className={styles.AttachListItem} key={guide_id}>
+        <h1>{title}</h1>
+        <Icon
+          style={{ color: 'red' }}
+          type='delete'
+          onClick={() => this.props.deleteTaskGuideUpload(guide_id, this.props.taskSequence, this.props.stepSequence)}
         />
       </div>
     ));
@@ -192,6 +208,11 @@ class TaskDetail extends Component {
               this.props.changeTaskAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.taskSequence, this.props.stepSequence, this.props.mode);
             }}
           />
+          <GuideUploader
+            isModifying={this.props.isModifying}
+            mode={this.props.mode}
+            onGuideUploadChange={guide => this.props.changeTaskGuideUpload(guide, this.props.taskSequence, this.props.stepSequence)}
+          />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
             <Button
               ghost
@@ -209,6 +230,7 @@ class TaskDetail extends Component {
         </div>
         <div className={styles.AttachContainer}>
           {(this.props.mode === 'VIEW' && this.props.attaches) ? this.renderAttaches(this.props.attaches) : this.renderAttachesFromServer(this.props.attachesFromServer)}
+          {this.renderGuideAttaches(this.props.guideAttaches)}
         </div>
       </Form.Item>
     );
@@ -362,8 +384,10 @@ export default connect(
     addTask,
     changeTaskAttach,
     changeTaskAttachFromServer,
+    changeTaskGuideUpload,
     changeTaskInput,
     deleteTaskAttachFromServer,
+    deleteTaskGuideUpload,
     deleteTask,
     selectTask,
     selectToolbar

@@ -119,13 +119,14 @@ class StepDetail extends Component {
   }
 
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attaches, attaches_from_server, description, hasAttachments, new_attaches, sequence, title, type }, index) => (
+    return this.props.tasks.map(({ actions, attaches, attaches_from_server, description, guide_attaches, hasAttachments, new_attaches, sequence, title, type }, index) => (
       <TaskDetail
         {...this.props}
         actions={actions}
         attaches={attaches}
         attachesFromServer={attaches_from_server}
         description={description}
+        guideAttaches={guide_attaches}
         hasAttachments={hasAttachments}
         key={sequence}
         newAttaches={new_attaches}
@@ -187,7 +188,7 @@ class StepDetail extends Component {
           <GuideUploader
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onGuideUploadChange={file => this.props.changeStepGuideUpload(file, this.props.stepSequence)}
+            onGuideUploadChange={guide => this.props.changeStepGuideUpload(guide, this.props.stepSequence)}
           />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
             <Button

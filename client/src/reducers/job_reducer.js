@@ -25,7 +25,9 @@ import {
   CHANGE_STEP_INPUT,
   CHANGE_TASK_ATTACH,
   CHANGE_TASK_ATTACH_FROM_SERVER,
+  CHANGE_TASK_GUIDE_UPLOAD,
   DELETE_TASK_ATTACH_FROM_SERVER,
+  DELETE_TASK_GUIDE_UPLOAD,
   CHANGE_TASK_INPUT,
   CHANGE_ACTION_INPUT,
   SORT_STEPS,
@@ -476,6 +478,31 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
+    case CHANGE_TASK_GUIDE_UPLOAD:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step => step.sequence === payload.stepSequence
+            ? {
+              ...step,
+              tasks: step.tasks.map(task => task.sequence === payload.taskSequence
+                ? {
+                  ...task,
+                  guide_attaches: [
+                    ...task.guide_attaches,
+                    {
+                      guide_id: payload.guide.id,
+                      title: payload.guide.title,
+                    }
+                  ]
+                }
+                : task)
+            }
+            : step)
+        },
+        is_modifying_steps: true
+      };
     case DELETE_TASK_ATTACH_FROM_SERVER:
       return {
         ...state,
@@ -488,6 +515,25 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ? {
                   ...task,
                   attaches_from_server: task.attaches_from_server.filter(file => file.url !== payload.url)
+                }
+                : task)
+            }
+            : step)
+        },
+        is_modifying_steps: true
+      };
+    case DELETE_TASK_GUIDE_UPLOAD:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step => step.sequence === payload.stepSequence
+            ? {
+              ...step,
+              tasks: step.tasks.map(task => task.sequence === payload.taskSequence
+                ? {
+                  ...task,
+                  guide_attaches: task.guide_attaches.filter(file => file.guide_id !== payload.guide_id)
                 }
                 : task)
             }
