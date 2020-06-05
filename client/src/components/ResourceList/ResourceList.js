@@ -45,7 +45,7 @@ class ResourceList extends Component {
           <ResourceTable onRowClick={data => this.props.fetchResourceData(data.id)} />
         </Col>
         <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.ResourceDetailCard}>
-          <ResourceDetailCard onRowClick={(_e, data) => console.log(data)} />
+          <ResourceDetailCard />
         </Col>
         <AddResourceModal
           isVisible={this.state.isVisible}
