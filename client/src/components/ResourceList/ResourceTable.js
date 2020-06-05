@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Icon, Tabs } from 'antd';
+import AddResourceModal from '../Modals/AddResourceModal';
 import { fetchResourceList, resetResourceData } from '../../actions';
 
 const columns = [
@@ -46,7 +47,7 @@ class ContentsTable extends Component {
     super(props);
     this.state = {
       selectedRow: null,
-      tab: null
+      tab: 'model'
     };
     this.onRowSelect = this.onRowSelect.bind(this);
     this.onTabChange = this.onTabChange.bind(this);
@@ -72,9 +73,9 @@ class ContentsTable extends Component {
     return (
       <>
         <Tabs
-          type='card'
+          activeKey={this.state.tab}
           animated={false}
-          defaultActiveKey='model'
+          type='card'
           onChange={this.onTabChange}
         >
           {TABPANE.map(({ tab, key }) => (
@@ -112,6 +113,12 @@ class ContentsTable extends Component {
             this.props.onRowClick(data);
           }}
           title={<h1><Icon type='file' /> List of {this.state.tab}</h1>}
+        />
+        <AddResourceModal
+          isVisible={this.props.isVisible}
+          onResourceModalOpen={this.props.onResourceModalOpen}
+          onResourceModalClose={this.props.onResourceModalClose}
+          onTabChange={this.onTabChange}
         />
       </>
     );

@@ -4,7 +4,6 @@ import { Button, Form, Input, Upload, Modal, Select, message } from 'antd';
 import axios from 'axios';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
-import { fetchResourceList } from '../../actions';
 import AttachModal from './AttachModal';
 import styles from './Modals.module.css';
 
@@ -66,7 +65,7 @@ class AddResourceModal extends Component {
         try {
           const request = await axios.post('/api/add_resource', formData, authorizeRequest());
           this.props.onResourceModalClose();
-          this.props.fetchResourceList(request.data.file_type);
+          this.props.onTabChange(request.data.file_type);
           message.success('Resource has been added');
         } catch (error) {
           message.error('Something went wrong! Resource could not be added');
@@ -156,4 +155,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchResourceList })(Form.create({ name: 'add-resource' })(AddResourceModal));
+export default connect(mapStateToProps)(Form.create({ name: 'add-resource' })(AddResourceModal));

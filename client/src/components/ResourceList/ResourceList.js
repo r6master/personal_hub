@@ -3,7 +3,6 @@ import { connect } from 'react-redux';
 import { Button, Col, Row } from 'antd';
 import ResourceTable from './ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
-import AddResourceModal from '../Modals/AddResourceModal';
 import { fetchResourceData, resetResourceData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
@@ -42,16 +41,16 @@ class ResourceList extends Component {
           >
             Add
           </Button>
-          <ResourceTable onRowClick={data => this.props.fetchResourceData(data.id)} />
+          <ResourceTable
+            isVisible={this.state.isVisible}
+            onResourceModalOpen={this.onResourceModalOpen}
+            onResourceModalClose={this.onResourceModalClose}
+            onRowClick={data => this.props.fetchResourceData(data.id)}
+          />
         </Col>
         <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.ResourceDetailCard}>
           <ResourceDetailCard />
         </Col>
-        <AddResourceModal
-          isVisible={this.state.isVisible}
-          onResourceModalOpen={this.onResourceModalOpen}
-          onResourceModalClose={this.onResourceModalClose}
-        />
       </Row>
     );
   }
