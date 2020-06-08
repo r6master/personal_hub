@@ -294,10 +294,17 @@ const query = {
     GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level,
     US.first_name, US.last_name,
     GH.version, GH.time_updated,
+    CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me,
     ST.guide_time, ST.step_count
     FROM guide AS GD
     JOIN users AS US
       ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_assign AS GA
+      ON GD.id = GA.guide_id AND GA.receiver_id = 2 --REPLACE WITH RECEIVER USER ID
+    LEFT OUTER JOIN guide_history AS GH
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH.guide_id AND GH.time_updated < GH2.time_updated
     LEFT OUTER JOIN (
       SELECT max(guide_id) AS guide_id, count(id) AS step_count, sum(expected_time) AS guide_time
       FROM step
@@ -305,15 +312,14 @@ const query = {
       GROUP BY guide_id
     ) AS ST
       ON GD.id = ST.guide_id
-    LEFT OUTER JOIN guide_history AS GH
-      ON GD.id = GH.guide_id
-    LEFT OUTER JOIN guide_history AS GH2
-      ON GD.id = GH.guide_id AND GH.time_updated < GH2.time_updated
     WHERE GD.id = $1
     AND GH2.id IS NULL
 `, [guide_id]),
   get_guide_attach: guide_id => pool.query(`
-    SELECT GD.id AS guide_id, ATT.title, RS.type, RS.url, RS.id AS resource_id
+    SELECT 
+    GD.id AS guide_id,
+    ATT.title,
+    RS.type, RS.url, RS.id AS resource_id, RS.thumbnail_url
     FROM guide AS GD
     LEFT OUTER JOIN guide_attach AS ATT
       ON GD.id = ATT.guide_id
@@ -323,7 +329,10 @@ const query = {
   `, [guide_id]),
   get_warning: guide_id => pool.query('SELECT guide_id, id, description FROM warning WHERE guide_id = $1', [guide_id]),
   get_warning_attach: guide_id => pool.query(`
-    SELECT GD.id AS guide_id, ATT.title, RS.type, RS.url, RS.id AS resource_id
+    SELECT 
+    GD.id AS guide_id,
+    ATT.title,
+    RS.type, RS.id AS resource_id, RS.url, RS.thumbnail_url
     FROM guide AS GD
     LEFT OUTER JOIN warning AS WN
       ON GD.id = WN.guide_id
@@ -331,7 +340,7 @@ const query = {
       ON WN.id = ATT.warning_id
     LEFT OUTER JOIN resource AS RS
       ON ATT.resource_id = RS.id
-    WHERE GD.id = $1 and url IS NOT NULL
+    WHERE GD.id = $1 AND url IS NOT NULL
   `, [guide_id]),
   get_guide_tool: guide_id => pool.query(`
     SELECT 
@@ -366,16 +375,18 @@ const query = {
     ORDER BY ST.sequence, TK.sequence
   `, [guide_id]),
   get_step_attach: step_id => pool.query(`
-    SELECT ATT.step_id, RS.title, RS.type,
-    RS.description, RS.url, RS.id AS resource_id
+    SELECT 
+    ATT.step_id,
+    RS.title, RS.type, RS.description, RS.url, RS.id AS resource_id, RS.thumbnail_url
     FROM step_attach AS ATT
     INNER JOIN resource AS RS
     ON ATT.resource_id = RS.id
     WHERE ATT.step_id = $1
   `, [step_id]),
   get_task_attach: task_id => pool.query(`
-    SELECT ATT.task_id, RS.title, RS.type,
-    RS.description, RS.url, RS.id AS resource_id
+    SELECT 
+    ATT.task_id,
+    RS.title, RS.type, RS.thumbnail_url, RS.description, RS.url, RS.id AS resource_id
     FROM task_attach AS ATT
     INNER JOIN resource AS RS
     ON ATT.resource_id = RS.id

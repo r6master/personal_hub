@@ -17,10 +17,10 @@ module.exports = app => {
 
   app.get('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
-      const guide = await query.get_guide_detail(req.query.id);
-      const guide_attach = await query.get_guide_attach(req.query.id);
+      const guide_detail = await query.get_guide_detail(req.query.id);
+      const guide_attaches = await query.get_guide_attach(req.query.id);
       const warning = await query.get_warning(req.query.id);
-      const warning_attach = await query.get_warning_attach(req.query.id);
+      const warning_attaches = await query.get_warning_attach(req.query.id);
       const guide_tools = await query.get_guide_tool(req.query.id);
       const steps_and_tasks = await query.get_steps_and_tasks(req.query.id);
 
@@ -57,8 +57,8 @@ module.exports = app => {
       }, []);
 
       const data = {
-        ...guide.rows[0],
-        attaches: guide_attach.rows.map(attach => ({
+        ...guide_detail.rows[0],
+        attaches: guide_attaches.rows.map(attach => ({
           ...attach,
           uid: attach.resource_id
         })),
@@ -74,21 +74,21 @@ module.exports = app => {
           }),
         new_attaches: [],
         steps: await Promise.all(merged_steps.map(async step => {
-          const step_attach = await query.get_step_attach(step.id);
+          const step_attaches = await query.get_step_attach(step.id);
           return {
             ...step,
-            attaches: step_attach.rows.map(attach => ({
+            attaches: step_attaches.rows.map(attach => ({
               ...attach,
               uid: attach.resource_id
             })),
             new_attaches: [],
             tasks: await Promise.all(step.tasks.map(async task => {
-              const task_action = await query.get_task_action(task.id);
-              const task_attach = await query.get_task_attach(task.id);
+              const task_actions = await query.get_task_action(task.id);
+              const task_attaches = await query.get_task_attach(task.id);
               return {
                 ...task,
-                actions: task_action.rows,
-                attaches: task_attach.rows.map(attach => ({
+                actions: task_actions.rows,
+                attaches: task_attaches.rows.map(attach => ({
                   ...attach,
                   uid: attach.resource_id
                 })),
@@ -99,7 +99,7 @@ module.exports = app => {
         })),
         warning: {
           ...warning.rows[0],
-          attaches: warning_attach.rows.map(attach => ({
+          attaches: warning_attaches.rows.map(attach => ({
             ...attach,
             uid: attach.resource_id
           })),
