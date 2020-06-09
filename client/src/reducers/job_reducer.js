@@ -39,20 +39,16 @@ import {
 const INITIAL_STATE = {
   data: {
     attaches: [],
-    attaches_from_server: [],
     description: '',
     guide_tools: [],
-    new_attaches: [],
-    privacy_level: 'PUBLIC',
+    privacy_level: 'COMPANY',
     steps: [{
       attaches: [],
-      attaches_from_server: [],
       description: '',
       expected_time: 0,
       guide_attaches: [],
       hasAttachments: false,
       hasExpectedTime: false,
-      new_attaches: [],
       sequence: 1,
       title: '',
       tasks: []
@@ -63,9 +59,7 @@ const INITIAL_STATE = {
     warning: {
       title: '',
       description: '',
-      attaches: [],
-      attaches_from_server: [],
-      new_attaches: []
+      attaches: []
     }
   },
   is_fetching: false,
