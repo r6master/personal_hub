@@ -57,12 +57,11 @@ class JobView extends Component {
       attaches,
       description,
       guide_tools,
-      new_attaches,
       privacy_level,
       steps,
       title,
       type,
-      warning: { attaches: warning_attach, description: warning_description, new_attaches: new_warning_attach }
+      warning: { attaches: warning_attach, description: warning_description }
     } = this.props.job.data;
 
     if (!title) {
@@ -82,69 +81,75 @@ class JobView extends Component {
     }
 
     const formData = {
-      attaches,
       company_id,
       description,
       guide_tools,
       privacy_level,
       title,
       type,
-      warning_attach,
       warning_description,
+      attaches: await Promise.all(attaches.map(async attach => attach.originFileObj
+        ? {
+          company_id,
+          description: '',
+          is_new: true,
+          name: attach.name,
+          privacy_level: 'COMPANY',
+          time_updated: new Date().toUTCString(),
+          type: attach.type,
+          updator_id: id,
+          url: await getBase64Async(attach.originFileObj)
+        }
+        : attach)),
       creator_id: id,
       id: this.props.match.params.id,
       is_assignable: false,
-      new_attaches: new_attaches
-        ? await Promise.all(new_attaches.map(async ({ name, originFileObj, type }) => ({
-          company_id,
-          name,
-          type,
-          description: '',
-          privacy_level: 'PUBLIC',
-          time_updated: new Date().toUTCString(),
-          url: await getBase64Async(originFileObj),
-          updator_id: id
-        })))
-        : [],
-      new_warning_attach: new_warning_attach
-        ? await Promise.all(new_warning_attach.map(async ({ name, originFileObj, type }) => ({
-          company_id,
-          name,
-          type,
-          description: '',
-          privacy_level: 'PUBLIC',
-          time_updated: new Date().toUTCString(),
-          url: await getBase64Async(originFileObj),
-          updator_id: id
-        })))
-        : [],
       steps: await Promise.all(steps.map(async step => ({
         ...step,
-        new_attaches: await Promise.all(step.new_attaches.map(async ({ name, originFileObj, type }) => ({
-          company_id,
-          name,
-          type,
-          description: '',
-          privacy_level: 'PUBLIC',
-          time_updated: new Date().toUTCString(),
-          url: await getBase64Async(originFileObj),
-          updator_id: id
-        }))),
+        attaches: await Promise.all(step.attaches.map(async attach => attach.originFileObj
+          ? {
+            company_id,
+            description: '',
+            is_new: true,
+            name: attach.name,
+            privacy_level: 'COMPANY',
+            time_updated: new Date().toUTCString(),
+            type: attach.type,
+            updator_id: id,
+            url: await getBase64Async(attach.originFileObj)
+          }
+          : attach)),
         tasks: await Promise.all(step.tasks.map(async task => ({
           ...task,
-          new_attaches: await Promise.all(task.new_attaches.map(async ({ name, originFileObj, type }) => ({
-            company_id,
-            name,
-            type,
-            description: '',
-            privacy_level: 'PUBLIC',
-            time_updated: new Date().toUTCString(),
-            url: await getBase64Async(originFileObj),
-            updator_id: id
-          })))
+          attaches: await Promise.all(task.attaches.map(async attach => attach.originFileObj
+            ? {
+              company_id,
+              description: '',
+              is_new: true,
+              name: attach.name,
+              privacy_level: 'COMPANY',
+              time_updated: new Date().toUTCString(),
+              type: attach.type,
+              updator_id: id,
+              url: await getBase64Async(attach.originFileObj)
+            }
+            : attach))
         })))
       }))),
       time_created: new Date().toUTCString(),
+      warning_attach: await Promise.all(warning_attach.map(async attach => attach.originFileObj
+        ? {
+          company_id,
+          description: '',
+          is_new: true,
+          name: attach.name,
+          privacy_level: 'COMPANY',
+          time_updated: new Date().toUTCString(),
+          type: attach.type,
+          updator_id: id,
+          url: await getBase64Async(attach.originFileObj)
+        }
+        : attach)),
       warning_id: this.props.job.data.warning.id
     };
 

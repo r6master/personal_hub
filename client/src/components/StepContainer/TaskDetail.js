@@ -15,7 +15,7 @@ import {
   changeTaskAttachFromServer,
   changeTaskGuideUpload,
   changeTaskInput,
-  deleteTaskAttachFromServer,
+  deleteTaskAttach,
   deleteTaskGuideUpload,
   deleteTask,
   selectTask,
@@ -64,8 +64,8 @@ class TaskDetail extends Component {
   }
 
   renderAttaches(data) {
-    return data.map(({ title, type, url }) => (
-      <div className={styles.AttachListItem} key={url}>
+    return data.map(({ title, type, uid, url }) => url && (
+      <div className={styles.AttachListItem} key={uid}>
         <div className={styles.AttachListItemInner}>
           <Attach
             type={type}
@@ -77,31 +77,9 @@ class TaskDetail extends Component {
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
-            onClick={() => {
-              const fileList = data.filter(file => file.url !== url);
-              this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence);
-            }}
+            onClick={() => this.props.deleteTaskAttach(uid, this.props.taskSequence, this.props.stepSequence)}
           />
         )}
-      </div>
-    ));
-  }
-
-  renderAttachesFromServer(data) {
-    return data.map(({ title, type, url }) => (
-      <div className={styles.AttachListItem} key={url}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            type={type}
-            url={url}
-          />
-          <p>{title}</p>
-        </div>
-        <Icon
-          className={styles.AttachRemoveIcon}
-          type='delete'
-          onClick={() => this.props.deleteTaskAttachFromServer(url, this.props.taskSequence, this.props.stepSequence)}
-        />
       </div>
     ));
   }
@@ -198,15 +176,11 @@ class TaskDetail extends Component {
         <div>
           <FileUploader
             className='task-attachments'
-            fileList={this.props.mode === 'VIEW' ? this.props.newAttaches : this.props.attaches}
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onLocalAttachChange={({ fileList }) => this.props.changeTaskAttach(fileList, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
+            onLocalAttachChange={({ file }) => this.props.changeTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
             onServerAttachChange={file => this.props.changeTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
-            onRemove={file => {
-              const fileList = this.props.mode === 'VIEW' ? this.props.newAttaches : this.props.attaches;
-              this.props.changeTaskAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.taskSequence, this.props.stepSequence, this.props.mode);
-            }}
+            onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
           />
           <GuideUploader
             isModifying={this.props.isModifying}
@@ -229,8 +203,7 @@ class TaskDetail extends Component {
           )}
         </div>
         <div className={styles.AttachContainer}>
-          {(this.props.mode === 'VIEW' && this.props.attaches) ? this.renderAttaches(this.props.attaches) : this.renderAttachesFromServer(this.props.attachesFromServer)}
-          {this.renderGuideAttaches(this.props.guideAttaches)}
+          {this.renderAttaches(this.props.attaches)}
         </div>
       </Form.Item>
     );
@@ -386,7 +359,7 @@ export default connect(
     changeTaskAttachFromServer,
     changeTaskGuideUpload,
     changeTaskInput,
-    deleteTaskAttachFromServer,
+    deleteTaskAttach,
     deleteTaskGuideUpload,
     deleteTask,
     selectTask,

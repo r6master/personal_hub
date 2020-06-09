@@ -46,7 +46,6 @@ class FileUploader extends Component {
             action='/api/job'
             beforeUpload={() => false}
             className={this.props.className}
-            fileList={this.props.fileList}
             listType='picture'
             onChange={this.props.onLocalAttachChange}
             onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}

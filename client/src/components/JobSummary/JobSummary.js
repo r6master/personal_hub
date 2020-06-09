@@ -10,8 +10,8 @@ import {
   changeToolsInput,
   changeWarningAttach,
   changeWarningAttachFromServer,
-  deleteJobAttachFromServer,
-  deleteWarningAttachFromServer,
+  deleteJobAttach,
+  deleteWarningAttach,
   deleteTools,
   selectTools
 } from '../../actions';
@@ -99,8 +99,8 @@ class JobSummary extends Component {
   }
 
   renderAttaches(data) {
-    return data.map(({ title, type, url }) => (
-      <div className={styles.AttachListItem} key={url}>
+    return data.map(({ title, type, uid, url }) => url && (
+      <div className={styles.AttachListItem} key={uid}>
         <div className={styles.AttachListItemInner}>
           <Attach
             type={type}
@@ -112,35 +112,16 @@ class JobSummary extends Component {
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
-            onClick={() => this.props.changeJobAttach(data.filter(attach => attach.url !== url))}
+            onClick={() => this.props.deleteJobAttach(uid)}
           />
         )}
-      </div>
-    ));
-  }
-
-  renderAttachesFromServer(data) {
-    return data.map(({ title, type, url }) => (
-      <div className={styles.AttachListItem} key={url}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            type={type}
-            url={url}
-          />
-          <p>{title}</p>
-        </div>
-        <Icon
-          className={styles.AttachRemoveIcon}
-          type='delete'
-          onClick={() => this.props.deleteJobAttachFromServer(url)}
-        />
       </div>
     ));
   }
 
   renderWarningAttaches(data) {
-    return data.map(({ title, type, url }) => (
-      <div className={styles.AttachListItem} key={url}>
+    return data.map(({ title, type, uid, url }) => url && (
+      <div className={styles.AttachListItem} key={uid}>
         <div className={styles.AttachListItemInner}>
           <Attach
             type={type}
@@ -152,28 +133,9 @@ class JobSummary extends Component {
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
-            onClick={() => this.props.changeWarningAttach(data.filter(attach => attach.url !== url))}
+            onClick={() => this.props.deleteWarningAttach(uid)}
           />
         )}
-      </div>
-    ));
-  }
-
-  renderWarningAttachesFromServer(data) {
-    return data.map(({ title, type, url }) => (
-      <div className={styles.AttachListItem} key={url}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            type={type}
-            url={url}
-          />
-          <p>{title}</p>
-        </div>
-        <Icon
-          className={styles.AttachRemoveIcon}
-          type='delete'
-          onClick={() => this.props.deleteWarningAttachFromServer(url)}
-        />
       </div>
     ));
   }
@@ -214,18 +176,14 @@ class JobSummary extends Component {
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <FileUploader
                   className=''
-                  fileList={this.props.mode === 'VIEW' ? data.new_attaches : data.attaches}
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
-                  onLocalAttachChange={({ fileList }) => this.props.changeJobAttach(fileList, this.props.mode)}
-                  onServerAttachChange={file => this.props.changeJobAttachFromServer(file, this.props.mode)}
-                  onRemove={file => {
-                    const fileList = this.props.mode === 'VIEW' ? data.new_attaches : data.attaches;
-                    this.props.changeJobAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
-                  }}
+                  onLocalAttachChange={({ file }) => this.props.changeJobAttach(file)}
+                  onServerAttachChange={file => this.props.changeJobAttachFromServer(file)}
+                  onRemove={file => this.props.deleteJobAttach(file.uid)}
                 />
                 <div className={styles.AttachContainer}>
-                  {this.props.mode === 'VIEW' ? this.renderAttaches(data.attaches) : this.renderAttachesFromServer(data.attaches_from_server)}
+                  {this.renderAttaches(data.attaches)}
                 </div>
               </Form.Item>
             </Card>
@@ -314,10 +272,9 @@ class JobSummary extends Component {
               <Form.Item className={styles.FormItem} label='Attachment'>
                 <FileUploader
                   className=''
-                  fileList={this.props.mode === 'VIEW' ? data.warning.new_attaches : data.warning.attaches}
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
-                  onLocalAttachChange={({ fileList }) => this.props.changeWarningAttach(fileList, this.props.mode)}
+                  onLocalAttachChange={({ file }) => this.props.changeWarningAttach(file)}
                   onServerAttachChange={file => this.props.changeWarningAttachFromServer(file, this.props.mode)}
                   onRemove={file => {
                     const fileList = this.props.mode === 'VIEW' ? data.warning.new_attaches : data.warning.attaches;
@@ -325,7 +282,7 @@ class JobSummary extends Component {
                   }}
                 />
                 <div className={styles.AttachContainer}>
-                  {this.props.mode === 'VIEW' ? this.renderWarningAttaches(data.warning.attaches) : this.renderWarningAttachesFromServer(data.warning.attaches_from_server)}
+                  {this.renderWarningAttaches(data.warning.attaches)}
                 </div>
               </Form.Item>
             </Card>
@@ -359,8 +316,8 @@ export default connect(
     changeToolsInput,
     changeWarningAttach,
     changeWarningAttachFromServer,
-    deleteJobAttachFromServer,
-    deleteWarningAttachFromServer,
+    deleteJobAttach,
+    deleteWarningAttach,
     deleteTools,
     selectTools
   }

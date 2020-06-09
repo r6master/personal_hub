@@ -203,12 +203,14 @@ export const changeWarningInput = (value, type) => ({
   }
 });
 
-export const changeJobAttach = (fileList, type) => ({
+export const changeJobAttach = file => ({
   type: types.CHANGE_JOB_ATTACH,
-  payload: {
-    fileList,
-    type
-  }
+  payload: file
+});
+
+export const deleteJobAttach = uid => ({
+  type: types.DELETE_JOB_ATTACH,
+  payload: uid
 });
 
 export const changeJobAttachFromServer = (file, type) => ({
@@ -219,17 +221,14 @@ export const changeJobAttachFromServer = (file, type) => ({
   }
 });
 
-export const deleteJobAttachFromServer = url => ({
-  type: types.DELETE_JOB_ATTACH_FROM_SERVER,
-  payload: url
+export const changeWarningAttach = file => ({
+  type: types.CHANGE_WARNING_ATTACH,
+  payload: file
 });
 
-export const changeWarningAttach = (fileList, type) => ({
-  type: types.CHANGE_WARNING_ATTACH,
-  payload: {
-    fileList,
-    type
-  }
+export const deleteWarningAttach = uid => ({
+  type: types.DELETE_WARNING_ATTACH,
+  payload: uid
 });
 
 export const changeWarningAttachFromServer = (file, type) => ({
@@ -239,12 +238,6 @@ export const changeWarningAttachFromServer = (file, type) => ({
     type
   }
 });
-
-export const deleteWarningAttachFromServer = url => ({
-  type: types.DELETE_WARNING_ATTACH_FROM_SERVER,
-  payload: url
-});
-
 
 export const addStep = index => ({
   type: types.ADD_STEP,
@@ -290,12 +283,19 @@ export const deleteAction = (stepSequence, taskSequence, index) => ({
   }
 });
 
-export const changeStepAttach = (fileList, sequence, type) => ({
+export const changeStepAttach = (file, sequence) => ({
   type: types.CHANGE_STEP_ATTACH,
   payload: {
-    fileList,
-    sequence,
-    type
+    file,
+    sequence
+  }
+});
+
+export const deleteStepAttach = (uid, sequence) => ({
+  type: types.DELETE_STEP_ATTACH,
+  payload: {
+    uid,
+    sequence
   }
 });
 
@@ -316,14 +316,6 @@ export const changeStepGuideUpload = (guide, sequence) => ({
   }
 });
 
-export const deleteStepAttachFromServer = (url, sequence) => ({
-  type: types.DELETE_STEP_ATTACH_FROM_SERVER,
-  payload: {
-    url,
-    sequence
-  }
-});
-
 export const deleteStepGuideUpload = (guide_id, sequence) => ({
   type: types.DELETE_STEP_GUIDE_UPLOAD,
   payload: {
@@ -341,13 +333,21 @@ export const changeStepInput = (type, value, sequence) => ({
   }
 });
 
-export const changeTaskAttach = (fileList, taskSequence, stepSequence, type) => ({
+export const changeTaskAttach = (file, taskSequence, stepSequence) => ({
   type: types.CHANGE_TASK_ATTACH,
   payload: {
-    fileList,
+    file,
     taskSequence,
-    stepSequence,
-    type
+    stepSequence
+  }
+});
+
+export const deleteTaskAttach = (uid, taskSequence, stepSequence) => ({
+  type: types.DELETE_TASK_ATTACH,
+  payload: {
+    uid,
+    taskSequence,
+    stepSequence
   }
 });
 
@@ -365,15 +365,6 @@ export const changeTaskGuideUpload = (guide, taskSequence, stepSequence) => ({
   type: types.CHANGE_TASK_GUIDE_UPLOAD,
   payload: {
     guide,
-    taskSequence,
-    stepSequence
-  }
-});
-
-export const deleteTaskAttachFromServer = (url, taskSequence, stepSequence) => ({
-  type: types.DELETE_TASK_ATTACH_FROM_SERVER,
-  payload: {
-    url,
     taskSequence,
     stepSequence
   }
