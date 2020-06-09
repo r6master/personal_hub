@@ -164,15 +164,10 @@
 .CancelAttachBtn {
   position: absolute;
   top: 0.5em;
-  left: 24em;
+  left: 10.5em;
 }
 
 .AttachContainer {
   display: flex;
   flex-wrap: wrap;
-}
-
-.FileUploaderContainer {
-  display: flex;
-  align-items: center;
 }

@@ -6,14 +6,12 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
 import FileUploader from '../FileUploader';
-import GuideUploader from '../GuideUploader';
 import Toolbar from '../Toolbar';
 import {
   addAction,
   addTask,
   changeTaskAttach,
   changeTaskAttachFromServer,
-  changeTaskGuideUpload,
   changeTaskInput,
   deleteTaskAttach,
   deleteTaskGuideUpload,
@@ -181,11 +179,6 @@ class TaskDetail extends Component {
             onLocalAttachChange={({ file }) => this.props.changeTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
             onServerAttachChange={file => this.props.changeTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
             onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
-          />
-          <GuideUploader
-            isModifying={this.props.isModifying}
-            mode={this.props.mode}
-            onGuideUploadChange={guide => this.props.changeTaskGuideUpload(guide, this.props.taskSequence, this.props.stepSequence)}
           />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
             <Button
@@ -357,7 +350,6 @@ export default connect(
     addTask,
     changeTaskAttach,
     changeTaskAttachFromServer,
-    changeTaskGuideUpload,
     changeTaskInput,
     deleteTaskAttach,
     deleteTaskGuideUpload,

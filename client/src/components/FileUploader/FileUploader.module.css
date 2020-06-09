@@ -1,25 +1,3 @@
-.Avatar {
-  background-color: transparent;
-  color: #000000;
-}
-
-.ListItem {
-  padding: 1em;
-  cursor: pointer;
-}
-
-.ListItem:hover {
-  background-color: #e6ebf5;
-  color: #ffffff !important
-}
-
-.BtnContainer {
-  display: flex;
-  align-items: center;
-}
-
-.UploadFromServerBtn {
-  position: absolute;
-  top: 0.3em;
-  left: 6.5em;
+.SelectInput {
+  width: 10em !important;
 }

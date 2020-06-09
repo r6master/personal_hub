@@ -5,14 +5,12 @@ import { Button, Form, Icon, InputNumber } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import FileUploader from '../FileUploader';
-import GuideUploader from '../GuideUploader';
 import TaskDetail from './TaskDetail';
 import Toolbar from '../Toolbar';
 import {
   addTask,
   changeStepAttach,
   changeStepAttachFromServer,
-  changeStepGuideUpload,
   changeStepInput,
   deleteStepAttach,
   deleteStepGuideUpload,
@@ -159,11 +157,6 @@ class StepDetail extends Component {
             onServerAttachChange={file => this.props.changeStepAttachFromServer(file, this.props.stepSequence)}
             onRemove={file => this.props.deleteStepAttach(file.uid, this.props.stepSequence)}
           />
-          <GuideUploader
-            isModifying={this.props.isModifying}
-            mode={this.props.mode}
-            onGuideUploadChange={guide => this.props.changeStepGuideUpload(guide, this.props.stepSequence)}
-          />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
             <Button
               ghost
@@ -267,7 +260,6 @@ export default connect(
     addTask,
     changeStepAttach,
     changeStepAttachFromServer,
-    changeStepGuideUpload,
     changeStepInput,
     deleteStepAttach,
     deleteStepGuideUpload,

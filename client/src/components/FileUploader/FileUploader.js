@@ -1,13 +1,17 @@
 import React, { Component } from 'react';
-import { Button, Modal, Upload } from 'antd';
-import ResourceTable from '../ResourceList/ResourceTable';
+import { Modal, Upload, Select } from 'antd';
 import AttachModal from '../Modals/AttachModal';
+import ResourceTable from '../ResourceList/ResourceTable';
+import JobTable from '../JobTable';
 import styles from './FileUploader.module.css';
+
+const { Option } = Select;
 
 class FileUploader extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      guideListModalVisible: false,
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
@@ -18,6 +22,14 @@ class FileUploader extends Component {
 
   onPreviewModalCancel() {
     this.setState({ previewModalVisible: false });
+  }
+
+  onGuideListModalOpen() {
+    this.setState({ guideListModalVisible: true });
+  }
+
+  onGuideListModalCancel() {
+    this.setState({ guideListModalVisible: false });
   }
 
   onResourceListModalOpen() {
@@ -31,34 +43,29 @@ class FileUploader extends Component {
   render() {
     return (
       <>
-        <div className={styles.BtnContainer}>
-          <Upload
-            multiple
-            action='/api/job'
-            beforeUpload={() => false}
-            className={this.props.className}
-            listType='picture'
-            onChange={this.props.onLocalAttachChange}
-            onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-            onRemove={this.props.onRemove}
-            showUploadList={false}
-          >
-            <Button
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-              icon='laptop'
+        <Select
+          className={styles.SelectInput}
+          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+          placeholder='Select a file'
+        >
+          <Option value='1'>
+            <Upload
+              multiple
+              action='/api/job'
+              beforeUpload={() => false}
+              className={this.props.className}
+              listType='picture'
+              onChange={this.props.onLocalAttachChange}
+              onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+              onRemove={this.props.onRemove}
+              showUploadList={false}
             >
-              Local
-            </Button>
-          </Upload>
-          <Button
-            className={styles.UploadFromServerBtn}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-            icon='cloud-server'
-            onClick={() => this.onResourceListModalOpen()}
-          >
-            Server
-          </Button>
-        </div>
+              From Local
+            </Upload>
+          </Option>
+          <Option value='2' onClick={() => this.onResourceListModalOpen()}>From Server</Option>
+          {this.props.className && <Option value='3' onClick={() => this.onGuideListModalOpen()}>Attach Guide</Option>}
+        </Select>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
           isVisible={this.state.previewModalVisible}
@@ -76,6 +83,21 @@ class FileUploader extends Component {
             onRowClick={data => {
               this.props.onServerAttachChange(data);
               this.onResourceListModalCancel();
+            }}
+          />
+        </Modal>
+        <Modal
+          centered
+          footer={null}
+          onCancel={() => this.onGuideListModalCancel()}
+          visible={this.state.guideListModalVisible}
+          width={'60%'}
+        >
+          <JobTable
+            onRowClick={data => {
+              console.log(data)
+              // this.props.onGuideUploadChange(data);
+              // this.onGuideListModalCancel();
             }}
           />
         </Modal>
