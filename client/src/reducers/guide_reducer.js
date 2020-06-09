@@ -1,13 +1,13 @@
 import {
-  FETCH_JOB_DATA_REQUEST,
-  FETCH_JOB_DATA_SUCCESS,
-  FETCH_JOB_DATA_FAIL,
-  RESET_JOB_DATA,
-  CHANGE_JOB_INPUT,
+  FETCH_GUIDE_DATA_REQUEST,
+  FETCH_GUIDE_DATA_SUCCESS,
+  FETCH_GUIDE_DATA_FAIL,
+  RESET_GUIDE_DATA,
+  CHANGE_GUIDE_INPUT,
   CHANGE_WARNING_INPUT,
-  CHANGE_JOB_ATTACH,
-  DELETE_JOB_ATTACH,
-  CHANGE_JOB_ATTACH_FROM_SERVER,
+  ADD_GUIDE_ATTACH,
+  DELETE_GUIDE_ATTACH,
+  ADD_GUIDE_ATTACH_FROM_SERVER,
   CHANGE_WARNING_ATTACH,
   CHANGE_WARNING_ATTACH_FROM_SERVER,
   DELETE_WARNING_ATTACH,
@@ -70,12 +70,12 @@ const INITIAL_STATE = {
 
 const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
-    case FETCH_JOB_DATA_REQUEST:
+    case FETCH_GUIDE_DATA_REQUEST:
       return {
         ...state,
         is_fetching: payload
       };
-    case FETCH_JOB_DATA_SUCCESS:
+    case FETCH_GUIDE_DATA_SUCCESS:
       return {
         ...state,
         is_fetching: false,
@@ -84,7 +84,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         data: payload,
         error_msg: ''
       };
-    case FETCH_JOB_DATA_FAIL:
+    case FETCH_GUIDE_DATA_FAIL:
       return {
         ...state,
         is_fetching: false,
@@ -93,9 +93,9 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         data: {},
         error_msg: payload
       };
-    case RESET_JOB_DATA:
+    case RESET_GUIDE_DATA:
       return INITIAL_STATE;
-    case CHANGE_JOB_INPUT:
+    case CHANGE_GUIDE_INPUT:
       return {
         ...state,
         data: {
@@ -116,7 +116,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_job: true
       };
-    case CHANGE_JOB_ATTACH:
+    case ADD_GUIDE_ATTACH:
       return {
         ...state,
         data: {
@@ -134,7 +134,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_job: true
       };
-    case DELETE_JOB_ATTACH:
+    case DELETE_GUIDE_ATTACH:
       return {
         ...state,
         data: {
@@ -142,7 +142,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           attaches: state.data.attaches.filter(attach => attach.uid !== payload)
         }
       };
-    case CHANGE_JOB_ATTACH_FROM_SERVER:
+    case ADD_GUIDE_ATTACH_FROM_SERVER:
       return {
         ...state,
         data: {

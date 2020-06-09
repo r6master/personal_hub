@@ -51,7 +51,7 @@ class FileUploader extends Component {
           <Option value='1'>
             <Upload
               multiple
-              action='/api/job'
+              action='/api/guide'
               beforeUpload={() => false}
               className={this.props.className}
               listType='picture'

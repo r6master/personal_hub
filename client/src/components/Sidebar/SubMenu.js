@@ -7,17 +7,17 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 class SubMenu extends Component {
-  jobMenu() {
+  guideMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
-        <Menu.Item key='/job/list'>
-          <Link to='/job/list'>Job List</Link>
+        <Menu.Item key='/guide/list'>
+          <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
-        <Menu.Item key='/job/create'>
-          <Link to='/job/create'>Job Create</Link>
+        <Menu.Item key='/guide/create'>
+          <Link to='/guide/create'>Guide Create</Link>
         </Menu.Item>
-        <Menu.Item key='/job/assign'>
-          <Link to='/job/assign'>Job Assign</Link>
+        <Menu.Item key='/guide/assign'>
+          <Link to='/guide/assign'>Guide Assign</Link>
         </Menu.Item>
       </Menu>
     );

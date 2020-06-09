@@ -9,7 +9,7 @@ import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
   componentDidMount() {
-    if (this.props.job.data.steps.length > 0) {
+    if (this.props.guide.data.steps.length > 0) {
       this.props.selectStep(1, 0);
       this.props.selectTask(1, '', '');
       this.props.selectToolbar('list-step-1');
@@ -17,7 +17,7 @@ class StepContainer extends Component {
   }
 
   render() {
-    const { data } = this.props.job;
+    const { data } = this.props.guide;
 
     return (
       <Row className={styles.StepContainer} gutter={80}>
@@ -70,9 +70,9 @@ class StepContainer extends Component {
   }
 }
 
-function mapStateToProps({ job, selected_step, selected_toolbar }) {
+function mapStateToProps({ guide, selected_step, selected_toolbar }) {
   return {
-    job,
+    guide,
     selected_step,
     selected_toolbar
   };

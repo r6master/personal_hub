@@ -246,9 +246,9 @@ class StepDetail extends Component {
   }
 }
 
-function mapStateToProps({ job, selected_step, selected_toolbar }) {
+function mapStateToProps({ guide, selected_step, selected_toolbar }) {
   return {
-    job,
+    guide,
     selected_step,
     selected_toolbar
   };

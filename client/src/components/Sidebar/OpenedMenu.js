@@ -28,10 +28,10 @@ class OpenedMenu extends Component {
     return (
       <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item
-          key='job'
-          onClick={() => this.onMenuItemClick('/job/list')}
+          key='guide'
+          onClick={() => this.onMenuItemClick('/guide/list')}
         >
-          <span>Job Manager</span>
+          <span>Guide Manager</span>
         </Menu.Item>
         <Menu.Item
           key='contents'

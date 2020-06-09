@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Icon, Modal, message } from 'antd';
-import { fetchJobList } from '../../actions';
+import { fetchGuideList } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import styles from './Modals.module.css';
 
@@ -12,7 +12,7 @@ class DeleteJobModal extends Component {
   };
 
   render() {
-    const { fetchJobList, job: { data }, visible, onOk, onCancel } = this.props;
+    const { fetchGuideList, guide: { data }, visible, onOk, onCancel } = this.props;
 
     if (data) {
       return (
@@ -38,7 +38,7 @@ class DeleteJobModal extends Component {
                 await axios.delete('/api/guide', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
                 this.setState({ isDeleting: false });
                 onOk();
-                fetchJobList();
+                fetchGuideList();
                 message.info('Guide has been deleted successfully');
               } catch (err) {
                 this.setState({ isDeleting: false });
@@ -58,10 +58,10 @@ class DeleteJobModal extends Component {
   }
 }
 
-function mapStateToProps({ job }) {
+function mapStateToProps({ guide }) {
   return {
-    job
+    guide
   };
 }
 
-export default connect(mapStateToProps, { fetchJobList })(DeleteJobModal);
+export default connect(mapStateToProps, { fetchGuideList })(DeleteJobModal);

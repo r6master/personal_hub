@@ -6,8 +6,8 @@ import dimmerReducer from './dimmer_reducer';
 import fileDataReducer from './file_data_reducer';
 import fileListReducer from './file_list_reducer';
 import groupLevelReducer from './group_level_reducer';
-import jobReducer from './job_reducer';
-import jobListReducer from './job_list_reducer';
+import guideReducer from './guide_reducer';
+import guideListReducer from './guide_list_reducer';
 import openedMenuReducer from './opened_menu_reducer';
 import modulesReducer from './modules_reducer';
 import resourceReducer from './resource_reducer';
@@ -27,8 +27,8 @@ const rootReducer = combineReducers({
   file_data: fileDataReducer,
   file_list: fileListReducer,
   group_level: groupLevelReducer,
-  job: jobReducer,
-  job_list: jobListReducer,
+  guide: guideReducer,
+  guide_list: guideListReducer,
   modules: modulesReducer,
   opened_menu: openedMenuReducer,
   resource_data: resourceDataReducer,

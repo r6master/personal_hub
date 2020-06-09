@@ -39,7 +39,7 @@ class App extends Component {
                   path='/'
                   render={() => {
                     if (this.props.current_user.data) {
-                      if (!this.props.selected_module) return <Redirect to='/job/list' />;
+                      if (!this.props.selected_module) return <Redirect to='/guide/list' />;
                       if (this.props.selected_module === 'analytics') return <Redirect to='/analytics/summary' />;
                       if (this.props.selected_module === 'profile') return <Redirect to='/profile/info' />;
                       return <Redirect to={`/${this.props.selected_module}/list`} />;
@@ -70,17 +70,17 @@ class App extends Component {
                 /> */}
                 <Route
                   exact
-                  path='/job/create'
+                  path='/guide/create'
                   render={props => <JobCreate {...props} />}
                 />
                 <Route
                   exact
-                  path='/job/list'
+                  path='/guide/list'
                   render={props => <JobList {...props} />}
                 />
                 <Route
                   exact
-                  path='/job/view/:id'
+                  path='/guide/view/:id'
                   render={props => <JobView {...props} />}
                 />
                 <Route

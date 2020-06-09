@@ -4,7 +4,7 @@ import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteJobModal from '../Modals/DeleteJobModal';
-import { resetJobData } from '../../actions';
+import { resetGuideData } from '../../actions';
 import styles from './JobDetailCard.module.css';
 
 class JobDetailCard extends Component {
@@ -19,7 +19,7 @@ class JobDetailCard extends Component {
 
   handleOnOk() {
     this.setState({ deleteJobModalVisible: false });
-    this.props.resetJobData();
+    this.props.resetGuideData();
   }
 
   handleOnCancel() {
@@ -34,7 +34,7 @@ class JobDetailCard extends Component {
           shape='circle'
           size='small'
           type='primary'
-          onClick={() => this.props.history.push(`/job/view/${this.props.job.data.id}`)}
+          onClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)}
         />
         <Divider type='vertical' />
         <Button
@@ -50,7 +50,7 @@ class JobDetailCard extends Component {
   }
 
   renderSelectedJobData() {
-    const { data, is_fetching } = this.props.job;
+    const { data, is_fetching } = this.props.guide;
 
     if (is_fetching) {
       return (
@@ -114,11 +114,11 @@ class JobDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ current_user, job }) {
+function mapStateToProps({ current_user, guide }) {
   return {
     current_user,
-    job
+    guide
   };
 };
 
-export default withRouter(connect(mapStateToProps, { resetJobData })(JobDetailCard));
+export default withRouter(connect(mapStateToProps, { resetGuideData })(JobDetailCard));

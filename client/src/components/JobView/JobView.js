@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Button, Form, Menu, Result, notification } from 'antd';
 import axios from 'axios';
-import { fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { fetchGuideData, fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import JobSummary from '../JobSummary';
@@ -31,7 +31,7 @@ class JobView extends Component {
 
   async componentDidMount() {
     this.setState({ isFetching: true });
-    const currentJob = await this.props.fetchJobData(this.props.match.params.id);
+    const currentJob = await this.props.fetchGuideData(this.props.match.params.id);
     this.props.fetchTools();
 
     if (currentJob.payload.id) {
@@ -44,7 +44,7 @@ class JobView extends Component {
   }
 
   componentWillUnmount() {
-    this.props.resetJobData();
+    this.props.resetGuideData();
     this.props.selectStep('', '');
     this.props.selectTask('', '', '');
   }
@@ -62,7 +62,7 @@ class JobView extends Component {
       title,
       type,
       warning: { attaches: warning_attach, description: warning_description }
-    } = this.props.job.data;
+    } = this.props.guide.data;
 
     if (!title) {
       this.setState({ isSubmitting: false });
@@ -150,20 +150,20 @@ class JobView extends Component {
           url: await getBase64Async(attach.originFileObj)
         }
         : attach)),
-      warning_id: this.props.job.data.warning.id
+      warning_id: this.props.guide.data.warning.id
     };
 
     try {
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
       this.onCancelModify();
-      this.props.fetchJobData(this.props.match.params.id);
+      this.props.fetchGuideData(this.props.match.params.id);
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });
       return notification.error({
         message: 'Guide Modify Error',
-        description: 'Unexpected error! Changes to job detail could not be saved'
+        description: 'Unexpected error! Changes to guide detail could not be saved'
       });
     }
   }
@@ -173,7 +173,7 @@ class JobView extends Component {
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    const movedArray = arrayMove(this.props.guide.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
     this.props.selectStep(newIndex + 1, newIndex);
     this.props.selectTask(newIndex + 1);
@@ -208,7 +208,7 @@ class JobView extends Component {
 
   render() {
     if (this.state.isFetching) {
-      return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching job data...' />;
+      return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching guide data...' />;
     }
 
     if (this.state.jobNotFound) {
@@ -216,12 +216,12 @@ class JobView extends Component {
         <Result
           status='error'
           title='Access Denied'
-          subTitle='You do not have access to this job. Please go back to the list'
+          subTitle='You do not have access to this guide. Please go back to the list'
           extra={
             <Button
               type='primary'
               icon='arrow-left'
-              onClick={() => this.props.history.push('/job/list')}
+              onClick={() => this.props.history.push('/guide/list')}
             >
               Back to List
             </Button>
@@ -258,7 +258,7 @@ class JobView extends Component {
                 icon='close'
                 onClick={() => {
                   this.onCancelModify();
-                  this.props.fetchJobData(this.props.match.params.id);
+                  this.props.fetchGuideData(this.props.match.params.id);
                   this.props.form.resetFields();
                 }}
               >
@@ -274,15 +274,15 @@ class JobView extends Component {
   }
 }
 
-function mapStateToProps({ job }) {
+function mapStateToProps({ guide }) {
   return {
-    job
+    guide
   };
 }
 
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { fetchJobData, fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
-  Form.create({ name: 'job-modify' })
+  connect(mapStateToProps, { fetchGuideData, fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
+  Form.create({ name: 'guide-modify' })
 )(JobView);

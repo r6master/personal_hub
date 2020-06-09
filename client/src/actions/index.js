@@ -164,32 +164,32 @@ export const fetchCompanyModules = company_id => async dispatch => {
   }
 }
 
-export const fetchJobList = () => async dispatch => {
-  dispatch({ type: types.FETCH_JOB_LIST_REQUEST, payload: true });
+export const fetchGuideList = () => async dispatch => {
+  dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get('/api/guides', authorizeRequest());
-    return dispatch({ type: types.FETCH_JOB_LIST_SUCCESS, payload: request.data });
+    return dispatch({ type: types.FETCH_GUIDE_LIST_SUCCESS, payload: request.data });
   } catch (err) {
-    return dispatch({ type: types.FETCH_JOB_LIST_FAIL, payload: err });
+    return dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
   }
 }
 
-export const fetchJobData = id => async dispatch => {
-  dispatch({ type: types.FETCH_JOB_DATA_REQUEST, payload: true });
+export const fetchGuideData = id => async dispatch => {
+  dispatch({ type: types.FETCH_GUIDE_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/guide?id=${id}`, authorizeRequest());
-    return dispatch({ type: types.FETCH_JOB_DATA_SUCCESS, payload: request.data });
+    return dispatch({ type: types.FETCH_GUIDE_DATA_SUCCESS, payload: request.data });
   } catch (err) {
-    return dispatch({ type: types.FETCH_JOB_DATA_FAIL, payload: err });
+    return dispatch({ type: types.FETCH_GUIDE_DATA_FAIL, payload: err });
   }
 };
 
-export const resetJobData = () => ({
-  type: types.RESET_JOB_DATA
+export const resetGuideData = () => ({
+  type: types.RESET_GUIDE_DATA
 });
 
-export const changeJobInput = (value, type) => ({
-  type: types.CHANGE_JOB_INPUT,
+export const changeGuideInput = (value, type) => ({
+  type: types.CHANGE_GUIDE_INPUT,
   payload: {
     type,
     value
@@ -204,10 +204,10 @@ export const changeWarningInput = (value, type) => ({
   }
 });
 
-export const changeJobAttach = file => async dispatch => {
+export const addGuideAttach = file => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
-    type: types.CHANGE_JOB_ATTACH,
+    type: types.ADD_GUIDE_ATTACH,
     payload: {
       file,
       preview
@@ -215,13 +215,13 @@ export const changeJobAttach = file => async dispatch => {
   });
 };
 
-export const deleteJobAttach = uid => ({
-  type: types.DELETE_JOB_ATTACH,
+export const deleteGuideAttach = uid => ({
+  type: types.DELETE_GUIDE_ATTACH,
   payload: uid
 });
 
-export const changeJobAttachFromServer = (file, type) => ({
-  type: types.CHANGE_JOB_ATTACH_FROM_SERVER,
+export const addGuideAttachFromServer = (file, type) => ({
+  type: types.ADD_GUIDE_ATTACH_FROM_SERVER,
   payload: {
     file,
     type

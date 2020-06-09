@@ -25,7 +25,7 @@ class StepListItem extends Component {
         },
       },
       {
-        disabled: this.props.job.data.steps.length === 1 ? true : false,
+        disabled: this.props.guide.data.steps.length === 1 ? true : false,
         icon: 'minus',
         type: 'danger',
         onClick: () => {
@@ -48,7 +48,7 @@ class StepListItem extends Component {
     return (
       <div className={styles.StepListItemContainer}>
         <>
-          {this.props.job.data.steps.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && (
+          {this.props.guide.data.steps.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && (
             <div className={styles.DragIconContainer}>
               <DragHandle />
             </div>
@@ -82,9 +82,9 @@ class StepListItem extends Component {
   }
 }
 
-function mapStateToProps({ job, selected_step, selected_toolbar }) {
+function mapStateToProps({ guide, selected_step, selected_toolbar }) {
   return {
-    job,
+    guide,
     selected_step,
     selected_toolbar
   };

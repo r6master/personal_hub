@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, notification } from 'antd';
-import { fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
@@ -29,7 +29,7 @@ class JobCreate extends Component {
   }
 
   componentWillUnmount() {
-    this.props.resetJobData();
+    this.props.resetGuideData();
     this.props.selectStep('', '');
     this.props.selectTask('', '', '');
   }
@@ -47,7 +47,7 @@ class JobCreate extends Component {
       title,
       type,
       warning: { attaches: warning_attach, description: warning_description }
-    } = this.props.job.data;
+    } = this.props.guide.data;
 
     if (!title) {
       this.setState({ isSubmitting: false });
@@ -139,7 +139,7 @@ class JobCreate extends Component {
     try {
       await axios.post('/api/guide', formData, authorizeRequest());
       this.props.form.resetFields();
-      this.props.resetJobData();
+      this.props.resetGuideData();
       return notification.success({ message: 'Guide created successfully' });
     } catch (err) {
       this.setState({ isSubmitting: false });
@@ -151,7 +151,7 @@ class JobCreate extends Component {
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    const movedArray = arrayMove(this.props.job.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    const movedArray = arrayMove(this.props.guide.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
     this.props.selectStep(newIndex + 1, newIndex);
     this.props.selectTask(newIndex + 1);
@@ -195,10 +195,10 @@ class JobCreate extends Component {
   }
 }
 
-function mapStateToProps({ current_user, job, tools }) {
+function mapStateToProps({ current_user, guide, tools }) {
   return {
     current_user,
-    job,
+    guide,
     tools
   };
 }
@@ -206,6 +206,6 @@ function mapStateToProps({ current_user, job, tools }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { fetchTools, resetJobData, selectStep, selectTask, selectToolbar, sortSteps }),
-  Form.create({ name: 'job-create' })
+  connect(mapStateToProps, { fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
+  Form.create({ name: 'guide-create' })
 )(JobCreate);

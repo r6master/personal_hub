@@ -3,14 +3,14 @@ import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import { Card, Col, Row, Button, Form, Icon, Radio, Select } from 'antd';
 import {
-  changeJobInput,
+  changeGuideInput,
   changeWarningInput,
-  changeJobAttach,
-  changeJobAttachFromServer,
+  addGuideAttach,
+  addGuideAttachFromServer,
   changeToolsInput,
   changeWarningAttach,
   changeWarningAttachFromServer,
-  deleteJobAttach,
+  deleteGuideAttach,
   deleteWarningAttach,
   deleteTools,
   selectTools
@@ -43,7 +43,7 @@ class JobSummary extends Component {
       <Form.Item label='Report Type'>
         <Radio.Group
           disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-          onChange={e => this.props.changeJobInput(e.target.value, 'report_type')}
+          onChange={e => this.props.changeGuideInput(e.target.value, 'report_type')}
           value={!data.report_type ? 'MULTIPLE' : data.report_type}
         >
           <Radio value='MULTIPLE'>Multiple</Radio>
@@ -112,7 +112,7 @@ class JobSummary extends Component {
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
-            onClick={() => this.props.deleteJobAttach(uid)}
+            onClick={() => this.props.deleteGuideAttach(uid)}
           />
         )}
       </div>
@@ -141,7 +141,7 @@ class JobSummary extends Component {
   }
 
   render() {
-    const { data } = this.props.job;
+    const { data } = this.props.guide;
 
     return (
       <Form onSubmit={this.onFormSubmit}>
@@ -153,7 +153,7 @@ class JobSummary extends Component {
                   className={`ant-input ${styles.Input}`}
                   debounceTimeout={300}
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                  onChange={e => this.props.changeJobInput(e.target.value, 'title')}
+                  onChange={e => this.props.changeGuideInput(e.target.value, 'title')}
                   value={data.title}
                 />
               </Form.Item>
@@ -163,7 +163,7 @@ class JobSummary extends Component {
                   debounceTimeout={300}
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   element='textarea'
-                  onChange={e => this.props.changeJobInput(e.target.value, 'description')}
+                  onChange={e => this.props.changeGuideInput(e.target.value, 'description')}
                   value={data.description}
                 />
               </Form.Item>
@@ -178,9 +178,9 @@ class JobSummary extends Component {
                   className=''
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
-                  onLocalAttachChange={({ file }) => this.props.changeJobAttach(file)}
-                  onServerAttachChange={file => this.props.changeJobAttachFromServer(file)}
-                  onRemove={file => this.props.deleteJobAttach(file.uid)}
+                  onLocalAttachChange={({ file }) => this.props.addGuideAttach(file)}
+                  onServerAttachChange={file => this.props.addGuideAttachFromServer(file)}
+                  onRemove={file => this.props.deleteGuideAttach(file.uid)}
                 />
                 <div className={styles.AttachContainer}>
                   {this.renderAttaches(data.attaches)}
@@ -192,7 +192,7 @@ class JobSummary extends Component {
                 <Radio.Group
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   value={data.type}
-                  onChange={e => this.props.changeJobInput(e.target.value, 'type')}
+                  onChange={e => this.props.changeGuideInput(e.target.value, 'type')}
                 >
                   <Radio disabled value='AR'>AR</Radio>
                   <Radio value='PROCEDURE'>Procedure</Radio>
@@ -203,7 +203,7 @@ class JobSummary extends Component {
                   className={styles.Input}
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   notFoundContent={null}
-                  onChange={value => this.props.changeJobInput(value, 'privacy_level')}
+                  onChange={value => this.props.changeGuideInput(value, 'privacy_level')}
                   value={data.privacy_level}
                 >
                   <Option value='PUBLIC'>PUBLIC</Option>
@@ -296,9 +296,9 @@ class JobSummary extends Component {
   }
 }
 
-function mapStateToProps({ job, tools }) {
+function mapStateToProps({ guide, tools }) {
   return {
-    job,
+    guide,
     tools
   };
 }
@@ -306,16 +306,16 @@ function mapStateToProps({ job, tools }) {
 export default connect(
   mapStateToProps,
   {
-    changeJobInput,
+    changeGuideInput,
     changeWarningInput,
-    changeJobAttach,
-    changeJobAttachFromServer,
+    addGuideAttach,
+    addGuideAttachFromServer,
     changeToolsInput,
     changeWarningAttach,
     changeWarningAttachFromServer,
-    deleteJobAttach,
+    deleteGuideAttach,
     deleteWarningAttach,
     deleteTools,
     selectTools
   }
-)(Form.create({ name: 'job-create' })(JobSummary));
+)(Form.create({ name: 'guide-create' })(JobSummary));

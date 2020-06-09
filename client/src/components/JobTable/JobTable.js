@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Icon } from 'antd';
-import { fetchJobList, fetchJobData, resetJobData } from '../../actions';
+import { fetchGuideList, fetchGuideData, resetGuideData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 
@@ -50,7 +50,7 @@ class JobTable extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchJobList();
+    this.props.fetchGuideList();
   }
 
   onRowSelect(index) {
@@ -61,8 +61,8 @@ class JobTable extends Component {
     return (
       <MaterialTable
         columns={columns}
-        data={this.props.job_list.data}
-        isLoading={this.props.job_list.is_fetching}
+        data={this.props.guide_list.data}
+        isLoading={this.props.guide_list.is_fetching}
         localization={{
           toolbar: {
             searchPlaceholder: 'Guide Name'
@@ -83,7 +83,7 @@ class JobTable extends Component {
         }}
         onChangePage={() => {
           this.onRowSelect(null);
-          this.props.resetJobData();
+          this.props.resetGuideData();
         }}
         onRowClick={(_e, data) => {
           this.onRowSelect(data.tableData.id);
@@ -96,10 +96,10 @@ class JobTable extends Component {
   }
 }
 
-function mapStateToProps({ job_list }) {
+function mapStateToProps({ guide_list }) {
   return {
-    job_list
+    guide_list
   }
 }
 
-export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchJobList, fetchJobData, resetJobData }))(JobTable);
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchGuideList, fetchGuideData, resetGuideData }))(JobTable);

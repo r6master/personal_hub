@@ -33,7 +33,7 @@ class Sidebar extends Component {
   }
 
   renderModuleIcon() {
-    if (this.props.selected_module === 'job') return <RiTaskLine />;
+    if (this.props.selected_module === 'guide') return <RiTaskLine />;
     if (this.props.selected_module === 'contents') return <FiPackage />;
     if (this.props.selected_module === 'analytics') return <FaChartLine />;
     if (this.props.selected_module === 'company') return <FaRegBuilding />;
