@@ -92,7 +92,7 @@ class JobView extends Component {
         ? {
           company_id,
           description: '',
-          is_new: true,
+          is_new_local_attach: true,
           name: attach.name,
           privacy_level: 'COMPANY',
           time_updated: new Date().toUTCString(),
@@ -110,7 +110,7 @@ class JobView extends Component {
           ? {
             company_id,
             description: '',
-            is_new: true,
+            is_new_local_attach: true,
             name: attach.name,
             privacy_level: 'COMPANY',
             time_updated: new Date().toUTCString(),
@@ -125,7 +125,7 @@ class JobView extends Component {
             ? {
               company_id,
               description: '',
-              is_new: true,
+              is_new_local_attach: true,
               name: attach.name,
               privacy_level: 'COMPANY',
               time_updated: new Date().toUTCString(),
@@ -141,7 +141,7 @@ class JobView extends Component {
         ? {
           company_id,
           description: '',
-          is_new: true,
+          is_new_local_attach: true,
           name: attach.name,
           privacy_level: 'COMPANY',
           time_updated: new Date().toUTCString(),
