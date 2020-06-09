@@ -73,7 +73,7 @@ class TaskDetail extends Component {
           />
           <p>{title}</p>
         </div>
-        {this.props.isModifying && (
+        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
