@@ -275,11 +275,8 @@ class JobSummary extends Component {
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
                   onLocalAttachChange={({ file }) => this.props.changeWarningAttach(file)}
-                  onServerAttachChange={file => this.props.changeWarningAttachFromServer(file, this.props.mode)}
-                  onRemove={file => {
-                    const fileList = this.props.mode === 'VIEW' ? data.warning.new_attaches : data.warning.attaches;
-                    this.props.changeWarningAttach(fileList.filter(({ uid }) => uid !== file.uid), this.props.mode);
-                  }}
+                  onServerAttachChange={file => this.props.changeWarningAttachFromServer(file)}
+                  onRemove={file => this.props.deleteWarningAttach(file.uid)}
                 />
                 <div className={styles.AttachContainer}>
                   {this.renderWarningAttaches(data.warning.attaches)}

@@ -156,7 +156,7 @@ class StepDetail extends Component {
             isModifying={this.props.isModifying}
             mode={this.props.mode}
             onLocalAttachChange={({ file }) => this.props.changeStepAttach(file, this.props.stepSequence)}
-            onServerAttachChange={file => this.props.changeStepAttachFromServer(file, this.props.stepSequence, this.props.mode)}
+            onServerAttachChange={file => this.props.changeStepAttachFromServer(file, this.props.stepSequence)}
             onRemove={file => this.props.deleteStepAttach(file.uid, this.props.stepSequence)}
           />
           <GuideUploader

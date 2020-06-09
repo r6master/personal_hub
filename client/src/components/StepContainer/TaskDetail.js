@@ -179,7 +179,7 @@ class TaskDetail extends Component {
             isModifying={this.props.isModifying}
             mode={this.props.mode}
             onLocalAttachChange={({ file }) => this.props.changeTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
-            onServerAttachChange={file => this.props.changeTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence, this.props.mode)}
+            onServerAttachChange={file => this.props.changeTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
             onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
           />
           <GuideUploader
