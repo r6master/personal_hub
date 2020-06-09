@@ -194,7 +194,7 @@ class JobSummary extends Component {
                   value={data.type}
                   onChange={e => this.props.changeJobInput(e.target.value, 'type')}
                 >
-                  <Radio value='AR'>AR</Radio>
+                  <Radio disabled value='AR'>AR</Radio>
                   <Radio value='PROCEDURE'>Procedure</Radio>
                 </Radio.Group>
               </Form.Item>

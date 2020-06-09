@@ -55,7 +55,7 @@ const INITIAL_STATE = {
     }],
     report_type: null,
     title: '',
-    type: 'AR',
+    type: 'PROCEDURE',
     warning: {
       title: '',
       description: '',
