@@ -28,7 +28,7 @@ class ModulesTable extends Component {
     const MODULES = [
       { id: 1, name: 'Maintenance' },
       { id: 2, name: 'IoT' },
-      { id: 3, name: 'Job' },
+      { id: 3, name: 'Guide' },
       { id: 4, name: 'CMS' }
     ]
     const rowSelection = {

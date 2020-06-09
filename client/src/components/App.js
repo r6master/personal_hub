@@ -12,9 +12,9 @@ const Company = lazy(() => import('./Company'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 // const ContentModify = lazy(() => import('./ContentModify'));
 const GroupData = lazy(() => import('./GroupData'));
-const JobList = lazy(() => import('./JobList'));
-const JobCreate = lazy(() => import('./JobCreate'));
-const JobView = lazy(() => import('./JobView'));
+const GuideList = lazy(() => import('./GuideList'));
+const GuideCreate = lazy(() => import('./GuideCreate'));
+const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ResourcesList = lazy(() => import('./ResourceList'));
@@ -71,17 +71,17 @@ class App extends Component {
                 <Route
                   exact
                   path='/guide/create'
-                  render={props => <JobCreate {...props} />}
+                  render={props => <GuideCreate {...props} />}
                 />
                 <Route
                   exact
                   path='/guide/list'
-                  render={props => <JobList {...props} />}
+                  render={props => <GuideList {...props} />}
                 />
                 <Route
                   exact
                   path='/guide/view/:id'
-                  render={props => <JobView {...props} />}
+                  render={props => <GuideView {...props} />}
                 />
                 <Route
                   exact

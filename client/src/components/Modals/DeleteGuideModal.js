@@ -6,7 +6,7 @@ import { fetchGuideList } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import styles from './Modals.module.css';
 
-class DeleteJobModal extends Component {
+class DeleteGuideModal extends Component {
   state = {
     isDeleting: false
   };
@@ -64,4 +64,4 @@ function mapStateToProps({ guide }) {
   };
 }
 
-export default connect(mapStateToProps, { fetchGuideList })(DeleteJobModal);
+export default connect(mapStateToProps, { fetchGuideList })(DeleteGuideModal);

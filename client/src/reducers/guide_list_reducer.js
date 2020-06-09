@@ -6,7 +6,7 @@ const INITIAL_STATE = {
   error_msg: null
 };
 
-function jobListReducer(state = INITIAL_STATE, { type, payload }) {
+function guideListReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
     case FETCH_GUIDE_LIST_REQUEST:
       return {
@@ -32,4 +32,4 @@ function jobListReducer(state = INITIAL_STATE, { type, payload }) {
   }
 }
 
-export default jobListReducer;
+export default guideListReducer;

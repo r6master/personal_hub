@@ -3,27 +3,27 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Divider, Typography } from 'antd';
 import Loader from '../Loader';
-import DeleteJobModal from '../Modals/DeleteJobModal';
+import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
-import styles from './JobDetailCard.module.css';
+import styles from './GuideDetailCard.module.css';
 
-class JobDetailCard extends Component {
+class GuideDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      deleteJobModalVisible: false
+      deleteGuideModalVisible: false
     };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
   }
 
   handleOnOk() {
-    this.setState({ deleteJobModalVisible: false });
+    this.setState({ deleteGuideModalVisible: false });
     this.props.resetGuideData();
   }
 
   handleOnCancel() {
-    this.setState({ deleteJobModalVisible: false });
+    this.setState({ deleteGuideModalVisible: false });
   }
 
   renderActions() {
@@ -43,13 +43,13 @@ class JobDetailCard extends Component {
           shape='circle'
           size='small'
           type='danger'
-          onClick={() => this.setState({ deleteJobModalVisible: true })}
+          onClick={() => this.setState({ deleteGuideModalVisible: true })}
         />
       </div>
     );
   }
 
-  renderSelectedJobData() {
+  renderSelectedGuideData() {
     const { data, is_fetching } = this.props.guide;
 
     if (is_fetching) {
@@ -103,9 +103,9 @@ class JobDetailCard extends Component {
   render() {
     return (
       <>
-        {this.renderSelectedJobData()}
-        <DeleteJobModal
-          visible={this.state.deleteJobModalVisible}
+        {this.renderSelectedGuideData()}
+        <DeleteGuideModal
+          visible={this.state.deleteGuideModalVisible}
           onOk={this.handleOnOk}
           onCancel={this.handleOnCancel}
         />
@@ -121,4 +121,4 @@ function mapStateToProps({ current_user, guide }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { resetGuideData })(JobDetailCard));
+export default withRouter(connect(mapStateToProps, { resetGuideData })(GuideDetailCard));

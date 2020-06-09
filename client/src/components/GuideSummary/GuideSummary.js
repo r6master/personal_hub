@@ -19,11 +19,11 @@ import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import FileUploader from '../FileUploader';
 import ToolImage from '../ToolImage';
-import styles from './JobSummary.module.css';
+import styles from './GuideSummary.module.css';
 
 const { Option, OptGroup } = Select;
 
-class JobSummary extends Component {
+class GuideSummary extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -318,4 +318,4 @@ export default connect(
     deleteTools,
     selectTools
   }
-)(Form.create({ name: 'guide-create' })(JobSummary));
+)(Form.create({ name: 'guide-create' })(GuideSummary));

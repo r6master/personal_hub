@@ -111,15 +111,15 @@ module.exports = app => {
 
   app.post('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
-      const new_job = await query.create_guide(req.body);
-      const new_warning = await query.create_warning(new_job.rows[0].id, req.body.warning_description);
+      const new_guide = await query.create_guide(req.body);
+      const new_warning = await query.create_warning(new_guide.rows[0].id, req.body.warning_description);
 
-      create_attach(req.body.attaches, 'guide', new_job.rows[0].id);
+      create_attach(req.body.attaches, 'guide', new_guide.rows[0].id);
       create_attach(req.body.warning_attach, 'warning', new_warning.rows[0].id);
 
-      req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_job.rows[0].id, tool_id, title));
+      req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_guide.rows[0].id, tool_id, title));
       req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, tasks, title }) => {
-        const new_step = await query.create_step(new_job.rows[0].id, title, description, sequence, expected_time);
+        const new_step = await query.create_step(new_guide.rows[0].id, title, description, sequence, expected_time);
         create_attach(attaches, 'step', new_step.rows[0].id);
         tasks.forEach(async ({ actions, attaches, description, expected_time, sequence, title, type }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);

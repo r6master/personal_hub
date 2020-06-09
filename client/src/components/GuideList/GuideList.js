@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Row, Col } from 'antd';
-import JobTable from '../JobTable';
-import JobDetailCard from '../JobDetailCard';
+import GuideTable from '../GuideTable';
+import GuideDetailCard from '../GuideDetailCard';
 import { fetchGuideData, resetGuideData } from '../../actions';
-import styles from './JobList.module.css';
+import styles from './GuideList.module.css';
 
-class JobList extends Component {
+class GuideList extends Component {
   componentDidMount() {
     this.props.resetGuideData();
   }
@@ -19,14 +19,14 @@ class JobList extends Component {
     return (
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
-          <JobTable onRowClick={data => this.props.fetchGuideData(data.id)} />
+          <GuideTable onRowClick={data => this.props.fetchGuideData(data.id)} />
         </Col>
-        <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.JobDetailCard}>
-          <JobDetailCard />
+        <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.GuideDetailCard}>
+          <GuideDetailCard />
         </Col>
       </Row>
     );
   }
 }
 
-export default connect(null, { fetchGuideData, resetGuideData })(JobList);
+export default connect(null, { fetchGuideData, resetGuideData })(GuideList);

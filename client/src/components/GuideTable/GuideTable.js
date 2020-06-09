@@ -40,7 +40,7 @@ const columns = [
   }
 ];
 
-class JobTable extends Component {
+class GuideTable extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -102,4 +102,4 @@ function mapStateToProps({ guide_list }) {
   }
 }
 
-export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchGuideList, fetchGuideData, resetGuideData }))(JobTable);
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchGuideList, fetchGuideData, resetGuideData }))(GuideTable);

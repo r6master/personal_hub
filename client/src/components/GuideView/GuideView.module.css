@@ -86,7 +86,7 @@
   overflow-y: scroll;
 }
 
-.JobMenu {
+.GuideMenu {
   width: 30em;
   display: flex;
   justify-content: center;
@@ -96,7 +96,7 @@
   border-radius: 0.5em;
 }
 
-.JobMenuContainer {
+.GuideMenuContainer {
   display: flex;
   align-items: center;
   margin-bottom: 1em;

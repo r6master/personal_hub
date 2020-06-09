@@ -63,12 +63,12 @@ const INITIAL_STATE = {
     }
   },
   is_fetching: false,
-  is_modifying_job: false,
+  is_modifying_guide: false,
   is_modifying_steps: false,
   error_msg: ''
 };
 
-const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
+const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
     case FETCH_GUIDE_DATA_REQUEST:
       return {
@@ -79,7 +79,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
       return {
         ...state,
         is_fetching: false,
-        is_modifying_job: false,
+        is_modifying_guide: false,
         is_modifying_steps: false,
         data: payload,
         error_msg: ''
@@ -88,7 +88,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
       return {
         ...state,
         is_fetching: false,
-        is_modifying_job: false,
+        is_modifying_guide: false,
         is_modifying_steps: false,
         data: {},
         error_msg: payload
@@ -102,7 +102,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           [payload.type]: payload.value
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case CHANGE_WARNING_INPUT:
       return {
@@ -114,7 +114,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             [payload.type]: payload.value
           }
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case ADD_GUIDE_ATTACH:
       return {
@@ -132,7 +132,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
           ]
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case DELETE_GUIDE_ATTACH:
       return {
@@ -158,7 +158,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
           ]
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case CHANGE_WARNING_ATTACH:
       return {
@@ -179,7 +179,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             ]
           }
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case DELETE_WARNING_ATTACH:
       return {
@@ -211,7 +211,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             ]
           }
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case ADD_STEP:
       return {
@@ -627,7 +627,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             payload
           ]
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case DELETE_TOOLS:
       return {
@@ -636,7 +636,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           guide_tools: state.data.guide_tools.filter((_x, i) => i !== payload)
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     case CHANGE_TOOLS_INPUT:
       return {
@@ -650,11 +650,11 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             : tool)
         },
-        is_modifying_job: true
+        is_modifying_guide: true
       };
     default:
       return state;
   }
 };
 
-export default jobReducer;
+export default guideReducer;

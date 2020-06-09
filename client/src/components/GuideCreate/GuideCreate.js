@@ -1,46 +1,31 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Button, Form, Menu, Result, notification } from 'antd';
-import axios from 'axios';
-import { fetchGuideData, fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
-import Loader from '../Loader';
-import JobSummary from '../JobSummary';
-import StepContainer from '../StepContainer';
+import axios from 'axios';
+import { Button, Form, Menu, notification } from 'antd';
+import { fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
-import styles from './JobView.module.css';
+import GuideSummary from '../GuideSummary';
+import StepContainer from '../StepContainer';
+import styles from './GuideCreate.module.css';
 
-class JobView extends Component {
+class GuideCreate extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isFetching: false,
       isSubmitting: false,
-      isModifying: false,
-      jobNotFound: false,
       selectedMenu: 'summary'
     };
-    this.onCancelModify = this.onCancelModify.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
   }
 
-  async componentDidMount() {
-    this.setState({ isFetching: true });
-    const currentJob = await this.props.fetchGuideData(this.props.match.params.id);
+  componentDidMount() {
     this.props.fetchTools();
-
-    if (currentJob.payload.id) {
-      this.setState({ jobNotFound: false });
-    } else {
-      this.setState({ jobNotFound: true });
-    }
-
-    this.setState({ isFetching: false });
   }
 
   componentWillUnmount() {
@@ -67,7 +52,7 @@ class JobView extends Component {
     if (!title) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Guide Modify Error',
+        message: 'Guide Create Error',
         description: 'Guide title cannot be empty'
       });
     }
@@ -75,7 +60,7 @@ class JobView extends Component {
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Guide Modify Error',
+        message: 'Guide Create Error',
         description: 'One or more step and/or task titles are empty'
       });
     }
@@ -102,7 +87,6 @@ class JobView extends Component {
         }
         : attach)),
       creator_id: id,
-      id: this.props.match.params.id,
       is_assignable: false,
       steps: await Promise.all(steps.map(async step => ({
         ...step,
@@ -150,26 +134,20 @@ class JobView extends Component {
           url: await getBase64Async(attach.originFileObj)
         }
         : attach)),
-      warning_id: this.props.guide.data.warning.id
     };
 
     try {
-      await axios.put('/api/guide', formData, authorizeRequest());
-      this.setState({ isSubmitting: false });
-      this.onCancelModify();
-      this.props.fetchGuideData(this.props.match.params.id);
-      return notification.success({ message: 'Guide successfully modified' });
+      await axios.post('/api/guide', formData, authorizeRequest());
+      this.props.form.resetFields();
+      this.props.resetGuideData();
+      return notification.success({ message: 'Guide created successfully' });
     } catch (err) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Guide Modify Error',
-        description: 'Unexpected error! Changes to guide detail could not be saved'
+        message: 'Guide Create Error',
+        description: 'Unexpected error! Guide could not be created'
       });
     }
-  }
-
-  onCancelModify() {
-    this.setState({ isModifying: false });
   }
 
   onSortEnd({ oldIndex, newIndex }) {
@@ -180,61 +158,12 @@ class JobView extends Component {
     this.props.selectToolbar(`list-step-${newIndex + 1}`);
   }
 
-  renderModifyBtn() {
-    return (
-      <Button
-        className={styles.ModifyButton}
-        icon='edit'
-        type='primary'
-        shape='circle'
-        size='small'
-        onClick={() => this.setState({ isModifying: true })}
-      />
-    );
-  }
-
-  renderStepsContainer() {
-    return (
-      <StepContainer
-        useDragHandle
-        distance={2}
-        isModifying={this.state.isModifying}
-        lockAxis='y'
-        onSortEnd={this.onSortEnd}
-        mode='VIEW'
-      />
-    );
-  }
-
   render() {
-    if (this.state.isFetching) {
-      return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching guide data...' />;
-    }
-
-    if (this.state.jobNotFound) {
-      return (
-        <Result
-          status='error'
-          title='Access Denied'
-          subTitle='You do not have access to this guide. Please go back to the list'
-          extra={
-            <Button
-              type='primary'
-              icon='arrow-left'
-              onClick={() => this.props.history.push('/guide/list')}
-            >
-              Back to List
-            </Button>
-          }
-        />
-      );
-    }
-
     return (
       <>
-        <div className={styles.JobMenuContainer}>
+        <div className={styles.GuideMenuContainer}>
           <Menu
-            className={styles.JobMenu}
+            className={styles.GuideMenu}
             defaultSelectedKeys={['summary']}
             mode='horizontal'
             onClick={e => this.setState({ selectedMenu: e.key })}
@@ -242,47 +171,41 @@ class JobView extends Component {
             <Menu.Item key='summary'>Summary</Menu.Item>
             <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
           </Menu>
-          {!this.state.isModifying && this.renderModifyBtn()}
-          {this.state.isModifying && (
-            <>
-              <Button
-                className={styles.SaveBtn}
-                icon='save'
-                loading={this.state.isSubmitting}
-                type='primary'
-                onClick={this.onFormSubmit}
-              >
-                Save
-              </Button>
-              <Button
-                icon='close'
-                onClick={() => {
-                  this.onCancelModify();
-                  this.props.fetchGuideData(this.props.match.params.id);
-                  this.props.form.resetFields();
-                }}
-              >
-                Cancel
-              </Button>
-            </>
-          )}
+          <Button
+            icon='save'
+            loading={this.state.isSubmitting}
+            type='primary'
+            onClick={this.onFormSubmit}
+          >
+            Save
+          </Button>
         </div>
-        {this.state.selectedMenu === 'summary' && <JobSummary isModifying={this.state.isModifying} mode='VIEW' />}
-        {this.state.selectedMenu === 'steps' && this.renderStepsContainer()}
+        {this.state.selectedMenu === 'summary' && <GuideSummary mode='CREATE' />}
+        {this.state.selectedMenu === 'steps' && (
+          <StepContainer
+            useDragHandle
+            distance={2}
+            lockAxis='y'
+            onSortEnd={this.onSortEnd}
+            mode='CREATE'
+          />
+        )}
       </>
     );
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ current_user, guide, tools }) {
   return {
-    guide
+    current_user,
+    guide,
+    tools
   };
 }
 
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { fetchGuideData, fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
-  Form.create({ name: 'guide-modify' })
-)(JobView);
+  connect(mapStateToProps, { fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
+  Form.create({ name: 'guide-create' })
+)(GuideCreate);
