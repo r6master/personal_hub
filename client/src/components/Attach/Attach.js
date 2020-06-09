@@ -6,9 +6,22 @@ class Attach extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isVisible: false
+      isVisible: false,
+      src: '',
+      type: ''
     };
     this.handleOnCancel = this.handleOnCancel.bind(this);
+  }
+
+  componentDidMount() {
+    const src = this.props.url.includes('data:') ? this.props.url : `/${this.props.url}`;
+    const type = fileType => {
+      if (fileType.includes('image')) return 'image';
+      if (fileType.includes('video')) return 'video';
+      if (fileType.includes('pdf')) return 'pdf';
+      return 'etc';
+    }
+    this.setState({ src, type: type(this.props.type) });
   }
 
   handleOnCancel() {
@@ -22,12 +35,12 @@ class Attach extends Component {
       onClick: () => this.setState({ isVisible: true })
     };
 
-    if (this.props.type === 'image') {
+    if (this.state.type === 'image') {
       return (
         <img
           {...props}
           alt='attachment'
-          src={`/${this.props.url}`}
+          src={this.state.src}
         />
       );
     }
@@ -36,7 +49,7 @@ class Attach extends Component {
       <img
         {...props}
         alt='attachment'
-        src={`/icon/${this.props.type}.png`}
+        src={`/icon/${this.state.type}.png`}
       />
     );
   }
@@ -44,7 +57,7 @@ class Attach extends Component {
   render() {
     return (
       <div className={styles.AttachContainer}>
-        {this.props.type && this.renderAttachPreview()}
+        {this.renderAttachPreview()}
         <AttachModal
           handleOnCancel={this.handleOnCancel}
           isVisible={this.state.isVisible}

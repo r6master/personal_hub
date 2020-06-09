@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import { Button, Modal, Upload } from 'antd';
-import { getBase64Async } from '../../utils/getBase64Async';
 import ResourceTable from '../ResourceList/ResourceTable';
 import AttachModal from '../Modals/AttachModal';
 import styles from './FileUploader.module.css';
@@ -15,14 +14,6 @@ class FileUploader extends Component {
       resourceListModalVisible: false
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-  }
-
-  async onFilePreview(file) {
-    const preview = await getBase64Async(file);
-    file.thumbUrl = preview;
-    if (file.type.includes('video')) return '/icon/video.png';
-    if (file.type.includes('pdf')) return '/icon/pdf.png';
-    return preview;
   }
 
   onPreviewModalCancel() {
@@ -50,7 +41,7 @@ class FileUploader extends Component {
             onChange={this.props.onLocalAttachChange}
             onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
             onRemove={this.props.onRemove}
-            previewFile={file => this.onFilePreview(file)}
+            showUploadList={false}
           >
             <Button
               disabled={this.props.mode === 'VIEW' && !this.props.isModifying}

@@ -1,6 +1,7 @@
 import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest } from '../utils/token';
+import { getBase64Async } from '../utils/getBase64Async';
 
 export const fetchResourceList = type => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
@@ -203,10 +204,16 @@ export const changeWarningInput = (value, type) => ({
   }
 });
 
-export const changeJobAttach = file => ({
-  type: types.CHANGE_JOB_ATTACH,
-  payload: file
-});
+export const changeJobAttach = file => async dispatch => {
+  const preview = await getBase64Async(file);
+  dispatch({
+    type: types.CHANGE_JOB_ATTACH,
+    payload: {
+      file,
+      preview
+    }
+  });
+};
 
 export const deleteJobAttach = uid => ({
   type: types.DELETE_JOB_ATTACH,
@@ -221,10 +228,16 @@ export const changeJobAttachFromServer = (file, type) => ({
   }
 });
 
-export const changeWarningAttach = file => ({
-  type: types.CHANGE_WARNING_ATTACH,
-  payload: file
-});
+export const changeWarningAttach = file => async dispatch => {
+  const preview = await getBase64Async(file);
+  dispatch({
+    type: types.CHANGE_WARNING_ATTACH,
+    payload: {
+      file,
+      preview
+    }
+  });
+};
 
 export const deleteWarningAttach = uid => ({
   type: types.DELETE_WARNING_ATTACH,
@@ -283,13 +296,17 @@ export const deleteAction = (stepSequence, taskSequence, index) => ({
   }
 });
 
-export const changeStepAttach = (file, sequence) => ({
-  type: types.CHANGE_STEP_ATTACH,
-  payload: {
-    file,
-    sequence
-  }
-});
+export const changeStepAttach = (file, sequence) => async dispatch => {
+  const preview = await getBase64Async(file);
+  dispatch({
+    type: types.CHANGE_STEP_ATTACH,
+    payload: {
+      file,
+      preview,
+      sequence
+    }
+  });
+};
 
 export const deleteStepAttach = (uid, sequence) => ({
   type: types.DELETE_STEP_ATTACH,
@@ -333,14 +350,18 @@ export const changeStepInput = (type, value, sequence) => ({
   }
 });
 
-export const changeTaskAttach = (file, taskSequence, stepSequence) => ({
-  type: types.CHANGE_TASK_ATTACH,
-  payload: {
-    file,
-    taskSequence,
-    stepSequence
-  }
-});
+export const changeTaskAttach = (file, taskSequence, stepSequence) => async dispatch => {
+  const preview = await getBase64Async(file);
+  dispatch({
+    type: types.CHANGE_TASK_ATTACH,
+    payload: {
+      file,
+      preview,
+      taskSequence,
+      stepSequence
+    }
+  });
+};
 
 export const deleteTaskAttach = (uid, taskSequence, stepSequence) => ({
   type: types.DELETE_TASK_ATTACH,

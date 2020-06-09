@@ -124,11 +124,11 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
           attaches: [
             ...state.data.attaches,
             {
-              name: payload.name,
-              originFileObj: payload,
-              type: payload.type,
-              uid: payload.uid,
-              url: payload.thumbUrl
+              name: payload.file.name,
+              originFileObj: payload.file,
+              type: payload.file.type,
+              uid: payload.file.uid,
+              url: payload.preview
             }
           ]
         },
@@ -170,11 +170,11 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
             attaches: [
               ...state.data.warning.attaches,
               {
-                name: payload.name,
-                originFileObj: payload,
-                type: payload.type,
-                uid: payload.uid,
-                url: payload.thumbUrl
+                name: payload.file.name,
+                originFileObj: payload.file,
+                type: payload.file.type,
+                uid: payload.file.uid,
+                url: payload.preview
               }
             ]
           }
@@ -353,7 +353,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
                   originFileObj: payload.file,
                   type: payload.file.type,
                   uid: payload.file.uid,
-                  url: payload.file.thumbUrl
+                  url: payload.preview
                 }
               ]
             }
@@ -464,7 +464,7 @@ const jobReducer = (state = INITIAL_STATE, { type, payload }) => {
                       originFileObj: payload.file,
                       type: payload.file.type,
                       uid: payload.file.uid,
-                      url: payload.file.thumbUrl
+                      url: payload.preview
                     }
                   ]
                 }

@@ -64,14 +64,14 @@ class TaskDetail extends Component {
   }
 
   renderAttaches(data) {
-    return data.map(({ title, type, uid, url }) => url && (
+    return data.map(({ name, title, type, uid, url }) => (
       <div className={styles.AttachListItem} key={uid}>
         <div className={styles.AttachListItemInner}>
           <Attach
             type={type}
             url={url}
           />
-          <p>{title}</p>
+          <p>{title || name}</p>
         </div>
         {(this.props.mode === 'CREATE' || this.props.isModifying) && (
           <Icon
