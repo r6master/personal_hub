@@ -76,7 +76,7 @@ module.exports = app => {
             ...step,
             attaches: step_attaches.rows.map(attach => ({
               ...attach,
-              uid: attach.resource_id
+              uid: attach.resource_id || attach.guide_id
             })),
             tasks: await Promise.all(step.tasks.map(async task => {
               const task_actions = await query.get_task_action(task.id);
@@ -128,7 +128,7 @@ module.exports = app => {
         });
       });
 
-      return res.status(201).send('Guide successfully created');
+      return res.status(201).send({ message: 'Guide successfully created' });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -159,7 +159,7 @@ module.exports = app => {
         });
       });
 
-      return res.status(200).send('Guide successfully modified');
+      return res.status(200).send({ message: 'Guide successfully modified' });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -170,7 +170,7 @@ module.exports = app => {
 
     try {
       await query.delete_guide(id);
-      return res.status(200).send('Guide successfully deleted');
+      return res.status(200).send({ message: 'Guide successfully deleted' });
     } catch (err) {
       return res.status(400).send(err);
     }

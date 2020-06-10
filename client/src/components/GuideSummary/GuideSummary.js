@@ -178,8 +178,8 @@ class GuideSummary extends Component {
                   className=''
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
-                  onLocalAttachChange={({ file }) => this.props.addGuideAttach(file)}
-                  onServerAttachChange={file => this.props.addGuideAttachFromServer(file)}
+                  onLocalAttach={({ file }) => this.props.addGuideAttach(file)}
+                  onServerAttach={file => this.props.addGuideAttachFromServer(file)}
                   onRemove={file => this.props.deleteGuideAttach(file.uid)}
                 />
                 <div className={styles.AttachContainer}>
@@ -254,7 +254,7 @@ class GuideSummary extends Component {
                   />
                 </div>
                 <div className={styles.SelectedToolsContainer}>
-                  {data.guide_tools && this.renderGuideTools(data.guide_tools)}
+                  {data.tools && this.renderGuideTools(data.tools)}
                 </div>
               </Form.Item>
             </Card>
@@ -274,8 +274,8 @@ class GuideSummary extends Component {
                   className=''
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
-                  onLocalAttachChange={({ file }) => this.props.addWarningAttach(file)}
-                  onServerAttachChange={file => this.props.addWarningAttachFromServer(file)}
+                  onLocalAttach={({ file }) => this.props.addWarningAttach(file)}
+                  onServerAttach={file => this.props.addWarningAttachFromServer(file)}
                   onRemove={file => this.props.deleteWarningAttach(file.uid)}
                 />
                 <div className={styles.AttachContainer}>

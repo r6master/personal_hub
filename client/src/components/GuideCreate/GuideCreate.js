@@ -78,9 +78,9 @@ class GuideCreate extends Component {
           company_id,
           description: '',
           is_new_local_attach: true,
-          name: attach.name,
           privacy_level: 'COMPANY',
           time_updated: new Date().toUTCString(),
+          title: attach.title,
           type: attach.type,
           updator_id: id,
           url: await getBase64Async(attach.originFileObj)
@@ -95,9 +95,9 @@ class GuideCreate extends Component {
             company_id,
             description: '',
             is_new_local_attach: true,
-            name: attach.name,
             privacy_level: 'COMPANY',
             time_updated: new Date().toUTCString(),
+            title: attach.title,
             type: attach.type,
             updator_id: id,
             url: await getBase64Async(attach.originFileObj)
@@ -110,9 +110,9 @@ class GuideCreate extends Component {
               company_id,
               description: '',
               is_new_local_attach: true,
-              name: attach.name,
               privacy_level: 'COMPANY',
               time_updated: new Date().toUTCString(),
+              title: attach.title,
               type: attach.type,
               updator_id: id,
               url: await getBase64Async(attach.originFileObj)
@@ -126,9 +126,9 @@ class GuideCreate extends Component {
           company_id,
           description: '',
           is_new_local_attach: true,
-          name: attach.name,
           privacy_level: 'COMPANY',
           time_updated: new Date().toUTCString(),
+          title: attach.title,
           type: attach.type,
           updator_id: id,
           url: await getBase64Async(attach.originFileObj)

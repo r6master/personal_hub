@@ -14,14 +14,17 @@ class Attach extends Component {
   }
 
   componentDidMount() {
-    const src = this.props.url.includes('data:') ? this.props.url : `/${this.props.url}`;
-    const type = fileType => {
-      if (fileType.includes('image')) return 'image';
-      if (fileType.includes('video')) return 'video';
-      if (fileType.includes('pdf')) return 'pdf';
-      return 'etc';
+    if (this.props.url) {
+      const src = this.props.url.includes('data:') ? this.props.url : `/${this.props.url}`;
+      const type = fileType => {
+        if (fileType.includes('image')) return 'image';
+        if (fileType.includes('pdf')) return 'pdf';
+        if (fileType.includes('procedure')) return 'model';
+        if (fileType.includes('video')) return 'video';
+        return 'etc';
+      }
+      this.setState({ src, type: type(this.props.type) });
     }
-    this.setState({ src, type: type(this.props.type) });
   }
 
   handleOnCancel() {

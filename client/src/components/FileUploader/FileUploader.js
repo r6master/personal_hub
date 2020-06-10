@@ -55,7 +55,7 @@ class FileUploader extends Component {
               beforeUpload={() => false}
               className={this.props.className}
               listType='picture'
-              onChange={this.props.onLocalAttachChange}
+              onChange={this.props.onLocalAttach}
               onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
               onRemove={this.props.onRemove}
               showUploadList={false}
@@ -81,7 +81,7 @@ class FileUploader extends Component {
         >
           <ResourceTable
             onRowClick={data => {
-              this.props.onServerAttachChange(data);
+              this.props.onServerAttach(data);
               this.onResourceListModalCancel();
             }}
           />
@@ -95,9 +95,8 @@ class FileUploader extends Component {
         >
           <GuideTable
             onRowClick={data => {
-              console.log(data)
-              // this.props.onGuideUploadChange(data);
-              // this.onGuideListModalCancel();
+              this.props.onGuideAttach(data);
+              this.onGuideListModalCancel();
             }}
           />
         </Modal>

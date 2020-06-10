@@ -123,8 +123,8 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
           attaches: [
             ...state.data.attaches,
             {
-              name: payload.file.name,
               originFileObj: payload.file,
+              title: payload.file.name,
               type: payload.file.type,
               uid: payload.file.uid,
               url: payload.preview
@@ -169,8 +169,8 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
             attaches: [
               ...state.data.warning.attaches,
               {
-                name: payload.file.name,
                 originFileObj: payload.file,
+                title: payload.file.name,
                 type: payload.file.type,
                 uid: payload.file.uid,
                 url: payload.preview
@@ -348,8 +348,9 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
               attaches: [
                 ...step.attaches,
                 {
-                  name: payload.file.name,
+
                   originFileObj: payload.file,
+                  title: payload.file.name,
                   type: payload.file.type,
                   uid: payload.file.uid,
                   url: payload.preview
@@ -385,6 +386,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
               attaches: [
                 ...step.attaches,
                 {
+                  guide_id: null,
                   resource_id: payload.file.id,
                   title: payload.file.title,
                   type: payload.file.type,
@@ -408,8 +410,13 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
               attaches: [
                 ...step.attaches,
                 {
+                  description: payload.guide.description,
                   guide_id: payload.guide.id,
-                  title: payload.guide.title
+                  resource_id: null,
+                  title: payload.guide.title,
+                  type: 'procedure',
+                  uid: payload.guide.id,
+                  url: '/icon/model.png'
                 }
               ]
             }
@@ -459,8 +466,9 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                   attaches: [
                     ...task.attaches,
                     {
-                      name: payload.file.name,
+
                       originFileObj: payload.file,
+                      title: payload.file.name,
                       type: payload.file.type,
                       uid: payload.file.uid,
                       url: payload.preview
@@ -531,11 +539,16 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
               tasks: step.tasks.map(task => task.sequence === payload.taskSequence
                 ? {
                   ...task,
-                  guide_attaches: [
-                    ...task.guide_attaches,
+                  attaches: [
+                    ...task.attaches,
                     {
+                      description: payload.guide.description,
                       guide_id: payload.guide.id,
+                      resource_id: null,
                       title: payload.guide.title,
+                      type: 'procedure',
+                      uid: payload.guide.id,
+                      url: '/icon/model.png'
                     }
                   ]
                 }

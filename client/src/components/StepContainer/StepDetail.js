@@ -11,6 +11,7 @@ import {
   addTask,
   addStepAttach,
   addStepAttachFromServer,
+  addGuideToStep,
   changeStepInput,
   deleteStepAttach,
   deleteStepGuideUpload,
@@ -81,19 +82,6 @@ class StepDetail extends Component {
     ));
   }
 
-  renderGuideAttaches(data) {
-    return data.map(({ guide_id, title }) => (
-      <div className={styles.AttachListItem} key={guide_id}>
-        <h1>{title}</h1>
-        <Icon
-          style={{ color: 'red' }}
-          type='delete'
-          onClick={() => this.props.deleteStepGuideUpload(guide_id, this.props.stepSequence)}
-        />
-      </div>
-    ));
-  }
-
   renderTaskDetail() {
     return this.props.tasks.map(({ actions, attaches, attaches_from_server, description, guide_attaches, hasAttachments, new_attaches, sequence, title, type }, index) => (
       <TaskDetail
@@ -153,8 +141,9 @@ class StepDetail extends Component {
             className='step-attachments'
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onLocalAttachChange={({ file }) => this.props.addStepAttach(file, this.props.stepSequence)}
-            onServerAttachChange={file => this.props.addStepAttachFromServer(file, this.props.stepSequence)}
+            onLocalAttach={({ file }) => this.props.addStepAttach(file, this.props.stepSequence)}
+            onServerAttach={file => this.props.addStepAttachFromServer(file, this.props.stepSequence)}
+            onGuideAttach={guide => this.props.addGuideToStep(guide, this.props.stepSequence)}
             onRemove={file => this.props.deleteStepAttach(file.uid, this.props.stepSequence)}
           />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
@@ -260,6 +249,7 @@ export default connect(
     addTask,
     addStepAttach,
     addStepAttachFromServer,
+    addGuideToStep,
     changeStepInput,
     deleteStepAttach,
     deleteStepGuideUpload,

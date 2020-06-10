@@ -230,8 +230,8 @@ const query = {
   create_task_action: (task_id, title, description, sequence) => pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4)', [task_id, title, description, sequence]),
   create_resource: (company_id, description, title, privacy_level, time_updated, type, updator_id, url) => pool.query('INSERT INTO resource (company_id, description, title, privacy_level, time_updated, type, updator_id, url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [company_id, description, title, privacy_level, time_updated, type, updator_id, url]),
   create_guide_attach: (guide_id, resource_id, title) => pool.query('INSERT INTO guide_attach (guide_id, resource_id, title) VALUES ($1, $2, $3)', [guide_id, resource_id, title]),
-  create_step_attach: (step_id, guide_id, resource_id, title) => pool.query('INSERT INTO step_attach (step_id, guide_id, resource_id, title) VALUES ($1, $2, $3, $4)', [step_id, guide_id, resource_id, title]),
-  create_task_attach: (task_id, guide_id, resource_id, title) => pool.query('INSERT INTO task_attach (task_id, guide_id, resource_id, title) VALUES ($1, $2, $3, 44)', [task_id, guide_id, resource_id, title]),
+  create_step_attach: (step_id, resource_id, title, guide_id) => pool.query('INSERT INTO step_attach (step_id, resource_id, title, guide_id) VALUES ($1, $2, $3, $4)', [step_id, resource_id, title, guide_id]),
+  create_task_attach: (task_id, resource_id, title, guide_id) => pool.query('INSERT INTO task_attach (task_id, resource_id, title, guide_id) VALUES ($1, $2, $3, $4)', [task_id, resource_id, title, guide_id]),
   create_warning: (guide_id, description) => pool.query('INSERT INTO warning (guide_id, description) VALUES ($1, $2) RETURNING *', [guide_id, description]),
   create_warning_attach: (warning_id, resource_id, title) => pool.query('INSERT INTO warning_attach (warning_id, resource_id, title) VALUES ($1, $2, $3)', [warning_id, resource_id, title]),
   delete_guide: id => pool.query('DELETE FROM guide WHERE id = $1', [id]),
@@ -378,10 +378,12 @@ const query = {
     ATT.step_id,
     CASE WHEN ATT.guide_id IS NOT NULL THEN 'procedure' ELSE RS.type END AS type,
     CASE WHEN ATT.guide_id IS NOT NULL THEN ATT.guide_id ELSE ATT.guide_id END AS guide_id,
+    CASE WHEN ATT.guide_id IS NOT NULL THEN GD.title ELSE RS.title END AS title,
+    CASE WHEN ATT.guide_id IS NOT NULL THEN 'icon/model.png' ELSE RS.url END AS url,
     CASE WHEN ATT.guide_id IS NULL THEN RS.id END AS resource_id,
-    RS.title, RS.description, RS.url, RS.thumbnail_url
+    RS.description, RS.thumbnail_url
     FROM step_attach AS ATT
-    INNER JOIN resource AS RS
+    LEFT OUTER JOIN resource AS RS
       ON ATT.resource_id = RS.id
     LEFT OUTER JOIN guide AS GD
 	    ON ATT.guide_id = GD.id
@@ -392,10 +394,12 @@ const query = {
     ATT.task_id,
     CASE WHEN ATT.guide_id IS NOT NULL THEN 'procedure' ELSE RS.type END AS type,
     CASE WHEN ATT.guide_id IS NOT NULL THEN ATT.guide_id ELSE ATT.guide_id END AS guide_id,
+    CASE WHEN ATT.guide_id IS NOT NULL THEN GD.title ELSE RS.title END AS title,
+    CASE WHEN ATT.guide_id IS NOT NULL THEN 'icon/model.png' ELSE RS.url END AS url,
 	  CASE WHEN ATT.guide_id IS NULL THEN RS.id END AS resource_id,
-    RS.title, RS.description, RS.url, RS.thumbnail_url
+    RS.description, RS.thumbnail_url
     FROM task_attach AS ATT
-    INNER JOIN resource AS RS
+    LEFT OUTER JOIN resource AS RS
       ON ATT.resource_id = RS.id
     LEFT OUTER JOIN guide AS GD
 	    ON ATT.guide_id = GD.id

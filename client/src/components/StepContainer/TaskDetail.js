@@ -12,6 +12,7 @@ import {
   addTask,
   addTaskAttach,
   addTaskAttachFromServer,
+  addGuideToTask,
   changeTaskInput,
   deleteTaskAttach,
   deleteTaskGuideUpload,
@@ -176,8 +177,9 @@ class TaskDetail extends Component {
             className='task-attachments'
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onLocalAttachChange={({ file }) => this.props.addTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
-            onServerAttachChange={file => this.props.addTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
+            onLocalAttach={({ file }) => this.props.addTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
+            onServerAttach={file => this.props.addTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
+            onGuideAttach={guide => this.props.addGuideToTask(guide, this.props.taskSequence, this.props.stepSequence)}
             onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
           />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
@@ -350,6 +352,7 @@ export default connect(
     addTask,
     addTaskAttach,
     addTaskAttachFromServer,
+    addGuideToTask,
     changeTaskInput,
     deleteTaskAttach,
     deleteTaskGuideUpload,
