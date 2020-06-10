@@ -85,7 +85,7 @@ module.exports = app => {
         })),
         tools: tools.rows.map(tool => (
           {
-            id: tool.id,
+            id: tool.tool_id,
             guide_id: tool.guide_id,
             title: tool.title,
             type: tool.tool_type ? tool.tool_type : 'Etc',

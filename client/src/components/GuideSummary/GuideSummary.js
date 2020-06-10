@@ -251,10 +251,10 @@ class GuideSummary extends Component {
                     size='small'
                     type='primary'
                     onClick={() => this.props.selectTools({
-                      url: 'image/etc/etc.png',
-                      title: '',
                       id: null,
-                      type: 'etc'
+                      title: '',
+                      type: 'etc',
+                      url: 'image/etc/etc.png'
                     })}
                   />
                 </div>
