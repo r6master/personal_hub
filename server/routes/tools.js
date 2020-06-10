@@ -11,8 +11,8 @@ module.exports = app => {
         ...type,
         tools: tools.rows.filter(({ type_id }) => type_id === type.id).map(tool => ({
           ...tool,
-          tool_type: type.title,
-          resource_url: type.resource_url
+          type: type.title,
+          url: type.resource_url
         }))
       }));
 

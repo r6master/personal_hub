@@ -13,6 +13,7 @@ import {
   deleteGuideAttach,
   deleteWarningAttach,
   deleteTools,
+  fetchTools,
   selectTools
 } from '../../actions';
 import Attach from '../Attach';
@@ -32,6 +33,10 @@ class GuideSummary extends Component {
       previewUrl: null
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
+  }
+
+  componentDidMount() {
+    this.props.fetchTools();
   }
 
   onPreviewModalCancel() {
@@ -56,11 +61,11 @@ class GuideSummary extends Component {
   renderTools() {
     return this.props.tools.data.map(({ id, title, tools }) => (
       <OptGroup key={id} label={title}>
-        {tools.map(({ id, resource_url, title, tool_type }) => (
+        {tools.map(({ id, url, title, type }) => (
           <Option
             key={title}
-            tooltype={tool_type}
-            resourceurl={resource_url}
+            tooltype={type}
+            url={url}
             value={id}
           >
             {title}
@@ -71,11 +76,11 @@ class GuideSummary extends Component {
   }
 
   renderGuideTools(tools) {
-    return tools.map(({ resource_url, title, tool_type }, index) => (
+    return tools.map(({ url, title, type }, index) => (
       <div key={index}>
-        <p>{tool_type}</p>
+        <p>{type}</p>
         <div className={styles.ToolRow}>
-          <ToolImage resource_url={resource_url} tools={tools.length} />
+          <ToolImage url={url} tools={tools.length} />
           <DebounceInput
             className={`ant-input ${styles.SelectedToolsInput}`}
             debounceTimeout={300}
@@ -225,13 +230,13 @@ class GuideSummary extends Component {
                     notFoundContent={null}
                     placeholder='Search for a tool'
                     showArrow={false}
-                    value={data.tools && data.tools.map(({ tool_id }) => tool_id)}
+                    value={data.tools && data.tools.map(({ id }) => id)}
                     onSelect={(value, option) => {
                       this.props.selectTools({
-                        resource_url: option.props.resourceurl,
+                        id: value,
                         title: option.key,
-                        tool_id: value,
-                        tool_type: option.props.tooltype
+                        type: option.props.tooltype,
+                        url: option.props.url
                       });
                     }}
                   >
@@ -246,10 +251,10 @@ class GuideSummary extends Component {
                     size='small'
                     type='primary'
                     onClick={() => this.props.selectTools({
-                      resource_url: 'image/etc/etc.png',
+                      url: 'image/etc/etc.png',
                       title: '',
-                      tool_id: null,
-                      tool_type: 'etc'
+                      id: null,
+                      type: 'etc'
                     })}
                   />
                 </div>
@@ -316,6 +321,7 @@ export default connect(
     deleteGuideAttach,
     deleteWarningAttach,
     deleteTools,
+    fetchTools,
     selectTools
   }
 )(Form.create({ name: 'guide-create' })(GuideSummary));

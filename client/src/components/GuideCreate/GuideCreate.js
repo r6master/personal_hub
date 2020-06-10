@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, notification } from 'antd';
-import { fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
@@ -24,10 +24,6 @@ class GuideCreate extends Component {
     this.onSortEnd = this.onSortEnd.bind(this);
   }
 
-  componentDidMount() {
-    this.props.fetchTools();
-  }
-
   componentWillUnmount() {
     this.props.resetGuideData();
     this.props.selectStep('', '');
@@ -41,10 +37,10 @@ class GuideCreate extends Component {
     const {
       attaches,
       description,
-      guide_tools,
       privacy_level,
       steps,
       title,
+      tools,
       type,
       warning: { attaches: warning_attach, description: warning_description }
     } = this.props.guide.data;
@@ -68,9 +64,9 @@ class GuideCreate extends Component {
     const formData = {
       company_id,
       description,
-      guide_tools,
       privacy_level,
       title,
+      tools,
       type,
       warning_description,
       attaches: await Promise.all(attaches.map(async attach => attach.originFileObj
@@ -206,6 +202,6 @@ function mapStateToProps({ current_user, guide, tools }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'guide-create' })
 )(GuideCreate);

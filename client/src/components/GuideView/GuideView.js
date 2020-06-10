@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Button, Form, Menu, Result, notification } from 'antd';
 import axios from 'axios';
-import { fetchGuideData, fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { fetchGuideData, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from '../GuideSummary';
@@ -32,7 +32,6 @@ class GuideView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentGuide = await this.props.fetchGuideData(this.props.match.params.id);
-    this.props.fetchTools();
 
     if (currentGuide.payload.id) {
       this.setState({ guideNotFound: false });
@@ -56,10 +55,10 @@ class GuideView extends Component {
     const {
       attaches,
       description,
-      guide_tools,
       privacy_level,
       steps,
       title,
+      tools,
       type,
       warning: { attaches: warning_attach, description: warning_description }
     } = this.props.guide.data;
@@ -83,9 +82,9 @@ class GuideView extends Component {
     const formData = {
       company_id,
       description,
-      guide_tools,
       privacy_level,
       title,
+      tools,
       type,
       warning_description,
       attaches: await Promise.all(attaches.map(async attach => attach.originFileObj
@@ -283,6 +282,6 @@ function mapStateToProps({ guide }) {
 export default compose(
   checkModules,
   requireAuth,
-  connect(mapStateToProps, { fetchGuideData, fetchTools, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { fetchGuideData, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

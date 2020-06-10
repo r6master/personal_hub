@@ -20,7 +20,7 @@ module.exports = app => {
       const guide_attaches = await query.get_guide_attach(req.query.id);
       const warning = await query.get_warning(req.query.id);
       const warning_attaches = await query.get_warning_attach(req.query.id);
-      const guide_tools = await query.get_guide_tool(req.query.id);
+      const tools = await query.get_guide_tool(req.query.id);
       const steps_and_tasks = await query.get_steps_and_tasks(req.query.id);
 
       const merged_steps = steps_and_tasks.rows.reduce((acc, curr) => {
@@ -61,15 +61,6 @@ module.exports = app => {
           ...attach,
           uid: attach.resource_id
         })),
-        guide_tools: guide_tools.rows.map(tool => tool.resource_url
-          ? tool
-          : {
-            guide_id: tool.guide_id,
-            title: tool.title,
-            tool_id: tool.tool_id,
-            resource_url: 'image/etc/etc.png',
-            tool_type: 'Etc'
-          }),
         steps: await Promise.all(merged_steps.map(async step => {
           const step_attaches = await query.get_step_attach(step.id);
           return {
@@ -92,6 +83,15 @@ module.exports = app => {
             }))
           };
         })),
+        tools: tools.rows.map(tool => (
+          {
+            id: tool.id,
+            guide_id: tool.guide_id,
+            title: tool.title,
+            type: tool.tool_type ? tool.tool_type : 'Etc',
+            url: tool.resource_url ? tool.resource_url : 'image/etc/etc.png'
+          }
+        )),
         warning: {
           ...warning.rows[0],
           attaches: warning_attaches.rows.map(attach => ({
@@ -115,7 +115,7 @@ module.exports = app => {
       create_attach(req.body.attaches, 'guide', new_guide.rows[0].id);
       create_attach(req.body.warning_attach, 'warning', new_warning.rows[0].id);
 
-      req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_guide.rows[0].id, tool_id, title));
+      req.body.tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(new_guide.rows[0].id, tool_id, title));
       req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, tasks, title }) => {
         const new_step = await query.create_step(new_guide.rows[0].id, title, description, sequence, expected_time);
         create_attach(attaches, 'step', new_step.rows[0].id);
@@ -146,7 +146,7 @@ module.exports = app => {
       create_attach(req.body.attaches, 'guide', req.body.id);
       create_attach(req.body.warning_attach, 'warning', req.body.warning_id);
 
-      req.body.guide_tools.forEach(async ({ tool_id, title }) => await query.create_guide_tool(req.body.id, tool_id, title));
+      req.body.tools.forEach(async ({ id, title }) => await query.create_guide_tool(req.body.id, id, title));
       req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, tasks, title }) => {
         const new_step = await query.create_step(req.body.id, title, description, sequence, expected_time);
         create_attach(attaches, 'step', new_step.rows[0].id);

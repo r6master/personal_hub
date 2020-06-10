@@ -40,8 +40,8 @@ const INITIAL_STATE = {
   data: {
     attaches: [],
     description: '',
-    guide_tools: [],
     privacy_level: 'COMPANY',
+    report_type: null,
     steps: [{
       attaches: [],
       description: '',
@@ -52,8 +52,8 @@ const INITIAL_STATE = {
       title: '',
       tasks: []
     }],
-    report_type: null,
     title: '',
+    tools: [],
     type: 'PROCEDURE',
     warning: {
       title: '',
@@ -634,8 +634,8 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          guide_tools: [
-            ...state.data.guide_tools,
+          tools: [
+            ...state.data.tools,
             payload
           ]
         },
@@ -646,7 +646,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          guide_tools: state.data.guide_tools.filter((_x, i) => i !== payload)
+          tools: state.data.tools.filter((_x, i) => i !== payload)
         },
         is_modifying_guide: true
       };
@@ -655,7 +655,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          guide_tools: state.data.guide_tools.map((tool, i) => i === payload.index
+          tools: state.data.tools.map((tool, i) => i === payload.index
             ? {
               ...tool,
               title: payload.value
