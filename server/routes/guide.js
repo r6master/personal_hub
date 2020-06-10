@@ -78,7 +78,6 @@ module.exports = app => {
               ...attach,
               uid: attach.resource_id
             })),
-            guide_attaches: [],
             tasks: await Promise.all(step.tasks.map(async task => {
               const task_actions = await query.get_task_action(task.id);
               const task_attaches = await query.get_task_attach(task.id);
@@ -88,8 +87,7 @@ module.exports = app => {
                 attaches: task_attaches.rows.map(attach => ({
                   ...attach,
                   uid: attach.resource_id
-                })),
-                guide_attaches: [],
+                }))
               };
             }))
           };

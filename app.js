@@ -30,6 +30,7 @@ require('./server/routes/guide')(app);
 require('./server/routes/module')(app);
 require('./server/routes/privacy_level')(app);
 require('./server/routes/profile_pic')(app);
+require('./server/routes/report')(app);
 require('./server/routes/scenario_auth')(app);
 require('./server/routes/tools')(app);
 require('./server/routes/user')(app);

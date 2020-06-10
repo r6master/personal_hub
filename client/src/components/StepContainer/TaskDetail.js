@@ -10,8 +10,8 @@ import Toolbar from '../Toolbar';
 import {
   addAction,
   addTask,
-  changeTaskAttach,
-  changeTaskAttachFromServer,
+  addTaskAttach,
+  addTaskAttachFromServer,
   changeTaskInput,
   deleteTaskAttach,
   deleteTaskGuideUpload,
@@ -176,8 +176,8 @@ class TaskDetail extends Component {
             className='task-attachments'
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onLocalAttachChange={({ file }) => this.props.changeTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
-            onServerAttachChange={file => this.props.changeTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
+            onLocalAttachChange={({ file }) => this.props.addTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
+            onServerAttachChange={file => this.props.addTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
             onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
           />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
@@ -190,7 +190,7 @@ class TaskDetail extends Component {
               type='danger'
               onClick={() => {
                 this.props.changeTaskInput('hasAttachments', false, this.props.taskSequence, this.props.stepSequence);
-                this.props.changeTaskAttach([], this.props.taskSequence, this.props.stepSequence);
+                this.props.addTaskAttach([], this.props.taskSequence, this.props.stepSequence);
               }}
             />
           )}
@@ -348,8 +348,8 @@ export default connect(
   {
     addAction,
     addTask,
-    changeTaskAttach,
-    changeTaskAttachFromServer,
+    addTaskAttach,
+    addTaskAttachFromServer,
     changeTaskInput,
     deleteTaskAttach,
     deleteTaskGuideUpload,

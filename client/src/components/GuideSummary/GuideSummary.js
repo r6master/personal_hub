@@ -8,8 +8,8 @@ import {
   addGuideAttach,
   addGuideAttachFromServer,
   changeToolsInput,
-  changeWarningAttach,
-  changeWarningAttachFromServer,
+  addWarningAttach,
+  addWarningAttachFromServer,
   deleteGuideAttach,
   deleteWarningAttach,
   deleteTools,
@@ -274,8 +274,8 @@ class GuideSummary extends Component {
                   className=''
                   isModifying={this.props.isModifying}
                   mode={this.props.mode}
-                  onLocalAttachChange={({ file }) => this.props.changeWarningAttach(file)}
-                  onServerAttachChange={file => this.props.changeWarningAttachFromServer(file)}
+                  onLocalAttachChange={({ file }) => this.props.addWarningAttach(file)}
+                  onServerAttachChange={file => this.props.addWarningAttachFromServer(file)}
                   onRemove={file => this.props.deleteWarningAttach(file.uid)}
                 />
                 <div className={styles.AttachContainer}>
@@ -311,8 +311,8 @@ export default connect(
     addGuideAttach,
     addGuideAttachFromServer,
     changeToolsInput,
-    changeWarningAttach,
-    changeWarningAttachFromServer,
+    addWarningAttach,
+    addWarningAttachFromServer,
     deleteGuideAttach,
     deleteWarningAttach,
     deleteTools,

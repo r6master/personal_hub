@@ -6,10 +6,10 @@ import {
   CHANGE_GUIDE_INPUT,
   CHANGE_WARNING_INPUT,
   ADD_GUIDE_ATTACH,
-  DELETE_GUIDE_ATTACH,
   ADD_GUIDE_ATTACH_FROM_SERVER,
-  CHANGE_WARNING_ATTACH,
-  CHANGE_WARNING_ATTACH_FROM_SERVER,
+  DELETE_GUIDE_ATTACH,
+  ADD_WARNING_ATTACH,
+  ADD_WARNING_ATTACH_FROM_SERVER,
   DELETE_WARNING_ATTACH,
   ADD_STEP,
   DELETE_STEP,
@@ -17,16 +17,16 @@ import {
   DELETE_TASK,
   ADD_ACTION,
   DELETE_ACTION,
-  CHANGE_STEP_ATTACH,
+  ADD_STEP_ATTACH,
+  ADD_STEP_ATTACH_FROM_SERVER,
+  ADD_GUIDE_TO_STEP,
   DELETE_STEP_ATTACH,
-  CHANGE_STEP_ATTACH_FROM_SERVER,
-  CHANGE_STEP_GUIDE_UPLOAD,
   DELETE_STEP_GUIDE_UPLOAD,
   CHANGE_STEP_INPUT,
-  CHANGE_TASK_ATTACH,
+  ADD_TASK_ATTACH,
+  ADD_TASK_ATTACH_FROM_SERVER,
+  ADD_GUIDE_TO_TASK,
   DELETE_TASK_ATTACH,
-  CHANGE_TASK_ATTACH_FROM_SERVER,
-  CHANGE_TASK_GUIDE_UPLOAD,
   DELETE_TASK_GUIDE_UPLOAD,
   CHANGE_TASK_INPUT,
   CHANGE_ACTION_INPUT,
@@ -46,7 +46,6 @@ const INITIAL_STATE = {
       attaches: [],
       description: '',
       expected_time: 0,
-      guide_attaches: [],
       hasAttachments: false,
       hasExpectedTime: false,
       sequence: 1,
@@ -160,7 +159,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_guide: true
       };
-    case CHANGE_WARNING_ATTACH:
+    case ADD_WARNING_ATTACH:
       return {
         ...state,
         data: {
@@ -192,7 +191,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
           }
         }
       };
-    case CHANGE_WARNING_ATTACH_FROM_SERVER:
+    case ADD_WARNING_ATTACH_FROM_SERVER:
       return {
         ...state,
         data: {
@@ -338,7 +337,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
-    case CHANGE_STEP_ATTACH:
+    case ADD_STEP_ATTACH:
       return {
         ...state,
         data: {
@@ -375,7 +374,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
-    case CHANGE_STEP_ATTACH_FROM_SERVER:
+    case ADD_STEP_ATTACH_FROM_SERVER:
       return {
         ...state,
         data: {
@@ -398,7 +397,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
-    case CHANGE_STEP_GUIDE_UPLOAD:
+    case ADD_GUIDE_TO_STEP:
       return {
         ...state,
         data: {
@@ -406,8 +405,8 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
           steps: state.data.steps.map(step => step.sequence === payload.sequence
             ? {
               ...step,
-              guide_attaches: [
-                ...step.guide_attaches,
+              attaches: [
+                ...step.attaches,
                 {
                   guide_id: payload.guide.id,
                   title: payload.guide.title
@@ -446,7 +445,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
-    case CHANGE_TASK_ATTACH:
+    case ADD_TASK_ATTACH:
       return {
         ...state,
         data: {
@@ -493,7 +492,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
-    case CHANGE_TASK_ATTACH_FROM_SERVER:
+    case ADD_TASK_ATTACH_FROM_SERVER:
       return {
         ...state,
         data: {
@@ -521,7 +520,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         },
         is_modifying_steps: true
       };
-    case CHANGE_TASK_GUIDE_UPLOAD:
+    case ADD_GUIDE_TO_TASK:
       return {
         ...state,
         data: {

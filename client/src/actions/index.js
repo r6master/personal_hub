@@ -228,10 +228,10 @@ export const addGuideAttachFromServer = (file, type) => ({
   }
 });
 
-export const changeWarningAttach = file => async dispatch => {
+export const addWarningAttach = file => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
-    type: types.CHANGE_WARNING_ATTACH,
+    type: types.ADD_WARNING_ATTACH,
     payload: {
       file,
       preview
@@ -244,8 +244,8 @@ export const deleteWarningAttach = uid => ({
   payload: uid
 });
 
-export const changeWarningAttachFromServer = (file, type) => ({
-  type: types.CHANGE_WARNING_ATTACH_FROM_SERVER,
+export const addWarningAttachFromServer = (file, type) => ({
+  type: types.ADD_WARNING_ATTACH_FROM_SERVER,
   payload: {
     file,
     type
@@ -296,10 +296,10 @@ export const deleteAction = (stepSequence, taskSequence, index) => ({
   }
 });
 
-export const changeStepAttach = (file, sequence) => async dispatch => {
+export const addStepAttach = (file, sequence) => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
-    type: types.CHANGE_STEP_ATTACH,
+    type: types.ADD_STEP_ATTACH,
     payload: {
       file,
       preview,
@@ -316,8 +316,8 @@ export const deleteStepAttach = (uid, sequence) => ({
   }
 });
 
-export const changeStepAttachFromServer = (file, sequence, type) => ({
-  type: types.CHANGE_STEP_ATTACH_FROM_SERVER,
+export const addStepAttachFromServer = (file, sequence, type) => ({
+  type: types.ADD_STEP_ATTACH_FROM_SERVER,
   payload: {
     file,
     sequence,
@@ -325,8 +325,8 @@ export const changeStepAttachFromServer = (file, sequence, type) => ({
   }
 });
 
-export const changeStepGuideUpload = (guide, sequence) => ({
-  type: types.CHANGE_STEP_GUIDE_UPLOAD,
+export const addGuideToStep = (guide, sequence) => ({
+  type: types.ADD_GUIDE_TO_STEP,
   payload: {
     guide,
     sequence,
@@ -350,10 +350,10 @@ export const changeStepInput = (type, value, sequence) => ({
   }
 });
 
-export const changeTaskAttach = (file, taskSequence, stepSequence) => async dispatch => {
+export const addTaskAttach = (file, taskSequence, stepSequence) => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
-    type: types.CHANGE_TASK_ATTACH,
+    type: types.ADD_TASK_ATTACH,
     payload: {
       file,
       preview,
@@ -372,8 +372,8 @@ export const deleteTaskAttach = (uid, taskSequence, stepSequence) => ({
   }
 });
 
-export const changeTaskAttachFromServer = (file, taskSequence, stepSequence, type) => ({
-  type: types.CHANGE_TASK_ATTACH_FROM_SERVER,
+export const addTaskAttachFromServer = (file, taskSequence, stepSequence, type) => ({
+  type: types.ADD_TASK_ATTACH_FROM_SERVER,
   payload: {
     file,
     type,
@@ -382,8 +382,8 @@ export const changeTaskAttachFromServer = (file, taskSequence, stepSequence, typ
   }
 });
 
-export const changeTaskGuideUpload = (guide, taskSequence, stepSequence) => ({
-  type: types.CHANGE_TASK_GUIDE_UPLOAD,
+export const addGuideToTask = (guide, taskSequence, stepSequence) => ({
+  type: types.ADD_GUIDE_TO_TASK,
   payload: {
     guide,
     taskSequence,

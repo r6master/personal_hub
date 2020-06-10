@@ -9,8 +9,8 @@ import TaskDetail from './TaskDetail';
 import Toolbar from '../Toolbar';
 import {
   addTask,
-  changeStepAttach,
-  changeStepAttachFromServer,
+  addStepAttach,
+  addStepAttachFromServer,
   changeStepInput,
   deleteStepAttach,
   deleteStepGuideUpload,
@@ -153,8 +153,8 @@ class StepDetail extends Component {
             className='step-attachments'
             isModifying={this.props.isModifying}
             mode={this.props.mode}
-            onLocalAttachChange={({ file }) => this.props.changeStepAttach(file, this.props.stepSequence)}
-            onServerAttachChange={file => this.props.changeStepAttachFromServer(file, this.props.stepSequence)}
+            onLocalAttachChange={({ file }) => this.props.addStepAttach(file, this.props.stepSequence)}
+            onServerAttachChange={file => this.props.addStepAttachFromServer(file, this.props.stepSequence)}
             onRemove={file => this.props.deleteStepAttach(file.uid, this.props.stepSequence)}
           />
           {(this.props.mode === 'CREATE' || this.props.isModifying) && (
@@ -167,7 +167,7 @@ class StepDetail extends Component {
               type='danger'
               onClick={() => {
                 this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
-                this.props.changeStepAttach([], this.props.stepSequence);
+                this.props.addStepAttach([], this.props.stepSequence);
               }}
             />
           )}
@@ -258,8 +258,8 @@ export default connect(
   mapStateToProps,
   {
     addTask,
-    changeStepAttach,
-    changeStepAttachFromServer,
+    addStepAttach,
+    addStepAttachFromServer,
     changeStepInput,
     deleteStepAttach,
     deleteStepGuideUpload,
