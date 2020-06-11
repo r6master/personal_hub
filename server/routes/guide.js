@@ -23,6 +23,19 @@ module.exports = app => {
       const tools = await query.get_guide_tool(req.query.id);
       const steps_and_tasks = await query.get_steps_and_tasks(req.query.id);
 
+      const merged_guide_detail = guide_detail.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ id }) => id === curr.id);
+        if (duplicate) {
+          duplicate.report_id.push(curr.report_id);
+          return acc;
+        } else {
+          return acc.concat({
+            ...curr,
+            report_id: [curr.report_id]
+          })
+        }
+      }, []);
+
       const merged_steps = steps_and_tasks.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ id }) => id === curr.step_id);
         if (duplicate) {
@@ -56,7 +69,7 @@ module.exports = app => {
       }, []);
 
       const data = {
-        ...guide_detail.rows[0],
+        ...merged_guide_detail[0],
         attaches: guide_attaches.rows.map(attach => ({
           ...attach,
           uid: attach.resource_id
