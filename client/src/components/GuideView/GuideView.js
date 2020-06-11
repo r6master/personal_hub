@@ -188,7 +188,6 @@ class GuideView extends Component {
         icon='edit'
         type='primary'
         shape='circle'
-        size='small'
         onClick={() => this.setState({ isModifying: true })}
       />
     );
