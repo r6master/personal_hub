@@ -56,6 +56,7 @@ class GuideView extends Component {
       attaches,
       description,
       privacy_level,
+      report_id,
       steps,
       title,
       tools,
@@ -83,6 +84,7 @@ class GuideView extends Component {
       company_id,
       description,
       privacy_level,
+      report_id,
       title,
       tools,
       type,
@@ -153,11 +155,10 @@ class GuideView extends Component {
     };
 
     try {
-      console.log(formData)
-      // await axios.put('/api/guide', formData, authorizeRequest());
-      // this.setState({ isSubmitting: false });
-      // this.onCancelModify();
-      // this.props.fetchGuideData(this.props.match.params.id);
+      await axios.put('/api/guide', formData, authorizeRequest());
+      this.setState({ isSubmitting: false });
+      this.onCancelModify();
+      this.props.fetchGuideData(this.props.match.params.id);
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });

@@ -83,61 +83,45 @@ class TaskDetail extends Component {
     ));
   }
 
-  renderActionType() {
-    return (
-      <Form.Item className={styles.FadeIn} label='Type' required>
-        <Radio.Group
-          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-          value={this.props.taskType}
-          onChange={e => this.props.changeTaskInput('type', e.target.value, this.props.taskSequence, this.props.stepSequence)}
-        >
-          <Radio value='CHECK'>Check</Radio>
-          <Radio value='RADIO'>Radio</Radio>
-          <Radio value='TEXT'>Text</Radio>
-          <Radio value='PHOTO'>Photo</Radio>
-          <Radio value='VIDEO'>Video</Radio>
-        </Radio.Group>
-      </Form.Item>
-    );
-  }
-
   renderActionItem() {
-    return this.props.actions.map(({ sequence, title }, i) => (
+    return this.props.actions.map(({ result, sequence, title }, i) => (
       <ActionItem
         {...this.props}
         actionIndex={i}
         actionSequence={sequence}
         key={sequence}
         multiple={false}
+        result={result}
         title={title}
       />
     ));
   }
 
   renderRadioActionItem() {
-    return (
-      <Radio.Group disabled>
-        {this.props.actions.map(({ sequence, title }, i) => (
-          <div className={styles.RadioContainer} key={sequence}>
-            <Radio value={sequence} />
-            <ActionItem
-              {...this.props}
-              actionIndex={i}
-              actionSequence={sequence}
-              multiple={true}
-              title={title}
-            />
-          </div>
-        ))}
-      </Radio.Group>
-    );
+    return this.props.actions.map(({ result, sequence, title }, i) => (
+      <div className={styles.RadioContainer} key={sequence}>
+        <Radio
+          disabled
+          checked={result === 'true'}
+          value={result}
+        />
+        <ActionItem
+          {...this.props}
+          actionIndex={i}
+          actionSequence={sequence}
+          multiple={true}
+          title={title}
+        />
+      </div>
+    ));
   }
 
   renderCheckActionItem() {
-    return this.props.actions.map(({ sequence, title }, i) => (
+    return this.props.actions.map(({ result, sequence, title }, i) => (
       <div className={styles.CheckContainer} key={sequence}>
         <Checkbox
           disabled
+          checked={result === 'true'}
           className={styles.ActionCheckbox}
         />
         <ActionItem

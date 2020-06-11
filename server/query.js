@@ -227,7 +227,7 @@ const query = {
   create_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level }) => pool.query('INSERT INTO guide (type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level]),
   create_step: (guide_id, title, description, sequence, expected_time) => pool.query('INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [guide_id, title, description, sequence, expected_time]),
   create_task: (step_id, type, title, description, sequence) => pool.query('INSERT INTO task (step_id, type, title, description, sequence) VALUES ($1, $2, $3, $4, $5) RETURNING *', [step_id, type, title, description, sequence]),
-  create_task_action: (task_id, title, description, sequence) => pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4)', [task_id, title, description, sequence]),
+  create_task_action: (task_id, title, description, sequence) => pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [task_id, title, description, sequence]),
   create_resource: (company_id, description, title, privacy_level, time_updated, type, updator_id, url) => pool.query('INSERT INTO resource (company_id, description, title, privacy_level, time_updated, type, updator_id, url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [company_id, description, title, privacy_level, time_updated, type, updator_id, url]),
   create_guide_attach: (guide_id, resource_id, title) => pool.query('INSERT INTO guide_attach (guide_id, resource_id, title) VALUES ($1, $2, $3)', [guide_id, resource_id, title]),
   create_step_attach: (step_id, resource_id, title, guide_id) => pool.query('INSERT INTO step_attach (step_id, resource_id, title, guide_id) VALUES ($1, $2, $3, $4)', [step_id, resource_id, title, guide_id]),
@@ -289,18 +289,21 @@ const query = {
       AND GH2.id IS NULL
     ORDER BY GD.id
   `, [domain, id]),
-  get_guide_detail: guide_id => pool.query(`
+  get_guide_detail: (guide_id, user_id) => pool.query(`
     SELECT
     GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level,
     US.first_name, US.last_name,
     GH.version, GH.time_updated,
     CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me,
-    ST.guide_time, ST.step_count
+    ST.guide_time, ST.step_count,
+    RP.id AS report_id
     FROM guide AS GD
     JOIN users AS US
       ON GD.creator_id = US.id
+    LEFT OUTER JOIN report AS RP
+      ON GD.id = RP.guide_id
     LEFT OUTER JOIN guide_assign AS GA
-      ON GD.id = GA.guide_id AND GA.receiver_id = 2 --REPLACE WITH RECEIVER USER ID
+      ON GD.id = GA.guide_id AND GA.receiver_id = $2
     LEFT OUTER JOIN guide_history AS GH
       ON GD.id = GH.guide_id
     LEFT OUTER JOIN guide_history AS GH2
@@ -314,7 +317,7 @@ const query = {
       ON GD.id = ST.guide_id
     WHERE GD.id = $1
     AND GH2.id IS NULL
-`, [guide_id]),
+`, [guide_id, user_id]),
   get_guide_attach: guide_id => pool.query(`
     SELECT 
     GD.id AS guide_id,
@@ -405,7 +408,16 @@ const query = {
 	    ON ATT.guide_id = GD.id
     WHERE ATT.task_id = $1;
   `, [task_id]),
-  get_task_action: task_id => pool.query('SELECT id, task_id, title, description, sequence FROM task_action WHERE task_id = $1', [task_id]),
+  get_task_action: task_id => pool.query(`
+    SELECT 
+      TA.id, TA.task_id, TA.title, TA.description, TA.sequence,
+      RR.result
+    FROM task_action AS TA
+    LEFT OUTER JOIN report_result AS RR
+      ON RR.action_id = TA.id
+    WHERE TA.task_id = $1
+    ORDER BY sequence
+  `, [task_id]),
   get_reports_list: (guide_id, creator_id) => pool.query(`
     SELECT
       id, time_start, time_finish, time_finish-time_start as duration

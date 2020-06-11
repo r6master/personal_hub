@@ -18,7 +18,7 @@ class StepContainer extends Component {
 
   render() {
     const { data } = this.props.guide;
-    console.log(data)
+
     return (
       <Row className={styles.StepContainer} gutter={80}>
         <Col xs={24} sm={24} md={24} lg={10} xl={10}>

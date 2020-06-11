@@ -14,15 +14,15 @@ class ActionItem extends Component {
           className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.ActionInput}`}
           debounceTimeout={300}
           onChange={e => this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence)}
-          value={this.props.title}
-          placeholder={this.props.taskType}
+          placeholder='Input action title'
+          value={this.props.title || this.props.result}
         />
         {(this.props.mode === 'CREATE' || (this.props.mode === 'VIEW' && this.props.isModifying)) && (
           <div className={styles.ActionBtns}>
             {this.props.multiple && (
               <Button
-                className={styles.ActionAddBtn}
                 ghost
+                className={styles.ActionAddBtn}
                 icon='plus'
                 shape='circle'
                 size='small'

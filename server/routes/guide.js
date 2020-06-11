@@ -16,7 +16,7 @@ module.exports = app => {
 
   app.get('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
-      const guide_detail = await query.get_guide_detail(req.query.id);
+      const guide_detail = await query.get_guide_detail(req.query.id, req.user.id);
       const guide_attaches = await query.get_guide_attach(req.query.id);
       const warning = await query.get_warning(req.query.id);
       const warning_attaches = await query.get_warning_attach(req.query.id);
@@ -122,7 +122,7 @@ module.exports = app => {
         tasks.forEach(async ({ actions, attaches, description, expected_time, sequence, title, type }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
           create_attach(attaches, 'task', new_task.rows[0].id);
-          actions.forEach(async ({ title, description, sequence }) => {
+          actions.forEach(async ({ description, sequence, title }) => {
             await query.create_task_action(new_task.rows[0].id, title, description, sequence);
           });
         });
@@ -153,8 +153,9 @@ module.exports = app => {
         tasks.forEach(async ({ actions, attaches, description, sequence, title, type }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence);
           create_attach(attaches, 'task', new_task.rows[0].id);
-          actions.forEach(async ({ title, description, sequence }) => {
-            await query.create_task_action(new_task.rows[0].id, title, description, sequence);
+          actions.forEach(async ({ description, result, sequence, title }) => {
+            const new_action = await query.create_task_action(new_task.rows[0].id, title, description, sequence);
+            req.body.report_id && await query.create_report_result(req.body.report_id, new_step.rows[0].id, new_task.rows[0].id, new_action.rows[0].id, new Date().toUTCString(), result);
           });
         });
       });
