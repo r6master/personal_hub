@@ -4,7 +4,7 @@ import { withRouter } from 'react-router-dom';
 import { AiOutlineProfile } from 'react-icons/ai';
 import { FaChartLine, FaRegBuilding } from 'react-icons/fa';
 import { FiPackage, FiUsers } from 'react-icons/fi';
-import { RiTaskLine } from 'react-icons/ri';
+import { GrTasks } from 'react-icons/gr';
 import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import SubMenu from './SubMenu';
@@ -33,7 +33,7 @@ class Sidebar extends Component {
   }
 
   renderModuleIcon() {
-    if (this.props.selected_module === 'guide') return <RiTaskLine />;
+    if (this.props.selected_module === 'guide') return <GrTasks />;
     if (this.props.selected_module === 'contents') return <FiPackage />;
     if (this.props.selected_module === 'analytics') return <FaChartLine />;
     if (this.props.selected_module === 'company') return <FaRegBuilding />;
