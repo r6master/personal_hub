@@ -31,7 +31,7 @@ module.exports = app => {
         } else {
           return acc.concat({
             ...curr,
-            report_id: [curr.report_id]
+            report_id: curr.report_id ? [curr.report_id] : null
           })
         }
       }, []);
@@ -166,9 +166,9 @@ module.exports = app => {
         tasks.forEach(async ({ actions, attaches, description, sequence, title, type }) => {
           const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence);
           create_attach(attaches, 'task', new_task.rows[0].id);
-          actions.forEach(async ({ description, result, sequence, title }) => {
+          actions.forEach(async ({ description, report_id, result, sequence, title }) => {
             const new_action = await query.create_task_action(new_task.rows[0].id, title, description, sequence);
-            req.body.report_id && await query.create_report_result(req.body.report_id, new_step.rows[0].id, new_task.rows[0].id, new_action.rows[0].id, new Date().toUTCString(), result);
+            req.body.report_id && await query.create_report_result(report_id, new_step.rows[0].id, new_task.rows[0].id, new_action.rows[0].id, new Date().toUTCString(), result);
           });
         });
       });

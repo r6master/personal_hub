@@ -411,7 +411,7 @@ const query = {
   get_task_action: task_id => pool.query(`
     SELECT 
       TA.id, TA.task_id, TA.title, TA.description, TA.sequence,
-      RR.result
+      RR.result, RR.report_id
     FROM task_action AS TA
     LEFT OUTER JOIN report_result AS RR
       ON RR.action_id = TA.id
