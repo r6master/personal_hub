@@ -10,11 +10,12 @@ class ActionItem extends Component {
     return (
       <div className={styles.ActionContainer}>
         <DebounceInput
+          disabled
           className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.ActionInput}`}
           debounceTimeout={300}
-          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
           onChange={e => this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence)}
           value={this.props.title}
+          placeholder={this.props.taskType}
         />
         {(this.props.mode === 'CREATE' || (this.props.mode === 'VIEW' && this.props.isModifying)) && (
           <div className={styles.ActionBtns}>

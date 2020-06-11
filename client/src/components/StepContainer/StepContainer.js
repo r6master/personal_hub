@@ -18,7 +18,7 @@ class StepContainer extends Component {
 
   render() {
     const { data } = this.props.guide;
-
+    console.log(data)
     return (
       <Row className={styles.StepContainer} gutter={80}>
         <Col xs={24} sm={24} md={24} lg={10} xl={10}>
@@ -44,15 +44,15 @@ class StepContainer extends Component {
           <div className={styles.StepDetailContainer}>
             {data.steps
               .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
-              .map(({ attaches, attaches_from_server, description, expected_time, guide_attaches, hasAttachments, hasExpectedTime, new_attaches, sequence, tasks, title }, index) => (
+              .map(({ attaches, attaches_from_server, description, expected_time, guide_attaches, has_attachments, has_expected_time, new_attaches, sequence, tasks, title }, index) => (
                 <StepDetail
                   attaches={attaches}
                   attachesFromServer={attaches_from_server}
                   description={description}
                   expectedTime={expected_time}
                   guideAttaches={guide_attaches}
-                  hasAttachments={hasAttachments}
-                  hasExpectedTime={hasExpectedTime}
+                  hasAttachments={has_attachments}
+                  hasExpectedTime={has_expected_time}
                   isModifying={this.props.isModifying}
                   key={sequence}
                   mode={this.props.mode}

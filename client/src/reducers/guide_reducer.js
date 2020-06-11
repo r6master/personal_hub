@@ -48,8 +48,8 @@ const INITIAL_STATE = {
       attaches: [],
       description: '',
       expected_time: 0,
-      hasAttachments: false,
-      hasExpectedTime: false,
+      has_attachments: false,
+      has_expected_time: false,
       sequence: 1,
       title: '',
       tasks: []
@@ -225,8 +225,8 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
               attaches: [],
               description: '',
               expected_time: 0,
-              hasAttachments: false,
-              hasExpectedTime: false,
+              has_attachments: false,
+              has_expected_time: false,
               sequence: payload + 2,
               title: '',
               tasks: []
@@ -262,7 +262,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                   actions: [],
                   attaches: [],
                   description: '',
-                  hasAttachments: false,
+                  has_attachments: false,
                   sequence: payload.taskSequence + 1,
                   title: '',
                   type: 'NONE'

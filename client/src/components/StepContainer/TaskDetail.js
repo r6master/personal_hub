@@ -116,10 +116,7 @@ class TaskDetail extends Component {
 
   renderRadioActionItem() {
     return (
-      <Radio.Group
-        disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-        onChange={e => console.log(`Selected sequence: ${e.target.value}. Step sequence is ${this.props.stepSequence} and task sequence is ${this.props.taskSequence}`)}
-      >
+      <Radio.Group disabled>
         {this.props.actions.map(({ sequence, title }, i) => (
           <div className={styles.RadioContainer} key={sequence}>
             <Radio value={sequence} />
@@ -140,9 +137,8 @@ class TaskDetail extends Component {
     return this.props.actions.map(({ sequence, title }, i) => (
       <div className={styles.CheckContainer} key={sequence}>
         <Checkbox
+          disabled
           className={styles.ActionCheckbox}
-          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-          onChange={e => console.log(sequence, e.target.checked)}
         />
         <ActionItem
           {...this.props}
@@ -178,7 +174,7 @@ class TaskDetail extends Component {
               size='small'
               type='danger'
               onClick={() => {
-                this.props.changeTaskInput('hasAttachments', false, this.props.taskSequence, this.props.stepSequence);
+                this.props.changeTaskInput('has_attachments', false, this.props.taskSequence, this.props.stepSequence);
                 this.props.deleteAllTaskAttach(this.props.taskSequence, this.props.stepSequence);
               }}
             />
@@ -220,7 +216,7 @@ class TaskDetail extends Component {
         icon: 'paper-clip',
         onClick: e => {
           e.stopPropagation();
-          this.props.changeTaskInput('hasAttachments', true, this.props.taskSequence, this.props.stepSequence);
+          this.props.changeTaskInput('has_attachments', true, this.props.taskSequence, this.props.stepSequence);
         },
       },
       {
@@ -266,6 +262,15 @@ class TaskDetail extends Component {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
           this.props.changeTaskInput('type', 'VIDEO', this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+      {
+        disabled: this.props.taskType !== 'NONE',
+        icon: 'barcode',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
+          this.props.changeTaskInput('type', 'BARCODE', this.props.taskSequence, this.props.stepSequence);
         },
       },
     ];

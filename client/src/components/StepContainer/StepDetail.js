@@ -83,7 +83,7 @@ class StepDetail extends Component {
   }
 
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attaches, attaches_from_server, description, guide_attaches, hasAttachments, new_attaches, sequence, title, type }, index) => (
+    return this.props.tasks.map(({ actions, attaches, attaches_from_server, description, guide_attaches, has_attachments, new_attaches, sequence, title, type }, index) => (
       <TaskDetail
         {...this.props}
         actions={actions}
@@ -91,7 +91,7 @@ class StepDetail extends Component {
         attachesFromServer={attaches_from_server}
         description={description}
         guideAttaches={guide_attaches}
-        hasAttachments={hasAttachments}
+        hasAttachments={has_attachments}
         key={sequence}
         newAttaches={new_attaches}
         taskSequence={sequence}
@@ -124,7 +124,7 @@ class StepDetail extends Component {
             size='small'
             type='danger'
             onClick={() => {
-              this.props.changeStepInput('hasExpectedTime', false, this.props.stepSequence);
+              this.props.changeStepInput('has_expected_time', false, this.props.stepSequence);
               this.props.changeStepInput('expected_time', 0, this.props.stepSequence)
             }}
           />
@@ -155,7 +155,7 @@ class StepDetail extends Component {
               size='small'
               type='danger'
               onClick={() => {
-                this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
+                this.props.changeStepInput('has_attachments', false, this.props.stepSequence);
                 this.props.deleteAllStepAttach(this.props.stepSequence);
               }}
             />
@@ -173,12 +173,12 @@ class StepDetail extends Component {
       {
         disabled: this.props.hasExpectedTime || this.props.expectedTime > 0,
         icon: 'clock-circle',
-        onClick: () => this.props.changeStepInput('hasExpectedTime', true, this.props.stepSequence)
+        onClick: () => this.props.changeStepInput('has_expected_time', true, this.props.stepSequence)
       },
       {
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         icon: 'paper-clip',
-        onClick: () => this.props.changeStepInput('hasAttachments', true, this.props.stepSequence)
+        onClick: () => this.props.changeStepInput('has_attachments', true, this.props.stepSequence)
       },
       {
         disabled: this.props.tasks.length > 0,

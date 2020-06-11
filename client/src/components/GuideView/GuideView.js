@@ -153,10 +153,11 @@ class GuideView extends Component {
     };
 
     try {
-      await axios.put('/api/guide', formData, authorizeRequest());
-      this.setState({ isSubmitting: false });
-      this.onCancelModify();
-      this.props.fetchGuideData(this.props.match.params.id);
+      console.log(formData)
+      // await axios.put('/api/guide', formData, authorizeRequest());
+      // this.setState({ isSubmitting: false });
+      // this.onCancelModify();
+      // this.props.fetchGuideData(this.props.match.params.id);
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });

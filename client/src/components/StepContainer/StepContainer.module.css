@@ -48,6 +48,7 @@
 
 .ActionBtns, .CheckContainer, .RadioContainer {
   display: flex;
+  margin-left: 0.5em;
 }
 
 .AttachListItem {
