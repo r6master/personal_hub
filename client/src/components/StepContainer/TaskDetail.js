@@ -14,8 +14,8 @@ import {
   addTaskAttachFromServer,
   addGuideToTask,
   changeTaskInput,
+  deleteAllTaskAttach,
   deleteTaskAttach,
-  deleteTaskGuideUpload,
   deleteTask,
   selectTask,
   selectToolbar
@@ -83,19 +83,6 @@ class TaskDetail extends Component {
     ));
   }
 
-  renderGuideAttaches(data) {
-    return data.map(({ guide_id, title }) => (
-      <div className={styles.AttachListItem} key={guide_id}>
-        <h1>{title}</h1>
-        <Icon
-          style={{ color: 'red' }}
-          type='delete'
-          onClick={() => this.props.deleteTaskGuideUpload(guide_id, this.props.taskSequence, this.props.stepSequence)}
-        />
-      </div>
-    ));
-  }
-
   renderActionType() {
     return (
       <Form.Item className={styles.FadeIn} label='Type' required>
@@ -131,11 +118,11 @@ class TaskDetail extends Component {
     return (
       <Radio.Group
         disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-        onChange={e => console.log(e.target.value, this.props.taskSequence)}
+        onChange={e => console.log(`Selected sequence: ${e.target.value}. Step sequence is ${this.props.stepSequence} and task sequence is ${this.props.taskSequence}`)}
       >
         {this.props.actions.map(({ sequence, title }, i) => (
-          <div className={styles.RadioContainer} key={i}>
-            <Radio value={title} />
+          <div className={styles.RadioContainer} key={sequence}>
+            <Radio value={sequence} />
             <ActionItem
               {...this.props}
               actionIndex={i}
@@ -151,7 +138,7 @@ class TaskDetail extends Component {
 
   renderCheckActionItem() {
     return this.props.actions.map(({ sequence, title }, i) => (
-      <div className={styles.CheckContainer} key={i}>
+      <div className={styles.CheckContainer} key={sequence}>
         <Checkbox
           className={styles.ActionCheckbox}
           disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
@@ -192,7 +179,7 @@ class TaskDetail extends Component {
               type='danger'
               onClick={() => {
                 this.props.changeTaskInput('hasAttachments', false, this.props.taskSequence, this.props.stepSequence);
-                this.props.addTaskAttach([], this.props.taskSequence, this.props.stepSequence);
+                this.props.deleteAllTaskAttach(this.props.taskSequence, this.props.stepSequence);
               }}
             />
           )}
@@ -354,8 +341,8 @@ export default connect(
     addTaskAttachFromServer,
     addGuideToTask,
     changeTaskInput,
+    deleteAllTaskAttach,
     deleteTaskAttach,
-    deleteTaskGuideUpload,
     deleteTask,
     selectTask,
     selectToolbar

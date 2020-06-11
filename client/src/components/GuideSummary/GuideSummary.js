@@ -230,7 +230,6 @@ class GuideSummary extends Component {
                     notFoundContent={null}
                     placeholder='Search for a tool'
                     showArrow={false}
-                    value={data.tools && data.tools.map(({ id }) => id)}
                     onSelect={(value, option) => {
                       this.props.selectTools({
                         id: value,

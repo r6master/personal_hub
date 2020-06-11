@@ -20,12 +20,14 @@ import {
   ADD_STEP_ATTACH,
   ADD_STEP_ATTACH_FROM_SERVER,
   ADD_GUIDE_TO_STEP,
+  DELETE_ALL_STEP_ATTACH,
   DELETE_STEP_ATTACH,
   DELETE_STEP_GUIDE_UPLOAD,
   CHANGE_STEP_INPUT,
   ADD_TASK_ATTACH,
   ADD_TASK_ATTACH_FROM_SERVER,
   ADD_GUIDE_TO_TASK,
+  DELETE_ALL_TASK_ATTACH,
   DELETE_TASK_ATTACH,
   DELETE_TASK_GUIDE_UPLOAD,
   CHANGE_TASK_INPUT,
@@ -221,12 +223,10 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
             ...state.data.steps.slice(0, payload + 1),
             {
               attaches: [],
-              attaches_from_server: [],
               description: '',
               expected_time: 0,
               hasAttachments: false,
               hasExpectedTime: false,
-              new_attaches: [],
               sequence: payload + 2,
               title: '',
               tasks: []
@@ -261,10 +261,8 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                 {
                   actions: [],
                   attaches: [],
-                  attaches_from_server: [],
                   description: '',
                   hasAttachments: false,
-                  new_attaches: [],
                   sequence: payload.taskSequence + 1,
                   title: '',
                   type: 'NONE'
@@ -370,6 +368,20 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
             ? {
               ...step,
               attaches: step.attaches.filter(attach => attach.uid !== payload.uid)
+            }
+            : step)
+        },
+        is_modifying_steps: true
+      };
+    case DELETE_ALL_STEP_ATTACH:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step => step.sequence === payload
+            ? {
+              ...step,
+              attaches: []
             }
             : step)
         },
@@ -493,6 +505,25 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ? {
                   ...task,
                   attaches: task.attaches.filter(attach => attach.uid !== payload.uid)
+                }
+                : task)
+            }
+            : step)
+        },
+        is_modifying_steps: true
+      };
+    case DELETE_ALL_TASK_ATTACH:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step => step.sequence === payload.stepSequence
+            ? {
+              ...step,
+              tasks: step.tasks.map(task => task.sequence === payload.taskSequence
+                ? {
+                  ...task,
+                  attaches: []
                 }
                 : task)
             }

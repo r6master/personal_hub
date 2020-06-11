@@ -13,8 +13,8 @@ import {
   addStepAttachFromServer,
   addGuideToStep,
   changeStepInput,
+  deleteAllStepAttach,
   deleteStepAttach,
-  deleteStepGuideUpload,
   selectStep,
   selectTask,
   selectToolbar
@@ -156,7 +156,7 @@ class StepDetail extends Component {
               type='danger'
               onClick={() => {
                 this.props.changeStepInput('hasAttachments', false, this.props.stepSequence);
-                this.props.addStepAttach([], this.props.stepSequence);
+                this.props.deleteAllStepAttach(this.props.stepSequence);
               }}
             />
           )}
@@ -251,8 +251,8 @@ export default connect(
     addStepAttachFromServer,
     addGuideToStep,
     changeStepInput,
+    deleteAllStepAttach,
     deleteStepAttach,
-    deleteStepGuideUpload,
     selectStep,
     selectTask,
     selectToolbar

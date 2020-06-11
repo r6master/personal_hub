@@ -308,6 +308,11 @@ export const addStepAttach = (file, sequence) => async dispatch => {
   });
 };
 
+export const deleteAllStepAttach = sequence => ({
+  type: types.DELETE_ALL_STEP_ATTACH,
+  payload: sequence
+});
+
 export const deleteStepAttach = (uid, sequence) => ({
   type: types.DELETE_STEP_ATTACH,
   payload: {
@@ -362,6 +367,14 @@ export const addTaskAttach = (file, taskSequence, stepSequence) => async dispatc
     }
   });
 };
+
+export const deleteAllTaskAttach = (taskSequence, stepSequence) => ({
+  type: types.DELETE_ALL_TASK_ATTACH,
+  payload: {
+    taskSequence,
+    stepSequence
+  }
+});
 
 export const deleteTaskAttach = (uid, taskSequence, stepSequence) => ({
   type: types.DELETE_TASK_ATTACH,
