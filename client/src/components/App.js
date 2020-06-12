@@ -17,6 +17,7 @@ const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
+const ReportList = lazy(() => import('./ReportList'));
 const ResourcesList = lazy(() => import('./ResourceList'));
 // const ResourceModify = lazy(() => import('./ResourceList/ResourceModify'));
 const Users = lazy(() => import('./Users'));
@@ -82,6 +83,11 @@ class App extends Component {
                   exact
                   path='/guide/view/:id'
                   render={props => <GuideView {...props} />}
+                />
+                <Route
+                  exact
+                  path='/guide/reports'
+                  render={props => <ReportList {...props} />}
                 />
                 <Route
                   exact

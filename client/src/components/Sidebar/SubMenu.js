@@ -14,10 +14,16 @@ class SubMenu extends Component {
           <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
         <Menu.Item key='/guide/create'>
-          <Link to='/guide/create'>Guide Create</Link>
+          <Link to='/guide/create'>Create Guide</Link>
         </Menu.Item>
         <Menu.Item key='/guide/assign'>
-          <Link to='/guide/assign'>Guide Assign</Link>
+          <Link to='/guide/assign'>Assign Guide</Link>
+        </Menu.Item>
+        <Menu.Item key='/guide/my'>
+          <Link to='/guide/my'>My Guide</Link>
+        </Menu.Item>
+        <Menu.Item key='/guide/reports'>
+          <Link to='/guide/reports'>Reports List</Link>
         </Menu.Item>
       </Menu>
     );
