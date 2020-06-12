@@ -78,7 +78,7 @@ class ResourceDetailCard extends Component {
   }
 
   renderDefaultMessage() {
-    return <h1>Please select a row for detail</h1>;
+    return <p>Select a row for detail</p>;
   }
 
   renderResourceDetail(data) {
@@ -162,7 +162,7 @@ class ResourceDetailCard extends Component {
     );
   }
 
-  renderButtons() {
+  renderBtns() {
     return (
       <div>
         {!this.state.isModifying && (
@@ -197,7 +197,7 @@ class ResourceDetailCard extends Component {
         <Card
           bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
-          extra={this.renderButtons()}
+          extra={this.renderBtns()}
           title={'Detail'}
         >
           {is_fetching && this.renderLoading()}

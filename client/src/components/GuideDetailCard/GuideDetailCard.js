@@ -26,7 +26,7 @@ class GuideDetailCard extends Component {
     this.setState({ deleteGuideModalVisible: false });
   }
 
-  renderActions() {
+  renderBtns() {
     return (
       <div>
         <Button
@@ -49,61 +49,49 @@ class GuideDetailCard extends Component {
     );
   }
 
-  renderSelectedGuideData() {
-    const { data, is_fetching } = this.props.guide;
+  renderLoading() {
+    return (
+      <Loader
+        delay={1000}
+        height='100%'
+        tip=''
+      />
+    );
+  }
 
-    if (is_fetching) {
-      return (
-        <Card
-          bodyStyle={{ height: '25vh' }}
-          className={styles.DetailCard}
-          title='Detail'
-        >
-          <Loader
-            delay={1000}
-            height='100%'
-            tip=''
-          />
-        </Card>
-      );
-    }
+  renderDefaultMessage() {
+    return <p>Select a row for detail</p>;
+  }
 
-    if (!data || !data.title) {
-      return (
-        <Card
-          bodyStyle={{ height: '25vh' }}
-          className={styles.DetailCard}
-          title='Detail'
-        >
-          <Typography>Select an item for detail</Typography>
-        </Card>
-      );
-    }
-
-    if (data) {
-      return (
-        <Card
-          bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
-          className={styles.DetailCard}
-          extra={this.renderActions()}
-          title='Detail'
-        >
-          <Typography>Title: {data.title}</Typography>
-          <Typography>Description: {data.description || 'N/A'}</Typography>
-          <Typography>Type: {data.type}</Typography>
-          <Typography>Creator: {data.first_name} {data.last_name}</Typography>
-          <Typography>Version: {data.version || 'N/A'}</Typography>
-          <Typography>Time Created: {data.time_created}</Typography>
-          <Typography>Time Updated: {data.updated || 'N/A'}</Typography>
-        </Card>
-      );
-    }
+  renderGuideDetail(data) {
+    return (
+      <>
+        <Typography>Title: {data.title}</Typography>
+        <Typography>Description: {data.description || 'N/A'}</Typography>
+        <Typography>Type: {data.type}</Typography>
+        <Typography>Creator: {data.first_name} {data.last_name}</Typography>
+        <Typography>Version: {data.version || 'N/A'}</Typography>
+        <Typography>Time Created: {data.time_created}</Typography>
+        <Typography>Time Updated: {data.updated || 'N/A'}</Typography>
+      </>
+    );
   }
 
   render() {
+    const { data, is_fetching } = this.props.guide;
+
     return (
       <>
-        {this.renderSelectedGuideData()}
+        <Card
+          bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
+          className={styles.DetailCard}
+          extra={this.renderBtns()}
+          title='Detail'
+        >
+          {is_fetching && this.renderLoading()}
+          {(!is_fetching && !data.id) && this.renderDefaultMessage()}
+          {(!is_fetching && data.id) && this.renderGuideDetail(data)}
+        </Card>
         <DeleteGuideModal
           visible={this.state.deleteGuideModalVisible}
           onOk={this.handleOnOk}
