@@ -41,10 +41,6 @@ class GuideTable extends Component {
           }),
           search: true
         }}
-        onChangePage={() => {
-          this.onRowSelect(null);
-          this.props.resetGuideData();
-        }}
         onRowClick={(_e, data) => {
           this.onRowSelect(data.tableData.id);
           this.props.onRowClick(data);

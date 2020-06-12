@@ -35,7 +35,6 @@ const columns = [
 
 class GuideList extends Component {
   componentDidMount() {
-    this.props.resetGuideData();
     this.props.fetchGuideList();
   }
 

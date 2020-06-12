@@ -30,7 +30,6 @@ const columns = [
 
 class ReportList extends Component {
   componentDidMount() {
-    this.props.resetGuideData();
     this.props.fetchReportList();
   }
 

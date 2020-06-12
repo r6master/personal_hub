@@ -21,8 +21,8 @@ class ResourceDetailCard extends Component {
       isModifying: false
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
-    this.onOk = this.onOk.bind(this);
-    this.onCancel = this.onCancel.bind(this);
+    this.handleOnOk = this.handleOnOk.bind(this);
+    this.handleOnCancel = this.handleOnCancel.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -58,12 +58,12 @@ class ResourceDetailCard extends Component {
     });
   }
 
-  onOk() {
+  handleOnOk() {
     this.setState({ deleteContentModalVisible: false });
     this.props.resetResourceData();
   }
 
-  onCancel() {
+  handleOnCancel() {
     this.setState({ deleteContentModalVisible: false });
   }
 
@@ -198,7 +198,7 @@ class ResourceDetailCard extends Component {
           bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           extra={this.renderBtns()}
-          title={'Detail'}
+          title='Detail'
         >
           {is_fetching && this.renderLoading()}
           {(!is_fetching && Object.entries(data).length === 0) && this.renderDefaultMessage()}
@@ -206,8 +206,8 @@ class ResourceDetailCard extends Component {
         </Card>
         <DeleteContentModal
           visible={this.state.deleteContentModalVisible}
-          onOk={this.onOk}
-          onCancel={this.onCancel}
+          onOk={this.handleOnOk}
+          onCancel={this.handleOnCancel}
         />
       </>
     );

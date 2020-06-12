@@ -86,11 +86,7 @@ class ResourceTable extends Component {
           columns={columns}
           data={this.props.resources.data}
           isLoading={this.props.resources.is_fetching}
-          localization={{
-            toolbar: {
-              searchPlaceholder: 'Resource Name'
-            }
-          }}
+          localization={{ toolbar: { searchPlaceholder: 'Resource Name' } }}
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
@@ -103,10 +99,6 @@ class ResourceTable extends Component {
               borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
             }),
             search: true
-          }}
-          onChangePage={() => {
-            this.onRowSelect(null);
-            this.props.resetResourceData();
           }}
           onRowClick={(_e, data) => {
             this.onRowSelect(data.tableData.id);
