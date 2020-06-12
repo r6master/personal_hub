@@ -17,6 +17,12 @@ class GuideTable extends Component {
     this.onRowSelect = this.onRowSelect.bind(this);
   }
 
+  componentDidUpdate(prevProps) {
+    if (prevProps.guide.data.id && !this.props.guide.data.id) {
+      this.onRowSelect(null);
+    }
+  }
+
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }
@@ -52,4 +58,10 @@ class GuideTable extends Component {
   }
 }
 
-export default compose(checkModules, requireAuth, connect(null, { resetGuideData }))(GuideTable);
+function mapStateToProps({ guide }) {
+  return {
+    guide
+  };
+};
+
+export default compose(checkModules, requireAuth, connect(mapStateToProps, { resetGuideData }))(GuideTable);

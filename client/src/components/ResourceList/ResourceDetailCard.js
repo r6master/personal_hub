@@ -197,7 +197,7 @@ class ResourceDetailCard extends Component {
         <Card
           bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
-          extra={this.renderBtns()}
+          extra={(!is_fetching && data.id) && this.renderBtns()}
           title='Detail'
         >
           {is_fetching && this.renderLoading()}

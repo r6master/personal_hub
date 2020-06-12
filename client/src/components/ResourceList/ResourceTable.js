@@ -58,6 +58,12 @@ class ResourceTable extends Component {
     this.props.fetchResourceList('model');
   }
 
+  componentDidUpdate(prevProps) {
+    if (Object.entries(prevProps.resource.data).length > 0 && Object.entries(this.props.resource.data).length === 0) {
+      this.onRowSelect(null);
+    }
+  }
+
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }
@@ -117,8 +123,9 @@ class ResourceTable extends Component {
   }
 }
 
-const mapStateToProps = ({ resources }) => {
+const mapStateToProps = ({ resource, resources }) => {
   return {
+    resource,
     resources
   };
 };
