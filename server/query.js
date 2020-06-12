@@ -295,13 +295,10 @@ const query = {
     US.first_name, US.last_name,
     GH.version, GH.time_updated,
     CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me,
-    ST.guide_time, ST.step_count,
-    RP.id AS report_id
+    ST.guide_time, ST.step_count
     FROM guide AS GD
     JOIN users AS US
       ON GD.creator_id = US.id
-    LEFT OUTER JOIN report AS RP
-      ON GD.id = RP.guide_id
     LEFT OUTER JOIN guide_assign AS GA
       ON GD.id = GA.guide_id AND GA.receiver_id = $2
     LEFT OUTER JOIN guide_history AS GH

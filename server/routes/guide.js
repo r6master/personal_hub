@@ -23,19 +23,6 @@ module.exports = app => {
       const tools = await query.get_guide_tool(req.query.id);
       const steps_and_tasks = await query.get_steps_and_tasks(req.query.id);
 
-      const merged_guide_detail = guide_detail.rows.reduce((acc, curr) => {
-        const duplicate = acc.find(({ id }) => id === curr.id);
-        if (duplicate) {
-          duplicate.report_id.push(curr.report_id);
-          return acc;
-        } else {
-          return acc.concat({
-            ...curr,
-            report_id: curr.report_id ? [curr.report_id] : null
-          })
-        }
-      }, []);
-
       const merged_steps = steps_and_tasks.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ id }) => id === curr.step_id);
         if (duplicate) {
@@ -69,7 +56,7 @@ module.exports = app => {
       }, []);
 
       const data = {
-        ...merged_guide_detail[0],
+        ...guide_detail.rows[0],
         attaches: guide_attaches.rows.map(attach => ({
           ...attach,
           uid: attach.resource_id
@@ -168,7 +155,7 @@ module.exports = app => {
           create_attach(attaches, 'task', new_task.rows[0].id);
           actions.forEach(async ({ description, report_id, result, sequence, title }) => {
             const new_action = await query.create_task_action(new_task.rows[0].id, title, description, sequence);
-            req.body.report_id && await query.create_report_result(report_id, new_step.rows[0].id, new_task.rows[0].id, new_action.rows[0].id, new Date().toUTCString(), result);
+            report_id && await query.create_report_result(report_id, new_step.rows[0].id, new_task.rows[0].id, new_action.rows[0].id, new Date().toUTCString(), result);
           });
         });
       });
