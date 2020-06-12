@@ -98,7 +98,8 @@ export const fetchUsersList = () => async dispatch => {
 };
 
 export const selectModule = url => {
-  const module = url.split('/')[1];
+  let module = url.split('/')[1];
+  if (module === 'report') module = 'guide';
   localStorage.setItem('module', module);
   return {
     type: types.SELECT_MODULE,
@@ -487,3 +488,13 @@ export const selectToolbar = type => ({
   type: types.SELECT_TOOLBAR,
   payload: type
 });
+
+export const fetchReportList = () => async dispatch => {
+  dispatch({ type: types.FETCH_REPORT_LIST_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/report_by_user`, authorizeRequest());
+    dispatch({ type: types.FETCH_REPORT_LIST_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: err });
+  }
+}

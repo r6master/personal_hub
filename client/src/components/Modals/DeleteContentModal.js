@@ -13,7 +13,7 @@ class DeleteContentModal extends Component {
   };
 
   render() {
-    const { resource_data: { data }, visible, onOk, onCancel } = this.props;
+    const { resource: { data }, visible, onOk, onCancel } = this.props;
 
     if (data) {
       return (
@@ -68,9 +68,9 @@ class DeleteContentModal extends Component {
   }
 }
 
-function mapStateToProps({ resource_data }) {
+function mapStateToProps({ resource }) {
   return {
-    resource_data
+    resource
   };
 }
 

@@ -12,12 +12,13 @@ const Company = lazy(() => import('./Company'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 // const ContentModify = lazy(() => import('./ContentModify'));
 const GroupData = lazy(() => import('./GroupData'));
-const GuideList = lazy(() => import('./GuideList'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
+const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ReportList = lazy(() => import('./ReportList'));
+const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
 // const ResourceModify = lazy(() => import('./ResourceList/ResourceModify'));
 const Users = lazy(() => import('./Users'));
@@ -82,12 +83,17 @@ class App extends Component {
                 <Route
                   exact
                   path='/guide/view/:id'
-                  render={props => <GuideView {...props} />}
+                  render={props => <GuideView {...props} isReport={false} />}
                 />
                 <Route
                   exact
-                  path='/guide/reports'
+                  path='/report/list'
                   render={props => <ReportList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/report/view/:id'
+                  render={props => <ReportView {...props} />}
                 />
                 <Route
                   exact

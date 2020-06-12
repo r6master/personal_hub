@@ -199,6 +199,7 @@ class GuideView extends Component {
         useDragHandle
         distance={2}
         isModifying={this.state.isModifying}
+        isReport={this.props.isReport}
         lockAxis='y'
         onSortEnd={this.onSortEnd}
         mode='VIEW'
@@ -242,7 +243,7 @@ class GuideView extends Component {
             <Menu.Item key='summary'>Summary</Menu.Item>
             <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
           </Menu>
-          {!this.state.isModifying && this.renderModifyBtn()}
+          {!this.state.isModifying && !this.props.isReport && this.renderModifyBtn()}
           {this.state.isModifying && (
             <>
               <Button

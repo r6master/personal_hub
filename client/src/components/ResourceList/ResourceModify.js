@@ -40,7 +40,7 @@ class ResourceModify extends Component {
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
-      const { resource_data: { data } } = this.props;
+      const { resource: { data } } = this.props;
       const { id } = data;
       const formData = {
         ...value,
@@ -64,7 +64,7 @@ class ResourceModify extends Component {
   }
 
   render() {
-    const { data, is_fetching } = this.props.resource_data;
+    const { data, is_fetching } = this.props.resource;
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
     const { id } = this.props.match.params;
 
@@ -138,9 +138,9 @@ class ResourceModify extends Component {
   }
 }
 
-function mapStateToProps({ resource_data }) {
+function mapStateToProps({ resource }) {
   return {
-    resource_data
+    resource
   };
 }
 

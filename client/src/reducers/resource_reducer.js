@@ -1,32 +1,34 @@
-import { FETCH_RESOURCE_LIST_REQUEST, FETCH_RESOURCE_LIST_SUCCESS, FETCH_RESOURCE_LIST_FAIL } from '../actions/types';
+import { FETCH_RESOURCE_DATA_REQUEST, FETCH_RESOURCE_DATA_SUCCESS, FETCH_RESOURCE_DATA_FAIL, RESET_RESOURCE_DATA } from '../actions/types';
 
 const INITIAL_STATE = {
-  data: [],
+  data: {},
   is_fetching: false,
   error_msg: null
 };
 
 function resourceReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
-    case FETCH_RESOURCE_LIST_REQUEST:
+    case FETCH_RESOURCE_DATA_REQUEST:
       return {
         ...state,
         is_fetching: payload
       };
-    case FETCH_RESOURCE_LIST_SUCCESS:
+    case FETCH_RESOURCE_DATA_SUCCESS:
       return {
         ...state,
         data: payload,
         is_fetching: false,
         error_msg: null
       };
-    case FETCH_RESOURCE_LIST_FAIL:
+    case FETCH_RESOURCE_DATA_FAIL:
       return {
         ...state,
-        data: [],
+        data: {},
         is_fetching: false,
         error_msg: payload
       };
+    case RESET_RESOURCE_DATA:
+      return INITIAL_STATE;
     default:
       return state;
   };

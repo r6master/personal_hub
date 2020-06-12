@@ -83,22 +83,23 @@ class StepDetail extends Component {
   }
 
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attaches, attaches_from_server, description, guide_attaches, has_attachments, new_attaches, sequence, title, type }, index) => (
+    return this.props.tasks.map(({ actions, attaches, description, has_attachments, sequence, title, type }, index) => (
       <TaskDetail
-        {...this.props}
         actions={actions}
         attaches={attaches}
-        attachesFromServer={attaches_from_server}
         description={description}
-        guideAttaches={guide_attaches}
         hasAttachments={has_attachments}
+        isModifying={this.props.isModifying}
+        isReport={this.props.isReport}
         key={sequence}
-        newAttaches={new_attaches}
-        taskSequence={sequence}
+        mode={this.props.mode}
+        stepIndex={this.props.stepIndex}
+        stepSequence={this.props.stepSequence}
         tasks={this.props.tasks}
         taskIndex={index}
-        title={title}
+        taskSequence={sequence}
         taskType={type}
+        title={title}
       />
     ));
   }

@@ -7,11 +7,12 @@ import fileDataReducer from './file_data_reducer';
 import fileListReducer from './file_list_reducer';
 import groupLevelReducer from './group_level_reducer';
 import guideReducer from './guide_reducer';
-import guideListReducer from './guide_list_reducer';
+import guidesReducer from './guides_reducer';
 import openedMenuReducer from './opened_menu_reducer';
 import modulesReducer from './modules_reducer';
+import reportsReducer from './reports_reducer';
+import resourcesReducer from './resources_reducer';
 import resourceReducer from './resource_reducer';
-import resourceDataReducer from './resource_data_reducer';
 import selectedModuleReducer from './selected_module_reducer';
 import selectedStepReducer from './selected_step_reducer';
 import selectedTaskReducer from './selected_task_reducer';
@@ -28,11 +29,12 @@ const rootReducer = combineReducers({
   file_list: fileListReducer,
   group_level: groupLevelReducer,
   guide: guideReducer,
-  guide_list: guideListReducer,
+  guides: guidesReducer,
   modules: modulesReducer,
   opened_menu: openedMenuReducer,
-  resource_data: resourceDataReducer,
-  resources: resourceReducer,
+  reports: reportsReducer,
+  resource: resourceReducer,
+  resources: resourcesReducer,
   selected_module: selectedModuleReducer,
   selected_step: selectedStepReducer,
   selected_task: selectedTaskReducer,

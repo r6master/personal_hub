@@ -1,4 +1,4 @@
-import { FETCH_GUIDE_LIST_REQUEST, FETCH_GUIDE_LIST_SUCCESS, FETCH_GUIDE_LIST_FAIL } from '../actions/types';
+import { FETCH_REPORT_LIST_REQUEST, FETCH_REPORT_LIST_SUCCESS, FETCH_REPORT_LIST_FAIL } from '../actions/types';
 
 const INITIAL_STATE = {
   is_fetching: false,
@@ -6,21 +6,21 @@ const INITIAL_STATE = {
   error_msg: null
 };
 
-function guideListReducer(state = INITIAL_STATE, { type, payload }) {
+function reportsReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
-    case FETCH_GUIDE_LIST_REQUEST:
+    case FETCH_REPORT_LIST_REQUEST:
       return {
         ...state,
         is_fetching: payload
       };
-    case FETCH_GUIDE_LIST_SUCCESS:
+    case FETCH_REPORT_LIST_SUCCESS:
       return {
         ...state,
         is_fetching: false,
         data: payload,
         error_msg: null
       };
-    case FETCH_GUIDE_LIST_FAIL:
+    case FETCH_REPORT_LIST_FAIL:
       return {
         ...state,
         is_fetching: false,
@@ -32,4 +32,4 @@ function guideListReducer(state = INITIAL_STATE, { type, payload }) {
   }
 }
 
-export default guideListReducer;
+export default reportsReducer;

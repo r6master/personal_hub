@@ -2,43 +2,11 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Icon } from 'antd';
-import { fetchGuideList, fetchGuideData, resetGuideData } from '../../actions';
+import { resetGuideData } from '../../actions';
 import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 
 const style = { 'marginTop': '1em', 'marginBottom': '2em' };
-const columns = [
-  {
-    title: 'ID',
-    field: 'id',
-    searchable: false
-  },
-  {
-    title: 'Title',
-    field: 'title'
-  },
-  {
-    title: 'Description',
-    field: 'description',
-    searchable: false
-  },
-  {
-    title: 'Creator',
-    field: 'first_name',
-    searchable: false
-  },
-  {
-    title: 'Type',
-    field: 'type',
-    searchable: false
-  },
-  {
-    title: 'Privacy Level',
-    field: 'privacy_level',
-    searchable: false
-  }
-];
 
 class GuideTable extends Component {
   constructor(props) {
@@ -49,10 +17,6 @@ class GuideTable extends Component {
     this.onRowSelect = this.onRowSelect.bind(this);
   }
 
-  componentDidMount() {
-    this.props.fetchGuideList();
-  }
-
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }
@@ -60,14 +24,10 @@ class GuideTable extends Component {
   render() {
     return (
       <MaterialTable
-        columns={columns}
-        data={this.props.guide_list.data}
-        isLoading={this.props.guide_list.is_fetching}
-        localization={{
-          toolbar: {
-            searchPlaceholder: 'Guide Name'
-          }
-        }}
+        columns={this.props.columns}
+        data={this.props.data}
+        isLoading={this.props.isLoading}
+        localization={{ toolbar: { searchPlaceholder: 'Search' } }}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
@@ -90,16 +50,10 @@ class GuideTable extends Component {
           this.props.onRowClick(data);
         }}
         style={style}
-        title={<h1><Icon type='file' /> List of Guides</h1>}
+        title={null}
       />
     );
   }
 }
 
-function mapStateToProps({ guide_list }) {
-  return {
-    guide_list
-  }
-}
-
-export default compose(checkModules, requireAuth, connect(mapStateToProps, { fetchGuideList, fetchGuideData, resetGuideData }))(GuideTable);
+export default compose(checkModules, requireAuth, connect(null, { resetGuideData }))(GuideTable);

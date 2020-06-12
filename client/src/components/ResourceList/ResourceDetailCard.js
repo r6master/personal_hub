@@ -26,7 +26,7 @@ class ResourceDetailCard extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.resource_data.data !== this.props.resource_data.data) {
+    if (prevProps.resource.data !== this.props.resource.data) {
       this.setState({ isModifying: false });
     }
   }
@@ -34,7 +34,7 @@ class ResourceDetailCard extends Component {
   onFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
-      const { resource_data: { data } } = this.props;
+      const { resource: { data } } = this.props;
       const { id } = data;
       const formData = {
         ...value,
@@ -47,8 +47,8 @@ class ResourceDetailCard extends Component {
           this.setState({ isSubmitting: true });
           await axios.put('/api/resource', formData, authorizeRequest());
           this.setState({ isModifying: false, isSubmitting: false });
-          this.props.fetchResourceList(this.props.resource_data.data.type);
-          this.props.fetchResourceData(this.props.resource_data.data.id);
+          this.props.fetchResourceList(this.props.resource.data.type);
+          this.props.fetchResourceData(this.props.resource.data.id);
           message.success('Resource successfully updated');
         } catch (err) {
           this.setState({ isModifying: false, isSubmitting: false });
@@ -150,7 +150,7 @@ class ResourceDetailCard extends Component {
                 icon='close'
                 onClick={() => {
                   this.setState({ isModifying: false });
-                  this.props.fetchResourceData(this.props.resource_data.data.id);
+                  this.props.fetchResourceData(this.props.resource.data.id);
                 }}
               >
                 Cancel
@@ -190,7 +190,7 @@ class ResourceDetailCard extends Component {
   }
 
   render() {
-    const { data, is_fetching } = this.props.resource_data;
+    const { data, is_fetching } = this.props.resource;
 
     return (
       <>
@@ -214,9 +214,9 @@ class ResourceDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ resource_data }) {
+function mapStateToProps({ resource }) {
   return {
-    resource_data
+    resource
   };
 };
 

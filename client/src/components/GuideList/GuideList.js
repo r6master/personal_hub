@@ -3,12 +3,40 @@ import { connect } from 'react-redux';
 import { Row, Col } from 'antd';
 import GuideTable from '../GuideTable';
 import GuideDetailCard from '../GuideDetailCard';
-import { fetchGuideData, resetGuideData } from '../../actions';
+import { fetchGuideData, fetchGuideList, resetGuideData } from '../../actions';
 import styles from './GuideList.module.css';
+
+const columns = [
+  {
+    title: 'Title',
+    field: 'title'
+  },
+  {
+    title: 'Description',
+    field: 'description',
+    searchable: false
+  },
+  {
+    title: 'Creator',
+    field: 'first_name',
+    searchable: false
+  },
+  {
+    title: 'Type',
+    field: 'type',
+    searchable: false
+  },
+  {
+    title: 'Privacy Level',
+    field: 'privacy_level',
+    searchable: false
+  }
+];
 
 class GuideList extends Component {
   componentDidMount() {
     this.props.resetGuideData();
+    this.props.fetchGuideList();
   }
 
   componentWillUnmount() {
@@ -19,14 +47,26 @@ class GuideList extends Component {
     return (
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
-          <GuideTable onRowClick={data => this.props.fetchGuideData(data.id)} />
+          <GuideTable
+            columns={columns}
+            data={this.props.guides.data}
+            isLoading={this.props.guides.is_fetching}
+            onRowClick={data => this.props.fetchGuideData(data.id)}
+          />
         </Col>
         <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.GuideDetailCard}>
-          <GuideDetailCard />
+          <GuideDetailCard onViewClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)} />
         </Col>
       </Row>
     );
   }
 }
 
-export default connect(null, { fetchGuideData, resetGuideData })(GuideList);
+function mapStateToProps({ guide, guides }) {
+  return {
+    guide,
+    guides
+  };
+};
+
+export default connect(mapStateToProps, { fetchGuideData, fetchGuideList, resetGuideData })(GuideList);

@@ -34,7 +34,7 @@ class GuideDetailCard extends Component {
           shape='circle'
           size='small'
           type='primary'
-          onClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)}
+          onClick={this.props.onViewClick}
         />
         <Divider type='vertical' />
         <Button
@@ -57,7 +57,7 @@ class GuideDetailCard extends Component {
         <Card
           bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
-          title={'Guide Detail'}
+          title='Detail'
         >
           <Loader
             delay={1000}
@@ -73,9 +73,9 @@ class GuideDetailCard extends Component {
         <Card
           bodyStyle={{ height: '25vh' }}
           className={styles.DetailCard}
-          title={'Guide Detail'}
+          title='Detail'
         >
-          <Typography>Please select a guide for detail</Typography>
+          <Typography>Select an item for detail</Typography>
         </Card>
       );
     }
@@ -86,7 +86,7 @@ class GuideDetailCard extends Component {
           bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
           extra={this.renderActions()}
-          title={'Guide Detail'}
+          title='Detail'
         >
           <Typography>Title: {data.title}</Typography>
           <Typography>Description: {data.description || 'N/A'}</Typography>
