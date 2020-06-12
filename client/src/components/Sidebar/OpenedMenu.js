@@ -31,13 +31,13 @@ class OpenedMenu extends Component {
           key='guide'
           onClick={() => this.onMenuItemClick('/guide/list')}
         >
-          <span>Guide Manager</span>
+          <span>Guide</span>
         </Menu.Item>
         <Menu.Item
           key='contents'
           onClick={() => this.onMenuItemClick('/contents/list')}
         >
-          <span>Content Manager</span>
+          <span>Content</span>
         </Menu.Item>
         <Menu.Item
           key='analytics'
@@ -57,6 +57,18 @@ class OpenedMenu extends Component {
           onClick={() => this.onMenuItemClick('/company/list')}
         >
           <span>Company</span>
+        </Menu.Item>
+        <Menu.Item
+          key='group'
+          onClick={() => this.onMenuItemClick('/group/list')}
+        >
+          <span>Group</span>
+        </Menu.Item>
+        <Menu.Item
+          key='product'
+          onClick={() => this.onMenuItemClick('/product/list')}
+        >
+          <span>Product</span>
         </Menu.Item>
         <Menu.Item
           key='user'
