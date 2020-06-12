@@ -9,7 +9,7 @@ import 'antd/dist/custom.css'
 import './index.css';
 
 const composeEnhancer = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
-const savedModule = localStorage.getItem('module');
+const savedModule = localStorage.getItem('module') || 'guide';
 
 const store = createStore(
   rootReducer,

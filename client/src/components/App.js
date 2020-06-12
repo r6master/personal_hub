@@ -50,6 +50,11 @@ class App extends Component {
                     }
                   }}
                 />
+                <Route
+                  exact
+                  path='/company/list'
+                  render={props => <Company {...props} />}
+                />
                 {/* <Route
                   exact
                   path='/contents/scenarios'
@@ -94,11 +99,6 @@ class App extends Component {
                   exact
                   path='/report/view/:id'
                   render={props => <ReportView {...props} />}
-                />
-                <Route
-                  exact
-                  path='/setting/company'
-                  render={props => <Company {...props} />}
                 />
                 <Route
                   exact

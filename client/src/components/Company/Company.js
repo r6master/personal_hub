@@ -1,25 +1,22 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Divider, message, Popconfirm, Icon, Row, Col } from 'antd';
+import { Button, Divider, message, Popconfirm, Icon } from 'antd';
 import MaterialTable from 'material-table';
-import { fetchCompanyList, fetchCompanyModules, fetchUsersList } from '../../actions';
+import { fetchCompanyList } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
-import ManagersTable from './ManagersTable';
-import ModulesTable from './ModulesTable';
-import styles from './Company.module.css';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import ModifyCompanyModal from '../Modals/ModifyCompanyModal';
+import CompanySearchFilter from '../CompanySearchFilter';
+import styles from './Company.module.css';
 
 class Company extends Component {
   constructor(props) {
     super(props);
     this.state = {
       addModalVisible: false,
-      isFetchingManagers: false,
       isFetchingModules: false,
-      managersData: [],
       modifyCompanyData: [],
       modulesData: [],
       modifyModalVisible: false,
@@ -31,8 +28,6 @@ class Company extends Component {
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
     this.handleAddModalOk = this.handleAddModalOk.bind(this);
     this.handleAddCompanySuccess = this.handleAddCompanySuccess.bind(this);
-    this.handleManagerAdd = this.handleManagerAdd.bind(this);
-    this.handleManagerDelete = this.handleManagerDelete.bind(this);
     this.handleModifyModalCancel = this.handleModifyModalCancel.bind(this);
     this.handleModifyModalOk = this.handleModifyModalOk.bind(this);
     this.handleModulesChange = this.handleModulesChange.bind(this);
@@ -41,39 +36,7 @@ class Company extends Component {
 
   async componentDidMount() {
     const companyData = await this.props.fetchCompanyList();
-    this.props.fetchUsersList();
-    this.fetchManagers(companyData.payload[0].id);
-    this.fetchModules(companyData.payload[0].id);
     this.setState({ selectedCompanyId: companyData.payload[0].id });
-  }
-
-  async fetchManagers(company_id) {
-    this.setState({ isFetchingManagers: true });
-    const managersData = await axios.get(`/api/managers?id=${company_id}`, authorizeRequest());
-    this.setState({
-      isFetchingManagers: false,
-      managersData: managersData.data
-    });
-  }
-
-  async fetchModules(company_id) {
-    this.setState({ isFetchingModules: true });
-    const modulesData = await axios.get(`/api/module?id=${company_id}`, authorizeRequest());
-    this.setState({
-      isFetchingModules: false,
-      modulesData: modulesData.data,
-      selectedModules: modulesData.data.map(({ module_id }) => module_id)
-    });
-  }
-
-  handleManagerAdd(data) {
-    this.props.fetchUsersList();
-    this.setState({ managersData: [...this.state.managersData, data] });
-  }
-
-  handleManagerDelete(id) {
-    this.props.fetchUsersList();
-    this.setState({ managersData: this.state.managersData.filter(manager => manager.id !== id) });
   }
 
   handleModulesChange(selectedModules) {
@@ -95,8 +58,6 @@ class Company extends Component {
       selectedCompanyId: companyData.payload[lastIndex].id,
       selectedRow: lastIndex
     });
-    this.fetchManagers(companyData.payload[lastIndex].id);
-    this.fetchModules(companyData.payload[lastIndex].id);
   }
 
   handleModifyModalOk() {
@@ -111,7 +72,7 @@ class Company extends Component {
     this.setState({ saveBtnDisabled: false });
   }
 
-  renderTables() {
+  renderCompanyTable() {
     const { data, is_fetching } = this.props.company_list;
     const columns = [
       {
@@ -123,12 +84,12 @@ class Company extends Component {
         field: 'name'
       },
       {
-        title: 'Domain',
-        field: 'domain'
-      },
-      {
         title: 'Description',
         field: 'description'
+      },
+      {
+        title: 'Domain',
+        field: 'domain'
       },
       {
         title: '',
@@ -164,8 +125,6 @@ class Company extends Component {
                     try {
                       await axios.delete(`/api/company?id=${data.id}`, authorizeRequest());
                       const companyData = await this.props.fetchCompanyList();
-                      this.fetchManagers(companyData.payload[0].id);
-                      this.fetchModules(companyData.payload[0].id);
                       this.setState({ selectedCompanyId: companyData.payload[0].id, selectedRow: 0 });
                       return message.info(`${data.name} has been deleted successfully`);
                     } catch (err) {
@@ -210,8 +169,8 @@ class Company extends Component {
             options={{
               draggable: false,
               headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-              maxBodyHeight: '35vh',
-              minBodyHeight: '35vh',
+              maxBodyHeight: '60vh',
+              minBodyHeight: '60vh',
               paginationType: 'stepped',
               rowStyle: rowData => ({
                 backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
@@ -220,11 +179,8 @@ class Company extends Component {
               }),
               search: false
             }}
-            onChangePage={() => this.setState({ managersData: [], selectedCompanyId: null, selectedRow: null, selectedModules: [] })}
+            onChangePage={() => this.setState({ selectedCompanyId: null, selectedRow: null, selectedModules: [] })}
             onRowClick={(_e, { id, tableData }) => {
-              this.props.fetchUsersList();
-              this.fetchManagers(id);
-              this.fetchModules(id);
               this.setState({
                 saveBtnDisabled: true,
                 selectedCompanyId: id,
@@ -232,31 +188,8 @@ class Company extends Component {
               });
             }}
             style={style}
-            title={<h1><Icon type='cluster' /> List of Companies</h1>}
+            title={null}
           />
-          <Row gutter={24}>
-            <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-              <h4>Modules</h4>
-              <ModulesTable
-                disabled={this.state.saveBtnDisabled}
-                isLoading={this.state.isFetchingModules}
-                onModulesChange={this.handleModulesChange}
-                onSaveBtn={this.handleSaveBtn}
-                selectedCompanyId={this.state.selectedCompanyId}
-                selectedModules={this.state.selectedModules}
-              />
-            </Col>
-            <Col xs={24} sm={24} md={24} lg={14} xl={14}>
-              <h4>Managers</h4>
-              <ManagersTable
-                isLoading={this.state.isFetchingManagers}
-                managersData={this.state.managersData}
-                onManagerDelete={this.handleManagerDelete}
-                onManagerAdd={this.handleManagerAdd}
-                selectedCompanyId={this.state.selectedCompanyId}
-              />
-            </Col>
-          </Row>
         </>
       );
     }
@@ -267,7 +200,8 @@ class Company extends Component {
   render() {
     return (
       <div className={styles.Container}>
-        {this.renderTables()}
+        <CompanySearchFilter />
+        {this.renderCompanyTable()}
         <AddCompanyModal
           onCancel={this.handleAddModalCancel}
           onOk={this.handleAddModalOk}
@@ -293,4 +227,4 @@ function mapStateToProps({ company_list, users }) {
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyList, fetchCompanyModules, fetchUsersList })(Company));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyList })(Company));
