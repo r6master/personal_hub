@@ -290,11 +290,11 @@ class GroupSetup extends Component {
   }
 
   renderCompanyInputField() {
-    const { company_list, current_user } = this.props;
+    const { companies, current_user } = this.props;
     return (
       <Form.Item label='Company'>
         {this.props.form.getFieldDecorator('company_id', {
-          initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
+          initialValue: companies.data[0] && !current_user.data.company_name ? companies.data[0].name : current_user.data.company_name
         })(
           <Select
             showSearch
@@ -307,7 +307,7 @@ class GroupSetup extends Component {
               this.setState({ selectedCompanyId: company_id });
             }}
           >
-            {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+            {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
         )}
       </Form.Item>
@@ -350,9 +350,9 @@ class GroupSetup extends Component {
   }
 }
 
-function mapStateToProps({ company_list, current_user, company_group, group_level }) {
+function mapStateToProps({ companies, current_user, company_group, group_level }) {
   return {
-    company_list,
+    companies,
     current_user,
     company_group,
     group_level

@@ -1,6 +1,7 @@
 import { combineReducers } from 'redux';
 import companyGroupReducer from './company_group_reducer';
 import companyReducer from './company_reducer';
+import companiesReducer from './companies_reducer';
 import currentUserReducer from './current_user_reducer';
 import dimmerReducer from './dimmer_reducer';
 import fileDataReducer from './file_data_reducer';
@@ -22,7 +23,8 @@ import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
   company_group: companyGroupReducer,
-  company_list: companyReducer,
+  company: companyReducer,
+  companies: companiesReducer,
   current_user: currentUserReducer,
   dimmer: dimmerReducer,
   file_data: fileDataReducer,

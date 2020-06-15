@@ -73,7 +73,7 @@ class Company extends Component {
   }
 
   renderCompanyTable() {
-    const { data, is_fetching } = this.props.company_list;
+    const { data, is_fetching } = this.props.companies;
     const columns = [
       {
         title: 'ID',
@@ -220,9 +220,9 @@ class Company extends Component {
   }
 }
 
-function mapStateToProps({ company_list, users }) {
+function mapStateToProps({ companies, users }) {
   return {
-    company_list,
+    companies,
     users
   };
 };

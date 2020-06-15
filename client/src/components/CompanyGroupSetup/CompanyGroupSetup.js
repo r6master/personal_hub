@@ -56,25 +56,25 @@ class CompanyGroupSetup extends Component {
   };
 
   renderCompanyInputField(getFieldDecorator) {
-    const { company_list, current_user } = this.props;
+    const { companies, current_user } = this.props;
     return (
       <Form.Item label='Company'>
         {getFieldDecorator('company_id', {
           rules: [{ required: true, message: 'Please select a company!' }],
-          initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
+          initialValue: companies.data[0] && !current_user.data.company_name ? companies.data[0].name : current_user.data.company_name
         })(
           <Select
             showSearch
             className={styles.Input}
             notFoundContent={null}
-            loading={this.props.company_list.is_fetching}
+            loading={this.props.companies.is_fetching}
             filterOption={(input, option) => option.key.includes(input.toLowerCase())}
             onSelect={value => {
               this.props.fetchCompanyGroup(value);
               this.setState({ selectedCompanyId: value });
             }}
           >
-            {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+            {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
         )}
       </Form.Item>
@@ -150,10 +150,10 @@ class CompanyGroupSetup extends Component {
   }
 }
 
-function mapStateToProps({ company_group, company_list, current_user }) {
+function mapStateToProps({ company_group, companies, current_user }) {
   return {
     company_group,
-    company_list,
+    companies,
     current_user
   };
 }

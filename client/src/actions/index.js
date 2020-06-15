@@ -498,3 +498,8 @@ export const fetchReportList = () => async dispatch => {
     dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: err });
   }
 }
+
+export const selectCompanyFromList = id => ({
+  type: types.SELECT_COMPANY_FROM_LIST,
+  payload: id
+});

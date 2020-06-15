@@ -47,11 +47,11 @@ class Users extends Component {
   }
 
   renderCompanyInputField() {
-    const { company_list, current_user } = this.props;
+    const { companies, current_user } = this.props;
     return (
       <Form.Item label='Company'>
         {this.props.form.getFieldDecorator('company_id', {
-          initialValue: company_list.data[0] && !current_user.data.company_name ? company_list.data[0].name : current_user.data.company_name
+          initialValue: companies.data[0] && !current_user.data.company_name ? companies.data[0].name : current_user.data.company_name
         })(
           <Select
             className={styles.CompanySelect}
@@ -69,7 +69,7 @@ class Users extends Component {
               this.setState({ isFetching: false });
             }}
           >
-            {this.props.company_list.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+            {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
         )}
       </Form.Item>
@@ -257,11 +257,11 @@ class Users extends Component {
   }
 }
 
-function mapStateToProps({ users, current_user, company_list, company_group }) {
+function mapStateToProps({ users, current_user, companies, company_group }) {
   return {
     users,
     current_user,
-    company_list,
+    companies,
     company_group
   };
 };
