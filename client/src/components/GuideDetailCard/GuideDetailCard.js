@@ -19,6 +19,7 @@ class GuideDetailCard extends Component {
 
   handleOnOk() {
     this.setState({ deleteGuideModalVisible: false });
+    this.props.onSelectedRowReset();
     this.props.resetGuideData();
   }
 

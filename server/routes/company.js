@@ -44,6 +44,7 @@ module.exports = app => {
       await query.modify_company(company_id, name, domain, description);
       return res.status(200).send('Company info has been modified');
     } catch (err) {
+      console.log(err)
       return res.status(400).send(err);
     }
   });

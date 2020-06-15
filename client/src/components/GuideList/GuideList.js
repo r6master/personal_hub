@@ -34,12 +34,24 @@ const columns = [
 ];
 
 class GuideList extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      selectedRow: null
+    };
+    this.onSelectedRowReset = this.onSelectedRowReset.bind(this);
+  }
+
   componentDidMount() {
     this.props.fetchGuideList();
   }
 
   componentWillUnmount() {
     this.props.resetGuideData();
+  }
+
+  onSelectedRowReset() {
+    this.setState({ selectedRow: null });
   }
 
   render() {
@@ -50,11 +62,18 @@ class GuideList extends Component {
             columns={columns}
             data={this.props.guides.data}
             isLoading={this.props.guides.is_fetching}
-            onRowClick={data => this.props.fetchGuideData(data.id)}
+            onRowClick={data => {
+              this.setState({ selectedRow: data.tableData.id });
+              this.props.fetchGuideData(data.id);
+            }}
+            selectedRow={this.state.selectedRow}
           />
         </Col>
         <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.GuideDetailCard}>
-          <GuideDetailCard onViewClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)} />
+          <GuideDetailCard
+            onViewClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)}
+            onSelectedRowReset={this.onSelectedRowReset}
+          />
         </Col>
       </Row>
     );

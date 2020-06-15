@@ -7,7 +7,6 @@ const { Option } = Select;
 
 class CompanySearchFilter extends Component {
   render() {
-    console.log(this.props.companies)
     return (
       <Select
         showSearch

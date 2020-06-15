@@ -8,7 +8,7 @@ import AppLayout from './AppLayout';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
 // const ContentList = lazy(() => import('./ContentList'));
-const Company = lazy(() => import('./Company'));
+const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 // const ContentModify = lazy(() => import('./ContentModify'));
 const GroupData = lazy(() => import('./GroupData'));
@@ -53,7 +53,7 @@ class App extends Component {
                 <Route
                   exact
                   path='/company/list'
-                  render={props => <Company {...props} />}
+                  render={props => <CompanyList {...props} />}
                 />
                 {/* <Route
                   exact
