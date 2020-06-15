@@ -1,12 +1,12 @@
-import { SELECT_COMPANY_FROM_LIST } from '../actions/types';
+import { FILTER_COMPANY_FROM_LIST } from '../actions/types';
 
 const INITIAL_STATE = {
-  id: null
+  id: '__ALL__'
 };
 
 const companyReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
-    case SELECT_COMPANY_FROM_LIST:
+    case FILTER_COMPANY_FROM_LIST:
       return {
         ...state,
         id: payload

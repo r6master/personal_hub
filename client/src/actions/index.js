@@ -499,7 +499,7 @@ export const fetchReportList = () => async dispatch => {
   }
 }
 
-export const selectCompanyFromList = id => ({
-  type: types.SELECT_COMPANY_FROM_LIST,
+export const filterCompanyFromList = id => ({
+  type: types.FILTER_COMPANY_FROM_LIST,
   payload: id
 });

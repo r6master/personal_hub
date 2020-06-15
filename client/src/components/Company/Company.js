@@ -164,7 +164,7 @@ class Company extends Component {
               }
             ]}
             columns={columns}
-            data={data}
+            data={this.props.company.id === '__ALL__' ? data : data.filter(({ id }) => id === this.props.company.id)}
             isLoading={is_fetching}
             options={{
               draggable: false,
@@ -220,8 +220,9 @@ class Company extends Component {
   }
 }
 
-function mapStateToProps({ companies, users }) {
+function mapStateToProps({ company, companies, users }) {
   return {
+    company,
     companies,
     users
   };

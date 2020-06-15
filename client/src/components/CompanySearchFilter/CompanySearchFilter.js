@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Select } from 'antd'
-import { selectCompanyFromList } from '../../actions';
+import { filterCompanyFromList } from '../../actions';
 
 const { Option } = Select;
 
@@ -11,12 +11,13 @@ class CompanySearchFilter extends Component {
     return (
       <Select
         showSearch
+        defaultValue='__ALL__'
         filterOption={(value, option) => option.key.toLowerCase().includes(value)}
         notFoundContent={null}
         placeholder='Search for a company'
         showArrow
         style={{ width: '30%' }}
-        onSelect={id => this.props.selectCompanyFromList(id)}
+        onSelect={id => this.props.filterCompanyFromList(id)}
       >
         <Option key='__ALL__' value='__ALL__'>All</Option>
         {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
@@ -31,4 +32,4 @@ function mapStateToProps({ companies }) {
   };
 };
 
-export default connect(mapStateToProps, { selectCompanyFromList })(CompanySearchFilter);
+export default connect(mapStateToProps, { filterCompanyFromList })(CompanySearchFilter);
