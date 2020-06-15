@@ -28,6 +28,7 @@ require('./server/routes/files')(app);
 require('./server/routes/group_level')(app);
 require('./server/routes/guide')(app);
 require('./server/routes/module')(app);
+require('./server/routes/my')(app);
 require('./server/routes/privacy_level')(app);
 require('./server/routes/profile_pic')(app);
 require('./server/routes/report')(app);

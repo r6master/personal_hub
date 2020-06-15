@@ -289,6 +289,78 @@ const query = {
       AND GH2.id IS NULL
     ORDER BY GD.id
   `, [domain, id]),
+  get_my_guides_list: user_id => pool.query(`
+    SELECT 
+    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+    GH.version, GH.time_updated
+    FROM guide AS GD
+    JOIN company AS CP
+      ON GD.company_id = CP.id
+    JOIN users AS US
+      ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH2.guide_id
+      AND GH.time_updated < GH2.time_updated
+    WHERE GD.id in (
+        SELECT guide_id
+        FROM guide_favorite
+        WHERE user_id = $1
+        
+        UNION
+        
+        SELECT guide_id
+        FROM guide_assign
+        WHERE receiver_id = $1
+      )
+      AND GH2.id IS NULL
+    ORDER BY GD.id
+  `, [user_id]),
+  get_favorite_guides_list: user_id => pool.query(`
+    SELECT 
+    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+    GH.version, GH.time_updated
+    FROM guide AS GD
+    JOIN company AS CP
+      ON GD.company_id = CP.id
+    JOIN users AS US
+      ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH2.guide_id
+      AND GH.time_updated < GH2.time_updated
+    WHERE GD.id in (
+        SELECT guide_id
+        FROM guide_favorite
+        WHERE user_id = $1
+      )
+      AND GH2.id IS NULL
+    ORDER BY GD.id
+  `, [user_id]),
+  get_assigned_guides_list: user_id => pool.query(`
+    SELECT 
+    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+    GH.version, GH.time_updated
+    FROM guide AS GD
+    JOIN company AS CP
+      ON GD.company_id = CP.id
+    JOIN users AS US
+      ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH2.guide_id
+      AND GH.time_updated < GH2.time_updated
+    WHERE GD.id in (
+        SELECT guide_id
+        FROM guide_assign
+        WHERE receiver_id = $1
+      )
+      AND GH2.id IS NULL
+    ORDER BY GD.id
+  `, [user_id]),
   get_guide_detail: (guide_id, user_id) => pool.query(`
     SELECT
     GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level,
@@ -446,7 +518,8 @@ const query = {
     ORDER BY RR.step_id, RR.task_id, RR.action_id
   `, [report_id]),
   create_report: (guide_id, creator_id, time_start, time_finish) => pool.query('INSERT INTO report (guide_id, creator_id, time_start, time_finish) VALUES ($1, $2, $3, $4) RETURNING *', [guide_id, creator_id, time_start, time_finish]),
-  create_report_result: (report_id, step_id, task_id, action_id, time_input, result) => pool.query('INSERT INTO report_result (report_id, step_id, task_id, action_id, time_input, result) VALUES ($1, $2, $3, $4, $5, $6)', [report_id, step_id, task_id, action_id, time_input, result])
+  create_report_result: (report_id, step_id, task_id, action_id, time_input, result) => pool.query('INSERT INTO report_result (report_id, step_id, task_id, action_id, time_input, result) VALUES ($1, $2, $3, $4, $5, $6)', [report_id, step_id, task_id, action_id, time_input, result]),
+  create_favorite_guide: (guide_id, user_id) => pool.query('INSERT INTO guide_favorite (guide_id, user_id) VALUES ($1, $2)', [guide_id, user_id])
 };
 
 module.exports = query;
