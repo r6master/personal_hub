@@ -5,7 +5,7 @@ import requireAdmin from '../../utils/requireAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanySearchFilter from '../CompanySearchFilter';
 import CompanyDetailCard from './CompanyDetailCard';
-import GuideTable from '../GuideTable';
+import DataTable from '../DataTable';
 import { fetchCompanyData, fetchCompanyList } from '../../actions';
 import styles from './CompanyList.module.css';
 
@@ -28,12 +28,10 @@ class CompanyList extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      addModalVisible: false,
-      selectedRow: null
+      addModalVisible: false
     };
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
     this.handleAddModalOk = this.handleAddModalOk.bind(this);
-    this.handleAddCompanySuccess = this.handleAddCompanySuccess.bind(this);
   }
 
   async componentDidMount() {
@@ -48,37 +46,30 @@ class CompanyList extends Component {
     this.setState({ addModalVisible: false });
   }
 
-  async handleAddCompanySuccess() {
-    await this.props.fetchCompanyList();
-  }
-
   render() {
     return (
       <>
         <CompanySearchFilter />
         <Row gutter={24}>
           <Col xl={16} lg={16} md={16} sm={12} xs={24}>
-            <GuideTable
+            <DataTable
               actions={[
                 {
                   icon: 'add',
                   iconProps: { color: 'primary' },
-                  tooltip: 'Add Company',
+                  tooltip: 'Add company',
                   isFreeAction: true,
                   onClick: () => this.setState({ addModalVisible: true })
                 }
               ]}
               columns={columns}
               data={this.props.selected_company === '__ALL__' ? this.props.companies.data : this.props.companies.data.filter(({ id }) => id === this.props.selected_company)}
-              onRowClick={data => {
-                this.props.fetchCompanyData(data.id);
-                this.setState({ selectedRow: data.tableData.id });
-              }}
-              selectedRow={this.state.selectedRow}
+              isLoading={this.props.companies.is_fetching}
+              onRowClick={data => this.props.fetchCompanyData(data.id)}
             />
           </Col>
           <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.CompanyDetailCard}>
-            <CompanyDetailCard data={this.state.data} />
+            <CompanyDetailCard />
           </Col>
         </Row>
         <AddCompanyModal

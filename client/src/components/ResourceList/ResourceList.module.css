@@ -1,5 +1,6 @@
 .ResourceDetailCard {
   position: sticky;
+  margin-top: 3.5em;
 }
 
 .DetailCard {
@@ -28,11 +29,4 @@
 
 .GroupCustomAuthTable {
   margin-bottom: 2em;
-}
-
-.AddResourceBtn {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 1em;
 }

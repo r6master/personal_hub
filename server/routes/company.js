@@ -31,9 +31,8 @@ module.exports = app => {
   });
 
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
-    const { name, description, domain } = req.body;
-
     try {
+      const { name, description, domain } = req.body;
       const company = await query.get_company_by_value('name', name);
       if (company.rowCount > 0) {
         return res.status(200).send({ message: 'Company already exists' });
@@ -47,9 +46,8 @@ module.exports = app => {
   });
 
   app.put('/api/company', AUTHENTICATE, async (req, res) => {
-    const { company_id, name, domain, description } = req.body;
-
     try {
+      const { company_id, name, domain, description } = req.body;
       await query.modify_company(company_id, name, domain, description);
       return res.status(200).send({ message: 'Company info has been modified' });
     } catch (err) {
@@ -59,8 +57,8 @@ module.exports = app => {
 
   app.delete('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      await query.delete_company(req.query.id);
-      return res.status(201).send({ message: `Company ID: ${req.query.id} has been deleted` });
+      await query.delete_company(req.body.id);
+      return res.status(201).send({ message: `Company ID: ${req.body.id} has been deleted` });
     } catch (err) {
       return res.status(400).send(err);
     }

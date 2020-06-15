@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Col, Row } from 'antd';
+import { Col, Row } from 'antd';
 import ResourceTable from './ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
@@ -34,14 +34,16 @@ class ResourceList extends Component {
     return (
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
-          <Button
-            className={styles.AddResourceBtn}
-            icon='plus'
-            onClick={this.onResourceModalOpen}
-          >
-            Add
-          </Button>
           <ResourceTable
+            actions={[
+              {
+                icon: 'add',
+                iconProps: { color: 'primary' },
+                tooltip: 'Add resource',
+                isFreeAction: true,
+                onClick: this.onResourceModalOpen
+              }
+            ]}
             isVisible={this.state.isVisible}
             onResourceModalOpen={this.onResourceModalOpen}
             onResourceModalClose={this.onResourceModalClose}

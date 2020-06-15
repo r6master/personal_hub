@@ -3,10 +3,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Divider, Form, Input, message } from 'antd';
-import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
+import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
 import { authorizeRequest } from '../../utils/token';
-import { fetchCompanyList } from '../../actions';
+import { fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
 import styles from './CompanyList.module.css';
 
 const { TextArea } = Input;
@@ -15,7 +15,7 @@ class CompanyDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      deleteContentModalVisible: false,
+      deleteModalVisible: false,
       isModifying: false,
       isSubmitting: false
     };
@@ -27,6 +27,10 @@ class CompanyDetailCard extends Component {
   componentDidUpdate(prevProps) {
     if (prevProps.company.data !== this.props.company.data) {
       this.setState({ isModifying: false });
+    }
+
+    if (prevProps.selected_company !== this.props.selected_company) {
+      this.props.resetCompanyData();
     }
   }
 
@@ -55,12 +59,11 @@ class CompanyDetailCard extends Component {
   }
 
   handleOnOk() {
-    this.setState({ deleteContentModalVisible: false });
-    this.props.resetResourceData();
+    this.setState({ deleteModalVisible: false });
   }
 
   handleOnCancel() {
-    this.setState({ deleteContentModalVisible: false });
+    this.setState({ deleteModalVisible: false });
   }
 
   renderLoading() {
@@ -117,7 +120,10 @@ class CompanyDetailCard extends Component {
             </Button>
             <Button
               icon='close'
-              onClick={() => this.setState({ isModifying: false })}
+              onClick={() => {
+                this.props.fetchCompanyData(data.id);
+                this.setState({ isModifying: false });
+              }}
             >
               Cancel
             </Button>
@@ -148,7 +154,7 @@ class CompanyDetailCard extends Component {
           shape='circle'
           size='small'
           type='danger'
-          onClick={() => this.setState({ deleteContentModalVisible: true })}
+          onClick={() => this.setState({ deleteModalVisible: true })}
         />
       </div>
     );
@@ -169,20 +175,21 @@ class CompanyDetailCard extends Component {
           {(!is_fetching && !data.id) && this.renderDefaultMessage()}
           {(!is_fetching && data.id) && this.renderCompanyDetail(data)}
         </Card>
-        <DeleteContentModal
-          visible={this.state.deleteContentModalVisible}
-          onOk={this.handleOnOk}
+        <DeleteCompanyModal
           onCancel={this.handleOnCancel}
+          onOk={this.handleOnOk}
+          visible={this.state.deleteModalVisible}
         />
       </>
     );
   }
 }
 
-function mapStateToProps({ company }) {
+function mapStateToProps({ company, selected_company }) {
   return {
-    company
+    company,
+    selected_company
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchCompanyList })(Form.create({ name: 'modify-company' })(CompanyDetailCard)));
+export default withRouter(connect(mapStateToProps, { fetchCompanyData, fetchCompanyList, resetCompanyData })(Form.create({ name: 'modify-company' })(CompanyDetailCard)));

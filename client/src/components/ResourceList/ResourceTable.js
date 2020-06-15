@@ -89,6 +89,7 @@ class ResourceTable extends Component {
           ))}
         </Tabs>
         <MaterialTable
+          actions={this.props.actions}
           columns={columns}
           data={this.props.resources.data}
           isLoading={this.props.resources.is_fetching}

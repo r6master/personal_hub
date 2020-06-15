@@ -2,6 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, message, Modal, Input } from 'antd';
+import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
 
@@ -25,8 +26,9 @@ class AddCompanyModal extends Component {
           await axios.post('/api/company', value, authorizeRequest());
           message.success('New company has been added');
           this.props.onOk();
-          this.props.onSuccess();
-        } catch (error) {
+          this.props.resetCompanyData();
+          this.props.fetchCompanyList();
+        } catch (err) {
           message.error('Something went wrong! Company info could not be added');
           this.props.onCancel();
         }
@@ -101,4 +103,4 @@ class AddCompanyModal extends Component {
   }
 }
 
-export default connect(null)(Form.create({ name: 'modify-company' })(AddCompanyModal));
+export default connect(null, { fetchCompanyList, resetCompanyData })(Form.create({ name: 'modify-company' })(AddCompanyModal));

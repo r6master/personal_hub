@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { Modal, Upload, Select } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import ResourceTable from '../ResourceList/ResourceTable';
-import GuideTable from '../GuideTable';
+import DataTable from '../DataTable';
 import styles from './FileUploader.module.css';
 
 const { Option } = Select;
@@ -93,7 +93,7 @@ class FileUploader extends Component {
           visible={this.state.guideListModalVisible}
           width={'60%'}
         >
-          <GuideTable
+          <DataTable
             onRowClick={data => {
               this.props.onGuideAttach(data);
               this.onGuideListModalCancel();
