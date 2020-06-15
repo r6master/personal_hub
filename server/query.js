@@ -519,7 +519,8 @@ const query = {
   `, [report_id]),
   create_report: (guide_id, creator_id, time_start, time_finish) => pool.query('INSERT INTO report (guide_id, creator_id, time_start, time_finish) VALUES ($1, $2, $3, $4) RETURNING *', [guide_id, creator_id, time_start, time_finish]),
   create_report_result: (report_id, step_id, task_id, action_id, time_input, result) => pool.query('INSERT INTO report_result (report_id, step_id, task_id, action_id, time_input, result) VALUES ($1, $2, $3, $4, $5, $6)', [report_id, step_id, task_id, action_id, time_input, result]),
-  create_favorite_guide: (guide_id, user_id) => pool.query('INSERT INTO guide_favorite (guide_id, user_id) VALUES ($1, $2)', [guide_id, user_id])
+  create_favorite_guide: (guide_id, user_id) => pool.query('INSERT INTO guide_favorite (guide_id, user_id) VALUES ($1, $2)', [guide_id, user_id]),
+  delete_favorite_guide: (guide_id, user_id) => pool.query('DELETE FROM guide_favorite WHERE guide_id = $1 AND user_id = $2', [guide_id, user_id])
 };
 
 module.exports = query;

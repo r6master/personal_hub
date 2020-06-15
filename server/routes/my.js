@@ -28,7 +28,10 @@ module.exports = app => {
         return res.status(201).send({ message: 'Guide has been added to favorite' });
       }
 
-      return res.status(200).send({ message: 'Guide is not added to favorite' });
+      if (req.query.isAdd === 'false') {
+        await query.delete_favorite_guide(guide_id, user_id);
+        return res.status(200).send({ message: 'Guide has been deleted from favorite' });
+      }
     } catch (err) {
       return res.status(400).send(err);
     }
