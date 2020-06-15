@@ -59,6 +59,15 @@ class CompanyList extends Component {
         <Row gutter={24}>
           <Col xl={16} lg={16} md={16} sm={12} xs={24}>
             <GuideTable
+              actions={[
+                {
+                  icon: 'add',
+                  iconProps: { color: 'primary' },
+                  tooltip: 'Add Company',
+                  isFreeAction: true,
+                  onClick: () => this.setState({ addModalVisible: true })
+                }
+              ]}
               columns={columns}
               data={this.props.selected_company === '__ALL__' ? this.props.companies.data : this.props.companies.data.filter(({ id }) => id === this.props.selected_company)}
               onRowClick={data => {

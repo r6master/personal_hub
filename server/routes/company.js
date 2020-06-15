@@ -14,6 +14,15 @@ module.exports = app => {
 
   app.get('/api/company', AUTHENTICATE, async (req, res) => {
     try {
+      const company = await query.get_company_info_by_domain(req.query.domain);
+      return res.status(200).send(company.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/company_by_id', AUTHENTICATE, async (req, res) => {
+    try {
       const company = await query.get_company_info_by_id(req.query.company_id);
       return res.status(200).send(company.rows[0]);
     } catch (err) {
@@ -27,7 +36,7 @@ module.exports = app => {
     try {
       const company = await query.get_company_by_value('name', name);
       if (company.rowCount > 0) {
-        return res.status(400).send('Company already exists!');
+        return res.status(200).send({ message: 'Company already exists' });
       } else {
         const new_company = await query.create_company(name.toLowerCase(), domain.toLowerCase(), description);
         return res.status(201).send(new_company.rows);
@@ -42,9 +51,8 @@ module.exports = app => {
 
     try {
       await query.modify_company(company_id, name, domain, description);
-      return res.status(200).send('Company info has been modified');
+      return res.status(200).send({ message: 'Company info has been modified' });
     } catch (err) {
-      console.log(err)
       return res.status(400).send(err);
     }
   });
@@ -52,7 +60,7 @@ module.exports = app => {
   app.delete('/api/company', AUTHENTICATE, async (req, res) => {
     try {
       await query.delete_company(req.query.id);
-      return res.status(201).send(`Company ID: ${req.query.id} has been deleted`);
+      return res.status(201).send({ message: `Company ID: ${req.query.id} has been deleted` });
     } catch (err) {
       return res.status(400).send(err);
     }

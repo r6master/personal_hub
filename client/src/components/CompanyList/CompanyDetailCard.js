@@ -37,9 +37,9 @@ class CompanyDetailCard extends Component {
         this.setState({ isSubmitting: true });
         const formData = {
           ...value,
-          company_id: this.props.data.id,
-          domain: this.props.data.domain,
-          name: this.props.data.name
+          company_id: this.props.company.data.id,
+          domain: this.props.company.data.domain,
+          name: this.props.company.data.name
         };
         try {
           await axios.put('/api/company', formData, authorizeRequest());

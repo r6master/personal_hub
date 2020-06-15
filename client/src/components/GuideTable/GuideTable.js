@@ -10,6 +10,7 @@ class GuideTable extends Component {
   render() {
     return (
       <MaterialTable
+        actions={this.props.actions}
         columns={this.props.columns}
         data={this.props.data}
         isLoading={this.props.isLoading}
