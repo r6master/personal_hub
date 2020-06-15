@@ -14,6 +14,7 @@ import modulesReducer from './modules_reducer';
 import reportsReducer from './reports_reducer';
 import resourcesReducer from './resources_reducer';
 import resourceReducer from './resource_reducer';
+import selectedCompanyReducer from './selected_company_reducer';
 import selectedModuleReducer from './selected_module_reducer';
 import selectedStepReducer from './selected_step_reducer';
 import selectedTaskReducer from './selected_task_reducer';
@@ -37,6 +38,7 @@ const rootReducer = combineReducers({
   reports: reportsReducer,
   resource: resourceReducer,
   resources: resourcesReducer,
+  selected_company: selectedCompanyReducer,
   selected_module: selectedModuleReducer,
   selected_step: selectedStepReducer,
   selected_task: selectedTaskReducer,

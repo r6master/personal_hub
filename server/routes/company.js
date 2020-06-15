@@ -3,21 +3,21 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
+  app.get('/api/companies', AUTHENTICATE, async (_req, res) => {
+    try {
+      const company = await query.get_company_list();
+      return res.status(200).send(company.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.get('/api/company', AUTHENTICATE, async (req, res) => {
-    if (!req.query.id) {
-      try {
-        const company = await query.get_company_list();
-        return res.status(200).send(company.rows);
-      } catch (err) {
-        return res.status(400).send(err);
-      }
-    } else {
-      try {
-        const company = await query.get_company_by_value('id', req.query.id);
-        return res.status(200).send(company.rows);
-      } catch (err) {
-        return res.status(400).send(err);
-      }
+    try {
+      const company = await query.get_company_info_by_id(req.query.company_id);
+      return res.status(200).send(company.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
     }
   });
 

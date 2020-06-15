@@ -103,9 +103,8 @@ class GuideDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide }) {
+function mapStateToProps({ guide }) {
   return {
-    current_user,
     guide
   };
 };

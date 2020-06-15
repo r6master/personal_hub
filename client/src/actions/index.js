@@ -66,26 +66,31 @@ export const fetchCurrentUserData = () => async dispatch => {
   }
 };
 
-export const fetchCompanyList = id => async dispatch => {
+export const fetchCompanyList = () => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
-  if (id === undefined) {
-    try {
-      const request = await axios.get('/api/company', authorizeRequest());
-      const { data } = request;
-      return dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
-    } catch (err) {
-      return dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
-    }
-  } else {
-    try {
-      const request = await axios.get(`/api/company?id=${id}`, authorizeRequest());
-      const { data } = request;
-      dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
-    } catch (err) {
-      dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
-    }
+  try {
+    const request = await axios.get('/api/companies', authorizeRequest());
+    const { data } = request;
+    return dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
+  } catch (err) {
+    return dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
   }
 };
+
+export const fetchCompanyData = id => async dispatch => {
+  dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/company?company_id=${id}`, authorizeRequest());
+    const { data } = request;
+    dispatch({ type: types.FETCH_COMPANY_DATA_SUCCESS, payload: data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_COMPANY_DATA_FAIL, payload: err });
+  }
+}
+
+export const resetCompanyData = () => ({
+  type: types.RESET_COMPANY_DATA
+})
 
 export const fetchUsersList = () => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
@@ -500,6 +505,6 @@ export const fetchReportList = () => async dispatch => {
 }
 
 export const filterCompanyFromList = id => ({
-  type: types.FILTER_COMPANY_FROM_LIST,
+  type: types.SELECT_COMPANY_FROM_LIST,
   payload: id
 });

@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
-import { fetchCompanyList } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanySearchFilter from '../CompanySearchFilter';
 import CompanyDetailCard from './CompanyDetailCard';
 import GuideTable from '../GuideTable';
+import { fetchCompanyData, fetchCompanyList } from '../../actions';
 import styles from './CompanyList.module.css';
 
 const columns = [
@@ -24,12 +24,11 @@ const columns = [
   }
 ];
 
-class Company extends Component {
+class CompanyList extends Component {
   constructor(props) {
     super(props);
     this.state = {
       addModalVisible: false,
-      data: {},
       selectedRow: null
     };
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
@@ -61,8 +60,11 @@ class Company extends Component {
           <Col xl={16} lg={16} md={16} sm={12} xs={24}>
             <GuideTable
               columns={columns}
-              data={this.props.company.id === '__ALL__' ? this.props.companies.data : this.props.companies.data.filter(({ id }) => id === this.props.company.id)}
-              onRowClick={data => this.setState({ data, selectedRow: data.tableData.id })}
+              data={this.props.selected_company === '__ALL__' ? this.props.companies.data : this.props.companies.data.filter(({ id }) => id === this.props.selected_company)}
+              onRowClick={data => {
+                this.props.fetchCompanyData(data.id);
+                this.setState({ selectedRow: data.tableData.id });
+              }}
               selectedRow={this.state.selectedRow}
             />
           </Col>
@@ -81,11 +83,11 @@ class Company extends Component {
   }
 }
 
-function mapStateToProps({ company, companies }) {
+function mapStateToProps({ companies, selected_company }) {
   return {
-    company,
-    companies
+    companies,
+    selected_company
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyList })(Company));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyData, fetchCompanyList })(CompanyList));

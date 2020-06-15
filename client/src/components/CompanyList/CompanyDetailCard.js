@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Divider, Form, Input, message } from 'antd';
 import DeleteContentModal from '../Modals/DeleteContentModal';
+import Loader from '../Loader';
 import { authorizeRequest } from '../../utils/token';
 import { fetchCompanyList } from '../../actions';
 import styles from './CompanyList.module.css';
@@ -24,7 +25,7 @@ class CompanyDetailCard extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.data !== this.props.data) {
+    if (prevProps.company.data !== this.props.company.data) {
       this.setState({ isModifying: false });
     }
   }
@@ -60,6 +61,16 @@ class CompanyDetailCard extends Component {
 
   handleOnCancel() {
     this.setState({ deleteContentModalVisible: false });
+  }
+
+  renderLoading() {
+    return (
+      <Loader
+        delay={1000}
+        height='100%'
+        tip=''
+      />
+    );
   }
 
   renderDefaultMessage() {
@@ -119,14 +130,18 @@ class CompanyDetailCard extends Component {
   renderBtns() {
     return (
       <div>
-        <Button
-          icon='edit'
-          shape='circle'
-          size='small'
-          type='primary'
-          onClick={() => this.setState({ isModifying: true })}
-        />
-        <Divider type='vertical' />
+        {!this.state.isModifying && (
+          <>
+            <Button
+              icon='edit'
+              shape='circle'
+              size='small'
+              type='primary'
+              onClick={() => this.setState({ isModifying: true })}
+            />
+            <Divider type='vertical' />
+          </>
+        )}
         <Button
           ghost
           icon='delete'
@@ -140,18 +155,19 @@ class CompanyDetailCard extends Component {
   }
 
   render() {
-    const { data } = this.props;
+    const { data, is_fetching } = this.props.company;
 
     return (
       <>
         <Card
           bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
-          extra={data.id && this.renderBtns()}
+          extra={(!is_fetching && data.id) && this.renderBtns()}
           title='Detail'
         >
-          {Object.entries(this.props.data).length === 0 && this.renderDefaultMessage()}
-          {Object.entries(this.props.data).length > 0 && this.renderCompanyDetail(this.props.data)}
+          {is_fetching && this.renderLoading()}
+          {(!is_fetching && !data.id) && this.renderDefaultMessage()}
+          {(!is_fetching && data.id) && this.renderCompanyDetail(data)}
         </Card>
         <DeleteContentModal
           visible={this.state.deleteContentModalVisible}
@@ -163,4 +179,10 @@ class CompanyDetailCard extends Component {
   }
 }
 
-export default withRouter(connect(null, { fetchCompanyList })(Form.create({ name: 'modify-company' })(CompanyDetailCard)));
+function mapStateToProps({ company }) {
+  return {
+    company
+  };
+};
+
+export default withRouter(connect(mapStateToProps, { fetchCompanyList })(Form.create({ name: 'modify-company' })(CompanyDetailCard)));
