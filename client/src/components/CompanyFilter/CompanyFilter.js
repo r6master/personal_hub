@@ -1,12 +1,20 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Select } from 'antd'
-import { filterCompanyFromList } from '../../actions';
-import styles from './CompanySearchFilter.module.css';
+import { fetchCompanyList, filterCompanyFromList, resetCompanyFilter } from '../../actions';
+import styles from './CompanyFilter.module.css';
 
 const { Option } = Select;
 
-class CompanySearchFilter extends Component {
+class CompanyFilter extends Component {
+  componentDidMount() {
+    this.props.fetchCompanyList();
+  }
+
+  componentWillUnmount() {
+    this.props.resetCompanyFilter();
+  }
+
   render() {
     return (
       <Select
@@ -32,4 +40,4 @@ function mapStateToProps({ companies }) {
   };
 };
 
-export default connect(mapStateToProps, { filterCompanyFromList })(CompanySearchFilter);
+export default connect(mapStateToProps, { fetchCompanyList, filterCompanyFromList, resetCompanyFilter })(CompanyFilter);

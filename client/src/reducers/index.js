@@ -6,6 +6,7 @@ import currentUserReducer from './current_user_reducer';
 import dimmerReducer from './dimmer_reducer';
 import fileDataReducer from './file_data_reducer';
 import fileListReducer from './file_list_reducer';
+import filteredCompanyReducer from './filtered_company_reducer';
 import groupLevelReducer from './group_level_reducer';
 import guideReducer from './guide_reducer';
 import guidesReducer from './guides_reducer';
@@ -14,7 +15,6 @@ import modulesReducer from './modules_reducer';
 import reportsReducer from './reports_reducer';
 import resourcesReducer from './resources_reducer';
 import resourceReducer from './resource_reducer';
-import selectedCompanyReducer from './selected_company_reducer';
 import selectedModuleReducer from './selected_module_reducer';
 import selectedStepReducer from './selected_step_reducer';
 import selectedTaskReducer from './selected_task_reducer';
@@ -30,6 +30,7 @@ const rootReducer = combineReducers({
   dimmer: dimmerReducer,
   file_data: fileDataReducer,
   file_list: fileListReducer,
+  filtered_company: filteredCompanyReducer,
   group_level: groupLevelReducer,
   guide: guideReducer,
   guides: guidesReducer,
@@ -38,7 +39,6 @@ const rootReducer = combineReducers({
   reports: reportsReducer,
   resource: resourceReducer,
   resources: resourcesReducer,
-  selected_company: selectedCompanyReducer,
   selected_module: selectedModuleReducer,
   selected_step: selectedStepReducer,
   selected_task: selectedTaskReducer,

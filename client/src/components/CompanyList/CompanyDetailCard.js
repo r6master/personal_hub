@@ -29,7 +29,7 @@ class CompanyDetailCard extends Component {
       this.setState({ isModifying: false });
     }
 
-    if (prevProps.selected_company !== this.props.selected_company) {
+    if (prevProps.filtered_company !== this.props.filtered_company) {
       this.props.resetCompanyData();
     }
   }
@@ -185,10 +185,10 @@ class CompanyDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ company, selected_company }) {
+function mapStateToProps({ company, filtered_company }) {
   return {
     company,
-    selected_company
+    filtered_company
   };
 };
 

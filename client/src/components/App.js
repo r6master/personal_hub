@@ -5,12 +5,13 @@ import { Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
-import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
+import { fetchCurrentUserData } from '../actions';
 
 // const ContentList = lazy(() => import('./ContentList'));
 const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 // const ContentModify = lazy(() => import('./ContentModify'));
+const Domain = lazy(() => import('./Domain'));
 const GroupData = lazy(() => import('./GroupData'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
@@ -54,6 +55,11 @@ class App extends Component {
                   exact
                   path='/company/list'
                   render={props => <CompanyList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/company/domain'
+                  render={props => <Domain {...props} />}
                 />
                 {/* <Route
                   exact
@@ -153,4 +159,4 @@ function mapStateToProps({ current_user, selected_module }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData, fetchCompanyModules })(App);
+export default connect(mapStateToProps, { fetchCurrentUserData })(App);

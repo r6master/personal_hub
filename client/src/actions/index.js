@@ -505,6 +505,10 @@ export const fetchReportList = () => async dispatch => {
 }
 
 export const filterCompanyFromList = id => ({
-  type: types.SELECT_COMPANY_FROM_LIST,
+  type: types.FILTER_COMPANY_FROM_LIST,
   payload: id
+});
+
+export const resetCompanyFilter = () => ({
+  type: types.RESET_COMPANY_LIST
 });

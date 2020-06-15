@@ -21,7 +21,7 @@ class DataTable extends Component {
       this.onRowSelect(null);
     }
 
-    if (prevProps.selected_company !== this.props.selected_company) {
+    if (prevProps.filtered_company !== this.props.filtered_company) {
       this.onRowSelect(null);
     }
   }
@@ -62,9 +62,9 @@ class DataTable extends Component {
   }
 }
 
-function mapStateToProps({ selected_company }) {
+function mapStateToProps({ filtered_company }) {
   return {
-    selected_company
+    filtered_company
   };
 };
 

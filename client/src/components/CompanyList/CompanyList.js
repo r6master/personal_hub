@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
 import requireAdmin from '../../utils/requireAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
-import CompanySearchFilter from '../CompanySearchFilter';
+import CompanySearchFilter from '../CompanyFilter';
 import CompanyDetailCard from './CompanyDetailCard';
 import DataTable from '../DataTable';
 import { fetchCompanyData, fetchCompanyList } from '../../actions';
@@ -34,10 +34,6 @@ class CompanyList extends Component {
     this.handleAddModalOk = this.handleAddModalOk.bind(this);
   }
 
-  async componentDidMount() {
-    await this.props.fetchCompanyList();
-  }
-
   handleAddModalOk() {
     this.setState({ addModalVisible: false });
   }
@@ -63,7 +59,7 @@ class CompanyList extends Component {
                 }
               ]}
               columns={columns}
-              data={this.props.selected_company === '__ALL__' ? this.props.companies.data : this.props.companies.data.filter(({ id }) => id === this.props.selected_company)}
+              data={this.props.filtered_company === '__ALL__' ? this.props.companies.data : this.props.companies.data.filter(({ id }) => id === this.props.filtered_company)}
               isLoading={this.props.companies.is_fetching}
               onRowClick={data => this.props.fetchCompanyData(data.id)}
             />
@@ -83,10 +79,10 @@ class CompanyList extends Component {
   }
 }
 
-function mapStateToProps({ companies, selected_company }) {
+function mapStateToProps({ companies, filtered_company }) {
   return {
     companies,
-    selected_company
+    filtered_company
   };
 };
 

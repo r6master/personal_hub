@@ -294,13 +294,16 @@ const query = {
   `, [domain, id]),
   get_my_guides_list: user_id => pool.query(`
     SELECT 
-    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
-    GH.version, GH.time_updated
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+      GH.version, GH.time_updated,
+      CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me
     FROM guide AS GD
     JOIN company AS CP
       ON GD.company_id = CP.id
     JOIN users AS US
       ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_assign AS GA
+      ON GD.id = GA.guide_id AND GA.receiver_id = $1
     LEFT OUTER JOIN guide_history AS GH
       ON GD.id = GH.guide_id
     LEFT OUTER JOIN guide_history AS GH2
@@ -310,9 +313,7 @@ const query = {
         SELECT guide_id
         FROM guide_favorite
         WHERE user_id = $1
-        
         UNION
-        
         SELECT guide_id
         FROM guide_assign
         WHERE receiver_id = $1
@@ -523,7 +524,15 @@ const query = {
   create_report: (guide_id, creator_id, time_start, time_finish) => pool.query('INSERT INTO report (guide_id, creator_id, time_start, time_finish) VALUES ($1, $2, $3, $4) RETURNING *', [guide_id, creator_id, time_start, time_finish]),
   create_report_result: (report_id, step_id, task_id, action_id, time_input, result) => pool.query('INSERT INTO report_result (report_id, step_id, task_id, action_id, time_input, result) VALUES ($1, $2, $3, $4, $5, $6)', [report_id, step_id, task_id, action_id, time_input, result]),
   create_favorite_guide: (guide_id, user_id) => pool.query('INSERT INTO guide_favorite (guide_id, user_id) VALUES ($1, $2)', [guide_id, user_id]),
-  delete_favorite_guide: (guide_id, user_id) => pool.query('DELETE FROM guide_favorite WHERE guide_id = $1 AND user_id = $2', [guide_id, user_id])
+  delete_favorite_guide: (guide_id, user_id) => pool.query('DELETE FROM guide_favorite WHERE guide_id = $1 AND user_id = $2', [guide_id, user_id]),
+  get_remote_user_list: (domain, user_id) => pool.query(`
+    SELECT id, first_name, last_name, title
+    FROM users
+    WHERE email LIKE $1
+      AND is_support_remote = true 
+      AND id != $2
+    ORDER BY first_name, last_name, title
+  `, [domain, user_id])
 };
 
 module.exports = query;
