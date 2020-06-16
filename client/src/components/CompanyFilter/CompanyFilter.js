@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Select } from 'antd'
-import { fetchCompanyList, filterCompanyFromList, resetCompanyFilter } from '../../actions';
+import { fetchCompanyData, fetchCompanyList, filterCompanyFromList, resetCompanyData, resetCompanyFilter } from '../../actions';
 import styles from './CompanyFilter.module.css';
 
 const { Option } = Select;
@@ -12,6 +12,7 @@ class CompanyFilter extends Component {
   }
 
   componentWillUnmount() {
+    this.props.resetCompanyData();
     this.props.resetCompanyFilter();
   }
 
@@ -25,7 +26,11 @@ class CompanyFilter extends Component {
         filterOption={(value, option) => option.key.toLowerCase().includes(value)}
         notFoundContent={null}
         placeholder='Search for a company'
-        onSelect={id => this.props.filterCompanyFromList(id)}
+        onSelect={id => {
+          if (id === '__ALL__') this.props.resetCompanyData();
+          else this.props.fetchCompanyData(id);
+          this.props.filterCompanyFromList(id);
+        }}
       >
         <Option key='__ALL__' value='__ALL__'>All</Option>
         {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
@@ -40,4 +45,4 @@ function mapStateToProps({ companies }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCompanyList, filterCompanyFromList, resetCompanyFilter })(CompanyFilter);
+export default connect(mapStateToProps, { fetchCompanyData, fetchCompanyList, filterCompanyFromList, resetCompanyData, resetCompanyFilter })(CompanyFilter);

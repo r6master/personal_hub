@@ -25,13 +25,8 @@ class CompanyDetailCard extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.company.data !== this.props.company.data) {
-      this.setState({ isModifying: false });
-    }
-
-    if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.props.resetCompanyData();
-    }
+    if (prevProps.company.data.id !== this.props.company.data.id) this.setState({ isModifying: false });
+    if (prevProps.filtered_company !== this.props.filtered_company) this.props.resetCompanyData();
   }
 
   handleFormSubmit(e) {

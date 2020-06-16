@@ -17,13 +17,8 @@ class DataTable extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.data.length !== this.props.data.length) {
-      this.onRowSelect(null);
-    }
-
-    if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.onRowSelect(null);
-    }
+    if (prevProps.data.length !== this.props.data.length) this.onRowSelect(null);
+    if (prevProps.filtered_company !== this.props.filtered_company) this.onRowSelect(null);
   }
 
   onRowSelect(index) {

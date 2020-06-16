@@ -6,6 +6,21 @@ module.exports = app => {
   app.get('/api/companies', AUTHENTICATE, async (_req, res) => {
     try {
       const company = await query.get_company_list();
+      const merged_company = company.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ name }) => name === curr.name);
+        if (duplicate) {
+          duplicate.domains.push({ company_id: curr.id, domain: curr.domain });
+          return acc;
+        } else {
+          return acc.concat({
+            ...curr,
+            domains: [{ company_id: curr.id, domain: curr.domain }]
+          });
+        }
+      }, []);
+
+      console.log(merged_company);
+
       return res.status(200).send(company.rows);
     } catch (err) {
       return res.status(400).send(err);
@@ -23,8 +38,13 @@ module.exports = app => {
 
   app.get('/api/company_by_id', AUTHENTICATE, async (req, res) => {
     try {
-      const company = await query.get_company_info_by_id(req.query.company_id);
-      return res.status(200).send(company.rows[0]);
+      let data;
+      if (req.query.company_id === '__ALL__') {
+        data = await query.get_company_list();
+      } else {
+        data = await query.get_company_info_by_id(req.query.company_id);
+      }
+      return res.status(200).send(data.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
     }
