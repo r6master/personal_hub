@@ -526,7 +526,8 @@ export const fetchDomainList = () => async dispatch => {
 export const addDomain = formData => async dispatch => {
   try {
     const request = await axios.post('/api/domain', formData, authorizeRequest());
-    dispatch({ type: types.ADD_DOMAIN, payload: request.data });
+    if (request.data.message) return;
+    return dispatch({ type: types.ADD_DOMAIN, payload: request.data });
   } catch (err) {
     return err;
   }

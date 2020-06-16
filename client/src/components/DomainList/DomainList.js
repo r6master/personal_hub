@@ -35,7 +35,7 @@ class DomainList extends Component {
 
   handleFormSubmit(e) {
     e.preventDefault();
-    this.props.form.validateFields((err, value) => {
+    this.props.form.validateFields(async (err, value) => {
       if (!err) {
         if (this.props.filtered_company === '__ALL__') {
           return message.error('You must select a company first');
@@ -47,7 +47,10 @@ class DomainList extends Component {
             ...value,
             company_id: this.props.filtered_company
           };
-          this.props.addDomain(formData);
+          const request = await this.props.addDomain(formData);
+
+          if (request.payload.message) return message.error(request.payload.message);
+
           this.props.form.resetFields();
           message.success('Domain has been added');
         } catch (err) {
