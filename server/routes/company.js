@@ -9,19 +9,17 @@ module.exports = app => {
       const merged_company = company.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ name }) => name === curr.name);
         if (duplicate) {
-          duplicate.domains.push({ company_id: curr.id, domain: curr.domain });
+          duplicate.domain.push({ company_id: curr.id, name: curr.domain });
           return acc;
         } else {
           return acc.concat({
             ...curr,
-            domains: [{ company_id: curr.id, domain: curr.domain }]
+            domain: [{ company_id: curr.id, name: curr.domain }]
           });
         }
       }, []);
 
-      console.log(merged_company);
-
-      return res.status(200).send(company.rows);
+      return res.status(200).send(merged_company);
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -29,8 +27,21 @@ module.exports = app => {
 
   app.get('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const company = await query.get_company_info_by_domain(req.query.domain);
-      return res.status(200).send(company.rows[0]);
+      const company_data = await query.get_company_info_by_domain(req.query.domain);
+      const merged_company = company_data.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ name }) => name === curr.name);
+        if (duplicate) {
+          duplicate.domain.push({ company_id: curr.id, name: curr.domain });
+          return acc;
+        } else {
+          return acc.concat({
+            ...curr,
+            domain: [{ company_id: curr.id, name: curr.domain }]
+          });
+        }
+      }, []);
+
+      return res.status(200).send(merged_company[0]);
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -38,13 +49,21 @@ module.exports = app => {
 
   app.get('/api/company_by_id', AUTHENTICATE, async (req, res) => {
     try {
-      let data;
-      if (req.query.company_id === '__ALL__') {
-        data = await query.get_company_list();
-      } else {
-        data = await query.get_company_info_by_id(req.query.company_id);
-      }
-      return res.status(200).send(data.rows[0]);
+      const company_data = await query.get_company_info_by_id(req.query.company_id);
+      const merged_company = company_data.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ name }) => name === curr.name);
+        if (duplicate) {
+          duplicate.domain.push({ company_id: curr.id, name: curr.domain });
+          return acc;
+        } else {
+          return acc.concat({
+            ...curr,
+            domain: [{ company_id: curr.id, name: curr.domain }]
+          });
+        }
+      }, []);
+
+      return res.status(200).send(merged_company[0]);
     } catch (err) {
       return res.status(400).send(err);
     }

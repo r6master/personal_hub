@@ -3,6 +3,7 @@ import companyGroupReducer from './company_group_reducer';
 import companyReducer from './company_reducer';
 import companiesReducer from './companies_reducer';
 import currentUserReducer from './current_user_reducer';
+import domainsReducer from './domains_reducer';
 import dimmerReducer from './dimmer_reducer';
 import fileDataReducer from './file_data_reducer';
 import fileListReducer from './file_list_reducer';
@@ -27,6 +28,7 @@ const rootReducer = combineReducers({
   company: companyReducer,
   companies: companiesReducer,
   current_user: currentUserReducer,
+  domains: domainsReducer,
   dimmer: dimmerReducer,
   file_data: fileDataReducer,
   file_list: fileListReducer,

@@ -10,7 +10,7 @@ const pool = new Pool({
 
 const query = {
   get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, telephone, profile_url, is_support_remote, is_system_admin FROM users WHERE ${key} = $1`, [value]),
-  get_user_company_id: domain => pool.query('SELECT id FROM company WHERE domain = $1', [domain]),
+  get_user_company_id: domain => pool.query('SELECT id FROM company_domain WHERE domain = $1', [domain]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   update_user_info: (user_id, first_name, last_name, telephone, blob) => pool.query('UPDATE users SET first_name = $2, last_name = $3, telephone = $4, blob = $5 WHERE id = $1', [user_id, first_name, last_name, telephone, blob]),
   update_profile_pic: (id, profile_pic) => pool.query('UPDATE users SET profile_pic = $2 WHERE id = $1', [id, profile_pic]),
@@ -23,9 +23,27 @@ const query = {
   create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2,group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
   remove_user_from_user_group_role: user_id => pool.query('DELETE FROM user_group_role WHERE user_id = $1', [user_id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
-  get_company_list: () => pool.query('SELECT id, name, description, domain, logo_url FROM company ORDER BY id'),
-  get_company_info_by_id: company_id => pool.query('SELECT id, name, description, domain, logo_url FROM company WHERE id = $1', [company_id]),
-  get_company_info_by_domain: domain => pool.query('SELECT id, name, description, domain, logo_url FROM company WHERE domain = $1', [domain]),
+  get_company_list: () => pool.query(`
+    SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
+    CD.domain
+    FROM company AS CP
+    LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
+    ORDER BY CP.id
+  `),
+  get_company_info_by_id: company_id => pool.query(`
+    SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
+    CD.domain
+    FROM company AS CP
+    LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
+    WHERE CP.id = $1
+  `, [company_id]),
+  get_company_info_by_domain: domain => pool.query(`
+    SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
+    CD.domain
+    FROM company AS CP
+    LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
+    WHERE CD.domain = $1
+  `, [domain]),
   get_custom_scenario_auth: id => pool.query('SELECT scenario_id, user_id, role, email, first_name, last_name, profile_pic FROM custom_scenario_auth AS CS LEFT OUTER JOIN users AS USR ON USR.id = CS.user_id WHERE scenario_id = $1', [id]),
   create_custom_scenario_auth: (scenario_id, user_id, role) => pool.query('INSERT INTO custom_scenario_auth (scenario_id, user_id, role) VALUES ($1, $2, $3)', [scenario_id, user_id, role]),
   delete_custom_scenario_auth: (scenario_id, user_id) => pool.query('DELETE FROM custom_scenario_auth WHERE scenario_id = $1 AND user_id = $2', [scenario_id, user_id]),
@@ -532,7 +550,10 @@ const query = {
       AND is_support_remote = true 
       AND id != $2
     ORDER BY first_name, last_name, title
-  `, [domain, user_id])
+  `, [domain, user_id]),
+  get_company_domain_list: () => pool.query('SELECT id, company_id, domain FROM company_domain ORDER BY company_id'),
+  create_company_domain: (company_id, domain) => pool.query('INSERT INTO company_domain (company_id, domain) VALUES ($1, $2)', [company_id, domain]),
+  delete_company_domain: id => pool.query('DELETE FROM company_domain WHERE id = $1', [id])
 };
 
 module.exports = query;

@@ -26,11 +26,7 @@ class CompanyFilter extends Component {
         filterOption={(value, option) => option.key.toLowerCase().includes(value)}
         notFoundContent={null}
         placeholder='Search for a company'
-        onSelect={id => {
-          if (id === '__ALL__') this.props.resetCompanyData();
-          else this.props.fetchCompanyData(id);
-          this.props.filterCompanyFromList(id);
-        }}
+        onSelect={id => this.props.filterCompanyFromList(id)}
       >
         <Option key='__ALL__' value='__ALL__'>All</Option>
         {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}

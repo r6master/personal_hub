@@ -18,10 +18,10 @@ const columns = [
     title: 'Description',
     field: 'description'
   },
-  {
-    title: 'Domain',
-    field: 'domain'
-  }
+  // {
+  //   title: 'Domain',
+  //   field: 'domain'
+  // }
 ];
 
 class CompanyList extends Component {
@@ -59,7 +59,10 @@ class CompanyList extends Component {
                 }
               ]}
               columns={columns}
-              data={this.props.filtered_company === '__ALL__' ? this.props.companies.data : this.props.companies.data.filter(({ id }) => id === this.props.filtered_company)}
+              data={this.props.filtered_company === '__ALL__'
+                ? this.props.companies.data
+                : this.props.companies.data.filter(({ id }) => id === this.props.filtered_company)
+              }
               isLoading={this.props.companies.is_fetching}
               onRowClick={data => this.props.fetchCompanyData(data.id)}
             />

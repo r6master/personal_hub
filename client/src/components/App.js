@@ -11,7 +11,7 @@ import { fetchCurrentUserData } from '../actions';
 const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 // const ContentModify = lazy(() => import('./ContentModify'));
-const Domain = lazy(() => import('./Domain'));
+const DomainList = lazy(() => import('./DomainList'));
 const GroupData = lazy(() => import('./GroupData'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
@@ -59,7 +59,7 @@ class App extends Component {
                 <Route
                   exact
                   path='/company/domain'
-                  render={props => <Domain {...props} />}
+                  render={props => <DomainList {...props} />}
                 />
                 {/* <Route
                   exact

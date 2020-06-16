@@ -512,3 +512,13 @@ export const filterCompanyFromList = id => ({
 export const resetCompanyFilter = () => ({
   type: types.RESET_COMPANY_LIST
 });
+
+export const fetchDomainList = () => async dispatch => {
+  dispatch({ type: types.FETCH_DOMAIN_LIST_REQUEST, payload: true });
+  try {
+    const request = await axios.get('/api/domains', authorizeRequest());
+    dispatch({ type: types.FETCH_DOMAIN_LIST_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_DOMAIN_LIST_FAIL, payload: err });
+  }
+};
