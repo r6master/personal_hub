@@ -64,7 +64,7 @@ class AddCompanyModal extends Component {
               />
             )}
           </Form.Item>
-          <Form.Item label='Domain'>
+          {/* <Form.Item label='Domain'>
             {getFieldDecorator('domain', {
               rules: [{ required: true, message: 'Company domain is required' }]
             })(
@@ -74,7 +74,7 @@ class AddCompanyModal extends Component {
                 type='text'
               />
             )}
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label='Description'>
             {getFieldDecorator('description')(
               <TextArea

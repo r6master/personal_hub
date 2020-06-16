@@ -71,12 +71,12 @@ module.exports = app => {
 
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const { name, description, domain } = req.body;
+      const { name, description } = req.body;
       const company = await query.get_company_by_value('name', name);
       if (company.rowCount > 0) {
         return res.status(200).send({ message: 'Company already exists' });
       } else {
-        const new_company = await query.create_company(name.toLowerCase(), domain.toLowerCase(), description);
+        const new_company = await query.create_company(name.toLowerCase(), description);
         return res.status(201).send(new_company.rows);
       }
     } catch (err) {
@@ -86,8 +86,8 @@ module.exports = app => {
 
   app.put('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const { company_id, name, domain, description } = req.body;
-      await query.modify_company(company_id, name, domain, description);
+      const { company_id, name, description } = req.body;
+      await query.modify_company(company_id, name, description);
       return res.status(200).send({ message: 'Company info has been modified' });
     } catch (err) {
       return res.status(400).send(err);
