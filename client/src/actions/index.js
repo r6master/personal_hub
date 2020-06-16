@@ -1,6 +1,6 @@
 import axios from 'axios';
 import * as types from './types';
-import { authorizeRequest } from '../utils/token';
+import { authorizeRequest, fetchToken } from '../utils/token';
 import { getBase64Async } from '../utils/getBase64Async';
 
 export const fetchResourceList = type => async dispatch => {
@@ -520,5 +520,23 @@ export const fetchDomainList = () => async dispatch => {
     dispatch({ type: types.FETCH_DOMAIN_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_DOMAIN_LIST_FAIL, payload: err });
+  }
+};
+
+export const addDomain = formData => async dispatch => {
+  try {
+    const request = await axios.post('/api/domain', formData, authorizeRequest());
+    dispatch({ type: types.ADD_DOMAIN, payload: request.data });
+  } catch (err) {
+    return err;
+  }
+}
+
+export const deleteDomain = id => async dispatch => {
+  try {
+    await axios.delete('/api/domain', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
+    dispatch({ type: types.DELETE_DOMAIN, payload: id });
+  } catch (err) {
+    return err;
   }
 };

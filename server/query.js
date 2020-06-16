@@ -560,7 +560,7 @@ const query = {
     ORDER BY first_name, last_name, title
   `, [domain, user_id]),
   get_company_domain_list: () => pool.query('SELECT id, company_id, domain FROM company_domain ORDER BY company_id'),
-  create_company_domain: (company_id, domain) => pool.query('INSERT INTO company_domain (company_id, domain) VALUES ($1, $2)', [company_id, domain]),
+  create_company_domain: (company_id, domain) => pool.query('INSERT INTO company_domain (company_id, domain) VALUES ($1, $2) RETURNING *', [company_id, domain]),
   delete_company_domain: id => pool.query('DELETE FROM company_domain WHERE id = $1', [id])
 };
 

@@ -18,10 +18,14 @@ const columns = [
     title: 'Description',
     field: 'description'
   },
-  // {
-  //   title: 'Domain',
-  //   field: 'domain'
-  // }
+  {
+    title: 'Domain',
+    field: 'domain',
+    render: ({ domain }) => {
+      if (domain.length > 1) return <span>{domain[0].name} + {domain.length - 1}</span>;
+      else return <span>{domain[0].name}</span>;
+    }
+  }
 ];
 
 class CompanyList extends Component {

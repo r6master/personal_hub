@@ -20,6 +20,15 @@ const columns = [
     title: 'Time Created',
     field: 'time_start',
     searchable: false
+  },
+  {
+    title: 'Duration',
+    field: 'duration',
+    render: ({ duration }) => {
+      const key = Object.keys(duration)[0];
+      const value = Object.values(duration)[0];
+      return <span>{value} {key}</span>;
+    }
   }
 ];
 

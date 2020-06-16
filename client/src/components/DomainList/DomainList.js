@@ -1,11 +1,10 @@
 import React, { Component } from 'react';
-import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Form, Input, Modal, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
-import { fetchDomainList } from '../../actions';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { addDomain, deleteDomain, fetchDomainList } from '../../actions';
+import requireAdmin from '../../utils/requireAdmin';
 import styles from './DomainList.module.css';
 
 class DomainList extends Component {
@@ -36,7 +35,7 @@ class DomainList extends Component {
 
   handleFormSubmit(e) {
     e.preventDefault();
-    this.props.form.validateFields(async (err, value) => {
+    this.props.form.validateFields((err, value) => {
       if (!err) {
         if (this.props.filtered_company === '__ALL__') {
           return message.error('You must select a company first');
@@ -48,8 +47,8 @@ class DomainList extends Component {
             ...value,
             company_id: this.props.filtered_company
           };
-          await axios.post('/api/domain', formData, authorizeRequest());
-          this.props.fetchDomainList();
+          this.props.addDomain(formData);
+          this.props.form.resetFields();
           message.success('Domain has been added');
         } catch (err) {
           message.error('Something went wrong! Domain could not be added');
@@ -99,7 +98,11 @@ class DomainList extends Component {
           {this.props.form.getFieldDecorator('domain', {
             rules: [{ required: true, message: 'Domain is required' }]
           })(
-            <Input className={styles.Input} onPressEnter={this.handleFormSubmit} />
+            <Input
+              autoComplete='off'
+              className={styles.Input}
+              onPressEnter={this.handleFormSubmit}
+            />
           )}
           <Button
             ghost
@@ -119,16 +122,16 @@ class DomainList extends Component {
         <Modal
           okText='Yes'
           onCancel={this.handleModalClose}
-          onOk={async () => {
-            await axios.delete('/api/domain', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.id } });
-            this.props.fetchDomainList();
+          onOk={() => {
+            this.props.deleteDomain(this.state.id);
             this.handleModalClose();
             message.info(`${this.state.domain} has been removed successfully`);
             this.setState({ id: null, domain: null });
           }}
           visible={this.state.visible}
         >
-          <h3>Are you sure you want to delete this domain? {this.state.domain}</h3>
+          <p>Are you sure you want to delete this domain?</p>
+          <h3>{this.state.domain}</h3>
         </Modal>
       </div>
     );
@@ -142,4 +145,4 @@ function mapStateToProps({ domains, filtered_company }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchDomainList })(Form.create({ name: 'add-domain' })(DomainList));
+export default requireAdmin(connect(mapStateToProps, { addDomain, deleteDomain, fetchDomainList })(Form.create({ name: 'add-domain' })(DomainList)));

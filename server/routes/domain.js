@@ -15,8 +15,8 @@ module.exports = app => {
   app.post('/api/domain', AUTHENTICATE, async (req, res) => {
     try {
       const { company_id, domain } = req.body;
-      await query.create_company_domain(company_id, domain);
-      return res.status(201).send({ message: 'Domain has been created' });
+      const new_domain = await query.create_company_domain(company_id, domain);
+      return res.status(201).send(new_domain.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
     }
