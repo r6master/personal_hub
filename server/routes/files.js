@@ -268,7 +268,11 @@ module.exports = app => {
     try {
       const domain = email.split('@')[1];
       const resource_list = type ? await query.get_resource_list_by_type(domain, id, type) : await query.get_resource_list(domain, id);
-      return res.status(200).send(resource_list.rows);
+      const merged_resource = resource_list.rows.reduce((acc, curr) => {
+        const removed = acc.filter(({ id }) => id !== curr.id);
+        return [...removed, curr];
+      }, [])
+      return res.status(200).send(merged_resource);
     } catch (err) {
       return res.status(400).send(err);
     }

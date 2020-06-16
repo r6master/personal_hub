@@ -66,10 +66,12 @@ const query = {
     FROM resource AS RS
     LEFT OUTER JOIN company AS CP
       ON RS.company_id = CP.id
+    LEFT OUTER JOIN company_domain AS CD
+      ON RS.company_id = CD.company_id
     JOIN users AS US
       ON RS.updator_id = US.id
     WHERE (RS.privacy_level = 'PUBLIC'
-      OR (RS.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (RS.privacy_level = 'COMPANY' AND CD.domain = $1)
       OR (RS.privacy_level = 'GROUP' AND 
         RS.id IN (
           SELECT
@@ -91,10 +93,12 @@ const query = {
     FROM resource AS RS
     LEFT OUTER JOIN company AS CP
       ON RS.company_id = CP.id
+    LEFT OUTER JOIN company_domain AS CD
+      ON RS.company_id = CD.company_id  
     JOIN users AS US
       ON RS.updator_id = US.id
     WHERE (RS.privacy_level = 'PUBLIC'
-      OR (RS.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (RS.privacy_level = 'COMPANY' AND CD.domain = $1)
       OR (RS.privacy_level = 'GROUP' AND 
         RS.id IN (
           SELECT
@@ -117,10 +121,12 @@ const query = {
     FROM resource AS RS
     LEFT OUTER JOIN company AS CP
       ON RS.company_id = CP.id
+    LEFT OUTER JOIN company_domain AS CD
+      ON RS.company_id = CD.company_id  
     JOIN users AS US
       ON RS.updator_id = US.id
     WHERE (RS.privacy_level = 'PUBLIC'
-      OR (RS.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (RS.privacy_level = 'COMPANY' AND CD.domain = $1)
       OR (RS.privacy_level = 'GROUP' AND 
         RS.id IN (
           SELECT
@@ -243,8 +249,8 @@ const query = {
   `, [company_id]),
   create_company_module: (company_id, module_id) => pool.query('INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)', [company_id, module_id]),
   delete_company_module: company_id => pool.query('DELETE FROM company_module WHERE company_id = $1', [company_id]),
-  create_company: (name, domain, description) => pool.query('INSERT INTO company (name, domain, description) VALUES ($1, $2, $3)', [name, domain, description]),
-  modify_company: (company_id, name, domain, description) => pool.query('UPDATE company SET name = $2, domain = $3, description = $4 WHERE id = $1', [company_id, name, domain, description]),
+  create_company: (name, description) => pool.query('INSERT INTO company (name, description) VALUES ($1, $2)', [name, description]),
+  modify_company: (company_id, name, description) => pool.query('UPDATE company SET name = $2, description = $3 WHERE id = $1', [company_id, name, description]),
   create_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level }) => pool.query('INSERT INTO guide (type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level]),
   create_step: (guide_id, title, description, sequence, expected_time) => pool.query('INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [guide_id, title, description, sequence, expected_time]),
   create_task: (step_id, type, title, description, sequence) => pool.query('INSERT INTO task (step_id, type, title, description, sequence) VALUES ($1, $2, $3, $4, $5) RETURNING *', [step_id, type, title, description, sequence]),
@@ -285,6 +291,8 @@ const query = {
     FROM guide AS GD
     JOIN company AS CP
       ON GD.company_id = CP.id
+    JOIN company_domain AS CD
+      ON GD.company_id = CD.company_id  
     JOIN users AS US
       ON GD.creator_id = US.id
     LEFT OUTER JOIN guide_history AS GH
@@ -293,7 +301,7 @@ const query = {
       ON GD.id = GH2.guide_id
       AND GH.time_updated < GH2.time_updated
     WHERE (GD.privacy_level = 'PUBLIC'
-      OR (GD.privacy_level = 'COMPANY' AND CP.domain = $1)
+      OR (GD.privacy_level = 'COMPANY' AND CD.domain = $1)
       OR (GD.privacy_level = 'GROUP' AND 
         GD.id IN (
           SELECT

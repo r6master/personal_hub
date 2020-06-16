@@ -7,8 +7,12 @@ module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     try {
       const domain = req.user.email.split('@')[1];
-      const data = await query.get_guides_list(domain, req.user.id);
-      return res.status(200).send(data.rows);
+      const guides_list = await query.get_guides_list(domain, req.user.id);
+      const merged_guide = guides_list.rows.reduce((acc, curr) => {
+        const removed = acc.filter(({ id }) => id !== curr.id);
+        return [...removed, curr];
+      }, []);
+      return res.status(200).send(merged_guide);
     } catch (err) {
       return res.status(400).send(err);
     }
