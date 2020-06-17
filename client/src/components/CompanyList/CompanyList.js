@@ -3,7 +3,6 @@ import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
 import requireAdmin from '../../utils/requireAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
-import CompanySearchFilter from '../CompanyFilter';
 import CompanyDetailCard from './CompanyDetailCard';
 import DataTable from '../DataTable';
 import { fetchCompanyData, fetchCompanyList } from '../../actions';
@@ -38,6 +37,10 @@ class CompanyList extends Component {
     this.handleAddModalOk = this.handleAddModalOk.bind(this);
   }
 
+  componentDidMount() {
+    this.props.fetchCompanyList();
+  }
+
   handleAddModalOk() {
     this.setState({ addModalVisible: false });
   }
@@ -49,7 +52,6 @@ class CompanyList extends Component {
   render() {
     return (
       <>
-        <CompanySearchFilter />
         <Row gutter={24}>
           <Col xl={16} lg={16} md={16} sm={12} xs={24}>
             <DataTable
@@ -63,10 +65,7 @@ class CompanyList extends Component {
                 }
               ]}
               columns={columns}
-              data={this.props.filtered_company === '__ALL__'
-                ? this.props.companies.data
-                : this.props.companies.data.filter(({ id }) => id === this.props.filtered_company)
-              }
+              data={this.props.companies.data}
               isLoading={this.props.companies.is_fetching}
               onRowClick={data => this.props.fetchCompanyData(data.id)}
             />
