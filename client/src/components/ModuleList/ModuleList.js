@@ -1,12 +1,12 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { connect } from 'react-redux';
-import { Button, Form, Icon, Table, message } from 'antd';
+import { Button, Icon, Table, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
-import Loader from '../Loader';
 import { fetchCompanyModules, fetchModules } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
+import styles from './ModuleList.module.css';
 
 const COLUMNS = [{ title: 'MODULES', dataIndex: 'name', key: 'name' }];
 
@@ -17,10 +17,9 @@ class ModuleList extends Component {
     this.handleSave = this.handleSave.bind(this);
   }
 
-  componentDidMount() {
-    this.props.fetchModules();
+  async componentDidMount() {
+    await this.props.fetchModules();
     const { company_id, is_system_admin } = this.props.current_user.data;
-    console.log(company_id)
     if (is_system_admin) this.props.fetchCompanyModules(this.props.filtered_company);
     else this.props.fetchCompanyModules(company_id);
   }
@@ -50,6 +49,7 @@ class ModuleList extends Component {
 
     return (
       <Table
+        className={styles.Table}
         columns={COLUMNS}
         dataSource={this.props.modules.data}
         loading={{
@@ -60,21 +60,6 @@ class ModuleList extends Component {
         rowKey={({ id }) => id}
         rowSelection={rowSelection}
         size='middle'
-        style={{
-          boxShadow: '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)',
-          marginBottom: '1em',
-          width: '70%'
-        }}
-      />
-    );
-  }
-
-  renderLoader() {
-    return (
-      <Loader
-        delay={1000}
-        height='60vh'
-        tip='Please wait while fetching domain list...'
       />
     );
   }
@@ -107,4 +92,4 @@ function mapStateToProps({ company_modules, current_user, filtered_company, modu
   };
 };
 
-export default connect(mapStateToProps, { fetchCompanyModules, fetchModules })(Form.create({ name: 'add-domain' })(ModuleList));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyModules, fetchModules })(ModuleList));
