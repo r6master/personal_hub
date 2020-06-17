@@ -38,7 +38,9 @@ class CompanyList extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchCompanyList();
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin) this.props.fetchCompanyList();
+    else this.props.fetchCompanyData(company_id);
   }
 
   handleAddModalOk() {
@@ -50,6 +52,8 @@ class CompanyList extends Component {
   }
 
   render() {
+    const { is_system_admin } = this.props.current_user.data;
+
     return (
       <>
         <Row gutter={24}>
@@ -65,8 +69,8 @@ class CompanyList extends Component {
                 }
               ]}
               columns={columns}
-              data={this.props.companies.data}
-              isLoading={this.props.companies.is_fetching}
+              data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
+              isLoading={is_system_admin ? this.props.companies.is_fetching : [this.props.company.is_fetching]}
               onRowClick={data => this.props.fetchCompanyData(data.id)}
             />
           </Col>
@@ -85,10 +89,11 @@ class CompanyList extends Component {
   }
 }
 
-function mapStateToProps({ companies, filtered_company }) {
+function mapStateToProps({ company, companies, current_user }) {
   return {
+    company,
     companies,
-    filtered_company
+    current_user
   };
 };
 
