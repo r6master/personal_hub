@@ -513,20 +513,28 @@ export const resetCompanyFilter = () => ({
   type: types.RESET_COMPANY_LIST
 });
 
-export const fetchDomainList = () => async dispatch => {
+export const fetchDomainList = company_id => async dispatch => {
   dispatch({ type: types.FETCH_DOMAIN_LIST_REQUEST, payload: true });
-  try {
-    const request = await axios.get('/api/domains', authorizeRequest());
-    dispatch({ type: types.FETCH_DOMAIN_LIST_SUCCESS, payload: request.data });
-  } catch (err) {
-    dispatch({ type: types.FETCH_DOMAIN_LIST_FAIL, payload: err });
+  if (company_id) {
+    try {
+      const request = await axios.get(`/api/domain?company_id=${company_id}`, authorizeRequest());
+      dispatch({ type: types.FETCH_DOMAIN_LIST_SUCCESS, payload: request.data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_DOMAIN_LIST_FAIL, payload: err });
+    }
+  } else {
+    try {
+      const request = await axios.get('/api/domains', authorizeRequest());
+      dispatch({ type: types.FETCH_DOMAIN_LIST_SUCCESS, payload: request.data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_DOMAIN_LIST_FAIL, payload: err });
+    }
   }
 };
 
 export const addDomain = formData => async dispatch => {
   try {
     const request = await axios.post('/api/domain', formData, authorizeRequest());
-    if (request.data.message) return;
     return dispatch({ type: types.ADD_DOMAIN, payload: request.data });
   } catch (err) {
     return err;

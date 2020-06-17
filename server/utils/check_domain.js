@@ -53,8 +53,10 @@ const POPULAR_DOMAINS = [
 module.exports = async domain => {
   const request = await query.get_company_domain_list();
   const domain_list = request.rows.map(({ domain }) => domain);
+  const regex = RegExp('[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9](?:\.[a-zA-Z]{2,})+');
 
   if (domain_list.includes(domain)) return false;
   if (POPULAR_DOMAINS.includes(domain)) return false;
+  if (!regex.test(domain)) return false;
   return true;
 };

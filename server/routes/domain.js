@@ -13,6 +13,15 @@ module.exports = app => {
     }
   });
 
+  app.get('/api/domain', AUTHENTICATE, async (req, res) => {
+    try {
+      const domain = await query.get_company_domain_list_for_manager(req.query.company_id);
+      return res.status(200).send(domain.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.post('/api/domain', AUTHENTICATE, async (req, res) => {
     try {
       let data;

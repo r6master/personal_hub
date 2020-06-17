@@ -22,7 +22,9 @@ class DomainList extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchDomainList();
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin) this.props.fetchDomainList();
+    else this.props.fetchDomainList(company_id);
   }
 
   handleModalOpen() {
@@ -118,10 +120,7 @@ class DomainList extends Component {
           />
         </Form.Item>
         {is_fetching && this.renderLoader()}
-        {!is_fetching && this.props.filtered_company === '__ALL__'
-          ? this.renderDomainList(data)
-          : this.renderDomainList(data.filter(({ company_id }) => company_id === this.props.filtered_company))
-        }
+        {!is_fetching && this.renderDomainList(data.filter(({ company_id }) => company_id === this.props.filtered_company))}
         <Modal
           okText='Yes'
           onCancel={this.handleModalClose}
@@ -141,8 +140,9 @@ class DomainList extends Component {
   }
 }
 
-function mapStateToProps({ domains, filtered_company }) {
+function mapStateToProps({ current_user, domains, filtered_company }) {
   return {
+    current_user,
     domains,
     filtered_company
   };

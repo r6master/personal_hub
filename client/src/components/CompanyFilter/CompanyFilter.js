@@ -12,7 +12,6 @@ class CompanyFilter extends Component {
   }
 
   componentWillUnmount() {
-    this.props.resetCompanyData();
     this.props.resetCompanyFilter();
   }
 
@@ -22,13 +21,12 @@ class CompanyFilter extends Component {
         showArrow
         showSearch
         className={styles.SelectInput}
-        defaultValue='__ALL__'
+        defaultValue={1}
         filterOption={(value, option) => option.key.toLowerCase().includes(value)}
         notFoundContent={null}
-        placeholder='Search for a company'
+        placeholder='Select a company'
         onSelect={id => this.props.filterCompanyFromList(id)}
       >
-        <Option key='__ALL__' value='__ALL__'>All</Option>
         {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
       </Select>
     );
