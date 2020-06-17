@@ -95,6 +95,7 @@ class DomainList extends Component {
 
   render() {
     const { data, is_fetching } = this.props.domains;
+    const { is_system_admin } = this.props.current_user.data;
 
     return (
       <div>
@@ -120,7 +121,7 @@ class DomainList extends Component {
           />
         </Form.Item>
         {is_fetching && this.renderLoader()}
-        {!is_fetching && this.renderDomainList(data.filter(({ company_id }) => company_id === this.props.filtered_company))}
+        {!is_fetching && this.renderDomainList(is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data)}
         <Modal
           okText='Yes'
           onCancel={this.handleModalClose}
