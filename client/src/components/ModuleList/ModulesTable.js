@@ -10,6 +10,12 @@ class ModulesTable extends Component {
     this.handleSave = this.handleSave.bind(this);
   }
 
+  componentDidMount() {
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin) this.props.fetchModules();
+    else this.props.fetchModules(company_id);
+  }
+
   async handleSave() {
     this.setState({ loading: true });
     await axios.post('/api/module', { company_id: this.props.selectedCompanyId, module_id: this.props.selectedModules }, authorizeRequest());

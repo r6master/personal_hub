@@ -1,4 +1,4 @@
-import { FETCH_COMPANY_MODULES_DATA_REQUEST, FETCH_COMPANY_MODULES_DATA_SUCCESS, FETCH_COMPANY_MODULES_DATA_FAIL } from '../actions/types';
+import { FETCH_MODULES_REQUEST, FETCH_MODULES_SUCCESS, FETCH_MODULES_FAIL } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -8,19 +8,19 @@ const INITIAL_STATE = {
 
 function modulesReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
-    case FETCH_COMPANY_MODULES_DATA_REQUEST:
+    case FETCH_MODULES_REQUEST:
       return {
         ...state,
         is_fetching: payload
       };
-    case FETCH_COMPANY_MODULES_DATA_SUCCESS:
+    case FETCH_MODULES_SUCCESS:
       return {
         ...state,
         is_fetching: false,
         data: payload,
         error_msg: null
       };
-    case FETCH_COMPANY_MODULES_DATA_FAIL:
+    case FETCH_MODULES_FAIL:
       return {
         ...state,
         is_fetching: false,

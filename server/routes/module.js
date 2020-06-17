@@ -3,14 +3,23 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/module', AUTHENTICATE, async (req, res) => {
-    if (!req.query.id) {
+  app.get('/api/modules', AUTHENTICATE, async (_req, res) => {
+    try {
+      const modules = await query.get_modules();
+      return res.status(200).send(modules.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/company_module', AUTHENTICATE, async (req, res) => {
+    if (!req.query.company_id) {
       return res.status(400).send('Company ID is required');
     }
 
     try {
-      const module = await query.get_company_module(req.query.id);
-      return res.status(200).send(module.rows);
+      const company_modules = await query.get_company_module(req.query.company_id);
+      return res.status(200).send(company_modules.rows);
     } catch (err) {
       return res.status(400).send(err);
     }

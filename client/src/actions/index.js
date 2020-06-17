@@ -161,14 +161,24 @@ export const resetLevelData = level => ({
 });
 
 export const fetchCompanyModules = company_id => async dispatch => {
-  dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_REQUEST, payload: true });
+  dispatch({ type: types.FETCH_COMPANY_MODULES_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/module?id=${company_id}`, authorizeRequest());
-    return dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_SUCCESS, payload: request.data });
+    const request = await axios.get(`/api/company_module?company_id=${company_id}`, authorizeRequest());
+    dispatch({ type: types.FETCH_COMPANY_MODULES_SUCCESS, payload: request.data });
   } catch (err) {
-    return dispatch({ type: types.FETCH_COMPANY_MODULES_DATA_FAIL, payload: err });
+    dispatch({ type: types.FETCH_COMPANY_MODULES_FAIL, payload: err });
   }
 }
+
+export const fetchModules = () => async dispatch => {
+  dispatch({ type: types.FETCH_MODULES_REQUEST, payload: true });
+  try {
+    const request = await axios.get('/api/modules', authorizeRequest());
+    dispatch({ type: types.FETCH_MODULES_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_MODULES_FAIL, payload: err });
+  }
+};
 
 export const fetchGuideList = () => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
@@ -178,7 +188,7 @@ export const fetchGuideList = () => async dispatch => {
   } catch (err) {
     return dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
   }
-}
+};
 
 export const fetchGuideData = id => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_DATA_REQUEST, payload: true });
