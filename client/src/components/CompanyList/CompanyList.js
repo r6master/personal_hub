@@ -19,10 +19,11 @@ const columns = [
   },
   {
     title: 'Domain',
-    field: 'domain',
     render: ({ domain }) => {
-      if (domain.length > 1) return <span>{domain[0].name} + {domain.length - 1}</span>;
-      else return <span>{domain[0].name}</span>;
+      if (domain) {
+        if (domain.length > 1) return <span>{domain[0].name} + {domain.length - 1}</span>;
+        else return <span>{domain[0].name}</span>;
+      }
     }
   }
 ];
@@ -70,7 +71,7 @@ class CompanyList extends Component {
               ]}
               columns={columns}
               data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
-              isLoading={is_system_admin ? this.props.companies.is_fetching : [this.props.company.is_fetching]}
+              isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}
               onRowClick={data => this.props.fetchCompanyData(data.id)}
             />
           </Col>

@@ -34,6 +34,7 @@ class CompanyDetailCard extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
+        const { company_id, is_system_admin } = this.props.current_user.data;
         const formData = {
           ...value,
           company_id: this.props.company.data.id,
@@ -42,7 +43,8 @@ class CompanyDetailCard extends Component {
         };
         try {
           await axios.put('/api/company', formData, authorizeRequest());
-          this.props.fetchCompanyList();
+          if (is_system_admin) this.props.fetchCompanyList();
+          else this.props.fetchCompanyData(company_id);
           message.success('Company info has been modified');
         } catch (error) {
           message.error('Something went wrong! Company info could not be modified');
@@ -180,9 +182,10 @@ class CompanyDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ company, filtered_company }) {
+function mapStateToProps({ company, current_user, filtered_company }) {
   return {
     company,
+    current_user,
     filtered_company
   };
 };
