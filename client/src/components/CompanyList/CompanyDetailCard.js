@@ -29,6 +29,10 @@ class CompanyDetailCard extends Component {
     if (prevProps.filtered_company !== this.props.filtered_company) this.props.resetCompanyData();
   }
 
+  componentWillUnmount() {
+    this.props.resetCompanyData();
+  }
+
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {

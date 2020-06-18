@@ -564,3 +564,11 @@ export const changeCompanyModules = modules => ({
   type: types.CHANGE_COMPANY_MODULES,
   payload: modules
 });
+
+export const resetDomainList = () => ({
+  type: types.RESET_DOMAIN_LIST
+});
+
+export const resetCompanyModules = () => ({
+  type: types.RESET_COMPANY_MODULES
+});

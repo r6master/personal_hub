@@ -1,4 +1,4 @@
-import { FETCH_DOMAIN_LIST_REQUEST, FETCH_DOMAIN_LIST_SUCCESS, FETCH_DOMAIN_LIST_FAIL, ADD_DOMAIN, DELETE_DOMAIN } from '../actions/types';
+import { FETCH_DOMAIN_LIST_REQUEST, FETCH_DOMAIN_LIST_SUCCESS, FETCH_DOMAIN_LIST_FAIL, ADD_DOMAIN, DELETE_DOMAIN, RESET_DOMAIN_LIST } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -37,6 +37,8 @@ const domainsReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: state.data.filter(({ id }) => id !== payload)
       };
+    case RESET_DOMAIN_LIST:
+      return INITIAL_STATE;
     default:
       return state;
   }

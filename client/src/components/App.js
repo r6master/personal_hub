@@ -7,10 +7,8 @@ import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import { fetchCurrentUserData } from '../actions';
 
-// const ContentList = lazy(() => import('./ContentList'));
 const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
-// const ContentModify = lazy(() => import('./ContentModify'));
 const DomainList = lazy(() => import('./DomainList'));
 const GroupData = lazy(() => import('./GroupData'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
@@ -22,7 +20,6 @@ const Profile = lazy(() => import('./Profile'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
-// const ResourceModify = lazy(() => import('./ResourceList/ResourceModify'));
 const Users = lazy(() => import('./Users'));
 
 class App extends Component {
@@ -54,39 +51,24 @@ class App extends Component {
                 />
                 <Route
                   exact
-                  path='/company/list'
-                  render={props => <CompanyList {...props} />}
+                  path='/company/domain'
+                  render={props => <DomainList {...props} />}
                 />
                 <Route
                   exact
-                  path='/company/domain'
-                  render={props => <DomainList {...props} />}
+                  path='/company/list'
+                  render={props => <CompanyList {...props} />}
                 />
                 <Route
                   exact
                   path='/company/module'
                   render={props => <ModuleList {...props} />}
                 />
-                {/* <Route
-                  exact
-                  path='/contents/scenarios'
-                  render={props => <ContentList {...props} />}
-                /> */}
                 <Route
                   exact
                   path='/content/list'
                   render={props => <ResourcesList {...props} />}
                 />
-                {/* <Route
-                  exact
-                  path='/contents/modify/:id'
-                  render={props => <ResourceModify {...props} />}
-                /> */}
-                {/* <Route
-                  exact
-                  path='/contents/modify/:type/:id'
-                  render={props => <ContentModify {...props} />}
-                /> */}
                 <Route
                   exact
                   path='/guide/create'

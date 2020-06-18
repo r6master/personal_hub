@@ -3,7 +3,7 @@ import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Icon, Table, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
-import { changeCompanyModules, fetchCompanyModules, fetchModules } from '../../actions';
+import { changeCompanyModules, fetchCompanyModules, fetchModules, resetCompanyModules } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './ModuleList.module.css';
@@ -37,6 +37,10 @@ class ModuleList extends Component {
       this.setState({ isChanged: false });
       this.props.fetchCompanyModules(this.props.filtered_company);
     }
+  }
+
+  componentWillUnmount() {
+    this.props.resetCompanyModules();
   }
 
   async handleSave() {
@@ -105,4 +109,4 @@ function mapStateToProps({ company_modules, current_user, filtered_company, modu
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { changeCompanyModules, fetchCompanyModules, fetchModules })(ModuleList));
+export default requireAdmin(connect(mapStateToProps, { changeCompanyModules, fetchCompanyModules, fetchModules, resetCompanyModules })(ModuleList));

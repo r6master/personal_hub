@@ -113,7 +113,7 @@ class SubMenu extends Component {
         theme='light'
         width={140}
       >
-        {this[`${this.props.selected_menu}Menu`]()}
+        {this.props.selected_menu && this[`${this.props.selected_menu}Menu`]()}
       </Sider>
     );
   }
