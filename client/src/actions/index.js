@@ -559,3 +559,8 @@ export const deleteDomain = id => async dispatch => {
     return err;
   }
 };
+
+export const changeCompanyModules = modules => ({
+  type: types.CHANGE_COMPANY_MODULES,
+  payload: modules
+});

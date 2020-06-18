@@ -110,6 +110,7 @@ class SubMenu extends Component {
   }
 
   render() {
+    console.log(this.props.selected_module)
     return (
       <Sider
         className={styles.SubMenu}

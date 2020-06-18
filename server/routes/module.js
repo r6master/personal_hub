@@ -14,7 +14,7 @@ module.exports = app => {
 
   app.get('/api/company_module', AUTHENTICATE, async (req, res) => {
     if (!req.query.company_id) {
-      return res.status(400).send('Company ID is required');
+      return res.status(400).send({ message: 'Company ID is required' });
     }
 
     try {
@@ -26,12 +26,12 @@ module.exports = app => {
   });
 
   app.post('/api/module', AUTHENTICATE, async (req, res) => {
-    const { company_id, module_id } = req.body;
+    const { company_id, modules } = req.body;
 
     try {
       await query.delete_company_module(company_id);
-      module_id.forEach(async id => await query.create_company_module(company_id, id));
-      return res.status(201).send(`Module ${module_id} has been added to company ${company_id}`);
+      modules.forEach(async ({ id }) => await query.create_company_module(company_id, id));
+      return res.status(201).send({ message: `Company ${company_id}'s modules changed successfully` });
     } catch (err) {
       return res.status(400).send(err);
     }

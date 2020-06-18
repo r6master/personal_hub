@@ -1,4 +1,4 @@
-import { FETCH_COMPANY_MODULES_REQUEST, FETCH_COMPANY_MODULES_SUCCESS, FETCH_COMPANY_MODULES_FAIL } from '../actions/types';
+import { FETCH_COMPANY_MODULES_REQUEST, FETCH_COMPANY_MODULES_SUCCESS, FETCH_COMPANY_MODULES_FAIL, CHANGE_COMPANY_MODULES } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -27,9 +27,14 @@ function companyModulesReducer(state = INITIAL_STATE, { type, payload }) {
         data: [],
         error_msg: payload
       };
+    case CHANGE_COMPANY_MODULES:
+      return {
+        ...state,
+        data: payload
+      };
     default:
       return state;
   }
-}
+};
 
 export default companyModulesReducer;
