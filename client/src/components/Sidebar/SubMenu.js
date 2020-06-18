@@ -61,6 +61,9 @@ class SubMenu extends Component {
         <Menu.Item key='/company/module'>
           <Link to='/company/module'>Module</Link>
         </Menu.Item>
+        <Menu.Item key='/company/permission'>
+          <Link to='/company/permission'>Permission</Link>
+        </Menu.Item>
         <Menu.Item key='/company/role'>
           <Link to='/company/role'>Role</Link>
         </Menu.Item>

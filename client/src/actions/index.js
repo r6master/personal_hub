@@ -103,7 +103,6 @@ export const fetchUsersList = () => async dispatch => {
 };
 
 export const selectModule = url => {
-  console.log(url)
   let module = url.split('/')[1];
   if (module === 'report') module = 'guide';
   localStorage.setItem('module', module);
