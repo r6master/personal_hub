@@ -74,7 +74,7 @@ class App extends Component {
                 /> */}
                 <Route
                   exact
-                  path='/contents/list'
+                  path='/content/list'
                   render={props => <ResourcesList {...props} />}
                 />
                 {/* <Route

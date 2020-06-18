@@ -35,7 +35,7 @@ class OpenedMenu extends Component {
         </Menu.Item>
         <Menu.Item
           key='contents'
-          onClick={() => this.onMenuItemClick('/contents/list')}
+          onClick={() => this.onMenuItemClick('/content/list')}
         >
           <span>Content</span>
         </Menu.Item>

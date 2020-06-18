@@ -88,7 +88,7 @@ class ContentModify extends Component {
           this.setState({ isSubmitting: true });
           await axios.put('/api/files', { ...value, id, type }, authorizeRequest());
           this.setState({ isSubmitting: false });
-          this.props.history.push('/contents/list');
+          this.props.history.push('/content/list');
           message.success('Content successfully updated');
         } catch (err) {
           this.setState({ isSubmitting: false });
@@ -115,7 +115,7 @@ class ContentModify extends Component {
       <div>
         <Breadcrumb className={styles.Breadcrumb}>
           <Breadcrumb.Item>
-            <Link to='/contents/list'><Icon type='arrow-left' /> List</Link>
+            <Link to='/content/list'><Icon type='arrow-left' /> List</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item><Icon type='file' /> {id}</Breadcrumb.Item>
         </Breadcrumb>
@@ -179,7 +179,7 @@ class ContentModify extends Component {
                 >
                   Save
                 </Button>
-                <Button icon='close' onClick={() => this.props.history.push('/contents/list')}>Cancel</Button>
+                <Button icon='close' onClick={() => this.props.history.push('/content/list')}>Cancel</Button>
               </Form.Item>
             )}
         </Form>
@@ -197,7 +197,7 @@ class ContentModify extends Component {
           <Button
             type='primary'
             icon='arrow-left'
-            onClick={() => this.props.history.push('/contents/list')}
+            onClick={() => this.props.history.push('/content/list')}
           >
             Back to List
           </Button>
