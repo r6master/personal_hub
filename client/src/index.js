@@ -9,11 +9,11 @@ import 'antd/dist/custom.css'
 import './index.css';
 
 const composeEnhancer = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
-const savedModule = localStorage.getItem('module') || 'guide';
+const savedMenu = localStorage.getItem('__MENU__') || 'guide';
 
 const store = createStore(
   rootReducer,
-  { selected_module: savedModule },
+  { selected_menu: savedMenu },
   composeEnhancer(applyMiddleware(reduxThunk))
 );
 

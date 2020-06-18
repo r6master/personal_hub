@@ -113,15 +113,15 @@ class SubMenu extends Component {
         theme='light'
         width={140}
       >
-        {this[`${this.props.selected_module}Menu`]()}
+        {this[`${this.props.selected_menu}Menu`]()}
       </Sider>
     );
   }
 }
 
-function mapStateToProps({ selected_module }) {
+function mapStateToProps({ selected_menu }) {
   return {
-    selected_module
+    selected_menu
   };
 };
 

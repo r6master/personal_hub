@@ -6,7 +6,7 @@ import { FaChartLine, FaRegBuilding } from 'react-icons/fa';
 import { FiPackage, FiUsers } from 'react-icons/fi';
 import { GrTasks } from 'react-icons/gr';
 import { Avatar, Icon, Layout, Menu } from 'antd';
-import { selectModule, openMenu, toggleDimmer } from '../../actions';
+import { selectMenu, openMenu, toggleDimmer } from '../../actions';
 import SubMenu from './SubMenu';
 import OpenedMenu from './OpenedMenu';
 import styles from './Sidebar.module.css';
@@ -25,20 +25,20 @@ class Sidebar extends Component {
   }
 
   handleUrlChange() {
-    this.props.selectModule(window.location.pathname);
+    this.props.selectMenu(window.location.pathname);
     this.props.history.listen(location => {
-      this.props.selectModule(location.pathname);
+      this.props.selectMenu(location.pathname);
       this.props.openMenu('');
     });
   }
 
   renderModuleIcon() {
-    if (this.props.selected_module === 'guide') return <GrTasks />;
-    if (this.props.selected_module === 'contents') return <FiPackage />;
-    if (this.props.selected_module === 'analytics') return <FaChartLine />;
-    if (this.props.selected_module === 'company') return <FaRegBuilding />;
-    if (this.props.selected_module === 'user') return <FiUsers />;
-    if (this.props.selected_module === 'profile') return <AiOutlineProfile />;
+    if (this.props.selected_menu === 'guide') return <GrTasks />;
+    if (this.props.selected_menu === 'contents') return <FiPackage />;
+    if (this.props.selected_menu === 'analytics') return <FaChartLine />;
+    if (this.props.selected_menu === 'company') return <FaRegBuilding />;
+    if (this.props.selected_menu === 'user') return <FiUsers />;
+    if (this.props.selected_menu === 'profile') return <AiOutlineProfile />;
     return null;
   }
 
@@ -98,12 +98,12 @@ class Sidebar extends Component {
   }
 }
 
-function mapStateToProps({ current_user, opened_menu, selected_module }) {
+function mapStateToProps({ current_user, opened_menu, selected_menu }) {
   return {
     current_user,
     opened_menu,
-    selected_module
+    selected_menu
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(Sidebar));
+export default withRouter(connect(mapStateToProps, { selectMenu, openMenu, toggleDimmer })(Sidebar));

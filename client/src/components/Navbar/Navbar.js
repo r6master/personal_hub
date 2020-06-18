@@ -10,16 +10,16 @@ class Navbar extends Component {
   render() {
     return (
       <Header className={styles.Navbar}>
-        <p className={styles.NavbarTitle}>{this.props.selected_module}</p>
+        <p className={styles.NavbarTitle}>{this.props.selected_menu}</p>
       </Header>
     );
   }
 }
 
-function mapStateToProps({ current_user, selected_module }) {
+function mapStateToProps({ current_user, selected_menu }) {
   return {
     current_user,
-    selected_module
+    selected_menu
   };
 };
 

@@ -102,13 +102,13 @@ export const fetchUsersList = () => async dispatch => {
   }
 };
 
-export const selectModule = url => {
-  let module = url.split('/')[1];
-  if (module === 'report') module = 'guide';
-  localStorage.setItem('module', module);
+export const selectMenu = pathname => {
+  let menu = pathname.split('/')[1];
+  if (menu === 'report') menu = 'guide';
+  localStorage.setItem('__MENU__', menu);
   return {
-    type: types.SELECT_MODULE,
-    payload: module
+    type: types.SELECT_MENU,
+    payload: menu
   };
 };
 

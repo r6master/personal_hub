@@ -19,7 +19,7 @@ export default ChildComponent => {
         return null;
       }
 
-      if (is_fetching === false && data.find(({ name }) => name === this.props.selected_module) === undefined) {
+      if (is_fetching === false && data.find(({ name }) => name === this.props.selected_menu) === undefined) {
         return this.props.history.push('/');
       }
     }
@@ -29,11 +29,11 @@ export default ChildComponent => {
     }
   }
 
-  const mapStateToProps = ({ current_user, modules, selected_module }) => {
+  const mapStateToProps = ({ current_user, modules, selected_menu }) => {
     return {
       current_user,
       modules,
-      selected_module
+      selected_menu
     };
   }
 
