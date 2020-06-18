@@ -23,8 +23,10 @@ class DomainList extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin) this.props.fetchDomainList();
-    else this.props.fetchDomainList(company_id);
+    if (company_id) {
+      if (is_system_admin) this.props.fetchDomainList();
+      else this.props.fetchDomainList(company_id);
+    }
   }
 
   handleModalOpen() {
@@ -39,15 +41,12 @@ class DomainList extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        if (this.props.filtered_company === '__ALL__') {
-          return message.error('You must select a company first');
-        }
-
         this.setState({ isSubmitting: true });
+        const { company_id, is_system_admin } = this.props.current_user.data;
         try {
           const formData = {
             ...value,
-            company_id: this.props.filtered_company
+            company_id: is_system_admin ? this.props.filtered_company : company_id
           };
           const request = await this.props.addDomain(formData);
 

@@ -17,11 +17,13 @@ class ModuleList extends Component {
     this.handleSave = this.handleSave.bind(this);
   }
 
-  async componentDidMount() {
-    await this.props.fetchModules();
+  componentDidMount() {
+    this.props.fetchModules();
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin) this.props.fetchCompanyModules(this.props.filtered_company);
-    else this.props.fetchCompanyModules(company_id);
+    if (company_id) {
+      if (is_system_admin) this.props.fetchCompanyModules(this.props.filtered_company);
+      else this.props.fetchCompanyModules(company_id);
+    }
   }
 
   componentDidUpdate(prevProps) {
