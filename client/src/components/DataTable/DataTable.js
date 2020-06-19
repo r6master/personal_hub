@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
 import MaterialTable from 'material-table';
-import checkModules from '../../utils/checkModules';
 import requireAuth from '../../utils/requireAuth';
 
 const style = { 'marginTop': '1em', 'marginBottom': '2em' };
@@ -63,4 +62,4 @@ function mapStateToProps({ filtered_company }) {
   };
 };
 
-export default compose(checkModules, requireAuth, connect(mapStateToProps))(DataTable);
+export default compose(requireAuth, connect(mapStateToProps))(DataTable);

@@ -527,7 +527,7 @@ export const fetchCompanyDomains = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DOMAINS_REQUEST, payload: true });
   if (company_id) {
     try {
-      const request = await axios.get(`/api/domain?company_id=${company_id}`, authorizeRequest());
+      const request = await axios.get(`/api/company_domain?company_id=${company_id}`, authorizeRequest());
       dispatch({ type: types.FETCH_COMPANY_DOMAINS_SUCCESS, payload: request.data });
     } catch (err) {
       dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: err });

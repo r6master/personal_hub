@@ -100,7 +100,7 @@ class RoleList extends Component {
 
     return (
       <div>
-        <CompanyFilter />
+        {is_system_admin && <CompanyFilter />}
         <Form.Item label='Role'>
           {this.props.form.getFieldDecorator('role', {
             rules: [{ required: true, message: 'Role is required' }]
