@@ -16,6 +16,7 @@ const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const ModuleList = lazy(() => import('./ModuleList'));
+const PermissionList = lazy(() => import('./PermissionList'));
 const Profile = lazy(() => import('./Profile'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
@@ -64,6 +65,11 @@ class App extends Component {
                   exact
                   path='/company/module'
                   render={props => <ModuleList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/company/permission'
+                  render={props => <PermissionList {...props} />}
                 />
                 <Route
                   exact
