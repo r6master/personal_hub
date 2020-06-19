@@ -28,7 +28,10 @@ class DeleteCompanyModal extends Component {
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this company?</p>
           <p>Title: {data.name}</p>
           <p>Description: {data.description || 'N/A'}</p>
-          <p>domain: {data.domain}</p>
+          <p>Domain:</p>
+          <ul>
+            {data.domain && data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}
+          </ul>
           <Button
             className={styles.ModalBtn}
             icon='delete'

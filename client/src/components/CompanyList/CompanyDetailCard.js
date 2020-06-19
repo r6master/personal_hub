@@ -107,6 +107,11 @@ class CompanyDetailCard extends Component {
             />
           )}
         </Form.Item>
+        <Form.Item label='Domain'>
+          <ul>
+            {data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}
+          </ul>
+        </Form.Item>
         {this.state.isModifying && (
           <Form.Item className={styles.SaveForm}>
             <Button
