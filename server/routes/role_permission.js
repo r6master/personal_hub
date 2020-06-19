@@ -6,7 +6,30 @@ module.exports = app => {
   app.get('/api/role_permissions', AUTHENTICATE, async (_req, res) => {
     try {
       const role_permissions = await query.get_role_permissions();
-      return res.status(200).send(role_permissions.rows);
+      const merged_role_permissions = role_permissions.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ role_id }) => role_id === curr.role_id);
+        if (duplicate) {
+          duplicate.permissions.push({
+            id: curr.permission_id,
+            name: curr.permission_name
+          });
+          return acc;
+        } else {
+          return acc.concat({
+            company_id: curr.company_id,
+            role_id: curr.role_id,
+            role_name: curr.role_name,
+            permissions: curr.permission_id
+              ? [{
+                id: curr.permission_id,
+                name: curr.permission_name
+              }]
+              : []
+          });
+        }
+      }, []);
+
+      return res.status(200).send(merged_role_permissions);
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -19,7 +42,30 @@ module.exports = app => {
 
     try {
       const role_permission = await query.get_role_permissions_for_managers(req.query.company_id);
-      return res.status(200).send(role_permission.rows);
+      const merged_role_permission = role_permission.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ role_id }) => role_id === curr.role_id);
+        if (duplicate) {
+          duplicate.permissions.push({
+            id: curr.permission_id,
+            name: curr.permission_name
+          });
+          return acc;
+        } else {
+          return acc.concat({
+            company_id: curr.company_id,
+            role_id: curr.role_id,
+            role_name: curr.role_name,
+            permissions: curr.permission_id
+              ? [{
+                id: curr.permission_id,
+                name: curr.permission_name
+              }]
+              : []
+          });
+        }
+      }, []);
+
+      return res.status(200).send(merged_role_permission);
     } catch (err) {
       return res.status(400).send(err);
     }
