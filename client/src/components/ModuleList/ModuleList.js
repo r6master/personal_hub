@@ -58,7 +58,7 @@ class ModuleList extends Component {
       company_id: is_system_admin ? this.props.filtered_company : company_id,
       modules: this.props.company_modules.data
     };
-    await axios.post('/api/module', formData, authorizeRequest());
+    await axios.post('/api/company_module', formData, authorizeRequest());
     this.setState({ isChanged: false, loading: false });
     message.success('Modules have been saved successfully');
   }
