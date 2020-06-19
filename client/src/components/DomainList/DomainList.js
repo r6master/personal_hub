@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Button, Form, Input, Modal, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
-import { addDomain, deleteDomain, fetchDomainList, resetDomainList } from '../../actions';
+import { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './DomainList.module.css';
 
@@ -24,8 +24,8 @@ class DomainList extends Component {
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (company_id) {
-      if (is_system_admin) this.props.fetchDomainList();
-      else this.props.fetchDomainList(company_id);
+      if (is_system_admin) this.props.fetchCompanyDomains();
+      else this.props.fetchCompanyDomains(company_id);
     }
   }
 
@@ -97,7 +97,7 @@ class DomainList extends Component {
   }
 
   render() {
-    const { data, is_fetching } = this.props.domains;
+    const { data, is_fetching } = this.props.company_domains;
     const { is_system_admin } = this.props.current_user.data;
 
     return (
@@ -144,12 +144,12 @@ class DomainList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, domains, filtered_company }) {
+function mapStateToProps({ company_domains, current_user, filtered_company }) {
   return {
+    company_domains,
     current_user,
-    domains,
     filtered_company
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { addDomain, deleteDomain, fetchDomainList, resetDomainList })(Form.create({ name: 'add-domain' })(DomainList)));
+export default requireAdmin(connect(mapStateToProps, { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList })(Form.create({ name: 'add-domain' })(DomainList)));

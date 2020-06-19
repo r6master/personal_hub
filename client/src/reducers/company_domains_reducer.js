@@ -1,4 +1,4 @@
-import { FETCH_DOMAIN_LIST_REQUEST, FETCH_DOMAIN_LIST_SUCCESS, FETCH_DOMAIN_LIST_FAIL, ADD_DOMAIN, DELETE_DOMAIN, RESET_DOMAIN_LIST } from '../actions/types';
+import { FETCH_COMPANY_DOMAINS_REQUEST, FETCH_COMPANY_DOMAINS_SUCCESS, FETCH_COMPANY_DOMAINS_FAIL, ADD_COMPANY_DOMAIN, DELETE_COMPANY_DOMAIN, RESET_COMPANY_DOMAINS } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -6,42 +6,42 @@ const INITIAL_STATE = {
   error_msg: null
 };
 
-const domainsReducer = (state = INITIAL_STATE, { type, payload }) => {
+const companyDomainsReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
-    case FETCH_DOMAIN_LIST_REQUEST:
+    case FETCH_COMPANY_DOMAINS_REQUEST:
       return {
         ...state,
         is_fetching: payload
       };
-    case FETCH_DOMAIN_LIST_SUCCESS:
+    case FETCH_COMPANY_DOMAINS_SUCCESS:
       return {
         ...state,
         data: payload,
         is_fetching: false,
         error_msg: null
       };
-    case FETCH_DOMAIN_LIST_FAIL:
+    case FETCH_COMPANY_DOMAINS_FAIL:
       return {
         ...state,
         data: [],
         is_fetching: false,
         error_msg: payload
       };
-    case ADD_DOMAIN:
+    case ADD_COMPANY_DOMAIN:
       return {
         ...state,
         data: [...state.data, payload].sort((a, b) => a.id - b.id)
       };
-    case DELETE_DOMAIN:
+    case DELETE_COMPANY_DOMAIN:
       return {
         ...state,
         data: state.data.filter(({ id }) => id !== payload)
       };
-    case RESET_DOMAIN_LIST:
+    case RESET_COMPANY_DOMAINS:
       return INITIAL_STATE;
     default:
       return state;
   }
 };
 
-export default domainsReducer;
+export default companyDomainsReducer;

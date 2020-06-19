@@ -22,10 +22,10 @@ app.use('/api/login', apiLimiter);
 
 require('./server/routes/auth')(app);
 require('./server/routes/company')(app);
+require('./server/routes/company_domain')(app);
 require('./server/routes/company_group')(app);
 require('./server/routes/company_role')(app);
 require('./server/routes/custom_scenario_auth')(app);
-require('./server/routes/domain')(app);
 require('./server/routes/files')(app);
 require('./server/routes/group_level')(app);
 require('./server/routes/guide')(app);

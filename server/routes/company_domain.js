@@ -4,7 +4,7 @@ const check_domain = require('../utils/check_domain');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/domains', AUTHENTICATE, async (_req, res) => {
+  app.get('/api/company_domains', AUTHENTICATE, async (_req, res) => {
     try {
       const domains = await query.get_company_domain_list();
       return res.status(200).send(domains.rows);
@@ -13,7 +13,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/domain', AUTHENTICATE, async (req, res) => {
+  app.get('/api/company_domain', AUTHENTICATE, async (req, res) => {
     if (!req.query.company_id) {
       return res.status(200).send({ message: 'Company ID is required' });
     }
@@ -26,7 +26,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/domain', AUTHENTICATE, async (req, res) => {
+  app.post('/api/company_domain', AUTHENTICATE, async (req, res) => {
     try {
       let data;
       const { company_id, domain } = req.body;
@@ -43,7 +43,7 @@ module.exports = app => {
     }
   });
 
-  app.delete('/api/domain', AUTHENTICATE, async (req, res) => {
+  app.delete('/api/company_domain', AUTHENTICATE, async (req, res) => {
     try {
       await query.delete_company_domain(req.body.id);
       return res.status(200).send({ message: 'Domain has been deleted' });

@@ -523,29 +523,29 @@ export const resetCompanyFilter = () => ({
   type: types.RESET_COMPANY_LIST
 });
 
-export const fetchDomainList = company_id => async dispatch => {
-  dispatch({ type: types.FETCH_DOMAIN_LIST_REQUEST, payload: true });
+export const fetchCompanyDomains = company_id => async dispatch => {
+  dispatch({ type: types.FETCH_COMPANY_DOMAINS_REQUEST, payload: true });
   if (company_id) {
     try {
       const request = await axios.get(`/api/domain?company_id=${company_id}`, authorizeRequest());
-      dispatch({ type: types.FETCH_DOMAIN_LIST_SUCCESS, payload: request.data });
+      dispatch({ type: types.FETCH_COMPANY_DOMAINS_SUCCESS, payload: request.data });
     } catch (err) {
-      dispatch({ type: types.FETCH_DOMAIN_LIST_FAIL, payload: err });
+      dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: err });
     }
   } else {
     try {
-      const request = await axios.get('/api/domains', authorizeRequest());
-      dispatch({ type: types.FETCH_DOMAIN_LIST_SUCCESS, payload: request.data });
+      const request = await axios.get('/api/company_domains', authorizeRequest());
+      dispatch({ type: types.FETCH_COMPANY_DOMAINS_SUCCESS, payload: request.data });
     } catch (err) {
-      dispatch({ type: types.FETCH_DOMAIN_LIST_FAIL, payload: err });
+      dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: err });
     }
   }
 };
 
 export const addDomain = formData => async dispatch => {
   try {
-    const request = await axios.post('/api/domain', formData, authorizeRequest());
-    return dispatch({ type: types.ADD_DOMAIN, payload: request.data });
+    const request = await axios.post('/api/company_domain', formData, authorizeRequest());
+    return dispatch({ type: types.ADD_COMPANY_DOMAIN, payload: request.data });
   } catch (err) {
     return err;
   }
@@ -553,8 +553,8 @@ export const addDomain = formData => async dispatch => {
 
 export const deleteDomain = id => async dispatch => {
   try {
-    await axios.delete('/api/domain', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
-    dispatch({ type: types.DELETE_DOMAIN, payload: id });
+    await axios.delete('/api/company_domain', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
+    dispatch({ type: types.DELETE_COMPANY_DOMAIN, payload: id });
   } catch (err) {
     return err;
   }
@@ -566,7 +566,7 @@ export const changeCompanyModules = modules => ({
 });
 
 export const resetDomainList = () => ({
-  type: types.RESET_DOMAIN_LIST
+  type: types.RESET_COMPANY_DOMAINS
 });
 
 export const resetCompanyModules = () => ({
