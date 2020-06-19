@@ -572,3 +572,44 @@ export const resetDomainList = () => ({
 export const resetCompanyModules = () => ({
   type: types.RESET_COMPANY_MODULES
 });
+
+export const fetchCompanyRoles = company_id => async dispatch => {
+  dispatch({ type: types.FETCH_COMPANY_ROLES_REQUEST, payload: true });
+  if (company_id) {
+    try {
+      const request = await axios.get(`/api/company_role?company_id=${company_id}`, authorizeRequest());
+      dispatch({ type: types.FETCH_COMPANY_ROLES_SUCCESS, payload: request.data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_COMPANY_ROLES_FAIL, payload: err });
+    }
+  } else {
+    try {
+      const request = await axios.get('/api/company_roles', authorizeRequest());
+      dispatch({ type: types.FETCH_COMPANY_ROLES_SUCCESS, payload: request.data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_COMPANY_ROLES_FAIL, payload: err });
+    }
+  }
+};
+
+export const addCompanyRole = formData => async dispatch => {
+  try {
+    const request = await axios.post('/api/company_role', formData, authorizeRequest());
+    return dispatch({ type: types.ADD_COMPANY_ROLE, payload: request.data });
+  } catch (err) {
+    return err;
+  }
+}
+
+export const deleteCompanyRole = id => async dispatch => {
+  try {
+    await axios.delete('/api/company_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
+    dispatch({ type: types.DELETE_COMPANY_ROLE, payload: id });
+  } catch (err) {
+    return err;
+  }
+};
+
+export const resetCompanyRoles = () => ({
+  type: types.RESET_COMPANY_ROLES
+});

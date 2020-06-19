@@ -33,7 +33,6 @@ class DomainList extends Component {
     this.props.resetDomainList();
   }
 
-
   handleModalOpen() {
     this.setState({ visible: true });
   }

@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 import companyGroupReducer from './company_group_reducer';
 import companyReducer from './company_reducer';
 import companyModulesReducer from './company_modules_reducer';
+import companyRolesReducer from './company_roles_reducer';
 import companiesReducer from './companies_reducer';
 import currentUserReducer from './current_user_reducer';
 import domainsReducer from './domains_reducer';
@@ -28,6 +29,7 @@ const rootReducer = combineReducers({
   company_group: companyGroupReducer,
   company: companyReducer,
   company_modules: companyModulesReducer,
+  company_roles: companyRolesReducer,
   companies: companiesReducer,
   current_user: currentUserReducer,
   domains: domainsReducer,

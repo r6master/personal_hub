@@ -14,6 +14,10 @@ module.exports = app => {
   });
 
   app.get('/api/domain', AUTHENTICATE, async (req, res) => {
+    if (!req.query.company_id) {
+      return res.status(200).send({ message: 'Company ID is required' });
+    }
+
     try {
       const domain = await query.get_company_domain_list_for_manager(req.query.company_id);
       return res.status(200).send(domain.rows);
@@ -42,7 +46,7 @@ module.exports = app => {
   app.delete('/api/domain', AUTHENTICATE, async (req, res) => {
     try {
       await query.delete_company_domain(req.body.id);
-      return res.status(201).send({ message: 'Domain has been created' });
+      return res.status(200).send({ message: 'Domain has been deleted' });
     } catch (err) {
       return res.status(400).send(err);
     }
