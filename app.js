@@ -37,6 +37,7 @@ require('./server/routes/profile')(app);
 require('./server/routes/profile_pic')(app);
 require('./server/routes/remote')(app);
 require('./server/routes/report')(app);
+require('./server/routes/role_permission')(app);
 require('./server/routes/scenario_auth')(app);
 require('./server/routes/tools')(app);
 require('./server/routes/user')(app);
