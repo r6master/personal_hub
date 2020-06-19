@@ -29,4 +29,4 @@ function mapStateToProps({ role_permissions }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchRolePermissions })(PermissionList);
+export default connect(mapStateToProps, { fetchRolePermissions, resetRolePermissions })(PermissionList);
