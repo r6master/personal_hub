@@ -2,7 +2,7 @@ import { FETCH_ROLE_PERMISSIONS_REQUEST, FETCH_ROLE_PERMISSIONS_SUCCESS, FETCH_R
 
 const INITIAL_STATE = {
   data: [],
-  is_fetching: null,
+  is_fetching: false,
   error_msg: null
 };
 

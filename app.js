@@ -32,6 +32,7 @@ require('./server/routes/group_level')(app);
 require('./server/routes/guide')(app);
 require('./server/routes/module')(app);
 require('./server/routes/my')(app);
+require('./server/routes/permission')(app);
 require('./server/routes/privacy_level')(app);
 require('./server/routes/profile')(app);
 require('./server/routes/profile_pic')(app);
