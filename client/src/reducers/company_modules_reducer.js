@@ -2,7 +2,7 @@ import { FETCH_COMPANY_MODULES_REQUEST, FETCH_COMPANY_MODULES_SUCCESS, FETCH_COM
 
 const INITIAL_STATE = {
   data: [],
-  is_fetching: null,
+  is_fetching: false,
   error_msg: null
 };
 

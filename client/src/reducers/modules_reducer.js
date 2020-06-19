@@ -30,6 +30,6 @@ function modulesReducer(state = INITIAL_STATE, { type, payload }) {
     default:
       return state;
   }
-}
+};
 
 export default modulesReducer;

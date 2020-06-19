@@ -3,7 +3,7 @@ import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Icon, Table, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
-import { changeCompanyModules, fetchCompanyModules, fetchModules, resetCompanyModules } from '../../actions';
+import { changeCompanyModules, fetchCompanyModules, resetCompanyModules } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './ModuleList.module.css';
@@ -11,6 +11,15 @@ import styles from './ModuleList.module.css';
 const COLUMNS = [
   { title: 'MODULES', dataIndex: 'name', key: 'name' },
   { title: 'DESCRIPTIONS', dataIndex: 'description', key: 'description' }
+];
+
+const MODULES = [
+  { id: 1, name: 'Guide', description: 'Procedural, AR guide viewer' },
+  { id: 2, name: 'AR Creator', description: 'Xync Studio' },
+  { id: 3, name: 'Procedure Creator', description: 'Procedural guide creator' },
+  { id: 4, name: 'Analytics', description: 'Analytics' },
+  { id: 5, name: 'Remote', description: 'Remote support' },
+  { id: 6, name: 'Presentation', description: 'AR, procedural presentation' }
 ];
 
 class ModuleList extends Component {
@@ -24,7 +33,6 @@ class ModuleList extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchModules();
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (company_id) {
       if (is_system_admin) this.props.fetchCompanyModules(this.props.filtered_company);
@@ -68,10 +76,10 @@ class ModuleList extends Component {
       <Table
         className={styles.Table}
         columns={COLUMNS}
-        dataSource={this.props.modules.data}
+        dataSource={MODULES}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
-          spinning: this.props.modules.is_fetching
+          spinning: this.props.company_modules.is_fetching
         }}
         pagination={false}
         rowKey={({ id }) => id}
@@ -100,13 +108,12 @@ class ModuleList extends Component {
   }
 }
 
-function mapStateToProps({ company_modules, current_user, filtered_company, modules }) {
+function mapStateToProps({ company_modules, current_user, filtered_company }) {
   return {
     company_modules,
     current_user,
-    filtered_company,
-    modules
+    filtered_company
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { changeCompanyModules, fetchCompanyModules, fetchModules, resetCompanyModules })(ModuleList));
+export default requireAdmin(connect(mapStateToProps, { changeCompanyModules, fetchCompanyModules, resetCompanyModules })(ModuleList));
