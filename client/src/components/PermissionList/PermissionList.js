@@ -19,9 +19,8 @@ class PermissionList extends Component {
   renderPermissionTable() {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
-    console.log(data.map(({ permissions }) => permissions))
     const COLUMNS = [
-      { title: 'Name', dataIndex: 'role_name', key: 'role_id' },
+      { title: 'Name', dataIndex: 'role_name', key: 'role_name' },
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
         dataIndex: 'role_id',
@@ -43,7 +42,7 @@ class PermissionList extends Component {
           spinning: is_fetching
         }}
         pagination={false}
-        rowKey={({ role_id }) => role_id}
+        rowKey={({ role_name }) => role_name}
         size='middle'
       />
     );
