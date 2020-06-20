@@ -8,12 +8,20 @@ import styles from './PermissionList.module.css';
 class PermissionList extends Component {
   componentDidMount() {
     this.props.fetchPermissions();
-    this.props.fetchRolePermissions();
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (company_id) {
+      if (is_system_admin) this.props.fetchRolePermissions(this.props.filtered_company);
+      else this.props.fetchRolePermissions(company_id);
+    }
   }
 
   componentWillUnmount() {
     this.props.resetPermissions();
     this.props.resetRolePermissions();
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.filtered_company !== this.props.filtered_company) this.props.fetchRolePermissions(this.props.filtered_company);
   }
 
   renderPermissionTable() {
@@ -23,13 +31,16 @@ class PermissionList extends Component {
       { title: 'Name', dataIndex: 'role_name', key: 'role_name' },
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
-        dataIndex: 'role_id',
-        render: role_id => (
-          <Checkbox
-            value={id}
-            onChange={e => console.log({ role_id, permission_id: e.target.value })}
-          />
-        )
+        dataIndex: 'permissions',
+        render: (permissions, { role_id }) => {
+          return (
+            <Checkbox
+              defaultChecked={permissions.find(permission => permission.id === id)}
+              value={id}
+              onChange={e => console.log({ role_id, permission_id: e.target.value })}
+            />
+          );
+        }
       }))
     ];
     return (
@@ -42,7 +53,10 @@ class PermissionList extends Component {
           spinning: is_fetching
         }}
         pagination={false}
-        rowKey={({ role_name }) => role_name}
+        rowKey={(data, index) => {
+          console.log(`${index}-${data.company_id}-${data.role_id}-${data.role_name}`);
+          return `${data.company_id}-${data.role_id}-${data.role_name}`;
+        }}
         size='middle'
       />
     );
