@@ -19,13 +19,16 @@ class PermissionList extends Component {
   renderPermissionTable() {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
+    console.log(data.map(({ permissions }) => permissions))
     const COLUMNS = [
       { title: 'Name', dataIndex: 'role_name', key: 'role_id' },
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
-        render: ({ id }) => (
+        dataIndex: 'role_id',
+        render: role_id => (
           <Checkbox
-            onChange={val => console.log(val)}
+            value={id}
+            onChange={e => console.log({ role_id, permission_id: e.target.value })}
           />
         )
       }))
@@ -35,7 +38,6 @@ class PermissionList extends Component {
         className={styles.Table}
         columns={COLUMNS}
         dataSource={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
-        // dataSource={this.props.permissions.data}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
           spinning: is_fetching
@@ -48,7 +50,6 @@ class PermissionList extends Component {
   }
 
   render() {
-    console.log(this.props.role_permissions)
     return (
       <div>
         <CompanyFilter />
