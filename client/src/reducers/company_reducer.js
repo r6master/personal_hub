@@ -3,6 +3,7 @@ import {
   FETCH_COMPANY_DATA_SUCCESS,
   FETCH_COMPANY_DATA_FAIL,
   RESET_COMPANY_DATA,
+  ADD_COMPANY_LOGO,
   DELETE_COMPANY_LOGO
 } from '../actions/types';
 
@@ -33,6 +34,21 @@ const companyReducer = (state = INITIAL_STATE, { type, payload }) => {
         is_fetching: false,
         error_msg: payload
       };
+    // case ADD_COMPANY_LOGO:
+    //   console.log(payload)
+    //   return {
+    //     ...state,
+    //     data: {
+    //       ...state.data,
+    //       attach: {
+    //         originFileObj: payload.file,
+    //         title: payload.file.name,
+    //         type: payload.file.type,
+    //         uid: payload.file.uid,
+    //         url: payload.preview
+    //       }
+    //     }
+    //   };
     case DELETE_COMPANY_LOGO:
       return {
         ...state,

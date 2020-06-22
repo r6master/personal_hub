@@ -668,6 +668,11 @@ export const resetRolePermissions = () => ({
   type: types.RESET_ROLE_PERMISSIONS
 });
 
+export const addCompanyLogo = blob => ({
+  type: types.ADD_COMPANY_LOGO,
+  payload: blob
+});
+
 export const deleteCompanyLogo = () => ({
   type: types.DELETE_COMPANY_LOGO
 });

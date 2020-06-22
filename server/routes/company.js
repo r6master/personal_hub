@@ -94,8 +94,14 @@ module.exports = app => {
 
   app.put('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const { company_id, name, description } = req.body;
-      await query.modify_company(company_id, name, description);
+      const { blob, company_id, description, name, type, logo_name, privacy_level, time_updated, updator_id } = req.body;
+      if (blob) {
+        const path_to_file = create_file(logo_name, blob, type);
+        await create_resource(company_id, description, logo_name, privacy_level, time_updated, type, updator_id, path_to_file);
+        await query.modify_company(company_id, name, description, path_to_file);
+      } else {
+        await query.modify_company(company_id, name, description);
+      }
       return res.status(200).send({ message: 'Company info has been modified' });
     } catch (err) {
       return res.status(400).send(err);

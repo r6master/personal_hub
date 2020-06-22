@@ -35,7 +35,15 @@ class CompanyDetailCard extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.company.data.id !== this.props.company.data.id) this.setState({ isModifying: false });
-    if (prevProps.filtered_company !== this.props.filtered_company) this.props.resetCompanyData();
+    if (prevProps.filtered_company !== this.props.filtered_company) {
+      this.setState({
+        attach: [],
+        previewModalVisible: false,
+        previewType: null,
+        previewUrl: null
+      });
+      this.props.resetCompanyData();
+    }
   }
 
   componentWillUnmount() {
@@ -57,12 +65,33 @@ class CompanyDetailCard extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
+        let formData;
+        const { id, name, logo_url, group_level } = this.props.company.data;
         const { company_id, is_system_admin } = this.props.current_user.data;
-        const formData = {
-          ...value,
-          company_id: this.props.company.data.id,
-          name: this.props.company.data.name
-        };
+
+        if (this.state.attach[0]) {
+          const { name: logo_name, originFileObj, type } = this.state.attach[0];
+          formData = {
+            ...value,
+            group_level,
+            logo_url,
+            type,
+            blob: await getBase64Async(originFileObj),
+            company_id: id,
+            name,
+            logo_name,
+            privacy_level: 'COMPANY',
+            time_updated: new Date().toUTCString(),
+            updator_id: this.props.current_user.data.id
+          };
+        } else {
+          formData = {
+            ...value,
+            name,
+            company_id: id
+          };
+        }
+
         try {
           await axios.put('/api/company', formData, authorizeRequest());
           if (is_system_admin) this.props.fetchCompanyList();
@@ -72,7 +101,14 @@ class CompanyDetailCard extends Component {
           message.error('Something went wrong! Company info could not be modified');
         }
 
-        this.setState({ isModifying: false, isSubmitting: false });
+        this.setState({
+          attach: [],
+          isModifying: false,
+          isSubmitting: false,
+          previewModalVisible: false,
+          previewType: null,
+          previewUrl: null
+        });
       }
     });
   }
@@ -162,7 +198,7 @@ class CompanyDetailCard extends Component {
                 listType='picture'
                 onChange={({ fileList }) => {
                   const attach = fileList.slice(-1);
-                  this.setState({ attach });
+                  this.setState({ attach, isLogoChanged: true });
                 }}
                 onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
                 previewFile={file => this.onFilePreview(file)}
@@ -175,7 +211,7 @@ class CompanyDetailCard extends Component {
           <Form.Item className={styles.SaveForm}>
             <Button
               className={styles.SaveBtn}
-              disabled={!isFieldsTouched() || !this.state.isLogoChanged}
+              disabled={!isFieldsTouched() && !this.state.isLogoChanged}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
