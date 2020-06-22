@@ -6,7 +6,9 @@ import { Button, Card, Divider, Form, Input, Upload, message } from 'antd';
 import Loader from '../Loader';
 import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
 import { authorizeRequest } from '../../utils/token';
+import { getBase64Async } from '../../utils/getBase64Async';
 import { deleteCompanyLogo, fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
+import AttachModal from '../Modals/AttachModal';
 import styles from './CompanyList.module.css';
 
 const { TextArea } = Input;
@@ -15,14 +17,20 @@ class CompanyDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      attach: [],
       deleteModalVisible: false,
       isModifying: false,
       isLogoChanged: false,
-      isSubmitting: false
+      isSubmitting: false,
+      previewModalVisible: false,
+      previewType: null,
+      previewUrl: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.onFilePreview = this.onFilePreview.bind(this);
+    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -32,6 +40,16 @@ class CompanyDetailCard extends Component {
 
   componentWillUnmount() {
     this.props.resetCompanyData();
+  }
+
+  async onFilePreview(file) {
+    const preview = await getBase64Async(file);
+    file.thumbUrl = preview;
+    return preview;
+  }
+
+  onPreviewModalCancel() {
+    this.setState({ previewModalVisible: false });
   }
 
   handleFormSubmit(e) {
@@ -222,6 +240,12 @@ class CompanyDetailCard extends Component {
           {(!is_fetching && !data.id) && this.renderDefaultMessage()}
           {(!is_fetching && data.id) && this.renderCompanyDetail(data)}
         </Card>
+        <AttachModal
+          handleOnCancel={this.onPreviewModalCancel}
+          isVisible={this.state.previewModalVisible}
+          type={this.state.previewType}
+          url={this.state.previewUrl}
+        />
         <DeleteCompanyModal
           onCancel={this.handleOnCancel}
           onOk={this.handleOnOk}

@@ -5,6 +5,7 @@ import { Button, Form, message, Modal, Input, Upload } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
+import AttachModal from './AttachModal';
 import styles from './Modals.module.css';
 
 const TextArea = Input;
@@ -137,6 +138,12 @@ class AddCompanyModal extends Component {
             <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
           </Form.Item>
         </Form>
+        <AttachModal
+          handleOnCancel={this.onPreviewModalCancel}
+          isVisible={this.state.previewModalVisible}
+          type={this.state.previewType}
+          url={this.state.previewUrl}
+        />
       </Modal>
     );
   }
