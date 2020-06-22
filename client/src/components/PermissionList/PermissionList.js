@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Checkbox, Form, Icon, Input, Modal, Table, message } from 'antd';
-import { addCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions } from '../../actions';
+import { addCompanyRole, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions } from '../../actions';
 import CompanyFilter from '../CompanyFilter';
 import styles from './PermissionList.module.css';
 
@@ -10,11 +10,16 @@ class PermissionList extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      isVisible: false
+      isAddModalVisible: false,
+      isDeleteModalVisible: false,
+      deletingRoleId: null,
+      deletingRoleName: null
     };
-    this.handleModalOpen = this.handleModalOpen.bind(this);
-    this.handleModalClose = this.handleModalClose.bind(this);
-    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
+    this.handleAddModalClose = this.handleAddModalClose.bind(this);
+    this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
+    this.handleDeleteModalClose = this.handleDeleteModalClose.bind(this);
+    this.handleAddRoleFormSubmit = this.handleAddRoleFormSubmit.bind(this);
   }
 
   componentDidMount() {
@@ -35,15 +40,23 @@ class PermissionList extends Component {
     if (prevProps.filtered_company !== this.props.filtered_company) this.props.fetchRolePermissions(this.props.filtered_company);
   }
 
-  handleModalOpen() {
-    this.setState({ isVisible: true });
+  handleAddModalOpen() {
+    this.setState({ isAddModalVisible: true });
   }
 
-  handleModalClose() {
-    this.setState({ isVisible: false });
+  handleAddModalClose() {
+    this.setState({ isAddModalVisible: false });
   }
 
-  handleFormSubmit(e) {
+  handleDeleteModalOpen() {
+    this.setState({ isDeleteModalVisible: true });
+  }
+
+  handleDeleteModalClose() {
+    this.setState({ isDeleteModalVisible: false });
+  }
+
+  handleAddRoleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
@@ -61,7 +74,7 @@ class PermissionList extends Component {
           message.error('Something went wrong! Role could not be added');
         }
 
-        this.setState({ isSubmitting: false, isVisible: false });
+        this.setState({ isSubmitting: false, isAddModalVisible: false });
       }
     });
   }
@@ -82,7 +95,24 @@ class PermissionList extends Component {
             onChange={e => console.log({ role_id, permission_id: e.target.value })}
           />
         )
-      }))
+      })),
+      {
+        title: '',
+        fixed: 'right',
+        render: ({ role_id, role_name }) => (
+          <Button
+            ghost
+            icon='close'
+            shape='circle'
+            size='small'
+            type='danger'
+            onClick={() => {
+              this.setState({ deletingRoleId: role_id, deletingRoleName: role_name });
+              this.handleDeleteModalOpen();
+            }}
+          />
+        )
+      }
     ];
     return (
       <Table
@@ -110,14 +140,14 @@ class PermissionList extends Component {
           icon='plus'
           shape='circle'
           type='primary'
-          onClick={this.handleModalOpen}
+          onClick={this.handleAddModalOpen}
         />
         {this.renderPermissionTable()}
         <Modal
           destroyOnClose
-          visible={this.state.isVisible}
-          onCancel={this.handleModalClose}
-          onOk={this.handleFormSubmit}
+          visible={this.state.isAddModalVisible}
+          onCancel={this.handleAddModalClose}
+          onOk={this.handleAddRoleFormSubmit}
         >
           <Form.Item label='Role'>
             {this.props.form.getFieldDecorator('role', {
@@ -129,6 +159,20 @@ class PermissionList extends Component {
               />
             )}
           </Form.Item>
+        </Modal>
+        <Modal
+          okText='Yes'
+          onCancel={this.handleDeleteModalClose}
+          onOk={() => {
+            this.props.deleteCompanyRole(this.state.deletingRoleId);
+            this.handleDeleteModalClose();
+            message.info(`${this.state.deletingRoleName} has been removed successfully`);
+            this.setState({ deletingRoleId: null, deletingRoleName: null });
+          }}
+          visible={this.state.isDeleteModalVisible}
+        >
+          <p>Are you sure you want to delete this role?</p>
+          <h3>{this.state.deletingRoleName}</h3>
         </Modal>
       </div>
     );
@@ -146,5 +190,5 @@ function mapStateToProps({ current_user, filtered_company, permissions, role_per
 
 export default connect(
   mapStateToProps,
-  { addCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
+  { addCompanyRole, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
 )(Form.create({ name: 'add-role' })(PermissionList));
