@@ -667,3 +667,7 @@ export const deleteRolePermissions = (role_id, permission_id) => ({
 export const resetRolePermissions = () => ({
   type: types.RESET_ROLE_PERMISSIONS
 });
+
+export const deleteCompanyLogo = () => ({
+  type: types.DELETE_COMPANY_LOGO
+});

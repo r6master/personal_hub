@@ -2,11 +2,11 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Form, Input, message } from 'antd';
+import { Button, Card, Divider, Form, Input, Upload, message } from 'antd';
 import Loader from '../Loader';
 import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
 import { authorizeRequest } from '../../utils/token';
-import { fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
+import { deleteCompanyLogo, fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
 import styles from './CompanyList.module.css';
 
 const { TextArea } = Input;
@@ -17,6 +17,7 @@ class CompanyDetailCard extends Component {
     this.state = {
       deleteModalVisible: false,
       isModifying: false,
+      isLogoChanged: false,
       isSubmitting: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
@@ -42,7 +43,6 @@ class CompanyDetailCard extends Component {
         const formData = {
           ...value,
           company_id: this.props.company.data.id,
-          domain: this.props.company.data.domain,
           name: this.props.company.data.name
         };
         try {
@@ -113,13 +113,51 @@ class CompanyDetailCard extends Component {
           </ul>
         </Form.Item>
         <Form.Item label='Logo'>
-          {data.logo_url && <img alt='company_logo' src={`/${data.logo_url}`} width={80} />}
+          {data.logo_url
+            ? (
+              <div>
+                <img
+                  alt='company_logo'
+                  src={`/${data.logo_url}`}
+                  width={80}
+                />
+                {this.state.isModifying && (
+                  <Button
+                    ghost
+                    icon='close'
+                    shape='circle'
+                    size='small'
+                    type='danger'
+                    onClick={() => {
+                      this.setState({ isLogoChanged: true });
+                      this.props.deleteCompanyLogo();
+                    }}
+                  />
+                )}
+              </div>
+            )
+            : (
+              <Upload
+                action='/api/company'
+                beforeUpload={() => false}
+                fileList={this.state.attach}
+                listType='picture'
+                onChange={({ fileList }) => {
+                  const attach = fileList.slice(-1);
+                  this.setState({ attach });
+                }}
+                onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+                previewFile={file => this.onFilePreview(file)}
+              >
+                <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
+              </Upload>
+            )}
         </Form.Item>
         {this.state.isModifying && (
           <Form.Item className={styles.SaveForm}>
             <Button
               className={styles.SaveBtn}
-              disabled={!isFieldsTouched()}
+              disabled={!isFieldsTouched() || !this.state.isLogoChanged}
               htmlType='submit'
               icon='save'
               loading={this.state.isSubmitting}
@@ -202,4 +240,8 @@ function mapStateToProps({ company, current_user, filtered_company }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchCompanyData, fetchCompanyList, resetCompanyData })(Form.create({ name: 'modify-company' })(CompanyDetailCard)));
+export default withRouter(
+  connect(
+    mapStateToProps,
+    { deleteCompanyLogo, fetchCompanyData, fetchCompanyList, resetCompanyData }
+  )(Form.create({ name: 'modify-company' })(CompanyDetailCard)));
