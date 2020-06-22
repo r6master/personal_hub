@@ -9,6 +9,8 @@ class PermissionList extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isChanged: false,
+      isSaving: false,
       isSubmitting: false,
       isAddModalVisible: false,
       isDeleteModalVisible: false,
@@ -143,6 +145,15 @@ class PermissionList extends Component {
           onClick={this.handleAddModalOpen}
         />
         {this.renderPermissionTable()}
+        <Button
+          disabled={!this.state['isChanged' || 'isSaving']}
+          icon='save'
+          loading={this.state.isSaving}
+          type='primary'
+        // onClick={this.handleSave}
+        >
+          Save
+        </Button>
         <Modal
           destroyOnClose
           visible={this.state.isAddModalVisible}
