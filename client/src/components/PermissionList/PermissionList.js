@@ -14,6 +14,7 @@ import {
 } from '../../actions';
 import CompanyFilter from '../CompanyFilter';
 import { authorizeRequest } from '../../utils/token';
+import requireAdmin from '../../utils/requireAdmin';
 import styles from './PermissionList.module.css';
 
 class PermissionList extends Component {
@@ -163,7 +164,7 @@ class PermissionList extends Component {
   render() {
     return (
       <div>
-        <CompanyFilter />
+        {this.props.current_user.data.is_system_admin && <CompanyFilter />}
         <Button
           className={styles.AddRoleBtn}
           icon='plus'
@@ -226,7 +227,8 @@ function mapStateToProps({ current_user, filtered_company, permissions, role_per
   };
 };
 
-export default connect(
-  mapStateToProps,
-  { addCompanyRole, addRolePermissions, deleteCompanyRole, deleteRolePermissions, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
-)(Form.create({ name: 'add-role' })(PermissionList));
+export default requireAdmin(
+  connect(
+    mapStateToProps,
+    { addCompanyRole, addRolePermissions, deleteCompanyRole, deleteRolePermissions, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
+  )(Form.create({ name: 'add-role' })(PermissionList)));
