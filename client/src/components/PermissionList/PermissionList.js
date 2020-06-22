@@ -119,7 +119,7 @@ class PermissionList extends Component {
         dataIndex: 'permissions',
         render: (permissions, { role_id }) => (
           <Checkbox
-            defaultChecked={permissions.find(permission => permission.id === id)}
+            checked={permissions.find(permission => permission.id === id)}
             value={id}
             onChange={e => {
               this.setState({ isChanged: true });
