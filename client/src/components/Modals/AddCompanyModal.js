@@ -24,6 +24,10 @@ class AddCompanyModal extends Component {
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
   }
 
+  componentDidUpdate(prevProps) {
+    if (prevProps.visible && !this.props.visible) this.setState({ attach: [] });
+  }
+
   async onFilePreview(file) {
     const preview = await getBase64Async(file);
     file.thumbUrl = preview;
@@ -68,7 +72,7 @@ class AddCompanyModal extends Component {
           this.props.onCancel();
         }
 
-        this.setState({ attach: [], isSubmitting: false });
+        this.setState({ isSubmitting: false });
       }
     });
   }

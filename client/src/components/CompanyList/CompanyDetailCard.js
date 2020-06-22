@@ -34,16 +34,8 @@ class CompanyDetailCard extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.company.data.id !== this.props.company.data.id) this.setState({ isModifying: false });
-    if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.setState({
-        attach: [],
-        previewModalVisible: false,
-        previewType: null,
-        previewUrl: null
-      });
-      this.props.resetCompanyData();
-    }
+    if (prevProps.company.data.id !== this.props.company.data.id) this.setState({ attach: [], isModifying: false });
+    if (prevProps.filtered_company !== this.props.filtered_company) this.props.resetCompanyData();
   }
 
   componentWillUnmount() {
@@ -101,14 +93,7 @@ class CompanyDetailCard extends Component {
           message.error('Something went wrong! Company info could not be modified');
         }
 
-        this.setState({
-          attach: [],
-          isModifying: false,
-          isSubmitting: false,
-          previewModalVisible: false,
-          previewType: null,
-          previewUrl: null
-        });
+        this.setState({ isModifying: false, isSubmitting: false });
       }
     });
   }
