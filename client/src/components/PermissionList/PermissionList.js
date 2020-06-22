@@ -28,19 +28,18 @@ class PermissionList extends Component {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
     const COLUMNS = [
-      { title: 'Name', dataIndex: 'role_name', key: 'role_name' },
+      { title: 'Name', dataIndex: 'role_name', key: 'role_id' },
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
+        key: id,
         dataIndex: 'permissions',
-        render: (permissions, { role_id }) => {
-          return (
-            <Checkbox
-              defaultChecked={permissions.find(permission => permission.id === id)}
-              value={id}
-              onChange={e => console.log({ role_id, permission_id: e.target.value })}
-            />
-          );
-        }
+        render: (permissions, { role_id }) => (
+          <Checkbox
+            defaultChecked={permissions.find(permission => permission.id === id)}
+            value={id}
+            onChange={e => console.log({ role_id, permission_id: e.target.value })}
+          />
+        )
       }))
     ];
     return (
@@ -50,13 +49,10 @@ class PermissionList extends Component {
         dataSource={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
-          spinning: is_fetching
+          spinning: is_fetching || this.props.permissions.is_fetching
         }}
         pagination={false}
-        rowKey={(data, index) => {
-          console.log(`${index}-${data.company_id}-${data.role_id}-${data.role_name}`);
-          return `${data.company_id}-${data.role_id}-${data.role_name}`;
-        }}
+        rowKey={(data, index) => `${index}-${data.company_id}-${data.role_id}-${data.role_name}`}
         size='middle'
       />
     );
