@@ -72,12 +72,12 @@ module.exports = app => {
   });
 
   app.post('/api/role_permission', AUTHENTICATE, async (req, res) => {
-    const { company_id, permissions } = req.body;
-
     try {
-      await query.delete_role_permission(company_id);
-      permissions.forEach(async ({ id }) => await query.create_role_permission(company_id, id));
-      return res.status(201).send({ message: `Company ${company_id}'s role permissions changed successfully` });
+      req.body.forEach(async ({ role_id, permissions }) => {
+        await query.delete_role_permission(role_id);
+        permissions.forEach(async ({ id }) => await query.create_role_permission(role_id, id));
+      });
+      return res.status(201).send({ message: 'Permissions have been updated successfully' });
     } catch (err) {
       return res.status(400).send(err);
     }

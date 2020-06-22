@@ -1,8 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import axios from 'axios';
 import { Button, Checkbox, Form, Icon, Input, Modal, Table, message } from 'antd';
-import { addCompanyRole, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions } from '../../actions';
+import { addCompanyRole, changeRolePermissions, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions } from '../../actions';
 import CompanyFilter from '../CompanyFilter';
+import { authorizeRequest } from '../../utils/token';
 import styles from './PermissionList.module.css';
 
 class PermissionList extends Component {
@@ -22,6 +24,7 @@ class PermissionList extends Component {
     this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
     this.handleDeleteModalClose = this.handleDeleteModalClose.bind(this);
     this.handleAddRoleFormSubmit = this.handleAddRoleFormSubmit.bind(this);
+    this.handlePermissionSave = this.handlePermissionSave.bind(this);
   }
 
   componentDidMount() {
@@ -76,9 +79,20 @@ class PermissionList extends Component {
           message.error('Something went wrong! Role could not be added');
         }
 
-        this.setState({ isSubmitting: false, isAddModalVisible: false });
+        this.setState({ isSubmitting: false, isAddModalVisible: false, isChanged: false });
       }
     });
+  }
+
+  async handlePermissionSave() {
+    this.setState({ isSaving: true });
+    try {
+      await axios.post('/api/role_permission', this.props.role_permissions.data, authorizeRequest());
+      message.success('Permissions have been saved successfully');
+    } catch (err) {
+      return message.error('Unexpected Error. Permissions could not be saved');
+    }
+    this.setState({ isChanged: false, isSaving: false });
   }
 
   renderPermissionTable() {
@@ -94,7 +108,10 @@ class PermissionList extends Component {
           <Checkbox
             defaultChecked={permissions.find(permission => permission.id === id)}
             value={id}
-            onChange={e => console.log({ role_id, permission_id: e.target.value })}
+            onChange={e => {
+              this.setState({ isChanged: true });
+              this.props.changeRolePermissions(role_id, e.target.value, name);
+            }}
           />
         )
       })),
@@ -150,7 +167,7 @@ class PermissionList extends Component {
           icon='save'
           loading={this.state.isSaving}
           type='primary'
-        // onClick={this.handleSave}
+          onClick={this.handlePermissionSave}
         >
           Save
         </Button>
@@ -201,5 +218,5 @@ function mapStateToProps({ current_user, filtered_company, permissions, role_per
 
 export default connect(
   mapStateToProps,
-  { addCompanyRole, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
+  { addCompanyRole, changeRolePermissions, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
 )(Form.create({ name: 'add-role' })(PermissionList));

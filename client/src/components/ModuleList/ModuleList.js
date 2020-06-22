@@ -45,14 +45,18 @@ class ModuleList extends Component {
 
   async handleSave() {
     this.setState({ loading: true });
-    const { company_id, is_system_admin } = this.props.current_user.data;
-    const formData = {
-      company_id: is_system_admin ? this.props.filtered_company : company_id,
-      modules: this.props.company_modules.data
-    };
-    await axios.post('/api/company_module', formData, authorizeRequest());
+    try {
+      const { company_id, is_system_admin } = this.props.current_user.data;
+      const formData = {
+        company_id: is_system_admin ? this.props.filtered_company : company_id,
+        modules: this.props.company_modules.data
+      };
+      await axios.post('/api/company_module', formData, authorizeRequest());
+      message.success('Modules have been saved successfully');
+    } catch (err) {
+      return message.error('Unexpected error. Modules could not be saved');
+    }
     this.setState({ isChanged: false, loading: false });
-    message.success('Modules have been saved successfully');
   }
 
   renderModulesTable() {

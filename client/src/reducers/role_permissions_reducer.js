@@ -4,7 +4,8 @@ import {
   FETCH_ROLE_PERMISSIONS_FAIL,
   RESET_ROLE_PERMISSIONS,
   ADD_COMPANY_ROLE,
-  DELETE_COMPANY_ROLE
+  DELETE_COMPANY_ROLE,
+  CHANGE_ROLE_PERMISSIONS
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -51,6 +52,22 @@ function rolePermissionsReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         data: state.data.filter(({ role_id }) => role_id !== payload)
+      };
+    case CHANGE_ROLE_PERMISSIONS:
+      return {
+        ...state,
+        data: state.data.map(role_permission => role_permission.role_id === payload.role_id
+          ? {
+            ...role_permission,
+            permissions: [
+              ...role_permission.permissions,
+              {
+                id: payload.permission_id,
+                name: payload.permission_name
+              }
+            ]
+          }
+          : role_permission)
       };
     case RESET_ROLE_PERMISSIONS:
       return INITIAL_STATE;

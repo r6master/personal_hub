@@ -590,7 +590,9 @@ const query = {
     LEFT OUTER JOIN permission AS PM
       ON PM.id = RP.permission_id	
     WHERE RL.company_id = $1
-  `, [company_id])
+  `, [company_id]),
+  create_role_permission: (role_id, permission_id) => pool.query('INSERT INTO role_permission (role_id, permission_id) VALUES ($1, $2)', [role_id, permission_id]),
+  delete_role_permission: role_id => pool.query('DELETE FROM role_permission WHERE role_id = $1', [role_id])
 };
 
 module.exports = query;
