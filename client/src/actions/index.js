@@ -647,12 +647,20 @@ export const fetchRolePermissions = company_id => async dispatch => {
   }
 };
 
-export const changeRolePermissions = (role_id, permission_id, permission_name) => ({
-  type: types.CHANGE_ROLE_PERMISSIONS,
+export const addRolePermissions = (role_id, permission_id, permission_name) => ({
+  type: types.ADD_ROLE_PERMISSIONS,
   payload: {
     role_id,
     permission_id,
     permission_name
+  }
+});
+
+export const deleteRolePermissions = (role_id, permission_id) => ({
+  type: types.DELETE_ROLE_PERMISSIONS,
+  payload: {
+    role_id,
+    permission_id
   }
 });
 

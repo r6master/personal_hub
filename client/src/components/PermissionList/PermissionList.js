@@ -2,7 +2,16 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Button, Checkbox, Form, Icon, Input, Modal, Table, message } from 'antd';
-import { addCompanyRole, changeRolePermissions, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions } from '../../actions';
+import {
+  addCompanyRole,
+  addRolePermissions,
+  deleteCompanyRole,
+  deleteRolePermissions,
+  fetchPermissions,
+  fetchRolePermissions,
+  resetPermissions,
+  resetRolePermissions
+} from '../../actions';
 import CompanyFilter from '../CompanyFilter';
 import { authorizeRequest } from '../../utils/token';
 import styles from './PermissionList.module.css';
@@ -110,7 +119,8 @@ class PermissionList extends Component {
             value={id}
             onChange={e => {
               this.setState({ isChanged: true });
-              this.props.changeRolePermissions(role_id, e.target.value, name);
+              if (e.target.checked) this.props.addRolePermissions(role_id, e.target.value, name);
+              else this.props.deleteRolePermissions(role_id, e.target.value);
             }}
           />
         )
@@ -218,5 +228,5 @@ function mapStateToProps({ current_user, filtered_company, permissions, role_per
 
 export default connect(
   mapStateToProps,
-  { addCompanyRole, changeRolePermissions, deleteCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
+  { addCompanyRole, addRolePermissions, deleteCompanyRole, deleteRolePermissions, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
 )(Form.create({ name: 'add-role' })(PermissionList));
