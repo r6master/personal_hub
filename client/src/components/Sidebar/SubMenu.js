@@ -71,6 +71,22 @@ class SubMenu extends Component {
     );
   }
 
+  groupMenu() {
+    return (
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+        <Menu.Item key='/group/list'>
+          <Link to='/group/list'>List</Link>
+        </Menu.Item>
+        <Menu.Item key='/group/info'>
+          <Link to='/group/info'>Info</Link>
+        </Menu.Item>
+        <Menu.Item key='/group/status'>
+          <Link to='/group/status'>Status</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
   userMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>

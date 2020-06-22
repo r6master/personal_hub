@@ -64,12 +64,12 @@ class OpenedMenu extends Component {
         >
           <span>Group</span>
         </Menu.Item>
-        <Menu.Item
+        {/* <Menu.Item
           key='product'
           onClick={() => this.onMenuItemClick('/product/list')}
         >
           <span>Product</span>
-        </Menu.Item>
+        </Menu.Item> */}
         <Menu.Item
           key='user'
           onClick={() => this.onMenuItemClick('/user/list')}

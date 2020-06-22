@@ -3,8 +3,8 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { AiOutlineProfile } from 'react-icons/ai';
 import { FaChartLine, FaRegBuilding } from 'react-icons/fa';
-import { FiPackage, FiUsers } from 'react-icons/fi';
-import { GrTasks } from 'react-icons/gr';
+import { FiPackage, FiUser } from 'react-icons/fi';
+import { GrGroup, GrTasks } from 'react-icons/gr';
 import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectMenu, openMenu, toggleDimmer } from '../../actions';
 import SubMenu from './SubMenu';
@@ -34,10 +34,11 @@ class Sidebar extends Component {
 
   renderModuleIcon() {
     if (this.props.selected_menu === 'guide') return <GrTasks />;
+    if (this.props.selected_menu === 'group') return <GrGroup />;
     if (this.props.selected_menu === 'contents') return <FiPackage />;
     if (this.props.selected_menu === 'analytics') return <FaChartLine />;
     if (this.props.selected_menu === 'company') return <FaRegBuilding />;
-    if (this.props.selected_menu === 'user') return <FiUsers />;
+    if (this.props.selected_menu === 'user') return <FiUser />;
     if (this.props.selected_menu === 'profile') return <AiOutlineProfile />;
     return null;
   }
