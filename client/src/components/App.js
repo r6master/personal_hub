@@ -21,7 +21,6 @@ const Profile = lazy(() => import('./Profile'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
-const RoleList = lazy(() => import('./RoleList'));
 const Users = lazy(() => import('./Users'));
 
 class App extends Component {
@@ -70,11 +69,6 @@ class App extends Component {
                   exact
                   path='/company/permission'
                   render={props => <PermissionList {...props} />}
-                />
-                <Route
-                  exact
-                  path='/company/role'
-                  render={props => <RoleList {...props} />}
                 />
                 <Route
                   exact

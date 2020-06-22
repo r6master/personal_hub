@@ -83,7 +83,7 @@ class PermissionList extends Component {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
     const COLUMNS = [
-      { title: 'Name', dataIndex: 'role_name', key: 'role_id', fixed: 'left' },
+      { title: 'ROLE', dataIndex: 'role_name', key: 'role_id', fixed: 'left' },
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
         key: id,
