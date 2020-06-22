@@ -1,4 +1,11 @@
-import { FETCH_ROLE_PERMISSIONS_REQUEST, FETCH_ROLE_PERMISSIONS_SUCCESS, FETCH_ROLE_PERMISSIONS_FAIL, RESET_ROLE_PERMISSIONS } from '../actions/types';
+import {
+  FETCH_ROLE_PERMISSIONS_REQUEST,
+  FETCH_ROLE_PERMISSIONS_SUCCESS,
+  FETCH_ROLE_PERMISSIONS_FAIL,
+  RESET_ROLE_PERMISSIONS,
+  ADD_COMPANY_ROLE,
+  DELETE_COMPANY_ROLE
+} from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -26,6 +33,24 @@ function rolePermissionsReducer(state = INITIAL_STATE, { type, payload }) {
         is_fetching: false,
         data: [],
         error_msg: payload
+      };
+    case ADD_COMPANY_ROLE:
+      return {
+        ...state,
+        data: [
+          ...state.data,
+          {
+            company_id: payload.company_id,
+            role_id: payload.id,
+            role_name: payload.name,
+            permissions: []
+          }
+        ]
+      };
+    case DELETE_COMPANY_ROLE:
+      return {
+        ...state,
+        data: state.data.filter(({ role_id }) => role_id !== payload)
       };
     case RESET_ROLE_PERMISSIONS:
       return INITIAL_STATE;

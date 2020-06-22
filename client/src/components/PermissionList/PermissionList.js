@@ -1,11 +1,22 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Checkbox, Icon, Table } from 'antd';
-import { fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions } from '../../actions';
+import { Button, Checkbox, Form, Icon, Input, Modal, Table, message } from 'antd';
+import { addCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions } from '../../actions';
 import CompanyFilter from '../CompanyFilter';
 import styles from './PermissionList.module.css';
 
 class PermissionList extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isSubmitting: false,
+      isVisible: false
+    };
+    this.handleModalOpen = this.handleModalOpen.bind(this);
+    this.handleModalClose = this.handleModalClose.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+  }
+
   componentDidMount() {
     this.props.fetchPermissions();
     const { company_id, is_system_admin } = this.props.current_user.data;
@@ -22,6 +33,38 @@ class PermissionList extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.filtered_company !== this.props.filtered_company) this.props.fetchRolePermissions(this.props.filtered_company);
+  }
+
+  handleModalOpen() {
+    this.setState({ isVisible: true });
+  }
+
+  handleModalClose() {
+    this.setState({ isVisible: false });
+  }
+
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        this.setState({ isSubmitting: true });
+        const { company_id, is_system_admin } = this.props.current_user.data;
+        try {
+          const formData = {
+            ...value,
+            company_id: is_system_admin ? this.props.filtered_company : company_id
+          };
+          await this.props.addCompanyRole(formData);
+          this.props.form.resetFields();
+          message.success('Role has been added');
+        } catch (err) {
+          console.log(err)
+          message.error('Something went wrong! Role could not be added');
+        }
+
+        this.setState({ isSubmitting: false, isVisible: false });
+      }
+    });
   }
 
   renderPermissionTable() {
@@ -62,7 +105,31 @@ class PermissionList extends Component {
     return (
       <div>
         <CompanyFilter />
+        <Button
+          className={styles.AddRoleBtn}
+          icon='plus'
+          shape='circle'
+          type='primary'
+          onClick={this.handleModalOpen}
+        />
         {this.renderPermissionTable()}
+        <Modal
+          destroyOnClose
+          visible={this.state.isVisible}
+          onCancel={this.handleModalClose}
+          onOk={this.handleFormSubmit}
+        >
+          <Form.Item label='Role'>
+            {this.props.form.getFieldDecorator('role', {
+              rules: [{ required: true, message: 'Role is required' }]
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+              />
+            )}
+          </Form.Item>
+        </Modal>
       </div>
     );
   }
@@ -77,4 +144,7 @@ function mapStateToProps({ current_user, filtered_company, permissions, role_per
   };
 };
 
-export default connect(mapStateToProps, { fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions })(PermissionList);
+export default connect(
+  mapStateToProps,
+  { addCompanyRole, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
+)(Form.create({ name: 'add-role' })(PermissionList));
