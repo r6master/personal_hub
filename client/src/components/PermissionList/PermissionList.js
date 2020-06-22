@@ -58,7 +58,6 @@ class PermissionList extends Component {
           this.props.form.resetFields();
           message.success('Role has been added');
         } catch (err) {
-          console.log(err)
           message.error('Something went wrong! Role could not be added');
         }
 
@@ -71,7 +70,7 @@ class PermissionList extends Component {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
     const COLUMNS = [
-      { title: 'Name', dataIndex: 'role_name', key: 'role_id' },
+      { title: 'Name', dataIndex: 'role_name', key: 'role_id', fixed: 'left' },
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
         key: id,
@@ -96,6 +95,7 @@ class PermissionList extends Component {
         }}
         pagination={false}
         rowKey={(data, index) => `${index}-${data.company_id}-${data.role_id}-${data.role_name}`}
+        scroll={{ x: true }}
         size='middle'
       />
     );
