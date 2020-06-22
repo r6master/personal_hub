@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
+import requireAuth from '../../utils/requireAuth';
 import requireAdmin from '../../utils/requireAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanyDetailCard from './CompanyDetailCard';
@@ -98,4 +99,4 @@ function mapStateToProps({ company, companies, current_user }) {
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyData, fetchCompanyList })(CompanyList));
+export default requireAuth(requireAdmin(connect(mapStateToProps, { fetchCompanyData, fetchCompanyList })(CompanyList)));

@@ -105,6 +105,7 @@ export const fetchUsersList = () => async dispatch => {
 export const selectMenu = pathname => {
   let menu = pathname.split('/')[1];
   if (menu === 'report') menu = 'guide';
+  if (menu === 'no_auth_email') menu = '';
   localStorage.setItem('__MENU__', menu);
   return {
     type: types.SELECT_MENU,

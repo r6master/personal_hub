@@ -16,6 +16,7 @@ const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const ModuleList = lazy(() => import('./ModuleList'));
+const NoAuthEmail = lazy(() => import('./NoAuthEmail'));
 const PermissionList = lazy(() => import('./PermissionList'));
 const Profile = lazy(() => import('./Profile'));
 const ReportList = lazy(() => import('./ReportList'));
@@ -32,7 +33,7 @@ class App extends Component {
     return (
       <BrowserRouter>
         <Layout style={{ height: '100vh' }}>
-          {this.props.current_user.data && <Sidebar />}
+          {this.props.current_user.data && this.props.current_user.data.is_auth_email && <Sidebar />}
           <AppLayout>
             <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
               <Switch>
@@ -124,6 +125,11 @@ class App extends Component {
                   exact
                   path='/user/profile'
                   render={props => <Profile {...props} />}
+                />
+                <Route
+                  exact
+                  path='/no_auth_email'
+                  render={props => <NoAuthEmail {...props} />}
                 />
                 <Route
                   exact
