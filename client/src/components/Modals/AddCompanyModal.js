@@ -1,9 +1,10 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, message, Modal, Input } from 'antd';
+import { Button, Form, message, Modal, Input, Upload } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
+import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './Modals.module.css';
 
 const TextArea = Input;
@@ -12,18 +13,51 @@ class AddCompanyModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isSubmitting: false
+      attach: [],
+      isSubmitting: false,
+      previewModalVisible: false,
+      previewType: null,
+      previewUrl: null
     };
-    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
   }
 
-  handleFormSubmit(e) {
+  async onFilePreview(file) {
+    const preview = await getBase64Async(file);
+    file.thumbUrl = preview;
+    return preview;
+  }
+
+  onPreviewModalCancel() {
+    this.setState({ previewModalVisible: false });
+  }
+
+  onFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
+        let formData;
+        const { id, company_id } = this.props.current_user.data;
+
+        if (this.state.attach[0]) {
+          const { name, originFileObj, type } = this.state.attach[0];
+          formData = {
+            ...value,
+            company_id,
+            name,
+            type,
+            blob: await getBase64Async(originFileObj),
+            privacy_level: 'COMPANY',
+            time_updated: new Date().toUTCString(),
+            updator_id: id
+          };
+        } else {
+          formData = { ...value };
+        }
         try {
-          await axios.post('/api/company', value, authorizeRequest());
+          await axios.post('/api/company', formData, authorizeRequest());
           message.success('New company has been added');
           this.props.onOk();
           this.props.resetCompanyData();
@@ -33,7 +67,7 @@ class AddCompanyModal extends Component {
           this.props.onCancel();
         }
 
-        this.setState({ isSubmitting: false });
+        this.setState({ attach: [], isSubmitting: false });
       }
     });
   }
@@ -51,9 +85,9 @@ class AddCompanyModal extends Component {
         onOk={this.props.onOk}
         width='40rem'
       >
-        <Form onSubmit={this.handleFormSubmit}>
+        <Form onSubmit={this.onFormSubmit}>
           <Form.Item label='Name'>
-            {getFieldDecorator('name', {
+            {getFieldDecorator('company_name', {
               rules: [{ required: true, message: 'Company name is required' }]
             })(
               <Input
@@ -64,17 +98,6 @@ class AddCompanyModal extends Component {
               />
             )}
           </Form.Item>
-          {/* <Form.Item label='Domain'>
-            {getFieldDecorator('domain', {
-              rules: [{ required: true, message: 'Company domain is required' }]
-            })(
-              <Input
-                autoComplete='off'
-                className={styles.AddCompanyInput}
-                type='text'
-              />
-            )}
-          </Form.Item> */}
           <Form.Item label='Description'>
             {getFieldDecorator('description')(
               <TextArea
@@ -83,6 +106,22 @@ class AddCompanyModal extends Component {
                 type='text'
               />
             )}
+          </Form.Item>
+          <Form.Item label='Logo'>
+            <Upload
+              action='/api/company'
+              beforeUpload={() => false}
+              fileList={this.state.attach}
+              listType='picture'
+              onChange={({ fileList }) => {
+                const attach = fileList.slice(-1);
+                this.setState({ attach });
+              }}
+              onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+              previewFile={file => this.onFilePreview(file)}
+            >
+              <Button icon='upload'>Upload</Button>
+            </Upload>
           </Form.Item>
           <Form.Item>
             <Button
@@ -103,4 +142,10 @@ class AddCompanyModal extends Component {
   }
 }
 
-export default connect(null, { fetchCompanyList, resetCompanyData })(Form.create({ name: 'modify-company' })(AddCompanyModal));
+function mapStateToProps({ current_user }) {
+  return {
+    current_user
+  };
+};
+
+export default connect(mapStateToProps, { fetchCompanyList, resetCompanyData })(Form.create({ name: 'modify-company' })(AddCompanyModal));

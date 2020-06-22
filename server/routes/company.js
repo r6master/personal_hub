@@ -1,6 +1,8 @@
 const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const create_file = require('../utils/create_file');
+const create_resource = require('../utils/create_resource');
 
 module.exports = app => {
   app.get('/api/companies', AUTHENTICATE, async (_req, res) => {
@@ -71,14 +73,20 @@ module.exports = app => {
 
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const { name, description } = req.body;
-      const company = await query.get_company_by_value('name', name);
+      let new_company;
+      const { blob, company_id, company_name, description, name, type, privacy_level, time_updated, updator_id } = req.body;
+      const company = await query.get_company_by_value('name', company_name);
       if (company.rowCount > 0) {
         return res.status(200).send({ message: 'Company already exists' });
-      } else {
-        const new_company = await query.create_company(name.toLowerCase(), description);
-        return res.status(201).send(new_company.rows);
       }
+      if (blob) {
+        const path_to_file = create_file(name, blob, type);
+        await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
+        new_company = await query.create_company(company_name.toLowerCase(), description, path_to_file);
+      } else {
+        new_company = await query.create_company(company_name.toLowerCase(), description);
+      }
+      return res.status(201).send(new_company.rows);
     } catch (err) {
       return res.status(400).send(err);
     }

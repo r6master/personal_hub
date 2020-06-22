@@ -112,6 +112,9 @@ class CompanyDetailCard extends Component {
             {data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}
           </ul>
         </Form.Item>
+        <Form.Item label='Logo'>
+          {data.logo_url && <img alt='company_logo' src={`/${data.logo_url}`} width={80} />}
+        </Form.Item>
         {this.state.isModifying && (
           <Form.Item className={styles.SaveForm}>
             <Button
