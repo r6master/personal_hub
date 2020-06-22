@@ -52,7 +52,10 @@ class PermissionList extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company !== this.props.filtered_company) this.props.fetchRolePermissions(this.props.filtered_company);
+    if (prevProps.filtered_company !== this.props.filtered_company) {
+      this.setState({ isChanged: false });
+      this.props.fetchRolePermissions(this.props.filtered_company);
+    };
   }
 
   handleAddModalOpen() {
