@@ -59,6 +59,7 @@ module.exports = app => {
               return res.status(400).send(err);
             } else {
               return res.status(201).send({
+                id,
                 token,
                 iat: new Date().getTime(),
                 message: 'New user has been created'
