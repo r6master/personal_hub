@@ -207,10 +207,10 @@ const query = {
       ORDER BY UGR.company_id, UGR.module_id, USR.id
   `, [user_id]),
   get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1 ORDER BY level ASC', [company_id]),
-  get_group_level_1: company_id => pool.query('SELECT * FROM group_l1 WHERE company_id = $1 ORDER BY id ASC', [company_id]),
-  get_group_level_2: l1_id => pool.query('SELECT * FROM group_l2 WHERE l1_id = $1 ORDER BY id ASC', [l1_id]),
-  get_group_level_3: l2_id => pool.query('SELECT * FROM group_l3 WHERE l2_id = $1 ORDER BY id ASC', [l2_id]),
-  get_group_level_4: l3_id => pool.query('SELECT * FROM group_l4 WHERE l3_id = $1 ORDER BY id ASC', [l3_id]),
+  get_group_level_1: company_id => pool.query('SELECT * FROM groups WHERE company_id = $1 AND level = 1 ORDER BY id ASC', [company_id]),
+  get_group_level_2: l1_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l1_id]),
+  get_group_level_3: l2_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l2_id]),
+  get_group_level_4: l3_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l3_id]),
   update_group_level: (name, id, level) => pool.query(`UPDATE group_l${level} SET name = $1 WHERE id = $2`, [name, id]),
   delete_group_level: (id, level) => pool.query(`DELETE FROM group_l${level} WHERE id = $1`, [id]),
   save_group_level: (id, name, description, level) => {

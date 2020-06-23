@@ -1,15 +1,14 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Icon, Tooltip, Result, Divider, Form, Select } from 'antd';
+import { Button, Card, List, Icon, Tooltip, Result, Divider, Form } from 'antd';
 import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './GroupData.module.css';
 import AddGroupModal from '../Modals/AddGroupModal';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
 import ModifyGroupModal from '../Modals/ModifyGroupModal';
+import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
-
-const { Option } = Select;
 
 class GroupSetup extends Component {
   constructor(props) {
@@ -20,7 +19,7 @@ class GroupSetup extends Component {
       deleteModalOpen: false,
       isFetching: false,
       modifyModalOpen: false,
-      selectedCompanyId: this.props.current_user.data.is_admin ? 1 : this.props.current_user.data.company_id,
+      selectedCompanyId: this.props.current_user.data.is_system_admin ? 1 : this.props.current_user.data.company_id,
       selectedGroupLevel1Item: null,
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
@@ -34,8 +33,15 @@ class GroupSetup extends Component {
   }
 
   componentDidMount() {
-    this.fetchGroupData(this.state.selectedCompanyId);
-    this.props.fetchCompanyList();
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin) this.fetchGroupData(this.props.filtered_company);
+    else this.fetchGroupData(company_id);
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.filtered_company !== this.props.filtered_company) {
+      this.fetchGroupData(this.props.filtered_company);
+    }
   }
 
   async fetchGroupData(company_id) {
@@ -289,38 +295,13 @@ class GroupSetup extends Component {
     return null;
   }
 
-  renderCompanyInputField() {
-    const { companies, current_user } = this.props;
-    return (
-      <Form.Item label='Company'>
-        {this.props.form.getFieldDecorator('company_id', {
-          initialValue: companies.data[0] && !current_user.data.company_name ? companies.data[0].name : current_user.data.company_name
-        })(
-          <Select
-            showSearch
-            className={styles.CompanyDropdown}
-            disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
-            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
-            notFoundContent={null}
-            onSelect={company_id => {
-              this.fetchGroupData(company_id);
-              this.setState({ selectedCompanyId: company_id });
-            }}
-          >
-            {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
-          </Select>
-        )}
-      </Form.Item>
-    );
-  }
-
   render() {
     const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
 
     return (
       <>
-        {this.renderCompanyInputField()}
+        {this.props.current_user.data.is_system_admin && <CompanyFilter />}
         <div className={styles.Container}>
           {this.renderGroupLevelCard()}
           <AddGroupModal
@@ -350,11 +331,12 @@ class GroupSetup extends Component {
   }
 }
 
-function mapStateToProps({ companies, current_user, company_group, group_level }) {
+function mapStateToProps({ companies, current_user, company_group, filtered_company, group_level }) {
   return {
     companies,
     current_user,
     company_group,
+    filtered_company,
     group_level
   };
 }
