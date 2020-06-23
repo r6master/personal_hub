@@ -213,13 +213,7 @@ const query = {
   get_group_level_4: l3_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l3_id]),
   update_group_level: (name, id) => pool.query('UPDATE groups SET name = $1 WHERE id = $2', [name, id]),
   delete_group_level: (id, level) => pool.query(`DELETE FROM group_l${level} WHERE id = $1`, [id]),
-  create_group: (id, name, description, level) => {
-    if (level === 1) {
-      return pool.query('INSERT INTO group_l1 (company_id, name, description) VALUES ($1, $2, $3)', [id, name, description]);
-    } else {
-      return pool.query(`INSERT INTO group_l${level} (l${level - 1}_id, name, description) VALUES ($1, $2, $3)`, [id, name, description]);
-    }
-  },
+  create_group: (name, description, parent_id, level, company_id) => pool.query('INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5)', [name, description, parent_id, level, company_id]),
   get_company_group_level_detail: company_id => pool.query(`
     SELECT COM.id AS company_id, COM.name AS company_name, G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4, G1.id AS l1_id, G2.id AS l2_id, G3.id AS l3_id, G4.id AS l4_id
       FROM company AS COM

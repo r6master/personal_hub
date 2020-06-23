@@ -30,14 +30,14 @@ module.exports = app => {
   });
 
   app.post('/api/group_level', requireAuth, async (req, res) => {
-    const { id, name, description, level } = req.body;
+    const { group_company_id, level, parent_id, name, description } = req.body;
 
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
     }
 
     try {
-      const data = await query.create_group(id, name, description, level);
+      const data = await query.create_group(name, description, parent_id, level, group_company_id);
       return res.status(201).send(data.rows);
     } catch (err) {
       return res.status(400).send(err);

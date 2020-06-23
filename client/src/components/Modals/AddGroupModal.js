@@ -16,19 +16,20 @@ class AddGroupModal extends Component {
 
   handleNewFormSubmit(e) {
     e.preventDefault();
-    this.props.form.validateFields(async (err, { newLevel }) => {
+    this.props.form.validateFields(async (err, { item_name }) => {
       if (!err) {
-        const { current_user: { data: { company_id, is_admin } }, level, parentLevel, selectedCompanyId } = this.props;
-        const id = is_admin ? selectedCompanyId : company_id
+        const { current_user: { data: { company_id, is_system_admin } }, level, parentLevel, filtered_company } = this.props;
+        const group_company_id = is_system_admin ? filtered_company : company_id
 
         try {
           this.setState({ isSubmitting: true });
           await axios.post(
             '/api/group_level',
             {
+              group_company_id,
               level,
-              id: level === 1 ? id : parentLevel.id,
-              name: newLevel,
+              parent_id: level === 1 ? null : parentLevel.id,
+              name: item_name,
               description: ''
             },
             authorizeRequest()
@@ -66,7 +67,7 @@ class AddGroupModal extends Component {
           ) : null}
           <Form onSubmit={this.handleNewFormSubmit}>
             <Form.Item>
-              {getFieldDecorator('newLevel', {
+              {getFieldDecorator('item_name', {
                 rules: [{ required: true, message: 'Level name is required' }]
               })(
                 <Input
@@ -97,9 +98,10 @@ class AddGroupModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user, filtered_company }) {
   return {
-    current_user
+    current_user,
+    filtered_company
   };
 }
 
