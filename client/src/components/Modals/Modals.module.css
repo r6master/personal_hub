@@ -34,3 +34,7 @@
 .ModifyCompanyInput {
   width: 20em;
 }
+
+.DeleteWarning {
+  color: #ff4f00;
+}
