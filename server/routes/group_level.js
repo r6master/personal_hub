@@ -37,7 +37,7 @@ module.exports = app => {
     }
 
     try {
-      const data = await query.save_group_level(id, name, description, level);
+      const data = await query.create_group(id, name, description, level);
       return res.status(201).send(data.rows);
     } catch (err) {
       return res.status(400).send(err);
@@ -52,7 +52,7 @@ module.exports = app => {
     }
 
     try {
-      const data = await query.update_group_level(name, id, req.query.level);
+      const data = await query.update_group_level(name, id);
       return res.status(201).send(data.rows);
     } catch (err) {
       return res.status(400).send(err);

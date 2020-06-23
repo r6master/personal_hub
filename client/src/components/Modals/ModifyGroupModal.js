@@ -18,11 +18,11 @@ class ModifyGroupModal extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, { name }) => {
       if (!err) {
-        const { id, level } = this.props.group_level.selected_group_level_item;
+        const { id } = this.props.group_level.selected_group_level_item;
 
         try {
           this.setState({ isSubmitting: true });
-          await axios.put(`/api/group_level?level=${level}`, { name, id }, authorizeRequest());
+          await axios.put('/api/group_level', { name, id }, authorizeRequest());
           this.props.onModifySuccess();
           this.setState({ isSubmitting: false });
           message.success('Group level item has been updated successfully!');
