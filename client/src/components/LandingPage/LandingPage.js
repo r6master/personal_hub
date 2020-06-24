@@ -22,6 +22,7 @@ class LandingPage extends Component {
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
     this.handleUserCreate = this.handleUserCreate.bind(this);
+    this.handlePasswordResetClick = this.handlePasswordResetClick.bind(this);
   }
 
   handleModalOpen() {
@@ -38,6 +39,21 @@ class LandingPage extends Component {
       verificationModalVisible: true,
       unVerifiedUser: first_name,
       unVerifiedEmail: email
+    });
+  }
+
+  async handlePasswordResetClick() {
+    const request = await axios.post('/api/reset_password', { email: this.state.passwordResetEmail });
+    if (request.data.message === 'Error: Email not found') {
+      return notification.error({
+        message: 'Email is not found',
+        description: 'Please check your email and try again'
+      });
+    }
+    this.setState({ resetPasswordModalVisible: false, passwordResetEmail: '' });
+    return notification.info({
+      message: 'Password reset email has been sent to your email',
+      description: 'Please check your inbox'
     });
   }
 
@@ -89,24 +105,12 @@ class LandingPage extends Component {
               value={this.state.passwordResetEmail}
               placeholder='Please enter your email'
               onChange={e => this.setState({ passwordResetEmail: e.target.value })}
+              onPressEnter={this.handlePasswordResetClick}
             />
           </Form.Item>
           <Button
             type='primary'
-            onClick={async () => {
-              const request = await axios.post('/api/reset_password', { email: this.state.passwordResetEmail });
-              if (request.data.message === 'Error: Email not found') {
-                return notification.error({
-                  message: 'Email is not found',
-                  description: 'Please check your email and try again'
-                });
-              }
-              this.setState({ resetPasswordModalVisible: false, passwordResetEmail: '' });
-              return notification.info({
-                message: 'Password reset email has been sent to your email',
-                description: 'Please check your inbox'
-              });
-            }}
+            onClick={this.handlePasswordResetClick}
           >
             Send
           </Button>

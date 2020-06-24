@@ -20,7 +20,7 @@ module.exports = app => {
       ...email_config,
       subject: 'Reset your password for Intellian',
       html: `
-            <p>Hello</p>
+            <p>Hello,</p>
             <p>We've received a request to reset your password.</p>
             <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
             <a href='https://www.google.com'>Reset password</a>
