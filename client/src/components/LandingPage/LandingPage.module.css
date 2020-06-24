@@ -32,3 +32,7 @@
 .Logo {
   mix-blend-mode: multiply;
 }
+
+.ForgotPasswordText {
+  margin-top: 1.5em;
+}

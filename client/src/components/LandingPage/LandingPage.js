@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import Fade from 'react-fade-in';
-import { Button, Icon, Modal } from 'antd';
+import { Button, Modal } from 'antd';
 import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
@@ -48,6 +48,7 @@ class LandingPage extends Component {
             >
               Sign Up
             </Button>
+            <p className={styles.ForgotPasswordText}>Forgot my password</p>
           </div>
           <div className={styles.CopyrightContainer}>
             <p className={styles.CopyrightText}>Powered by Zinnotech - ©2020 Zinnotech, Inc. All rights reserved.</p>
@@ -58,7 +59,7 @@ class LandingPage extends Component {
           destroyOnClose
           closable={false}
           footer={null}
-          title='Create Account'
+          title='Create an account'
           visible={this.state.signupModalVisible}
           onCancel={this.handleModalClose}
         >
