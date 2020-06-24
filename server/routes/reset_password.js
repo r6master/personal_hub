@@ -16,7 +16,7 @@ module.exports = app => {
       html: `
             <p>Hello</p>
             <p>We've received a request to reset your password.</p>
-            <p>Click the button below to setup a new password. This link will expire in 1 hour.</p>
+            <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
             <a href='https://www.google.com'>Reset password</a>
             <p>If you didn't ask to reset your password, please ignore this email.</p>
             <p>Thank you,</p>
