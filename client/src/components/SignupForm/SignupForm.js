@@ -4,10 +4,11 @@ import { Button, Form, Icon, Input } from 'antd';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
-  { type: 'email', placeholder: 'Email', name: 'email', icon: 'mail' },
-  { type: 'password', placeholder: 'Password', name: 'password', icon: 'lock' },
-  { type: 'text', placeholder: 'First Name', name: 'first_name', icon: 'user' },
-  { type: 'text', placeholder: 'Last Name', name: 'last_name', icon: 'user' }
+  { type: 'email', placeholder: 'Email', name: 'email' },
+  { type: 'password', placeholder: 'Password', name: 'password' },
+  { type: 'password', placeholder: 'Repeat password', name: 'repeat-password' },
+  { type: 'text', placeholder: 'First Name', name: 'first_name' },
+  { type: 'text', placeholder: 'Last Name', name: 'last_name' }
 ];
 
 class SignupForm extends Component {
@@ -22,6 +23,7 @@ class SignupForm extends Component {
       uploadProgress: 0
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handlePasswordValidation = this.handlePasswordValidation.bind(this);
     this.resetFieldError = this.resetFieldError.bind(this);
   }
 
@@ -57,6 +59,14 @@ class SignupForm extends Component {
     });
   };
 
+  handlePasswordValidation(_rule, value, callback) {
+    if (value && value !== this.props.form.getFieldValue('password')) {
+      callback('please match the passwords');
+    } else {
+      callback();
+    }
+  }
+
   resetFieldError() {
     this.setState({ errorMsg: null });
   }
@@ -64,7 +74,7 @@ class SignupForm extends Component {
   renderInputFields() {
     const { getFieldDecorator, getFieldError } = this.props.form;
 
-    return FIELDS.map(({ type, placeholder, name, icon }) => (
+    return FIELDS.map(({ type, placeholder, name }) => (
       <Form.Item
         hasFeedback
         help={name === 'email' ? (this.state.errorMsg || getFieldError(name)) : getFieldError(name)}
@@ -72,11 +82,10 @@ class SignupForm extends Component {
         validateStatus={(name === 'email' && this.state.errorMsg) ? 'error' : getFieldError(name) ? 'error' : ''}
       >
         {getFieldDecorator(name, {
-          rules: [{
-            required: true,
-            min: name === 'password' && 6,
-            whitespace: true
-          }]
+          rules: [
+            { required: true, min: name === 'password' && 6, whitespace: true },
+            { validator: name === 'repeat-password' && this.handlePasswordValidation }
+          ]
         })(
           <Input
             autoComplete='off'
@@ -84,7 +93,6 @@ class SignupForm extends Component {
             onChange={name === 'email' && this.resetFieldError}
             onFocus={e => e.target.select()}
             placeholder={placeholder}
-            prefix={<Icon type={icon} />}
             type={type}
           />
         )}
@@ -100,6 +108,11 @@ class SignupForm extends Component {
       >
         <div>
           {this.renderInputFields()}
+          <div>
+            <p>
+              By signing up, I accept the <a href='/'>Intellian Cloud Terms of Service</a> and acknowledge the <a href='/'>Privacy Policy</a>.
+            </p>
+          </div>
           <Form.Item>
             <Button
               className={styles.SignupButton}
