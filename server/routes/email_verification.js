@@ -6,13 +6,15 @@ module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
     const { email, name } = req.query;
 
-    if (!email || !name) {
-      return res.status(200).send({ message: 'Email is required to verify' });
-    }
+    if (!email || !name) return res.status(200).send({ message: 'Email is required to verify' });
+
+    const is_verified = await query.check_if_verified_email(email);
+
+    if (is_verified.rows[0].is_auth_email) return res.status(200).send({ message: 'Email is already verified' });
 
     try {
       await query.verify_user_email(email);
-      return res.status(200).send({ message: `Thank you ${name}. Your email ${email} has been successfully verified` });
+      return res.status(200).send({ message: `Thank you ${name}. Your email ${email} has been successfully verified. You may delete the verification email that we've sent you` });
     } catch (err) {
       return res.status(400).send(err);
     }
