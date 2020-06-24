@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Button, Icon, Modal } from 'antd';
+import { Button, Icon, Modal, notification } from 'antd';
 
 class EmailVerificationModal extends Component {
   render() {
@@ -17,6 +17,13 @@ class EmailVerificationModal extends Component {
           ghost
           size='small'
           type='primary'
+          onClick={() => {
+            this.props.onCancel();
+            return notification.info({
+              message: 'Verification email has been sent to your email',
+              description: 'Please check your inbox'
+            });
+          }}
         >
           Resend verification
         </Button>
