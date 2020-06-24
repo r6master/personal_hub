@@ -109,8 +109,9 @@ class LoginForm extends Component {
           </Button>
         </Form.Item>
         <Modal
-          visible={this.state.isModalVisible}
+          centered
           footer={null}
+          visible={this.state.isModalVisible}
           onCancel={() => this.setState({ isModalVisible: false })}
           onOk={() => this.setState({ isModalVisible: false })}
         >
