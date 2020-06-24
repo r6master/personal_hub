@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Link, withRouter } from 'react-router-dom';
+import { Link, Redirect, withRouter } from 'react-router-dom';
 import { Layout, Menu } from 'antd';
 import styles from './Sidebar.module.css';
 
@@ -126,7 +126,7 @@ class SubMenu extends Component {
         theme='light'
         width={140}
       >
-        {this.props.selected_menu && this[`${this.props.selected_menu}Menu`]()}
+        {this[`${this.props.selected_menu}Menu`] ? this[`${this.props.selected_menu}Menu`]() : <Redirect to='/' />}
       </Sider>
     );
   }
