@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
-import { Button, Form, Icon, Input } from 'antd';
+import { Button, Form, Icon, Input, Modal } from 'antd';
 import styles from './LoginForm.module.css';
 
 const FIELDS = [
@@ -14,7 +14,9 @@ class LoginForm extends Component {
     this.state = {
       emailError: null,
       passwordError: null,
-      isSubmitting: false
+      isModalVisible: false,
+      isSubmitting: false,
+      unVerifiedEmail: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -39,10 +41,12 @@ class LoginForm extends Component {
           const request = await axios.post('/api/login', formData);
           const { data } = request;
 
-          localStorage.setItem('token', data.token);
-          this.setState({ isSubmitting: false });
+          if (data.is_auth_email) {
+            localStorage.setItem('token', data.token);
+            window.location.href = '/';
+          }
 
-          window.location.href = '/';
+          this.setState({ isModalVisible: true, isSubmitting: false, unVerifiedEmail: data.email });
         } catch (err) {
           const errorMsg = err.response.data;
 
@@ -104,6 +108,23 @@ class LoginForm extends Component {
             Log in
           </Button>
         </Form.Item>
+        <Modal
+          visible={this.state.isModalVisible}
+          footer={null}
+          onCancel={() => this.setState({ isModalVisible: false })}
+          onOk={() => this.setState({ isModalVisible: false })}
+        >
+          <h3><Icon type='mail' /> Please verify your e-mail to finish signing up</h3>
+          <p>Verification e-mail is sent to {this.state.unVerifiedEmail}</p>
+          <p>Please check your inbox</p>
+          <Button
+            ghost
+            size='small'
+            type='primary'
+          >
+            Resend verification
+          </Button>
+        </Modal>
       </Form>
     );
   }
