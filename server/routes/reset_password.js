@@ -1,9 +1,15 @@
 const sgMail = require('@sendgrid/mail');
 const keys = require('../../config/keys');
+const query = require('../query');
 
 module.exports = app => {
-  app.get('/api/reset_password', async (req, res) => {
-    const { email } = req.query;
+  app.post('/api/reset_password', async (req, res) => {
+    const { email } = req.body;
+
+    const is_valid_email = await query.get_user_by_value('email', email);
+
+    if (is_valid_email.rowCount === 0) return res.status(200).send({ message: 'Error: Email not found' });
+
     const email_config = {
       from: 'noreply@zinnotech.com',
       to: email,

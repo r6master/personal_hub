@@ -85,6 +85,7 @@ class LandingPage extends Component {
         >
           <Form.Item label='Email'>
             <Input
+              type='email'
               value={this.state.passwordResetEmail}
               placeholder='Please enter your email'
               onChange={e => this.setState({ passwordResetEmail: e.target.value })}
@@ -93,7 +94,13 @@ class LandingPage extends Component {
           <Button
             type='primary'
             onClick={async () => {
-              await axios.get(`/api/reset_password?email=${this.state.passwordResetEmail}`);
+              const request = await axios.post('/api/reset_password', { email: this.state.passwordResetEmail });
+              if (request.data.message === 'Error: Email not found') {
+                return notification.error({
+                  message: 'Email is not found',
+                  description: 'Please check your email and try again'
+                });
+              }
               this.setState({ resetPasswordModalVisible: false, passwordResetEmail: '' });
               return notification.info({
                 message: 'Password reset email has been sent to your email',
