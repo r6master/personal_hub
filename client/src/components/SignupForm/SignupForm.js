@@ -43,10 +43,9 @@ class SignupForm extends Component {
         };
 
         try {
-          const request = await axios.post('/api/signup', formData);
-          const { data } = request;
+          await axios.post('/api/signup', formData);
           this.setState({ isSubmitting: false });
-          this.props.onUserCreate(data.email);
+          this.props.onUserCreate();
         } catch (err) {
           const errorMsg = err.response.data;
           this.setState({

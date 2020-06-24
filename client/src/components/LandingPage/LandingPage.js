@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import Fade from 'react-fade-in';
 import { Button, Icon, Modal } from 'antd';
+import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
 import styles from './LandingPage.module.css';
@@ -10,9 +11,8 @@ class LandingPage extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      modalVisible: false,
-      verificationModalVisible: false,
-      unVerifiedEmail: null
+      signupModalVisible: false,
+      verificationModalVisible: false
     };
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
@@ -20,15 +20,15 @@ class LandingPage extends Component {
   }
 
   handleModalOpen() {
-    this.setState({ modalVisible: true });
+    this.setState({ signupModalVisible: true });
   }
 
   handleModalClose() {
-    this.setState({ modalVisible: false });
+    this.setState({ signupModalVisible: false });
   }
 
-  handleUserCreate(email) {
-    this.setState({ modalVisible: false, verificationModalVisible: true, unVerifiedEmail: email });
+  handleUserCreate() {
+    this.setState({ signupModalVisible: false, verificationModalVisible: true });
   }
 
   render() {
@@ -59,29 +59,15 @@ class LandingPage extends Component {
           closable={false}
           footer={null}
           title='Create Account'
-          visible={this.state.modalVisible}
+          visible={this.state.signupModalVisible}
           onCancel={this.handleModalClose}
         >
           <SignupForm onUserCreate={this.handleUserCreate} />
         </Modal>
-        <Modal
-          centered
-          footer={null}
-          visible={this.state.verificationModalVisible}
+        <EmailVerificationModal
+          isVisible={this.state.verificationModalVisible}
           onCancel={() => this.setState({ verificationModalVisible: false })}
-          onOk={() => this.setState({ verificationModalVisible: false })}
-        >
-          <h3><Icon type='mail' /> Please verify your e-mail to finish signing up</h3>
-          <p>Verification e-mail is sent to {this.state.unVerifiedEmail}</p>
-          <p>Please check your inbox</p>
-          <Button
-            ghost
-            size='small'
-            type='primary'
-          >
-            Resend verification
-          </Button>
-        </Modal>
+        />
       </Fade>
     );
   }
