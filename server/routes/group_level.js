@@ -63,10 +63,10 @@ module.exports = app => {
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
     }
-    console.log(req.body)
+
     try {
-      // const data = await query.delete_group_level(req.body.id);
-      return res.status(201).send('OK');
+      await query.delete_group_level(req.body.id);
+      return res.status(201).send({ message: 'Group item has been deleted successfully' });
     } catch (err) {
       return res.status(400).send(err);
     }
