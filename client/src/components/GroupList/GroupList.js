@@ -3,12 +3,12 @@ import { connect } from 'react-redux';
 import { Button, Card, List, Icon, Tooltip, Result, Divider, Form } from 'antd';
 import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
-import styles from './GroupData.module.css';
 import AddGroupModal from '../Modals/AddGroupModal';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
 import ModifyGroupModal from '../Modals/ModifyGroupModal';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
+import styles from './GroupList.module.css';
 
 class GroupSetup extends Component {
   constructor(props) {
