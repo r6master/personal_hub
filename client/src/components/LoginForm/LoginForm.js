@@ -17,7 +17,8 @@ class LoginForm extends Component {
       passwordError: null,
       isModalVisible: false,
       isSubmitting: false,
-      unVerifiedEmail: null
+      unVerifiedEmail: null,
+      unVerifiedUser: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
@@ -47,7 +48,12 @@ class LoginForm extends Component {
             window.location.href = '/';
           }
 
-          this.setState({ isModalVisible: true, isSubmitting: false, unVerifiedEmail: data.email });
+          this.setState({
+            isModalVisible: true,
+            isSubmitting: false,
+            unVerifiedUser: data.first_name,
+            unVerifiedEmail: data.email
+          });
         } catch (err) {
           const errorMsg = err.response.data;
 
@@ -112,6 +118,7 @@ class LoginForm extends Component {
         <EmailVerificationModal
           isFromLogin={true}
           isVisible={this.state.isModalVisible}
+          unVerifiedUser={this.state.unVerifiedUser}
           unVerifiedEmail={this.state.unVerifiedEmail}
           onCancel={() => this.setState({ isModalVisible: false })}
         />

@@ -20,7 +20,7 @@ class EmailVerificationModal extends Component {
             size='small'
             type='primary'
             onClick={async () => {
-              await axios.get(`/api/request_verification?email=${this.props.unVerifiedEmail}`);
+              await axios.get(`/api/request_verification?email=${this.props.unVerifiedEmail}&name=${this.props.unVerifiedUser}`);
               this.props.onCancel();
               return notification.info({
                 message: 'Verification email has been sent to your email',
