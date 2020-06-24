@@ -4,11 +4,12 @@ const query = require('../query');
 
 module.exports = app => {
   app.post('/api/reset_password', async (req, res) => {
-    const { email } = req.body;
+    const { email, name } = req.body;
 
     const is_valid_email = await query.get_user_by_value('email', email);
 
     if (is_valid_email.rowCount === 0) return res.status(200).send({ message: 'Error: Email not found' });
+    if (is_valid_email.rows[0].first_name.toLowerCase() !== name.toLowerCase()) return res.status(200).send({ message: 'Error: First name does not match' });
 
     const email_config = {
       from: 'noreply@zinnotech.com',

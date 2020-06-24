@@ -12,7 +12,6 @@ class LandingPage extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      passwordResetEmail: null,
       resetPasswordModalVisible: false,
       signupModalVisible: false,
       verificationModalVisible: false,
@@ -22,7 +21,7 @@ class LandingPage extends Component {
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
     this.handleUserCreate = this.handleUserCreate.bind(this);
-    this.handlePasswordResetClick = this.handlePasswordResetClick.bind(this);
+    this.handlePasswordReset = this.handlePasswordReset.bind(this);
   }
 
   handleModalOpen() {
@@ -42,22 +41,38 @@ class LandingPage extends Component {
     });
   }
 
-  async handlePasswordResetClick() {
-    const request = await axios.post('/api/reset_password', { email: this.state.passwordResetEmail });
-    if (request.data.message === 'Error: Email not found') {
-      return notification.error({
-        message: 'Email is not found',
-        description: 'Please check your email and try again'
-      });
-    }
-    this.setState({ resetPasswordModalVisible: false, passwordResetEmail: '' });
-    return notification.info({
-      message: 'Password reset email has been sent to your email',
-      description: 'Please check your inbox'
+  async handlePasswordReset(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        const { email, name } = value;
+        const request = await axios.post('/api/reset_password', { email, name });
+        if (request.data.message === 'Error: Email not found') {
+          return notification.error({
+            message: 'Email is not found',
+            description: 'Please check your email and try again'
+          });
+        }
+
+        if (request.data.message === 'Error: First name does not match') {
+          return notification.error({
+            message: 'Email is not found',
+            description: 'Email associated with your first name is not found'
+          });
+        }
+
+        this.setState({ resetPasswordModalVisible: false });
+        return notification.info({
+          message: 'Password reset email has been sent to your email',
+          description: 'Please check your inbox'
+        });
+      }
     });
   }
 
   render() {
+    const { getFieldDecorator } = this.props.form;
+
     return (
       <Fade>
         <div className={styles.LandingPageContainer}>
@@ -99,21 +114,32 @@ class LandingPage extends Component {
           visible={this.state.resetPasswordModalVisible}
           onCancel={() => this.setState({ resetPasswordModalVisible: false })}
         >
-          <Form.Item label='Email'>
-            <Input
-              type='email'
-              value={this.state.passwordResetEmail}
-              placeholder='Please enter your email'
-              onChange={e => this.setState({ passwordResetEmail: e.target.value })}
-              onPressEnter={this.handlePasswordResetClick}
-            />
-          </Form.Item>
-          <Button
-            type='primary'
-            onClick={this.handlePasswordResetClick}
-          >
-            Send
+          <Form onSubmit={this.handlePasswordReset}>
+            <Form.Item required label='Email'>
+              {getFieldDecorator('email', {
+                rules: [{ required: true, whitespace: true },]
+              })(
+                <Input
+                  type='email'
+                  placeholder='Please enter your email'
+                />
+              )}
+            </Form.Item>
+            <Form.Item required label='First Name'>
+              {getFieldDecorator('name', {
+                rules: [{ required: true, whitespace: true },]
+              })(
+                <Input placeholder='Please enter your first name' />
+              )}
+            </Form.Item>
+            <Button
+              htmlType='submit'
+              type='primary'
+              onClick={this.handlePasswordReset}
+            >
+              Send
           </Button>
+          </Form>
         </Modal>
         <EmailVerificationModal
           isVisible={this.state.verificationModalVisible}
@@ -126,4 +152,4 @@ class LandingPage extends Component {
   }
 }
 
-export default LandingPage;
+export default Form.create({ name: 'reset-password' })(LandingPage);
