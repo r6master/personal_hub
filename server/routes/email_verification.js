@@ -12,7 +12,7 @@ module.exports = app => {
 
     const data = {
       ...email_config,
-      subject: 'Please verify your email for Inetllian',
+      subject: 'Please verify your email for Intellian',
       html: `
             <p>Hello, ${name}</p>
             <p>We've received a request to verify your email account.</p>
@@ -23,7 +23,6 @@ module.exports = app => {
             <p>Your Intellian team</p>
           `
     };
-
 
     try {
       await sgMail.setApiKey(keys.sendgrid_api_key);

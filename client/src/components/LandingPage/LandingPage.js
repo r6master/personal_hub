@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import Fade from 'react-fade-in';
-import { Button, Modal } from 'antd';
+import { Button, Modal, Form, Input, notification } from 'antd';
+import axios from 'axios';
 import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
@@ -11,6 +12,8 @@ class LandingPage extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      passwordResetEmail: null,
+      resetPasswordModalVisible: false,
       signupModalVisible: false,
       verificationModalVisible: false,
       unVerifiedEmail: null,
@@ -55,7 +58,7 @@ class LandingPage extends Component {
             >
               Sign Up
             </Button>
-            <p className={styles.ForgotPasswordText}>Forgot my password</p>
+            <p className={styles.ForgotPasswordText} onClick={() => this.setState({ resetPasswordModalVisible: true })}>Forgot my password</p>
           </div>
           <div className={styles.CopyrightContainer}>
             <p className={styles.CopyrightText}>Powered by Zinnotech - ©2020 Zinnotech, Inc. All rights reserved.</p>
@@ -71,6 +74,35 @@ class LandingPage extends Component {
           onCancel={this.handleModalClose}
         >
           <SignupForm onUserCreate={this.handleUserCreate} />
+        </Modal>
+        <Modal
+          centered
+          destroyOnClose
+          footer={null}
+          title='Reset password'
+          visible={this.state.resetPasswordModalVisible}
+          onCancel={() => this.setState({ resetPasswordModalVisible: false })}
+        >
+          <Form.Item label='Email'>
+            <Input
+              value={this.state.passwordResetEmail}
+              placeholder='Please enter your email'
+              onChange={e => this.setState({ passwordResetEmail: e.target.value })}
+            />
+          </Form.Item>
+          <Button
+            type='primary'
+            onClick={async () => {
+              await axios.get(`/api/reset_password?email=${this.state.passwordResetEmail}`);
+              this.setState({ resetPasswordModalVisible: false, passwordResetEmail: '' });
+              return notification.info({
+                message: 'Password reset email has been sent to your email',
+                description: 'Please check your inbox'
+              });
+            }}
+          >
+            Send
+          </Button>
         </Modal>
         <EmailVerificationModal
           isVisible={this.state.verificationModalVisible}
