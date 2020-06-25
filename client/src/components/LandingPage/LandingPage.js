@@ -120,6 +120,7 @@ class LandingPage extends Component {
                 rules: [{ required: true, whitespace: true },]
               })(
                 <Input
+                  autoComplete='off'
                   type='email'
                   placeholder='Please enter your email'
                 />
@@ -129,7 +130,10 @@ class LandingPage extends Component {
               {getFieldDecorator('name', {
                 rules: [{ required: true, whitespace: true },]
               })(
-                <Input placeholder='Please enter your first name' />
+                <Input
+                  autoComplete='off'
+                  placeholder='Please enter your first name'
+                />
               )}
             </Form.Item>
             <Button
