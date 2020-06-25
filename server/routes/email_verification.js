@@ -6,15 +6,44 @@ module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
     const { email, name } = req.query;
 
-    if (!email || !name) return res.status(200).send({ message: 'Email is required to verify' });
+    if (!email || !name) return res.status(200).send(`
+      <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+        <div>
+          <img src='/intellian-logo.png' alt='logo' />
+        </div>
+        <div>
+          <p>Email address is required in order to verify</p>
+        </div>
+      </div>
+    `);
 
     const is_verified = await query.check_if_verified_email(email);
 
-    if (is_verified.rows[0].is_auth_email) return res.status(200).send({ message: 'Email is already verified' });
+    if (is_verified.rows[0].is_auth_email) return res.status(200).send(`
+      <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+        <div>
+          <img src='/intellian-logo.png' alt='logo' />
+        </div>
+        <div>
+          <p>Your email has already been verified</p>
+        </div>
+      </div>
+    `);
 
     try {
       await query.verify_user_email(email);
-      return res.status(200).send({ message: `Thank you ${name}. Your email ${email} has been successfully verified. You may delete the verification email that we've sent you` });
+      return res.status(200).send(`
+        <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
+          <div>
+            <img src='/intellian-logo.png' alt='logo' />
+          </div>
+          <div>
+            <p>Thank you ${ name}</p>
+            <p>Your email ${email} has been successfully verified</p>
+            <p>You may now delete the verification email that we've sent you</p>
+          </div>
+        </div>
+      `);
     } catch (err) {
       return res.status(400).send(err);
     }
