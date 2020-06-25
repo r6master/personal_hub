@@ -1,42 +1,102 @@
 const sgMail = require('@sendgrid/mail');
+const jwt = require('jsonwebtoken');
 const keys = require('../../config/keys');
 const query = require('../query');
 
 module.exports = app => {
+  app.get('/api/reset_password', async (req, res) => {
+    const { token } = req.query;
+    if (!token) return res.status(200).send({ message: 'Error: No token was given' });
+    try {
+      const user_data = await jwt.verify(token, 'supersecretkey');
+      return res.status(200).send(`
+        <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+          <div>
+            <img src='/intellian-logo.png' alt='logo' />
+          </div>
+          <div>
+            <form action="/api/update_password" method="POST" id="submitForm">
+              <div>
+                <input required name="password" type="password" minlength="8" placeholder="New password" id="password" oninput="hideWarningContainer()">
+              </div>
+              <div>
+                <input required name="repeat" type="password" minlength="8" placeholder="Repeat new password" id="repeatPassword" oninput="hideWarningContainer()">
+              </div>
+              <div>
+                <output name="result"></output>
+              </div>
+              <div>
+                <input name="id" type="hidden" value=${user_data.id}>
+              </div>
+              <div>
+                <button id="submitBtn">Update password</button>
+              </div>
+              <div id="warningContainer" style='display: none'>
+                <p style='color: red'>Please match the passwords</p>
+              </div>
+            </form>
+          </div>
+          <script>
+            const warningContainer = document.getElementById('warningContainer');
+
+            function hideWarningContainer() {
+              warningContainer.style.display = 'none';
+            }
+
+            document.getElementById('submitForm').addEventListener('submit', e => {
+              const password = document.getElementById('password');
+              const repeat_password = document.getElementById('repeatPassword');
+              if (password.value !== repeat_password.value) {
+                warningContainer.style.display = 'block'
+                e.preventDefault();
+                return false;
+              };
+            })
+          </script>
+        </div>
+      `);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.post('/api/reset_password', async (req, res) => {
     const { email, name } = req.body;
 
-    const is_valid_email = await query.get_user_by_value('email', email);
+    const valid_email = await query.get_user_by_value('email', email);
 
-    if (is_valid_email.rowCount === 0) return res.status(200).send({ message: 'Error: Email not found' });
-    if (is_valid_email.rows[0].first_name.toLowerCase() !== name.toLowerCase()) return res.status(200).send({ message: 'Error: First name does not match' });
+    if (valid_email.rowCount === 0) return res.status(200).send({ message: 'Error: Email not found' });
+    if (valid_email.rows[0].first_name.toLowerCase() !== name.toLowerCase()) return res.status(200).send({ message: 'Error: First name does not match' });
 
+    const { id } = valid_email.rows[0];
     const email_config = {
       from: 'noreply@zinnotech.com',
       to: email,
       hideWarnings: true
     };
 
-    const data = {
-      ...email_config,
-      subject: 'Reset your password for Intellian',
-      html: `
+    jwt.sign({ email, name, id }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
+      if (err) return res.status(400).send(err);
+      try {
+        const data = {
+          ...email_config,
+          subject: 'Reset your password for Intellian',
+          html: `
             <p>Hello,</p>
             <p>We've received a request to reset your password.</p>
             <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
-            <a href='https://www.google.com'>Reset password</a>
+            <a href='http://localhost:5000/api/reset_password?token=${token}'>Reset password</a>
             <p>If you didn't ask to reset your password, please ignore this email.</p>
             <p>Thank you,</p>
             <p>Your Intellian team</p>
           `
-    };
-
-    try {
-      await sgMail.setApiKey(keys.sendgrid_api_key);
-      await sgMail.send(data);
-      return res.status(200).send({ message: 'Password reset email successfully sent' });
-    } catch (err) {
-      return res.status(400).send(err);
-    }
+        };
+        await sgMail.setApiKey(keys.sendgrid_api_key);
+        await sgMail.send(data);
+        return res.status(200).send({ message: 'Password reset email successfully sent' });
+      } catch (err) {
+        return res.status(400).send(err);
+      }
+    });
   });
 };
