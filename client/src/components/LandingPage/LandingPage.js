@@ -45,8 +45,8 @@ class LandingPage extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        const { email, name } = value;
-        const request = await axios.post('/api/reset_password', { email, name });
+        const { email, first_name } = value;
+        const request = await axios.post('/api/reset_password', { email, first_name });
         if (request.data.message === 'Error: Email not found') {
           return notification.error({
             message: 'Email is not found',
@@ -127,7 +127,7 @@ class LandingPage extends Component {
               )}
             </Form.Item>
             <Form.Item required label='First Name'>
-              {getFieldDecorator('name', {
+              {getFieldDecorator('first_name', {
                 rules: [{ required: true, whitespace: true },]
               })(
                 <Input

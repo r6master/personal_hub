@@ -22,7 +22,7 @@ module.exports = app => {
           `)
         }
 
-        const { email, name } = decoded;
+        const { email, first_name } = decoded;
         const is_verified = await query.check_if_verified_email(email);
 
         if (is_verified.rows[0].is_auth_email) return res.status(200).send(`
@@ -43,7 +43,7 @@ module.exports = app => {
               <img src='/intellian-logo.png' alt='logo' />
             </div>
             <div>
-              <p>Thank you ${name}</p>
+              <p>Thank you ${first_name}</p>
               <p>Your email ${email} has been successfully verified</p>
               <a href='http://localhost:3000' style='text-decoration: none;'>
                 <button style='padding: 1em; background-color: #3f51b5; border-radius: 0.5em; border: none; color: white'>Go to login</button>
@@ -58,21 +58,21 @@ module.exports = app => {
   });
 
   app.post('/api/request_verification', async (req, res) => {
-    const { email, name } = req.body;
+    const { email, first_name } = req.body;
     const email_config = {
       from: 'noreply@zinnotech.com',
       to: email,
       hideWarnings: true
     };
 
-    jwt.sign({ email, name }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
+    jwt.sign({ email, first_name }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
       if (err) return res.status(400).send(err);
       try {
         const data = {
           ...email_config,
           subject: 'Please verify your email for Intellian',
           html: `
-            <p>Hello, ${name}</p>
+            <p>Hello, ${first_name}</p>
             <p>We've received a request to verify your email account.</p>
             <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
             <button style='padding: 1em; background-color: #3f51b5; border-radius: 0.5em; border: none'>

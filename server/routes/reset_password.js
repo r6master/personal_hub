@@ -75,12 +75,12 @@ module.exports = app => {
   });
 
   app.post('/api/reset_password', async (req, res) => {
-    const { email, name } = req.body;
+    const { email, first_name } = req.body;
 
     const valid_email = await query.get_user_by_value('email', email);
 
     if (valid_email.rowCount === 0) return res.status(200).send({ message: 'Error: Email not found' });
-    if (valid_email.rows[0].first_name.toLowerCase() !== name.toLowerCase()) return res.status(200).send({ message: 'Error: First name does not match' });
+    if (valid_email.rows[0].first_name.toLowerCase() !== first_name.toLowerCase()) return res.status(200).send({ message: 'Error: First name does not match' });
 
     const { id } = valid_email.rows[0];
     const email_config = {
@@ -89,7 +89,7 @@ module.exports = app => {
       hideWarnings: true
     };
 
-    jwt.sign({ email, name, id }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
+    jwt.sign({ email, first_name, id }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
       if (err) return res.status(400).send(err);
       try {
         const data = {
