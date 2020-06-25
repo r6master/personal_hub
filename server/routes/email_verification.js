@@ -43,9 +43,11 @@ module.exports = app => {
               <img src='/intellian-logo.png' alt='logo' />
             </div>
             <div>
-              <p>Thank you ${ name}</p>
+              <p>Thank you ${name}</p>
               <p>Your email ${email} has been successfully verified</p>
-              <p>You may now delete the verification email that we've sent you</p>
+              <a href='http://localhost:3000' style='text-decoration: none;'>
+                <button style='padding: 1em; background-color: #3f51b5; border-radius: 0.5em; border: none; color: white'>Go to login</button>
+              </a>
             </div>
           </div>
         `);
@@ -73,8 +75,8 @@ module.exports = app => {
             <p>Hello, ${name}</p>
             <p>We've received a request to verify your email account.</p>
             <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
-            <button>
-              <a href='http://localhost:5000/api/request_verification?token=${token}'>verify</a>
+            <button style='padding: 1em; background-color: #3f51b5; border-radius: 0.5em; border: none'>
+              <a href='http://localhost:5000/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
             </button>
             <p>If you didn't ask for verification, please ignore this email.</p>
             <p>Thank you,</p>

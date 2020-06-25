@@ -28,11 +28,11 @@ module.exports = app => {
             </div>
             <div>
               <form action="/api/update_password" method="POST" id="submitForm">
-                <div>
-                  <input required name="password" type="password" minlength="8" placeholder="New password" id="password" oninput="hideWarningContainer()">
+                <div style='margin-bottom: 1em;'>
+                  <input required name="password" type="password" minlength="8" placeholder="New password" id="password" oninput="hideWarningContainer()" style='padding: 0.5em;'>
                 </div>
-                <div>
-                  <input required name="repeat" type="password" minlength="8" placeholder="Repeat new password" id="repeatPassword" oninput="hideWarningContainer()">
+                <div style='margin-bottom: 1em;'>
+                  <input required name="repeat" type="password" minlength="8" placeholder="Repeat new password" id="repeatPassword" oninput="hideWarningContainer()" style='padding: 0.5em;'>
                 </div>
                 <div>
                   <output name="result"></output>
@@ -41,7 +41,7 @@ module.exports = app => {
                   <input name="id" type="hidden" value=${decoded.id}>
                 </div>
                 <div>
-                  <button id="submitBtn">Update password</button>
+                  <button style='padding: 1em; background-color: #3f51b5; border-radius: 0.5em; border: none; color: white' id="submitBtn">UPDATE</button>
                 </div>
                 <div id="warningContainer" style='display: none'>
                   <p style='color: red'>Please match the passwords</p>
@@ -99,7 +99,9 @@ module.exports = app => {
             <p>Hello,</p>
             <p>We've received a request to reset your password.</p>
             <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
-            <a href='http://localhost:5000/api/reset_password?token=${token}'>Reset password</a>
+            <a href='http://localhost:5000/api/reset_password?token=${token}' style='text-decoration: none;'>
+              <button style='padding: 1em; background-color: #ff4f00; border-radius: 0.5em; border: none; color: white'>RESET</button>
+            </a>
             <p>If you didn't ask to reset your password, please ignore this email.</p>
             <p>Thank you,</p>
             <p>Your Intellian team</p>
