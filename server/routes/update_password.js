@@ -5,7 +5,6 @@ module.exports = app => {
   app.post('/api/update_password', async (req, res, next) => {
     try {
       const { password, id } = req.body;
-      console.log(req.body)
       bcrypt.hash(password, 8, async (err, hash) => {
         if (err) return next(err)
         await query.update_user_password(hash, id);
@@ -16,7 +15,7 @@ module.exports = app => {
             </div>
             <div>
               <p>Your password has been updated successfully!</p>
-              <a href='http://localhost:3000>Go to login</a>
+              <a href='http://localhost:3000'>Go to login</a>
             </div>
           </div>
         `);

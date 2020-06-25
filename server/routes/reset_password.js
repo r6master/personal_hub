@@ -8,53 +8,67 @@ module.exports = app => {
     const { token } = req.query;
     if (!token) return res.status(200).send({ message: 'Error: No token was given' });
     try {
-      const user_data = await jwt.verify(token, 'supersecretkey');
-      return res.status(200).send(`
-        <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
-          <div>
-            <img src='/intellian-logo.png' alt='logo' />
-          </div>
-          <div>
-            <form action="/api/update_password" method="POST" id="submitForm">
+      jwt.verify(token, 'supersecretkey', (err, decoded) => {
+        if (err) {
+          return res.stauts(200).send(`
+            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
               <div>
-                <input required name="password" type="password" minlength="8" placeholder="New password" id="password" oninput="hideWarningContainer()">
+                <img src='/intellian-logo.png' alt='logo' />
               </div>
               <div>
-                <input required name="repeat" type="password" minlength="8" placeholder="Repeat new password" id="repeatPassword" oninput="hideWarningContainer()">
+                <p>The link has expired</p>
               </div>
-              <div>
-                <output name="result"></output>
-              </div>
-              <div>
-                <input name="id" type="hidden" value=${user_data.id}>
-              </div>
-              <div>
-                <button id="submitBtn">Update password</button>
-              </div>
-              <div id="warningContainer" style='display: none'>
-                <p style='color: red'>Please match the passwords</p>
-              </div>
-            </form>
-          </div>
-          <script>
-            const warningContainer = document.getElementById('warningContainer');
+            </div>
+          `)
+        }
+        return res.status(200).send(`
+          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+            <div>
+              <img src='/intellian-logo.png' alt='logo' />
+            </div>
+            <div>
+              <form action="/api/update_password" method="POST" id="submitForm">
+                <div>
+                  <input required name="password" type="password" minlength="8" placeholder="New password" id="password" oninput="hideWarningContainer()">
+                </div>
+                <div>
+                  <input required name="repeat" type="password" minlength="8" placeholder="Repeat new password" id="repeatPassword" oninput="hideWarningContainer()">
+                </div>
+                <div>
+                  <output name="result"></output>
+                </div>
+                <div>
+                  <input name="id" type="hidden" value=${decoded.id}>
+                </div>
+                <div>
+                  <button id="submitBtn">Update password</button>
+                </div>
+                <div id="warningContainer" style='display: none'>
+                  <p style='color: red'>Please match the passwords</p>
+                </div>
+              </form>
+            </div>
+            <script>
+              const warningContainer = document.getElementById('warningContainer');
 
-            function hideWarningContainer() {
-              warningContainer.style.display = 'none';
-            }
+              function hideWarningContainer() {
+                warningContainer.style.display = 'none';
+              }
 
-            document.getElementById('submitForm').addEventListener('submit', e => {
-              const password = document.getElementById('password');
-              const repeat_password = document.getElementById('repeatPassword');
-              if (password.value !== repeat_password.value) {
-                warningContainer.style.display = 'block'
-                e.preventDefault();
-                return false;
-              };
-            })
-          </script>
-        </div>
-      `);
+              document.getElementById('submitForm').addEventListener('submit', e => {
+                const password = document.getElementById('password');
+                const repeat_password = document.getElementById('repeatPassword');
+                if (password.value !== repeat_password.value) {
+                  warningContainer.style.display = 'block'
+                  e.preventDefault();
+                  return false;
+                };
+              })
+            </script>
+          </div>
+        `);
+      });
+
     } catch (err) {
       return res.status(400).send(err);
     }
