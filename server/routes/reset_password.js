@@ -10,7 +10,7 @@ module.exports = app => {
     try {
       jwt.verify(token, 'supersecretkey', (err, decoded) => {
         if (err) {
-          return res.stauts(200).send(`
+          return res.status(200).send(`
             <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
               <div>
                 <img src='/intellian-logo.png' alt='logo' />
