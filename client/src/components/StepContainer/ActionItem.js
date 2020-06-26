@@ -1,14 +1,25 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button } from 'antd';
+import { Button, Input } from 'antd';
 import { addAction, changeActionInput, deleteAction } from '../../actions';
 import styles from './StepContainer.module.css';
 
+const { TextArea } = Input;
+
 class ActionItem extends Component {
+  renderActionBtn() {
+    if (this.props.taskType === 'VIDEO') return <Button ghost icon='video-camera' type='primary' />;
+    if (this.props.taskType === 'PHOTO') return <Button ghost icon='picture' type='primary' />;
+    if (this.props.taskType === 'BARCODE') return <Button ghost icon='barcode' type='primary' />;
+    if (this.props.taskType === 'TEXT') return <TextArea disabled style={{ height: 32, width: 32 }} />;
+    return null;
+  }
+
   render() {
     return (
       <div className={styles.ActionContainer}>
+        {this.renderActionBtn()}
         <DebounceInput
           disabled={this.props.isReport}
           className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.ActionInput}`}

@@ -96,6 +96,7 @@ class TaskDetail extends Component {
         result={result}
         stepSequence={this.props.stepSequence}
         taskSequence={this.props.taskSequence}
+        taskType={this.props.taskType}
         title={title}
       />
     ));
@@ -265,7 +266,7 @@ class TaskDetail extends Component {
         onClick: e => {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.changeTaskInput('type', 'PICTURE', this.props.taskSequence, this.props.stepSequence);
+          this.props.changeTaskInput('type', 'PHOTO', this.props.taskSequence, this.props.stepSequence);
         },
       },
       {
