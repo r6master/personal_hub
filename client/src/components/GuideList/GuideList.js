@@ -1,44 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Row, Col } from 'antd';
-import DataTable from '../DataTable';
+import GuideTable from '../GuideTable';
 import GuideDetailCard from '../GuideDetailCard';
-import { fetchGuideData, fetchGuideList, resetGuideData } from '../../actions';
+import { fetchGuideData, resetGuideData } from '../../actions';
 import requireAuth from '../../utils/requireAuth';
 import styles from './GuideList.module.css';
 
-const columns = [
-  {
-    title: 'Title',
-    field: 'title'
-  },
-  {
-    title: 'Description',
-    field: 'description',
-    searchable: false
-  },
-  {
-    title: 'Creator',
-    field: 'first_name',
-    searchable: false
-  },
-  {
-    title: 'Type',
-    field: 'type',
-    searchable: false
-  },
-  {
-    title: 'Privacy Level',
-    field: 'privacy_level',
-    searchable: false
-  }
-];
-
 class GuideList extends Component {
-  componentDidMount() {
-    this.props.fetchGuideList();
-  }
-
   componentWillUnmount() {
     this.props.resetGuideData();
   }
@@ -47,11 +16,8 @@ class GuideList extends Component {
     return (
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
-          <DataTable
-            columns={columns}
-            data={this.props.guides.data}
-            isLoading={this.props.guides.is_fetching}
-            listType='GUIDE'
+          <GuideTable
+            canDblClick
             onRowClick={data => this.props.fetchGuideData(data.id)}
           />
         </Col>
@@ -63,11 +29,10 @@ class GuideList extends Component {
   }
 }
 
-function mapStateToProps({ guide, guides }) {
+function mapStateToProps({ guide }) {
   return {
-    guide,
-    guides
+    guide
   };
 };
 
-export default requireAuth(connect(mapStateToProps, { fetchGuideData, fetchGuideList, resetGuideData })(GuideList));
+export default requireAuth(connect(mapStateToProps, { fetchGuideData, resetGuideData })(GuideList));

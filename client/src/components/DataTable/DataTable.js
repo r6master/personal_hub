@@ -46,9 +46,11 @@ class DataTable extends Component {
           searchFieldAlignment: 'left'
         }}
         onRowClick={(e, data) => {
-          if (this.props.listType === 'GUIDE') e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
-          this.onRowSelect(data.tableData.id);
-          this.props.onRowClick(data);
+          if (this.state.selectedRow !== data.tableData.id) {
+            if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
+            this.onRowSelect(data.tableData.id);
+            this.props.onRowClick(data);
+          }
         }}
         style={style}
         title={null}

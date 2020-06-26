@@ -110,8 +110,10 @@ class ResourceTable extends Component {
             showTitle: false
           }}
           onRowClick={(_e, data) => {
-            this.onRowSelect(data.tableData.id);
-            this.props.onRowClick(data);
+            if (this.state.selectedRow !== data.tableData.id) {
+              this.onRowSelect(data.tableData.id);
+              this.props.onRowClick(data);
+            }
           }}
         />
         <AddResourceModal

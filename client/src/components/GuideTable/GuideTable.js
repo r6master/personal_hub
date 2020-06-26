@@ -1,0 +1,100 @@
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { withRouter } from 'react-router-dom';
+import MaterialTable from 'material-table';
+import { fetchGuideData, fetchGuideList } from '../../actions';
+
+const style = { 'marginTop': '1em', 'marginBottom': '2em' };
+
+const columns = [
+  {
+    title: 'Title',
+    field: 'title'
+  },
+  {
+    title: 'Description',
+    field: 'description',
+    searchable: false
+  },
+  {
+    title: 'Creator',
+    field: 'first_name',
+    searchable: false
+  },
+  {
+    title: 'Type',
+    field: 'type',
+    searchable: false
+  },
+  {
+    title: 'Privacy Level',
+    field: 'privacy_level',
+    searchable: false
+  }
+];
+
+class GuideTable extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      selectedRow: null
+    };
+    this.onRowSelect = this.onRowSelect.bind(this);
+  }
+
+  componentDidMount() {
+    this.props.fetchGuideList();
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.guides.data.length !== this.props.guides.data.length) this.onRowSelect(null);
+    if (prevProps.filtered_company !== this.props.filtered_company) this.onRowSelect(null);
+  }
+
+  onRowSelect(index) {
+    this.setState({ selectedRow: index });
+  }
+
+  render() {
+    return (
+      <MaterialTable
+        columns={columns}
+        data={this.props.guides.data}
+        isLoading={this.props.guides.is_fetching}
+        localization={{ toolbar: { searchPlaceholder: 'Search' } }}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+          maxBodyHeight: '60vh',
+          minBodyHeight: '60vh',
+          pageSize: 10,
+          paginationType: 'stepped',
+          rowStyle: rowData => ({
+            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
+            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
+          }),
+          search: true,
+          searchFieldAlignment: 'left'
+        }}
+        onRowClick={(e, data) => {
+          if (this.state.selectedRow !== data.tableData.id) {
+            if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
+            this.onRowSelect(data.tableData.id);
+            this.props.onRowClick(data);
+          }
+        }}
+        style={style}
+        title={null}
+      />
+    );
+  }
+}
+
+function mapStateToProps({ filtered_company, guides }) {
+  return {
+    filtered_company,
+    guides
+  };
+};
+
+export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList })(GuideTable));
