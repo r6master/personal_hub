@@ -36,15 +36,19 @@ class GuideDetailCard extends Component {
           type='primary'
           onClick={this.props.onViewClick}
         />
-        <Divider type='vertical' />
-        <Button
-          ghost
-          icon='delete'
-          shape='circle'
-          size='small'
-          type='danger'
-          onClick={() => this.setState({ deleteGuideModalVisible: true })}
-        />
+        {this.props.current_user.data.id === this.props.guide.data.creator_id && (
+          <>
+            <Divider type='vertical' />
+            <Button
+              ghost
+              icon='delete'
+              shape='circle'
+              size='small'
+              type='danger'
+              onClick={() => this.setState({ deleteGuideModalVisible: true })}
+            />
+          </>
+        )}
       </div>
     );
   }
@@ -103,8 +107,9 @@ class GuideDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ current_user, guide }) {
   return {
+    current_user,
     guide
   };
 };

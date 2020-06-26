@@ -249,7 +249,7 @@ class GuideView extends Component {
             <Menu.Item key='summary'>Summary</Menu.Item>
             {this.props.guide.data.type === 'PROCEDURE' && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
           </Menu>
-          {!this.state.isModifying && !this.props.isReport && this.renderModifyBtn()}
+          {(!this.state.isModifying && !this.props.isReport) && (this.props.current_user.data.id === this.props.guide.data.creator_id) && this.renderModifyBtn()}
           {this.state.isModifying && (
             <>
               <Button
@@ -281,8 +281,9 @@ class GuideView extends Component {
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ current_user, guide }) {
   return {
+    current_user,
     guide
   };
 }

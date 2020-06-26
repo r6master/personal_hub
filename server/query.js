@@ -391,7 +391,7 @@ const query = {
   get_guide_detail: (guide_id, user_id) => pool.query(`
     SELECT
     GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level,
-    US.first_name, US.last_name,
+    US.first_name, US.last_name, US.id AS creator_id,
     GH.version, GH.time_updated,
     CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me,
     ST.guide_time, ST.step_count
