@@ -68,6 +68,7 @@ class GuideDetailCard extends Component {
       <>
         <Typography>Title: {data.title}</Typography>
         <Typography>Description: {data.description || 'N/A'}</Typography>
+        <Typography>Steps: {data.step_count || 0}</Typography>
         <Typography>Type: {data.type}</Typography>
         <Typography>Creator: {data.first_name} {data.last_name}</Typography>
         <Typography>Version: {data.version || 'N/A'}</Typography>

@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 
 const style = { 'marginTop': '1em', 'marginBottom': '2em' };
@@ -41,9 +42,11 @@ class DataTable extends Component {
             backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
             borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
           }),
-          search: true
+          search: true,
+          searchFieldAlignment: 'left'
         }}
-        onRowClick={(_e, data) => {
+        onRowClick={(e, data) => {
+          if (this.props.listType === 'GUIDE') e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
           this.onRowSelect(data.tableData.id);
           this.props.onRowClick(data);
         }}
@@ -60,4 +63,4 @@ function mapStateToProps({ filtered_company }) {
   };
 };
 
-export default connect(mapStateToProps)(DataTable);
+export default withRouter(connect(mapStateToProps)(DataTable));

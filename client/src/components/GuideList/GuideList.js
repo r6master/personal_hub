@@ -51,6 +51,7 @@ class GuideList extends Component {
             columns={columns}
             data={this.props.guides.data}
             isLoading={this.props.guides.is_fetching}
+            listType='GUIDE'
             onRowClick={data => this.props.fetchGuideData(data.id)}
           />
         </Col>

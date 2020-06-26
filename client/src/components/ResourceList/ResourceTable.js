@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Icon, Tabs } from 'antd';
+import { Tabs } from 'antd';
 import AddResourceModal from '../Modals/AddResourceModal';
 import { fetchResourceList, resetResourceData } from '../../actions';
 
@@ -93,7 +93,7 @@ class ResourceTable extends Component {
           columns={columns}
           data={this.props.resources.data}
           isLoading={this.props.resources.is_fetching}
-          localization={{ toolbar: { searchPlaceholder: 'Resource Name' } }}
+          localization={{ toolbar: { searchPlaceholder: `Search ${this.state.tab}` } }}
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
@@ -105,13 +105,14 @@ class ResourceTable extends Component {
               backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
               borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
             }),
-            search: true
+            search: true,
+            searchFieldAlignment: 'left',
+            showTitle: false
           }}
           onRowClick={(_e, data) => {
             this.onRowSelect(data.tableData.id);
             this.props.onRowClick(data);
           }}
-          title={<h1><Icon type='file' /> List of {this.state.tab}</h1>}
         />
         <AddResourceModal
           isVisible={this.props.isVisible}
