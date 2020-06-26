@@ -46,7 +46,7 @@ class FileUploader extends Component {
         <Select
           className={styles.SelectInput}
           disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-          placeholder='Select a file'
+          placeholder='Add'
         >
           <Option value='1'>
             <Upload

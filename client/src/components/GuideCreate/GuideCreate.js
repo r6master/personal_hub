@@ -134,9 +134,8 @@ class GuideCreate extends Component {
     try {
       await axios.post('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
-      this.props.form.resetFields();
-      this.props.resetGuideData();
-      return notification.success({ message: 'Guide created successfully' });
+      notification.success({ message: 'Guide created successfully' });
+      return this.props.history.push('/guide/list');
     } catch (err) {
       this.setState({ isSubmitting: false });
       return notification.error({

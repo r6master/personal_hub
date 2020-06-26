@@ -63,3 +63,7 @@
 .ant-upload-list-item-info .anticon.anticon-delete {
   color: red;
 }
+
+.ant-select-selection__placeholder {
+  color: rgba(0, 0, 0, 0.85);
+}
