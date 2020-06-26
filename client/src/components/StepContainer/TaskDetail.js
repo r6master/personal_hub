@@ -89,6 +89,7 @@ class TaskDetail extends Component {
         actionIndex={index}
         actionSequence={sequence}
         isModifying={this.props.isModifying}
+        isReport={this.props.isReport}
         key={sequence}
         mode={this.props.mode}
         multiple={false}
@@ -101,7 +102,7 @@ class TaskDetail extends Component {
   }
 
   renderRadioActionItem() {
-    return this.props.actions.map(({ result, sequence, title }, i) => (
+    return this.props.actions.map(({ result, sequence, title }, index) => (
       <div className={styles.RadioContainer} key={sequence}>
         <Radio
           disabled
@@ -109,10 +110,15 @@ class TaskDetail extends Component {
           value={result}
         />
         <ActionItem
-          {...this.props}
-          actionIndex={i}
+          actionIndex={index}
           actionSequence={sequence}
+          isModifying={this.props.isModifying}
+          isReport={this.props.isReport}
+          key={sequence}
+          mode={this.props.mode}
           multiple={true}
+          stepSequence={this.props.stepSequence}
+          taskSequence={this.props.taskSequence}
           title={title}
         />
       </div>
@@ -120,7 +126,7 @@ class TaskDetail extends Component {
   }
 
   renderCheckActionItem() {
-    return this.props.actions.map(({ result, sequence, title }, i) => (
+    return this.props.actions.map(({ result, sequence, title }, index) => (
       <div className={styles.CheckContainer} key={sequence}>
         <Checkbox
           disabled
@@ -128,11 +134,15 @@ class TaskDetail extends Component {
           className={styles.ActionCheckbox}
         />
         <ActionItem
-          {...this.props}
-          actionIndex={i}
+          actionIndex={index}
           actionSequence={sequence}
+          isModifying={this.props.isModifying}
+          isReport={this.props.isReport}
           key={sequence}
+          mode={this.props.mode}
           multiple={true}
+          stepSequence={this.props.stepSequence}
+          taskSequence={this.props.taskSequence}
           title={title}
         />
       </div>
@@ -301,11 +311,11 @@ class TaskDetail extends Component {
             />
           </Form.Item>
           {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
-          {/* {this.props.isReport && ( */}
-          <Form.Item className={styles.UploadForm} label='Actions'>
-            {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
-          </Form.Item>
-          {/* )} */}
+          {this.props.actions.length > 0 && (
+            <Form.Item className={styles.UploadForm} label='Actions'>
+              {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
+            </Form.Item>
+          )}
         </Card>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
           && (this.props.mode === 'CREATE' || this.props.isModifying))
