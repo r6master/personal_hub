@@ -187,6 +187,7 @@ class TaskDetail extends Component {
   renderToolbar() {
     const tools = [
       {
+        description: 'Add Task',
         disabled: false,
         icon: 'plus',
         type: 'primary',
@@ -198,6 +199,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Remove Task',
         disabled: false,
         icon: 'minus',
         type: 'danger',
@@ -209,6 +211,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Add Attachment',
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         icon: 'paper-clip',
         onClick: e => {
@@ -217,6 +220,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Add Radio',
         disabled: this.props.taskType !== 'NONE',
         icon: 'select',
         onClick: e => {
@@ -226,6 +230,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Add Checkbox',
         disabled: this.props.taskType !== 'NONE',
         icon: 'check-square',
         onClick: e => {
@@ -235,6 +240,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Add Text',
         disabled: this.props.taskType !== 'NONE',
         icon: 'font-size',
         onClick: e => {
@@ -244,6 +250,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Add Photo',
         disabled: this.props.taskType !== 'NONE',
         icon: 'picture',
         onClick: e => {
@@ -253,6 +260,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Add Video',
         disabled: this.props.taskType !== 'NONE',
         icon: 'video-camera',
         onClick: e => {
@@ -262,6 +270,7 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Add Barcode',
         disabled: this.props.taskType !== 'NONE',
         icon: 'barcode',
         onClick: e => {

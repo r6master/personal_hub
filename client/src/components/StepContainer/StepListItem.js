@@ -14,6 +14,7 @@ class StepListItem extends Component {
   renderToolbar() {
     const tools = [
       {
+        description: 'Add Step',
         disabled: false,
         icon: 'plus',
         type: 'primary',
@@ -25,6 +26,7 @@ class StepListItem extends Component {
         },
       },
       {
+        description: 'Remove Step',
         disabled: this.props.guide.data.steps.length === 1 ? true : false,
         icon: 'minus',
         type: 'danger',
@@ -36,6 +38,7 @@ class StepListItem extends Component {
         },
       },
       {
+        description: 'Add Task',
         disabled: this.props.tasks.length > 0,
         icon: 'cluster',
         onClick: () => this.props.addTask(this.props.stepSequence, 0),

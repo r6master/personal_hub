@@ -9,6 +9,7 @@ class TaskListItem extends Component {
   renderToolbar() {
     const tools = [
       {
+        description: 'Add Task',
         disabled: false,
         icon: 'plus',
         type: 'primary',
@@ -19,6 +20,7 @@ class TaskListItem extends Component {
         },
       },
       {
+        description: 'Remove Task',
         disabled: false,
         icon: 'minus',
         type: 'danger',

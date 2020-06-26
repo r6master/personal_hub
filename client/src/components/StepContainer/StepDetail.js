@@ -172,16 +172,19 @@ class StepDetail extends Component {
   renderToolbar() {
     const tools = [
       {
+        description: 'Add Expected Time',
         disabled: this.props.hasExpectedTime || this.props.expectedTime > 0,
         icon: 'clock-circle',
         onClick: () => this.props.changeStepInput('has_expected_time', true, this.props.stepSequence)
       },
       {
+        description: 'Add Attachment',
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         icon: 'paper-clip',
         onClick: () => this.props.changeStepInput('has_attachments', true, this.props.stepSequence)
       },
       {
+        description: 'Add Task',
         disabled: this.props.tasks.length > 0,
         icon: 'cluster',
         onClick: () => this.props.addTask(this.props.stepSequence, 0)
