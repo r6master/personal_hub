@@ -53,7 +53,7 @@ class SubMenu extends Component {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/company/list'>
-          <Link to='/company/list'>List</Link>
+          <Link to='/company/list'>Company</Link>
         </Menu.Item>
         <Menu.Item key='/company/domain'>
           <Link to='/company/domain'>Domain</Link>
@@ -75,7 +75,7 @@ class SubMenu extends Component {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/group/list'>
-          <Link to='/group/list'>List</Link>
+          <Link to='/group/list'>Group</Link>
         </Menu.Item>
         <Menu.Item key='/group/info'>
           <Link to='/group/info'>Info</Link>
@@ -91,7 +91,7 @@ class SubMenu extends Component {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/user/list'>
-          <Link to='/user/list'>List</Link>
+          <Link to='/user/list'>User</Link>
         </Menu.Item>
         <Menu.Item key='/user/role'>
           <Link to='/user/role'>Role</Link>
@@ -110,7 +110,7 @@ class SubMenu extends Component {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/profile/info'>
-          <Link to='/profile/info'>Info</Link>
+          <Link to='/profile/info'>Profile</Link>
         </Menu.Item>
         <Menu.Item key='/profile/security'>
           <Link to='/profile/security'>Security</Link>

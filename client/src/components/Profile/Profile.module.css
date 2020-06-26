@@ -1,32 +1,3 @@
-.UserInfoContainer {
-  width: 22em;
-  padding: 1em;
-  text-align: center;
-}
-
-.UserAvatar {
-  margin-bottom: 0.1em !important;
-  border: 0.015em solid #d9d9d9;
-}
-
-.AvatarContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.UploadButtonContainer {
-  margin-bottom: 1em;
-}
-
-.UploadButton {
-  margin-right: 0.2em;
-}
-
-.ProgressCircle {
-  position: absolute;
-}
-
-.RoleIcon {
-  font-size: 1.2em;
+.Input {
+  width: 20em;
 }

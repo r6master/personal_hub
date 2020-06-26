@@ -93,6 +93,11 @@ class App extends Component {
                 />
                 <Route
                   exact
+                  path='/profile/info'
+                  render={props => <Profile {...props} />}
+                />
+                <Route
+                  exact
                   path='/report/list'
                   render={props => <ReportList {...props} />}
                 />
@@ -120,11 +125,6 @@ class App extends Component {
                   exact
                   path='/setup/users'
                   render={props => <Users {...props} />}
-                />
-                <Route
-                  exact
-                  path='/user/profile'
-                  render={props => <Profile {...props} />}
                 />
                 <Route
                   exact
