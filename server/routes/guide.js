@@ -33,6 +33,7 @@ module.exports = app => {
           duplicate.tasks.push({
             description: curr.task_description,
             id: curr.task_id,
+            is_mandatory: curr.is_mandatory,
             sequence: curr.task_sequence,
             title: curr.task_title,
             type: curr.task_type
@@ -50,6 +51,7 @@ module.exports = app => {
               ? [{
                 description: curr.task_description,
                 id: curr.task_id,
+                is_mandatory: curr.is_mandatory,
                 sequence: curr.task_sequence,
                 title: curr.task_title,
                 type: curr.task_type || 'NONE'
@@ -123,8 +125,8 @@ module.exports = app => {
       req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, tasks, title }) => {
         const new_step = await query.create_step(new_guide.rows[0].id, title, description, sequence, expected_time);
         create_attach(attaches, 'step', new_step.rows[0].id);
-        tasks.forEach(async ({ actions, attaches, description, expected_time, sequence, title, type }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, expected_time);
+        tasks.forEach(async ({ actions, attaches, description, is_mandatory, sequence, title, type }) => {
+          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, is_mandatory);
           create_attach(attaches, 'task', new_task.rows[0].id);
           actions.forEach(async ({ description, sequence, title }) => {
             await query.create_task_action(new_task.rows[0].id, title, description, sequence);
@@ -154,8 +156,8 @@ module.exports = app => {
       req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, tasks, title }) => {
         const new_step = await query.create_step(req.body.id, title, description, sequence, expected_time);
         create_attach(attaches, 'step', new_step.rows[0].id);
-        tasks.forEach(async ({ actions, attaches, description, sequence, title, type }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence);
+        tasks.forEach(async ({ actions, attaches, description, is_mandatory, sequence, title, type }) => {
+          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, is_mandatory);
           create_attach(attaches, 'task', new_task.rows[0].id);
           actions.forEach(async ({ description, report_id, result, sequence, title }) => {
             const new_action = await query.create_task_action(new_task.rows[0].id, title, description, sequence);

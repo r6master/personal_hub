@@ -1,7 +1,7 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Card, Checkbox, Form, Icon, Radio } from 'antd';
+import { Button, Card, Checkbox, Form, Icon, Radio, Tooltip } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -211,6 +211,15 @@ class TaskDetail extends Component {
         },
       },
       {
+        description: 'Mandatory Task',
+        disabled: this.props.isMandatory,
+        icon: 'flag',
+        onClick: e => {
+          e.stopPropagation();
+          this.props.changeTaskInput('is_mandatory', true, this.props.taskSequence, this.props.stepSequence);
+        },
+      },
+      {
         description: 'Add Attachment',
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         icon: 'paper-clip',
@@ -320,6 +329,24 @@ class TaskDetail extends Component {
             />
           </Form.Item>
           {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
+          {this.props.isMandatory && (
+            <Form.Item className={styles.UploadForm} label='Mandatory'>
+              <Tooltip title='This task is mandatory'>
+                <Icon type='flag' />
+              </Tooltip>
+              {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+                <Button
+                  ghost
+                  className={styles.CancelBtn}
+                  icon='close'
+                  shape='circle'
+                  size='small'
+                  type='danger'
+                  onClick={() => this.props.changeTaskInput('is_mandatory', false, this.props.taskSequence, this.props.stepSequence)}
+                />
+              )}
+            </Form.Item>
+          )}
           {this.props.actions.length > 0 && (
             <Form.Item className={styles.UploadForm} label='Actions'>
               {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}

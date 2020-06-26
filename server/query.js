@@ -250,7 +250,7 @@ const query = {
   modify_company: (company_id, name, description, logo_url) => pool.query('UPDATE company SET name = $2, description = $3, logo_url = $4 WHERE id = $1', [company_id, name, description, logo_url]),
   create_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level }) => pool.query('INSERT INTO guide (type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level]),
   create_step: (guide_id, title, description, sequence, expected_time) => pool.query('INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [guide_id, title, description, sequence, expected_time]),
-  create_task: (step_id, type, title, description, sequence) => pool.query('INSERT INTO task (step_id, type, title, description, sequence) VALUES ($1, $2, $3, $4, $5) RETURNING *', [step_id, type, title, description, sequence]),
+  create_task: (step_id, type, title, description, sequence, is_mandatory) => pool.query('INSERT INTO task (step_id, type, title, description, sequence, is_mandatory) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [step_id, type, title, description, sequence, is_mandatory]),
   create_task_action: (task_id, title, description, sequence) => pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [task_id, title, description, sequence]),
   create_resource: (company_id, description, title, privacy_level, time_updated, type, updator_id, url) => pool.query('INSERT INTO resource (company_id, description, title, privacy_level, time_updated, type, updator_id, url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [company_id, description, title, privacy_level, time_updated, type, updator_id, url]),
   create_guide_attach: (guide_id, resource_id, title) => pool.query('INSERT INTO guide_attach (guide_id, resource_id, title) VALUES ($1, $2, $3)', [guide_id, resource_id, title]),
@@ -463,7 +463,7 @@ const query = {
     SELECT 
     GD.id AS guide_id,
     ST.id AS step_id, ST.title AS step_title, ST.description AS step_description, ST.expected_time,ST.sequence AS Step_sequence,
-    TK.id AS task_id, TK.title AS task_title, TK.description AS task_description, TK.type AS task_type,TK.sequence AS task_sequence
+    TK.id AS task_id, TK.title AS task_title, TK.description AS task_description, TK.type AS task_type,TK.sequence AS task_sequence, TK.is_mandatory
     FROM guide AS GD
     JOIN step AS ST
       ON GD.id = ST.guide_id

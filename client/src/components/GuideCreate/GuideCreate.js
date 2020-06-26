@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Button, Form, Menu, notification } from 'antd';
+import { Button, Form, Menu, message, notification } from 'antd';
 import { resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
@@ -134,7 +134,7 @@ class GuideCreate extends Component {
     try {
       await axios.post('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
-      notification.success({ message: 'Guide created successfully' });
+      message.success('Guide created successfully');
       return this.props.history.push('/guide/list');
     } catch (err) {
       this.setState({ isSubmitting: false });

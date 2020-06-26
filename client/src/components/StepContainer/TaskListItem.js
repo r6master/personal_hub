@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Card } from 'antd';
+import { Card, Icon, Tooltip } from 'antd';
 import { addTask, deleteTask, selectStep, selectTask, selectToolbar } from '../../actions';
 import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
@@ -50,7 +50,9 @@ class TaskListItem extends Component {
             this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
           }}
         >
-          <p>{this.props.taskSequence}. {this.props.title}</p>
+          <p>
+            {this.props.taskSequence}. {this.props.title} {this.props.isMandatory && <Tooltip title='This task is mandatory' placement='right'><Icon type='flag' /></Tooltip>}
+          </p>
         </Card>
         {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
           && (this.props.mode === 'CREATE' || this.props.isModifying))

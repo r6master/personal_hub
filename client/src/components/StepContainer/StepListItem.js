@@ -66,8 +66,9 @@ class StepListItem extends Component {
           >
             <h3 className={this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
           </div>
-          {this.props.tasks.map(({ sequence, title }, index) => (
+          {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
             <TaskListItem
+              isMandatory={is_mandatory}
               isModifying={this.props.isModifying}
               key={sequence}
               mode={this.props.mode}
