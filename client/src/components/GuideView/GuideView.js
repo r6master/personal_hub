@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Button, Form, Menu, Result, notification } from 'antd';
+import { Link } from 'react-router-dom';
+import { Button, Breadcrumb, Form, Icon, Menu, Result, notification } from 'antd';
 import axios from 'axios';
 import { fetchGuideData, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
@@ -232,6 +233,12 @@ class GuideView extends Component {
 
     return (
       <>
+        <div className={styles.BreadcrumbContainer}>
+          <Breadcrumb>
+            <Breadcrumb.Item><Link to='/guide/list'><Icon type='arrow-left' /> Guide List</Link></Breadcrumb.Item>
+            <Breadcrumb.Item>{this.props.guide.data.title}</Breadcrumb.Item>
+          </Breadcrumb>
+        </div>
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}
@@ -240,7 +247,7 @@ class GuideView extends Component {
             onClick={e => this.setState({ selectedMenu: e.key })}
           >
             <Menu.Item key='summary'>Summary</Menu.Item>
-            <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
+            {this.props.guide.data.type === 'PROCEDURE' && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
           </Menu>
           {!this.state.isModifying && !this.props.isReport && this.renderModifyBtn()}
           {this.state.isModifying && (

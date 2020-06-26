@@ -73,11 +73,6 @@ class App extends Component {
                 />
                 <Route
                   exact
-                  path='/content/list'
-                  render={props => <ResourcesList {...props} />}
-                />
-                <Route
-                  exact
                   path='/guide/create'
                   render={props => <GuideCreate {...props} />}
                 />
@@ -105,6 +100,11 @@ class App extends Component {
                   exact
                   path='/report/view/:id'
                   render={props => <ReportView {...props} />}
+                />
+                <Route
+                  exact
+                  path='/resource/list'
+                  render={props => <ResourcesList {...props} />}
                 />
                 <Route
                   exact

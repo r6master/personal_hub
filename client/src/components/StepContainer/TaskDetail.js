@@ -301,11 +301,11 @@ class TaskDetail extends Component {
             />
           </Form.Item>
           {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
-          {this.props.isReport && (
-            <Form.Item className={styles.UploadForm} label='Actions'>
-              {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
-            </Form.Item>
-          )}
+          {/* {this.props.isReport && ( */}
+          <Form.Item className={styles.UploadForm} label='Actions'>
+            {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
+          </Form.Item>
+          {/* )} */}
         </Card>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
           && (this.props.mode === 'CREATE' || this.props.isModifying))

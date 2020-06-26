@@ -104,7 +104,10 @@ class LandingPage extends Component {
           visible={this.state.signupModalVisible}
           onCancel={this.handleModalClose}
         >
-          <SignupForm onUserCreate={this.handleUserCreate} />
+          <SignupForm
+            onCancel={this.handleModalClose}
+            onUserCreate={this.handleUserCreate}
+          />
         </Modal>
         <Modal
           centered

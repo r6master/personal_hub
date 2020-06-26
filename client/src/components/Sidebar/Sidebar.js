@@ -35,7 +35,7 @@ class Sidebar extends Component {
   renderModuleIcon() {
     if (this.props.selected_menu === 'guide') return <GrTasks />;
     if (this.props.selected_menu === 'group') return <GrGroup />;
-    if (this.props.selected_menu === 'contents') return <FiPackage />;
+    if (this.props.selected_menu === 'resource') return <FiPackage />;
     if (this.props.selected_menu === 'analytics') return <FaChartLine />;
     if (this.props.selected_menu === 'company') return <FaRegBuilding />;
     if (this.props.selected_menu === 'user') return <FiUser />;

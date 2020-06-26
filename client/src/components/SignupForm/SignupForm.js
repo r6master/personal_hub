@@ -46,7 +46,7 @@ class SignupForm extends Component {
 
         try {
           await axios.post('/api/signup', formData);
-          await axios.get(`/api/request_verification?email=${formData.email}&name=${formData.first_name}`);
+          await axios.post('/api/request_verification', { email: formData.email, first_name: formData.first_name });
           this.setState({ isSubmitting: false });
           this.props.onUserCreate(formData.email, formData.first_name);
         } catch (err) {
@@ -124,7 +124,7 @@ class SignupForm extends Component {
             >
               Sign Up
             </Button>
-            <Button icon='close' onClick={this.props.onClose}>Cancel</Button>
+            <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
           </Form.Item>
         </div>
       </Form>

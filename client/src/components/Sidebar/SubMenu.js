@@ -29,11 +29,11 @@ class SubMenu extends Component {
     );
   }
 
-  contentMenu() {
+  resourceMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
-        <Menu.Item key='/content/list'>
-          <Link to='/content/list'>List</Link>
+        <Menu.Item key='/resource/list'>
+          <Link to='/resource/list'>Resource List</Link>
         </Menu.Item>
       </Menu>
     );

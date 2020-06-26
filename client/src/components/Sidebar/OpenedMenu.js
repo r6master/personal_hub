@@ -34,10 +34,10 @@ class OpenedMenu extends Component {
           <span>Guide</span>
         </Menu.Item>
         <Menu.Item
-          key='contents'
-          onClick={() => this.onMenuItemClick('/content/list')}
+          key='resource'
+          onClick={() => this.onMenuItemClick('/resource/list')}
         >
-          <span>Content</span>
+          <span>Resource</span>
         </Menu.Item>
         <Menu.Item
           key='analytics'
