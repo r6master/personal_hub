@@ -40,10 +40,10 @@ class Profile extends Component {
   }
 
   async handleUploadChange({ fileList }) {
-    const { id } = this.props.current_user.data;
+    const { id, profile_url } = this.props.current_user.data;
     const file = fileList.slice(-1);
     const blob = await getBase64Async(file[0].originFileObj);
-    const request = await axios.put('/api/profile_pic', { id, blob, name: file[0].name, type: file[0].type }, authorizeRequest());
+    const request = await axios.put('/api/profile_pic', { id, blob, profile_url, name: file[0].name, type: file[0].type }, authorizeRequest());
     await this.props.changeUserProfileUrl(request.data);
     return message.success('Profile picture has been successfully updated');
   }
@@ -75,23 +75,26 @@ class Profile extends Component {
                 type='primary'
               />
             </Upload>
-            <Popconfirm
-              placement='right'
-              title='Are you sure you want to remove your profile picture?'
-              onConfirm={async () => {
-                await axios.delete('/api/profile_pic', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
-                await this.props.deleteUserProfileUrl();
-              }}
-              okText='Yes'
-              cancelText='No'
-            >
-              <Button
-                icon='delete'
-                shape='circle'
-                size='large'
-                type='danger'
-              />
-            </Popconfirm>
+            {profile_url && (
+              <Popconfirm
+                placement='right'
+                title='Are you sure you want to remove your profile picture?'
+                onConfirm={async () => {
+                  await axios.delete('/api/profile_pic', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, profile_url } });
+                  await this.props.deleteUserProfileUrl();
+                  return message.info('Profile picture has been successfully removed');
+                }}
+                okText='Yes'
+                cancelText='No'
+              >
+                <Button
+                  icon='delete'
+                  shape='circle'
+                  size='large'
+                  type='danger'
+                />
+              </Popconfirm>
+            )}
           </div>
         </div>
         <p>{first_name} {last_name}</p>

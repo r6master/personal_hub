@@ -1,6 +1,7 @@
 const passport = require('passport');
-const query = require('../query');
+const fs = require('fs');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const query = require('../query');
 const create_file = require('../utils/create_file');
 
 module.exports = app => {
@@ -10,17 +11,24 @@ module.exports = app => {
       await query.update_user_info(id, title, telephone);
       return res.status(201).send({ message: 'User information has been updated' });
     } catch (err) {
-      console.log(err)
       return res.status(400).send(err);
     }
   });
 
   app.put('/api/profile_pic', AUTHENTICATE, async (req, res) => {
     try {
-      const { id, blob, name, type } = req.body;
-      const profile_url = create_file(name, blob, type);
-      await query.update_user_profile_url(id, profile_url);
-      return res.status(201).send(profile_url);
+      const { id, blob, name, type, profile_url } = req.body;
+
+      const new_profile_url = create_file(name, blob, type);
+
+      if (profile_url) {
+        const folder = `${profile_url.split('/')[0]}/${profile_url.split('/')[1]}`;
+        fs.unlinkSync(`resource/${profile_url}`);
+        fs.rmdirSync(`resource/${folder}`);
+      }
+
+      await query.update_user_profile_url(id, new_profile_url);
+      return res.status(201).send(new_profile_url);
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -28,7 +36,11 @@ module.exports = app => {
 
   app.delete('/api/profile_pic', AUTHENTICATE, async (req, res) => {
     try {
-      await query.delete_user_profile_url(req.body.id);
+      const { id, profile_url } = req.body;
+      const folder = `${profile_url.split('/')[0]}/${profile_url.split('/')[1]}`;
+      await query.delete_user_profile_url(id);
+      fs.unlinkSync(`resource/${profile_url}`);
+      fs.rmdirSync(`resource/${folder}`);
       return res.status(201).send({ message: 'User profile has been deleted ' });
     } catch (err) {
       return res.status(400).send(err);

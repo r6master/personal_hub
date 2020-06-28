@@ -71,10 +71,7 @@ class CompanyDetailCard extends Component {
             blob: await getBase64Async(originFileObj),
             company_id: id,
             name,
-            logo_name,
-            privacy_level: 'COMPANY',
-            time_updated: new Date().toUTCString(),
-            updator_id: this.props.current_user.data.id
+            logo_name
           };
         } else {
           formData = {

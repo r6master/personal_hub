@@ -74,17 +74,16 @@ module.exports = app => {
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
     try {
       let new_company;
-      const { blob, company_id, company_name, description, name, type, privacy_level, time_updated, updator_id } = req.body;
+      const { blob, company_name, description, name, type } = req.body;
       const company = await query.get_company_by_value('name', company_name);
       if (company.rowCount > 0) {
         return res.status(200).send({ message: 'Company already exists' });
       }
       if (blob) {
-        const path_to_file = create_file(name, blob, type);
-        await create_resource(company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file);
-        new_company = await query.create_company(company_name.toLowerCase(), description, path_to_file);
+        const logo_url = create_file(name, blob, type);
+        new_company = await query.create_company(company_name, description, logo_url);
       } else {
-        new_company = await query.create_company(company_name.toLowerCase(), description);
+        new_company = await query.create_company(company_name, description);
       }
       return res.status(201).send(new_company.rows);
     } catch (err) {
@@ -94,11 +93,10 @@ module.exports = app => {
 
   app.put('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const { blob, company_id, description, name, type, logo_name, privacy_level, time_updated, updator_id } = req.body;
+      const { blob, company_id, description, name, type, logo_name } = req.body;
       if (blob) {
-        const path_to_file = create_file(logo_name, blob, type);
-        await create_resource(company_id, description, logo_name, privacy_level, time_updated, type, updator_id, path_to_file);
-        await query.modify_company(company_id, name, description, path_to_file);
+        const logo_url = create_file(logo_name, blob, type);
+        await query.modify_company(company_id, name, description, logo_url);
       } else {
         await query.modify_company(company_id, name, description);
       }
