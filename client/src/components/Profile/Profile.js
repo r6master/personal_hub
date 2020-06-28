@@ -1,9 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button, Form, Input, Upload, message } from 'antd';
-import { authorizeRequest } from '../../utils/token';
-import { getBase64Async } from '../../utils/getBase64Async'
+import { Avatar, Button, Form, Input, Popconfirm, Upload, message } from 'antd';
+import { authorizeRequest, fetchToken } from '../../utils/token';
+import { getBase64Async } from '../../utils/getBase64Async';
+import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 import styles from './Profile.module.css';
 
 class Profile extends Component {
@@ -28,7 +29,7 @@ class Profile extends Component {
             ...value,
             id: this.props.current_user.data.id
           };
-          await axios.post('/api/profile', formData, authorizeRequest());
+          await axios.put('/api/profile', formData, authorizeRequest());
           message.success('Information has been successfully updated');
         } catch (err) {
           message.error('Unexpected error! Changes could not be saved');
@@ -38,25 +39,18 @@ class Profile extends Component {
     });
   }
 
-  async handleUploadChange(info) {
-    const { id, profile_url } = this.props.current_user.data;
-
-    if (info.file.status === 'uploading') {
-      this.setState({
-        isUploading: true,
-        uploadProgress: info.file.percent
-      });
-    }
-
-    if (info.file.status === 'done') {
-      const blob = await getBase64Async(info.file.originFileObj);
-      console.log(blob);
-    }
+  async handleUploadChange({ fileList }) {
+    const { id } = this.props.current_user.data;
+    const file = fileList.slice(-1);
+    const blob = await getBase64Async(file[0].originFileObj);
+    const request = await axios.put('/api/profile_pic', { id, blob, name: file[0].name, type: file[0].type }, authorizeRequest());
+    await this.props.changeUserProfileUrl(request.data);
+    return message.success('Profile picture has been successfully updated');
   }
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    const { first_name, last_name, profile_url, email, title, telephone } = this.props.current_user.data;
+    const { id, first_name, last_name, profile_url, email, title, telephone } = this.props.current_user.data;
     return (
       <>
         <div>
@@ -64,23 +58,40 @@ class Profile extends Component {
             className={styles.UserAvatar}
             icon='user'
             size={200}
+            src={`/${profile_url}`}
           />
           <div className={styles.UploadButtonContainer}>
             <Upload
               action='/api/profile_pic'
-              beforeUpload={false}
-              name='profile-pic'
+              beforeUpload={() => false}
               onChange={this.handleUploadChange}
               showUploadList={false}
             >
               <Button
                 className={styles.UploadButton}
-                icon={'camera'}
+                icon='camera'
                 size='large'
                 shape='circle'
                 type='primary'
               />
             </Upload>
+            <Popconfirm
+              placement='right'
+              title='Are you sure you want to remove your profile picture?'
+              onConfirm={async () => {
+                await axios.delete('/api/profile_pic', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
+                await this.props.deleteUserProfileUrl();
+              }}
+              okText='Yes'
+              cancelText='No'
+            >
+              <Button
+                icon='delete'
+                shape='circle'
+                size='large'
+                type='danger'
+              />
+            </Popconfirm>
           </div>
         </div>
         <p>{first_name} {last_name}</p>
@@ -133,4 +144,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps)(Form.create({ name: 'profile-edit' })(Profile));
+export default connect(mapStateToProps, { changeUserProfileUrl, deleteUserProfileUrl })(Form.create({ name: 'profile-edit' })(Profile));
