@@ -1,8 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, List, Icon, Tooltip, Result, Divider, Form } from 'antd';
+import axios from 'axios';
+import { Button, Card, List, Icon, Input, Tooltip, Result, Divider, Form, message } from 'antd';
 import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
+import { authorizeRequest } from '../../utils/token';
 import AddGroupModal from '../Modals/AddGroupModal';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
 import ModifyGroupModal from '../Modals/ModifyGroupModal';
@@ -189,33 +191,43 @@ class GroupSetup extends Component {
       );
     }
 
-    return data.map(({ name }, index) => (
+    return data.map(({ company_id, level, name }, index) => (
       <div
         key={index}
         className={styles.CardContainer}
       >
         <div className={styles.CardHeaderContainer}>
-          <div>
-            <h3>{`Level ${index + 1}: ${name}`}</h3>
-            <p>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</p>
+          <h3>Level {index + 1}</h3>
+          <div className={styles.CardHeader}>
+            <h3>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</h3>
+            <Tooltip
+              visible={this.state.tooltipVisible && this.state.tooltipIndex === index}
+              title='Please select a parent first'
+            >
+              <Button
+                className={styles.AddItemBtn}
+                icon='plus'
+                shape='circle'
+                size='small'
+                onClick={() => {
+                  if (this.state[`selectedGroupLevel${index}Item`] === null) {
+                    this.setState({ tooltipVisible: true, tooltipIndex: index });
+                  } else {
+                    this.setState({ addModalOpen: true, currentlyOpenLevel: index + 1, tooltipVisible: false });
+                  }
+                }}
+              />
+            </Tooltip>
           </div>
-          <Tooltip
-            visible={this.state.tooltipVisible && this.state.tooltipIndex === index}
-            title='Please select a parent first'
-          >
-            <Button
-              icon='plus'
-              shape='circle'
-              onClick={() => {
-                if (this.state[`selectedGroupLevel${index}Item`] === null) {
-                  this.setState({ tooltipVisible: true, tooltipIndex: index });
-                } else {
-                  this.setState({ addModalOpen: true, currentlyOpenLevel: index + 1, tooltipVisible: false });
-                }
-              }}
-            />
-          </Tooltip>
         </div>
+        <Input
+          className={styles.Input}
+          defaultValue={name}
+          onPressEnter={async e => {
+            await axios.put('/api/company_group', { company_id, level, name: e.target.value }, authorizeRequest());
+            message.success('Company group name has been updated');
+          }}
+        />
         <Card
           className={styles.GroupCard}
           hoverable={false}
