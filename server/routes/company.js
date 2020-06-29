@@ -2,7 +2,6 @@ const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_file = require('../utils/create_file');
-const create_resource = require('../utils/create_resource');
 
 module.exports = app => {
   app.get('/api/companies', AUTHENTICATE, async (_req, res) => {
@@ -93,13 +92,8 @@ module.exports = app => {
 
   app.put('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const { blob, company_id, description, name, type, logo_name } = req.body;
-      if (blob) {
-        const logo_url = create_file(logo_name, blob, type);
-        await query.modify_company(company_id, name, description, logo_url);
-      } else {
-        await query.modify_company(company_id, name, description);
-      }
+      const { company_id, description, name } = req.body;
+      await query.update_company_info(company_id, name, description);
       return res.status(200).send({ message: 'Company info has been modified' });
     } catch (err) {
       return res.status(400).send(err);
@@ -114,4 +108,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.put('/api/company_logo', AUTHENTICATE, async (req, res) => {
+    try {
+      console.log(req.body);
+      return res.status(200).send({ message: 'Company logo has been updated' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  })
 };

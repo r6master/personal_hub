@@ -57,29 +57,13 @@ class CompanyDetailCard extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        let formData;
-        const { id, name, logo_url, group_level } = this.props.company.data;
+        const { id, name } = this.props.company.data;
         const { company_id, is_system_admin } = this.props.current_user.data;
-
-        if (this.state.attach[0]) {
-          const { name: logo_name, originFileObj, type } = this.state.attach[0];
-          formData = {
-            ...value,
-            group_level,
-            logo_url,
-            type,
-            blob: await getBase64Async(originFileObj),
-            company_id: id,
-            name,
-            logo_name
-          };
-        } else {
-          formData = {
-            ...value,
-            name,
-            company_id: id
-          };
-        }
+        const formData = {
+          ...value,
+          name,
+          company_id: id
+        };
 
         try {
           await axios.put('/api/company', formData, authorizeRequest());

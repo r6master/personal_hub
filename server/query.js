@@ -247,7 +247,7 @@ const query = {
   create_company_module: (company_id, module_id) => pool.query('INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)', [company_id, module_id]),
   delete_company_module: company_id => pool.query('DELETE FROM company_module WHERE company_id = $1', [company_id]),
   create_company: (name, description, logo_url) => pool.query('INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3)', [name, description, logo_url]),
-  modify_company: (company_id, name, description, logo_url) => pool.query('UPDATE company SET name = $2, description = $3, logo_url = $4 WHERE id = $1', [company_id, name, description, logo_url]),
+  update_company_info: (company_id, name, description) => pool.query('UPDATE company SET name = $2, description = $3 WHERE id = $1', [company_id, name, description]),
   create_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level }) => pool.query('INSERT INTO guide (type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level]),
   create_step: (guide_id, title, description, sequence, expected_time) => pool.query('INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [guide_id, title, description, sequence, expected_time]),
   create_task: (step_id, type, title, description, sequence, is_mandatory) => pool.query('INSERT INTO task (step_id, type, title, description, sequence, is_mandatory) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [step_id, type, title, description, sequence, is_mandatory]),
