@@ -85,10 +85,6 @@
   display: flex;
 }
 
-.Input {
-  margin: 0.5em 0 1em 0;
-}
-
 .AddItemBtn {
   margin-left: 0.3em;
 }

@@ -20,6 +20,8 @@ class GroupSetup extends Component {
       currentlyOpenLevel: null,
       deleteModalOpen: false,
       isFetching: false,
+      isModifying: false,
+      isSubmitting: false,
       modifyModalOpen: false,
       selectedCompanyId: this.props.current_user.data.is_system_admin ? 1 : this.props.current_user.data.company_id,
       selectedGroupLevel1Item: null,
@@ -32,6 +34,7 @@ class GroupSetup extends Component {
     this.handleAddSuccess = this.handleAddSuccess.bind(this);
     this.handleModifySuccess = this.handleModifySuccess.bind(this);
     this.handleDeleteSuccess = this.handleDeleteSuccess.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
   componentDidMount() {
@@ -174,8 +177,30 @@ class GroupSetup extends Component {
     await this.props.setGroupLevelItem({ ...item, level });
   }
 
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        const { company_id, is_system_admin } = this.props.current_user.data;
+        this.setState({ isModifying: false, isSubmitting: true });
+        try {
+          const formData = Object.entries(value).map(data => ({
+            level: data[0],
+            name: data[1],
+            company_id: is_system_admin ? this.props.filtered_company : company_id
+          }));
+          await axios.put('/api/company_group', formData, authorizeRequest());
+          message.success('Company group has been updated');
+        } catch (err) {
+          message.error('Something went wrong! Company group could not be updated');
+        }
+        this.setState({ isSubmitting: false });
+      }
+    });
+  }
+
   renderGroupLevelCard() {
-    const { company_group: { data, is_fetching } } = this.props;
+    const { company_group: { data, is_fetching }, form: { getFieldDecorator } } = this.props;
 
     if (this.state.isFetching) {
       return <Loader height={'73vh'} delay={500} tip='Please wait while fetching company group data...' />;
@@ -191,7 +216,7 @@ class GroupSetup extends Component {
       );
     }
 
-    return data.map(({ company_id, level, name }, index) => (
+    return data.map(({ level, name }, index) => (
       <div
         key={index}
         className={styles.CardContainer}
@@ -220,14 +245,14 @@ class GroupSetup extends Component {
             </Tooltip>
           </div>
         </div>
-        <Input
-          className={styles.Input}
-          defaultValue={name}
-          onPressEnter={async e => {
-            await axios.put('/api/company_group', { company_id, level, name: e.target.value }, authorizeRequest());
-            message.success('Company group name has been updated');
-          }}
-        />
+        <Form.Item>
+          {getFieldDecorator(`${level}`, { initialValue: name })(
+            <Input
+              autoComplete='off'
+              onChange={() => this.setState({ isModifying: true })}
+            />
+          )}
+        </Form.Item>
         <Card
           className={styles.GroupCard}
           hoverable={false}
@@ -310,12 +335,15 @@ class GroupSetup extends Component {
   render() {
     const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
+    const { isFieldsTouched } = this.props.form;
 
     return (
       <>
         {this.props.current_user.data.is_system_admin && <CompanyFilter />}
-        <div className={styles.Container}>
-          {this.renderGroupLevelCard()}
+        <>
+          <Form className={styles.Container}>
+            {this.renderGroupLevelCard()}
+          </Form>
           <AddGroupModal
             level={currentlyOpenLevel}
             parentLevel={parentLevel}
@@ -337,7 +365,16 @@ class GroupSetup extends Component {
             onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
             visible={deleteModalOpen}
           />
-        </div>
+        </>
+        <Button
+          disabled={!isFieldsTouched() || !this.state.isModifying}
+          htmlType='submit'
+          icon={this.state.isSubmitting ? 'loading' : 'save'}
+          type='primary'
+          onClick={this.handleFormSubmit}
+        >
+          Save
+        </Button>
       </>
     );
   }
