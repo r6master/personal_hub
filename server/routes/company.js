@@ -103,7 +103,15 @@ module.exports = app => {
 
   app.delete('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      await query.delete_company(req.body.id);
+      const { id, logo_url } = req.body;
+
+      if (logo_url) {
+        const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
+        fs.unlinkSync(`resource/${logo_url}`);
+        fs.rmdirSync(`resource/${folder}`);
+      }
+
+      await query.delete_company(id);
       return res.status(201).send({ message: `Company ID: ${req.body.id} has been deleted` });
     } catch (err) {
       return res.status(400).send(err);

@@ -40,7 +40,7 @@ class DeleteCompanyModal extends Component {
             onClick={async () => {
               try {
                 this.setState({ isDeleting: true });
-                await axios.delete('/api/company', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id } });
+                await axios.delete('/api/company', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
                 this.setState({ isDeleting: false });
                 onOk();
                 this.props.resetCompanyData();
