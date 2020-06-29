@@ -133,14 +133,14 @@ class CompanyDetailCard extends Component {
         <Form.Item label='Logo'>
           {data.logo_url
             ? (
-              <div>
+              <div className={styles.LogoContainer}>
                 <img
                   alt='company_logo'
                   src={`/${data.logo_url}`}
                   width={80}
                 />
                 {this.state.isModifying && (
-                  <>
+                  <div className={styles.UploadBtnContainer}>
                     <Upload
                       action='/api/company_logo'
                       beforeUpload={() => false}
@@ -148,7 +148,6 @@ class CompanyDetailCard extends Component {
                       showUploadList={false}
                     >
                       <Button
-                        ghost
                         disabled={!this.state.isModifying}
                         icon='camera'
                         size='small'
@@ -176,7 +175,7 @@ class CompanyDetailCard extends Component {
                         type='danger'
                       />
                     </Popconfirm>
-                  </>
+                  </div>
                 )}
               </div>
             )

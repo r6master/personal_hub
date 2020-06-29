@@ -96,8 +96,8 @@ class Profile extends Component {
               </Popconfirm>
             )}
           </div>
+          <h1>{first_name} {last_name}</h1>
         </div>
-        <p>{first_name} {last_name}</p>
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Email'>
             <Input
