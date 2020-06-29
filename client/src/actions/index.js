@@ -669,8 +669,13 @@ export const resetRolePermissions = () => ({
   type: types.RESET_ROLE_PERMISSIONS
 });
 
-export const deleteCompanyLogo = () => ({
-  type: types.DELETE_COMPANY_LOGO
+export const changeCompanyLogoUrl = url => ({
+  type: types.CHANGE_COMPANY_LOGO_URL,
+  payload: url
+});
+
+export const deleteCompanyLogoUrl = () => ({
+  type: types.DELETE_COMPANY_LOGO_URL
 });
 
 export const changeUserProfileUrl = url => ({

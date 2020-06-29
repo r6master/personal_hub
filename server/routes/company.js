@@ -1,4 +1,5 @@
 const passport = require('passport');
+const fs = require('fs');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_file = require('../utils/create_file');
@@ -111,10 +112,33 @@ module.exports = app => {
 
   app.put('/api/company_logo', AUTHENTICATE, async (req, res) => {
     try {
-      console.log(req.body);
-      return res.status(200).send({ message: 'Company logo has been updated' });
+      const { id, blob, name, type, logo_url } = req.body;
+
+      const new_logo_url = create_file(name, blob, type);
+
+      if (logo_url) {
+        const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
+        fs.unlinkSync(`resource/${logo_url}`);
+        fs.rmdirSync(`resource/${folder}`);
+      }
+
+      await query.update_company_logo_url(id, new_logo_url);
+      return res.status(201).send(new_logo_url);
     } catch (err) {
       return res.status(400).send(err);
     }
-  })
+  });
+
+  app.delete('/api/company_logo', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id, logo_url } = req.body;
+      const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
+      await query.delete_company_logo_url(id);
+      fs.unlinkSync(`resource/${logo_url}`);
+      fs.rmdirSync(`resource/${folder}`);
+      return res.status(201).send({ message: 'Company logo has been deleted ' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

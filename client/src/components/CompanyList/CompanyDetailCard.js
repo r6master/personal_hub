@@ -2,13 +2,12 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Form, Input, Upload, message } from 'antd';
+import { Button, Card, Divider, Form, Input, Popconfirm, Upload, message } from 'antd';
 import Loader from '../Loader';
 import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
-import { authorizeRequest } from '../../utils/token';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { deleteCompanyLogo, fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
-import AttachModal from '../Modals/AttachModal';
+import { changeCompanyLogoUrl, deleteCompanyLogoUrl, fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
 import styles from './CompanyList.module.css';
 
 const { TextArea } = Input;
@@ -29,8 +28,7 @@ class CompanyDetailCard extends Component {
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
-    this.onFilePreview = this.onFilePreview.bind(this);
-    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
+    this.handleUploadChange = this.handleUploadChange.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -42,14 +40,14 @@ class CompanyDetailCard extends Component {
     this.props.resetCompanyData();
   }
 
-  async onFilePreview(file) {
-    const preview = await getBase64Async(file);
-    file.thumbUrl = preview;
-    return preview;
-  }
-
-  onPreviewModalCancel() {
-    this.setState({ previewModalVisible: false });
+  async handleUploadChange({ fileList }) {
+    const { id, logo_url } = this.props.company.data;
+    const file = fileList.slice(-1);
+    const blob = await getBase64Async(file[0].originFileObj);
+    const request = await axios.put('/api/company_logo', { id, blob, logo_url, name: file[0].name, type: file[0].type }, authorizeRequest());
+    await this.props.changeCompanyLogoUrl(request.data);
+    this.setState({ isModifying: false });
+    return message.success(`Your company's logo has been successfully updated`);
   }
 
   handleFormSubmit(e) {
@@ -142,32 +140,52 @@ class CompanyDetailCard extends Component {
                   width={80}
                 />
                 {this.state.isModifying && (
-                  <Button
-                    ghost
-                    icon='close'
-                    shape='circle'
-                    size='small'
-                    type='danger'
-                    onClick={() => {
-                      this.setState({ isLogoChanged: true });
-                      this.props.deleteCompanyLogo();
-                    }}
-                  />
+                  <>
+                    <Upload
+                      action='/api/company_logo'
+                      beforeUpload={() => false}
+                      onChange={this.handleUploadChange}
+                      showUploadList={false}
+                    >
+                      <Button
+                        ghost
+                        disabled={!this.state.isModifying}
+                        icon='camera'
+                        size='small'
+                        shape='circle'
+                        type='primary'
+                      />
+                    </Upload>
+                    <Popconfirm
+                      placement='right'
+                      title={`Are you sure you want to remove your company's logo?`}
+                      onConfirm={async () => {
+                        await axios.delete('/api/company_logo', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
+                        await this.props.deleteCompanyLogoUrl();
+                        this.setState({ isModifying: false });
+                        return message.info('Company logo has been successfully removed');
+                      }}
+                      okText='Yes'
+                      cancelText='No'
+                    >
+                      <Button
+                        ghost
+                        icon='close'
+                        shape='circle'
+                        size='small'
+                        type='danger'
+                      />
+                    </Popconfirm>
+                  </>
                 )}
               </div>
             )
             : (
               <Upload
-                action='/api/company'
+                action='/api/company_logo'
                 beforeUpload={() => false}
-                fileList={this.state.attach}
-                listType='picture'
-                onChange={({ fileList }) => {
-                  const attach = fileList.slice(-1);
-                  this.setState({ attach, isLogoChanged: true });
-                }}
-                onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-                previewFile={file => this.onFilePreview(file)}
+                onChange={this.handleUploadChange}
+                showUploadList={false}
               >
                 <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
               </Upload>
@@ -242,12 +260,6 @@ class CompanyDetailCard extends Component {
           {(!is_fetching && !data.id) && this.renderDefaultMessage()}
           {(!is_fetching && data.id) && this.renderCompanyDetail(data)}
         </Card>
-        <AttachModal
-          handleOnCancel={this.onPreviewModalCancel}
-          isVisible={this.state.previewModalVisible}
-          type={this.state.previewType}
-          url={this.state.previewUrl}
-        />
         <DeleteCompanyModal
           onCancel={this.handleOnCancel}
           onOk={this.handleOnOk}
@@ -269,5 +281,5 @@ function mapStateToProps({ company, current_user, filtered_company }) {
 export default withRouter(
   connect(
     mapStateToProps,
-    { deleteCompanyLogo, fetchCompanyData, fetchCompanyList, resetCompanyData }
+    { changeCompanyLogoUrl, deleteCompanyLogoUrl, fetchCompanyData, fetchCompanyList, resetCompanyData }
   )(Form.create({ name: 'modify-company' })(CompanyDetailCard)));

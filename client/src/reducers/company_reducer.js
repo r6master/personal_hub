@@ -3,7 +3,8 @@ import {
   FETCH_COMPANY_DATA_SUCCESS,
   FETCH_COMPANY_DATA_FAIL,
   RESET_COMPANY_DATA,
-  DELETE_COMPANY_LOGO
+  CHANGE_COMPANY_LOGO_URL,
+  DELETE_COMPANY_LOGO_URL
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -33,7 +34,15 @@ const companyReducer = (state = INITIAL_STATE, { type, payload }) => {
         is_fetching: false,
         error_msg: payload
       };
-    case DELETE_COMPANY_LOGO:
+    case CHANGE_COMPANY_LOGO_URL:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          logo_url: payload
+        }
+      };
+    case DELETE_COMPANY_LOGO_URL:
       return {
         ...state,
         data: {
