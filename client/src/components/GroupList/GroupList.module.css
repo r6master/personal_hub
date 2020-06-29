@@ -51,26 +51,26 @@
 }
 
 .GroupCard::-webkit-scrollbar {
-    -webkit-appearance: none;
+  -webkit-appearance: none;
 }
 
 .GroupCard::-webkit-scrollbar:vertical {
-    width: 11px;
+  width: 11px;
 }
 
 .GroupCard::-webkit-scrollbar:horizontal {
-    height: 11px;
+  height: 11px;
 }
 
 .GroupCard::-webkit-scrollbar-thumb {
-    border-radius: 8px;
-    border: 2px solid white;
-    background-color: rgba(0, 0, 0, .5);
+  border-radius: 8px;
+  border: 2px solid white;
+  background-color: rgba(0, 0, 0, .5);
 }
 
 .GroupCard::-webkit-scrollbar-track { 
-    background-color: #fff; 
-    border-radius: 8px; 
+  background-color: #fff; 
+  border-radius: 8px; 
 } 
 
 .NoGroupResult {
@@ -87,4 +87,12 @@
 
 .AddItemBtn {
   margin-left: 0.3em;
+}
+
+.Input {
+  width: 15em;
+}
+
+.SaveBtn {
+  margin-bottom: 1em;
 }

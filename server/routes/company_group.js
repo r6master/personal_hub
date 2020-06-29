@@ -56,8 +56,10 @@ module.exports = app => {
 
   app.put('/api/company_group', AUTHENTICATE, async (req, res) => {
     try {
-      req.body.forEach(async ({ company_id, level, name }) => await query.update_company_group_name(company_id, level, name));
-      return res.status(200).send({ message: 'Company group name has been successfully updated' });
+      const { company_id, data } = req.body;
+      await query.delete_company_group(company_id);
+      data.forEach(async ({ company_id, level, name }) => await query.save_company_group(company_id, level, name));
+      return res.status(200).send({ message: 'Company group has been successfully updated' });
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, List, Icon, Input, Tooltip, Result, Divider, Form, message } from 'antd';
-import { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
+import { Button, Card, List, Icon, Input, Tooltip, Result, Divider, Form, Select, message } from 'antd';
+import { changeCompanyGroupLevel, fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import { authorizeRequest } from '../../utils/token';
 import AddGroupModal from '../Modals/AddGroupModal';
@@ -12,11 +12,14 @@ import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
 import styles from './GroupList.module.css';
 
+const { Option } = Select;
+
 class GroupSetup extends Component {
   constructor(props) {
     super(props);
     this.state = {
       addModalOpen: false,
+      companyGroupLevel: 0,
       currentlyOpenLevel: null,
       deleteModalOpen: false,
       isFetching: false,
@@ -46,6 +49,7 @@ class GroupSetup extends Component {
   componentDidUpdate(prevProps) {
     if (prevProps.filtered_company !== this.props.filtered_company) {
       this.fetchGroupData(this.props.filtered_company);
+      this.setState({ companyGroupLevel: this.props.company_group.data.length });
     }
   }
 
@@ -182,19 +186,23 @@ class GroupSetup extends Component {
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         const { company_id, is_system_admin } = this.props.current_user.data;
-        this.setState({ isModifying: false, isSubmitting: true });
+        this.setState({ isSubmitting: true });
         try {
-          const formData = Object.entries(value).map(data => ({
+          const groupData = Object.entries(value).map(data => ({
             level: data[0],
             name: data[1],
             company_id: is_system_admin ? this.props.filtered_company : company_id
           }));
+          const formData = {
+            company_id: is_system_admin ? this.props.filtered_company : company_id,
+            data: groupData
+          };
           await axios.put('/api/company_group', formData, authorizeRequest());
           message.success('Company group has been updated');
         } catch (err) {
           message.error('Something went wrong! Company group could not be updated');
         }
-        this.setState({ isSubmitting: false });
+        this.setState({ isModifying: false, isSubmitting: false });
       }
     });
   }
@@ -222,7 +230,7 @@ class GroupSetup extends Component {
         className={styles.CardContainer}
       >
         <div className={styles.CardHeaderContainer}>
-          <h3>Level {index + 1}</h3>
+          <h3>Level {level}</h3>
           <div className={styles.CardHeader}>
             <h3>{this.props.group_level[`level_${index + 1}_data`].length} item(s)</h3>
             <Tooltip
@@ -246,12 +254,16 @@ class GroupSetup extends Component {
           </div>
         </div>
         <Form.Item>
-          {getFieldDecorator(`${level}`, { initialValue: name })(
-            <Input
-              autoComplete='off'
-              onChange={() => this.setState({ isModifying: true })}
-            />
-          )}
+          {getFieldDecorator(`${level}`,
+            {
+              rules: [{ required: true, message: 'Please enter the group name' }],
+              initialValue: name
+            })(
+              <Input
+                autoComplete='off'
+                onChange={() => this.setState({ isModifying: true })}
+              />
+            )}
         </Form.Item>
         <Card
           className={styles.GroupCard}
@@ -339,7 +351,29 @@ class GroupSetup extends Component {
 
     return (
       <>
-        {this.props.current_user.data.is_system_admin && <CompanyFilter />}
+        {this.props.current_user.data.is_system_admin && (
+          <>
+            <Form.Item label='Company'>
+              <CompanyFilter />
+            </Form.Item>
+          </>
+        )}
+        <Form.Item label='Company Group Level'>
+          <Select
+            className={styles.Input}
+            value={this.props.company_group.data.length}
+            onSelect={value => {
+              this.setState({ companyGroupLevel: value, isModifying: true });
+              this.props.changeCompanyGroupLevel(value);
+            }}
+          >
+            <Option value={0}>None</Option>
+            <Option value={1}>1</Option>
+            <Option value={2}>2</Option>
+            <Option value={3}>3</Option>
+            <Option value={4}>4</Option>
+          </Select>
+        </Form.Item>
         <>
           <Form className={styles.Container}>
             {this.renderGroupLevelCard()}
@@ -367,7 +401,8 @@ class GroupSetup extends Component {
           />
         </>
         <Button
-          disabled={!isFieldsTouched() || !this.state.isModifying}
+          className={styles.SaveBtn}
+          disabled={!isFieldsTouched() && !this.state.isModifying}
           htmlType='submit'
           icon={this.state.isSubmitting ? 'loading' : 'save'}
           type='primary'
@@ -380,9 +415,8 @@ class GroupSetup extends Component {
   }
 }
 
-function mapStateToProps({ companies, current_user, company_group, filtered_company, group_level }) {
+function mapStateToProps({ current_user, company_group, filtered_company, group_level }) {
   return {
-    companies,
     current_user,
     company_group,
     filtered_company,
@@ -390,4 +424,8 @@ function mapStateToProps({ companies, current_user, company_group, filtered_comp
   };
 }
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchCompanyList, fetchGroupLevelData, resetLevelData, setGroupLevelItem })(Form.create({ name: 'company-group' })(GroupSetup)));
+export default requireAdmin(
+  connect(
+    mapStateToProps,
+    { changeCompanyGroupLevel, fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem }
+  )(Form.create({ name: 'company-group' })(GroupSetup)));

@@ -686,3 +686,8 @@ export const changeUserProfileUrl = url => ({
 export const deleteUserProfileUrl = () => ({
   type: types.DELETE_USER_PROFILE_URL
 });
+
+export const changeCompanyGroupLevel = level => ({
+  type: types.CHANGE_COMPANY_GROUP_LEVEL,
+  payload: level
+});
