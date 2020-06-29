@@ -131,6 +131,7 @@ class Profile extends Component {
           <Button
             disabled={!isFieldsTouched() || !this.state['isChanged' || 'isSubmitting']}
             htmlType='submit'
+            icon='save'
             type='primary'
           >
             Save

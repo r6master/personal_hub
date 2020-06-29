@@ -1,7 +1,33 @@
 const bcrypt = require('bcryptjs');
+const passport = require('passport');
 const query = require('../query');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
+  // update password from profile security page
+  app.put('/api/update_password', AUTHENTICATE, async (req, res) => {
+    try {
+      const { current_password, new_password } = req.body;
+      const { email, id } = req.user;
+
+      const user = await query.get_user_by_value('email', email);
+      const match = await bcrypt.compare(current_password, user.rows[0].password);
+
+      if (match) {
+        bcrypt.hash(new_password, 8, async (err, hash) => {
+          if (err) return next(err)
+          await query.update_user_password(hash, id);
+          return res.status(200).send({ message: 'Password has been successfully updated' });
+        });
+      } else {
+        return res.status(200).send({ message: 'Error: The current password you entered is incorrect' });
+      }
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  // update password from email
   app.post('/api/update_password', async (req, res, next) => {
     try {
       const { password, id } = req.body;

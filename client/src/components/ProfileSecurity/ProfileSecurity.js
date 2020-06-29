@@ -1,10 +1,16 @@
 import React, { Component } from 'react';
+import axios from 'axios';
 import { Button, Form, Input, message } from 'antd';
+import { authorizeRequest } from '../../utils/token';
 import styles from './ProfileSecurity.module.css';
 
 class ProfileSecurity extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      isIncorrect: false,
+      isSubmitting: false
+    };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handlePasswordValidation = this.handlePasswordValidation.bind(this);
   }
@@ -13,20 +19,22 @@ class ProfileSecurity extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         try {
-          console.log(value)
-          message.success('Content successfully updated');
+          const request = await axios.put('/api/update_password', value, authorizeRequest());
+          if (request.data.message.includes('Error')) return this.setState({ isIncorrect: true });
+          message.success('Password successfully updated');
+          this.props.form.resetFields();
         } catch (err) {
-          this.setState({ isSubmitting: false });
-          message.error('Something went wrong! Content could not be modified');
+          message.error('Something went wrong! Password could not be updated');
         }
+        this.setState({ isSubmitting: false });
       }
     });
   }
 
   handlePasswordValidation(_rule, value, callback) {
     if (value && value !== this.props.form.getFieldValue('new_password')) {
-      console.log(value);
       callback('Please match the passwords');
     } else {
       callback();
@@ -38,12 +46,17 @@ class ProfileSecurity extends Component {
 
     return (
       <Form onSubmit={this.handleFormSubmit}>
-        <Form.Item label='Current Password'>
+        <Form.Item
+          label='Current Password'
+          validateStatus={this.state.isIncorrect ? 'error' : ''}
+          help={this.state.isIncorrect ? 'Current password is incorrect' : ''}
+        >
           {getFieldDecorator('current_password')(
             <Input
               autoComplete='off'
               className={styles.Input}
               type='password'
+              onChange={() => this.setState({ isIncorrect: false })}
             />
           )}
         </Form.Item>
@@ -58,7 +71,7 @@ class ProfileSecurity extends Component {
             />
           )}
         </Form.Item>
-        <Form.Item label='Repeat New Password'>
+        <Form.Item required label='Repeat New Password'>
           {getFieldDecorator('new_password_repeat', {
             rules: [{ validator: this.handlePasswordValidation }]
           })(
@@ -70,8 +83,9 @@ class ProfileSecurity extends Component {
           )}
         </Form.Item>
         <Button
-          disabled={!isFieldsTouched()}
+          disabled={!isFieldsTouched() && !this.state.isSubmitting}
           htmlType='submit'
+          icon='save'
           type='primary'
         >
           Save
