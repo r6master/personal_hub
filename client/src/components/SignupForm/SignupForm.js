@@ -62,7 +62,7 @@ class SignupForm extends Component {
 
   handlePasswordValidation(_rule, value, callback) {
     if (value && value !== this.props.form.getFieldValue('password')) {
-      callback('please match the passwords');
+      callback('Please match the passwords');
     } else {
       callback();
     }

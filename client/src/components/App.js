@@ -19,6 +19,7 @@ const ModuleList = lazy(() => import('./ModuleList'));
 const NoAuthEmail = lazy(() => import('./NoAuthEmail'));
 const PermissionList = lazy(() => import('./PermissionList'));
 const Profile = lazy(() => import('./Profile'));
+const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
@@ -95,6 +96,11 @@ class App extends Component {
                   exact
                   path='/profile/info'
                   render={props => <Profile {...props} />}
+                />
+                <Route
+                  exact
+                  path='/profile/security'
+                  render={props => <ProfileSecurity {...props} />}
                 />
                 <Route
                   exact
