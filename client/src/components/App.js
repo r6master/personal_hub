@@ -10,6 +10,7 @@ import { fetchCurrentUserData } from '../actions';
 const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 const DomainList = lazy(() => import('./DomainList'));
+const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupList = lazy(() => import('./GroupList'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
@@ -86,6 +87,11 @@ class App extends Component {
                   exact
                   path='/guide/view/:id'
                   render={props => <GuideView {...props} isReport={false} />}
+                />
+                <Route
+                  exact
+                  path='/group/info'
+                  render={props => <GroupInfo {...props} />}
                 />
                 <Route
                   exact

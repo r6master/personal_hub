@@ -42,7 +42,7 @@ class GroupSetup extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin) this.fetchGroupData(this.props.filtered_company);
+    if (is_system_admin && this.props.filtered_company) this.fetchGroupData(this.props.filtered_company);
     else this.fetchGroupData(company_id);
   }
 
