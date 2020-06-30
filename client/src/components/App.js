@@ -12,6 +12,7 @@ const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 const DomainList = lazy(() => import('./DomainList'));
 const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupList = lazy(() => import('./GroupList'));
+const GroupStatus = lazy(() => import('./GroupStatus'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
@@ -97,6 +98,11 @@ class App extends Component {
                   exact
                   path='/group/list'
                   render={props => <GroupList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/group/status'
+                  render={props => <GroupStatus {...props} />}
                 />
                 <Route
                   exact
