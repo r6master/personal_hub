@@ -1,4 +1,11 @@
-import { SET_GROUP_LEVEL_ITEM, RESET_LEVEL_DATA, FETCH_GROUP_LEVEL_DATA_REQUEST, FETCH_GROUP_LEVEL_DATA_SUCCESS, FETCH_GROUP_LEVEL_DATA_FAIL } from '../actions/types';
+import {
+  RESET_SELECTED_GROUP_LEVEL_ITEM,
+  SET_GROUP_LEVEL_ITEM,
+  RESET_LEVEL_DATA,
+  FETCH_GROUP_LEVEL_DATA_REQUEST,
+  FETCH_GROUP_LEVEL_DATA_SUCCESS,
+  FETCH_GROUP_LEVEL_DATA_FAIL
+} from '../actions/types';
 
 const INITIAL_STATE = {
   level_1_data: [],
@@ -37,6 +44,11 @@ function groupLevelReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         selected_group_level_item: payload
+      };
+    case RESET_SELECTED_GROUP_LEVEL_ITEM:
+      return {
+        ...state,
+        selected_group_level_item: {}
       };
     case RESET_LEVEL_DATA:
       return {

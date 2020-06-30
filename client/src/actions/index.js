@@ -156,6 +156,10 @@ export const setGroupLevelItem = data => ({
   payload: data
 });
 
+export const resetSelectedGroupLevelItem = () => ({
+  type: types.RESET_SELECTED_GROUP_LEVEL_ITEM
+});
+
 export const resetLevelData = level => ({
   type: types.RESET_LEVEL_DATA,
   payload: level

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Breadcrumb, Button, Form, Input, Select, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
-import { fetchCompanyGroup, fetchGroupLevelData, setGroupLevelItem } from '../../actions';
+import { fetchCompanyGroup, fetchGroupLevelData, resetSelectedGroupLevelItem, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import { authorizeRequest } from '../../utils/token';
 import styles from './GroupInfo.module.css';
@@ -34,9 +34,11 @@ class GroupInfo extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.fetchGroupData(this.props.filtered_company);
-    }
+    if (prevProps.filtered_company !== this.props.filtered_company) this.fetchGroupData(this.props.filtered_company);
+  }
+
+  componentWillUnmount() {
+    this.props.resetSelectedGroupLevelItem();
   }
 
   handleFormSubmit(e) {
@@ -183,4 +185,4 @@ function mapStateToProps({ current_user, company_group, filtered_company, group_
   }
 }
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, setGroupLevelItem })(Form.create({ name: 'group-info' })(GroupInfo)));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetSelectedGroupLevelItem, setGroupLevelItem })(Form.create({ name: 'group-info' })(GroupInfo)));
