@@ -64,6 +64,7 @@ class GroupInfo extends Component {
     if (level === 4) return;
 
     await this.props.fetchGroupLevelData(level + 1, id);
+    this.props.setGroupLevelItem({ ...item });
 
     // if (level === 1) {
     //   const level3 = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
@@ -86,8 +87,6 @@ class GroupInfo extends Component {
     // if (level === 3) {
     //   this.setState({ selectedGroupLevel4Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null });
     // }
-
-    // await this.props.setGroupLevelItem({ ...item, level });
   }
 
   renderDropdown() {
@@ -96,6 +95,7 @@ class GroupInfo extends Component {
         <h1>Level {level} {name}</h1>
         <Select
           className={styles.Input}
+          placeholder={`Select a ${name}`}
           onChange={(id, option) => this.onSelectChange(id, option.props.level, option.props.data)}
         >
           {this.renderDropdownItem(level)}
@@ -122,10 +122,12 @@ class GroupInfo extends Component {
     }
 
     return (
-      <div>
+      <>
         {this.props.current_user.data.is_system_admin && <CompanyFilter />}
-        {this.renderDropdown()}
-      </div>
+        <div className={styles.DropdownContainer}>
+          {this.renderDropdown()}
+        </div>
+      </>
     );
   }
 }

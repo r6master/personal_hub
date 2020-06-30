@@ -1,3 +1,7 @@
+.DropdownContainer {
+  display: flex;
+}
+
 .Input {
   width: 15em;
 }
