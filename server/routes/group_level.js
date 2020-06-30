@@ -71,4 +71,31 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/guide_group', requireAuth, async (req, res) => {
+    try {
+      const request = await query.get_guide_group_by_group_id(req.query.group_id);
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/resource_group', requireAuth, async (req, res) => {
+    try {
+      const request = await query.get_resource_group_by_group_id(req.query.group_id);
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/user_group', requireAuth, async (req, res) => {
+    try {
+      const request = await query.get_user_group_by_group_id(req.query.group_id);
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

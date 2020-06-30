@@ -592,7 +592,34 @@ const query = {
   delete_role_permission: role_id => pool.query('DELETE FROM role_permission WHERE role_id = $1', [role_id]),
   check_if_verified_email: email => pool.query('SELECT is_auth_email FROM users WHERE email = $1', [email]),
   verify_user_email: email => pool.query('UPDATE users SET is_auth_email = TRUE WHERE email = $1', [email]),
-  update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name])
+  update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name]),
+  get_guide_group_by_group_id: group_id => pool.query(`
+    SELECT GD.id, GD.title, GD.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
+    FROM guide_group AS GG
+    LEFT OUTER JOIN guide AS GD
+      ON GD.id = GG.guide_id
+    LEFT OUTER JOIN users AS US
+      ON US.id = GD.creator_id	
+    WHERE GG.group_id = $1;
+  `, [group_id]),
+  get_resource_group_by_group_id: group_id => pool.query(`
+    SELECT RS.id, RS.title, RS.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
+    FROM resource_group AS RG
+    LEFT OUTER JOIN resource AS RS
+      ON RS.id = RG.resource_id
+    LEFT OUTER JOIN users AS US
+      ON US.id = RS.updator_id	
+    WHERE RG.group_id = $1;
+  `, [group_id]),
+  get_user_group_by_group_id: group_id => pool.query(`
+    SELECT US.id, CONCAT(US.first_name, ' ', US.last_name) AS name, RL.name as role
+    FROM user_group_role AS UG
+    LEFT OUTER JOIN users AS US
+      ON US.id = UG.user_id
+    LEFT OUTER JOIN role AS RL
+      ON RL.id = UG.role_id
+    WHERE UG.group_id = $1;
+  `, [group_id])
 };
 
 module.exports = query;

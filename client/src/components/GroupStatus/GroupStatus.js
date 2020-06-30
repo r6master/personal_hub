@@ -1,11 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Breadcrumb, Form, Select } from 'antd';
+import axios from 'axios';
+import { Breadcrumb, Form, Select, Table } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
 import { fetchCompanyGroup, fetchGroupLevelData, resetSelectedGroupLevelItem, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './GroupStatus.module.css';
+import { authorizeRequest } from '../../utils/token';
 
 const { Option } = Select;
 
@@ -18,7 +20,8 @@ class GroupStatus extends Component {
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
       selectedGroupLevel4Item: null,
-      selectedType: null
+      selectedType: null,
+      selectedTypeData: []
     };
   }
 
@@ -87,6 +90,34 @@ class GroupStatus extends Component {
     ));
   }
 
+  renderSelectedTypeData() {
+    const { selectedType } = this.state;
+    const COLUMNS = () => {
+      if (selectedType === 'guide' || selectedType === 'resource') {
+        return [
+          { title: 'TITLE', dataIndex: 'title', key: 'title' },
+          { title: 'TYPE', dataIndex: 'type', key: 'type' },
+          { title: 'CREATOR', dataIndex: 'creator', key: 'creator' }
+        ];
+      } else {
+        return [
+          { title: 'NAME', dataIndex: 'name', key: 'name' },
+          { title: 'ROLE', dataIndex: 'role', key: 'role' },
+        ];
+      }
+    };
+    return (
+      <Table
+        className={styles.Table}
+        columns={COLUMNS()}
+        dataSource={this.state.selectedTypeData}
+        pagination={false}
+        rowKey={({ id }) => id}
+        size='middle'
+      />
+    );
+  }
+
   render() {
     const { isFetching, selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item } = this.state;
     const { selected_group_level_item } = this.props.group_level;
@@ -121,9 +152,10 @@ class GroupStatus extends Component {
               className={styles.Input}
               disabled={Object.entries(selected_group_level_item).length === 0}
               value={this.state.selectedType ? this.state.selectedType : 'Select a type'}
-              onSelect={value => {
+              onSelect={async value => {
                 this.setState({ selectedType: value });
-                console.log(`select * from ${value} where group_id = ${selected_group_level_item.id}`);
+                const request = await axios.get(`/api/${value}_group?group_id=${selected_group_level_item.id}`, authorizeRequest());
+                this.setState({ selectedTypeData: request.data });
               }}
             >
               <Option value='guide'>GUIDE</Option>
@@ -131,6 +163,7 @@ class GroupStatus extends Component {
               <Option value='user'>USER</Option>
             </Select>
           </Form.Item>
+          {this.renderSelectedTypeData()}
         </div>
       </>
     );
