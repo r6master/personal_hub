@@ -17,7 +17,8 @@ class GroupStatus extends Component {
       selectedGroupLevel1Item: null,
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
-      selectedGroupLevel4Item: null
+      selectedGroupLevel4Item: null,
+      selectedType: null
     };
   }
 
@@ -28,7 +29,9 @@ class GroupStatus extends Component {
   }
 
   componentDidUpdate(prevProps) {
+    const { selected_group_level_item } = this.props.group_level;
     if (prevProps.filtered_company !== this.props.filtered_company) this.fetchGroupData(this.props.filtered_company);
+    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) this.setState({ selectedType: null });
   }
 
   componentWillUnmount() {
@@ -87,9 +90,9 @@ class GroupStatus extends Component {
   render() {
     const { isFetching, selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item } = this.state;
     const { selected_group_level_item } = this.props.group_level;
-    console.log(selected_group_level_item)
+
     if (isFetching) {
-      return <Loader height={'73vh'} delay={500} tip='Please wait while fetching company group data...' />;
+      return <Loader height={'73vh'} delay={500} tip='Please wait while fetching the data...' />;
     }
 
     return (
@@ -117,7 +120,9 @@ class GroupStatus extends Component {
             <Select
               className={styles.Input}
               disabled={Object.entries(selected_group_level_item).length === 0}
+              value={this.state.selectedType ? this.state.selectedType : 'Select a type'}
               onSelect={value => {
+                this.setState({ selectedType: value });
                 console.log(`select * from ${value} where group_id = ${selected_group_level_item.id}`);
               }}
             >

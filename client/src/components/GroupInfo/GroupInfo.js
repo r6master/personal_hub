@@ -123,7 +123,7 @@ class GroupInfo extends Component {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     if (isFetching) {
-      return <Loader height={'73vh'} delay={500} tip='Please wait while fetching company group data...' />;
+      return <Loader height={'73vh'} delay={500} tip='Please wait while fetching the data...' />;
     }
 
     return (
