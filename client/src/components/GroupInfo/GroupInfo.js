@@ -84,9 +84,14 @@ class GroupInfo extends Component {
       <div className={styles.Dropdown} key={level}>
         <h1>Level {level} {name}</h1>
         <Select
+          value={this.state[`selectedGroupLevel${level}Item`] ? this.state[`selectedGroupLevel${level}Item`].name : `Select a ${name}`}
           className={styles.Input}
-          placeholder={`Select a ${name}`}
-          onChange={(id, option) => this.onSelectChange(id, option.props.level, option.props.data)}
+          onChange={(id, option) => {
+            this.onSelectChange(id, option.props.level, option.props.data);
+            if (option.props.level === 1) this.setState({ selectedGroupLevel2Item: null, selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
+            if (option.props.level === 2) this.setState({ selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
+            if (option.props.level === 3) this.setState({ selectedGroupLevel4Item: null });
+          }}
         >
           {this.renderDropdownItem(level)}
         </Select>
