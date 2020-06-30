@@ -212,7 +212,7 @@ const query = {
   get_group_level_2: l1_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l1_id]),
   get_group_level_3: l2_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l2_id]),
   get_group_level_4: l3_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l3_id]),
-  update_group_level: (name, id) => pool.query('UPDATE groups SET name = $1 WHERE id = $2', [name, id]),
+  update_group_level: (id, name, description) => pool.query('UPDATE groups SET name = $2, description = $3 WHERE id = $1', [id, name, description]),
   delete_group_level: id => pool.query('DELETE FROM groups WHERE id = $1 RETURNING *', [id]),
   create_group: (name, description, parent_id, level, company_id) => pool.query('INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5)', [name, description, parent_id, level, company_id]),
   get_company_group_level_detail: company_id => pool.query(`

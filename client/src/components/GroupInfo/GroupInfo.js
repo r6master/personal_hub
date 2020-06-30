@@ -1,20 +1,30 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Form, Select } from 'antd';
+import axios from 'axios';
+import { Breadcrumb, Button, Form, Input, Select, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
 import { fetchCompanyGroup, fetchGroupLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
+import { authorizeRequest } from '../../utils/token';
 import styles from './GroupInfo.module.css';
 
+const { TextArea } = Input;
 const { Option } = Select;
 
 class GroupInfo extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isFetching: false
+      isFetching: false,
+      isModifying: false,
+      isSubmitting: false,
+      selectedGroupLevel1Item: null,
+      selectedGroupLevel2Item: null,
+      selectedGroupLevel3Item: null,
+      selectedGroupLevel4Item: null
     };
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
   componentDidMount() {
@@ -29,6 +39,27 @@ class GroupInfo extends Component {
     }
   }
 
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        const { id } = this.props.group_level.selected_group_level_item;
+        this.setState({ isSubmitting: true });
+        try {
+          const formData = {
+            ...value,
+            id
+          };
+          await axios.put('/api/group_level', formData, authorizeRequest());
+          message.success('Level information has been updated');
+        } catch (err) {
+          message.error('Something went wrong! Level information could not be updated');
+        }
+        this.setState({ isModifying: false, isSubmitting: false });
+      }
+    });
+  }
+
   fetchGroupData(company_id) {
     this.setState({ isFetching: true });
     this.props.fetchCompanyGroup(company_id);
@@ -40,9 +71,10 @@ class GroupInfo extends Component {
   }
 
   onSelectChange(id, level, item) {
+    this.setState({ [`selectedGroupLevel${level}Item`]: item });
+    this.props.setGroupLevelItem({ ...item });
     if (level === 4) return;
     this.props.fetchGroupLevelData(level + 1, id);
-    this.props.setGroupLevelItem({ ...item });
   }
 
   renderDropdown() {
@@ -61,9 +93,9 @@ class GroupInfo extends Component {
   }
 
   renderDropdownItem(level) {
-    return this.props.group_level[`level_${level}_data`].map(({ id, level, name }) => (
+    return this.props.group_level[`level_${level}_data`].map(({ id, level, name, description }) => (
       <Option
-        data={{ id, level, name }}
+        data={{ id, level, name, description }}
         key={id}
         level={level}
       >
@@ -73,7 +105,11 @@ class GroupInfo extends Component {
   }
 
   render() {
-    if (this.state.isFetching) {
+    const { isFetching, selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item } = this.state;
+    const { selected_group_level_item } = this.props.group_level;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+
+    if (isFetching) {
       return <Loader height={'73vh'} delay={500} tip='Please wait while fetching company group data...' />;
     }
 
@@ -89,6 +125,50 @@ class GroupInfo extends Component {
         <div className={styles.DropdownContainer}>
           {this.renderDropdown()}
         </div>
+        <Form.Item label='Group Info'>
+          <Breadcrumb separator='>'>
+            {selectedGroupLevel1Item && <Breadcrumb.Item>{selectedGroupLevel1Item.name}</Breadcrumb.Item>}
+            {selectedGroupLevel2Item && <Breadcrumb.Item>{selectedGroupLevel2Item.name}</Breadcrumb.Item>}
+            {selectedGroupLevel3Item && <Breadcrumb.Item>{selectedGroupLevel3Item.name}</Breadcrumb.Item>}
+            {selectedGroupLevel4Item && <Breadcrumb.Item>{selectedGroupLevel4Item.name}</Breadcrumb.Item>}
+          </Breadcrumb>
+        </Form.Item>
+        <Form onSubmit={this.handleFormSubmit}>
+          <Form.Item required label='Name'>
+            {getFieldDecorator('name',
+              {
+                rules: [{ required: true, message: 'Please enter the level name' }],
+                initialValue: selected_group_level_item.name
+              })(
+                <Input
+                  autoComplete='off'
+                  className={styles.Input}
+                  disabled={Object.entries(selected_group_level_item).length === 0}
+                  onChange={() => this.setState({ isModifying: true })}
+                />
+              )}
+          </Form.Item>
+          <Form.Item label='Description'>
+            {getFieldDecorator('description',
+              { initialValue: selected_group_level_item.description })(
+                <TextArea
+                  autoComplete='off'
+                  className={styles.Input}
+                  disabled={Object.entries(selected_group_level_item).length === 0}
+                  onChange={() => this.setState({ isModifying: true })}
+                />
+              )}
+          </Form.Item>
+          <Button
+            className={styles.SaveBtn}
+            disabled={!isFieldsTouched() || !this.state.isModifying}
+            htmlType='submit'
+            icon={this.state.isSubmitting ? 'loading' : 'save'}
+            type='primary'
+          >
+            Save
+        </Button>
+        </Form>
       </>
     );
   }
@@ -103,4 +183,4 @@ function mapStateToProps({ current_user, company_group, filtered_company, group_
   }
 }
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, setGroupLevelItem })(GroupInfo));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, setGroupLevelItem })(Form.create({ name: 'group-info' })(GroupInfo)));

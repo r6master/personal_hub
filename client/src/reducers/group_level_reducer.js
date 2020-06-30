@@ -5,7 +5,7 @@ const INITIAL_STATE = {
   level_2_data: [],
   level_3_data: [],
   level_4_data: [],
-  selected_group_level_item: [],
+  selected_group_level_item: {},
   is_fetching_level_1_data: false,
   is_fetching_level_2_data: false,
   is_fetching_level_3_data: false,
