@@ -132,50 +132,52 @@ class GroupInfo extends Component {
         <div className={styles.DropdownContainer}>
           {this.renderDropdown()}
         </div>
-        <Form.Item label='Group Info'>
-          <Breadcrumb separator='>'>
-            {selectedGroupLevel1Item && <Breadcrumb.Item>{selectedGroupLevel1Item.name}</Breadcrumb.Item>}
-            {selectedGroupLevel2Item && <Breadcrumb.Item>{selectedGroupLevel2Item.name}</Breadcrumb.Item>}
-            {selectedGroupLevel3Item && <Breadcrumb.Item>{selectedGroupLevel3Item.name}</Breadcrumb.Item>}
-            {selectedGroupLevel4Item && <Breadcrumb.Item>{selectedGroupLevel4Item.name}</Breadcrumb.Item>}
-          </Breadcrumb>
-        </Form.Item>
-        <Form onSubmit={this.handleFormSubmit}>
-          <Form.Item required label='Name'>
-            {getFieldDecorator('name',
-              {
-                rules: [{ required: true, message: 'Please enter the level name' }],
-                initialValue: selected_group_level_item.name
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={Object.entries(selected_group_level_item).length === 0}
-                  onChange={() => this.setState({ isModifying: true })}
-                />
-              )}
+        <div className={styles.InfoContainer}>
+          <Form.Item label='Group Info'>
+            <Breadcrumb separator='>'>
+              {selectedGroupLevel1Item && <Breadcrumb.Item>{selectedGroupLevel1Item.name}</Breadcrumb.Item>}
+              {selectedGroupLevel2Item && <Breadcrumb.Item>{selectedGroupLevel2Item.name}</Breadcrumb.Item>}
+              {selectedGroupLevel3Item && <Breadcrumb.Item>{selectedGroupLevel3Item.name}</Breadcrumb.Item>}
+              {selectedGroupLevel4Item && <Breadcrumb.Item>{selectedGroupLevel4Item.name}</Breadcrumb.Item>}
+            </Breadcrumb>
           </Form.Item>
-          <Form.Item label='Description'>
-            {getFieldDecorator('description',
-              { initialValue: selected_group_level_item.description })(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={Object.entries(selected_group_level_item).length === 0}
-                  onChange={() => this.setState({ isModifying: true })}
-                />
-              )}
-          </Form.Item>
-          <Button
-            className={styles.SaveBtn}
-            disabled={!isFieldsTouched() || !this.state.isModifying}
-            htmlType='submit'
-            icon={this.state.isSubmitting ? 'loading' : 'save'}
-            type='primary'
-          >
-            Save
-        </Button>
-        </Form>
+          <Form onSubmit={this.handleFormSubmit}>
+            <Form.Item required label='Name'>
+              {getFieldDecorator('name',
+                {
+                  rules: [{ required: true, message: 'Please enter the level name' }],
+                  initialValue: selected_group_level_item.name
+                })(
+                  <Input
+                    autoComplete='off'
+                    className={styles.Input}
+                    disabled={Object.entries(selected_group_level_item).length === 0}
+                    onChange={() => this.setState({ isModifying: true })}
+                  />
+                )}
+            </Form.Item>
+            <Form.Item label='Description'>
+              {getFieldDecorator('description',
+                { initialValue: selected_group_level_item.description })(
+                  <TextArea
+                    autoComplete='off'
+                    className={styles.Input}
+                    disabled={Object.entries(selected_group_level_item).length === 0}
+                    onChange={() => this.setState({ isModifying: true })}
+                  />
+                )}
+            </Form.Item>
+            <Button
+              className={styles.SaveBtn}
+              disabled={!isFieldsTouched() || !this.state.isModifying}
+              htmlType='submit'
+              icon={this.state.isSubmitting ? 'loading' : 'save'}
+              type='primary'
+            >
+              Save
+            </Button>
+          </Form>
+        </div>
       </>
     );
   }
