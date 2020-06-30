@@ -34,7 +34,14 @@ class GroupInfo extends Component {
   }
 
   componentDidUpdate(prevProps) {
+    const { selected_group_level_item } = this.props.group_level;
     if (prevProps.filtered_company !== this.props.filtered_company) this.fetchGroupData(this.props.filtered_company);
+    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
+      this.props.form.setFieldsValue({
+        name: selected_group_level_item.name,
+        description: selected_group_level_item.description
+      });
+    }
   }
 
   componentWillUnmount() {
