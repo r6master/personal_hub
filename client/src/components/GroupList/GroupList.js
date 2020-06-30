@@ -307,7 +307,7 @@ class GroupSetup extends Component {
     if (isActive) {
       return (
         <div className={styles.ButtonContainer}>
-          <Button
+          {/* <Button
             icon='edit'
             shape='circle'
             type='primary'
@@ -320,7 +320,7 @@ class GroupSetup extends Component {
                 [`selectedGroupLevel${level}Item`]: { ...item, index }
               });
             }}
-          />
+          /> */}
           <Divider type='vertical' />
           <Button
             ghost
