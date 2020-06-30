@@ -45,14 +45,13 @@ class GroupInfo extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
-        const { id } = this.props.group_level.selected_group_level_item;
+        const { id, level } = this.props.group_level.selected_group_level_item;
         this.setState({ isSubmitting: true });
         try {
-          const formData = {
-            ...value,
-            id
-          };
+          const formData = { ...value, id };
           await axios.put('/api/group_level', formData, authorizeRequest());
+          this.props.setGroupLevelItem({ ...formData, level });
+          this.setState({ [`selectedGroupLevel${level}Item`]: formData });
           message.success('Level information has been updated');
         } catch (err) {
           message.error('Something went wrong! Level information could not be updated');
@@ -84,8 +83,8 @@ class GroupInfo extends Component {
       <div className={styles.Dropdown} key={level}>
         <h1>Level {level} {name}</h1>
         <Select
-          value={this.state[`selectedGroupLevel${level}Item`] ? this.state[`selectedGroupLevel${level}Item`].name : `Select a ${name}`}
           className={styles.Input}
+          value={this.state[`selectedGroupLevel${level}Item`] ? this.state[`selectedGroupLevel${level}Item`].name : `Select a ${name}`}
           onChange={(id, option) => {
             this.onSelectChange(id, option.props.level, option.props.data);
             if (option.props.level === 1) this.setState({ selectedGroupLevel2Item: null, selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
