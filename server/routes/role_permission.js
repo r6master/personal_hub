@@ -10,7 +10,7 @@ module.exports = app => {
         const duplicate = acc.find(({ role_id }) => role_id === curr.role_id);
         if (duplicate) {
           duplicate.permissions.push({
-            id: curr.permission_id,
+            id: curr.feature_id,
             name: curr.permission_name
           });
           return acc;
@@ -19,9 +19,9 @@ module.exports = app => {
             company_id: curr.company_id,
             role_id: curr.role_id,
             role_name: curr.role_name,
-            permissions: curr.permission_id
+            permissions: curr.feature_id
               ? [{
-                id: curr.permission_id,
+                id: curr.feature_id,
                 name: curr.permission_name
               }]
               : []
@@ -46,7 +46,7 @@ module.exports = app => {
         const duplicate = acc.find(({ role_id }) => role_id === curr.role_id);
         if (duplicate) {
           duplicate.permissions.push({
-            id: curr.permission_id,
+            id: curr.feature_id,
             name: curr.permission_name
           });
           return acc;
@@ -55,9 +55,9 @@ module.exports = app => {
             company_id: curr.company_id,
             role_id: curr.role_id,
             role_name: curr.role_name,
-            permissions: curr.permission_id
+            permissions: curr.feature_id
               ? [{
-                id: curr.permission_id,
+                id: curr.feature_id,
                 name: curr.permission_name
               }]
               : []
@@ -73,12 +73,13 @@ module.exports = app => {
 
   app.post('/api/role_permission', AUTHENTICATE, async (req, res) => {
     try {
-      req.body.forEach(async ({ role_id, permissions }) => {
+      req.body.forEach(async ({ company_id, role_id, permissions }) => {
         await query.delete_role_permission(role_id);
-        permissions.forEach(async ({ id }) => await query.create_role_permission(role_id, id));
+        permissions.forEach(async ({ id }) => await query.create_role_permission(company_id, id, role_id));
       });
       return res.status(201).send({ message: 'Permissions have been updated successfully' });
     } catch (err) {
+      console.log(err)
       return res.status(400).send(err);
     }
   });

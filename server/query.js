@@ -570,30 +570,34 @@ const query = {
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
   create_company_role: (company_id, role) => pool.query('INSERT INTO role (company_id, name) VALUES ($1, $2) RETURNING *', [company_id, role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),
-  get_permissions: () => pool.query('SELECT id, name FROM permission'),
+  get_permissions: () => pool.query('SELECT id, name FROM feature ORDER BY id'),
   get_role_permissions: () => pool.query(`
     SELECT 
       RL.id AS role_id, RL.company_id, RL.name AS role_name,
-      PM.id AS permission_id, PM.name AS permission_name
+      PM.id AS permission_id,
+      FT.id AS feature_id, FT.name AS feature_name
     FROM role AS RL
-    LEFT OUTER JOIN role_permission AS RP
-      ON RP.role_id = RL.id
     LEFT OUTER JOIN permission AS PM
-      ON PM.id = RP.permission_id	
+      ON PM.role_id = RL.id
+    LEFT OUTER JOIN feature AS FT
+      ON PM.feature_id = FT.id  
+    ORDER BY RL.id  
   `),
   get_role_permissions_for_managers: company_id => pool.query(`
     SELECT 
       RL.id AS role_id, RL.company_id, RL.name AS role_name,
-      PM.id AS permission_id, PM.name AS permission_name
+      PM.id AS permission_id,
+      FT.id AS feature_id, FT.name AS feature_name
     FROM role AS RL
-    LEFT OUTER JOIN role_permission AS RP
-      ON RP.role_id = RL.id
     LEFT OUTER JOIN permission AS PM
-      ON PM.id = RP.permission_id	
+      ON PM.role_id = RL.id
+    LEFT OUTER JOIN feature AS FT
+      ON PM.feature_id = FT.id  
     WHERE RL.company_id = $1
+    ORDER BY RL.id
   `, [company_id]),
-  create_role_permission: (role_id, permission_id) => pool.query('INSERT INTO role_permission (role_id, permission_id) VALUES ($1, $2)', [role_id, permission_id]),
-  delete_role_permission: role_id => pool.query('DELETE FROM role_permission WHERE role_id = $1', [role_id]),
+  create_role_permission: (company_id, feature_id, role_id) => pool.query('INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)', [company_id, feature_id, role_id]),
+  delete_role_permission: role_id => pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
   check_if_verified_email: email => pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: email => pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [email]),
   update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name]),
