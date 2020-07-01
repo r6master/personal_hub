@@ -19,6 +19,11 @@ class GroupStatus extends Component {
     };
   }
 
+  componentDidUpdate(prevProps) {
+    const { selected_group_level_item } = this.props.group_level;
+    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) this.setState({ selectedType: null, selectedTypeData: [] });
+  }
+
   renderSelectedTypeData() {
     const { selectedType } = this.state;
     const columns = () => {

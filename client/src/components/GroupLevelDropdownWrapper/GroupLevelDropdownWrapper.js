@@ -26,15 +26,15 @@ class GroupInfo extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.fetchGroupData(this.props.filtered_company);
       this.props.resetSelectedGroupLevelItem();
+      this.fetchGroupData(this.props.filtered_company);
       this.setState({
         selectedGroupLevel1Item: null,
         selectedGroupLevel2Item: null,
         selectedGroupLevel3Item: null,
         selectedGroupLevel4Item: null
       });
-    };
+    }
   }
 
   componentWillUnmount() {
@@ -50,9 +50,15 @@ class GroupInfo extends Component {
   }
 
   onSelectChange(id, level, item) {
+    const { company_id, is_system_admin } = this.props.current_user.data;
     this.setState({ [`selectedGroupLevel${level}Item`]: item });
     this.props.setGroupLevelItem({ ...item });
     if (level === 4) return;
+    if (level === 1) {
+      this.props.fetchGroupLevelData(level, is_system_admin ? this.props.filtered_company : company_id);
+      this.props.fetchGroupLevelData(level + 1, id);
+    }
+    this.props.fetchGroupLevelData(level, item.parent_id);
     this.props.fetchGroupLevelData(level + 1, id);
   }
 
@@ -77,9 +83,9 @@ class GroupInfo extends Component {
   }
 
   renderDropdownItem(level) {
-    return this.props.group_level[`level_${level}_data`].map(({ id, level, name, description }) => (
+    return this.props.group_level[`level_${level}_data`].map(({ description, id, level, name, parent_id }) => (
       <Option
-        data={{ id, level, name, description }}
+        data={{ description, id, level, name, parent_id }}
         key={id}
         level={level}
       >
