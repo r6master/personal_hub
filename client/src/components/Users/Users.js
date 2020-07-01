@@ -2,8 +2,9 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
-import MaterialTable from 'material-table';
-import { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData } from '../../actions';
+import CompanyFilter from '../CompanyFilter';
+import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
+import { fetchUsersList } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modals/AddUserModal';
@@ -26,18 +27,6 @@ class Users extends Component {
     this.handleModalCancel = this.handleModalCancel.bind(this);
   }
 
-  async componentDidMount() {
-    this.setState({ isFetching: true });
-    await this.props.fetchUsersList();
-    await this.props.fetchCompanyGroup(this.state.companyId);
-    await this.props.fetchCompanyList();
-    const level1Data = await this.props.fetchGroupLevelData(1, this.state.companyId);
-    const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
-    const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
-    level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
-    this.setState({ isFetching: false });
-  }
-
   handleModalOk(type) {
     this.setState({ [`${type}ModalVisible`]: false });
   }
@@ -46,198 +35,20 @@ class Users extends Component {
     this.setState({ [`${type}ModalVisible`]: false });
   }
 
-  renderCompanyInputField() {
-    const { companies, current_user } = this.props;
-    return (
-      <Form.Item label='Company'>
-        {this.props.form.getFieldDecorator('company_id', {
-          initialValue: companies.data[0] && !current_user.data.company_name ? companies.data[0].name : current_user.data.company_name
-        })(
-          <Select
-            className={styles.CompanySelect}
-            disabled={this.props.current_user.data.role !== 'ADMIN' ? true : false}
-            showSearch
-            notFoundContent={null}
-            filterOption={(input, option) => option.key.includes(input.toLowerCase())}
-            onSelect={async value => {
-              this.setState({ companyId: parseInt(value), isFetching: true });
-              this.props.fetchCompanyGroup(parseInt(value));
-              const l1Data = await this.props.fetchGroupLevelData(1, parseInt(value));
-              const l2Data = l1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, l1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
-              const l3Data = l2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, l2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
-              l3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, l3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
-              this.setState({ isFetching: false });
-            }}
-          >
-            {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
-          </Select>
-        )}
-      </Form.Item>
-    );
-  }
-
-  renderGroupColumn() {
-    return Array.from(Array(this.props.company_group.data.length)).map((_x, index) => ({
-      title: `Group L${index + 1}`,
-      field: `group_l${index + 1}`
-    }));
-  }
-
-  renderUsersTable() {
-    const { data } = this.props.users;
-    const COLUMNS = [
-      {
-        title: '',
-        render: ({ profile_pic }) => (
-          <Avatar
-            icon='user'
-            src={profile_pic}
-          />
-        )
-      },
-      {
-        title: 'ID',
-        field: 'id',
-        searchable: false
-      },
-      {
-        title: 'First Name',
-        field: 'first_name',
-        searchable: false
-      },
-      {
-        title: 'Last Name',
-        field: 'last_name',
-        searchable: false
-      },
-      {
-        title: 'Email',
-        field: 'email'
-      },
-      this.renderGroupColumn(),
-      {
-        title: 'Role',
-        render: ({ id, role, first_name, company_id }) => (
-          <Select
-            className={styles.RoleSelect}
-            disabled={role === 'ADMIN' || role === 'MANAGER'}
-            value={role}
-            onSelect={async value => {
-              try {
-                if (!role) {
-                  await axios.post('/api/user/role', { user_id: id, company_id, role_id: value }, authorizeRequest());
-                } else {
-                  await axios.put('/api/user/role', { user_id: id, role_id: value }, authorizeRequest());
-                }
-                await this.props.fetchUsersList();
-                message.success(`Successfully updated ${first_name}'s role`);
-              } catch (err) {
-                message.error(err.response.statusText);
-              }
-            }}
-          >
-            <Option value={3}>CREATOR</Option>
-            <Option value={4}>VIEWER</Option>
-          </Select>
-        )
-      },
-      {
-        title: '',
-        cellStyle: { width: '15%' },
-        render: data => {
-          if (data.role === 'ADMIN') {
-            return null;
-          }
-
-          return (
-            <>
-              <Button
-                type='primary'
-                icon='edit'
-                shape='circle'
-                onClick={() => this.setState({ modifyModalVisible: true, modifyItemData: data })}
-              />
-              {data.id === this.props.current_user.data.id
-                ? null
-                : (
-                  <>
-                    <Divider type='vertical' />
-                    <Popconfirm
-                      cancelText='No'
-                      icon={<Icon type='question-circle-o' />}
-                      okText='Yes'
-                      okType='danger'
-                      placement='left'
-                      title={`Are you sure you want to remove ${data.first_name} from the company?`}
-                      onConfirm={async () => {
-                        try {
-                          await axios.delete('/api/user', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id } });
-                          await this.props.fetchUsersList(this.state.companyId);
-                          message.success(`${data.first_name} has been removed from the company`);
-                        } catch (err) {
-                          message.error(err.response.data);
-                        }
-                      }}
-                    >
-                      <Button
-                        ghost
-                        icon='delete'
-                        shape='circle'
-                        type='danger'
-                      />
-                    </Popconfirm>
-                  </>
-                )}
-            </>
-          );
-        }
-      }
-    ];
-
-    if (data) {
-      const COLUMNS_WITH_GROUP_LEVEL = COLUMNS.reduce((acc, curr) => acc.concat(curr), []);
-      const USERS_IN_SAME_COMPANY = data.filter(({ company_id }) => company_id === this.state.companyId);
-
-      return (
-        <MaterialTable
-          actions={[
-            {
-              icon: 'add',
-              iconProps: { color: 'primary' },
-              tooltip: 'Add User',
-              isFreeAction: true,
-              onClick: () => this.setState({ addModalVisible: true })
-            }
-          ]}
-          columns={COLUMNS_WITH_GROUP_LEVEL}
-          data={USERS_IN_SAME_COMPANY}
-          isLoading={this.state.isFetching}
-          localization={{
-            toolbar: {
-              searchPlaceholder: 'Email'
-            }
-          }}
-          options={{
-            draggable: false,
-            headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-            maxBodyHeight: '50vh',
-            minBodyHeight: '50vh',
-            search: true,
-            paginationType: 'stepped'
-          }}
-          title={<h1><Icon type='team' /> List of Users</h1>}
-        />
-      );
-    }
-
-    return null;
-  }
-
   render() {
     return (
       <>
-        {this.renderCompanyInputField()}
-        {this.renderUsersTable()}
+        {this.props.current_user.data.is_system_admin && (
+          <>
+            <Form.Item label='Company'>
+              <CompanyFilter fetching={this.props.users.is_fetching} />
+            </Form.Item>
+          </>
+        )}
+        <GroupLevelDropdownWrapper>
+          <h1>Role dropdown here</h1>
+          <h1>User table here</h1>
+        </GroupLevelDropdownWrapper>
         <AddUserModal
           companyId={this.state.companyId}
           onCancel={this.handleModalCancel}
@@ -257,13 +68,12 @@ class Users extends Component {
   }
 }
 
-function mapStateToProps({ users, current_user, companies, company_group }) {
+function mapStateToProps({ companies, current_user, users }) {
   return {
-    users,
-    current_user,
     companies,
-    company_group
+    current_user,
+    users
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchUsersList, fetchCompanyList, fetchCompanyGroup, fetchGroupLevelData })(Form.create({ name: 'company-list' })(Users)));
+export default requireAdmin(connect(mapStateToProps, { fetchUsersList })(Form.create({ name: 'company-list' })(Users)));

@@ -136,18 +136,13 @@ class App extends Component {
                 />
                 <Route
                   exact
-                  path='/setting/users'
-                  render={props => <Users {...props} />}
-                />
-                <Route
-                  exact
-                  path='/setup/users'
-                  render={props => <Users {...props} />}
-                />
-                <Route
-                  exact
                   path='/no_auth_email'
                   render={props => <NoAuthEmail {...props} />}
+                />
+                <Route
+                  exact
+                  path='/user/list'
+                  render={props => <Users {...props} />}
                 />
                 <Route
                   exact
