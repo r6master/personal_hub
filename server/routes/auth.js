@@ -19,17 +19,22 @@ module.exports = app => {
 
       try {
         const user_group_and_role = await query.get_user_group_and_role(id);
+        const user_company_id = await query.get_user_company_id(email.split('@')[1]);
         const user_data = {
           ...req.user.rows[0],
+          company_id: user_company_id.rowCount === 1 ? user_company_id.rows[0].id : null,
           group_roles: user_group_and_role.rows.map(({ group_id, role }) => ({
             group_id,
             role
           }))
         };
         const { password, ...user_info } = user_data;
-        const data = { ...user_info, token };
-
-        return res.status(200).send(data);
+        return res.status(200).send({
+          ...user_info,
+          token,
+          iat: new Date().getTime(),
+          message: ''
+        });
       } catch (err) {
         return res.status(400).send(err);
       }
