@@ -24,11 +24,6 @@ const columns = [
     title: 'Type',
     field: 'type',
     searchable: false
-  },
-  {
-    title: 'Privacy Level',
-    field: 'privacy_level',
-    searchable: false
   }
 ];
 

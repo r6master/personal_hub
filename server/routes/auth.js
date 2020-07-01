@@ -99,7 +99,6 @@ module.exports = app => {
         }))
       };
       const { password, ...user_info } = user_data;
-
       return res.status(200).send(user_info);
     } catch (err) {
       return res.status(400).send({ message: 'Cannot retreive user information' });

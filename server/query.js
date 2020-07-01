@@ -63,7 +63,7 @@ const query = {
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_resource_list: (domain, id) => pool.query(`
     SELECT 
-      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level
+      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
     LEFT OUTER JOIN company AS CP
       ON RS.company_id = CP.id
@@ -90,7 +90,7 @@ const query = {
   `, [domain, id]),
   get_resource_list_by_type: (domain, id, type) => pool.query(`
     SELECT 
-      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, PL.level AS privacy_level
+      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
     LEFT OUTER JOIN company AS CP
       ON RS.company_id = CP.id
@@ -287,13 +287,11 @@ const query = {
   `, [id]),
   get_guides_list: (domain, id) => pool.query(`
     SELECT 
-      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, PL.level AS privacy_level,
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
       GH.version, GH.time_updated
     FROM guide AS GD
     JOIN company AS CP
       ON GD.company_id = CP.id
-    JOIN privacy_level AS PL
-      ON GD.privacy_level = PL.id
     JOIN company_domain AS CD
       ON GD.company_id = CD.company_id  
     JOIN users AS US
@@ -323,7 +321,7 @@ const query = {
   `, [domain, id]),
   get_my_guides_list: user_id => pool.query(`
     SELECT 
-      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
       GH.version, GH.time_updated,
       CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me
     FROM guide AS GD
@@ -352,7 +350,7 @@ const query = {
   `, [user_id]),
   get_favorite_guides_list: user_id => pool.query(`
     SELECT 
-    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
     GH.version, GH.time_updated
     FROM guide AS GD
     JOIN company AS CP
@@ -374,7 +372,7 @@ const query = {
   `, [user_id]),
   get_assigned_guides_list: user_id => pool.query(`
     SELECT 
-    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
     GH.version, GH.time_updated
     FROM guide AS GD
     JOIN company AS CP
