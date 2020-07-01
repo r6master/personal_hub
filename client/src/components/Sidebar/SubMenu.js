@@ -93,14 +93,8 @@ class SubMenu extends Component {
         <Menu.Item key='/user/list'>
           <Link to='/user/list'>User</Link>
         </Menu.Item>
-        <Menu.Item key='/user/role'>
-          <Link to='/user/role'>Role</Link>
-        </Menu.Item>
-        <Menu.Item key='/user/group'>
-          <Link to='/user/group'>Group</Link>
-        </Menu.Item>
         <Menu.Item key='/user/assign'>
-          <Link to='/user/assign'>Assign</Link>
+          <Link to='/user/assign'>Assign to group</Link>
         </Menu.Item>
       </Menu>
     );
