@@ -351,10 +351,7 @@ class GroupSetup extends Component {
         {this.props.current_user.data.is_system_admin && (
           <>
             <Form.Item label='Company'>
-              <CompanyFilter
-                disabled={is_fetching || isFetching}
-                loading={is_fetching || isFetching}
-              />
+              <CompanyFilter fetching={is_fetching || isFetching} />
             </Form.Item>
           </>
         )}

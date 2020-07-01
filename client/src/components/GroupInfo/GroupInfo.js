@@ -125,10 +125,7 @@ class GroupInfo extends Component {
         {this.props.current_user.data.is_system_admin && (
           <>
             <Form.Item label='Company'>
-              <CompanyFilter
-                disabled={is_fetching}
-                loading={is_fetching}
-              />
+              <CompanyFilter fetching={is_fetching} />
             </Form.Item>
           </>
         )}
