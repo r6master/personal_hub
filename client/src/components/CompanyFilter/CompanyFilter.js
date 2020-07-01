@@ -21,8 +21,10 @@ class CompanyFilter extends Component {
         showArrow
         showSearch
         className={styles.SelectInput}
+        disabled={this.props.disabled}
         defaultValue={1}
         filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+        loading={this.props.loading}
         notFoundContent={null}
         placeholder='Select a company'
         onSelect={id => this.props.filterCompanyFromList(id)}

@@ -210,10 +210,6 @@ class GroupSetup extends Component {
   renderGroupLevelCard() {
     const { company_group: { data, is_fetching }, form: { getFieldDecorator } } = this.props;
 
-    if (this.state.isFetching) {
-      return <Loader height={'73vh'} delay={500} tip='Please wait while fetching company group data...' />;
-    }
-
     if (!is_fetching && data.length === 0) {
       return (
         <Result
@@ -345,71 +341,81 @@ class GroupSetup extends Component {
   }
 
   render() {
-    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, modifyModalOpen } = this.state;
+    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetching, modifyModalOpen } = this.state;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
     const { isFieldsTouched } = this.props.form;
+    const { is_fetching } = this.props.company_group;
 
     return (
       <>
         {this.props.current_user.data.is_system_admin && (
           <>
             <Form.Item label='Company'>
-              <CompanyFilter />
+              <CompanyFilter
+                disabled={is_fetching || isFetching}
+                loading={is_fetching || isFetching}
+              />
             </Form.Item>
           </>
         )}
-        <Form.Item label='Company Group Level'>
-          <Select
-            className={styles.Input}
-            value={this.props.company_group.data.length}
-            onSelect={value => {
-              this.setState({ companyGroupLevel: value, isModifying: true });
-              this.props.changeCompanyGroupLevel(value);
-            }}
-          >
-            <Option value={0}>None</Option>
-            <Option value={1}>1</Option>
-            <Option value={2}>2</Option>
-            <Option value={3}>3</Option>
-            <Option value={4}>4</Option>
-          </Select>
-        </Form.Item>
-        <>
-          <Form className={styles.Container}>
-            {this.renderGroupLevelCard()}
-          </Form>
-          <AddGroupModal
-            level={currentlyOpenLevel}
-            parentLevel={parentLevel}
-            selectedCompanyId={this.state.selectedCompanyId}
-            onOk={() => this.setState({ addModalOpen: false })}
-            onCancel={() => this.setState({ addModalOpen: false })}
-            onAddSuccess={() => this.handleAddSuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
-            visible={addModalOpen}
-          />
-          <ModifyGroupModal
-            onOk={() => this.setState({ modifyModalOpen: false })}
-            onCancel={() => this.setState({ modifyModalOpen: false })}
-            onModifySuccess={() => this.handleModifySuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
-            visible={modifyModalOpen}
-          />
-          <DeleteGroupModal
-            onOk={() => this.setState({ deleteModalOpen: false })}
-            onCancel={() => this.setState({ deleteModalOpen: false })}
-            onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
-            visible={deleteModalOpen}
-          />
-        </>
-        <Button
-          className={styles.SaveBtn}
-          disabled={!isFieldsTouched() && !this.state.isModifying}
-          htmlType='submit'
-          icon={this.state.isSubmitting ? 'loading' : 'save'}
-          type='primary'
-          onClick={this.handleFormSubmit}
-        >
-          Save
-        </Button>
+        {is_fetching || isFetching
+          ? <Loader height={'90vh'} delay={500} tip='Please wait while fetching company group data...' />
+          : (
+            <>
+              <Form.Item label='Company Group Level'>
+                <Select
+                  className={styles.Input}
+                  value={this.props.company_group.data.length}
+                  onSelect={value => {
+                    this.setState({ companyGroupLevel: value, isModifying: true });
+                    this.props.changeCompanyGroupLevel(value);
+                  }}
+                >
+                  <Option value={0}>None</Option>
+                  <Option value={1}>1</Option>
+                  <Option value={2}>2</Option>
+                  <Option value={3}>3</Option>
+                  <Option value={4}>4</Option>
+                </Select>
+              </Form.Item>
+              <>
+                <Form className={styles.Container}>
+                  {this.renderGroupLevelCard()}
+                </Form>
+                <AddGroupModal
+                  level={currentlyOpenLevel}
+                  parentLevel={parentLevel}
+                  selectedCompanyId={this.state.selectedCompanyId}
+                  onOk={() => this.setState({ addModalOpen: false })}
+                  onCancel={() => this.setState({ addModalOpen: false })}
+                  onAddSuccess={() => this.handleAddSuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
+                  visible={addModalOpen}
+                />
+                <ModifyGroupModal
+                  onOk={() => this.setState({ modifyModalOpen: false })}
+                  onCancel={() => this.setState({ modifyModalOpen: false })}
+                  onModifySuccess={() => this.handleModifySuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
+                  visible={modifyModalOpen}
+                />
+                <DeleteGroupModal
+                  onOk={() => this.setState({ deleteModalOpen: false })}
+                  onCancel={() => this.setState({ deleteModalOpen: false })}
+                  onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
+                  visible={deleteModalOpen}
+                />
+              </>
+              <Button
+                className={styles.SaveBtn}
+                disabled={!isFieldsTouched() && !this.state.isModifying}
+                htmlType='submit'
+                icon={this.state.isSubmitting ? 'loading' : 'save'}
+                type='primary'
+                onClick={this.handleFormSubmit}
+              >
+                Save
+              </Button>
+            </>
+          )}
       </>
     );
   }
