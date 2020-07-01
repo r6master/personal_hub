@@ -113,13 +113,12 @@ class GroupStatus extends Component {
         dataSource={this.state.selectedTypeData}
         pagination={false}
         rowKey={({ id }) => id}
-        size='middle'
       />
     );
   }
 
   render() {
-    const { isFetching, selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item } = this.state;
+    const { isFetching, selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item, selectedType } = this.state;
     const { selected_group_level_item } = this.props.group_level;
 
     if (isFetching) {
@@ -163,7 +162,7 @@ class GroupStatus extends Component {
               <Option value='user'>USER</Option>
             </Select>
           </Form.Item>
-          {this.renderSelectedTypeData()}
+          {selectedType && this.renderSelectedTypeData()}
         </div>
       </>
     );
