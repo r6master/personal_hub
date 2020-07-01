@@ -1,20 +1,3 @@
-.DropdownContainer {
-  margin: 1em 0;
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.Dropdown {
-  margin-right: 1em;
-}
-
 .Input {
   width: 15em;
-}
-
-.InfoContainer {
-  background-color: #ffffff;
-  padding: 1em;
-  margin-top: 2em;
-  width: 63em;
 }

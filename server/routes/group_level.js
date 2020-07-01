@@ -52,8 +52,8 @@ module.exports = app => {
     }
 
     try {
-      const data = await query.update_group_level(id, name, description);
-      return res.status(201).send(data.rows);
+      await query.update_group_level(id, name, description);
+      return res.status(201).send({ message: 'Group info has been successfully updated' });
     } catch (err) {
       return res.status(400).send(err);
     }
