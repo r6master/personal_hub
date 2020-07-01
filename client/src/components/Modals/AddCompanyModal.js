@@ -54,7 +54,7 @@ class AddCompanyModal extends Component {
             name,
             type,
             blob: await getBase64Async(originFileObj),
-            privacy_level: 'COMPANY',
+            privacy_level: 2,
             time_updated: new Date().toUTCString(),
             updator_id: id
           };

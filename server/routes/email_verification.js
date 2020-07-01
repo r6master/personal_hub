@@ -25,7 +25,7 @@ module.exports = app => {
         const { email, first_name } = decoded;
         const is_verified = await query.check_if_verified_email(email);
 
-        if (is_verified.rows[0].is_auth_email) return res.status(200).send(`
+        if (is_verified.rows[0].is_email_auth) return res.status(200).send(`
         <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
           <div>
             <img src='/intellian-logo.png' alt='logo' />

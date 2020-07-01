@@ -9,7 +9,7 @@ const pool = new Pool({
 });
 
 const query = {
-  get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, telephone, profile_url, is_auth_email, is_support_remote, is_system_admin FROM users WHERE ${key} = $1`, [value]),
+  get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, telephone, profile_url, is_email_auth, is_support_remote, is_system_admin FROM users WHERE ${key} = $1`, [value]),
   get_user_company_id: domain => pool.query('SELECT id FROM company_domain WHERE domain = $1', [domain]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   update_user_info: (id, title, telephone) => pool.query('UPDATE users SET title = $2, telephone = $3 WHERE id = $1', [id, title, telephone]),
@@ -71,9 +71,9 @@ const query = {
       ON RS.company_id = CD.company_id
     JOIN users AS US
       ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 'PUBLIC'
-      OR (RS.privacy_level = 'COMPANY' AND CD.domain = $1)
-      OR (RS.privacy_level = 'GROUP' AND 
+    WHERE (RS.privacy_level = 1
+      OR (RS.privacy_level = 2 AND CD.domain = $1)
+      OR (RS.privacy_level = 3 AND 
         RS.id IN (
           SELECT
             distinct(guide_id)
@@ -90,7 +90,7 @@ const query = {
   `, [domain, id]),
   get_resource_list_by_type: (domain, id, type) => pool.query(`
     SELECT 
-      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level
+      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, PL.level AS privacy_level
     FROM resource AS RS
     LEFT OUTER JOIN company AS CP
       ON RS.company_id = CP.id
@@ -98,9 +98,11 @@ const query = {
       ON RS.company_id = CD.company_id  
     JOIN users AS US
       ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 'PUBLIC'
-      OR (RS.privacy_level = 'COMPANY' AND CD.domain = $1)
-      OR (RS.privacy_level = 'GROUP' AND 
+    JOIN privacy_level AS PL
+      ON RS.privacy_level = PL.id  
+    WHERE (RS.privacy_level = 1
+      OR (RS.privacy_level = 2 AND CD.domain = $1)
+      OR (RS.privacy_level = 3 AND 
         RS.id IN (
           SELECT
             distinct(guide_id)
@@ -126,9 +128,9 @@ const query = {
       ON RS.company_id = CD.company_id  
     JOIN users AS US
       ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 'PUBLIC'
-      OR (RS.privacy_level = 'COMPANY' AND CD.domain = $1)
-      OR (RS.privacy_level = 'GROUP' AND 
+    WHERE (RS.privacy_level = 1
+      OR (RS.privacy_level = 2 AND CD.domain = $1)
+      OR (RS.privacy_level = 3 AND 
         RS.id IN (
           SELECT
             distinct(guide_id)
@@ -285,11 +287,13 @@ const query = {
   `, [id]),
   get_guides_list: (domain, id) => pool.query(`
     SELECT 
-      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, GD.privacy_level,
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created, PL.level AS privacy_level,
       GH.version, GH.time_updated
     FROM guide AS GD
     JOIN company AS CP
       ON GD.company_id = CP.id
+    JOIN privacy_level AS PL
+      ON GD.privacy_level = PL.id
     JOIN company_domain AS CD
       ON GD.company_id = CD.company_id  
     JOIN users AS US
@@ -299,9 +303,9 @@ const query = {
     LEFT OUTER JOIN guide_history AS GH2
       ON GD.id = GH2.guide_id
       AND GH.time_updated < GH2.time_updated
-    WHERE (GD.privacy_level = 'PUBLIC'
-      OR (GD.privacy_level = 'COMPANY' AND CD.domain = $1)
-      OR (GD.privacy_level = 'GROUP' AND 
+    WHERE (GD.privacy_level = 1
+      OR (GD.privacy_level = 2 AND CD.domain = $1)
+      OR (GD.privacy_level = 3 AND 
         GD.id IN (
           SELECT
             distinct(guide_id)
@@ -590,8 +594,8 @@ const query = {
   `, [company_id]),
   create_role_permission: (role_id, permission_id) => pool.query('INSERT INTO role_permission (role_id, permission_id) VALUES ($1, $2)', [role_id, permission_id]),
   delete_role_permission: role_id => pool.query('DELETE FROM role_permission WHERE role_id = $1', [role_id]),
-  check_if_verified_email: email => pool.query('SELECT is_auth_email FROM users WHERE email = $1', [email]),
-  verify_user_email: email => pool.query('UPDATE users SET is_auth_email = TRUE WHERE email = $1', [email]),
+  check_if_verified_email: email => pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
+  verify_user_email: email => pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [email]),
   update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name]),
   get_guide_group_by_group_id: group_id => pool.query(`
     SELECT GD.id, GD.title, GD.type, CONCAT(US.first_name, ' ', US.last_name) AS creator

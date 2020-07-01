@@ -211,9 +211,9 @@ class GuideSummary extends Component {
                   onChange={value => this.props.changeGuideInput(value, 'privacy_level')}
                   value={data.privacy_level}
                 >
-                  <Option value='PUBLIC'>PUBLIC</Option>
-                  <Option value='COMPANY'>COMPANY</Option>
-                  <Option value='GROUP'>GROUP</Option>
+                  <Option value={1}>PUBLIC</Option>
+                  <Option value={2}>COMPANY</Option>
+                  <Option value={3}>GROUP</Option>
                 </Select>
               </Form.Item>
             </Card>

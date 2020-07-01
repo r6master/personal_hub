@@ -5,7 +5,7 @@ import { Button, Result } from 'antd';
 
 class NoAuthEmail extends Component {
   componentDidMount() {
-    if (this.props.current_user.data.is_auth_email) this.props.history.push('/');
+    if (this.props.current_user.data.is_email_auth) this.props.history.push('/');
   }
 
   render() {

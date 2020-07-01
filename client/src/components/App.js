@@ -36,7 +36,7 @@ class App extends Component {
     return (
       <BrowserRouter>
         <Layout style={{ height: '100vh' }}>
-          {this.props.current_user.data && this.props.current_user.data.is_auth_email && <Sidebar />}
+          {this.props.current_user.data && this.props.current_user.data.is_email_auth && <Sidebar />}
           <AppLayout>
             <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
               <Switch>

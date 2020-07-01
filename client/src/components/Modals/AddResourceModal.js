@@ -115,12 +115,12 @@ class AddResourceModal extends Component {
           </Form.Item>
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
-              initialValue: 'COMPANY'
+              initialValue: 2
             })(
               <Select>
-                <Option value='PUBLIC'>PUBLIC</Option>
-                <Option value='COMPANY'>COMPANY</Option>
-                <Option value='GROUP'>GROUP</Option>
+                <Option value={1}>PUBLIC</Option>
+                <Option value={2}>COMPANY</Option>
+                <Option value={3}>GROUP</Option>
               </Select>
             )}
           </Form.Item>

@@ -8,6 +8,7 @@ module.exports = app => {
       const permissions = await query.get_permissions();
       return res.status(200).send(permissions.rows);
     } catch (err) {
+      console.log(err)
       return res.status(400).send(err);
     }
   });
