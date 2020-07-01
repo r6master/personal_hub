@@ -39,10 +39,6 @@
   align-items: center;
 }
 
-.CardContainer {
-  margin: 1rem;
-}
-
 .GroupCard {
   width: 20rem;
   height: 15rem;
@@ -94,5 +90,5 @@
 }
 
 .SaveBtn {
-  margin-bottom: 1em;
+  margin: 1em 0;
 }
