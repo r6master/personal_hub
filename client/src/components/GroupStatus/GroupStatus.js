@@ -92,7 +92,7 @@ class GroupStatus extends Component {
 
   renderSelectedTypeData() {
     const { selectedType } = this.state;
-    const COLUMNS = () => {
+    const columns = () => {
       if (selectedType === 'guide' || selectedType === 'resource') {
         return [
           { title: 'TITLE', dataIndex: 'title', key: 'title' },
@@ -109,7 +109,7 @@ class GroupStatus extends Component {
     return (
       <Table
         className={styles.Table}
-        columns={COLUMNS()}
+        columns={columns()}
         dataSource={this.state.selectedTypeData}
         pagination={false}
         rowKey={({ id }) => id}
