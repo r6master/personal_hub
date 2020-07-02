@@ -576,6 +576,7 @@ const query = {
       ON UG.role_id= RL.id
     WHERE group_id = $1   
   `, [group_id]),
+  get_company_roles_by_company_id: company_id => pool.query('SELECT id, name FROM role WHERE company_id = $1', [company_id]),
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
   create_company_role: (company_id, role) => pool.query('INSERT INTO role (company_id, name) VALUES ($1, $2) RETURNING *', [company_id, role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),

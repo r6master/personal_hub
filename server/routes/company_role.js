@@ -5,7 +5,7 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 module.exports = app => {
   app.get('/api/company_roles', AUTHENTICATE, async (req, res) => {
     try {
-      const company_roles = await query.get_company_roles();
+      const company_roles = await query.get_company_roles_by_company_id(req.query.company_id);
       return res.status(200).send(company_roles.rows);
     } catch (err) {
       return res.status(400).send(err);
