@@ -25,7 +25,8 @@ const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
-const Users = lazy(() => import('./Users'));
+const UserAssign = lazy(() => import('./UserAssign'));
+const UserList = lazy(() => import('./UserList'));
 
 class App extends Component {
   componentDidMount() {
@@ -141,8 +142,13 @@ class App extends Component {
                 />
                 <Route
                   exact
+                  path='/user/assign'
+                  render={props => <UserAssign {...props} />}
+                />
+                <Route
+                  exact
                   path='/user/list'
-                  render={props => <Users {...props} />}
+                  render={props => <UserList {...props} />}
                 />
                 <Route
                   exact

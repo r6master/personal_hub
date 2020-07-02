@@ -1,0 +1,12 @@
+.MoreIcon {
+  font-size: 1.5em;
+  cursor: pointer;
+}
+
+.MoreIcon:hover {
+  color: #3f51b5;
+}
+
+.DeleteUserBtn {
+  margin-right: 0.5em;
+}

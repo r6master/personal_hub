@@ -566,7 +566,8 @@ const query = {
   delete_company_domain: id => pool.query('DELETE FROM company_domain WHERE id = $1', [id]),
   get_user_group_roles_by_group_id: group_id => pool.query(`
     SELECT 
-    UG.group_id,
+    UG.id, UG.group_id,
+    US.id AS user_id, US.email,
     CONCAT(US.first_name, ' ', US.last_name) AS name,
     RL.name AS role_name, RL.description AS role_description, RL.company_id
     FROM user_group_role AS UG

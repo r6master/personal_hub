@@ -3,17 +3,16 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
 import CompanyFilter from '../CompanyFilter';
-import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
+import UserTable from '../UserTable';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modals/AddUserModal';
 import ModifyUserModal from '../Modals/ModifyUserModal';
-import styles from './Users.module.css';
 
 const { Option } = Select;
 
-class Users extends Component {
+class UserList extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -25,12 +24,6 @@ class Users extends Component {
     };
     this.handleModalOk = this.handleModalOk.bind(this);
     this.handleModalCancel = this.handleModalCancel.bind(this);
-  }
-
-  componentDidMount() {
-    const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin) this.props.fetchCompanyRoles(this.props.filtered_company);
-    else this.props.fetchCompanyRoles(company_id);
   }
 
   componentDidUpdate(prevProps) {
@@ -68,17 +61,7 @@ class Users extends Component {
             </Form.Item>
           </>
         )}
-        <GroupLevelDropdownWrapper>
-          <Select
-            className={styles.Input}
-            disabled={Object.entries(selected_group_level_item).length === 0}
-            placeholder='Filter by role'
-            onSelect={value => console.log(value)}
-          >
-            {this.renderRoleDropdownItem()}
-          </Select>
-          <h1>User table here</h1>
-        </GroupLevelDropdownWrapper>
+        {selected_group_level_item.id && <UserTable isFetching={this.props.company_roles.is_fetching} data={this.props.company_roles.data} />}
         <AddUserModal
           companyId={this.state.companyId}
           onCancel={this.handleModalCancel}
@@ -98,9 +81,8 @@ class Users extends Component {
   }
 }
 
-function mapStateToProps({ companies, company_roles, current_user, filtered_company, group_level, users }) {
+function mapStateToProps({ company_roles, current_user, filtered_company, group_level, users }) {
   return {
-    companies,
     company_roles,
     current_user,
     filtered_company,
@@ -109,4 +91,4 @@ function mapStateToProps({ companies, company_roles, current_user, filtered_comp
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList })(Form.create({ name: 'company-list' })(Users)));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList })(Form.create({ name: 'company-list' })(UserList)));
