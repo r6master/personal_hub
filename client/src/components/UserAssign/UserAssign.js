@@ -1,13 +1,13 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Select, Form, message } from 'antd';
+import { Icon, Select, Form, Table, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
-import UserTable from '../UserTable';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList } from '../../actions';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
+import styles from './UserAssign.module.css';
 
 const { Option } = Select;
 
@@ -24,7 +24,7 @@ class UserAssign extends Component {
   }
 
   renderRoleDropdownItem() {
-    return this.props.company_roles.data.map(({ id, name }) => <Option key={id}>{name}</Option>);
+    return this.props.company_roles.data.map(({ id, name }) => <Option value={id} key={name}>{name}</Option>);
   }
 
   render() {
@@ -42,25 +42,37 @@ class UserAssign extends Component {
       },
       {
         title: 'ROLE',
-        dataIndex: 'role_name',
         key: 'role_name',
+        render: ({ group_id, name, role_name, user_id }) => (
+          <Select
+            defaultValue={role_name}
+            className={styles.Input}
+            onChange={async value => {
+              try {
+                await axios.put('/api/user_group_role', { user_id, group_id, role_id: value }, authorizeRequest());
+                message.success(`Successfully changed ${name}'s role`);
+              } catch (err) {
+                message.error('Unexpected error! User role could not be changed');
+              }
+            }}
+          >
+            {this.renderRoleDropdownItem()}
+          </Select>
+        )
       },
       {
         title: '',
         key: 'action',
         render: (_text, data) => (
-          <Button
-            ghost
-            icon='delete'
-            type='danger'
+          <Icon
+            className={styles.DeleteIcon}
+            type='minus'
             onClick={() => {
               console.log(data)
               // this.handleModalOpen();
               // this.setState({ userToDelete: data });
             }}
-          >
-            Delete
-          </Button>
+          />
         )
       }
     ];
@@ -76,10 +88,14 @@ class UserAssign extends Component {
         )}
         <GroupLevelDropdownWrapper>
           {selected_group_level_item.id && (
-            <UserTable
+            <Table
               columns={columns}
-              data={this.props.user_group_role.data}
-              isFetching={this.props.user_group_role.is_fetching}
+              dataSource={this.props.user_group_role.data}
+              loading={{
+                indicator: <Icon type='loading' />,
+                spinning: this.props.user_group_role.is_fetching
+              }}
+              rowKey={({ id }) => id}
             />
           )}
         </GroupLevelDropdownWrapper>
