@@ -22,7 +22,7 @@ const query = {
   update_user_role: (user_id, role_id) => pool.query('UPDATE user_group_role SET role_id = $2 WHERE user_id = $1', [user_id, role_id]),
   update_user_group_role: (role_id, user_id, group_id) => pool.query('UPDATE user_group_role SET role_id = $1 WHERE user_id = $2 AND group_id = $3', [role_id, user_id, group_id]),
   create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2,group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
-  remove_user_from_user_group_role: user_id => pool.query('DELETE FROM user_group_role WHERE user_id = $1', [user_id]),
+  remove_user_from_user_group_role: id => pool.query('DELETE FROM user_group_role WHERE id = $1', [id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query(`
     SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,

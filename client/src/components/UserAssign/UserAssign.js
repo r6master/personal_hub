@@ -1,17 +1,28 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Select, Form, Table, message } from 'antd';
+import { Icon, Select, Form, Modal, Table, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
-import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList } from '../../actions';
-import { authorizeRequest } from '../../utils/token';
+import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup } from '../../actions';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
 
 class UserAssign extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isVisible: false,
+      userGroupToDelete: {}
+    };
+    this.handleModalOpen = this.handleModalOpen.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+    this.handleModalCancel = this.handleModalCancel.bind(this);
+  }
+
   componentDidUpdate(prevProps) {
     const { selected_group_level_item } = this.props.group_level;
     if (selected_group_level_item.id && prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
@@ -21,6 +32,25 @@ class UserAssign extends Component {
     if (prevProps.filtered_company !== this.props.filtered_company) {
       this.props.fetchCompanyRoles(this.props.filtered_company);
     }
+  }
+
+  handleModalOpen() {
+    this.setState({ isVisible: true });
+  }
+
+  async handleModalOk() {
+    try {
+      await axios.delete('/api/user_group_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userGroupToDelete.id } });
+      this.props.removeUserFromGroup(this.state.userGroupToDelete.id);
+      this.setState({ isVisible: false });
+      message.success('User has been removed from the group');
+    } catch (err) {
+      message.error('Unexpected error! User could not be removed from the group');
+    }
+  }
+
+  handleModalCancel() {
+    this.setState({ isVisible: false });
   }
 
   renderRoleDropdownItem() {
@@ -68,9 +98,8 @@ class UserAssign extends Component {
             className={styles.DeleteIcon}
             type='minus'
             onClick={() => {
-              console.log(data)
-              // this.handleModalOpen();
-              // this.setState({ userToDelete: data });
+              this.handleModalOpen();
+              this.setState({ userGroupToDelete: data });
             }}
           />
         )
@@ -99,6 +128,18 @@ class UserAssign extends Component {
             />
           )}
         </GroupLevelDropdownWrapper>
+        <Modal
+          onOk={this.handleModalOk}
+          onCancel={this.handleModalCancel}
+          okText='Yes'
+          cancelText='No'
+          title='Remove User'
+          visible={this.state.isVisible}
+        >
+          <p>The following user will be removed from the company</p>
+          <h1>{this.state.userGroupToDelete.name}</h1>
+          <p>Are you sure you want to remove this user from the company?</p>
+        </Modal>
       </>
     );
   }
@@ -115,4 +156,4 @@ function mapStateToProps({ company_roles, current_user, filtered_company, group_
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList })(UserAssign));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup })(UserAssign));

@@ -29,7 +29,7 @@ module.exports = app => {
 
   app.delete('/api/user_group_role', AUTHENTICATE, async (req, res) => {
     try {
-      console.log(req.body)
+      await query.remove_user_from_user_group_role(req.body.id);
       return res.status(200).send({ message: 'User has been removed from the company' });
     } catch (err) {
       return res.status(400).send(err);

@@ -701,3 +701,8 @@ export const removeUser = id => ({
   type: types.REMOVE_USER,
   payload: id
 });
+
+export const removeUserFromGroup = id => ({
+  type: types.REMOVE_USER_FROM_GROUP,
+  payload: id
+});
