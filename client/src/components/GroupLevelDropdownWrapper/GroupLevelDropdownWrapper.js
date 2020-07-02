@@ -97,6 +97,7 @@ class GroupInfo extends Component {
   render() {
     const { selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item } = this.state;
     const { is_fetching } = this.props.company_group;
+    const { selected_group_level_item } = this.props.group_level;
 
     return (
       <>
@@ -107,17 +108,19 @@ class GroupInfo extends Component {
               <div className={styles.DropdownContainer}>
                 {this.renderDropdown()}
               </div>
-              <div className={styles.InfoContainer}>
-                <Form.Item label='Group Info'>
-                  <Breadcrumb separator='>'>
-                    {selectedGroupLevel1Item && <Breadcrumb.Item>{selectedGroupLevel1Item.name}</Breadcrumb.Item>}
-                    {selectedGroupLevel2Item && <Breadcrumb.Item>{selectedGroupLevel2Item.name}</Breadcrumb.Item>}
-                    {selectedGroupLevel3Item && <Breadcrumb.Item>{selectedGroupLevel3Item.name}</Breadcrumb.Item>}
-                    {selectedGroupLevel4Item && <Breadcrumb.Item>{selectedGroupLevel4Item.name}</Breadcrumb.Item>}
-                  </Breadcrumb>
-                </Form.Item>
-                {this.props.children}
-              </div>
+              {selected_group_level_item.id && (
+                <div className={styles.InfoContainer}>
+                  <Form.Item label='Group Info'>
+                    <Breadcrumb separator='>'>
+                      {selectedGroupLevel1Item && <Breadcrumb.Item>{selectedGroupLevel1Item.name}</Breadcrumb.Item>}
+                      {selectedGroupLevel2Item && <Breadcrumb.Item>{selectedGroupLevel2Item.name}</Breadcrumb.Item>}
+                      {selectedGroupLevel3Item && <Breadcrumb.Item>{selectedGroupLevel3Item.name}</Breadcrumb.Item>}
+                      {selectedGroupLevel4Item && <Breadcrumb.Item>{selectedGroupLevel4Item.name}</Breadcrumb.Item>}
+                    </Breadcrumb>
+                  </Form.Item>
+                  {this.props.children}
+                </div>
+              )}
             </>
           )}
       </>
