@@ -42,7 +42,6 @@ class GroupStatus extends Component {
     };
     return (
       <Table
-        className={styles.Table}
         columns={columns()}
         dataSource={this.state.selectedTypeData}
         pagination={false}

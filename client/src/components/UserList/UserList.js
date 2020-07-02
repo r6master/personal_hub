@@ -1,45 +1,112 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
+import { Button, Form, message, Icon, Modal, Popover } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import UserTable from '../UserTable';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList } from '../../actions';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
-import AddUserModal from '../Modals/AddUserModal';
-import ModifyUserModal from '../Modals/ModifyUserModal';
-
-const { Option } = Select;
+import styles from './UserList.module.css';
 
 class UserList extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      addModalVisible: false,
-      companyId: this.props.current_user.data.company_id || 1,
-      isFetching: false,
-      modifyItemData: null,
-      modifyModalVisible: false
+      isVisible: false,
+      userToDelete: {}
     };
+    this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalOk = this.handleModalOk.bind(this);
     this.handleModalCancel = this.handleModalCancel.bind(this);
   }
 
-  handleModalOk(type) {
-    this.setState({ [`${type}ModalVisible`]: false });
+  componentDidMount() {
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin) this.props.fetchUsersList(this.props.filtered_company);
+    else this.props.fetchUsersList(company_id)
   }
 
-  handleModalCancel(type) {
-    this.setState({ [`${type}ModalVisible`]: false });
+  componentDidUpdate(prevProps) {
+    if (prevProps.filtered_company !== this.props.filtered_company) this.props.fetchUsersList(this.props.filtered_company);
   }
 
-  renderRoleDropdownItem() {
-    return this.props.company_roles.data.map(({ id, name }) => <Option key={id}>{name}</Option>);
+  handleModalOpen() {
+    this.setState({ isVisible: true });
   }
+
+  async handleModalOk() {
+    try {
+      await axios.delete('/api/user_group_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userToDelete.id } });
+      this.setState({ isVisible: false });
+      message.success('User has been removed from the company');
+    } catch (err) {
+      message.error('Unexpected error! User could not be removed from the company');
+    }
+  }
+
+  handleModalCancel() {
+    this.setState({ isVisible: false });
+  }
+
 
   render() {
-    const { selected_group_level_item } = this.props.group_level;
+    const columns = [
+      {
+        title: 'NAME',
+        dataIndex: 'name',
+        key: 'name',
+      },
+      {
+        title: 'EMAIL',
+        dataIndex: 'email',
+        key: 'email',
+      },
+      {
+        title: 'ROLE',
+        dataIndex: 'role_name',
+        key: 'role_name',
+      },
+      {
+        title: '',
+        key: 'action',
+        render: (_text, data) => (
+          <Popover
+            content={(
+              <div>
+                <Button
+                  ghost
+                  className={styles.DeleteUserBtn}
+                  icon='delete'
+                  type='danger'
+                  onClick={() => {
+                    this.handleModalOpen();
+                    this.setState({ userToDelete: data });
+                  }}
+                >
+                  Delete
+                </Button>
+                <Button
+                  icon='close-circle'
+                  type='danger'
+                  onClick={() => console.log(data)}
+                >
+                  Suspend
+                </Button>
+              </div>
+            )}
+            placement='right'
+            title={null}
+            trigger='click'
+          >
+            <Icon
+              className={styles.MoreIcon}
+              type='more'
+            />
+          </Popover>
+        ),
+      },
+    ];
 
     return (
       <>
@@ -50,32 +117,34 @@ class UserList extends Component {
             </Form.Item>
           </>
         )}
-        {selected_group_level_item.id && <UserTable isFetching={this.props.company_roles.is_fetching} data={this.props.company_roles.data} />}
-        <AddUserModal
-          companyId={this.state.companyId}
-          onCancel={this.handleModalCancel}
+        <div className={styles.TableContainer}>
+          <UserTable
+            columns={columns}
+            data={this.props.users.data}
+            isFetching={this.props.users.is_fetching}
+          />
+        </div>
+        <Modal
           onOk={this.handleModalOk}
-          onSuccess={this.props.fetchUsersList}
-          visible={this.state.addModalVisible}
-        />
-        <ModifyUserModal
-          data={this.state.modifyItemData}
           onCancel={this.handleModalCancel}
-          onOk={this.handleModalOk}
-          onSuccess={this.props.fetchUsersList}
-          visible={this.state.modifyModalVisible}
-        />
+          okText='Yes'
+          cancelText='No'
+          title='Remove User'
+          visible={this.state.isVisible}
+        >
+          <p>The following user will be removed from the company</p>
+          <h1>{this.state.userToDelete.name}</h1>
+          <p>Are you sure you want to remove this user from the company?</p>
+        </Modal>
       </>
     );
   }
 }
 
-function mapStateToProps({ company_roles, current_user, filtered_company, group_level, users }) {
+function mapStateToProps({ current_user, filtered_company, users }) {
   return {
-    company_roles,
     current_user,
     filtered_company,
-    group_level,
     users
   };
 };

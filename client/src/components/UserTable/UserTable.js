@@ -1,60 +1,5 @@
 import React, { Component } from 'react';
-import { Button, Icon, Table, Popover } from 'antd';
-import styles from './UserTable.module.css';
-
-const columns = [
-  {
-    title: 'NAME',
-    dataIndex: 'name',
-    key: 'name',
-  },
-  {
-    title: 'EMAIL',
-    dataIndex: 'email',
-    key: 'email',
-  },
-  {
-    title: 'ROLE',
-    dataIndex: 'role_name',
-    key: 'role_name',
-  },
-  {
-    title: '',
-    key: 'action',
-    render: (_text, data) => (
-      <Popover
-        content={(
-          <div>
-            <Button
-              ghost
-              className={styles.DeleteUserBtn}
-              icon='delete'
-              type='danger'
-              onClick={() => console.log(data)}
-            >
-              Delete
-            </Button>
-            <Button
-              icon='close-circle'
-              type='danger'
-              onClick={() => console.log(data)}
-            >
-              Suspend
-            </Button>
-          </div>
-        )}
-        placement='right'
-        title={null}
-        trigger='click'
-      >
-        <Icon
-          className={styles.MoreIcon}
-          type='more'
-        />
-      </Popover>
-    ),
-  },
-];
+import { Icon, Table } from 'antd';
 
 class UserTable extends Component {
   constructor(props) {
@@ -72,7 +17,7 @@ class UserTable extends Component {
   render() {
     return (
       <Table
-        columns={columns}
+        columns={this.props.columns}
         dataSource={this.props.data}
         loading={{
           indicator: <Icon type='loading' />,

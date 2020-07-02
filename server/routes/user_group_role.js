@@ -11,4 +11,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.delete('/api/user_group_role', AUTHENTICATE, async (req, res) => {
+    try {
+      console.log(req.body)
+      return res.status(200).send({ message: 'User has been removed from the company' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

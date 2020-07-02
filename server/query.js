@@ -638,7 +638,21 @@ const query = {
     LEFT OUTER JOIN role AS RL
       ON RL.id = UG.role_id
     WHERE UG.group_id = $1;
-  `, [group_id])
+  `, [group_id]),
+  get_user_list_by_company_id: company_id => pool.query(`
+    SELECT DISTINCT ON (US.email)
+    CM.id AS company_id,
+    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name,
+    RL.name AS role_name
+    FROM user_group_role AS UGR
+    JOIN users AS US
+      ON UGR.user_id = US.id
+    LEFT OUTER JOIN role AS RL
+      ON UGR.role_id = RL.id
+    JOIN company AS CM
+      ON RL.company_id = CM.id
+    WHERE company_id = $1	
+  `, [company_id])
 };
 
 module.exports = query;

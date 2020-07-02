@@ -92,10 +92,10 @@ export const resetCompanyData = () => ({
   type: types.RESET_COMPANY_DATA
 })
 
-export const fetchUsersList = () => async dispatch => {
+export const fetchUsersList = company_id => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/users', authorizeRequest());
+    const request = await axios.get(`/api/users?company_id=${company_id}`, authorizeRequest());
     dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
