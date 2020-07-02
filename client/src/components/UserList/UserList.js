@@ -49,7 +49,6 @@ class UserList extends Component {
     this.setState({ isVisible: false });
   }
 
-
   render() {
     const columns = [
       {
@@ -61,11 +60,6 @@ class UserList extends Component {
         title: 'EMAIL',
         dataIndex: 'email',
         key: 'email',
-      },
-      {
-        title: 'ROLE',
-        dataIndex: 'role_name',
-        key: 'role_name',
       },
       {
         title: '',

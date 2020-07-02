@@ -9,7 +9,7 @@ const pool = new Pool({
 });
 
 const query = {
-  get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, telephone, profile_url, is_email_auth, is_support_remote, is_system_admin FROM users WHERE ${key} = $1`, [value]),
+  get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, telephone, profile_url, is_email_auth, is_support_remote, is_system_admin, company_id FROM users WHERE ${key} = $1`, [value]),
   get_user_company_id: domain => pool.query('SELECT id FROM company_domain WHERE domain = $1 LIMIT 1', [domain]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   update_user_info: (id, title, telephone) => pool.query('UPDATE users SET title = $2, telephone = $3 WHERE id = $1', [id, title, telephone]),
@@ -640,17 +640,9 @@ const query = {
     WHERE UG.group_id = $1;
   `, [group_id]),
   get_user_list_by_company_id: company_id => pool.query(`
-    SELECT DISTINCT ON (US.email)
-    CM.id AS company_id,
-    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name,
-    RL.name AS role_name
-    FROM user_group_role AS UGR
-    JOIN users AS US
-      ON UGR.user_id = US.id
-    LEFT OUTER JOIN role AS RL
-      ON UGR.role_id = RL.id
-    JOIN company AS CM
-      ON RL.company_id = CM.id
+    SELECT 
+    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name
+    FROM users AS US
     WHERE company_id = $1	
   `, [company_id])
 };

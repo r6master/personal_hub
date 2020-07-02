@@ -44,7 +44,6 @@ require('./server/routes/scenario_auth')(app);
 require('./server/routes/tools')(app);
 require('./server/routes/update_password')(app);
 require('./server/routes/user')(app);
-require('./server/routes/users')(app);
 require('./server/routes/user_group_role')(app);
 
 app.use((err, _req, res, _next) => {
