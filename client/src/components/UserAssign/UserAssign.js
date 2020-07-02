@@ -52,6 +52,41 @@ class UserAssign extends Component {
 
   render() {
     const { selected_group_level_item } = this.props.group_level;
+    const columns = [
+      {
+        title: 'NAME',
+        dataIndex: 'name',
+        key: 'name',
+      },
+      {
+        title: 'EMAIL',
+        dataIndex: 'email',
+        key: 'email',
+      },
+      {
+        title: 'ROLE',
+        dataIndex: 'role_name',
+        key: 'role_name',
+      },
+      {
+        title: '',
+        key: 'action',
+        render: (_text, data) => (
+          <Button
+            ghost
+            icon='delete'
+            type='danger'
+            onClick={() => {
+              console.log(data)
+              // this.handleModalOpen();
+              // this.setState({ userToDelete: data });
+            }}
+          >
+            Delete
+          </Button>
+        )
+      }
+    ];
 
     return (
       <>
@@ -63,7 +98,13 @@ class UserAssign extends Component {
           </>
         )}
         <GroupLevelDropdownWrapper>
-          {selected_group_level_item.id && <UserTable isFetching={this.props.user_group_role.is_fetching} data={this.props.user_group_role.data} />}
+          {selected_group_level_item.id && (
+            <UserTable
+              columns={columns}
+              data={this.props.user_group_role.data}
+              isFetching={this.props.user_group_role.is_fetching}
+            />
+          )}
         </GroupLevelDropdownWrapper>
         <AddUserModal
           companyId={this.state.companyId}
