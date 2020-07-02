@@ -18,19 +18,8 @@ module.exports = app => {
       }
 
       try {
-        const user_group_and_role = await query.get_user_group_and_role(id);
-        const user_company_id = await query.get_user_company_id(email.split('@')[1]);
-        const user_data = {
-          ...req.user.rows[0],
-          company_id: user_company_id.rowCount === 1 ? user_company_id.rows[0].id : null,
-          group_roles: user_group_and_role.rows.map(({ group_id, role }) => ({
-            group_id,
-            role
-          }))
-        };
-        const { password, ...user_info } = user_data;
         return res.status(200).send({
-          ...user_info,
+          ...req.user.rows[0],
           token,
           iat: new Date().getTime(),
           message: ''
@@ -91,22 +80,5 @@ module.exports = app => {
     res.status(200).send({ message: 'You have successfully logged out' });
   });
 
-  app.get('/api/current_user', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    try {
-      const user_group_and_role = await query.get_user_group_and_role(req.user.id);
-      const user_company_id = await query.get_user_company_id(req.user.email.split('@')[1]);
-      const user_data = {
-        ...req.user,
-        company_id: user_company_id.rowCount === 1 ? user_company_id.rows[0].id : null,
-        group_roles: user_group_and_role.rows.map(({ group_id, role }) => ({
-          group_id,
-          role
-        }))
-      };
-      const { password, ...user_info } = user_data;
-      return res.status(200).send(user_info);
-    } catch (err) {
-      return res.status(400).send({ message: 'Cannot retreive user information' });
-    }
-  });
+  app.get('/api/current_user', passport.authenticate('jwt', { session: false }), (req, res) => res.status(200).send(req.user));
 }

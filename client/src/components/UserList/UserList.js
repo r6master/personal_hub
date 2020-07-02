@@ -26,17 +26,6 @@ class UserList extends Component {
     this.handleModalCancel = this.handleModalCancel.bind(this);
   }
 
-  componentDidUpdate(prevProps) {
-    const { selected_group_level_item } = this.props.group_level;
-    if (selected_group_level_item.id && prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
-      this.props.fetchUserGroupRoles(selected_group_level_item.id);
-    }
-
-    if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.props.fetchCompanyRoles(this.props.filtered_company);
-    }
-  }
-
   handleModalOk(type) {
     this.setState({ [`${type}ModalVisible`]: false });
   }
