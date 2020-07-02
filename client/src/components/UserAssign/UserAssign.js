@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Select, Form, Modal, Table, message } from 'antd';
+import { Button, Icon, Select, Form, Modal, Table, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup } from '../../actions';
@@ -94,9 +94,12 @@ class UserAssign extends Component {
         title: '',
         key: 'action',
         render: (_text, data) => (
-          <Icon
-            className={styles.DeleteIcon}
-            type='minus'
+          <Button
+            ghost
+            icon='minus'
+            size='small'
+            shape='circle'
+            type='danger'
             onClick={() => {
               this.handleModalOpen();
               this.setState({ userGroupToDelete: data });
