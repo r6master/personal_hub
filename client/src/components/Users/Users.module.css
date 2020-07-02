@@ -1,7 +1,3 @@
-.CompanySelect {
-  width: 15em !important;
-}
-
 .RoleSelect {
   width: 8em;
 }
@@ -9,4 +5,8 @@
 .ReloadButton {
   margin-left: 1em;
   margin-bottom: 1em;
+}
+
+.Input {
+  width: 15em;
 }

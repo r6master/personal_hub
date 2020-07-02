@@ -578,22 +578,13 @@ export const resetCompanyModules = () => ({
   type: types.RESET_COMPANY_MODULES
 });
 
-export const fetchCompanyRoles = company_id => async dispatch => {
+export const fetchUserGroupRoles = group_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_ROLES_REQUEST, payload: true });
-  if (company_id) {
-    try {
-      const request = await axios.get(`/api/company_role?company_id=${company_id}`, authorizeRequest());
-      dispatch({ type: types.FETCH_COMPANY_ROLES_SUCCESS, payload: request.data });
-    } catch (err) {
-      dispatch({ type: types.FETCH_COMPANY_ROLES_FAIL, payload: err });
-    }
-  } else {
-    try {
-      const request = await axios.get('/api/company_roles', authorizeRequest());
-      dispatch({ type: types.FETCH_COMPANY_ROLES_SUCCESS, payload: request.data });
-    } catch (err) {
-      dispatch({ type: types.FETCH_COMPANY_ROLES_FAIL, payload: err });
-    }
+  try {
+    const request = await axios.get(`/api/user_group_roles?group_id=${group_id}`, authorizeRequest());
+    dispatch({ type: types.FETCH_COMPANY_ROLES_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_COMPANY_ROLES_FAIL, payload: err });
   }
 };
 

@@ -564,7 +564,18 @@ const query = {
   get_company_domain_list_for_manager: company_id => pool.query('SELECT id, company_id, domain FROM company_domain WHERE company_id = $1', [company_id]),
   create_company_domain: (company_id, domain) => pool.query('INSERT INTO company_domain (company_id, domain) VALUES ($1, $2) RETURNING *', [company_id, domain]),
   delete_company_domain: id => pool.query('DELETE FROM company_domain WHERE id = $1', [id]),
-  get_company_roles: () => pool.query('SELECT id, company_id, name, description FROM role ORDER BY id'),
+  get_user_group_roles_by_group_id: group_id => pool.query(`
+    SELECT 
+    UG.group_id,
+    CONCAT(US.first_name, ' ', US.last_name) AS name,
+    RL.name AS role_name, RL.description AS role_description, RL.company_id
+    FROM user_group_role AS UG
+    JOIN users AS US
+      ON UG.user_id = US.id
+    LEFT OUTER JOIN role AS RL
+      ON UG.role_id= RL.id
+    WHERE group_id = $1   
+  `, [group_id]),
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
   create_company_role: (company_id, role) => pool.query('INSERT INTO role (company_id, name) VALUES ($1, $2) RETURNING *', [company_id, role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),

@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
-import { fetchUsersList } from '../../actions';
+import { fetchUserGroupRoles, fetchUsersList } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import AddUserModal from '../Modals/AddUserModal';
@@ -27,6 +27,11 @@ class Users extends Component {
     this.handleModalCancel = this.handleModalCancel.bind(this);
   }
 
+  componentDidUpdate(prevProps) {
+    const { selected_group_level_item } = this.props.group_level;
+    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) this.props.fetchUserGroupRoles(selected_group_level_item.id);
+  }
+
   handleModalOk(type) {
     this.setState({ [`${type}ModalVisible`]: false });
   }
@@ -36,6 +41,7 @@ class Users extends Component {
   }
 
   render() {
+    console.log(this.props.company_roles.data)
     return (
       <>
         {this.props.current_user.data.is_system_admin && (
@@ -68,12 +74,15 @@ class Users extends Component {
   }
 }
 
-function mapStateToProps({ companies, current_user, users }) {
+function mapStateToProps({ companies, company_roles, current_user, filtered_company, group_level, users }) {
   return {
     companies,
+    company_roles,
     current_user,
+    filtered_company,
+    group_level,
     users
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchUsersList })(Form.create({ name: 'company-list' })(Users)));
+export default requireAdmin(connect(mapStateToProps, { fetchUserGroupRoles, fetchUsersList })(Form.create({ name: 'company-list' })(Users)));

@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Button, Form, Input, Modal, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
-import { addCompanyRole, deleteCompanyRole, fetchCompanyRoles, resetCompanyRoles } from '../../actions';
+import { addCompanyRole, deleteCompanyRole, fetchUserGroupRoles, resetCompanyRoles } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './RoleList.module.css';
 
@@ -24,8 +24,8 @@ class RoleList extends Component {
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (company_id) {
-      if (is_system_admin) this.props.fetchCompanyRoles();
-      else this.props.fetchCompanyRoles(company_id);
+      if (is_system_admin) this.props.fetchUserGroupRoles();
+      else this.props.fetchUserGroupRoles(company_id);
     }
   }
 
@@ -150,4 +150,4 @@ function mapStateToProps({ current_user, company_roles, filtered_company }) {
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { addCompanyRole, deleteCompanyRole, fetchCompanyRoles, resetCompanyRoles })(Form.create({ name: 'add-role' })(RoleList)));
+export default requireAdmin(connect(mapStateToProps, { addCompanyRole, deleteCompanyRole, fetchUserGroupRoles, resetCompanyRoles })(Form.create({ name: 'add-role' })(RoleList)));
