@@ -1,32 +1,17 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Button, Select, Form, message, Icon, Popconfirm, Divider } from 'antd';
+import { Button, Select, Form, message } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import UserTable from '../UserTable';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
-import AddUserModal from '../Modals/AddUserModal';
-import ModifyUserModal from '../Modals/ModifyUserModal';
 
 const { Option } = Select;
 
 class UserAssign extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      addModalVisible: false,
-      companyId: this.props.current_user.data.company_id || 1,
-      isFetching: false,
-      modifyItemData: null,
-      modifyModalVisible: false
-    };
-    this.handleModalOk = this.handleModalOk.bind(this);
-    this.handleModalCancel = this.handleModalCancel.bind(this);
-  }
-
   componentDidUpdate(prevProps) {
     const { selected_group_level_item } = this.props.group_level;
     if (selected_group_level_item.id && prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
@@ -36,14 +21,6 @@ class UserAssign extends Component {
     if (prevProps.filtered_company !== this.props.filtered_company) {
       this.props.fetchCompanyRoles(this.props.filtered_company);
     }
-  }
-
-  handleModalOk(type) {
-    this.setState({ [`${type}ModalVisible`]: false });
-  }
-
-  handleModalCancel(type) {
-    this.setState({ [`${type}ModalVisible`]: false });
   }
 
   renderRoleDropdownItem() {
@@ -106,20 +83,6 @@ class UserAssign extends Component {
             />
           )}
         </GroupLevelDropdownWrapper>
-        <AddUserModal
-          companyId={this.state.companyId}
-          onCancel={this.handleModalCancel}
-          onOk={this.handleModalOk}
-          onSuccess={this.props.fetchUsersList}
-          visible={this.state.addModalVisible}
-        />
-        <ModifyUserModal
-          data={this.state.modifyItemData}
-          onCancel={this.handleModalCancel}
-          onOk={this.handleModalOk}
-          onSuccess={this.props.fetchUsersList}
-          visible={this.state.modifyModalVisible}
-        />
       </>
     );
   }
@@ -136,4 +99,4 @@ function mapStateToProps({ company_roles, current_user, filtered_company, group_
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList })(Form.create({ name: 'company-list' })(UserAssign)));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList })(UserAssign));

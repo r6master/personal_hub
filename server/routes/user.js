@@ -108,18 +108,13 @@ module.exports = app => {
 
   //Remove user from group
   app.delete('/api/user', AUTHENTICATE, async (req, res) => {
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
-    }
-
     if (!req.body.id) {
-      return res.status(400).send('Cannot delete this user. User Id is not provided');
+      return res.status(200).send({ message: 'Please provide user id' });
     }
 
     try {
       await query.remove_user_from_company(req.body.id);
-      await query.remove_user_from_user_group_role(req.body.id);
-      return res.status(201).send(`User ${req.body.id} deleted successfully`);
+      return res.status(201).send({ message: 'User has been removed form the company' });
     } catch (err) {
       return res.status(400).send(err);
     }

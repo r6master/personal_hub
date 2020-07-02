@@ -1,4 +1,4 @@
-import { FETCH_USERS_LIST_REQUEST, FETCH_USERS_LIST_SUCCESS, FETCH_USERS_LIST_FAIL } from '../actions/types';
+import { FETCH_USERS_LIST_REQUEST, FETCH_USERS_LIST_SUCCESS, FETCH_USERS_LIST_FAIL, REMOVE_USER } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -26,6 +26,11 @@ const usersReducer = (state = INITIAL_STATE, { type, payload }) => {
         data: [],
         is_fetching: false,
         error_msg: payload
+      };
+    case REMOVE_USER:
+      return {
+        ...state,
+        data: state.data.filter(({ id }) => id !== payload)
       };
     default:
       return state;

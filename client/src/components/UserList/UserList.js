@@ -1,13 +1,25 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, message, Icon, Modal, Popover } from 'antd';
+import { Form, message, Modal } from 'antd';
+import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
-import UserTable from '../UserTable';
-import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList } from '../../actions';
+import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './UserList.module.css';
+
+const columns = [
+  {
+    title: 'NAME',
+    field: 'name'
+  },
+  {
+    title: 'EMAIL',
+    field: 'email',
+    searchable: false
+  }
+];
 
 class UserList extends Component {
   constructor(props) {
@@ -37,7 +49,8 @@ class UserList extends Component {
 
   async handleModalOk() {
     try {
-      await axios.delete('/api/user_group_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userToDelete.id } });
+      await axios.delete('/api/user', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userToDelete.id } });
+      this.props.removeUser(this.state.userToDelete.id);
       this.setState({ isVisible: false });
       message.success('User has been removed from the company');
     } catch (err) {
@@ -50,58 +63,6 @@ class UserList extends Component {
   }
 
   render() {
-    const columns = [
-      {
-        title: 'NAME',
-        dataIndex: 'name',
-        key: 'name',
-      },
-      {
-        title: 'EMAIL',
-        dataIndex: 'email',
-        key: 'email',
-      },
-      {
-        title: '',
-        key: 'action',
-        render: (_text, data) => (
-          <Popover
-            content={(
-              <div>
-                <Button
-                  ghost
-                  className={styles.DeleteUserBtn}
-                  icon='delete'
-                  type='danger'
-                  onClick={() => {
-                    this.handleModalOpen();
-                    this.setState({ userToDelete: data });
-                  }}
-                >
-                  Delete
-                </Button>
-                <Button
-                  icon='close-circle'
-                  type='danger'
-                  onClick={() => console.log(data)}
-                >
-                  Suspend
-                </Button>
-              </div>
-            )}
-            placement='right'
-            title={null}
-            trigger='click'
-          >
-            <Icon
-              className={styles.MoreIcon}
-              type='more'
-            />
-          </Popover>
-        ),
-      },
-    ];
-
     return (
       <>
         {this.props.current_user.data.is_system_admin && (
@@ -112,10 +73,39 @@ class UserList extends Component {
           </>
         )}
         <div className={styles.TableContainer}>
-          <UserTable
+          <MaterialTable
+            actions={[
+              {
+                icon: 'remove',
+                iconProps: {
+                  color: 'error'
+                },
+                tooltip: 'Remove user',
+                onClick: (_e, data) => {
+                  this.handleModalOpen();
+                  this.setState({ userToDelete: data });
+                }
+              }
+            ]}
             columns={columns}
             data={this.props.users.data}
-            isFetching={this.props.users.is_fetching}
+            isLoading={this.props.users.is_fetching}
+            localization={{
+              toolbar: { searchPlaceholder: 'Search' },
+              header: { actions: '' }
+            }}
+            options={{
+              actionsColumnIndex: -1,
+              draggable: false,
+              headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+              maxBodyHeight: '60vh',
+              minBodyHeight: '60vh',
+              pageSize: 10,
+              paginationType: 'stepped',
+              search: true,
+              searchFieldAlignment: 'left'
+            }}
+            title={null}
           />
         </div>
         <Modal
@@ -143,4 +133,4 @@ function mapStateToProps({ current_user, filtered_company, users }) {
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList })(Form.create({ name: 'company-list' })(UserList)));
+export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser })(UserList));

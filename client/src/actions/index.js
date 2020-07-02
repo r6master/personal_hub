@@ -696,3 +696,8 @@ export const changeCompanyGroupLevel = level => ({
   type: types.CHANGE_COMPANY_GROUP_LEVEL,
   payload: level
 });
+
+export const removeUser = id => ({
+  type: types.REMOVE_USER,
+  payload: id
+});
