@@ -36,7 +36,8 @@ module.exports = app => {
         </div>
       `);
 
-        await query.verify_user_email(email);
+        const company_id = await query.get_company_id_by_domain(email.split('@')[1]);
+        await query.verify_user_email(email, company_id.rows[0].company_id);
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>

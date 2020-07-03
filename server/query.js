@@ -10,7 +10,7 @@ const pool = new Pool({
 
 const query = {
   get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, telephone, profile_url, is_email_auth, is_support_remote, is_system_admin, company_id FROM users WHERE ${key} = $1`, [value]),
-  get_user_company_id: domain => pool.query('SELECT id FROM company_domain WHERE domain = $1 LIMIT 1', [domain]),
+  get_company_id_by_domain: domain => pool.query('SELECT company_id FROM company_domain WHERE domain = $1 LIMIT 1', [domain]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   update_user_info: (id, title, telephone) => pool.query('UPDATE users SET title = $2, telephone = $3 WHERE id = $1', [id, title, telephone]),
   update_user_password: (password, id) => pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
@@ -610,7 +610,7 @@ const query = {
   create_role_permission: (company_id, feature_id, role_id) => pool.query('INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)', [company_id, feature_id, role_id]),
   delete_role_permission: role_id => pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
   check_if_verified_email: email => pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
-  verify_user_email: email => pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [email]),
+  verify_user_email: (email, company_id) => pool.query('UPDATE users SET is_email_auth = TRUE, company_id = $2 WHERE email = $1', [email, company_id]),
   update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name]),
   get_guide_group_by_group_id: group_id => pool.query(`
     SELECT GD.id, GD.title, GD.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
