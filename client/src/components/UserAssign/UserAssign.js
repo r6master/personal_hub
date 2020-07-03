@@ -1,7 +1,8 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Icon, Select, Form, Modal, Table, message } from 'antd';
+import { Select, Form, Modal, message } from 'antd';
+import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup } from '../../actions';
@@ -62,17 +63,16 @@ class UserAssign extends Component {
     const columns = [
       {
         title: 'NAME',
-        dataIndex: 'name',
-        key: 'name',
+        field: 'name'
       },
       {
         title: 'EMAIL',
-        dataIndex: 'email',
-        key: 'email',
+        field: 'email',
+        searchable: false
       },
       {
         title: 'ROLE',
-        key: 'role_name',
+        searchable: false,
         render: ({ group_id, name, role_name, user_id }) => (
           <Select
             defaultValue={role_name}
@@ -89,23 +89,6 @@ class UserAssign extends Component {
             {this.renderRoleDropdownItem()}
           </Select>
         )
-      },
-      {
-        title: '',
-        key: 'action',
-        render: (_text, data) => (
-          <Button
-            ghost
-            icon='minus'
-            size='small'
-            shape='circle'
-            type='danger'
-            onClick={() => {
-              this.handleModalOpen();
-              this.setState({ userGroupToDelete: data });
-            }}
-          />
-        )
       }
     ];
 
@@ -120,14 +103,37 @@ class UserAssign extends Component {
         )}
         <GroupLevelDropdownWrapper>
           {selected_group_level_item.id && (
-            <Table
+            <MaterialTable
+              actions={[
+                {
+                  icon: 'remove',
+                  iconProps: { color: 'error' },
+                  tooltip: 'Remove user',
+                  onClick: (_e, data) => {
+                    this.handleModalOpen();
+                    this.setState({ userGroupToDelete: data });
+                  }
+                }
+              ]}
               columns={columns}
-              dataSource={this.props.user_group_role.data}
-              loading={{
-                indicator: <Icon type='loading' />,
-                spinning: this.props.user_group_role.is_fetching
+              data={this.props.user_group_role.data}
+              isLoading={this.props.user_group_role.is_fetching}
+              localization={{
+                toolbar: { searchPlaceholder: 'Search user' },
+                header: { actions: '' }
               }}
-              rowKey={({ id }) => id}
+              options={{
+                actionsColumnIndex: -1,
+                draggable: false,
+                headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+                minBodyHeight: '40vh',
+                maxBodyHeight: '40vh',
+                pageSize: 10,
+                paginationType: 'stepped',
+                search: true,
+                searchFieldAlignment: 'left'
+              }}
+              title={null}
             />
           )}
         </GroupLevelDropdownWrapper>
