@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
-import ResourceTable from './ResourceTable';
+import ResourceTable from '../ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
 import requireAuth from '../../utils/requireAuth';

@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Modal, Upload, Select } from 'antd';
 import AttachModal from '../Modals/AttachModal';
-import ResourceTable from '../ResourceList/ResourceTable';
+import ResourceTable from '../ResourceTable';
 import GuideTable from '../GuideTable';
 import styles from './FileUploader.module.css';
 
