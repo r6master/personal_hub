@@ -9,7 +9,7 @@ import styles from './Sidebar.module.css';
 class OpenedMenu extends Component {
   onMenuItemClick(route) {
     this.props.toggleDimmer(false);
-    this.props.selectMenu(route);
+    this.props.selectMenu(route, this.props.current_user.data.id);
     this.props.history.push(route);
   }
 
@@ -119,8 +119,9 @@ class OpenedMenu extends Component {
   }
 }
 
-function mapStateToProps({ opened_menu, selected_menu }) {
+function mapStateToProps({ current_user, opened_menu, selected_menu }) {
   return {
+    current_user,
     opened_menu,
     selected_menu
   };

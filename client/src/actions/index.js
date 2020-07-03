@@ -102,10 +102,17 @@ export const fetchUsersList = company_id => async dispatch => {
   }
 };
 
-export const selectMenu = pathname => {
+export const selectMenu = (pathname, user_id) => {
   let menu = pathname.split('/')[1];
+
   if (menu === 'report') menu = 'guide';
   if (menu === 'no_auth_email') menu = '';
+
+  const storedData = JSON.parse(localStorage.getItem('__LAST_OPENED_MENU__'));
+  storedData.forEach(data => data.user_id === user_id ? data.menu = menu : storedData.push({ user_id, menu }));
+  const withoutDuplicates = storedData.filter((data, index, arr) => arr.map(item => item['user_id']).indexOf(data['user_id']) === index);
+
+  localStorage.setItem('__LAST_OPENED_MENU__', JSON.stringify(withoutDuplicates));
   localStorage.setItem('__MENU__', menu);
   return {
     type: types.SELECT_MENU,

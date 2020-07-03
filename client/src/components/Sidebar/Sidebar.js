@@ -25,9 +25,9 @@ class Sidebar extends Component {
   }
 
   handleUrlChange() {
-    this.props.selectMenu(window.location.pathname);
+    this.props.selectMenu(window.location.pathname, this.props.current_user.data.id);
     this.props.history.listen(location => {
-      this.props.selectMenu(location.pathname);
+      this.props.selectMenu(location.pathname, this.props.current_user.data.id);
       this.props.openMenu('');
     });
   }
