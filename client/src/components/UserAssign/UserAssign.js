@@ -1,5 +1,6 @@
 import axios from 'axios';
 import React, { Component } from 'react';
+import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Select, Form, Modal, message } from 'antd';
 import MaterialTable from 'material-table';
@@ -8,6 +9,7 @@ import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
+import requireAuth from '../../utils/requireAuth';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
@@ -165,4 +167,8 @@ function mapStateToProps({ company_roles, current_user, filtered_company, group_
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup })(UserAssign));
+export default compose(
+  requireAuth,
+  requireAdmin,
+  connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup })
+)(UserAssign);

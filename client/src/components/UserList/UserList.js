@@ -1,5 +1,6 @@
 import axios from 'axios';
 import React, { Component } from 'react';
+import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Form, message, Modal } from 'antd';
 import MaterialTable from 'material-table';
@@ -7,6 +8,7 @@ import CompanyFilter from '../CompanyFilter';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
+import requireAuth from '../../utils/requireAuth';
 import styles from './UserList.module.css';
 
 const columns = [
@@ -133,4 +135,8 @@ function mapStateToProps({ current_user, filtered_company, users }) {
   };
 };
 
-export default requireAdmin(connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser })(UserList));
+export default compose(
+  requireAuth,
+  requireAdmin,
+  connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser })
+)(UserList);
