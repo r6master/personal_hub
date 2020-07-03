@@ -14,6 +14,7 @@ const columns = [
   {
     title: 'Description',
     field: 'description',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
     searchable: false
   },
   {
