@@ -108,7 +108,8 @@ export const selectMenu = (pathname, user_id) => {
   if (menu === 'report') menu = 'guide';
   if (menu === 'no_auth_email') menu = '';
 
-  const storedData = JSON.parse(localStorage.getItem('__LAST_OPENED_MENU__'));
+  const storedData = JSON.parse(localStorage.getItem('__LAST_OPENED_MENU__')) || [];
+  if (storedData.length === 0) storedData.push({ user_id, menu, pathname });
   storedData.forEach(data => data.user_id === user_id ? data.menu = menu : storedData.push({ user_id, menu }));
   const withoutDuplicates = storedData.filter((data, index, arr) => arr.map(item => item['user_id']).indexOf(data['user_id']) === index);
 
