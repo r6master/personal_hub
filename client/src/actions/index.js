@@ -109,12 +109,22 @@ export const selectMenu = (pathname, user_id) => {
   if (menu === 'no_auth_email') menu = '';
 
   const storedData = JSON.parse(localStorage.getItem('__LAST_OPENED_MENU__')) || [];
+
   if (storedData.length === 0) storedData.push({ user_id, menu, pathname });
-  storedData.forEach(data => data.user_id === user_id ? data.menu = menu : storedData.push({ user_id, menu }));
+
+  storedData.forEach(data => {
+    if (data.user_id === user_id) {
+      data.menu = menu;
+      data.pathname = pathname;
+    } else {
+      storedData.push({ user_id, menu, pathname });
+    }
+  });
   const withoutDuplicates = storedData.filter((data, index, arr) => arr.map(item => item['user_id']).indexOf(data['user_id']) === index);
 
   localStorage.setItem('__LAST_OPENED_MENU__', JSON.stringify(withoutDuplicates));
   localStorage.setItem('__MENU__', menu);
+
   return {
     type: types.SELECT_MENU,
     payload: menu
