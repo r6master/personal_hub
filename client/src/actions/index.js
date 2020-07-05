@@ -720,6 +720,11 @@ export const removeUser = id => ({
   payload: id
 });
 
+export const addUserToGroup = data => ({
+  type: types.ADD_USER_TO_GROUP,
+  payload: data
+});
+
 export const removeUserFromGroup = id => ({
   type: types.REMOVE_USER_FROM_GROUP,
   payload: id

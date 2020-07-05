@@ -1,4 +1,4 @@
-import { FETCH_USER_GROUP_ROLE_REQUEST, FETCH_USER_GROUP_ROLE_SUCCESS, FETCH_USER_GROUP_ROLE_FAIL, REMOVE_USER_FROM_GROUP } from '../actions/types';
+import { FETCH_USER_GROUP_ROLE_REQUEST, FETCH_USER_GROUP_ROLE_SUCCESS, FETCH_USER_GROUP_ROLE_FAIL, ADD_USER_TO_GROUP, REMOVE_USER_FROM_GROUP } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
@@ -26,6 +26,11 @@ function userGroupRoleReducer(state = INITIAL_STATE, { type, payload }) {
         data: [],
         is_fetching: false,
         error_msg: payload
+      };
+    case ADD_USER_TO_GROUP:
+      return {
+        ...state,
+        data: [...state.data, payload]
       };
     case REMOVE_USER_FROM_GROUP:
       return {

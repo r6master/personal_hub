@@ -1,3 +1,8 @@
 .Input {
   width: 15em;
 }
+
+.EmailInput {
+  width: 25em;
+  margin-right: 0.5em;
+}

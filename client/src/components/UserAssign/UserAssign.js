@@ -2,11 +2,12 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Select, Form, Modal, message } from 'antd';
+import { DebounceInput } from 'react-debounce-input';
+import { Button, Select, Form, Modal, message } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
-import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup } from '../../actions';
+import { addUserToGroup, fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import requireAuth from '../../utils/requireAuth';
@@ -18,12 +19,23 @@ class UserAssign extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isVisible: false,
+      isAddModalVisible: false,
+      isDeleteModalVisible: false,
+      email: '',
       userGroupToDelete: {}
     };
-    this.handleModalOpen = this.handleModalOpen.bind(this);
-    this.handleModalOk = this.handleModalOk.bind(this);
-    this.handleModalCancel = this.handleModalCancel.bind(this);
+    this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
+    this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
+    this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
+    this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
+    this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
+    this.handleAddUser = this.handleAddUser.bind(this);
+  }
+
+  componentDidMount() {
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin) this.props.fetchCompanyRoles(this.props.filtered_company);
+    else this.props.fetchCompanyRoles(company_id);
   }
 
   componentDidUpdate(prevProps) {
@@ -37,23 +49,49 @@ class UserAssign extends Component {
     }
   }
 
-  handleModalOpen() {
-    this.setState({ isVisible: true });
+  handleAddModalOpen() {
+    this.setState({ isAddModalVisible: true });
   }
 
-  async handleModalOk() {
+  handleAddModalCancel() {
+    this.setState({ isAddModalVisible: false });
+  }
+
+  handleDeleteModalOpen() {
+    this.setState({ isDeleteModalVisible: true });
+  }
+
+  async handleDeleteModalOk() {
     try {
       await axios.delete('/api/user_group_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userGroupToDelete.id } });
       this.props.removeUserFromGroup(this.state.userGroupToDelete.id);
-      this.setState({ isVisible: false });
+      this.setState({ isDeleteModalVisible: false });
       message.success('User has been removed from the group');
     } catch (err) {
       message.error('Unexpected error! User could not be removed from the group');
     }
   }
 
-  handleModalCancel() {
-    this.setState({ isVisible: false });
+  async handleAddUser() {
+    try {
+      const formData = {
+        email: this.state.email,
+        group_id: this.props.group_level.selected_group_level_item.id,
+        role_id: this.props.company_roles.data.find(({ is_default_role }) => is_default_role).id
+      };
+      const request = await axios.post('/api/user_group_role', formData, authorizeRequest());
+      if (request.data.message) return message.error('User with that email is not found');
+      this.props.addUserToGroup(request.data);
+      this.handleAddModalCancel();
+      this.setState({ email: '' });
+      return message.success('User has been successfully added to the group');
+    } catch (err) {
+      return message.error('Unexpected error! User could not be added to the group');
+    }
+  }
+
+  handleDeleteModalCancel() {
+    this.setState({ isDeleteModalVisible: false });
   }
 
   renderRoleDropdownItem() {
@@ -112,9 +150,16 @@ class UserAssign extends Component {
                   iconProps: { color: 'error' },
                   tooltip: 'Remove user',
                   onClick: (_e, data) => {
-                    this.handleModalOpen();
+                    this.handleDeleteModalOpen();
                     this.setState({ userGroupToDelete: data });
                   }
+                },
+                {
+                  icon: 'add',
+                  iconProps: { color: 'primary' },
+                  tooltip: 'Add user',
+                  isFreeAction: true,
+                  onClick: this.handleAddModalOpen
                 }
               ]}
               columns={columns}
@@ -140,24 +185,51 @@ class UserAssign extends Component {
           )}
         </GroupLevelDropdownWrapper>
         <Modal
-          onOk={this.handleModalOk}
-          onCancel={this.handleModalCancel}
+          onOk={this.handleDeleteModalOk}
+          onCancel={this.handleDeleteModalCancel}
           okText='Yes'
           cancelText='No'
           title='Remove User'
-          visible={this.state.isVisible}
+          visible={this.state.isDeleteModalVisible}
         >
           <p>The following user will be removed from the company</p>
           <h1>{this.state.userGroupToDelete.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
+        </Modal>
+        <Modal
+          destroyOnClose
+          cancelText='No'
+          footer={null}
+          onCancel={this.handleAddModalCancel}
+          okText='Yes'
+          title='Add User'
+          visible={this.state.isAddModalVisible}
+        >
+          <div>
+            <DebounceInput
+              autoFocus
+              className={`ant-input ${styles.EmailInput}`}
+              debounceTimeout={300}
+              placeholder='Enter email'
+              onChange={e => this.setState({ email: e.target.value })}
+              value={this.state.email}
+            />
+            <Button
+              onClick={this.handleAddUser}
+              type='primary'
+            >
+              Add
+            </Button>
+          </div>
         </Modal>
       </>
     );
   }
 }
 
-function mapStateToProps({ company_roles, current_user, filtered_company, group_level, users, user_group_role }) {
+function mapStateToProps({ company_group, company_roles, current_user, filtered_company, group_level, users, user_group_role }) {
   return {
+    company_group,
     company_roles,
     current_user,
     filtered_company,
@@ -170,5 +242,5 @@ function mapStateToProps({ company_roles, current_user, filtered_company, group_
 export default compose(
   requireAuth,
   requireAdmin,
-  connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup })
+  connect(mapStateToProps, { addUserToGroup, fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup })
 )(UserAssign);

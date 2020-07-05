@@ -18,10 +18,10 @@ const query = {
   delete_user_profile_url: id => pool.query('UPDATE users SET profile_url = NULL WHERE id = $1', [id]),
   remove_user_from_company: id => pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
   update_user_company_id: (company_id, id) => pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [company_id, id]),
-  create_user_role: (user_id, company_id, role_id) => pool.query('INSERT INTO user_group_role (user_id, company_id, role_id) VALUES ($1, $2, $3)', [user_id, company_id, role_id]),
+  create_user_group_role: (user_id, role_id, group_id) => pool.query('INSERT INTO user_group_role (user_id, role_id, group_id) VALUES ($1, $2, $3) RETURNING *', [user_id, role_id, group_id]),
   update_user_role: (user_id, role_id) => pool.query('UPDATE user_group_role SET role_id = $2 WHERE user_id = $1', [user_id, role_id]),
   update_user_group_role: (role_id, user_id, group_id) => pool.query('UPDATE user_group_role SET role_id = $1 WHERE user_id = $2 AND group_id = $3', [role_id, user_id, group_id]),
-  create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2,group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
+  // create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2,group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
   remove_user_from_user_group_role: id => pool.query('DELETE FROM user_group_role WHERE id = $1', [id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query(`
@@ -564,6 +564,19 @@ const query = {
   get_company_domain_list_for_manager: company_id => pool.query('SELECT id, company_id, domain FROM company_domain WHERE company_id = $1', [company_id]),
   create_company_domain: (company_id, domain) => pool.query('INSERT INTO company_domain (company_id, domain) VALUES ($1, $2) RETURNING *', [company_id, domain]),
   delete_company_domain: id => pool.query('DELETE FROM company_domain WHERE id = $1', [id]),
+  get_user_group_role_by_id: id => pool.query(`
+    SELECT 
+    UG.id, UG.group_id,
+    US.id AS user_id, US.email,
+    CONCAT(US.first_name, ' ', US.last_name) AS name,
+    RL.name AS role_name, RL.description AS role_description, RL.company_id
+    FROM user_group_role AS UG
+    JOIN users AS US
+      ON UG.user_id = US.id
+    LEFT OUTER JOIN role AS RL
+      ON UG.role_id= RL.id
+    WHERE UG.id = $1   
+  `, [id]),
   get_user_group_roles_by_group_id: group_id => pool.query(`
     SELECT 
     UG.id, UG.group_id,
@@ -577,7 +590,7 @@ const query = {
       ON UG.role_id= RL.id
     WHERE group_id = $1   
   `, [group_id]),
-  get_company_roles_by_company_id: company_id => pool.query('SELECT id, name FROM role WHERE company_id = $1', [company_id]),
+  get_company_roles_by_company_id: company_id => pool.query('SELECT id, name, is_default_role FROM role WHERE company_id = $1', [company_id]),
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
   create_company_role: (company_id, role) => pool.query('INSERT INTO role (company_id, name) VALUES ($1, $2) RETURNING *', [company_id, role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),

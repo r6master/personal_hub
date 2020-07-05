@@ -79,9 +79,7 @@ class UserList extends Component {
             actions={[
               {
                 icon: 'remove',
-                iconProps: {
-                  color: 'error'
-                },
+                iconProps: { color: 'error' },
                 tooltip: 'Remove user',
                 onClick: (_e, data) => {
                   this.handleModalOpen();
