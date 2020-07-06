@@ -56,7 +56,6 @@ class RoleList extends Component {
           this.props.form.resetFields();
           message.success('Role has been added');
         } catch (err) {
-          console.log(err);
           message.error('Something went wrong! Role could not be added');
         }
 

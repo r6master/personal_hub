@@ -79,7 +79,6 @@ module.exports = app => {
       });
       return res.status(201).send({ message: 'Permissions have been updated successfully' });
     } catch (err) {
-      console.log(err)
       return res.status(400).send(err);
     }
   });

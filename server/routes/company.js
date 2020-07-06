@@ -87,7 +87,6 @@ module.exports = app => {
       }
       return res.status(201).send(new_company.rows);
     } catch (err) {
-      console.log(err)
       return res.status(400).send(err);
     }
   });
