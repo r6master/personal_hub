@@ -279,7 +279,7 @@ const query = {
   create_guide_tool: (guide_id, tool_id, title) => pool.query('INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)', [guide_id, tool_id, title]),
   delete_guide_tool: guide_id => pool.query('DELETE FROM guide_tool WHERE guide_id = $1', [guide_id]),
   get_user_group_and_role: id => pool.query(`
-    SELECT US.id, UG.group_id AS group_id, RL.name AS role
+    SELECT US.id, UG.group_id AS group_id, RL.name AS role, RL.id AS role_id
       FROM users AS US
       JOIN user_group_role AS UG
         ON US.id = UG.user_id
@@ -659,7 +659,16 @@ const query = {
     US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name
     FROM users AS US
     WHERE company_id = $1	
-  `, [company_id])
+  `, [company_id]),
+  get_permissions_by_user_id: user_id => pool.query(`
+    SELECT DISTINCT (feature_id)
+    FROM users AS US
+    JOIN user_group_role AS UG
+      ON US.id = UG.user_id
+    JOIN permission AS PM
+      ON UG.role_id = PM.role_id  
+    WHERE US.id = $1
+  `, [user_id])
 };
 
 module.exports = query;

@@ -5,27 +5,6 @@ import { Button, Result } from 'antd';
 
 export default ChildComponent => {
   class ComposedComponent extends Component {
-    componentDidMount() {
-      this.redirectUser();
-    }
-
-    componentDidUpdate() {
-      this.redirectUser();
-    }
-
-    redirectUser() {
-      const { is_fetching, data } = this.props.current_user;
-
-      if (is_fetching === null) {
-        return;
-      }
-
-      // If user is not authenticated through passport, redirect the user back to '/' route
-      if (!is_fetching && typeof data !== 'object') {
-        this.props.history.push('/');
-      }
-    }
-
     renderResult() {
       const { data } = this.props.current_user;
 
@@ -46,9 +25,9 @@ export default ChildComponent => {
             <Button
               type='primary'
               icon='arrow-left'
-              onClick={() => this.props.history.push('/')}
+              onClick={() => this.props.history.goBack()}
             >
-              Back to home
+              Go Back
             </Button>
           }
         />

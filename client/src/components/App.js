@@ -5,7 +5,7 @@ import { Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
-import CheckModuleRoute from './Routes/CheckModuleRoute';
+import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
 const Analytics = lazy(() => import('./Analytics'));
@@ -57,7 +57,7 @@ class App extends Component {
                     }
                   }}
                 />
-                <CheckModuleRoute
+                <PrivateRouteWithModule
                   path='/analytics/summary'
                   component={Analytics}
                 />
@@ -81,15 +81,15 @@ class App extends Component {
                   path='/company/permission'
                   render={props => <PermissionList {...props} />}
                 />
-                <CheckModuleRoute
+                <PrivateRouteWithModule
                   path='/guide/create'
                   component={GuideCreate}
                 />
-                <CheckModuleRoute
+                <PrivateRouteWithModule
                   path='/guide/list'
                   component={GuideList}
                 />
-                <CheckModuleRoute
+                <PrivateRouteWithModule
                   path='/guide/view/:id'
                   component={GuideView}
                   isReport={false}
@@ -119,15 +119,15 @@ class App extends Component {
                   path='/profile/security'
                   render={props => <ProfileSecurity {...props} />}
                 />
-                <CheckModuleRoute
+                <PrivateRouteWithModule
                   path='/report/list'
                   component={ReportList}
                 />
-                <CheckModuleRoute
+                <PrivateRouteWithModule
                   path='/report/view/:id'
                   component={ReportView}
                 />
-                <CheckModuleRoute
+                <PrivateRouteWithModule
                   path='/resource/list'
                   component={ResourcesList}
                 />
