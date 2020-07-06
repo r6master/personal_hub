@@ -604,6 +604,14 @@ const query = {
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
   create_company_role: (company_id, role) => pool.query('INSERT INTO role (company_id, name) VALUES ($1, $2) RETURNING *', [company_id, role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),
+  get_company_feature_based_on_module: company_id => pool.query(`
+    SELECT FT.id, FT.name 
+    FROM feature AS FT
+    JOIN company_module AS CM
+      ON CM.module_id = FT.module_id
+    WHERE CM.company_id = $1
+    ORDER BY id
+  `, [company_id]),
   get_all_permissions: () => pool.query('SELECT id, name FROM feature ORDER BY id'),
   get_role_permissions: () => pool.query(`
     SELECT 

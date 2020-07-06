@@ -38,11 +38,15 @@ class PermissionList extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchPermissions();
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (company_id) {
-      if (is_system_admin) this.props.fetchRolePermissions(this.props.filtered_company);
-      else this.props.fetchRolePermissions(company_id);
+      if (is_system_admin) {
+        this.props.fetchPermissions(this.props.filtered_company);
+        this.props.fetchRolePermissions(this.props.filtered_company);
+      } else {
+        this.props.fetchPermissions(company_id);
+        this.props.fetchRolePermissions(company_id);
+      }
     }
   }
 
@@ -54,6 +58,7 @@ class PermissionList extends Component {
   componentDidUpdate(prevProps) {
     if (prevProps.filtered_company !== this.props.filtered_company) {
       this.setState({ isChanged: false });
+      this.props.fetchPermissions(this.props.filtered_company);
       this.props.fetchRolePermissions(this.props.filtered_company);
     };
   }
@@ -113,9 +118,9 @@ class PermissionList extends Component {
     const { is_system_admin } = this.props.current_user.data;
     const COLUMNS = [
       { title: 'ROLE', dataIndex: 'role_name', key: 'role_id', fixed: 'left' },
-      ...this.props.permissions.data.map(({ id, name }) => ({
+      ...this.props.permissions.data.map(({ id, name }, index) => ({
         title: name,
-        key: id,
+        key: index,
         dataIndex: 'permissions',
         render: (permissions, { role_id }) => (
           <Checkbox

@@ -647,10 +647,10 @@ export const resetCompanyRoles = () => ({
   type: types.RESET_COMPANY_ROLES
 });
 
-export const fetchPermissions = () => async dispatch => {
+export const fetchPermissions = company_id => async dispatch => {
   dispatch({ type: types.FETCH_PERMISSIONS_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/permissions', authorizeRequest());
+    const request = await axios.get(`/api/permission?company_id=${company_id}`, authorizeRequest());
     dispatch({ type: types.FETCH_PERMISSIONS_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_PERMISSIONS_FAIL, payload: err });
