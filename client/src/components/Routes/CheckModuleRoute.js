@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Route, Redirect } from 'react-router-dom';
+import { Route, withRouter } from 'react-router-dom';
 import requireAuth from '../../utils/requireAuth';
 
 class CheckModuleRoute extends Component {
@@ -10,7 +10,8 @@ class CheckModuleRoute extends Component {
 
     if (is_fetching === null) return null;
     if (is_fetching === false && !data.find(({ name }) => name.toLowerCase() === this.props.selected_menu)) {
-      return <Redirect to='/company/list' />;
+      this.props.history.goBack();
+      return null;
     }
 
     return (
@@ -30,4 +31,4 @@ const mapStateToProps = ({ company_modules, selected_menu }) => {
   };
 };
 
-export default requireAuth(connect(mapStateToProps)(CheckModuleRoute));
+export default withRouter(requireAuth(connect(mapStateToProps)(CheckModuleRoute)));
