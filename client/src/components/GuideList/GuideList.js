@@ -4,7 +4,6 @@ import { Row, Col } from 'antd';
 import GuideTable from '../GuideTable';
 import GuideDetailCard from '../GuideDetailCard';
 import { fetchGuideData, resetGuideData } from '../../actions';
-import requireAuth from '../../utils/requireAuth';
 import styles from './GuideList.module.css';
 
 class GuideList extends Component {
@@ -35,4 +34,4 @@ function mapStateToProps({ guide }) {
   };
 };
 
-export default requireAuth(connect(mapStateToProps, { fetchGuideData, resetGuideData })(GuideList));
+export default connect(mapStateToProps, { fetchGuideData, resetGuideData })(GuideList);

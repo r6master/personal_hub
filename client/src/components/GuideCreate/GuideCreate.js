@@ -5,7 +5,6 @@ import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, message, notification } from 'antd';
 import { resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
-import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import GuideSummary from '../GuideSummary';
@@ -199,7 +198,6 @@ function mapStateToProps({ current_user, guide, tools }) {
 }
 
 export default compose(
-  requireAuth,
   connect(mapStateToProps, { resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'guide-create' })
 )(GuideCreate);

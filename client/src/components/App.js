@@ -5,10 +5,11 @@ import { Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
+import CheckModuleRoute from './Routes/CheckModuleRoute';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
+const Analytics = lazy(() => import('./Analytics'));
 const CompanyList = lazy(() => import('./CompanyList'));
-const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
 const DomainList = lazy(() => import('./DomainList'));
 const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupList = lazy(() => import('./GroupList'));
@@ -56,6 +57,10 @@ class App extends Component {
                     }
                   }}
                 />
+                <CheckModuleRoute
+                  path='/analytics/summary'
+                  component={Analytics}
+                />
                 <Route
                   exact
                   path='/company/domain'
@@ -76,20 +81,18 @@ class App extends Component {
                   path='/company/permission'
                   render={props => <PermissionList {...props} />}
                 />
-                <Route
-                  exact
+                <CheckModuleRoute
                   path='/guide/create'
-                  render={props => <GuideCreate {...props} />}
+                  component={GuideCreate}
                 />
-                <Route
-                  exact
+                <CheckModuleRoute
                   path='/guide/list'
-                  render={props => <GuideList {...props} />}
+                  component={GuideList}
                 />
-                <Route
-                  exact
+                <CheckModuleRoute
                   path='/guide/view/:id'
-                  render={props => <GuideView {...props} isReport={false} />}
+                  component={GuideView}
+                  isReport={false}
                 />
                 <Route
                   exact
@@ -116,25 +119,17 @@ class App extends Component {
                   path='/profile/security'
                   render={props => <ProfileSecurity {...props} />}
                 />
-                <Route
-                  exact
+                <CheckModuleRoute
                   path='/report/list'
-                  render={props => <ReportList {...props} />}
+                  component={ReportList}
                 />
-                <Route
-                  exact
+                <CheckModuleRoute
                   path='/report/view/:id'
-                  render={props => <ReportView {...props} />}
+                  component={ReportView}
                 />
-                <Route
-                  exact
+                <CheckModuleRoute
                   path='/resource/list'
-                  render={props => <ResourcesList {...props} />}
-                />
-                <Route
-                  exact
-                  path='/setting/group'
-                  render={props => <CompanyGroupSetup {...props} />}
+                  component={ResourcesList}
                 />
                 <Route
                   exact

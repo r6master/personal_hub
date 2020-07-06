@@ -4,7 +4,6 @@ import { Col, Row } from 'antd';
 import ResourceTable from '../ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
-import requireAuth from '../../utils/requireAuth';
 import styles from './ResourceList.module.css';
 
 class ResourceList extends Component {
@@ -57,4 +56,4 @@ class ResourceList extends Component {
   }
 }
 
-export default requireAuth(connect(null, { fetchResourceData, resetResourceData })(ResourceList));
+export default connect(null, { fetchResourceData, resetResourceData })(ResourceList);

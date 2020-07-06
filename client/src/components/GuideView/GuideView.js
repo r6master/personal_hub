@@ -9,7 +9,6 @@ import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from '../GuideSummary';
 import StepContainer from '../StepContainer';
-import requireAuth from '../../utils/requireAuth';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './GuideView.module.css';
@@ -289,7 +288,6 @@ function mapStateToProps({ current_user, guide }) {
 }
 
 export default compose(
-  requireAuth,
   connect(mapStateToProps, { fetchGuideData, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

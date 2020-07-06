@@ -29,9 +29,8 @@ export default ChildComponent => {
     }
   }
 
-  const mapStateToProps = ({ current_user, company_modules, selected_menu }) => {
+  const mapStateToProps = ({ company_modules, selected_menu }) => {
     return {
-      current_user,
       company_modules,
       selected_menu
     };
