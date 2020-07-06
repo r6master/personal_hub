@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Row, Col } from 'antd';
+import { Col, Result, Row } from 'antd';
 import GuideTable from '../GuideTable';
 import GuideDetailCard from '../GuideDetailCard';
 import { fetchGuideData, resetGuideData } from '../../actions';
@@ -12,6 +12,16 @@ class GuideList extends Component {
   }
 
   render() {
+    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(3)) {
+      return (
+        <Result
+          status='warning'
+          title='Access Denied'
+          subTitle='You do not have permission to view the guide list'
+        />
+      );
+    }
+
     return (
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
@@ -28,8 +38,9 @@ class GuideList extends Component {
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ current_user, guide }) {
   return {
+    current_user,
     guide
   };
 };

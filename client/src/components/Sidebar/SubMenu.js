@@ -23,7 +23,7 @@ class SubMenu extends Component {
           <Link to='/guide/my'>My Guide</Link>
         </Menu.Item>
         <Menu.Item key='/report/list'>
-          <Link to='/report/list'>Report List</Link>
+          <Link to='/report/list'>Report</Link>
         </Menu.Item>
       </Menu>
     );
@@ -33,7 +33,7 @@ class SubMenu extends Component {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/resource/list'>
-          <Link to='/resource/list'>Resource List</Link>
+          <Link to='/resource/list'>Resource</Link>
         </Menu.Item>
       </Menu>
     );

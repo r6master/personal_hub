@@ -1,7 +1,19 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Result } from 'antd';
 
 class Analytics extends Component {
   render() {
+    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(9)) {
+      return (
+        <Result
+          status='warning'
+          title='Access Denied'
+          subTitle='You do not have permission to view the analytics summary'
+        />
+      );
+    }
+
     return (
       <div>
         <h1>Analytics Coming Soon</h1>
@@ -10,4 +22,10 @@ class Analytics extends Component {
   }
 }
 
-export default Analytics;
+function mapStateToProps({ current_user }) {
+  return {
+    current_user
+  };
+};
+
+export default connect(mapStateToProps)(Analytics);

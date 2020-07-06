@@ -527,13 +527,22 @@ export const selectToolbar = type => ({
   payload: type
 });
 
-export const fetchReportList = () => async dispatch => {
+export const fetchReportList = is_system_admin => async dispatch => {
   dispatch({ type: types.FETCH_REPORT_LIST_REQUEST, payload: true });
-  try {
-    const request = await axios.get(`/api/report_by_user`, authorizeRequest());
-    dispatch({ type: types.FETCH_REPORT_LIST_SUCCESS, payload: request.data });
-  } catch (err) {
-    dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: err });
+  if (is_system_admin) {
+    try {
+      const request = await axios.get('/api/reports', authorizeRequest());
+      dispatch({ type: types.FETCH_REPORT_LIST_SUCCESS, payload: request.data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: err });
+    }
+  } else {
+    try {
+      const request = await axios.get('/api/report_by_user', authorizeRequest());
+      dispatch({ type: types.FETCH_REPORT_LIST_SUCCESS, payload: request.data });
+    } catch (err) {
+      dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: err });
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Col, Row } from 'antd';
+import { Col, Result, Row } from 'antd';
 import ResourceTable from '../ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
@@ -29,19 +29,30 @@ class ResourceList extends Component {
   }
 
   render() {
+    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(14)) {
+      return (
+        <Result
+          status='warning'
+          title='Access Denied'
+          subTitle='You do not have permission to view the resources'
+        />
+      );
+    }
+
     return (
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
           <ResourceTable
-            actions={[
-              {
+            actions={this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(15)
+              ? [{
                 icon: 'add',
                 iconProps: { color: 'primary' },
                 tooltip: 'Add resource',
                 isFreeAction: true,
                 onClick: this.onResourceModalOpen
-              }
-            ]}
+              }]
+              : null
+            }
             isVisible={this.state.isVisible}
             onResourceModalOpen={this.onResourceModalOpen}
             onResourceModalClose={this.onResourceModalClose}
@@ -56,4 +67,10 @@ class ResourceList extends Component {
   }
 }
 
-export default connect(null, { fetchResourceData, resetResourceData })(ResourceList);
+function mapStateToProps({ current_user }) {
+  return {
+    current_user
+  };
+};
+
+export default connect(mapStateToProps, { fetchResourceData, resetResourceData })(ResourceList);

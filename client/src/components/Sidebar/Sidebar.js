@@ -53,18 +53,21 @@ class Sidebar extends Component {
         <Menu.Item className={styles.ModuleIcon}>
           {this.renderModuleIcon()}
         </Menu.Item>
-        {BASIC_MENU.map(({ icon, id, title }) => (
-          <Menu.Item
-            className={styles.BottomMenu}
-            key={id}
-            onClick={() => {
-              this.props.openMenu(title);
-              this.props.toggleDimmer(true);
-            }}
-          >
-            <Icon type={icon} />
-          </Menu.Item>
-        ))}
+        {BASIC_MENU.map(({ icon, id, title }) => {
+          if (title === 'Setting' && !this.props.current_user.data.is_system_admin) return null;
+          return (
+            <Menu.Item
+              className={styles.BottomMenu}
+              key={id}
+              onClick={() => {
+                this.props.openMenu(title);
+                this.props.toggleDimmer(true);
+              }}
+            >
+              <Icon type={icon} />
+            </Menu.Item>
+          );
+        })}
         <Menu.Item
           className={styles.UserMenu}
           onClick={() => {

@@ -1,8 +1,15 @@
 import React from 'react';
+import { connect } from 'react-redux';
 import GuideView from '../GuideView';
 
-const ReportView = () => {
-  return <GuideView isReport={true} />;
+const ReportView = (props) => {
+  return <GuideView {...props} isReport={true} />;
 };
 
-export default ReportView;
+function mapStateToProps({ current_user }) {
+  return {
+    current_user
+  };
+};
+
+export default connect(mapStateToProps)(ReportView);

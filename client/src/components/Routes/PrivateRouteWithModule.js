@@ -5,16 +5,20 @@ import requireAuth from '../../utils/requireAuth';
 
 class PrivateRouteWithModule extends Component {
   render() {
-    const { component: Component, history, path, ...rest } = this.props;
+    const { component: Component, history, path } = this.props;
     const { data, is_fetching } = this.props.company_modules;
+
+    if (is_fetching === null) return null;
+    if (is_fetching === false && !data.find(({ name }) => name.toLowerCase() === this.props.selected_menu)) {
+      history.goBack();
+      return null;
+    }
 
     return (
       <Route
-        {...rest}
-        render={routeProps => is_fetching === false && data.find(({ name }) => name.toLowerCase() === this.props.selected_menu)
-          ? <Component {...routeProps} />
-          : history.goBack()
-        }
+        exact
+        path={path}
+        render={routeProps => <Component {...routeProps} />}
       />
     );
   }

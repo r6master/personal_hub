@@ -166,25 +166,27 @@ class ResourceDetailCard extends Component {
     return (
       <div>
         {!this.state.isModifying && (
+          <Button
+            icon='edit'
+            shape='circle'
+            size='small'
+            type='primary'
+            onClick={() => this.setState({ isModifying: true })}
+          />
+        )}
+        {(this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(16)) && (
           <>
+            <Divider type='vertical' />
             <Button
-              icon='edit'
+              ghost
+              icon='delete'
               shape='circle'
               size='small'
-              type='primary'
-              onClick={() => this.setState({ isModifying: true })}
+              type='danger'
+              onClick={() => this.setState({ deleteContentModalVisible: true })}
             />
-            <Divider type='vertical' />
           </>
         )}
-        <Button
-          ghost
-          icon='delete'
-          shape='circle'
-          size='small'
-          type='danger'
-          onClick={() => this.setState({ deleteContentModalVisible: true })}
-        />
       </div>
     );
   }
@@ -214,8 +216,9 @@ class ResourceDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ resource }) {
+function mapStateToProps({ current_user, resource }) {
   return {
+    current_user,
     resource
   };
 };

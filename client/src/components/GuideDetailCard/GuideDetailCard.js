@@ -36,19 +36,23 @@ class GuideDetailCard extends Component {
           type='primary'
           onClick={this.props.onViewClick}
         />
-        {this.props.current_user.data.id === this.props.guide.data.creator_id && (
-          <>
-            <Divider type='vertical' />
-            <Button
-              ghost
-              icon='delete'
-              shape='circle'
-              size='small'
-              type='danger'
-              onClick={() => this.setState({ deleteGuideModalVisible: true })}
-            />
-          </>
-        )}
+        {(this.props.current_user.data.is_system_admin
+          || this.props.current_user.data.id === this.props.guide.data.creator_id
+          || this.props.current_user.data.permissions.includes(5)
+          || this.props.current_user.data.permissions.includes(8))
+          && (
+            <>
+              <Divider type='vertical' />
+              <Button
+                ghost
+                icon='delete'
+                shape='circle'
+                size='small'
+                type='danger'
+                onClick={() => this.setState({ deleteGuideModalVisible: true })}
+              />
+            </>
+          )}
       </div>
     );
   }

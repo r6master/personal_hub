@@ -520,12 +520,20 @@ const query = {
     WHERE TA.task_id = $1
     ORDER BY sequence
   `, [task_id]),
-  get_reports_list: (guide_id, creator_id) => pool.query(`
+  get_reports_list: () => pool.query(`
     SELECT
-      id, time_start, time_finish, time_finish-time_start as duration
+    GD.id AS guide_id,
+    GD.title,
+    US.first_name, US.last_name,
+    RP.id AS report_id, RP.time_start, RP.time_finish, RP.time_finish-RP.time_start as duration
     FROM report AS RP
-    WHERE RP.guide_id = $1 AND RP.creator_id = $2
-  `, [guide_id, creator_id]),
+    JOIN guide AS GD
+      ON RP.guide_id = GD.id
+    JOIN guide_assign AS GA
+      ON RP.creator_id = GA.receiver_id
+    JOIN users AS US
+      ON GA.creator_id = US.id
+  `),
   get_reports_list_by_user: user_id => pool.query(`
     SELECT
     GD.id AS guide_id,

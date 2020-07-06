@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Row, Col } from 'antd';
+import { Col, Result, Row } from 'antd';
 import DataTable from '../DataTable';
 import GuideDetailCard from '../GuideDetailCard';
 import { fetchGuideData, fetchReportList, resetGuideData } from '../../actions';
@@ -25,16 +25,19 @@ const columns = [
     title: 'Duration',
     field: 'duration',
     render: ({ duration }) => {
-      const key = Object.keys(duration)[0];
-      const value = Object.values(duration)[0];
-      return <span>{value} {key}</span>;
+      if (duration) {
+        const key = Object.keys(duration)[0];
+        const value = Object.values(duration)[0];
+        return <span>{value} {key}</span>;
+      }
     }
   }
 ];
 
 class ReportList extends Component {
   componentDidMount() {
-    this.props.fetchReportList();
+    const { is_system_admin } = this.props.current_user.data;
+    is_system_admin ? this.props.fetchReportList(true) : this.props.fetchReportList();
   }
 
   componentWillUnmount() {
@@ -42,6 +45,16 @@ class ReportList extends Component {
   }
 
   render() {
+    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(6)) {
+      return (
+        <Result
+          status='warning'
+          title='Access Denied'
+          subTitle='You do not have permission to view the report list'
+        />
+      );
+    }
+
     return (
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
@@ -60,8 +73,9 @@ class ReportList extends Component {
   }
 }
 
-function mapStateToProps({ guide, reports }) {
+function mapStateToProps({ current_user, guide, reports }) {
   return {
+    current_user,
     guide,
     reports
   };

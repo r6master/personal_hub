@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { Button, Result } from 'antd';
+import { Result } from 'antd';
 
 export default ChildComponent => {
   class ComposedComponent extends Component {
@@ -18,18 +18,9 @@ export default ChildComponent => {
 
       return (
         <Result
-          status='error'
-          subTitle='You are not authorized to access this page.'
+          status='info'
+          subTitle='You do not have permission to view this page'
           title='Access Denied'
-          extra={
-            <Button
-              type='primary'
-              icon='arrow-left'
-              onClick={() => this.props.history.goBack()}
-            >
-              Go Back
-            </Button>
-          }
         />
       );
     }

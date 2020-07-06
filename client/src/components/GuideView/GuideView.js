@@ -29,6 +29,7 @@ class GuideView extends Component {
   }
 
   async componentDidMount() {
+    console.log(this.props)
     this.setState({ isFetching: true });
     const currentGuide = await this.props.fetchGuideData(this.props.match.params.id);
 
@@ -207,11 +208,12 @@ class GuideView extends Component {
   }
 
   render() {
+    const { is_system_admin, permissions } = this.props.current_user.data;
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching guide data...' />;
     }
 
-    if (this.state.guideNotFound) {
+    if (this.state.guideNotFound || (!is_system_admin && !permissions.includes(3))) {
       return (
         <Result
           status='error'
@@ -234,7 +236,12 @@ class GuideView extends Component {
       <>
         <div className={styles.BreadcrumbContainer}>
           <Breadcrumb>
-            <Breadcrumb.Item><Link to='/guide/list'><Icon type='arrow-left' /> Guide List</Link></Breadcrumb.Item>
+            <Breadcrumb.Item>
+              {this.props.isReport
+                ? <Link to='/report/list'><Icon type='arrow-left' /> Report List</Link>
+                : <Link to='/guide/list'><Icon type='arrow-left' /> Guide List</Link>
+              }
+            </Breadcrumb.Item>
             <Breadcrumb.Item>{this.props.guide.data.title}</Breadcrumb.Item>
           </Breadcrumb>
         </div>
@@ -248,7 +255,11 @@ class GuideView extends Component {
             <Menu.Item key='summary'>Summary</Menu.Item>
             {this.props.guide.data.type === 'PROCEDURE' && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
           </Menu>
-          {(!this.state.isModifying && !this.props.isReport) && (this.props.current_user.data.id === this.props.guide.data.creator_id) && this.renderModifyBtn()}
+          {
+            (!this.state.isModifying && !this.props.isReport)
+            && (this.props.current_user.data.is_system_admin || this.props.current_user.data.id === this.props.guide.data.creator_id)
+            && this.renderModifyBtn()
+          }
           {this.state.isModifying && (
             <>
               <Button
