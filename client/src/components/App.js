@@ -5,7 +5,7 @@ import { Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
-import { fetchCurrentUserData } from '../actions';
+import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
 const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyGroupSetup = lazy(() => import('./CompanyGroupSetup'));
@@ -29,8 +29,9 @@ const UserAssign = lazy(() => import('./UserAssign'));
 const UserList = lazy(() => import('./UserList'));
 
 class App extends Component {
-  componentDidMount() {
-    this.props.fetchCurrentUserData();
+  async componentDidMount() {
+    await this.props.fetchCurrentUserData();
+    await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
   };
 
   render() {
@@ -178,4 +179,4 @@ function mapStateToProps({ current_user, selected_menu }) {
   };
 };
 
-export default connect(mapStateToProps, { fetchCurrentUserData })(App);
+export default connect(mapStateToProps, { fetchCurrentUserData, fetchCompanyModules })(App);

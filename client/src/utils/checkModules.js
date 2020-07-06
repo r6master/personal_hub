@@ -13,14 +13,14 @@ export default ChildComponent => {
     }
 
     redirectUser() {
-      const { data, is_fetching } = this.props.modules;
+      const { data, is_fetching } = this.props.company_modules;
 
       if (is_fetching === null) {
         return null;
       }
 
-      if (is_fetching === false && data.find(({ name }) => name === this.props.selected_menu) === undefined) {
-        return this.props.history.push('/');
+      if (is_fetching === false && data.find(({ name }) => name.toLowerCase() === this.props.selected_menu) === undefined) {
+        return this.props.history.push('/company/list');
       }
     }
 
@@ -29,10 +29,10 @@ export default ChildComponent => {
     }
   }
 
-  const mapStateToProps = ({ current_user, modules, selected_menu }) => {
+  const mapStateToProps = ({ current_user, company_modules, selected_menu }) => {
     return {
       current_user,
-      modules,
+      company_modules,
       selected_menu
     };
   }
