@@ -118,9 +118,9 @@ class PermissionList extends Component {
     const { is_system_admin } = this.props.current_user.data;
     const COLUMNS = [
       { title: 'ROLE', dataIndex: 'role_name', key: 'role_id', fixed: 'left' },
-      ...this.props.permissions.data.map(({ id, name }) => ({
+      ...this.props.permissions.data.map(({ id, name }, index) => ({
         title: name,
-        key: id,
+        key: index,
         dataIndex: 'permissions',
         render: (permissions, { role_id }) => (
           <Checkbox

@@ -9,7 +9,7 @@ const pool = new Pool({
 });
 
 const query = {
-  get_user_by_value: (key, value) => pool.query(`SELECT id, email, password, first_name, last_name, title, telephone, profile_url, is_email_auth, is_support_remote, is_system_admin, company_id FROM users WHERE ${key} = $1`, [value]),
+  get_user_by_value: (key, value) => pool.query(`SELECT id, first_name, last_name, email, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin FROM users WHERE ${key} = $1`, [value]),
   get_company_id_by_domain: domain => pool.query('SELECT company_id FROM company_domain WHERE domain = $1 LIMIT 1', [domain]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   update_user_info: (id, title, telephone) => pool.query('UPDATE users SET title = $2, telephone = $3 WHERE id = $1', [id, title, telephone]),
@@ -63,89 +63,84 @@ const query = {
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
   get_resource_list: (domain, id) => pool.query(`
     SELECT 
-      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type
+      RS.id, RS.title, RS.description, 
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
-    LEFT OUTER JOIN company AS CP
-      ON RS.company_id = CP.id
-    LEFT OUTER JOIN company_domain AS CD
-      ON RS.company_id = CD.company_id
     JOIN users AS US
-      ON RS.updator_id = US.id
+        ON RS.updator_id = US.id
     WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND CD.domain = $1)
+      OR (RS.privacy_level = 2 AND RS.company_id = $1)
       OR (RS.privacy_level = 3 AND 
-        RS.id IN (
-          SELECT
-            distinct(guide_id)
-          FROM guide_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
+            RS.id IN (
+              SELECT
+                distinct(guide_id)
+              FROM guide_group
+              WHERE group_id IN (
+                SELECT group_id 
+                FROM user_group_role
+                WHERE user_id = $2
+                )
+              )
             )
-          )
-        )
       )
     ORDER BY RS.title, RS.type
   `, [domain, id]),
-  get_resource_list_by_type: (domain, id, type) => pool.query(`
+  get_resource_list_by_type: (company_id, id, type) => pool.query(`
     SELECT 
-      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type
+      RS.id, RS.title, RS.description, 
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
-    LEFT OUTER JOIN company AS CP
-      ON RS.company_id = CP.id
-    LEFT OUTER JOIN company_domain AS CD
-      ON RS.company_id = CD.company_id  
     JOIN users AS US
-      ON RS.updator_id = US.id
-    JOIN privacy_level AS PL
-      ON RS.privacy_level = PL.id  
+        ON RS.updator_id = US.id
     WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND CD.domain = $1)
+      OR (RS.privacy_level = 2 AND RS.company_id = $1)
       OR (RS.privacy_level = 3 AND 
-        RS.id IN (
-          SELECT
-            distinct(guide_id)
-          FROM guide_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
+            RS.id IN (
+              SELECT
+                distinct(guide_id)
+              FROM guide_group
+              WHERE group_id IN (
+                SELECT group_id 
+                FROM user_group_role
+                WHERE user_id = $2
+                )
+              )
             )
-          )
-        )
       )
       AND RS.type = $3
     ORDER BY RS.title, RS.type
-  `, [domain, id, type]),
-  get_resource_data: (domain, user_id, resource_id) => pool.query(`
+  `, [company_id, id, type]),
+  get_resource_data: (company_id, user_id, resource_id) => pool.query(`
     SELECT 
-      RS.id, RS.title, RS.description, RS.url, US.last_name, US.first_name, RS.time_updated, RS.type, RS.privacy_level
+      RS.id, RS.title, RS.description, RS.privacy_level,
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
-    LEFT OUTER JOIN company AS CP
-      ON RS.company_id = CP.id
-    LEFT OUTER JOIN company_domain AS CD
-      ON RS.company_id = CD.company_id  
     JOIN users AS US
-      ON RS.updator_id = US.id
+        ON RS.updator_id = US.id
     WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND CD.domain = $1)
+      OR (RS.privacy_level = 2 AND RS.company_id = $1)
       OR (RS.privacy_level = 3 AND 
-        RS.id IN (
-          SELECT
-            distinct(guide_id)
-          FROM guide_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
+            RS.id IN (
+              SELECT
+                distinct(guide_id)
+              FROM guide_group
+              WHERE group_id IN (
+                SELECT group_id 
+                FROM user_group_role
+                WHERE user_id = $2
+                )
+              )
             )
-          )
-        )
       )
       AND RS.id = $3
     ORDER BY RS.title, RS.type
-  `, [domain, user_id, resource_id]),
+  `, [company_id, user_id, resource_id]),
   save_scenario_data: (id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) => pool.query(`
     INSERT INTO scenario (id, type, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) 
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
@@ -258,12 +253,12 @@ const query = {
   create_step: (guide_id, title, description, sequence, expected_time) => pool.query('INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [guide_id, title, description, sequence, expected_time]),
   create_task: (step_id, type, title, description, sequence, is_mandatory) => pool.query('INSERT INTO task (step_id, type, title, description, sequence, is_mandatory) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [step_id, type, title, description, sequence, is_mandatory]),
   create_task_action: (task_id, title, description, sequence) => pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [task_id, title, description, sequence]),
-  create_resource: (company_id, description, title, privacy_level, time_updated, type, updator_id, url) => pool.query('INSERT INTO resource (company_id, description, title, privacy_level, time_updated, type, updator_id, url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [company_id, description, title, privacy_level, time_updated, type, updator_id, url]),
-  create_guide_attach: (guide_id, resource_id, title) => pool.query('INSERT INTO guide_attach (guide_id, resource_id, title) VALUES ($1, $2, $3)', [guide_id, resource_id, title]),
-  create_step_attach: (step_id, resource_id, title, guide_id) => pool.query('INSERT INTO step_attach (step_id, resource_id, title, guide_id) VALUES ($1, $2, $3, $4)', [step_id, resource_id, title, guide_id]),
-  create_task_attach: (task_id, resource_id, title, guide_id) => pool.query('INSERT INTO task_attach (task_id, resource_id, title, guide_id) VALUES ($1, $2, $3, $4)', [task_id, resource_id, title, guide_id]),
+  create_resource: ({ updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name }) => pool.query('INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,$11) RETURNING *', [updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name]),
+  create_guide_attach: (guide_id, attached_resource_id, title) => pool.query('INSERT INTO guide_attach (guide_id, attached_resource_id, title) VALUES ($1, $2, $3)', [guide_id, attached_resource_id, title]),
+  create_step_attach: (step_id, attached_resource_id, title, attached_guide_id) => pool.query('INSERT INTO step_attach (step_id, attached_resource_id, title, attached_guide_id) VALUES ($1, $2, $3, $4)', [step_id, attached_resource_id, title, attached_guide_id]),
+  create_task_attach: (task_id, attached_resource_id, title, attached_guide_id) => pool.query('INSERT INTO task_attach (task_id, attached_resource_id, title, attached_guide_id) VALUES ($1, $2, $3, $4)', [task_id, attached_resource_id, title, attached_guide_id]),
   create_warning: (guide_id, description) => pool.query('INSERT INTO warning (guide_id, description) VALUES ($1, $2) RETURNING *', [guide_id, description]),
-  create_warning_attach: (warning_id, resource_id, title) => pool.query('INSERT INTO warning_attach (warning_id, resource_id, title) VALUES ($1, $2, $3)', [warning_id, resource_id, title]),
+  create_warning_attach: (warning_id, attached_resource_id, title) => pool.query('INSERT INTO warning_attach (warning_id, attached_resource_id, title) VALUES ($1, $2, $3)', [warning_id, attached_resource_id, title]),
   delete_guide: id => pool.query('DELETE FROM guide WHERE id = $1', [id]),
   delete_guide_attach: id => pool.query('DELETE FROM guide_attach WHERE guide_id = $1', [id]),
   delete_warning_attach: id => pool.query('DELETE FROM warning_attach WHERE warning_id = $1', [id]),
@@ -271,9 +266,12 @@ const query = {
   modify_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, id }) => pool.query('UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, time_created = $5, is_assignable = $6, company_id = $7, privacy_level = $8 WHERE id = $9', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, id]),
   modify_warning: (guide_id, description) => pool.query('UPDATE warning SET description = $2 WHERE guide_id = $1', [guide_id, description]),
   get_tool_type: () => pool.query(`
-    SELECT tool_type.id, tool_type.title, RS.id AS resource_id, RS.url AS resource_url FROM tool_type 
+    SELECT 
+      TT.id, TT.title, 
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url
+    FROM tool_type AS TT
     LEFT OUTER JOIN resource AS RS ON RS.id = resource_id
-    ORDER BY tool_type.id
+    ORDER BY TT.id
   `),
   get_tools: () => pool.query('SELECT * FROM tool'),
   create_guide_tool: (guide_id, tool_id, title) => pool.query('INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)', [guide_id, tool_id, title]),
@@ -287,24 +285,20 @@ const query = {
         ON UG.role_id = RL.id
     WHERE US.id = $1
   `, [id]),
-  get_guides_list: (domain, id) => pool.query(`
+  get_guides_list: (company_id, id) => pool.query(`
     SELECT 
       GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
-      GH.version, GH.time_updated
+      GH.version, GH.time_updated, GD.thumbnail_url
     FROM guide AS GD
-    JOIN company AS CP
-      ON GD.company_id = CP.id
-    JOIN company_domain AS CD
-      ON GD.company_id = CD.company_id  
     JOIN users AS US
       ON GD.creator_id = US.id
-    LEFT OUTER JOIN guide_history AS GH
+    LEFT OUTER JOIN guide_history AS GH	
       ON GD.id = GH.guide_id
     LEFT OUTER JOIN guide_history AS GH2
       ON GD.id = GH2.guide_id
       AND GH.time_updated < GH2.time_updated
     WHERE (GD.privacy_level = 1
-      OR (GD.privacy_level = 2 AND CD.domain = $1)
+      OR (GD.privacy_level = 2 AND GD.company_id = $1)
       OR (GD.privacy_level = 3 AND 
         GD.id IN (
           SELECT
@@ -320,7 +314,15 @@ const query = {
       )
       AND GH2.id IS NULL
     ORDER BY GD.id
-  `, [domain, id]),
+  `, [company_id, id]),
+  get_ar_guide_uuid: guide_id => pool.query(`
+    SELECT 
+    RS.uuid, 0 AS attach_option
+    FROM guide_attach AS GA
+    JOIN resource AS RS
+      ON GA.attached_resource_id = RS.id
+    WHERE GA.guide_id = $1
+  `, [guide_id]),
   get_my_guides_list: user_id => pool.query(`
     SELECT 
       GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
@@ -422,48 +424,47 @@ const query = {
 `, [guide_id, user_id]),
   get_guide_attach: guide_id => pool.query(`
     SELECT 
-    GD.id AS guide_id,
-    ATT.title,
-    RS.type, RS.url, RS.id AS resource_id, RS.thumbnail_url
-    FROM guide AS GD
-    LEFT OUTER JOIN guide_attach AS ATT
-      ON GD.id = ATT.guide_id
+      ATT.guide_id AS guide_id,
+      ATT.title, 
+      RS.type, RS.id AS resource_id,
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url
+    FROM guide_attach AS ATT
     LEFT OUTER JOIN resource AS RS
-      ON ATT.resource_id = RS.id
-    WHERE GD.id = $1 AND url IS NOT NULL
+      ON ATT.attached_resource_id = RS.id
+    WHERE ATT.guide_id = $1
   `, [guide_id]),
   get_warning: guide_id => pool.query('SELECT guide_id, id, description FROM warning WHERE guide_id = $1', [guide_id]),
   get_warning_attach: guide_id => pool.query(`
     SELECT 
-    GD.id AS guide_id,
-    ATT.title,
-    RS.type, RS.id AS resource_id, RS.url, RS.thumbnail_url
-    FROM guide AS GD
-    LEFT OUTER JOIN warning AS WN
-      ON GD.id = WN.guide_id
-    LEFT OUTER JOIN warning_attach AS ATT
+      WN.guide_id AS guide_id,
+      ATT.title, 
+      RS.type, RS.id AS resource_id,
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url
+    FROM warning AS WN
+    JOIN warning_attach AS ATT
       ON WN.id = ATT.warning_id
     LEFT OUTER JOIN resource AS RS
-      ON ATT.resource_id = RS.id
-    WHERE GD.id = $1 AND url IS NOT NULL
+      ON ATT.attached_resource_id = RS.id
+    WHERE WN.guide_id = $1
   `, [guide_id]),
   get_guide_tool: guide_id => pool.query(`
     SELECT 
-    GD.id AS guide_id,
-    CASE WHEN GT.title IS NOT NULL THEN GT.title ELSE TL.title END AS title,
-    GT.tool_id,
-    RS.url AS resource_url,
-    TT.title AS tool_type
-    FROM guide AS GD
-    LEFT OUTER JOIN guide_tool GT
-      ON GD.id = GT.guide_id
+      GT.guide_id AS guide_id,
+      CASE WHEN GT.title IS NOT NULL THEN GT.title ELSE TL.title END AS title,
+      RS.type, RS.id AS resource_id,
+      TL.id AS tool_id,
+	    TT.title AS tool_type,
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url
+    FROM guide_tool GT
     LEFT OUTER JOIN tool AS TL
       ON GT.tool_id = TL.id
     LEFT OUTER JOIN tool_type AS TT
-      ON TT.id = TL.type_id  
+      ON TL.type_id = TT.id  
     LEFT OUTER JOIN resource AS RS
       ON TL.resource_id = RS.id
-    WHERE GD.id = $1 AND GT.title IS NOT NULL
+    WHERE GT.guide_id = $1
   `, [guide_id]),
   get_steps_and_tasks: guide_id => pool.query(`
     SELECT 
@@ -479,36 +480,50 @@ const query = {
     ORDER BY ST.sequence, TK.sequence
   `, [guide_id]),
   get_step_attach: step_id => pool.query(`
-    SELECT 
-    ATT.step_id,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN 'procedure' ELSE RS.type END AS type,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN ATT.guide_id ELSE ATT.guide_id END AS guide_id,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN GD.title ELSE RS.title END AS title,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN 'icon/model.png' ELSE RS.url END AS url,
-    CASE WHEN ATT.guide_id IS NULL THEN RS.id END AS resource_id,
-    RS.description, RS.thumbnail_url
-    FROM step_attach AS ATT
+    SELECT SA.id, SA.step_id, 
+      CASE WHEN SA.title IS NULL THEN
+        CASE WHEN SA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
+      ELSE SA.title END AS title,
+      RS.type,
+      SA.attached_resource_id AS resource_id, 
+      SA.attached_guide_id AS guide_id, SA.attach_option AS step_index,
+      
+      CASE WHEN SA.attached_resource_id IS NOT NULL THEN
+        CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) ELSE NULL END AS url,
+      
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN
+        CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name)
+        WHEN GD.thumbnail_url IS NOT NULL THEN GD.thumbnail_url
+      END AS thumbnail_url
+    FROM step_attach AS SA
     LEFT OUTER JOIN resource AS RS
-      ON ATT.resource_id = RS.id
+      ON SA.attached_resource_id = RS.id
     LEFT OUTER JOIN guide AS GD
-	    ON ATT.guide_id = GD.id
-    WHERE ATT.step_id = $1
+      ON SA.attached_guide_id = GD.id
+    WHERE SA.step_id = $1
   `, [step_id]),
   get_task_attach: task_id => pool.query(`
-    SELECT 
-    ATT.task_id,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN 'procedure' ELSE RS.type END AS type,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN ATT.guide_id ELSE ATT.guide_id END AS guide_id,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN GD.title ELSE RS.title END AS title,
-    CASE WHEN ATT.guide_id IS NOT NULL THEN 'icon/model.png' ELSE RS.url END AS url,
-	  CASE WHEN ATT.guide_id IS NULL THEN RS.id END AS resource_id,
-    RS.description, RS.thumbnail_url
-    FROM task_attach AS ATT
+    SELECT TA.id, TA.task_id, 
+      CASE WHEN TA.title IS NULL THEN
+        CASE WHEN TA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
+      ELSE TA.title END AS title,
+      RS.type,
+      TA.attached_resource_id AS resource_id, 
+      TA.attached_guide_id AS guide_id, TA.attach_option AS step_index,
+      
+      CASE WHEN TA.attached_resource_id IS NOT NULL THEN
+        CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) ELSE NULL END AS url,
+      
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN
+        CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name)
+        WHEN GD.thumbnail_url IS NOT NULL THEN GD.thumbnail_url
+      END AS thumbnail_url
+    FROM task_attach AS TA
     LEFT OUTER JOIN resource AS RS
-      ON ATT.resource_id = RS.id
+      ON TA.attached_resource_id = RS.id
     LEFT OUTER JOIN guide AS GD
-	    ON ATT.guide_id = GD.id
-    WHERE ATT.task_id = $1;
+      ON TA.attached_guide_id = GD.id
+    WHERE TA.task_id = $1
   `, [task_id]),
   get_task_action: task_id => pool.query(`
     SELECT 

@@ -47,7 +47,7 @@ class CompanyDetailCard extends Component {
     const request = await axios.put('/api/company_logo', { id, blob, logo_url, name: file[0].name, type: file[0].type }, authorizeRequest());
     await this.props.changeCompanyLogoUrl(request.data);
     this.setState({ isModifying: false });
-    return message.success(`Your company's logo has been successfully updated`);
+    return message.success('Company logo has been successfully updated');
   }
 
   handleFormSubmit(e) {

@@ -1,7 +1,20 @@
 const query = require('../query');
 const get_file_type = require('./get_file_type');
 
-module.exports = async (company_id, description, name, privacy_level, time_updated, type, updator_id, path_to_file) => {
+module.exports = async ({ updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name }) => {
   const file_type = get_file_type(type);
-  return await query.create_resource(company_id, description, name, privacy_level, time_updated, file_type, updator_id, path_to_file);
+  const data = {
+    updator_id,
+    time_updated,
+    title,
+    description,
+    company_id,
+    privacy_level,
+    folder,
+    uuid,
+    file_name,
+    thumbnail_name,
+    type: file_type
+  };
+  return await query.create_resource(data);
 };

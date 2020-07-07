@@ -6,8 +6,7 @@ const create_attach = require('../utils/create_attach');
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     try {
-      const domain = req.user.email.split('@')[1];
-      const guides_list = await query.get_guides_list(domain, req.user.id);
+      const guides_list = await query.get_guides_list(req.user.company_id, req.user.id);
       const merged_guide = guides_list.rows.reduce((acc, curr) => {
         const removed = acc.filter(({ id }) => id !== curr.id);
         return [...removed, curr];
@@ -95,7 +94,7 @@ module.exports = app => {
             guide_id: tool.guide_id,
             title: tool.title,
             type: tool.tool_type ? tool.tool_type : 'Etc',
-            url: tool.resource_url ? tool.resource_url : 'image/etc/etc.png'
+            url: tool.url
           }
         )),
         warning: {
@@ -178,6 +177,15 @@ module.exports = app => {
     try {
       await query.delete_guide(id);
       return res.status(200).send({ message: 'Guide successfully deleted' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/ar_guide_info', AUTHENTICATE, async (req, res) => {
+    try {
+      const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
+      return res.status(200).send(ar_guide_data.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
     }

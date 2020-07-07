@@ -59,9 +59,9 @@ class GuideSummary extends Component {
   }
 
   renderTools() {
-    return this.props.tools.data.map(({ id, title, tools }) => (
+    return this.props.tools.data.map(({ id, title, tools, url }) => (
       <OptGroup key={id} label={title}>
-        {tools.map(({ id, url, title, type }) => (
+        {tools.map(({ id, title, type }) => (
           <Option
             key={title}
             tooltype={type}

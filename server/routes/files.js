@@ -263,11 +263,10 @@ module.exports = app => {
 
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     const { type } = req.query;
-    const { email, id } = req.user;
+    const { company_id, id } = req.user;
 
     try {
-      const domain = email.split('@')[1];
-      const resource_list = type ? await query.get_resource_list_by_type(domain, id, type) : await query.get_resource_list(domain, id);
+      const resource_list = type ? await query.get_resource_list_by_type(company_id, id, type) : await query.get_resource_list(company_id, id);
       const merged_resource = resource_list.rows.reduce((acc, curr) => {
         const removed = acc.filter(({ id }) => id !== curr.id);
         return [...removed, curr];
@@ -280,8 +279,7 @@ module.exports = app => {
 
   app.get('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
-      const domain = req.user.email.split('@')[1];
-      const resource_data = await query.get_resource_data(domain, req.user.id, req.query.id);
+      const resource_data = await query.get_resource_data(req.user.company_id, req.user.id, req.query.id);
       return res.status(200).send(resource_data.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
@@ -325,10 +323,24 @@ module.exports = app => {
   });
 
   app.post('/api/add_resource', AUTHENTICATE, async (req, res) => {
-    const { company_id, description, name, privacy_level, time_updated, title, type, updator_id, url } = req.body;
+    const { company_id, description, name, privacy_level, time_updated, thumbnail_name, title, type, updator_id, url } = req.body;
     try {
-      const path_to_file = create_file(name, url, type);
-      const new_resource_data = await create_resource(company_id, description, title, privacy_level, time_updated, type, updator_id, path_to_file);
+      const new_file = create_file(name, url, type);
+      const { file_name, folder, uuid } = new_file;
+      const data = {
+        updator_id,
+        time_updated,
+        type,
+        title,
+        description,
+        company_id,
+        privacy_level,
+        folder,
+        uuid,
+        file_name,
+        thumbnail_name
+      };
+      const new_resource_data = await create_resource(data);
       const file_type = new_resource_data.rows[0].type;
       return res.status(201).send({ file_type, message: 'Resource has been added successfully' });
     } catch (err) {

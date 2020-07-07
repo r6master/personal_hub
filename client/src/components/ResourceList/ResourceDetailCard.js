@@ -86,11 +86,13 @@ class ResourceDetailCard extends Component {
 
     return (
       <>
-        <Preview
-          type={data.type}
-          url={data.url}
-          width='15em'
-        />
+        {data.type !== 'pdf' && (
+          <Preview
+            type={data.type}
+            url={data.url}
+            width='15em'
+          />
+        )}
         <Form onSubmit={this.onFormSubmit}>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {

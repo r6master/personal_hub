@@ -19,7 +19,9 @@ module.exports = app => {
     try {
       const { id, blob, name, type, profile_url } = req.body;
 
-      const new_profile_url = create_file(name, blob, type);
+      const new_file = create_file(name, blob, type);
+      const { file_name, folder, uuid } = new_file;
+      const new_profile_url = `${folder}/${uuid}/${file_name}`;
 
       if (profile_url) {
         const folder = `${profile_url.split('/')[0]}/${profile_url.split('/')[1]}`;

@@ -29,7 +29,6 @@ class GuideView extends Component {
   }
 
   async componentDidMount() {
-    console.log(this.props)
     this.setState({ isFetching: true });
     const currentGuide = await this.props.fetchGuideData(this.props.match.params.id);
 

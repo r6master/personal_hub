@@ -14,7 +14,7 @@ class Attach extends Component {
   }
 
   componentDidMount() {
-    if (this.props.url) {
+    if (this.props.url && this.props.type) {
       const src = this.props.url.includes('data:') ? this.props.url : `/${this.props.url}`;
       const type = fileType => {
         if (fileType.includes('image')) return 'image';

@@ -69,7 +69,7 @@ class AddResourceModal extends Component {
           message.success('Resource has been added');
         } catch (error) {
           message.error('Something went wrong! Resource could not be added');
-          this.props.onCancel();
+          this.props.onResourceModalClose();
         }
 
         this.setState({ attach: [], isSubmitting: false });

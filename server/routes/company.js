@@ -80,8 +80,10 @@ module.exports = app => {
         return res.status(200).send({ message: 'Company already exists' });
       }
       if (blob) {
-        const logo_url = create_file(name, blob, type);
-        new_company = await query.create_company(company_name, description, logo_url);
+        const new_file = create_file(name, blob, type);
+        const { file_name, folder, uuid } = new_file;
+        const url = `${folder}/${uuid}/${file_name}`;
+        new_company = await query.create_company(company_name, description, url);
       } else {
         new_company = await query.create_company(company_name, description);
       }
@@ -122,7 +124,9 @@ module.exports = app => {
     try {
       const { id, blob, name, type, logo_url } = req.body;
 
-      const new_logo_url = create_file(name, blob, type);
+      const new_file = create_file(name, blob, type);
+      const { file_name, folder, uuid } = new_file;
+      const new_logo_url = `${folder}/${uuid}/${file_name}`;
 
       if (logo_url) {
         const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;

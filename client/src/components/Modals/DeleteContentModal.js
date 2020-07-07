@@ -27,11 +27,13 @@ class DeleteContentModal extends Component {
           onCancel={onCancel}
         >
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this resource?</p>
-          <Preview
-            type={data.type}
-            url={data.url}
-            width='20em'
-          />
+          {data.type !== 'pdf' && (
+            <Preview
+              type={data.type}
+              url={data.url}
+              width='20em'
+            />
+          )}
           <p>Title: {data.title}</p>
           <p>Description: {data.description || 'N/A'}</p>
           <p>Type: {data.type}</p>
