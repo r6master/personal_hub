@@ -46,14 +46,15 @@ class LoginForm extends Component {
           if (data.is_email_auth) {
             localStorage.setItem('token', data.token);
             window.location.href = '/';
+          } else {
+            this.setState({
+              isModalVisible: true,
+              isSubmitting: false,
+              unVerifiedUser: data.first_name,
+              unVerifiedEmail: data.email
+            });
           }
 
-          this.setState({
-            isModalVisible: true,
-            isSubmitting: false,
-            unVerifiedUser: data.first_name,
-            unVerifiedEmail: data.email
-          });
         } catch (err) {
           const errorMsg = err.response.data;
 
