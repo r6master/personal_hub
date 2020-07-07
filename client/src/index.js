@@ -13,7 +13,7 @@ const savedMenu = localStorage.getItem('__MENU__') || 'guide';
 
 const store = createStore(
   rootReducer,
-  { selected_menu: savedMenu },
+  { selected_module: savedMenu },
   composeEnhancer(applyMiddleware(reduxThunk))
 );
 

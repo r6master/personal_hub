@@ -19,7 +19,7 @@ export default ChildComponent => {
         return null;
       }
 
-      if (is_fetching === false && data.find(({ name }) => name.toLowerCase() === this.props.selected_menu) === undefined) {
+      if (is_fetching === false && data.find(({ name }) => name.toLowerCase() === this.props.selected_module) === undefined) {
         return this.props.history.push('/company/list');
       }
     }
@@ -29,10 +29,10 @@ export default ChildComponent => {
     }
   }
 
-  const mapStateToProps = ({ company_modules, selected_menu }) => {
+  const mapStateToProps = ({ company_modules, selected_module }) => {
     return {
       company_modules,
-      selected_menu
+      selected_module
     };
   }
 

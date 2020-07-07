@@ -20,7 +20,7 @@ import reportsReducer from './reports_reducer';
 import resourcesReducer from './resources_reducer';
 import resourceReducer from './resource_reducer';
 import rolePermissionsReducer from './role_permissions_reducer';
-import selectedMenuReducer from './selected_menu_reducer';
+import selectedModuleReducer from './selected_menu_reducer';
 import selectedStepReducer from './selected_step_reducer';
 import selectedTaskReducer from './selected_task_reducer';
 import selectedToolbarReducer from './selected_toolbar_reducer';
@@ -50,7 +50,7 @@ const rootReducer = combineReducers({
   resource: resourceReducer,
   resources: resourcesReducer,
   role_permissions: rolePermissionsReducer,
-  selected_menu: selectedMenuReducer,
+  selected_module: selectedModuleReducer,
   selected_step: selectedStepReducer,
   selected_task: selectedTaskReducer,
   selected_toolbar: selectedToolbarReducer,

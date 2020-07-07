@@ -63,7 +63,7 @@ class ModuleList extends Component {
       <Table
         className={styles.Table}
         columns={COLUMNS}
-        dataSource={this.props.modules.data}
+        dataSource={this.props.modules.data.filter(({ name }) => name !== 'Setting')}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
           spinning: this.props.company_modules.is_fetching || this.props.modules.is_fetching

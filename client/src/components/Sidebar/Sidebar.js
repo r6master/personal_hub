@@ -6,7 +6,7 @@ import { FaChartLine, FaRegBuilding } from 'react-icons/fa';
 import { FiPackage, FiUser } from 'react-icons/fi';
 import { GrGroup, GrTasks } from 'react-icons/gr';
 import { Avatar, Icon, Layout, Menu } from 'antd';
-import { selectMenu, openMenu, toggleDimmer } from '../../actions';
+import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import SubMenu from './SubMenu';
 import OpenedMenu from './OpenedMenu';
 import styles from './Sidebar.module.css';
@@ -25,21 +25,21 @@ class Sidebar extends Component {
   }
 
   handleUrlChange() {
-    this.props.selectMenu(window.location.pathname, this.props.current_user.data.id);
+    this.props.selectModule(window.location.pathname, this.props.current_user.data.id);
     this.props.history.listen(location => {
-      this.props.selectMenu(location.pathname, this.props.current_user.data.id);
+      this.props.selectModule(location.pathname, this.props.current_user.data.id);
       this.props.openMenu('');
     });
   }
 
   renderModuleIcon() {
-    if (this.props.selected_menu === 'guide') return <GrTasks />;
-    if (this.props.selected_menu === 'group') return <GrGroup />;
-    if (this.props.selected_menu === 'resource') return <FiPackage />;
-    if (this.props.selected_menu === 'analytics') return <FaChartLine />;
-    if (this.props.selected_menu === 'company') return <FaRegBuilding />;
-    if (this.props.selected_menu === 'user') return <FiUser />;
-    if (this.props.selected_menu === 'profile') return <AiOutlineProfile />;
+    if (this.props.selected_module === 'guide') return <GrTasks />;
+    if (this.props.selected_module === 'group') return <GrGroup />;
+    if (this.props.selected_module === 'resource') return <FiPackage />;
+    if (this.props.selected_module === 'analytics') return <FaChartLine />;
+    if (this.props.selected_module === 'company') return <FaRegBuilding />;
+    if (this.props.selected_module === 'user') return <FiUser />;
+    if (this.props.selected_module === 'profile') return <AiOutlineProfile />;
     return null;
   }
 
@@ -102,12 +102,12 @@ class Sidebar extends Component {
   }
 }
 
-function mapStateToProps({ current_user, opened_menu, selected_menu }) {
+function mapStateToProps({ current_user, opened_menu, selected_module }) {
   return {
     current_user,
     opened_menu,
-    selected_menu
+    selected_module
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectMenu, openMenu, toggleDimmer })(Sidebar));
+export default withRouter(connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(Sidebar));

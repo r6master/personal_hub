@@ -3,13 +3,13 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import axios from 'axios';
 import { Button, Divider, Icon, Menu } from 'antd';
-import { selectMenu, openMenu, toggleDimmer } from '../../actions';
+import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import styles from './Sidebar.module.css';
 
 class OpenedMenu extends Component {
   onMenuItemClick(route) {
     this.props.toggleDimmer(false);
-    this.props.selectMenu(route, this.props.current_user.data.id);
+    this.props.selectModule(route, this.props.current_user.data.id);
     this.props.history.push(route);
   }
 
@@ -26,7 +26,7 @@ class OpenedMenu extends Component {
 
   renderModulesMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_menu]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item
           key='guide'
           onClick={() => this.onMenuItemClick('/guide/list')}
@@ -51,7 +51,7 @@ class OpenedMenu extends Component {
 
   renderSettingMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_menu]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item
           key='company'
           onClick={() => this.onMenuItemClick('/company/list')}
@@ -82,7 +82,7 @@ class OpenedMenu extends Component {
 
   renderUserMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_menu]} theme='light'>
+      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
         <Menu.Item key='profile' onClick={() => this.onMenuItemClick('/profile/info')}>
           <span>Profile</span>
         </Menu.Item>
@@ -119,12 +119,12 @@ class OpenedMenu extends Component {
   }
 }
 
-function mapStateToProps({ current_user, opened_menu, selected_menu }) {
+function mapStateToProps({ current_user, opened_menu, selected_module }) {
   return {
     current_user,
     opened_menu,
-    selected_menu
+    selected_module
   };
 };
 
-export default withRouter(connect(mapStateToProps, { selectMenu, openMenu, toggleDimmer })(OpenedMenu));
+export default withRouter(connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(OpenedMenu));

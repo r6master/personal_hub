@@ -120,15 +120,15 @@ class SubMenu extends Component {
         theme='light'
         width={140}
       >
-        {this[`${this.props.selected_menu}Menu`] ? this[`${this.props.selected_menu}Menu`]() : <Redirect to='/' />}
+        {this[`${this.props.selected_module}Menu`] ? this[`${this.props.selected_module}Menu`]() : <Redirect to='/' />}
       </Sider>
     );
   }
 }
 
-function mapStateToProps({ selected_menu }) {
+function mapStateToProps({ selected_module }) {
   return {
-    selected_menu
+    selected_module
   };
 };
 

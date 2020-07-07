@@ -48,10 +48,10 @@ class App extends Component {
                   path='/'
                   render={() => {
                     if (this.props.current_user.data) {
-                      if (!this.props.selected_menu) return <Redirect to='/guide/list' />;
-                      if (this.props.selected_menu === 'analytics') return <Redirect to='/analytics/summary' />;
-                      if (this.props.selected_menu === 'profile') return <Redirect to='/profile/info' />;
-                      return <Redirect to={`/${this.props.selected_menu}/list`} />;
+                      if (!this.props.selected_module) return <Redirect to='/guide/list' />;
+                      if (this.props.selected_module === 'analytics') return <Redirect to='/analytics/summary' />;
+                      if (this.props.selected_module === 'profile') return <Redirect to='/profile/info' />;
+                      return <Redirect to={`/${this.props.selected_module}/list`} />;
                     } else {
                       return <LandingPage />;
                     }
@@ -167,10 +167,10 @@ class App extends Component {
   }
 }
 
-function mapStateToProps({ current_user, selected_menu }) {
+function mapStateToProps({ current_user, selected_module }) {
   return {
     current_user,
-    selected_menu
+    selected_module
   };
 };
 

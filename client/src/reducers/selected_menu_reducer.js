@@ -1,12 +1,12 @@
-import { SELECT_MENU } from '../actions/types';
+import { SELECT_MODULE } from '../actions/types';
 
-function selectedMenuReducer(state = '', { type, payload }) {
+function selectedModuleReducer(state = '', { type, payload }) {
   switch (type) {
-    case SELECT_MENU:
+    case SELECT_MODULE:
       return payload;
     default:
       return state;
   }
 };
 
-export default selectedMenuReducer;
+export default selectedModuleReducer;

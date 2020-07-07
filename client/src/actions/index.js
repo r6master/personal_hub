@@ -102,7 +102,7 @@ export const fetchUsersList = company_id => async dispatch => {
   }
 };
 
-export const selectMenu = (pathname, user_id) => {
+export const selectModule = (pathname, user_id) => {
   let menu = pathname.split('/')[1];
 
   if (menu === 'report') menu = 'guide';
@@ -126,7 +126,7 @@ export const selectMenu = (pathname, user_id) => {
   localStorage.setItem('__MENU__', menu);
 
   return {
-    type: types.SELECT_MENU,
+    type: types.SELECT_MODULE,
     payload: menu
   };
 };
