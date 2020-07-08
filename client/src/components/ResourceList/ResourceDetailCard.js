@@ -127,9 +127,9 @@ class ResourceDetailCard extends Component {
                 className={styles.Input}
                 disabled={!this.state.isModifying}
               >
-                <Option key={1}>PUBLIC</Option>
-                <Option key={2}>COMPANY</Option>
-                <Option key={3}>GROUP</Option>
+                <Option key='PUBLIC' value={1}>PUBLIC</Option>
+                <Option key='COMPANY' value={2}>COMPANY</Option>
+                <Option key='GROUP' value={3}>GROUP</Option>
               </Select>
             )}
           </Form.Item>
