@@ -72,7 +72,9 @@ module.exports = app => {
             ...step,
             attaches: step_attaches.rows.map(attach => ({
               ...attach,
-              uid: attach.resource_id || attach.guide_id
+              type: attach.guide_id ? 'procedure' : attach.type,
+              uid: attach.resource_id || attach.guide_id,
+              url: attach.guide_id ? '/icon/model.png' : attach.url
             })),
             tasks: await Promise.all(step.tasks.map(async task => {
               const task_actions = await query.get_task_action(task.id);
@@ -82,7 +84,9 @@ module.exports = app => {
                 actions: task_actions.rows,
                 attaches: task_attaches.rows.map(attach => ({
                   ...attach,
-                  uid: attach.resource_id
+                  type: attach.guide_id ? 'procedure' : attach.type,
+                  uid: attach.resource_id || attach.guide_id,
+                  url: attach.guide_id ? '/icon/model.png' : attach.url
                 }))
               };
             }))
@@ -186,6 +190,16 @@ module.exports = app => {
     try {
       const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
       return res.status(200).send(ar_guide_data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/attachable_guide', AUTHENTICATE, async (req, res) => {
+    try {
+      const { privacy_level, company_id, group_id } = req.query;
+      const attachable_guide = await query.get_attachable_guide(privacy_level, company_id, group_id);
+      return res.status(200).send(attachable_guide.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
