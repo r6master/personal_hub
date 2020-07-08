@@ -691,15 +691,16 @@ const query = {
     FROM users AS US
     WHERE company_id = $1	
   `, [company_id]),
-  get_permissions_by_user_id: user_id => pool.query(`
-    SELECT DISTINCT (feature_id)
-    FROM users AS US
-    JOIN user_group_role AS UG
-      ON US.id = UG.user_id
-    JOIN permission AS PM
-      ON UG.role_id = PM.role_id  
-    WHERE US.id = $1
-  `, [user_id])
+  get_permissions_by_user_id: user_id => pool.query('SELECT feature_id FROM get_user_permission($1)', [user_id])
+  // get_permissions_by_user_id: user_id => pool.query(`
+  //   SELECT DISTINCT (feature_id)
+  //   FROM users AS US
+  //   JOIN user_group_role AS UG
+  //     ON US.id = UG.user_id
+  //   JOIN permission AS PM
+  //     ON UG.role_id = PM.role_id  
+  //   WHERE US.id = $1
+  // `, [user_id])
 };
 
 module.exports = query;
