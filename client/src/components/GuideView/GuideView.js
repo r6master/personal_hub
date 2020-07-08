@@ -53,6 +53,7 @@ class GuideView extends Component {
     const { id, company_id } = this.props.current_user.data;
     const {
       attaches,
+      creator_id,
       description,
       privacy_level,
       report_id,
@@ -81,6 +82,7 @@ class GuideView extends Component {
 
     const formData = {
       company_id,
+      creator_id,
       description,
       privacy_level,
       report_id,
@@ -101,7 +103,6 @@ class GuideView extends Component {
           url: await getBase64Async(attach.originFileObj)
         }
         : attach)),
-      creator_id: id,
       id: this.props.match.params.id,
       is_assignable: false,
       steps: await Promise.all(steps.map(async step => ({

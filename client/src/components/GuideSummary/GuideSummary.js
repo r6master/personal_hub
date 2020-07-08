@@ -101,16 +101,17 @@ class GuideSummary extends Component {
             onChange={e => this.props.changeToolsInput(index, e.target.value)}
             value={title}
           />
-          <Button
-            ghost
-            className={styles.CustomToolRemoveBtn}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-            icon='close'
-            shape='circle'
-            size='small'
-            type='danger'
-            onClick={() => this.props.deleteTools(index)}
-          />
+          {this.props.mode === 'VIEW' && this.props.isModifying && (
+            <Button
+              ghost
+              className={styles.CustomToolRemoveBtn}
+              icon='close'
+              shape='circle'
+              size='small'
+              type='danger'
+              onClick={() => this.props.deleteTools(index)}
+            />
+          )}
         </div>
       </div>
     ));
@@ -266,21 +267,22 @@ class GuideSummary extends Component {
                   >
                     {this.renderTools()}
                   </Select>
-                  <Button
-                    ghost
-                    className={styles.AddToolsBtn}
-                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                    icon='plus'
-                    shape='circle'
-                    size='small'
-                    type='primary'
-                    onClick={() => this.props.selectTools({
-                      id: null,
-                      title: '',
-                      type: 'etc',
-                      url: 'image/etc/etc.png'
-                    })}
-                  />
+                  {this.props.mode === 'VIEW' && this.props.isModifying && (
+                    <Button
+                      ghost
+                      className={styles.AddToolsBtn}
+                      icon='plus'
+                      shape='circle'
+                      size='small'
+                      type='primary'
+                      onClick={() => this.props.selectTools({
+                        id: null,
+                        title: '',
+                        type: 'etc',
+                        url: 'image/etc/etc.png'
+                      })}
+                    />
+                  )}
                 </div>
                 <div className={styles.SelectedToolsContainer}>
                   {data.tools && this.renderGuideTools(data.tools)}
@@ -320,10 +322,12 @@ class GuideSummary extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-        <AssignGuideGroupModal
-          isGuideGroupModalVisible={this.state.isGuideGroupModalVisible}
-          onCancel={this.onGuideGroupModalCancel}
-        />
+        {this.state.isGuideGroupModalVisible && (
+          <AssignGuideGroupModal
+            isGuideGroupModalVisible={this.state.isGuideGroupModalVisible}
+            onCancel={this.onGuideGroupModalCancel}
+          />
+        )}
       </Form>
     );
   }

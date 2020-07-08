@@ -88,13 +88,13 @@ module.exports = app => {
             }))
           };
         })),
-        tools: tools.rows.map(tool => (
+        tools: tools.rows.map(({ tool_id, guide_id, title, tool_type, url }) => (
           {
-            id: tool.tool_id,
-            guide_id: tool.guide_id,
-            title: tool.title,
-            type: tool.tool_type ? tool.tool_type : 'Etc',
-            url: tool.url
+            guide_id,
+            title,
+            id: tool_id,
+            type: tool_type ? tool_type : 'Etc',
+            url: tool_id ? url : 'image/etc/etc.png'
           }
         )),
         warning: {
@@ -186,6 +186,15 @@ module.exports = app => {
     try {
       const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
       return res.status(200).send(ar_guide_data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/guide_group_info', AUTHENTICATE, async (req, res) => {
+    try {
+      const guide_group = await query.get_guide_group_by_guide_id(req.query.guide_id);
+      return res.status(200).send(guide_group.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
