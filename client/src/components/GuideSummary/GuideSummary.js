@@ -232,9 +232,10 @@ class GuideSummary extends Component {
                   <Option value={2}>COMPANY</Option>
                   <Option value={3}>GROUP</Option>
                 </Select>
-                {this.state.isGroupBtnVisible && data.privacy_level === 3 && (
+                {(this.state.isGroupBtnVisible || data.privacy_level === 3) && (
                   <Button
                     className={styles.GroupBtn}
+                    disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                     icon='more'
                     shape='circle'
                     size='small'
@@ -322,12 +323,10 @@ class GuideSummary extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-        {this.state.isGuideGroupModalVisible && (
-          <AssignGuideGroupModal
-            isGuideGroupModalVisible={this.state.isGuideGroupModalVisible}
-            onCancel={this.onGuideGroupModalCancel}
-          />
-        )}
+        <AssignGuideGroupModal
+          isGuideGroupModalVisible={this.state.isGuideGroupModalVisible}
+          onCancel={this.onGuideGroupModalCancel}
+        />
       </Form>
     );
   }

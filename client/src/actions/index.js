@@ -738,3 +738,22 @@ export const removeUserFromGroup = id => ({
   type: types.REMOVE_USER_FROM_GROUP,
   payload: id
 });
+
+export const fetchGuideGroup = guide_id => async dispatch => {
+  dispatch({ type: types.FETCH_GUIDE_GROUP_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/guide_group_info?guide_id=${guide_id}`, authorizeRequest());
+    dispatch({ type: types.FETCH_GUIDE_GROUP_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_GUIDE_GROUP_FAIL, payload: err });
+  }
+};
+
+export const changeGuideGroup = data => ({
+  type: types.CHANGE_GUIDE_GROUP,
+  payload: data
+});
+
+export const resetGuideGroup = () => ({
+  type: types.RESET_GUIDE_GROUP
+});

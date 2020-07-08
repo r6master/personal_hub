@@ -703,7 +703,9 @@ const query = {
   //   WHERE US.id = $1
   // `, [user_id])
   get_permissions_by_user_id: user_id => pool.query('SELECT feature_id FROM get_user_permission($1)', [user_id]),
-  get_guide_group_by_guide_id: guide_id => pool.query('SELECT id, guide_id, group_id FROM guide_group WHERE guide_id = $1', [guide_id])
+  get_guide_group_by_guide_id: guide_id => pool.query('SELECT id, guide_id, group_id FROM guide_group WHERE guide_id = $1', [guide_id]),
+  create_guide_group: (guide_id, group_id) => pool.query('INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)', [guide_id, group_id]),
+  delete_guide_group: guide_id => pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id])
 };
 
 module.exports = query;

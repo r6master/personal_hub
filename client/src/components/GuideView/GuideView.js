@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Button, Breadcrumb, Form, Icon, Menu, Result, notification } from 'antd';
 import axios from 'axios';
-import { fetchGuideData, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { fetchGuideData, resetGuideData, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from '../GuideSummary';
@@ -31,7 +31,7 @@ class GuideView extends Component {
   async componentDidMount() {
     this.setState({ isFetching: true });
     const currentGuide = await this.props.fetchGuideData(this.props.match.params.id);
-
+    await this.props.fetchGuideGroup(this.props.match.params.id);
     if (currentGuide.payload.id) {
       this.setState({ guideNotFound: false });
     } else {
@@ -61,6 +61,7 @@ class GuideView extends Component {
       title,
       tools,
       type,
+      id: guide_id,
       warning: { attaches: warning_attach, description: warning_description }
     } = this.props.guide.data;
 
@@ -155,6 +156,7 @@ class GuideView extends Component {
     };
 
     try {
+      if (privacy_level === 3) await axios.post('/api/guide_group_info', { guide_id, groups: this.props.guide_group.data }, authorizeRequest());
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
       this.onCancelModify();
@@ -291,14 +293,15 @@ class GuideView extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide }) {
+function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
-    guide
+    guide,
+    guide_group
   };
 }
 
 export default compose(
-  connect(mapStateToProps, { fetchGuideData, resetGuideData, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { fetchGuideData, resetGuideData, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

@@ -190,13 +190,4 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
-
-  app.get('/api/guide_group_info', AUTHENTICATE, async (req, res) => {
-    try {
-      const guide_group = await query.get_guide_group_by_guide_id(req.query.guide_id);
-      return res.status(200).send(guide_group.rows);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
 };

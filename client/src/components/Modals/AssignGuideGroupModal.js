@@ -1,34 +1,17 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import axios from 'axios';
 import { Icon, Modal, Table } from 'antd';
-import { authorizeRequest } from '../../utils/token';
+import { changeGuideGroup } from '../../actions';
 import styles from './Modals.module.css';
 
 const COLUMNS = [{ title: 'GROUP', dataIndex: 'group', key: 'group' }];
 
 class AssignGuideGroupModal extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      guideGroupData: [],
-      isFetching: false
-    };
-  }
-
-  async componentDidMount() {
-    this.setState({ isFetching: true });
-    const request = await axios.get(`/api/guide_group_info?guide_id=${this.props.guide.data.id}`, authorizeRequest());
-    this.setState({
-      guideGroupData: request.data,
-      isFetching: false
-    });
-  }
-
   renderGroupsTable() {
+    const { data, is_fetching } = this.props.guide_group;
     const rowSelection = {
-      selectedRowKeys: this.state.guideGroupData.map(({ group_id }) => group_id),
-      onChange: (_selectedRowKeys, selectedRows) => console.log(selectedRows)
+      selectedRowKeys: data.map(({ group_id }) => group_id),
+      onChange: (_selectedRowKeys, selectedRows) => this.props.changeGuideGroup(selectedRows)
     };
 
     return (
@@ -38,7 +21,7 @@ class AssignGuideGroupModal extends Component {
         dataSource={this.props.current_user.data.group_roles}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
-          spinning: this.state.isFetching
+          spinning: is_fetching
         }}
         pagination={false}
         rowKey={({ group_id }) => group_id}
@@ -61,11 +44,12 @@ class AssignGuideGroupModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide }) {
+function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
-    guide
+    guide,
+    guide_group
   };
 };
 
-export default connect(mapStateToProps)(AssignGuideGroupModal);
+export default connect(mapStateToProps, { changeGuideGroup })(AssignGuideGroupModal);
