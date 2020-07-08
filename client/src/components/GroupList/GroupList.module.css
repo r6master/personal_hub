@@ -77,6 +77,10 @@
   width: 15em;
 }
 
+.CardContainer {
+  margin-right: 1em;
+}
+
 .CardHeader {
   display: flex;
 }

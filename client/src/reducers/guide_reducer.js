@@ -428,7 +428,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                   title: payload.guide.title,
                   type: 'procedure',
                   uid: payload.guide.id,
-                  url: '/icon/model.png'
+                  url: 'icon/model.png'
                 }
               ]
             }
@@ -579,7 +579,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                       title: payload.guide.title,
                       type: 'procedure',
                       uid: payload.guide.id,
-                      url: '/icon/model.png'
+                      url: 'icon/model.png'
                     }
                   ]
                 }

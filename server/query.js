@@ -9,7 +9,7 @@ const pool = new Pool({
 });
 
 const query = {
-  get_user_by_value: (key, value) => pool.query(`SELECT id, first_name, last_name, email, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin FROM users WHERE ${key} = $1`, [value]),
+  get_user_by_value: (key, value) => pool.query(`SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin FROM users WHERE ${key} = $1`, [value]),
   get_company_id_by_domain: domain => pool.query('SELECT company_id FROM company_domain WHERE domain = $1 LIMIT 1', [domain]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
   update_user_info: (id, title, telephone) => pool.query('UPDATE users SET title = $2, telephone = $3 WHERE id = $1', [id, title, telephone]),

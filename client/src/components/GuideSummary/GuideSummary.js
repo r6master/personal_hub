@@ -18,6 +18,7 @@ import {
 } from '../../actions';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
+import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
 import FileUploader from '../FileUploader';
 import ToolImage from '../ToolImage';
 import styles from './GuideSummary.module.css';
@@ -28,11 +29,15 @@ class GuideSummary extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isGroupBtnVisible: false,
+      isGuideGroupModalVisible: false,
       previewModalVisible: false,
       previewType: null,
       previewUrl: null
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
+    this.onGuideGroupModalCancel = this.onGuideGroupModalCancel.bind(this);
+    this.onGuideGroupModalOpen = this.onGuideGroupModalOpen.bind(this);
   }
 
   componentDidMount() {
@@ -41,6 +46,14 @@ class GuideSummary extends Component {
 
   onPreviewModalCancel() {
     this.setState({ previewModalVisible: false });
+  }
+
+  onGuideGroupModalOpen() {
+    this.setState({ isGuideGroupModalVisible: true });
+  }
+
+  onGuideGroupModalCancel() {
+    this.setState({ isGuideGroupModalVisible: false });
   }
 
   renderReportType(data) {
@@ -208,13 +221,25 @@ class GuideSummary extends Component {
                   className={styles.Input}
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
                   notFoundContent={null}
-                  onChange={value => this.props.changeGuideInput(value, 'privacy_level')}
+                  onChange={value => {
+                    if (value === 3) this.setState({ isGroupBtnVisible: true });
+                    this.props.changeGuideInput(value, 'privacy_level');
+                  }}
                   value={data.privacy_level}
                 >
                   <Option value={1}>PUBLIC</Option>
                   <Option value={2}>COMPANY</Option>
                   <Option value={3}>GROUP</Option>
                 </Select>
+                {this.state.isGroupBtnVisible && data.privacy_level === 3 && (
+                  <Button
+                    className={styles.GroupBtn}
+                    icon='more'
+                    shape='circle'
+                    size='small'
+                    onClick={this.onGuideGroupModalOpen}
+                  />
+                )}
               </Form.Item>
             </Card>
           </Col>
@@ -294,6 +319,10 @@ class GuideSummary extends Component {
           isVisible={this.state.previewModalVisible}
           type={this.state.previewType}
           url={this.state.previewUrl}
+        />
+        <AssignGuideGroupModal
+          isGuideGroupModalVisible={this.state.isGuideGroupModalVisible}
+          onCancel={this.onGuideGroupModalCancel}
         />
       </Form>
     );
