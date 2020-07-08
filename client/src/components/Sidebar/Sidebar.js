@@ -54,7 +54,7 @@ class Sidebar extends Component {
           {this.renderModuleIcon()}
         </Menu.Item>
         {BASIC_MENU.map(({ icon, id, title }) => {
-          if (title === 'Setting' && !this.props.current_user.data.is_system_admin) return null;
+          if (title === 'Setting' && !this.props.current_user.data.is_system_admin && !this.props.current_user.data.is_company_admin) return null;
           return (
             <Menu.Item
               className={styles.BottomMenu}

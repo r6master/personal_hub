@@ -61,15 +61,18 @@ class CompanyList extends Component {
         <Row gutter={24}>
           <Col xl={16} lg={16} md={16} sm={12} xs={24}>
             <DataTable
-              actions={[
-                {
-                  icon: 'add',
-                  iconProps: { color: 'primary' },
-                  tooltip: 'Add company',
-                  isFreeAction: true,
-                  onClick: () => this.setState({ addModalVisible: true })
-                }
-              ]}
+              actions={is_system_admin
+                ? [
+                  {
+                    icon: 'add',
+                    iconProps: { color: 'primary' },
+                    tooltip: 'Add company',
+                    isFreeAction: true,
+                    onClick: () => this.setState({ addModalVisible: true })
+                  }
+                ]
+                : null
+              }
               columns={columns}
               data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
               isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}

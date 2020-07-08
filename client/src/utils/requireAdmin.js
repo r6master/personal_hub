@@ -12,13 +12,13 @@ export default ChildComponent => {
         return null;
       }
 
-      if (data.is_system_admin) {
+      if (data.is_system_admin || data.is_company_admin) {
         return <ChildComponent {...this.props} />;
       }
 
       return (
         <Result
-          status='info'
+          status='warning'
           subTitle='You do not have permission to view this page'
           title='Access Denied'
         />

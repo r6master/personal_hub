@@ -3,7 +3,6 @@ import { Modal, Upload, Select } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import AttachGuideModal from '../Modals/AttachGuideModal';
 import ResourceTable from '../ResourceTable';
-import GuideTable from '../GuideTable';
 import styles from './FileUploader.module.css';
 
 const { Option } = Select;
@@ -95,21 +94,6 @@ class FileUploader extends Component {
             onRowClick={data => this.props.onGuideAttach(data)}
           />
         )}
-        {/* <Modal
-          centered
-          destroyOnClose
-          footer={null}
-          onCancel={() => this.onGuideListModalCancel()}
-          visible={this.state.guideListModalVisible}
-          width={'60%'}
-        >
-          <GuideTable
-            onRowClick={data => {
-              this.props.onGuideAttach(data);
-              this.onGuideListModalCancel();
-            }}
-          />
-        </Modal> */}
       </>
     );
   }

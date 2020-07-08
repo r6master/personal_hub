@@ -259,7 +259,11 @@ class GuideView extends Component {
           </Menu>
           {
             (!this.state.isModifying && !this.props.isReport)
-            && (this.props.current_user.data.is_system_admin || this.props.current_user.data.id === this.props.guide.data.creator_id)
+            && (
+              this.props.current_user.data.is_system_admin ||
+              this.props.current_user.data.is_company_admin ||
+              this.props.current_user.data.id === this.props.guide.data.creator_id
+            )
             && this.renderModifyBtn()
           }
           {this.state.isModifying && (
