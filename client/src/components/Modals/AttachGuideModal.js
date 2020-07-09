@@ -64,6 +64,7 @@ class AttachGuideModal extends Component {
           this.props.onRowClick({ ...this.state.selectedGuide, step_id: this.state.selectedStepId });
           this.props.onCancel();
         }}
+        okButtonProps={{ disabled: this.state.selectedGuide ? false : true }}
         visible={this.props.visible}
       >
         <DataTable
