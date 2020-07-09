@@ -268,7 +268,7 @@ class GuideSummary extends Component {
                   >
                     {this.renderTools()}
                   </Select>
-                  {this.props.mode === 'VIEW' && this.props.isModifying && (
+                  {(this.props.mode === 'CREATE' || (this.props.mode === 'VIEW' && this.props.isModifying)) && (
                     <Button
                       ghost
                       className={styles.AddToolsBtn}
