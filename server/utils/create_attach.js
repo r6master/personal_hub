@@ -3,7 +3,7 @@ const create_resource = require('./create_resource');
 const query = require('../query');
 
 module.exports = (attaches_array, attach_type, id) => {
-  attaches_array.map(async ({ company_id, description, guide_id, is_new_local_attach, privacy_level, resource_id, thumbnail_name, time_updated, title, type, updator_id, url }) => {
+  attaches_array.map(async ({ company_id, description, guide_id, is_new_local_attach, privacy_level, resource_id, step_index, thumbnail_name, time_updated, title, type, updator_id, url }) => {
     if (is_new_local_attach) {
       const new_file = create_file(title, url, type);
       const { file_name, folder, uuid } = new_file;
@@ -25,7 +25,7 @@ module.exports = (attaches_array, attach_type, id) => {
     }
 
     if (!resource_id) {
-      return await query[`create_${attach_type}_attach`](id, resource_id, title, guide_id);
+      return await query[`create_${attach_type}_attach`](id, resource_id, title, guide_id, step_index);
     }
 
     return await query[`create_${attach_type}_attach`](id, resource_id, title);

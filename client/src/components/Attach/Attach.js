@@ -19,7 +19,7 @@ class Attach extends Component {
       const getFileType = fileType => {
         if (fileType.includes('image')) return 'image';
         if (fileType.includes('pdf')) return 'pdf';
-        if (fileType.includes('procedure')) return 'model';
+        if (fileType.includes('GUIDE')) return 'model';
         if (fileType.includes('video')) return 'video';
         return 'etc';
       }

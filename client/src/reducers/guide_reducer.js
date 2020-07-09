@@ -424,10 +424,10 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                 {
                   description: payload.guide.description,
                   guide_id: payload.guide.id,
-                  guide_step_id: payload.guide.step_id,
                   resource_id: null,
+                  step_index: payload.guide.step_index,
                   title: payload.guide.title,
-                  type: 'procedure',
+                  type: 'GUIDE',
                   uid: payload.guide.id,
                   url: 'icon/model.png'
                 }
@@ -576,10 +576,10 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                     {
                       description: payload.guide.description,
                       guide_id: payload.guide.id,
-                      guide_step_id: payload.guide.step_id,
                       resource_id: null,
+                      step_index: payload.guide.step_index,
                       title: payload.guide.title,
-                      type: 'procedure',
+                      type: 'GUIDE',
                       uid: payload.guide.id,
                       url: 'icon/model.png'
                     }

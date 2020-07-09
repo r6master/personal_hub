@@ -236,17 +236,19 @@ class GuideView extends Component {
 
     return (
       <>
-        <div className={styles.BreadcrumbContainer}>
-          <Breadcrumb>
-            <Breadcrumb.Item>
-              {this.props.isReport
-                ? <Link to='/report/list'><Icon type='arrow-left' /> Report List</Link>
-                : <Link to='/guide/list'><Icon type='arrow-left' /> Guide List</Link>
-              }
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>{this.props.guide.data.title}</Breadcrumb.Item>
-          </Breadcrumb>
-        </div>
+        {this.state.selectedMenu === 'summary' && (
+          <div className={styles.BreadcrumbContainer}>
+            <Breadcrumb>
+              <Breadcrumb.Item>
+                {this.props.isReport
+                  ? <Link to='/report/list'><Icon type='arrow-left' /> Report List</Link>
+                  : <Link to='/guide/list'><Icon type='arrow-left' /> Guide List</Link>
+                }
+              </Breadcrumb.Item>
+              <Breadcrumb.Item>{this.props.guide.data.title}</Breadcrumb.Item>
+            </Breadcrumb>
+          </div>
+        )}
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}

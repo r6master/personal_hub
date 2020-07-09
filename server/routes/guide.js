@@ -79,7 +79,7 @@ module.exports = app => {
             ...step,
             attaches: step_attaches.rows.map(attach => ({
               ...attach,
-              type: attach.guide_id ? 'procedure' : attach.type,
+              type: attach.type,
               uid: attach.resource_id || attach.guide_id,
               url: attach.guide_id ? '/icon/model.png' : attach.url
             })),
@@ -91,7 +91,7 @@ module.exports = app => {
                 actions: task_actions.rows,
                 attaches: task_attaches.rows.map(attach => ({
                   ...attach,
-                  type: attach.guide_id ? 'procedure' : attach.type,
+                  type: attach.type,
                   uid: attach.resource_id || attach.guide_id,
                   url: attach.guide_id ? '/icon/model.png' : attach.url
                 }))
@@ -132,12 +132,12 @@ module.exports = app => {
       create_attach(req.body.warning_attach, 'warning', new_warning.rows[0].id);
 
       req.body.tools.forEach(async ({ id, title }) => await query.create_guide_tool(new_guide.rows[0].id, id, title));
-      req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, tasks, title }) => {
+      req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, step_index, tasks, title }) => {
         const new_step = await query.create_step(new_guide.rows[0].id, title, description, sequence, expected_time);
-        create_attach(attaches, 'step', new_step.rows[0].id);
+        create_attach(attaches, 'step', new_step.rows[0].id, step_index);
         tasks.forEach(async ({ actions, attaches, description, is_mandatory, sequence, title, type }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, is_mandatory);
-          create_attach(attaches, 'task', new_task.rows[0].id);
+          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, step_index, is_mandatory);
+          create_attach(attaches, 'task', new_task.rows[0].id, step_index);
           actions.forEach(async ({ description, sequence, title }) => {
             await query.create_task_action(new_task.rows[0].id, title, description, sequence);
           });

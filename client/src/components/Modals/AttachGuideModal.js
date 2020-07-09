@@ -30,7 +30,7 @@ class AttachGuideModal extends Component {
       data: [],
       isFetching: false,
       selectedGuide: null,
-      selectedStepId: null,
+      selectedStepSequence: null,
       steps: []
     };
   }
@@ -50,9 +50,9 @@ class AttachGuideModal extends Component {
       <Select
         className={styles.GroupInput}
         placeholder='Select a step'
-        onSelect={value => this.setState({ selectedStepId: value })}
+        onSelect={(_value, { props }) => this.setState({ selectedStepSequence: props.sequence })}
       >
-        {this.state.steps.map(({ id, title }) => <Option key={id}>{title}</Option>)}
+        {this.state.steps.map(({ id, sequence, title }) => <Option key={id} sequence={sequence}>{title}</Option>)}
       </Select>
     );
   }
@@ -63,7 +63,7 @@ class AttachGuideModal extends Component {
         destroyOnClose
         onCancel={this.props.onCancel}
         onOk={() => {
-          this.props.onRowClick({ ...this.state.selectedGuide, step_id: this.state.selectedStepId });
+          this.props.onRowClick({ ...this.state.selectedGuide, step_index: this.state.selectedStepSequence });
           this.props.onCancel();
         }}
         okButtonProps={{ disabled: this.state.selectedGuide ? false : true }}

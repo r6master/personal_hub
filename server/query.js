@@ -278,8 +278,8 @@ const query = {
   create_task_action: (task_id, title, description, sequence) => pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [task_id, title, description, sequence]),
   create_resource: ({ updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name }) => pool.query('INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,$11) RETURNING *', [updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name]),
   create_guide_attach: (guide_id, attached_resource_id, title) => pool.query('INSERT INTO guide_attach (guide_id, attached_resource_id, title) VALUES ($1, $2, $3)', [guide_id, attached_resource_id, title]),
-  create_step_attach: (step_id, attached_resource_id, title, attached_guide_id) => pool.query('INSERT INTO step_attach (step_id, attached_resource_id, title, attached_guide_id) VALUES ($1, $2, $3, $4)', [step_id, attached_resource_id, title, attached_guide_id]),
-  create_task_attach: (task_id, attached_resource_id, title, attached_guide_id) => pool.query('INSERT INTO task_attach (task_id, attached_resource_id, title, attached_guide_id) VALUES ($1, $2, $3, $4)', [task_id, attached_resource_id, title, attached_guide_id]),
+  create_step_attach: (step_id, attached_resource_id, title, attached_guide_id, attach_option) => pool.query('INSERT INTO step_attach (step_id, attached_resource_id, title, attached_guide_id, attach_option) VALUES ($1, $2, $3, $4, $5)', [step_id, attached_resource_id, title, attached_guide_id, attach_option]),
+  create_task_attach: (task_id, attached_resource_id, title, attached_guide_id, attach_option) => pool.query('INSERT INTO task_attach (task_id, attached_resource_id, title, attached_guide_id, attach_option) VALUES ($1, $2, $3, $4, $5)', [task_id, attached_resource_id, title, attached_guide_id, attach_option]),
   create_warning: (guide_id, description) => pool.query('INSERT INTO warning (guide_id, description) VALUES ($1, $2) RETURNING *', [guide_id, description]),
   create_warning_attach: (warning_id, attached_resource_id, title) => pool.query('INSERT INTO warning_attach (warning_id, attached_resource_id, title) VALUES ($1, $2, $3)', [warning_id, attached_resource_id, title]),
   delete_guide: id => pool.query('DELETE FROM guide WHERE id = $1', [id]),
@@ -533,13 +533,11 @@ const query = {
       CASE WHEN SA.title IS NULL THEN
         CASE WHEN SA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
       ELSE SA.title END AS title,
-      RS.type,
+      CASE WHEN SA.attached_guide_id IS NOT NULL THEN 'GUIDE' ELSE RS.type END AS type,
       SA.attached_resource_id AS resource_id, 
       SA.attached_guide_id AS guide_id, SA.attach_option AS step_index,
-      
       CASE WHEN SA.attached_resource_id IS NOT NULL THEN
         CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) ELSE NULL END AS url,
-      
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN
         CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name)
         WHEN GD.thumbnail_url IS NOT NULL THEN GD.thumbnail_url
@@ -556,13 +554,11 @@ const query = {
       CASE WHEN TA.title IS NULL THEN
         CASE WHEN TA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
       ELSE TA.title END AS title,
-      RS.type,
+      CASE WHEN TA.attached_guide_id IS NOT NULL THEN 'GUIDE' ELSE RS.type END AS type,
       TA.attached_resource_id AS resource_id, 
       TA.attached_guide_id AS guide_id, TA.attach_option AS step_index,
-      
       CASE WHEN TA.attached_resource_id IS NOT NULL THEN
         CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) ELSE NULL END AS url,
-      
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN
         CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name)
         WHEN GD.thumbnail_url IS NOT NULL THEN GD.thumbnail_url
