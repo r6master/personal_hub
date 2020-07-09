@@ -1,10 +1,24 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, Table } from 'antd';
+import { Breadcrumb, Icon, Modal, Table } from 'antd';
 import { changeGuideGroup } from '../../actions';
 import styles from './Modals.module.css';
 
-const COLUMNS = [{ title: 'GROUP', dataIndex: 'group', key: 'group' }];
+const columns = [
+  {
+    title: 'GROUP',
+    dataIndex: 'group',
+    key: 'group',
+    render: (text, { top_parent, upper_parent, parent }) => (
+      <Breadcrumb separator='>'>
+        {top_parent && <Breadcrumb.Item>{top_parent}</Breadcrumb.Item>}
+        {upper_parent && <Breadcrumb.Item>{upper_parent}</Breadcrumb.Item>}
+        {parent && <Breadcrumb.Item>{parent}</Breadcrumb.Item>}
+        <Breadcrumb.Item>{text}</Breadcrumb.Item>
+      </Breadcrumb>
+    )
+  }
+];
 
 class AssignGuideGroupModal extends Component {
   renderGroupsTable() {
@@ -17,7 +31,7 @@ class AssignGuideGroupModal extends Component {
     return (
       <Table
         className={styles.Table}
-        columns={COLUMNS}
+        columns={columns}
         dataSource={this.props.current_user.data.group_roles}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,

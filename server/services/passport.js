@@ -31,12 +31,7 @@ passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
       const user_permissions = await query.get_permissions_by_user_id(req.user.id);
       const user_data = {
         ...req.user,
-        group_roles: user_group_and_role.rows.map(({ group_id, group, role, role_id }) => ({
-          group_id,
-          group,
-          role,
-          role_id
-        })),
+        group_roles: user_group_and_role.rows,
         permissions: user_permissions.rows.map(({ feature_id }) => feature_id)
       };
       const { password, ...user_info } = user_data;

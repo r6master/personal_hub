@@ -300,7 +300,10 @@ const query = {
   create_guide_tool: (guide_id, tool_id, title) => pool.query('INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)', [guide_id, tool_id, title]),
   delete_guide_tool: guide_id => pool.query('DELETE FROM guide_tool WHERE guide_id = $1', [guide_id]),
   get_user_group_and_role: id => pool.query(`
-    SELECT US.id, UG.group_id AS group_id, GR.name AS group, RL.name AS role, RL.id AS role_id
+    SELECT 
+    	US.id, UG.group_id AS group_id,
+    	RL.name AS role, RL.id AS role_id,
+    	GR.name AS group, G2.name AS parent, G3.name AS upper_parent, G4.name AS top_parent
       FROM users AS US
       JOIN user_group_role AS UG
         ON US.id = UG.user_id
@@ -308,6 +311,12 @@ const query = {
         ON UG.role_id = RL.id
       JOIN groups AS GR
       	ON UG.group_id = GR.id  
+      LEFT OUTER JOIN groups AS G2
+      	ON GR.parent_id = G2.id
+      LEFT OUTER JOIN groups AS G3
+        ON G2.parent_id = G3.id
+      LEFT OUTER JOIN groups AS G4
+        ON G3.parent_id = G4.id  	
     WHERE US.id = $1
   `, [id]),
   get_all_guides_list: () => pool.query(`
@@ -731,15 +740,6 @@ const query = {
     FROM users AS US
     WHERE company_id = $1	
   `, [company_id]),
-  // get_permissions_by_user_id: user_id => pool.query(`
-  //   SELECT DISTINCT (feature_id)
-  //   FROM users AS US
-  //   JOIN user_group_role AS UG
-  //     ON US.id = UG.user_id
-  //   JOIN permission AS PM
-  //     ON UG.role_id = PM.role_id  
-  //   WHERE US.id = $1
-  // `, [user_id])
   get_permissions_by_user_id: user_id => pool.query('SELECT feature_id FROM get_user_permission($1)', [user_id]),
   get_guide_group_by_guide_id: guide_id => pool.query('SELECT id, guide_id, group_id FROM guide_group WHERE guide_id = $1', [guide_id]),
   create_guide_group: (guide_id, group_id) => pool.query('INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)', [guide_id, group_id]),
