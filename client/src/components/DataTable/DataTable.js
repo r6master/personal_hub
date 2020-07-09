@@ -34,8 +34,8 @@ class DataTable extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-          maxBodyHeight: '60vh',
-          minBodyHeight: '60vh',
+          maxBodyHeight: this.props.height ? this.props.height : '60vh',
+          minBodyHeight: this.props.height ? this.props.height : '60vh',
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({

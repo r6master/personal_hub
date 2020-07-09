@@ -42,6 +42,7 @@ require('./server/routes/report')(app);
 require('./server/routes/reset_password')(app);
 require('./server/routes/role_permission')(app);
 require('./server/routes/scenario_auth')(app);
+require('./server/routes/step')(app);
 require('./server/routes/tools')(app);
 require('./server/routes/update_password')(app);
 require('./server/routes/user')(app);

@@ -447,7 +447,7 @@ const query = {
   `, [user_id]),
   get_guide_detail: (guide_id, user_id) => pool.query(`
     SELECT
-    GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level,
+    GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level, GD.company_id,
     US.first_name, US.last_name, US.id AS creator_id,
     GH.version, GH.time_updated,
     CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me,
@@ -744,7 +744,8 @@ const query = {
   get_guide_group_by_guide_id: guide_id => pool.query('SELECT id, guide_id, group_id FROM guide_group WHERE guide_id = $1', [guide_id]),
   create_guide_group: (guide_id, group_id) => pool.query('INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)', [guide_id, group_id]),
   delete_guide_group: guide_id => pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id]),
-  get_attachable_guide: (privacy_level, company_id, group_id) => pool.query('SELECT * FROM get_attachable_guide_list($1, $2, $3)', [privacy_level, company_id, group_id])
+  get_attachable_guide: (privacy_level, company_id, group_id) => pool.query('SELECT DISTINCT id, * FROM get_attachable_guide_list($1, $2, $3)', [privacy_level, company_id, group_id]),
+  get_steps_by_guide_id: guide_id => pool.query('SELECT id, title, description, sequence FROM step WHERE guide_id = $1', [guide_id])
 };
 
 module.exports = query;

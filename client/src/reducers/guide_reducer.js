@@ -424,6 +424,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                 {
                   description: payload.guide.description,
                   guide_id: payload.guide.id,
+                  guide_step_id: payload.guide.step_id,
                   resource_id: null,
                   title: payload.guide.title,
                   type: 'procedure',
@@ -575,6 +576,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                     {
                       description: payload.guide.description,
                       guide_id: payload.guide.id,
+                      guide_step_id: payload.guide.step_id,
                       resource_id: null,
                       title: payload.guide.title,
                       type: 'procedure',

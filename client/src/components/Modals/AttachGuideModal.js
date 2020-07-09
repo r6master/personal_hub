@@ -1,10 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Modal } from 'antd';
+import { Modal, Select } from 'antd';
 import DataTable from '../DataTable';
 import { authorizeRequest } from '../../utils/token';
+import styles from './Modals.module.css';
 
+const { Option } = Select;
 const columns = [
   {
     title: 'Title',
@@ -12,7 +14,8 @@ const columns = [
   },
   {
     title: 'Description',
-    field: 'description'
+    field: 'description',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
   },
   {
     title: 'Type',
@@ -25,45 +28,71 @@ class AttachGuideModal extends Component {
     super(props);
     this.state = {
       data: [],
-      isFetching: false
+      isFetching: false,
+      selectedGuide: null,
+      selectedStepId: null,
+      steps: []
     };
   }
 
   async componentDidMount() {
+    const { company_id, privacy_level } = this.props.guide.data;
+    const group_id = this.props.guide_group.data.map(({ group_id }) => group_id);
     this.setState({ isFetching: true });
-    const request = await axios.get(`/api/attachable_guide?privacy_level=3&company_id=2&group_id=26`, authorizeRequest());
-    this.setState({
-      data: request.data,
-      isFetching: false
-    });
+    const request = await axios.get(`/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id={${group_id}}`, authorizeRequest());
+    this.setState({ data: request.data, isFetching: false });
+  }
+
+  renderSteps() {
+    return (
+      <Select
+        className={styles.GroupInput}
+        placeholder='Select a step'
+        onSelect={value => this.setState({ selectedStepId: value })}
+      >
+        {this.state.steps.map(({ id, title }) => <Option key={id}>{title}</Option>)}
+      </Select>
+    );
   }
 
   render() {
     return (
       <Modal
-        centered
         destroyOnClose
-        footer={null}
         onCancel={this.props.onCancel}
+        onOk={() => {
+          this.props.onRowClick({ ...this.state.selectedGuide, step_id: this.state.selectedStepId });
+          this.props.onCancel();
+        }}
         visible={this.props.visible}
-        width={'60%'}
       >
         <DataTable
           columns={columns}
           data={this.state.data}
-          onRowClick={data => {
-            this.props.onRowClick(data);
-            this.props.onCancel();
+          height='30vh'
+          onRowClick={async data => {
+            const request = await axios.get(`/api/steps?guide_id=${data.id}`, authorizeRequest());
+            this.setState({
+              selectedGuide: data,
+              steps: request.data
+            });
           }}
         />
+        {this.state.selectedGuide && (
+          <>
+            <h1>Selected Guide: {this.state.selectedGuide.title}</h1>
+            {this.state.steps.length > 0 && this.renderSteps()}
+          </>
+        )}
       </Modal>
     );
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ guide, guide_group }) {
   return {
-    guide
+    guide,
+    guide_group
   };
 };
 
