@@ -5,13 +5,20 @@ const create_attach = require('../utils/create_attach');
 
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
+    const { company_id, id, is_system_admin } = req.user;
+
     try {
-      const guides_list = await query.get_guides_list(req.user.company_id, req.user.id);
-      const merged_guide = guides_list.rows.reduce((acc, curr) => {
-        const removed = acc.filter(({ id }) => id !== curr.id);
-        return [...removed, curr];
-      }, []);
-      return res.status(200).send(merged_guide);
+      if (is_system_admin) {
+        const guides = await query.get_all_guides_list();
+        return res.status(200).send(guides.rows);
+      } else {
+        const guides_list = await query.get_guides_list(company_id, id);
+        const merged_guide = guides_list.rows.reduce((acc, curr) => {
+          const removed = acc.filter(({ id }) => id !== curr.id);
+          return [...removed, curr];
+        }, []);
+        return res.status(200).send(merged_guide);
+      }
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -61,6 +61,29 @@ const query = {
     AND (l3_id = $5 OR l3_id IS NULL)
     AND (l4_id = $6 OR l4_id IS NULL)
   `, [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]),
+  get_all_resource_list: () => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, 
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
+    FROM resource AS RS
+    JOIN users AS US
+        ON RS.updator_id = US.id
+    ORDER BY RS.title, RS.type
+  `),
+  get_all_resource_list_by_type: type => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, 
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
+    FROM resource AS RS
+    JOIN users AS US
+        ON RS.updator_id = US.id
+     WHERE RS.type = $1   
+    ORDER BY RS.title, RS.type
+  `, [type]),
   get_resource_list: (domain, id) => pool.query(`
     SELECT 
       RS.id, RS.title, RS.description, 
@@ -287,6 +310,21 @@ const query = {
       	ON UG.group_id = GR.id  
     WHERE US.id = $1
   `, [id]),
+  get_all_guides_list: () => pool.query(`
+    SELECT 
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
+      GH.version, GH.time_updated, GD.thumbnail_url
+    FROM guide AS GD
+    JOIN users AS US
+      ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH	
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH2.guide_id
+      AND GH.time_updated < GH2.time_updated
+      AND GH2.id IS NULL
+    ORDER BY GD.id
+  `),
   get_guides_list: (company_id, id) => pool.query(`
     SELECT 
       GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,

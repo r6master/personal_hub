@@ -263,15 +263,20 @@ module.exports = app => {
 
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     const { type } = req.query;
-    const { company_id, id } = req.user;
+    const { company_id, id, is_system_admin } = req.user;
 
     try {
-      const resource_list = type ? await query.get_resource_list_by_type(company_id, id, type) : await query.get_resource_list(company_id, id);
-      const merged_resource = resource_list.rows.reduce((acc, curr) => {
-        const removed = acc.filter(({ id }) => id !== curr.id);
-        return [...removed, curr];
-      }, [])
-      return res.status(200).send(merged_resource);
+      if (is_system_admin) {
+        const resources = type ? await query.get_all_resource_list_by_type(type) : await query.get_all_resource_list();
+        return res.status(200).send(resources.rows);
+      } else {
+        const resource_list = type ? await query.get_resource_list_by_type(company_id, id, type) : await query.get_resource_list(company_id, id);
+        const merged_resource = resource_list.rows.reduce((acc, curr) => {
+          const removed = acc.filter(({ id }) => id !== curr.id);
+          return [...removed, curr];
+        }, [])
+        return res.status(200).send(merged_resource);
+      }
     } catch (err) {
       return res.status(400).send(err);
     }
