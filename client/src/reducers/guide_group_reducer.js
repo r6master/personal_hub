@@ -6,7 +6,7 @@ const INITIAL_STATE = {
   error_msg: null
 };
 
-function companyModulesReducer(state = INITIAL_STATE, { type, payload }) {
+function guideGroupReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
     case FETCH_GUIDE_GROUP_REQUEST:
       return {
@@ -39,4 +39,4 @@ function companyModulesReducer(state = INITIAL_STATE, { type, payload }) {
   }
 };
 
-export default companyModulesReducer;
+export default guideGroupReducer;

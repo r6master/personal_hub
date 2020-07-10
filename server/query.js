@@ -98,8 +98,8 @@ const query = {
       OR (RS.privacy_level = 3 AND 
             RS.id IN (
               SELECT
-                distinct(guide_id)
-              FROM guide_group
+                distinct(resource_id)
+              FROM resource_group
               WHERE group_id IN (
                 SELECT group_id 
                 FROM user_group_role
@@ -124,8 +124,8 @@ const query = {
       OR (RS.privacy_level = 3 AND 
             RS.id IN (
               SELECT
-                distinct(guide_id)
-              FROM guide_group
+                distinct(resource_id)
+              FROM resource_group
               WHERE group_id IN (
                 SELECT group_id 
                 FROM user_group_role
@@ -151,8 +151,8 @@ const query = {
       OR (RS.privacy_level = 3 AND 
             RS.id IN (
               SELECT
-                distinct(guide_id)
-              FROM guide_group
+                distinct(resource_id)
+              FROM resource_group
               WHERE group_id IN (
                 SELECT group_id 
                 FROM user_group_role
@@ -741,7 +741,10 @@ const query = {
   create_guide_group: (guide_id, group_id) => pool.query('INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)', [guide_id, group_id]),
   delete_guide_group: guide_id => pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id]),
   get_attachable_guide: (privacy_level, company_id, group_id) => pool.query('SELECT DISTINCT id, * FROM get_attachable_guide_list($1, $2, $3)', [privacy_level, company_id, group_id]),
-  get_steps_by_guide_id: guide_id => pool.query('SELECT id, title, description, sequence FROM step WHERE guide_id = $1', [guide_id])
+  get_steps_by_guide_id: guide_id => pool.query('SELECT id, title, description, sequence FROM step WHERE guide_id = $1', [guide_id]),
+  get_resource_group_by_resource_id: resource_id => pool.query('SELECT id, resource_id, group_id FROM resource_group WHERE resource_id = $1', [resource_id]),
+  create_resource_group: (resource_id, group_id) => pool.query('INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)', [resource_id, group_id]),
+  delete_resource_group: resource_id => pool.query('DELETE FROM resource_group WHERE resource_id = $1', [resource_id]),
 };
 
 module.exports = query;

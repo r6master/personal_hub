@@ -3,11 +3,12 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Divider, Form, Input, Select, message } from 'antd';
+import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
 import { authorizeRequest } from '../../utils/token';
-import { fetchResourceData, fetchResourceList, resetResourceData } from '../../actions';
+import { fetchResourceData, fetchResourceList, fetchResourceGroup, resetResourceData, resetResourceGroup } from '../../actions';
 import styles from './ResourceList.module.css';
 
 const { TextArea } = Input;
@@ -18,24 +19,34 @@ class ResourceDetailCard extends Component {
     super(props);
     this.state = {
       deleteContentModalVisible: false,
-      isModifying: false
+      isGroupBtnVisible: false,
+      isResourceGroupChanged: false,
+      isModifying: false,
+      isResourceGroupModalVisible: false
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(this);
+    this.onResourceGroupChange = this.onResourceGroupChange.bind(this);
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.resource.data !== this.props.resource.data) {
-      this.setState({ isModifying: false });
+    if (prevProps.resource.data.id !== this.props.resource.data.id) {
+      this.props.fetchResourceGroup(this.props.resource.data.id);
+      this.setState({ isModifying: false, isGroupBtnVisible: false });
+      if (this.props.resource.data.privacy_level === 3) this.setState({ isGroupBtnVisible: true });
     }
+  }
+
+  componentWillUnmount() {
+    this.props.resetResourceGroup();
   }
 
   onFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
-      const { resource: { data } } = this.props;
-      const { id } = data;
+      const { id } = this.props.resource.data;
       const formData = {
         ...value,
         id,
@@ -45,15 +56,15 @@ class ResourceDetailCard extends Component {
       if (!err) {
         try {
           this.setState({ isSubmitting: true });
+          if (value.privacy_level === 3) await axios.post('/api/resource_group_info', { resource_id: id, groups: this.props.resource_group.data }, authorizeRequest());
           await axios.put('/api/resource', formData, authorizeRequest());
-          this.setState({ isModifying: false, isSubmitting: false });
           this.props.fetchResourceList(this.props.resource.data.type);
           this.props.fetchResourceData(this.props.resource.data.id);
           message.success('Resource successfully updated');
         } catch (err) {
-          this.setState({ isModifying: false, isSubmitting: false });
           message.error('Something went wrong! Resource could not be modified');
         }
+        this.setState({ isModifying: false, isSubmitting: false, isGroupBtnVisible: false });
       }
     });
   }
@@ -65,6 +76,14 @@ class ResourceDetailCard extends Component {
 
   handleOnCancel() {
     this.setState({ deleteContentModalVisible: false });
+  }
+
+  onResourceGroupModalCancel() {
+    this.setState({ isResourceGroupModalVisible: false });
+  }
+
+  onResourceGroupChange() {
+    this.setState({ isResourceGroupChanged: true });
   }
 
   renderLoading() {
@@ -82,7 +101,7 @@ class ResourceDetailCard extends Component {
   }
 
   renderResourceDetail(data) {
-    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     return (
       <>
@@ -126,11 +145,25 @@ class ResourceDetailCard extends Component {
               <Select
                 className={styles.Input}
                 disabled={!this.state.isModifying}
+                onChange={value => {
+                  if (value === 3) this.setState({ isGroupBtnVisible: true });
+                  else this.setState({ isGroupBtnVisible: false });
+                }}
               >
                 <Option key='PUBLIC' value={1}>PUBLIC</Option>
                 <Option key='COMPANY' value={2}>COMPANY</Option>
                 <Option key='GROUP' value={3}>GROUP</Option>
               </Select>
+            )}
+            {this.state.isGroupBtnVisible && (
+              <Button
+                className={styles.GroupBtn}
+                disabled={!this.state.isModifying}
+                icon='more'
+                shape='circle'
+                size='small'
+                onClick={() => this.setState({ isResourceGroupModalVisible: true })}
+              />
             )}
           </Form.Item>
           <h1>Type: {data.type}</h1>
@@ -140,7 +173,7 @@ class ResourceDetailCard extends Component {
             <Form.Item className={styles.SaveForm}>
               <Button
                 className={styles.SaveButton}
-                disabled={!isFieldsTouched()}
+                disabled={!isFieldsTouched() && !this.state.isResourceGroupChanged}
                 htmlType='submit'
                 icon='save'
                 loading={this.state.isSubmitting}
@@ -152,7 +185,7 @@ class ResourceDetailCard extends Component {
                 icon='close'
                 onClick={() => {
                   this.setState({ isModifying: false });
-                  this.props.fetchResourceData(this.props.resource.data.id);
+                  resetFields();
                 }}
               >
                 Cancel
@@ -213,16 +246,24 @@ class ResourceDetailCard extends Component {
           onOk={this.handleOnOk}
           onCancel={this.handleOnCancel}
         />
+        <AssignResourceGroupModal
+          visible={this.state.isResourceGroupModalVisible}
+          onCancel={this.onResourceGroupModalCancel}
+          onResourceGroupChange={this.onResourceGroupChange}
+        />
       </>
     );
   }
 }
 
-function mapStateToProps({ current_user, resource }) {
+function mapStateToProps({ current_user, resource, resource_group }) {
   return {
     current_user,
-    resource
+    resource,
+    resource_group
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchResourceData, fetchResourceList, resetResourceData })(Form.create({ name: 'modify-resource' })(ResourceDetailCard)));
+export default withRouter(
+  connect(mapStateToProps, { fetchResourceData, fetchResourceList, fetchResourceGroup, resetResourceData, resetResourceGroup })
+    (Form.create({ name: 'modify-resource' })(ResourceDetailCard)));

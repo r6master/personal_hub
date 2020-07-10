@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Button, Breadcrumb, Form, Icon, Menu, Result, notification } from 'antd';
 import axios from 'axios';
-import { fetchGuideData, resetGuideData, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { fetchGuideData, resetGuideData, resetGuideGroup, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from '../GuideSummary';
@@ -43,6 +43,7 @@ class GuideView extends Component {
 
   componentWillUnmount() {
     this.props.resetGuideData();
+    this.props.resetGuideGroup();
     this.props.selectStep('', '');
     this.props.selectTask('', '', '');
   }
@@ -308,6 +309,6 @@ function mapStateToProps({ current_user, guide, guide_group }) {
 }
 
 export default compose(
-  connect(mapStateToProps, { fetchGuideData, resetGuideData, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { fetchGuideData, resetGuideData, resetGuideGroup, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

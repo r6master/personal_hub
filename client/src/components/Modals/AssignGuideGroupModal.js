@@ -48,7 +48,7 @@ class AssignGuideGroupModal extends Component {
   render() {
     return (
       <Modal
-        visible={this.props.isGuideGroupModalVisible}
+        visible={this.props.visible}
         onCancel={this.props.onCancel}
         onOk={this.props.onCancel}
       >
@@ -58,10 +58,9 @@ class AssignGuideGroupModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, guide_group }) {
+function mapStateToProps({ current_user, guide_group }) {
   return {
     current_user,
-    guide,
     guide_group
   };
 };

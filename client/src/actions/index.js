@@ -757,3 +757,22 @@ export const changeGuideGroup = data => ({
 export const resetGuideGroup = () => ({
   type: types.RESET_GUIDE_GROUP
 });
+
+export const fetchResourceGroup = resource_id => async dispatch => {
+  dispatch({ type: types.FETCH_RESOURCE_GROUP_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/resource_group_info?resource_id=${resource_id}`, authorizeRequest());
+    dispatch({ type: types.FETCH_RESOURCE_GROUP_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_RESOURCE_GROUP_FAIL, payload: err });
+  }
+};
+
+export const changeResourceGroup = data => ({
+  type: types.CHANGE_RESOURCE_GROUP,
+  payload: data
+});
+
+export const resetResourceGroup = () => ({
+  type: types.RESET_RESOURCE_GROUP
+});
