@@ -157,7 +157,17 @@ class GuideView extends Component {
     };
 
     try {
-      if (privacy_level === 3) await axios.post('/api/guide_group_info', { guide_id, groups: this.props.guide_group.data }, authorizeRequest());
+      if (privacy_level === 3) {
+        if (this.props.guide_group.data.length > 0) {
+          await axios.post('/api/guide_group_info', { guide_id, groups: this.props.guide_group.data }, authorizeRequest());
+        } else {
+          this.setState({ isSubmitting: false });
+          return notification.error({
+            message: 'Guide Modify Error',
+            description: 'You must select at least one group for this guide'
+          });
+        }
+      }
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
       this.onCancelModify();

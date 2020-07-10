@@ -19,10 +19,10 @@ class ResourceDetailCard extends Component {
     super(props);
     this.state = {
       deleteContentModalVisible: false,
-      isGroupBtnVisible: false,
       isResourceGroupChanged: false,
       isModifying: false,
-      isResourceGroupModalVisible: false
+      isResourceGroupModalVisible: false,
+      selectedPrivacyLevel: null
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -34,8 +34,7 @@ class ResourceDetailCard extends Component {
   componentDidUpdate(prevProps) {
     if (prevProps.resource.data.id !== this.props.resource.data.id) {
       this.props.fetchResourceGroup(this.props.resource.data.id);
-      this.setState({ isModifying: false, isGroupBtnVisible: false });
-      if (this.props.resource.data.privacy_level === 3) this.setState({ isGroupBtnVisible: true });
+      this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
     }
   }
 
@@ -45,6 +44,7 @@ class ResourceDetailCard extends Component {
 
   onFormSubmit(e) {
     e.preventDefault();
+    this.setState({ isSubmitting: true });
     this.props.form.validateFields(async (err, value) => {
       const { id } = this.props.resource.data;
       const formData = {
@@ -55,8 +55,14 @@ class ResourceDetailCard extends Component {
 
       if (!err) {
         try {
-          this.setState({ isSubmitting: true });
-          if (value.privacy_level === 3) await axios.post('/api/resource_group_info', { resource_id: id, groups: this.props.resource_group.data }, authorizeRequest());
+          if (value.privacy_level === 3) {
+            if (this.props.resource_group.data.length > 0) {
+              await axios.post('/api/resource_group_info', { resource_id: id, groups: this.props.resource_group.data }, authorizeRequest());
+            } else {
+              this.setState({ isSubmitting: false });
+              return message.error('You must select at least one group for this resource');
+            }
+          }
           await axios.put('/api/resource', formData, authorizeRequest());
           this.props.fetchResourceList(this.props.resource.data.type);
           this.props.fetchResourceData(this.props.resource.data.id);
@@ -64,7 +70,7 @@ class ResourceDetailCard extends Component {
         } catch (err) {
           message.error('Something went wrong! Resource could not be modified');
         }
-        this.setState({ isModifying: false, isSubmitting: false, isGroupBtnVisible: false });
+        this.setState({ isModifying: false, isSubmitting: false });
       }
     });
   }
@@ -145,17 +151,14 @@ class ResourceDetailCard extends Component {
               <Select
                 className={styles.Input}
                 disabled={!this.state.isModifying}
-                onChange={value => {
-                  if (value === 3) this.setState({ isGroupBtnVisible: true });
-                  else this.setState({ isGroupBtnVisible: false });
-                }}
+                onChange={value => this.setState({ selectedPrivacyLevel: value })}
               >
                 <Option key='PUBLIC' value={1}>PUBLIC</Option>
                 <Option key='COMPANY' value={2}>COMPANY</Option>
                 <Option key='GROUP' value={3}>GROUP</Option>
               </Select>
             )}
-            {(this.state.isGroupBtnVisible || data.privacy_level === 3) && (
+            {this.state.selectedPrivacyLevel === 3 && (
               <Button
                 className={styles.GroupBtn}
                 disabled={!this.state.isModifying}
@@ -184,7 +187,7 @@ class ResourceDetailCard extends Component {
               <Button
                 icon='close'
                 onClick={() => {
-                  this.setState({ isModifying: false });
+                  this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
                   resetFields();
                 }}
               >
