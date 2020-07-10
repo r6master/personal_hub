@@ -155,7 +155,7 @@ class ResourceDetailCard extends Component {
                 <Option key='GROUP' value={3}>GROUP</Option>
               </Select>
             )}
-            {this.state.isGroupBtnVisible && (
+            {(this.state.isGroupBtnVisible || data.privacy_level === 3) && (
               <Button
                 className={styles.GroupBtn}
                 disabled={!this.state.isModifying}
