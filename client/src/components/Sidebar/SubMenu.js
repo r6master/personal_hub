@@ -29,6 +29,28 @@ class SubMenu extends Component {
     );
   }
 
+  reportMenu() {
+    return (
+      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+        <Menu.Item key='/guide/list'>
+          <Link to='/guide/list'>Guide List</Link>
+        </Menu.Item>
+        <Menu.Item key='/guide/create'>
+          <Link to='/guide/create'>Create Guide</Link>
+        </Menu.Item>
+        <Menu.Item key='/guide/assign'>
+          <Link to='/guide/assign'>Assign Guide</Link>
+        </Menu.Item>
+        <Menu.Item key='/guide/my'>
+          <Link to='/guide/my'>My Guide</Link>
+        </Menu.Item>
+        <Menu.Item key='/report/list'>
+          <Link to='/report/list'>Report</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
   resourceMenu() {
     return (
       <Menu selectedKeys={[this.props.location.pathname]} theme='light'>

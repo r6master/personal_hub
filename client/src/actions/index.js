@@ -105,7 +105,6 @@ export const fetchUsersList = company_id => async dispatch => {
 export const selectModule = (pathname, user_id) => {
   let menu = pathname.split('/')[1];
 
-  if (menu === 'report') menu = 'guide';
   if (menu === 'no_auth_email') menu = '';
 
   const storedData = JSON.parse(localStorage.getItem('__LAST_OPENED_MENU__')) || [];
