@@ -59,6 +59,7 @@ class ReportList extends Component {
       <Row gutter={24}>
         <Col xl={16} lg={16} md={16} sm={12} xs={24}>
           <DataTable
+            canDblClick
             columns={columns}
             data={this.props.reports.data}
             isLoading={this.props.reports.is_fetching}

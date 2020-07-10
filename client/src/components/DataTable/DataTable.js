@@ -47,7 +47,7 @@ class DataTable extends Component {
         }}
         onRowClick={(e, data) => {
           if (this.state.selectedRow !== data.tableData.id) {
-            if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
+            if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/report/view/${data.guide_id}`);
             this.onRowSelect(data.tableData.id);
             this.props.onRowClick(data);
           }
