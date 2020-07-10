@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Avatar, Button, Form, Input, Popconfirm, Upload, message } from 'antd';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
+import { changeUserProfileUrl, deleteUserProfileUrl, fetchCurrentUserData } from '../../actions';
 import styles from './Profile.module.css';
 
 class Profile extends Component {
@@ -30,6 +30,7 @@ class Profile extends Component {
             id: this.props.current_user.data.id
           };
           await axios.put('/api/profile', formData, authorizeRequest());
+          this.props.fetchCurrentUserData();
           message.success('Information has been successfully updated');
         } catch (err) {
           message.error('Unexpected error! Changes could not be saved');
@@ -148,4 +149,4 @@ function mapStateToProps({ current_user }) {
   };
 };
 
-export default connect(mapStateToProps, { changeUserProfileUrl, deleteUserProfileUrl })(Form.create({ name: 'profile-edit' })(Profile));
+export default connect(mapStateToProps, { changeUserProfileUrl, deleteUserProfileUrl, fetchCurrentUserData })(Form.create({ name: 'profile-edit' })(Profile));
