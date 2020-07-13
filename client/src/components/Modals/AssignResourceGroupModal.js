@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Breadcrumb, Icon, Modal, Table } from 'antd';
-import { changeResourceGroup } from '../../actions';
+import { changeResourceGroup, fetchResourceGroup } from '../../actions';
 import styles from './Modals.module.css';
 
 const columns = [
@@ -52,7 +52,10 @@ class AssignGuideGroupModal extends Component {
     return (
       <Modal
         visible={this.props.visible}
-        onCancel={this.props.onCancel}
+        onCancel={() => {
+          this.props.onCancel();
+          this.props.fetchResourceGroup(this.props.resource.data.id);
+        }}
         onOk={this.props.onCancel}
       >
         {this.renderGroupsTable()}
@@ -61,11 +64,12 @@ class AssignGuideGroupModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, resource_group }) {
+function mapStateToProps({ current_user, resource, resource_group }) {
   return {
     current_user,
+    resource,
     resource_group
   };
 };
 
-export default connect(mapStateToProps, { changeResourceGroup })(AssignGuideGroupModal);
+export default connect(mapStateToProps, { changeResourceGroup, fetchResourceGroup })(AssignGuideGroupModal);
