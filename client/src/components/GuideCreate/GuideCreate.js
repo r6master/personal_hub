@@ -131,7 +131,20 @@ class GuideCreate extends Component {
     };
 
     try {
-      await axios.post('/api/guide', formData, authorizeRequest());
+      if (this.props.guide.data.privacy_level === 3) {
+        if (this.props.guide_group.data.length > 0) {
+          const request = await axios.post('/api/guide', formData, authorizeRequest());
+          await axios.post('/api/guide_group_info', { guide_id: request.data.id, groups: this.props.guide_group.data }, authorizeRequest());
+        } else {
+          this.setState({ isSubmitting: false });
+          return notification.error({
+            message: 'Guide Modify Error',
+            description: 'You must select at least one group for this guide'
+          });
+        }
+      } else {
+        await axios.post('/api/guide', formData, authorizeRequest());
+      }
       this.setState({ isSubmitting: false });
       message.success('Guide created successfully');
       return this.props.history.push('/guide/list');
@@ -199,10 +212,11 @@ class GuideCreate extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, tools }) {
+function mapStateToProps({ current_user, guide, guide_group, tools }) {
   return {
     current_user,
     guide,
+    guide_group,
     tools
   };
 }

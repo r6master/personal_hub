@@ -41,7 +41,7 @@ class App extends Component {
         <Layout style={{ height: '100vh' }}>
           {this.props.current_user.data && this.props.current_user.data.is_email_auth && <Sidebar />}
           <AppLayout>
-            <Suspense fallback={<Loader height={'90vh'} delay={500} />}>
+            <Suspense fallback={<Loader height='90vh' delay={500} />}>
               <Switch>
                 <Route
                   exact

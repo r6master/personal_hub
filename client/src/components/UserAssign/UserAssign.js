@@ -192,8 +192,8 @@ class UserAssign extends Component {
           title='Remove User'
           visible={this.state.isDeleteModalVisible}
         >
-          <p>The following user will be removed from the company</p>
-          <h1>{this.state.userGroupToDelete.name}</h1>
+          <p>The following user will be removed from the company:</p>
+          <h3>{this.state.userGroupToDelete.name}</h3>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
         <Modal

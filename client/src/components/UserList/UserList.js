@@ -116,8 +116,8 @@ class UserList extends Component {
           title='Remove User'
           visible={this.state.isVisible}
         >
-          <p>The following user will be removed from the company</p>
-          <h1>{this.state.userToDelete.name}</h1>
+          <p>The following user will be removed from the company:</p>
+          <h3>{this.state.userToDelete.name}</h3>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
       </>

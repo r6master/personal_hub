@@ -144,7 +144,7 @@ module.exports = app => {
         });
       });
 
-      return res.status(201).send({ message: 'Guide successfully created' });
+      return res.status(201).send(new_guide.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
     }
