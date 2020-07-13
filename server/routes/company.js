@@ -20,8 +20,14 @@ module.exports = app => {
           });
         }
       }, []);
-
-      return res.status(200).send(merged_company);
+      const merged_company_with_users_count = await Promise.all(merged_company.map(async company => {
+        const users_count = await query.get_users_count_by_company_id(company.id);
+        return {
+          ...company,
+          users_count: users_count.rowCount
+        }
+      }));
+      return res.status(200).send(merged_company_with_users_count);
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -52,6 +58,7 @@ module.exports = app => {
   app.get('/api/company_by_id', AUTHENTICATE, async (req, res) => {
     try {
       const company_data = await query.get_company_info_by_id(req.query.company_id);
+      const users_count = await query.get_users_count_by_company_id(req.query.company_id);
       const merged_company = company_data.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ name }) => name === curr.name);
         if (duplicate) {
@@ -60,7 +67,8 @@ module.exports = app => {
         } else {
           return acc.concat({
             ...curr,
-            domain: [{ company_id: curr.id, name: curr.domain }]
+            domain: [{ company_id: curr.id, name: curr.domain }],
+            users_count: users_count.rowCount
           });
         }
       }, []);

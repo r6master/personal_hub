@@ -11,21 +11,25 @@ import styles from './CompanyList.module.css';
 
 const columns = [
   {
-    title: 'Name',
+    title: 'NAME',
     field: 'name'
   },
   {
-    title: 'Description',
+    title: 'DESCRIPTION',
     field: 'description'
   },
   {
-    title: 'Domain',
+    title: 'DOMAIN',
     render: ({ domain }) => {
       if (domain) {
         if (domain.length > 1) return <span>{domain[0].name} + {domain.length - 1}</span>;
         else return <span>{domain[0].name}</span>;
       }
     }
+  },
+  {
+    title: 'USERS',
+    field: 'users_count'
   }
 ];
 

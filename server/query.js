@@ -21,7 +21,6 @@ const query = {
   create_user_group_role: (user_id, role_id, group_id) => pool.query('INSERT INTO user_group_role (user_id, role_id, group_id) VALUES ($1, $2, $3) RETURNING *', [user_id, role_id, group_id]),
   update_user_role: (user_id, role_id) => pool.query('UPDATE user_group_role SET role_id = $2 WHERE user_id = $1', [user_id, role_id]),
   update_user_group_role: (role_id, user_id, group_id) => pool.query('UPDATE user_group_role SET role_id = $1 WHERE user_id = $2 AND group_id = $3', [role_id, user_id, group_id]),
-  // create_user_group_role: (company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4) => pool.query('INSERT INTO user_group_role (company_id, user_id, role_id, group_l1, group_l2,group_l3, group_l4) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *', [company_id, user_id, role_id, group_l1, group_l2, group_l3, group_l4]),
   remove_user_from_user_group_role: id => pool.query('DELETE FROM user_group_role WHERE id = $1', [id]),
   get_company_by_value: (key, value) => pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () => pool.query(`
@@ -745,6 +744,7 @@ const query = {
   get_resource_group_by_resource_id: resource_id => pool.query('SELECT id, resource_id, group_id FROM resource_group WHERE resource_id = $1', [resource_id]),
   create_resource_group: (resource_id, group_id) => pool.query('INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)', [resource_id, group_id]),
   delete_resource_group: resource_id => pool.query('DELETE FROM resource_group WHERE resource_id = $1', [resource_id]),
+  get_users_count_by_company_id: company_id => pool.query('SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1', [company_id])
 };
 
 module.exports = query;

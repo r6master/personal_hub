@@ -8,22 +8,22 @@ const style = { 'marginTop': '1em', 'marginBottom': '2em' };
 
 const columns = [
   {
-    title: 'Title',
+    title: 'TITLE',
     field: 'title'
   },
   {
-    title: 'Description',
+    title: 'DESCRIPTION',
     field: 'description',
     cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
     searchable: false
   },
   {
-    title: 'Creator',
+    title: 'CREATOR',
     field: 'first_name',
     searchable: false
   },
   {
-    title: 'Type',
+    title: 'TYPE',
     field: 'type',
     searchable: false
   }
