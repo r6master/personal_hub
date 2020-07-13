@@ -272,7 +272,7 @@ const query = {
   update_company_info: (company_id, name, description) => pool.query('UPDATE company SET name = $2, description = $3 WHERE id = $1', [company_id, name, description]),
   update_company_logo_url: (company_id, logo_url) => pool.query('UPDATE company SET logo_url = $2 WHERE id = $1', [company_id, logo_url]),
   delete_company_logo_url: company_id => pool.query('UPDATE company SET logo_url = NULL WHERE id = $1', [company_id]),
-  create_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level }) => pool.query('INSERT INTO guide (type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level]),
+  create_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, thumbnail_url }) => pool.query('INSERT INTO guide (type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, thumbnail_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, thumbnail_url]),
   create_step: (guide_id, title, description, sequence, expected_time) => pool.query('INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *', [guide_id, title, description, sequence, expected_time]),
   create_task: (step_id, type, title, description, sequence, is_mandatory) => pool.query('INSERT INTO task (step_id, type, title, description, sequence, is_mandatory) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *', [step_id, type, title, description, sequence, is_mandatory]),
   create_task_action: (task_id, title, description, sequence) => pool.query('INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *', [task_id, title, description, sequence]),
@@ -286,7 +286,7 @@ const query = {
   delete_guide_attach: id => pool.query('DELETE FROM guide_attach WHERE guide_id = $1', [id]),
   delete_warning_attach: id => pool.query('DELETE FROM warning_attach WHERE warning_id = $1', [id]),
   delete_step: id => pool.query('DELETE FROM step WHERE guide_id = $1', [id]),
-  modify_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, id }) => pool.query('UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, time_created = $5, is_assignable = $6, company_id = $7, privacy_level = $8 WHERE id = $9', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, id]),
+  modify_guide: ({ type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, thumbnail_url, id }) => pool.query('UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, time_created = $5, is_assignable = $6, company_id = $7, privacy_level = $8, thumbnail_url = $9 WHERE id = $10', [type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, thumbnail_url, id]),
   modify_warning: (guide_id, description) => pool.query('UPDATE warning SET description = $2 WHERE guide_id = $1', [guide_id, description]),
   get_tool_type: () => pool.query(`
     SELECT 
