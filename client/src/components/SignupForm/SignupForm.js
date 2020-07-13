@@ -110,9 +110,7 @@ class SignupForm extends Component {
         <div>
           {this.renderInputFields()}
           <div>
-            <p>
-              By signing up, I accept the <a href='/'>Intellian Cloud Terms of Service</a> and acknowledge the <a href='/'>Privacy Policy</a>.
-            </p>
+            <p>By signing up, I accept the <a href='/'>Intellian Cloud Terms of Service and acknowledge the Privacy Policy</a>.</p>
           </div>
           <Form.Item>
             <Button
