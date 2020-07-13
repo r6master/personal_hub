@@ -63,10 +63,11 @@ class TaskDetail extends Component {
   }
 
   renderAttaches(data) {
-    return data.map(({ name, title, type, uid, url }) => (
+    return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
       <div className={styles.AttachListItem} key={uid}>
         <div className={styles.AttachListItemInner}>
           <Attach
+            thumbnail_url={thumbnail_url}
             type={type}
             url={url}
           />

@@ -14,6 +14,7 @@ const AttachModal = props => {
       width={width}
     >
       <Preview
+        thumbnail_url={props.thumbnail_url}
         type={props.type}
         url={props.url}
         width='100%'

@@ -48,6 +48,16 @@ class Attach extends Component {
       );
     }
 
+    if (this.props.thumbnail_url) {
+      return (
+        <img
+          {...props}
+          alt='attachment'
+          src={`/${this.props.thumbnail_url}`}
+        />
+      );
+    }
+
     return (
       <img
         {...props}
@@ -64,6 +74,7 @@ class Attach extends Component {
         <AttachModal
           handleOnCancel={this.handleOnCancel}
           isVisible={this.state.isVisible}
+          thumbnail_url={this.props.thumbnail_url}
           type={this.props.type}
           url={this.props.url}
         />
