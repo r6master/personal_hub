@@ -192,10 +192,9 @@ class ModifyUserModal extends Component {
   }
 }
 
-function mapStateToProps({ company_group, current_user, group_level }) {
+function mapStateToProps({ company_group, group_level }) {
   return {
     company_group,
-    current_user,
     group_level
   };
 };

@@ -227,9 +227,8 @@ class UserAssign extends Component {
   }
 }
 
-function mapStateToProps({ company_group, company_roles, current_user, filtered_company, group_level, users, user_group_role }) {
+function mapStateToProps({ company_roles, current_user, filtered_company, group_level, users, user_group_role }) {
   return {
-    company_group,
     company_roles,
     current_user,
     filtered_company,

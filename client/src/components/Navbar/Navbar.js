@@ -16,9 +16,8 @@ class Navbar extends Component {
   }
 }
 
-function mapStateToProps({ current_user, selected_module }) {
+function mapStateToProps({ selected_module }) {
   return {
-    current_user,
     selected_module
   };
 };

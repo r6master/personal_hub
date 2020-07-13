@@ -68,11 +68,10 @@ class StepContainer extends Component {
   }
 }
 
-function mapStateToProps({ guide, selected_step, selected_toolbar }) {
+function mapStateToProps({ guide, selected_step }) {
   return {
     guide,
-    selected_step,
-    selected_toolbar
+    selected_step
   };
 };
 
