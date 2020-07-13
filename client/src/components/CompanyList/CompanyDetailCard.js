@@ -156,7 +156,7 @@ class CompanyDetailCard extends Component {
                       />
                     </Upload>
                     <Popconfirm
-                      placement='right'
+                      placement='top'
                       title={`Are you sure you want to remove your company's logo?`}
                       onConfirm={async () => {
                         await axios.delete('/api/company_logo', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });

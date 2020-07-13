@@ -16,7 +16,8 @@ const columns = [
   },
   {
     title: 'DESCRIPTION',
-    field: 'description'
+    field: 'description',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
   },
   {
     title: 'DOMAIN',
