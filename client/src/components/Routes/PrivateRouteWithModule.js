@@ -10,7 +10,7 @@ class PrivateRouteWithModule extends Component {
     const { data, is_fetching } = this.props.company_modules;
 
     if (is_fetching === null) return null;
-    if (is_fetching === false && !data.find(({ name }) => name.toLowerCase() === this.props.selected_module)) {
+    if (is_fetching === false && !this.props.current_user.data.is_system_admin && !data.find(({ name }) => name.toLowerCase() === this.props.selected_module)) {
       return (
         <Result
           status='warning'
@@ -30,9 +30,10 @@ class PrivateRouteWithModule extends Component {
   }
 }
 
-const mapStateToProps = ({ company_modules, selected_module }) => {
+function mapStateToProps({ company_modules, current_user, selected_module }) {
   return {
     company_modules,
+    current_user,
     selected_module
   };
 };
