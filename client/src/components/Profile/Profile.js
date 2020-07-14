@@ -97,7 +97,6 @@ class Profile extends Component {
               </Popconfirm>
             )}
           </div>
-          <h3>{first_name} {last_name}</h3>
         </div>
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Email'>
@@ -106,6 +105,30 @@ class Profile extends Component {
               disabled
               value={email}
             />
+          </Form.Item>
+          <Form.Item required label='First Name'>
+            {getFieldDecorator('first_name', {
+              rules: [{ required: true, message: 'First name is required' }],
+              initialValue: first_name
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                onChange={() => this.setState({ isChanged: true })}
+              />
+            )}
+          </Form.Item>
+          <Form.Item required label='Last Name'>
+            {getFieldDecorator('last_name', {
+              rules: [{ required: true, message: 'Last name is required' }],
+              initialValue: last_name
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                onChange={() => this.setState({ isChanged: true })}
+              />
+            )}
           </Form.Item>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {

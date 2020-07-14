@@ -7,8 +7,8 @@ const create_file = require('../utils/create_file');
 module.exports = app => {
   app.put('/api/profile', AUTHENTICATE, async (req, res) => {
     try {
-      const { id, title, telephone } = req.body;
-      await query.update_user_info(id, title, telephone);
+      const { id, first_name, last_name, title, telephone } = req.body;
+      await query.update_user_info(id, first_name, last_name, title, telephone);
       return res.status(201).send({ message: 'User information has been updated' });
     } catch (err) {
       return res.status(400).send(err);
