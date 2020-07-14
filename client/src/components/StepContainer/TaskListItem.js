@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Card, Icon, Tooltip } from 'antd';
+import { Card, Tooltip } from 'antd';
 import { addTask, deleteTask, selectStep, selectTask, selectToolbar } from '../../actions';
 import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
@@ -11,8 +11,7 @@ class TaskListItem extends Component {
       {
         description: 'Add Task',
         disabled: false,
-        icon: 'plus',
-        type: 'primary',
+        url: '/icon/plus.png',
         onClick: () => {
           this.props.addTask(this.props.stepSequence, this.props.taskSequence);
           this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
@@ -22,8 +21,7 @@ class TaskListItem extends Component {
       {
         description: 'Remove Task',
         disabled: false,
-        icon: 'minus',
-        type: 'danger',
+        url: '/icon/minus.png',
         onClick: () => {
           this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
           this.props.selectTask(this.props.stepSequence, '', '');
@@ -51,7 +49,9 @@ class TaskListItem extends Component {
           }}
         >
           <p>
-            {this.props.taskSequence}. {this.props.title} {this.props.isMandatory && <Tooltip title='This task is mandatory' placement='right'><Icon type='flag' /></Tooltip>}
+            {this.props.taskSequence}. {this.props.title} {this.props.isMandatory && (
+              <Tooltip title='This task is mandatory' placement='right'><img alt='flag' src='/icon/flag.png' width={12} /></Tooltip>
+            )}
           </p>
         </Card>
         {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
