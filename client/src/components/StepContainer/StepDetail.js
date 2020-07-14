@@ -176,19 +176,19 @@ class StepDetail extends Component {
       {
         description: 'Add Expected Time',
         disabled: this.props.hasExpectedTime || this.props.expectedTime > 0,
-        icon: 'clock-circle',
+        url: '/icon/clock.png',
         onClick: () => this.props.changeStepInput('has_expected_time', true, this.props.stepSequence)
       },
       {
         description: 'Add Attachment',
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
-        icon: 'paper-clip',
+        url: '/icon/paper-clip.png',
         onClick: () => this.props.changeStepInput('has_attachments', true, this.props.stepSequence)
       },
       {
         description: 'Add Task',
         disabled: this.props.tasks.length > 0,
-        icon: 'cluster',
+        url: '/icon/cluster.png',
         onClick: () => this.props.addTask(this.props.stepSequence, 0)
       }
     ];

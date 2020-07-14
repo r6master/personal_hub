@@ -16,8 +16,7 @@ class StepListItem extends Component {
       {
         description: 'Add Step',
         disabled: false,
-        icon: 'plus',
-        type: 'primary',
+        url: '/icon/plus.png',
         onClick: () => {
           this.props.addStep(this.props.stepIndex);
           this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
@@ -28,8 +27,7 @@ class StepListItem extends Component {
       {
         description: 'Remove Step',
         disabled: this.props.guide.data.steps.length === 1 ? true : false,
-        icon: 'minus',
-        type: 'danger',
+        url: '/icon/minus.png',
         onClick: () => {
           this.props.deleteStep(this.props.stepIndex);
           this.props.selectStep('', '');
@@ -40,7 +38,7 @@ class StepListItem extends Component {
       {
         description: 'Add Task',
         disabled: this.props.tasks.length > 0,
-        icon: 'cluster',
+        url: '/icon/cluster.png',
         onClick: () => this.props.addTask(this.props.stepSequence, 0),
       },
     ];

@@ -1,19 +1,19 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Input } from 'antd';
+import { Button } from 'antd';
 import { addAction, changeActionInput, deleteAction } from '../../actions';
 import styles from './StepContainer.module.css';
 
-const { TextArea } = Input;
-
 class ActionItem extends Component {
   renderActionBtn() {
-    if (this.props.taskType === 'VIDEO') return <Button ghost icon='video-camera' type='primary' />;
-    if (this.props.taskType === 'PHOTO') return <Button ghost icon='picture' type='primary' />;
-    if (this.props.taskType === 'BARCODE') return <Button ghost icon='barcode' type='primary' />;
-    if (this.props.taskType === 'TEXT') return <TextArea disabled style={{ height: 32, width: 32 }} />;
-    return null;
+    return (
+      <img
+        alt='icon'
+        className={styles.ActionIcon}
+        src={`/icon/${this.props.taskType.toLowerCase()}.png`}
+      />
+    );
   }
 
   render() {
@@ -22,7 +22,7 @@ class ActionItem extends Component {
         {this.renderActionBtn()}
         <DebounceInput
           disabled={this.props.isReport}
-          className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.ActionInput}`}
+          className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'}`}
           debounceTimeout={300}
           onChange={e => this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence)}
           placeholder='title'

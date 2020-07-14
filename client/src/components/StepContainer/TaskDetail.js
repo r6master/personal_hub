@@ -191,8 +191,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Task',
         disabled: false,
-        icon: 'plus',
-        type: 'primary',
+        url: '/icon/plus.png',
         onClick: e => {
           e.stopPropagation();
           this.props.addTask(this.props.stepSequence, this.props.taskSequence);
@@ -203,8 +202,7 @@ class TaskDetail extends Component {
       {
         description: 'Remove Task',
         disabled: false,
-        icon: 'minus',
-        type: 'danger',
+        url: '/icon/minus.png',
         onClick: e => {
           e.stopPropagation();
           this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
@@ -215,7 +213,7 @@ class TaskDetail extends Component {
       {
         description: 'Mandatory Task',
         disabled: this.props.isMandatory,
-        icon: 'flag',
+        url: '/icon/flag.png',
         onClick: e => {
           e.stopPropagation();
           this.props.changeTaskInput('is_mandatory', true, this.props.taskSequence, this.props.stepSequence);
@@ -224,7 +222,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Attachment',
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
-        icon: 'paper-clip',
+        url: '/icon/paper-clip.png',
         onClick: e => {
           e.stopPropagation();
           this.props.changeTaskInput('has_attachments', true, this.props.taskSequence, this.props.stepSequence);
@@ -233,7 +231,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Radio',
         disabled: this.props.taskType !== 'NONE',
-        icon: 'select',
+        url: '/icon/radio.png',
         onClick: e => {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
@@ -243,7 +241,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Checkbox',
         disabled: this.props.taskType !== 'NONE',
-        icon: 'check-square',
+        url: '/icon/checkbox.png',
         onClick: e => {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
@@ -253,7 +251,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Text',
         disabled: this.props.taskType !== 'NONE',
-        icon: 'font-size',
+        url: '/icon/text.png',
         onClick: e => {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
@@ -263,7 +261,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Photo',
         disabled: this.props.taskType !== 'NONE',
-        icon: 'picture',
+        url: '/icon/photo.png',
         onClick: e => {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
@@ -273,7 +271,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Video',
         disabled: this.props.taskType !== 'NONE',
-        icon: 'video-camera',
+        url: '/icon/video.png',
         onClick: e => {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
@@ -283,7 +281,7 @@ class TaskDetail extends Component {
       {
         description: 'Add Barcode',
         disabled: this.props.taskType !== 'NONE',
-        icon: 'barcode',
+        url: '/icon/barcode.png',
         onClick: e => {
           e.stopPropagation();
           this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
@@ -334,7 +332,7 @@ class TaskDetail extends Component {
           {this.props.isMandatory && (
             <Form.Item className={styles.UploadForm} label='Mandatory'>
               <Tooltip title='This task is mandatory'>
-                <Icon type='flag' />
+                <img src='/icon/flag.png' alt='flag' width={24} />
               </Tooltip>
               {(this.props.mode === 'CREATE' || this.props.isModifying) && (
                 <Button

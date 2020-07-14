@@ -4,7 +4,7 @@ import styles from './Toolbar.module.css';
 
 const Toolbar = ({ tools }) => (
   <div className={styles.Toolbar}>
-    {tools.map(({ description, disabled, icon, onClick, type }, index) => (
+    {tools.map(({ description, disabled, onClick, url }, index) => (
       <Tooltip
         key={index}
         placement='left'
@@ -13,12 +13,15 @@ const Toolbar = ({ tools }) => (
         <Button
           className={styles.ToolbarBtn}
           disabled={disabled}
-          icon={icon}
           shape='circle'
-          size='small'
-          type={type}
           onClick={onClick}
-        />
+        >
+          <img
+            alt='toolbar-icon'
+            className={styles.ToolbarIcon}
+            src={url}
+          />
+        </Button>
       </Tooltip>
     ))}
   </div>
