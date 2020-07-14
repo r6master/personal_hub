@@ -12,7 +12,7 @@ const query = {
   get_user_by_value: (key, value) => pool.query(`SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin FROM users WHERE ${key} = $1`, [value]),
   get_company_id_by_domain: domain => pool.query('SELECT company_id FROM company_domain WHERE domain = $1 LIMIT 1', [domain]),
   create_user: (email, password, first_name, last_name) => pool.query('INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *', [email, password, first_name, last_name]),
-  update_user_info: (id, title, telephone) => pool.query('UPDATE users SET title = $2, telephone = $3 WHERE id = $1', [id, title, telephone]),
+  update_user_info: (id, first_name, last_name, title, telephone) => pool.query('UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5 WHERE id = $1', [id, first_name, last_name, title, telephone]),
   update_user_password: (password, id) => pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
   update_user_profile_url: (id, blob) => pool.query('UPDATE users SET profile_url = $2 WHERE id = $1', [id, blob]),
   delete_user_profile_url: id => pool.query('UPDATE users SET profile_url = NULL WHERE id = $1', [id]),
