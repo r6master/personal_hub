@@ -36,14 +36,14 @@ class StepDetail extends Component {
   }
 
   componentDidMount() {
-    this.onScrollToTaskDetail();
+    this.onScrollToStep();
   }
 
   componentDidUpdate() {
-    this.onScrollToTaskDetail();
+    this.onScrollToStep();
   }
 
-  onScrollToTaskDetail() {
+  onScrollToStep() {
     if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}`) {
       this.stepRef.current.scrollIntoView({ behavior: 'smooth' });
     }
