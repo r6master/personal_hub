@@ -12,6 +12,7 @@ class LandingPage extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSubmitting: false,
       resetPasswordModalVisible: false,
       signupModalVisible: false,
       verificationModalVisible: false,
@@ -45,9 +46,11 @@ class LandingPage extends Component {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const { email, first_name } = value;
         const request = await axios.post('/api/reset_password', { email, first_name });
         if (request.data.message === 'Error: Email not found') {
+          this.setState({ isSubmitting: false });
           return notification.error({
             message: 'Email is not found',
             description: 'Please check your email and try again'
@@ -55,13 +58,14 @@ class LandingPage extends Component {
         }
 
         if (request.data.message === 'Error: First name does not match') {
+          this.setState({ isSubmitting: false });
           return notification.error({
             message: 'Email is not found',
             description: 'Email associated with your first name is not found'
           });
         }
 
-        this.setState({ resetPasswordModalVisible: false });
+        this.setState({ isSubmitting: false, resetPasswordModalVisible: false });
         return notification.info({
           message: 'Password reset email has been sent to your email',
           description: 'Please check your inbox'
@@ -113,7 +117,7 @@ class LandingPage extends Component {
           centered
           destroyOnClose
           footer={null}
-          title='Reset password'
+          title='Reset Password'
           visible={this.state.resetPasswordModalVisible}
           onCancel={() => this.setState({ resetPasswordModalVisible: false })}
         >
@@ -141,11 +145,12 @@ class LandingPage extends Component {
             </Form.Item>
             <Button
               htmlType='submit'
+              loading={this.state.isSubmitting}
               type='primary'
               onClick={this.handlePasswordReset}
             >
               Send
-          </Button>
+            </Button>
           </Form>
         </Modal>
         <EmailVerificationModal

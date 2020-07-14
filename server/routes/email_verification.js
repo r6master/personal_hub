@@ -1,7 +1,6 @@
-const sgMail = require('@sendgrid/mail');
 const jwt = require('jsonwebtoken');
-const keys = require('../../config/keys');
 const query = require('../query');
+const transporter = require('../utils/email_transporter');
 
 module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
@@ -26,18 +25,31 @@ module.exports = app => {
         const is_verified = await query.check_if_verified_email(email);
 
         if (is_verified.rows[0].is_email_auth) return res.status(200).send(`
-        <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
-          <div>
-            <img src='/intellian-logo.png' alt='logo' />
+          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+            <div>
+              <img src='/intellian-logo.png' alt='logo' />
+            </div>
+            <div>
+              <p>Your email has already been verified</p>
+            </div>
           </div>
-          <div>
-            <p>Your email has already been verified</p>
-          </div>
-        </div>
       `);
 
-        const company_id = await query.get_company_id_by_domain(email.split('@')[1]);
-        await query.verify_user_email(email, company_id.rows[0].company_id);
+        const company_data = await query.get_company_id_by_domain(email.split('@')[1]);
+
+        if (company_data.rowCount === 0) return res.status(200).send(`
+          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+            <div>
+              <img src='/intellian-logo.png' alt='logo' />
+            </div>
+            <div>
+              <p>A company with your domain is not found</p>
+              <p>Please contact the system administrator</p>
+            </div>
+          </div>
+        `);
+
+        await query.verify_user_email(email, company_data.rows[0].company_id);
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
@@ -60,17 +72,13 @@ module.exports = app => {
 
   app.post('/api/request_verification', async (req, res) => {
     const { email, first_name } = req.body;
-    const email_config = {
-      from: 'noreply@zinnotech.com',
-      to: email,
-      hideWarnings: true
-    };
 
     jwt.sign({ email, first_name }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
       if (err) return res.status(400).send(err);
       try {
-        const data = {
-          ...email_config,
+        const mail_options = {
+          from: 'noreply@zinnotech.com',
+          to: email,
           subject: 'Please verify your email for Intellian',
           html: `
             <p>Hello, ${first_name}</p>
@@ -84,8 +92,7 @@ module.exports = app => {
             <p>Your Intellian team</p>
           `
         };
-        await sgMail.setApiKey(keys.sendgrid_api_key);
-        await sgMail.send(data);
+        await transporter.sendMail(mail_options);
         return res.status(200).send({ message: 'Verification email successfully sent' });
       } catch (err) {
         return res.status(400).send(err);

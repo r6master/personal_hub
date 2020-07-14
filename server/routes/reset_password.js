@@ -1,7 +1,6 @@
-const sgMail = require('@sendgrid/mail');
 const jwt = require('jsonwebtoken');
-const keys = require('../../config/keys');
 const query = require('../query');
+const transporter = require('../utils/email_transporter');
 
 module.exports = app => {
   app.get('/api/reset_password', async (req, res) => {
@@ -68,7 +67,6 @@ module.exports = app => {
           </div>
         `);
       });
-
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -76,24 +74,19 @@ module.exports = app => {
 
   app.post('/api/reset_password', async (req, res) => {
     const { email, first_name } = req.body;
-
     const valid_email = await query.get_user_by_value('email', email);
 
     if (valid_email.rowCount === 0) return res.status(200).send({ message: 'Error: Email not found' });
     if (valid_email.rows[0].first_name.toLowerCase() !== first_name.toLowerCase()) return res.status(200).send({ message: 'Error: First name does not match' });
 
     const { id } = valid_email.rows[0];
-    const email_config = {
-      from: 'noreply@zinnotech.com',
-      to: email,
-      hideWarnings: true
-    };
 
     jwt.sign({ email, first_name, id }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
       if (err) return res.status(400).send(err);
       try {
-        const data = {
-          ...email_config,
+        const mail_options = {
+          from: 'noreply@zinnotech.com',
+          to: email,
           subject: 'Reset your password for Intellian',
           html: `
             <p>Hello,</p>
@@ -107,8 +100,7 @@ module.exports = app => {
             <p>Your Intellian team</p>
           `
         };
-        await sgMail.setApiKey(keys.sendgrid_api_key);
-        await sgMail.send(data);
+        await transporter.sendMail(mail_options);
         return res.status(200).send({ message: 'Password reset email successfully sent' });
       } catch (err) {
         return res.status(400).send(err);
