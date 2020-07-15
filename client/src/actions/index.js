@@ -775,3 +775,11 @@ export const changeResourceGroup = data => ({
 export const resetResourceGroup = () => ({
   type: types.RESET_RESOURCE_GROUP
 });
+
+export const changeRoleName = (role_id, role_name) => ({
+  type: types.CHANGE_ROLE_NAME,
+  payload: {
+    role_id,
+    role_name
+  }
+});

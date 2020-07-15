@@ -699,6 +699,7 @@ const query = {
   `, [company_id]),
   create_role_permission: (company_id, feature_id, role_id) => pool.query('INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)', [company_id, feature_id, role_id]),
   delete_role_permission: role_id => pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
+  update_role_name: (id, name) => pool.query('UPDATE role SET name = $2 WHERE id = $1', [id, name]),
   check_if_verified_email: email => pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email, company_id) => pool.query('UPDATE users SET is_email_auth = TRUE, company_id = $2 WHERE email = $1', [email, company_id]),
   update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name]),

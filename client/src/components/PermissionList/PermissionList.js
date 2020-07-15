@@ -5,6 +5,7 @@ import { Button, Checkbox, Form, Icon, Input, Modal, Table, message } from 'antd
 import {
   addCompanyRole,
   addRolePermissions,
+  changeRoleName,
   deleteCompanyRole,
   deleteRolePermissions,
   fetchPermissions,
@@ -116,8 +117,24 @@ class PermissionList extends Component {
   renderPermissionTable() {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
-    const COLUMNS = [
-      { title: 'ROLE', dataIndex: 'role_name', key: 'role_id', fixed: 'left' },
+    const columns = [
+      {
+        title: 'ROLE',
+        dataIndex: 'role_name',
+        key: 'role_id',
+        fixed: 'left',
+        render: (value, { role_id }) => {
+          return (
+            <Input
+              value={value}
+              onChange={e => {
+                this.setState({ isChanged: true });
+                this.props.changeRoleName(role_id, e.target.value);
+              }}
+            />
+          );
+        }
+      },
       ...this.props.permissions.data.map(({ id, name }, index) => ({
         title: name,
         key: index,
@@ -152,10 +169,11 @@ class PermissionList extends Component {
         )
       }
     ];
+
     return (
       <Table
         className={styles.Table}
-        columns={COLUMNS}
+        columns={columns}
         dataSource={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
@@ -240,5 +258,15 @@ function mapStateToProps({ current_user, filtered_company, permissions, role_per
 export default requireAdmin(
   connect(
     mapStateToProps,
-    { addCompanyRole, addRolePermissions, deleteCompanyRole, deleteRolePermissions, fetchPermissions, fetchRolePermissions, resetPermissions, resetRolePermissions }
+    {
+      addCompanyRole,
+      addRolePermissions,
+      changeRoleName,
+      deleteCompanyRole,
+      deleteRolePermissions,
+      fetchPermissions,
+      fetchRolePermissions,
+      resetPermissions,
+      resetRolePermissions
+    }
   )(Form.create({ name: 'add-role' })(PermissionList)));
