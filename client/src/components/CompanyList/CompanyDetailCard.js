@@ -100,7 +100,7 @@ class CompanyDetailCard extends Component {
   }
 
   renderCompanyDetail(data) {
-    const { getFieldDecorator, isFieldsTouched } = this.props.form;
+    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
 
     return (
       <Form onSubmit={this.handleFormSubmit}>
@@ -126,9 +126,7 @@ class CompanyDetailCard extends Component {
           )}
         </Form.Item>
         <Form.Item label='Domain'>
-          <ul>
-            {data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}
-          </ul>
+          {data.domain.every(({ name }) => name) ? <ul>{data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}</ul> : 'N/A'}
         </Form.Item>
         <Form.Item label='Logo'>
           {data.logo_url
@@ -204,7 +202,7 @@ class CompanyDetailCard extends Component {
             <Button
               icon='close'
               onClick={() => {
-                this.props.fetchCompanyData(data.id);
+                resetFields();
                 this.setState({ isModifying: false });
               }}
             >

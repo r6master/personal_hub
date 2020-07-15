@@ -62,13 +62,19 @@ class AddCompanyModal extends Component {
           formData = { ...value };
         }
         try {
-          await axios.post('/api/company', formData, authorizeRequest());
+          const request = await axios.post('/api/company', formData, authorizeRequest());
+
+          if (request.data.message.includes('Error')) {
+            this.setState({ isSubmitting: false });
+            return message.error('Company with the same name already exists');
+          }
+
           message.success('New company has been added');
           this.props.onOk();
           this.props.resetCompanyData();
           this.props.fetchCompanyList();
         } catch (err) {
-          message.error('Something went wrong! Company info could not be added');
+          message.error('Something went wrong! Company could not be added');
           this.props.onCancel();
         }
 

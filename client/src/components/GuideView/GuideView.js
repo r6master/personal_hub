@@ -268,7 +268,7 @@ class GuideView extends Component {
             onClick={e => this.setState({ selectedMenu: e.key })}
           >
             <Menu.Item key='summary'>Summary</Menu.Item>
-            {this.props.guide.data.type === 'PROCEDURE' && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
+            {this.props.guide.data.type === 'PROCEDURE' && this.props.guide.data.steps.length > 0 && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
           </Menu>
           {
             (!this.state.isModifying && !this.props.isReport)

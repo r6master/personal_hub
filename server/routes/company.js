@@ -83,9 +83,10 @@ module.exports = app => {
     try {
       let new_company;
       const { blob, company_name, description, name, type } = req.body;
-      const company = await query.get_company_by_value('name', company_name);
+      const company = await query.get_company_by_value('name', company_name.toLowerCase());
+
       if (company.rowCount > 0) {
-        return res.status(200).send({ message: 'Company already exists' });
+        return res.status(200).send({ message: 'Error: Company already exists' });
       }
       if (blob) {
         const new_file = create_file(name, blob, type);

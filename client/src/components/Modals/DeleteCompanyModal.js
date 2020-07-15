@@ -44,8 +44,7 @@ class DeleteCompanyModal extends Component {
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this company?</p>
           <p>Title: {data.name}</p>
           <p>Description: {data.description || 'N/A'}</p>
-          <p>Domain:</p>
-          <ul>{data.domain && data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}</ul>
+          <div>Domain: {data.domain?.every(({ name }) => name) ? <ul>{data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}</ul> : 'N/A'}</div>
         </Modal>
       );
     }
