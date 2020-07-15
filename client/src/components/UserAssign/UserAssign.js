@@ -146,9 +146,9 @@ class UserAssign extends Component {
             <MaterialTable
               actions={[
                 {
-                  icon: 'remove',
+                  icon: 'delete',
                   iconProps: { color: 'error' },
-                  tooltip: 'Remove user',
+                  tooltip: 'Remove User',
                   onClick: (_e, data) => {
                     this.handleDeleteModalOpen();
                     this.setState({ userGroupToDelete: data });
@@ -156,7 +156,7 @@ class UserAssign extends Component {
                 },
                 {
                   icon: 'add',
-                  iconProps: { color: 'primary' },
+                  iconProps: { style: { color: '#1890ff' } },
                   tooltip: 'Add user',
                   isFreeAction: true,
                   onClick: this.handleAddModalOpen
@@ -172,7 +172,7 @@ class UserAssign extends Component {
               options={{
                 actionsColumnIndex: -1,
                 draggable: false,
-                headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+                headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
                 minBodyHeight: '40vh',
                 maxBodyHeight: '40vh',
                 pageSize: 10,
@@ -193,7 +193,7 @@ class UserAssign extends Component {
           visible={this.state.isDeleteModalVisible}
         >
           <p>The following user will be removed from the company:</p>
-          <h3>{this.state.userGroupToDelete.name}</h3>
+          <h1>{this.state.userGroupToDelete.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
         <Modal

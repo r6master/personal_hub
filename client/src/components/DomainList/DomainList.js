@@ -82,8 +82,7 @@ class DomainList extends Component {
       <div className={styles.DomainListItem} key={id}>
         <h3>{domain}</h3>
         <Button
-          ghost
-          icon='close'
+          icon='delete'
           shape='circle'
           size='small'
           type='danger'
@@ -114,7 +113,6 @@ class DomainList extends Component {
             />
           )}
           <Button
-            ghost
             className={styles.AddDomainBtn}
             icon='plus'
             shape='circle'
@@ -134,10 +132,11 @@ class DomainList extends Component {
             message.info(`${this.state.domain} has been removed successfully`);
             this.setState({ id: null, domain: null });
           }}
+          okButtonProps={{ type: 'danger' }}
           visible={this.state.visible}
         >
           <p>Are you sure you want to delete this domain?</p>
-          <h3>{this.state.domain}</h3>
+          <h1>{this.state.domain}</h1>
         </Modal>
       </div>
     );

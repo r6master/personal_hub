@@ -78,9 +78,9 @@ class UserList extends Component {
           <MaterialTable
             actions={[
               {
-                icon: 'remove',
+                icon: 'delete',
                 iconProps: { color: 'error' },
-                tooltip: 'Remove user',
+                tooltip: 'Remove User',
                 onClick: (_e, data) => {
                   this.handleModalOpen();
                   this.setState({ userToDelete: data });
@@ -97,7 +97,7 @@ class UserList extends Component {
             options={{
               actionsColumnIndex: -1,
               draggable: false,
-              headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+              headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
               maxBodyHeight: '60vh',
               minBodyHeight: '60vh',
               pageSize: 10,
@@ -117,7 +117,7 @@ class UserList extends Component {
           visible={this.state.isVisible}
         >
           <p>The following user will be removed from the company:</p>
-          <h3>{this.state.userToDelete.name}</h3>
+          <h1>{this.state.userToDelete.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
       </>

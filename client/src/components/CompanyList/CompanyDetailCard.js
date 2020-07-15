@@ -168,7 +168,6 @@ class CompanyDetailCard extends Component {
                       cancelText='No'
                     >
                       <Button
-                        ghost
                         icon='close'
                         shape='circle'
                         size='small'
@@ -233,7 +232,6 @@ class CompanyDetailCard extends Component {
           <>
             <Divider type='vertical' />
             <Button
-              ghost
               icon='delete'
               shape='circle'
               size='small'

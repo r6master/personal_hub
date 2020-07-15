@@ -133,7 +133,7 @@
 }
 
 .ActiveStepContainer {
-  background-color: #3f51b5;
+  background-color: #1890ff;
   transition: all 0.2s ease-in-out;
 }
 
@@ -142,17 +142,17 @@
 }
 
 .ActiveTaskContainer {
-  background-color: #e6ebf5;
+  background-color: #e6f7ff;
   transition: all 0.2s ease-in-out;
 }
 
 .ActiveStepDetail {
-  border-left: 0.3em solid #3f51b5;
+  border-left: 0.3em solid #1890ff;
   transition: all 0.2s ease-in-out;
 }
 
 .ActiveTaskDetail {
-  border-left: 0.5em solid #e6ebf5;
+  border-left: 0.5em solid #e6f7ff;
 }
 
 .CancelBtn {

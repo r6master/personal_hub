@@ -79,8 +79,7 @@ class RoleList extends Component {
       <div className={styles.RoleListItem} key={id}>
         <h3>{name}</h3>
         <Button
-          ghost
-          icon='close'
+          icon='delete'
           shape='circle'
           size='small'
           type='danger'
@@ -111,7 +110,6 @@ class RoleList extends Component {
             />
           )}
           <Button
-            ghost
             className={styles.AddRoleBtn}
             icon='plus'
             shape='circle'
@@ -134,7 +132,7 @@ class RoleList extends Component {
           visible={this.state.visible}
         >
           <p>Are you sure you want to delete this role?</p>
-          <h3>{this.state.role}</h3>
+          <h1>{this.state.role}</h1>
         </Modal>
       </div>
     );

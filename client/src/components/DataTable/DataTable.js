@@ -33,14 +33,14 @@ class DataTable extends Component {
         localization={{ toolbar: { searchPlaceholder: 'Search' } }}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
           maxBodyHeight: this.props.height ? this.props.height : '60vh',
           minBodyHeight: this.props.height ? this.props.height : '60vh',
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
-            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
+            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
+            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
           }),
           search: true,
           searchFieldAlignment: 'left'

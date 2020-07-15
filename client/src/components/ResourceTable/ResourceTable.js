@@ -92,14 +92,14 @@ class ResourceTable extends Component {
           localization={{ toolbar: { searchPlaceholder: `Search ${this.state.tab}` } }}
           options={{
             draggable: false,
-            headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+            headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
             maxBodyHeight: '60vh',
             minBodyHeight: '60vh',
             pageSize: 10,
             paginationType: 'stepped',
             rowStyle: rowData => ({
-              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
-              borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
+              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
+              borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
             }),
             search: true,
             searchFieldAlignment: 'left',

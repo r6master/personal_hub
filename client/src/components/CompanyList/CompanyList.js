@@ -70,8 +70,8 @@ class CompanyList extends Component {
                 ? [
                   {
                     icon: 'add',
-                    iconProps: { color: 'primary' },
-                    tooltip: 'Add company',
+                    iconProps: { style: { color: '#1890ff' } },
+                    tooltip: 'Add Company',
                     isFreeAction: true,
                     onClick: () => this.setState({ addModalVisible: true })
                   }

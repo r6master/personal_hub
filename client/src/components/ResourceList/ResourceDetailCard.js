@@ -216,7 +216,6 @@ class ResourceDetailCard extends Component {
           <>
             <Divider type='vertical' />
             <Button
-              ghost
               icon='delete'
               shape='circle'
               size='small'

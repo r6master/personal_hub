@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, List, Icon, Input, Tooltip, Result, Divider, Form, Select, message } from 'antd';
+import { Button, Card, List, Icon, Input, Tooltip, Result, Form, Select, message } from 'antd';
 import { changeCompanyGroupLevel, fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import { authorizeRequest } from '../../utils/token';
@@ -303,23 +303,7 @@ class GroupSetup extends Component {
     if (isActive) {
       return (
         <div className={styles.ButtonContainer}>
-          {/* <Button
-            icon='edit'
-            shape='circle'
-            type='primary'
-            onClick={() => {
-              this.props.setGroupLevelItem({ ...item, level });
-              this.setState({
-                currentlyOpenLevel: level,
-                modifyModalOpen: true,
-                tooltipVisible: false,
-                [`selectedGroupLevel${level}Item`]: { ...item, index }
-              });
-            }}
-          /> */}
-          <Divider type='vertical' />
           <Button
-            ghost
             icon='delete'
             shape='circle'
             type='danger'

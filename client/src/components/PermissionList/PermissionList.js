@@ -139,8 +139,7 @@ class PermissionList extends Component {
         fixed: 'right',
         render: ({ role_id, role_name }) => (
           <Button
-            ghost
-            icon='close'
+            icon='delete'
             shape='circle'
             size='small'
             type='danger'
@@ -192,11 +191,12 @@ class PermissionList extends Component {
         </Button>
         <Modal
           destroyOnClose
+          title='Add Role'
           visible={this.state.isAddModalVisible}
           onCancel={this.handleAddModalClose}
           onOk={this.handleAddRoleFormSubmit}
         >
-          <Form.Item label='Role'>
+          <Form.Item label='Role Name'>
             {this.props.form.getFieldDecorator('role', {
               rules: [{ required: true, message: 'Role is required' }]
             })(
@@ -216,10 +216,11 @@ class PermissionList extends Component {
             message.info(`${this.state.deletingRoleName} has been removed successfully`);
             this.setState({ deletingRoleId: null, deletingRoleName: null });
           }}
+          okButtonProps={{ type: 'danger' }}
           visible={this.state.isDeleteModalVisible}
         >
           <p>Are you sure you want to delete this role?</p>
-          <h3>{this.state.deletingRoleName}</h3>
+          <h1>{this.state.deletingRoleName}</h1>
         </Modal>
       </div>
     );

@@ -83,65 +83,56 @@ class AddCompanyModal extends Component {
     return (
       <Modal
         destroyOnClose
-        footer={null}
         title='Add Company'
         visible={this.props.visible}
+        okButtonProps={{
+          disabled: !isFieldsTouched(),
+          loading: this.state.isSubmitting
+        }}
         onCancel={this.props.onCancel}
-        onOk={this.props.onOk}
+        onOk={async e => {
+          await this.onFormSubmit(e);
+          this.props.onOk();
+        }}
         width='40rem'
       >
-        <Form onSubmit={this.onFormSubmit}>
-          <Form.Item label='Name'>
-            {getFieldDecorator('company_name', {
-              rules: [{ required: true, message: 'Company name is required' }]
-            })(
-              <Input
-                autoComplete='off'
-                autoFocus
-                className={styles.AddCompanyInput}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Description'>
-            {getFieldDecorator('description')(
-              <TextArea
-                autoComplete='off'
-                className={styles.AddCompanyInput}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Logo'>
-            <Upload
-              action='/api/company'
-              beforeUpload={() => false}
-              fileList={this.state.attach}
-              listType='picture'
-              onChange={({ fileList }) => {
-                const attach = fileList.slice(-1);
-                this.setState({ attach });
-              }}
-              onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-              previewFile={file => this.onFilePreview(file)}
-            >
-              <Button icon='upload'>Upload</Button>
-            </Upload>
-          </Form.Item>
-          <Form.Item>
-            <Button
-              className={styles.ModalBtn}
-              disabled={!isFieldsTouched()}
-              htmlType='submit'
-              icon='plus'
-              loading={this.state.isSubmitting}
-              type='primary'
-            >
-              Add
-            </Button>
-            <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
-          </Form.Item>
-        </Form>
+        <Form.Item label='Name'>
+          {getFieldDecorator('company_name', {
+            rules: [{ required: true, message: 'Company name is required' }]
+          })(
+            <Input
+              autoComplete='off'
+              autoFocus
+              className={styles.AddCompanyInput}
+              type='text'
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Description'>
+          {getFieldDecorator('description')(
+            <TextArea
+              autoComplete='off'
+              className={styles.AddCompanyInput}
+              type='text'
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Logo'>
+          <Upload
+            action='/api/company'
+            beforeUpload={() => false}
+            fileList={this.state.attach}
+            listType='picture'
+            onChange={({ fileList }) => {
+              const attach = fileList.slice(-1);
+              this.setState({ attach });
+            }}
+            onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+            previewFile={file => this.onFilePreview(file)}
+          >
+            <Button icon='upload'>Upload</Button>
+          </Upload>
+        </Form.Item>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
           isVisible={this.state.previewModalVisible}

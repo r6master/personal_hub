@@ -46,7 +46,7 @@ class ResourceList extends Component {
             actions={this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(15)
               ? [{
                 icon: 'add',
-                iconProps: { color: 'primary' },
+                iconProps: { style: { color: '#1890ff' } },
                 tooltip: 'Add resource',
                 isFreeAction: true,
                 onClick: this.onResourceModalOpen
