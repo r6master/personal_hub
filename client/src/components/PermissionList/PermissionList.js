@@ -123,17 +123,16 @@ class PermissionList extends Component {
         dataIndex: 'role_name',
         key: 'role_id',
         fixed: 'left',
-        render: (value, { role_id }) => {
-          return (
-            <Input
-              value={value}
-              onChange={e => {
-                this.setState({ isChanged: true });
-                this.props.changeRoleName(role_id, e.target.value);
-              }}
-            />
-          );
-        }
+        render: (value, { role_id }) => (
+          <Input
+            autoFocus
+            value={value}
+            onChange={e => {
+              this.setState({ isChanged: true });
+              this.props.changeRoleName(role_id, e.target.value);
+            }}
+          />
+        )
       },
       ...this.props.permissions.data.map(({ id, name }, index) => ({
         title: name,
