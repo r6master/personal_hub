@@ -14,3 +14,7 @@
 .AddRoleBtn {
   float: right;
 }
+
+.DeleteRoleBtn {
+  z-index: 1;
+}

@@ -139,6 +139,7 @@ class PermissionList extends Component {
         fixed: 'right',
         render: ({ role_id, role_name }) => (
           <Button
+            className={styles.DeleteRoleBtn}
             icon='delete'
             shape='circle'
             size='small'
