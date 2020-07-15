@@ -272,7 +272,7 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelData(level) {
-    const isActive = index => this.state[`selectedGroupLevel${level}Item`] && this.state[`selectedGroupLevel${level}Item`].index === index;
+    const isActive = index => this.state[`selectedGroupLevel${level}Item`]?.index === index;
 
     return (
       <List
@@ -298,7 +298,7 @@ class GroupSetup extends Component {
   }
 
   renderActions(index, item, level) {
-    const isActive = this.state[`selectedGroupLevel${level}Item`] && this.state[`selectedGroupLevel${level}Item`].index === index;
+    const isActive = this.state[`selectedGroupLevel${level}Item`]?.index === index;
 
     if (isActive) {
       return (

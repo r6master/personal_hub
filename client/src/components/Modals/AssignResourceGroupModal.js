@@ -11,9 +11,9 @@ const columns = [
     key: 'group',
     render: (text, { top_parent, upper_parent, parent }) => (
       <Breadcrumb separator='>'>
-        {top_parent && <Breadcrumb.Item>{top_parent}</Breadcrumb.Item>}
-        {upper_parent && <Breadcrumb.Item>{upper_parent}</Breadcrumb.Item>}
-        {parent && <Breadcrumb.Item>{parent}</Breadcrumb.Item>}
+        <Breadcrumb.Item>{top_parent}</Breadcrumb.Item>
+        <Breadcrumb.Item>{upper_parent}</Breadcrumb.Item>
+        <Breadcrumb.Item>{parent}</Breadcrumb.Item>
         <Breadcrumb.Item>{text}</Breadcrumb.Item>
       </Breadcrumb>
     )

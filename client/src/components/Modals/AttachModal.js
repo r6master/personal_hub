@@ -3,7 +3,7 @@ import Preview from '../Preview';
 import { Modal } from 'antd';
 
 const AttachModal = props => {
-  const width = props.type && props.type.includes('pdf') ? '40%' : 416;
+  const width = props.type?.includes('pdf') ? '40%' : 416;
 
   return (
     <Modal

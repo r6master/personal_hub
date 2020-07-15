@@ -40,7 +40,7 @@ class UserAssign extends Component {
 
   componentDidUpdate(prevProps) {
     const { selected_group_level_item } = this.props.group_level;
-    if (selected_group_level_item.id && prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
+    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
       this.props.fetchUserGroupRoles(selected_group_level_item.id);
     }
 
