@@ -26,7 +26,7 @@ class GroupSetup extends Component {
       isModifying: false,
       isSubmitting: false,
       modifyModalOpen: false,
-      selectedCompanyId: this.props.current_user.data.is_system_admin ? 1 : this.props.current_user.data.company_id,
+      selectedCompanyId: null,
       selectedGroupLevel1Item: null,
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
@@ -42,14 +42,23 @@ class GroupSetup extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.filtered_company) this.fetchGroupData(this.props.filtered_company);
-    else this.fetchGroupData(company_id);
+    if (is_system_admin && this.props.filtered_company) {
+      this.fetchGroupData(this.props.filtered_company);
+      this.setState({ selectedCompanyId: this.props.filtered_company });
+    } else {
+      this.fetchGroupData(company_id);
+      this.setState({ selectedCompanyId: company_id });
+    }
   }
 
   componentDidUpdate(prevProps) {
     if (prevProps.filtered_company !== this.props.filtered_company) {
       this.fetchGroupData(this.props.filtered_company);
-      this.setState({ companyGroupLevel: this.props.company_group.data.length });
+      this.setState({
+        companyGroupLevel: this.props.company_group.data.length,
+        isModifying: false,
+        selectedCompanyId: this.props.filtered_company
+      });
     }
   }
 
@@ -325,9 +334,8 @@ class GroupSetup extends Component {
   }
 
   render() {
-    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetching, modifyModalOpen } = this.state;
+    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetching, isModifying, isSubmitting, modifyModalOpen } = this.state;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
-    const { isFieldsTouched } = this.props.form;
     const { is_fetching } = this.props.company_group;
 
     return (
@@ -386,9 +394,9 @@ class GroupSetup extends Component {
               </>
               <Button
                 className={styles.SaveBtn}
-                disabled={!isFieldsTouched() || !this.state.isModifying}
+                disabled={!isModifying}
                 htmlType='submit'
-                icon={this.state.isSubmitting ? 'loading' : 'save'}
+                icon={isSubmitting ? 'loading' : 'save'}
                 type='primary'
                 onClick={this.handleFormSubmit}
               >
