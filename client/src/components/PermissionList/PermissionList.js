@@ -1,7 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import { DebounceInput } from 'react-debounce-input';
+import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Button, Checkbox, Form, Icon, Input, Modal, Table, message } from 'antd';
+import { Button, Checkbox, Form, Input, Modal, message } from 'antd';
 import {
   addCompanyRole,
   addRolePermissions,
@@ -120,13 +122,15 @@ class PermissionList extends Component {
     const columns = [
       {
         title: 'ROLE',
-        dataIndex: 'role_name',
-        key: 'role_id',
-        fixed: 'left',
-        render: (value, { role_id }) => (
-          <Input
-            autoFocus
-            value={value}
+        field: 'role_name',
+        width: 180,
+        filtering: false,
+        sorting: false,
+        render: ({ role_id, role_name }) => (
+          <DebounceInput
+            className='ant-input'
+            debounceTimeout={300}
+            value={role_name}
             onChange={e => {
               this.setState({ isChanged: true });
               this.props.changeRoleName(role_id, e.target.value);
@@ -134,11 +138,13 @@ class PermissionList extends Component {
           />
         )
       },
-      ...this.props.permissions.data.map(({ id, name }, index) => ({
+      ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
-        key: index,
-        dataIndex: 'permissions',
-        render: (permissions, { role_id }) => (
+        field: 'permissions',
+        width: 180,
+        filtering: false,
+        sorting: false,
+        render: ({ permissions, role_id }) => (
           <Checkbox
             checked={permissions.find(permission => permission.id === id)}
             value={id}
@@ -150,54 +156,50 @@ class PermissionList extends Component {
           />
         )
       })),
-      {
-        title: '',
-        fixed: 'right',
-        render: ({ role_id, role_name }) => (
-          <Button
-            className={styles.DeleteRoleBtn}
-            icon='delete'
-            shape='circle'
-            size='small'
-            type='danger'
-            onClick={() => {
-              this.setState({ deletingRoleId: role_id, deletingRoleName: role_name });
-              this.handleDeleteModalOpen();
-            }}
-          />
-        )
-      }
     ];
 
     return (
-      <Table
-        className={styles.Table}
+      <MaterialTable
+        actions={[
+          {
+            icon: 'delete',
+            iconProps: { color: 'error' },
+            tooltip: 'Delete Role',
+            onClick: (_e, { role_id, role_name }) => {
+              this.setState({ deletingRoleId: role_id, deletingRoleName: role_name });
+              this.handleDeleteModalOpen();
+            }
+          },
+          {
+            icon: 'add',
+            tooltip: 'Add Role',
+            isFreeAction: true,
+            onClick: this.handleAddModalOpen
+          }
+        ]}
         columns={columns}
-        dataSource={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
-        loading={{
-          indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
-          spinning: is_fetching || this.props.permissions.is_fetching
+        data={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
+        isLoading={is_fetching || this.props.permissions.is_fetching}
+        localization={{ header: { actions: '' } }}
+        options={{
+          draggable: false,
+          fixedColumns: { left: 1 },
+          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          paging: false,
+          search: false
         }}
-        pagination={false}
-        rowKey={(data, index) => `${index}-${data.company_id}-${data.role_id}-${data.role_name}`}
-        scroll={{ x: true }}
-        size='middle'
+        title={null}
       />
     );
   }
 
   render() {
     return (
-      <div>
+      <>
         {this.props.current_user.data.is_system_admin && <CompanyFilter />}
-        <Button
-          className={styles.AddRoleBtn}
-          icon='plus'
-          shape='circle'
-          type='primary'
-          onClick={this.handleAddModalOpen}
-        />
-        {this.renderPermissionTable()}
+        <div className={styles.TableContainer}>
+          {this.renderPermissionTable()}
+        </div>
         <Button
           disabled={!this.state['isChanged' || 'isSaving']}
           icon='save'
@@ -240,7 +242,7 @@ class PermissionList extends Component {
           <p>Are you sure you want to delete this role?</p>
           <h1>{this.state.deletingRoleName}</h1>
         </Modal>
-      </div>
+      </>
     );
   }
 }
