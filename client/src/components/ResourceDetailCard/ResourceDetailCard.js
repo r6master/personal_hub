@@ -243,6 +243,7 @@ class ResourceDetailCard extends Component {
     return (
       <>
         <Card
+          bodyStyle={{ height: '85%', overflowY: 'scroll' }}
           className={styles.DetailCard}
           title='Detail'
         >

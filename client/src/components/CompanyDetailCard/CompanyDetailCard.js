@@ -8,7 +8,7 @@ import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { changeCompanyLogoUrl, deleteCompanyLogoUrl, fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
-import styles from './CompanyList.module.css';
+import styles from './CompanyDetailCard.module.css';
 
 const { TextArea } = Input;
 
@@ -100,7 +100,7 @@ class CompanyDetailCard extends Component {
   }
 
   renderCompanyDetail(data) {
-    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
+    const { getFieldDecorator } = this.props.form;
 
     return (
       <Form onSubmit={this.handleFormSubmit}>
@@ -187,55 +187,64 @@ class CompanyDetailCard extends Component {
               </Upload>
             )}
         </Form.Item>
-        {this.state.isModifying && (
-          <Form.Item className={styles.SaveForm}>
-            <Button
-              className={styles.SaveBtn}
-              disabled={!isFieldsTouched() && !this.state.isLogoChanged}
-              htmlType='submit'
-              icon='save'
-              loading={this.state.isSubmitting}
-              type='primary'
-            >
-              Save
-            </Button>
-            <Button
-              icon='close'
-              onClick={() => {
-                resetFields();
-                this.setState({ isModifying: false });
-              }}
-            >
-              Cancel
-            </Button>
-          </Form.Item>
-        )}
       </Form>
     );
   }
 
   renderBtns() {
     return (
-      <div>
-        {!this.state.isModifying && (
-          <Button
-            icon='edit'
-            shape='circle'
-            size='small'
-            type='primary'
-            onClick={() => this.setState({ isModifying: true })}
-          />
-        )}
-        {this.props.current_user.data.is_system_admin && (
+      <div className={styles.ActionContainer}>
+        {this.state.isModifying
+          ? (
+            <Button
+              block
+              className={styles.SaveButton}
+              disabled={!this.props.form.isFieldsTouched() && !this.state.isResourceGroupChanged}
+              htmlType='submit'
+              icon='save'
+              loading={this.state.isSubmitting}
+              type='primary'
+              onClick={e => this.handleFormSubmit(e)}
+            >
+              Save
+            </Button>
+          )
+          : (
+            <Button
+              block
+              icon='edit'
+              type='primary'
+              onClick={() => this.setState({ isModifying: true })}
+            >
+              Edit
+            </Button>
+          )}
+        {(this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(16)) && (
           <>
             <Divider type='vertical' />
-            <Button
-              icon='delete'
-              shape='circle'
-              size='small'
-              type='danger'
-              onClick={() => this.setState({ deleteModalVisible: true })}
-            />
+            {this.state.isModifying
+              ? (
+                <Button
+                  block
+                  icon='close'
+                  onClick={() => {
+                    this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
+                    this.props.form.resetFields();
+                  }}
+                >
+                  Cancel
+                </Button>
+              )
+              : (
+                <Button
+                  block
+                  icon='delete'
+                  type='danger'
+                  onClick={() => this.setState({ deleteContentModalVisible: true })}
+                >
+                  Delete
+                </Button>
+              )}
           </>
         )}
       </div>
@@ -248,14 +257,14 @@ class CompanyDetailCard extends Component {
     return (
       <>
         <Card
-          bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
+          bodyStyle={{ height: '85%', overflowY: 'scroll' }}
           className={styles.DetailCard}
-          extra={(!is_fetching && data.id) && this.renderBtns()}
           title='Detail'
         >
           {is_fetching && this.renderLoading()}
           {(!is_fetching && !data.id) && this.renderDefaultMessage()}
           {(!is_fetching && data.id) && this.renderCompanyDetail(data)}
+          {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteCompanyModal
           onCancel={this.handleOnCancel}

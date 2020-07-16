@@ -4,7 +4,7 @@ import { Col, Row } from 'antd';
 import requireAuth from '../../utils/requireAuth';
 import requireAdmin from '../../utils/requireAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
-import CompanyDetailCard from './CompanyDetailCard';
+import CompanyDetailCard from '../CompanyDetailCard/CompanyDetailCard';
 import DataTable from '../DataTable';
 import { fetchCompanyData, fetchCompanyList } from '../../actions';
 import styles from './CompanyList.module.css';
@@ -63,8 +63,8 @@ class CompanyList extends Component {
 
     return (
       <>
-        <Row gutter={24}>
-          <Col xl={16} lg={16} md={16} sm={12} xs={24}>
+        <Row className={styles.Row} gutter={24}>
+          <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
             <DataTable
               actions={is_system_admin
                 ? [
@@ -80,11 +80,12 @@ class CompanyList extends Component {
               }
               columns={columns}
               data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
+              height='84.4vh'
               isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}
               onRowClick={data => this.props.fetchCompanyData(data.id)}
             />
           </Col>
-          <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.CompanyDetailCard}>
+          <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
             <CompanyDetailCard />
           </Col>
         </Row>
