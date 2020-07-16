@@ -28,14 +28,16 @@ class GuideDetailCard extends Component {
 
   renderBtns() {
     return (
-      <div>
+      <div className={styles.ActionContainer}>
         <Button
+          block
           icon='eye'
-          shape='circle'
-          size='small'
+          size='large'
           type='primary'
           onClick={this.props.onViewClick}
-        />
+        >
+          View
+        </Button>
         {(this.props.current_user.data.is_system_admin
           || this.props.current_user.data.id === this.props.guide.data.creator_id
           || this.props.current_user.data.permissions.includes(5)
@@ -44,12 +46,14 @@ class GuideDetailCard extends Component {
             <>
               <Divider type='vertical' />
               <Button
+                block
                 icon='delete'
-                shape='circle'
-                size='small'
+                size='large'
                 type='danger'
                 onClick={() => this.setState({ deleteGuideModalVisible: true })}
-              />
+              >
+                Delete
+              </Button>
             </>
           )}
       </div>
@@ -91,14 +95,13 @@ class GuideDetailCard extends Component {
     return (
       <>
         <Card
-          bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
-          extra={(!is_fetching && data.id) && this.renderBtns()}
           title='Detail'
         >
           {is_fetching && this.renderLoading()}
           {(!is_fetching && !data.id) && this.renderDefaultMessage()}
           {(!is_fetching && data.id) && this.renderGuideDetail(data)}
+          {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteGuideModal
           visible={this.state.deleteGuideModalVisible}

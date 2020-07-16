@@ -3,8 +3,6 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 
-const style = { 'marginTop': '1em', 'marginBottom': '2em' };
-
 class DataTable extends Component {
   constructor(props) {
     super(props);
@@ -55,7 +53,6 @@ class DataTable extends Component {
             this.props.onRowClick(data);
           }
         }}
-        style={style}
         title={null}
       />
     );

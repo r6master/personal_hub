@@ -1,4 +1,3 @@
-.GuideDetailCard {
-  position: sticky;
-  top: 2em;
+.Row, .Col {
+  height: 100%
 }

@@ -9,7 +9,7 @@ import Loader from '../Loader';
 import Preview from '../Preview';
 import { authorizeRequest } from '../../utils/token';
 import { fetchResourceData, fetchResourceList, fetchResourceGroup, resetResourceData, resetResourceGroup } from '../../actions';
-import styles from './ResourceList.module.css';
+import styles from './ResourceDetailCard.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -107,7 +107,7 @@ class ResourceDetailCard extends Component {
   }
 
   renderResourceDetail(data) {
-    const { getFieldDecorator, isFieldsTouched, resetFields } = this.props.form;
+    const { getFieldDecorator } = this.props.form;
 
     return (
       <>
@@ -172,29 +172,6 @@ class ResourceDetailCard extends Component {
           <h1>Type: {data.type}</h1>
           <h1>Creator: {data.first_name} {data.last_name}</h1>
           <h1>Time Updated: {data.time_updated}</h1>
-          {this.state.isModifying && (
-            <Form.Item className={styles.SaveForm}>
-              <Button
-                className={styles.SaveButton}
-                disabled={!isFieldsTouched() && !this.state.isResourceGroupChanged}
-                htmlType='submit'
-                icon='save'
-                loading={this.state.isSubmitting}
-                type='primary'
-              >
-                Save
-              </Button>
-              <Button
-                icon='close'
-                onClick={() => {
-                  this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
-                  resetFields();
-                }}
-              >
-                Cancel
-             </Button>
-            </Form.Item>
-          )}
         </Form>
       </>
     );
@@ -202,26 +179,58 @@ class ResourceDetailCard extends Component {
 
   renderBtns() {
     return (
-      <div>
-        {!this.state.isModifying && (
-          <Button
-            icon='edit'
-            shape='circle'
-            size='small'
-            type='primary'
-            onClick={() => this.setState({ isModifying: true })}
-          />
-        )}
+      <div className={styles.ActionContainer}>
+        {this.state.isModifying
+          ? (
+            <Button
+              block
+              className={styles.SaveButton}
+              disabled={!this.props.form.isFieldsTouched() && !this.state.isResourceGroupChanged}
+              htmlType='submit'
+              icon='save'
+              loading={this.state.isSubmitting}
+              type='primary'
+              onClick={e => this.onFormSubmit(e)}
+            >
+              Save
+            </Button>
+          )
+          : (
+            <Button
+              block
+              icon='edit'
+              type='primary'
+              onClick={() => this.setState({ isModifying: true })}
+            >
+              Edit
+            </Button>
+          )}
         {(this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(16)) && (
           <>
             <Divider type='vertical' />
-            <Button
-              icon='delete'
-              shape='circle'
-              size='small'
-              type='danger'
-              onClick={() => this.setState({ deleteContentModalVisible: true })}
-            />
+            {this.state.isModifying
+              ? (
+                <Button
+                  block
+                  icon='close'
+                  onClick={() => {
+                    this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
+                    this.props.form.resetFields();
+                  }}
+                >
+                  Cancel
+                </Button>
+              )
+              : (
+                <Button
+                  block
+                  icon='delete'
+                  type='danger'
+                  onClick={() => this.setState({ deleteContentModalVisible: true })}
+                >
+                  Delete
+                </Button>
+              )}
           </>
         )}
       </div>
@@ -234,14 +243,13 @@ class ResourceDetailCard extends Component {
     return (
       <>
         <Card
-          bodyStyle={{ height: '50vh', overflowY: 'scroll' }}
           className={styles.DetailCard}
-          extra={(!is_fetching && data.id) && this.renderBtns()}
           title='Detail'
         >
           {is_fetching && this.renderLoading()}
           {(!is_fetching && Object.entries(data).length === 0) && this.renderDefaultMessage()}
           {(!is_fetching && Object.entries(data).length > 0) && this.renderResourceDetail(data)}
+          {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteContentModal
           visible={this.state.deleteContentModalVisible}

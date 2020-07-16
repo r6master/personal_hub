@@ -284,7 +284,9 @@ module.exports = app => {
 
   app.get('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
-      const resource_data = await query.get_resource_data(req.user.company_id, req.user.id, req.query.id);
+      const { company_id, id, is_system_admin } = req.user;
+      let resource_data;
+      resource_data = is_system_admin ? await query.get_resource_data_for_admin(req.query.id) : await query.get_resource_data(company_id, id, req.query.id);
       return res.status(200).send(resource_data.rows[0]);
     } catch (err) {
       return res.status(400).send(err);

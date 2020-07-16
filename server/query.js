@@ -161,8 +161,18 @@ const query = {
             )
       )
       AND RS.id = $3
-    ORDER BY RS.title, RS.type
   `, [company_id, user_id, resource_id]),
+  get_resource_data_for_admin: id => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, RS.privacy_level,
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
+    FROM resource AS RS
+    JOIN users AS US
+      ON RS.updator_id = US.id
+    WHERE RS.id = $1
+  `, [id]),
   save_scenario_data: (id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) => pool.query(`
     INSERT INTO scenario (id, type, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) 
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 

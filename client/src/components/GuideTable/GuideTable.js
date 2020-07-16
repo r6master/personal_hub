@@ -4,8 +4,6 @@ import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { fetchGuideData, fetchGuideList } from '../../actions';
 
-const style = { 'marginTop': '1em', 'marginBottom': '2em' };
-
 const columns = [
   {
     title: 'TITLE',
@@ -64,8 +62,8 @@ class GuideTable extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-          maxBodyHeight: '60vh',
-          minBodyHeight: '60vh',
+          maxBodyHeight: '84.4vh',
+          minBodyHeight: '84.4vh',
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({
@@ -82,7 +80,6 @@ class GuideTable extends Component {
             this.props.onRowClick(data);
           }
         }}
-        style={style}
         title={null}
       />
     );

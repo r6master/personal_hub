@@ -96,8 +96,8 @@ class ResourceTable extends Component {
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-            maxBodyHeight: '60vh',
-            minBodyHeight: '60vh',
+            maxBodyHeight: this.props.height ? this.props.height : '60vh',
+            minBodyHeight: this.props.height ? this.props.height : '60vh',
             pageSize: 10,
             paginationType: 'stepped',
             rowStyle: rowData => ({

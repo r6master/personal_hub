@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Result, Row } from 'antd';
 import ResourceTable from '../ResourceTable';
-import ResourceDetailCard from './ResourceDetailCard';
+import ResourceDetailCard from '../ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
 import styles from './ResourceList.module.css';
 
@@ -40,8 +40,8 @@ class ResourceList extends Component {
     }
 
     return (
-      <Row gutter={24}>
-        <Col xl={16} lg={16} md={16} sm={12} xs={24}>
+      <Row className={styles.Row} gutter={24}>
+        <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
           <ResourceTable
             actions={this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(15)
               ? [{
@@ -53,13 +53,14 @@ class ResourceList extends Component {
               }]
               : null
             }
+            height='78.2vh'
             isVisible={this.state.isVisible}
             onResourceModalOpen={this.onResourceModalOpen}
             onResourceModalClose={this.onResourceModalClose}
             onRowClick={data => this.props.fetchResourceData(data.id)}
           />
         </Col>
-        <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.ResourceDetailCard}>
+        <Col className={`${styles.Col} ${styles.ResourceDetailCard}`} xl={8} lg={8} md={8} sm={12} xs={24}>
           <ResourceDetailCard />
         </Col>
       </Row>
