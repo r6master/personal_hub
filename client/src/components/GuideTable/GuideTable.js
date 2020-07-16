@@ -57,7 +57,10 @@ class GuideTable extends Component {
         columns={columns}
         data={this.props.guides.data}
         isLoading={this.props.guides.is_fetching}
-        localization={{ toolbar: { searchPlaceholder: 'Search' } }}
+        localization={{
+          body: { emptyDataSourceMessage: '' },
+          toolbar: { searchPlaceholder: 'Search' }
+        }}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },

@@ -30,7 +30,10 @@ class DataTable extends Component {
         columns={this.props.columns}
         data={this.props.data}
         isLoading={this.props.isLoading}
-        localization={{ toolbar: { searchPlaceholder: 'Search' } }}
+        localization={{
+          body: { emptyDataSourceMessage: '' },
+          toolbar: { searchPlaceholder: 'Search' }
+        }}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },

@@ -89,7 +89,10 @@ class ResourceTable extends Component {
           columns={columns}
           data={this.props.resources.data}
           isLoading={this.props.resources.is_fetching}
-          localization={{ toolbar: { searchPlaceholder: `Search ${this.state.tab}` } }}
+          localization={{
+            body: { emptyDataSourceMessage: '' },
+            toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
+          }}
           options={{
             draggable: false,
             headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },

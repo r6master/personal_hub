@@ -181,7 +181,10 @@ class PermissionList extends Component {
         columns={columns}
         data={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
         isLoading={is_fetching || this.props.permissions.is_fetching}
-        localization={{ header: { actions: '' } }}
+        localization={{
+          body: { emptyDataSourceMessage: '' },
+          header: { actions: '' }
+        }}
         options={{
           draggable: false,
           fixedColumns: this.props.permissions.data.length < 5 ? null : { left: 1 },

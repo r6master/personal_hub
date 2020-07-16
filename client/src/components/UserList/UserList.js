@@ -91,8 +91,9 @@ class UserList extends Component {
             data={this.props.users.data}
             isLoading={this.props.users.is_fetching}
             localization={{
+              body: { emptyDataSourceMessage: '' },
+              header: { actions: '' },
               toolbar: { searchPlaceholder: 'Search user' },
-              header: { actions: '' }
             }}
             options={{
               actionsColumnIndex: -1,
