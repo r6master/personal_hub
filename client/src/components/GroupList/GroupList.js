@@ -352,7 +352,6 @@ class GroupSetup extends Component {
                     this.props.changeCompanyGroupLevel(value);
                   }}
                 >
-                  <Option value={0}>None</Option>
                   <Option value={1}>1</Option>
                   <Option value={2}>2</Option>
                   <Option value={3}>3</Option>

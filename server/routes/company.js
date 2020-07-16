@@ -103,6 +103,8 @@ module.exports = app => {
         company_roles.rows.forEach(async ({ name, is_default_role }) => await query.create_company_role(new_company.rows[0].id, name, is_default_role));
       }
 
+      await query.save_company_group(new_company.rows[0].id, 1, '');
+
       return res.status(201).send({ message: 'Company has been created' });
     } catch (err) {
       return res.status(400).send(err);
