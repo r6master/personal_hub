@@ -386,7 +386,7 @@ class GroupSetup extends Component {
               </>
               <Button
                 className={styles.SaveBtn}
-                disabled={!isFieldsTouched() && !this.state.isModifying}
+                disabled={!isFieldsTouched() || !this.state.isModifying}
                 htmlType='submit'
                 icon={this.state.isSubmitting ? 'loading' : 'save'}
                 type='primary'
