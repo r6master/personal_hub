@@ -28,7 +28,7 @@ module.exports = app => {
   app.post('/api/company_role', AUTHENTICATE, async (req, res) => {
     try {
       const { company_id, role } = req.body;
-      const new_company_role = await query.create_company_role(company_id, role);
+      const new_company_role = await query.create_company_role(company_id, role, false);
       return res.status(201).send(new_company_role.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
