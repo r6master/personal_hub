@@ -14,3 +14,7 @@
 .DeleteRoleBtn {
   z-index: 1;
 }
+
+.RoleInput {
+  width: 11em;
+}

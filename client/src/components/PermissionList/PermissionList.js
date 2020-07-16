@@ -128,7 +128,7 @@ class PermissionList extends Component {
         sorting: false,
         render: ({ role_id, role_name }) => (
           <DebounceInput
-            className='ant-input'
+            className={`ant-input ${styles.RoleInput}`}
             debounceTimeout={300}
             value={role_name}
             onChange={e => {
@@ -172,6 +172,7 @@ class PermissionList extends Component {
           },
           {
             icon: 'add',
+            iconProps: { style: { color: '#1890ff' } },
             tooltip: 'Add Role',
             isFreeAction: true,
             onClick: this.handleAddModalOpen

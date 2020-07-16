@@ -1,14 +1,15 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, message, Modal, Input, Upload } from 'antd';
+import { Button, Form, message, Modal, Input, Select, Upload } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
 import styles from './Modals.module.css';
 
-const TextArea = Input;
+const { TextArea } = Input;
+const { Option } = Select;
 
 class AddCompanyModal extends Component {
   constructor(props) {
@@ -18,7 +19,8 @@ class AddCompanyModal extends Component {
       isSubmitting: false,
       previewModalVisible: false,
       previewType: null,
-      previewUrl: null
+      previewUrl: null,
+      selectedRoleCompany: null
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
@@ -55,11 +57,12 @@ class AddCompanyModal extends Component {
             type,
             blob: await getBase64Async(originFileObj),
             privacy_level: 2,
+            selected_role_company: this.state.selectedRoleCompany,
             time_updated: new Date().toUTCString(),
             updator_id: id
           };
         } else {
-          formData = { ...value };
+          formData = { ...value, selected_role_company: this.state.selectedRoleCompany };
         }
         try {
           const request = await axios.post('/api/company', formData, authorizeRequest());
@@ -139,6 +142,24 @@ class AddCompanyModal extends Component {
             <Button icon='upload'>Upload</Button>
           </Upload>
         </Form.Item>
+        <Form.Item label='Role'>
+          {getFieldDecorator('role', {
+            initalValue: null
+          })(
+            <Select
+              showArrow
+              showSearch
+              className={styles.AddCompanyInput}
+              filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+              notFoundContent={null}
+              placeholder='Copy from'
+              onSelect={id => this.setState({ selectedRoleCompany: id })}
+            >
+              <Option value={null}>None</Option>
+              {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+            </Select>
+          )}
+        </Form.Item>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
           isVisible={this.state.previewModalVisible}
@@ -150,8 +171,9 @@ class AddCompanyModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ companies, current_user }) {
   return {
+    companies,
     current_user
   };
 };

@@ -267,7 +267,7 @@ const query = {
   `, [company_id]),
   create_company_module: (company_id, module_id) => pool.query('INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)', [company_id, module_id]),
   delete_company_module: company_id => pool.query('DELETE FROM company_module WHERE company_id = $1', [company_id]),
-  create_company: (name, description, logo_url) => pool.query('INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3)', [name, description, logo_url]),
+  create_company: (name, description, logo_url) => pool.query('INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3) RETURNING *', [name, description, logo_url]),
   update_company_info: (company_id, name, description) => pool.query('UPDATE company SET name = $2, description = $3 WHERE id = $1', [company_id, name, description]),
   update_company_logo_url: (company_id, logo_url) => pool.query('UPDATE company SET logo_url = $2 WHERE id = $1', [company_id, logo_url]),
   delete_company_logo_url: company_id => pool.query('UPDATE company SET logo_url = NULL WHERE id = $1', [company_id]),
@@ -661,7 +661,7 @@ const query = {
   `, [group_id]),
   get_company_roles_by_company_id: company_id => pool.query('SELECT id, name, is_default_role FROM role WHERE company_id = $1', [company_id]),
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
-  create_company_role: (company_id, role) => pool.query('INSERT INTO role (company_id, name) VALUES ($1, $2) RETURNING *', [company_id, role]),
+  create_company_role: (company_id, role, is_default_role) => pool.query('INSERT INTO role (company_id, name, is_default_role) VALUES ($1, $2, $3) RETURNING *', [company_id, role, is_default_role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),
   get_company_feature_based_on_module: company_id => pool.query(`
     SELECT FT.id, FT.name 

@@ -82,12 +82,13 @@ module.exports = app => {
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
     try {
       let new_company;
-      const { blob, company_name, description, name, type } = req.body;
+      const { blob, company_name, description, name, selected_role_company, type } = req.body;
       const company = await query.get_company_by_value('name', company_name.toLowerCase());
 
       if (company.rowCount > 0) {
         return res.status(200).send({ message: 'Error: Company already exists' });
       }
+
       if (blob) {
         const new_file = create_file(name, blob, type);
         const { file_name, folder, uuid } = new_file;
@@ -96,7 +97,13 @@ module.exports = app => {
       } else {
         new_company = await query.create_company(company_name, description);
       }
-      return res.status(201).send(new_company.rows);
+
+      if (selected_role_company) {
+        const company_roles = await query.get_company_roles_by_company_id(selected_role_company);
+        company_roles.rows.forEach(async ({ name, is_default_role }) => await query.create_company_role(new_company.rows[0].id, name, is_default_role));
+      }
+
+      return res.status(201).send({ message: 'Company has been created' });
     } catch (err) {
       return res.status(400).send(err);
     }
