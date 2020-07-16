@@ -184,7 +184,7 @@ class PermissionList extends Component {
         localization={{ header: { actions: '' } }}
         options={{
           draggable: false,
-          fixedColumns: this.props.permissions.data.length < 4 ? null : { left: 1 },
+          fixedColumns: this.props.permissions.data.length < 5 ? null : { left: 1 },
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
           paging: false,
           search: false
