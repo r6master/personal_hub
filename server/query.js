@@ -663,6 +663,7 @@ const query = {
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
   create_company_role: (company_id, role, is_default_role) => pool.query('INSERT INTO role (company_id, name, is_default_role) VALUES ($1, $2, $3) RETURNING *', [company_id, role, is_default_role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),
+  delete_company_role_by_company_id: company_id => pool.query('DELETE FROM role WHERE company_id = $1', [company_id]),
   get_company_feature_based_on_module: company_id => pool.query(`
     SELECT FT.id, FT.name 
     FROM feature AS FT
@@ -699,6 +700,7 @@ const query = {
   `, [company_id]),
   create_role_permission: (company_id, feature_id, role_id) => pool.query('INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)', [company_id, feature_id, role_id]),
   delete_role_permission: role_id => pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
+  delete_role_permission_by_company_id: company_id => pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
   update_role_name: (id, name) => pool.query('UPDATE role SET name = $2 WHERE id = $1', [id, name]),
   check_if_verified_email: email => pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email, company_id) => pool.query('UPDATE users SET is_email_auth = TRUE, company_id = $2 WHERE email = $1', [email, company_id]),

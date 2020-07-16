@@ -130,6 +130,8 @@ module.exports = app => {
       }
 
       await query.delete_company(id);
+      await query.delete_company_role_by_company_id(id);
+      await query.delete_role_permission_by_company_id(id);
       return res.status(201).send({ message: `Company ID: ${req.body.id} has been deleted` });
     } catch (err) {
       return res.status(400).send(err);
