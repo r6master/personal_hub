@@ -67,5 +67,3 @@
 .ant-select-selection__placeholder {
   color: rgba(0, 0, 0, 0.85);
 }
-
-.container :global(.MuiPaper-root)>div:not(:global(.MuiToolbar-root)) { height: 100%; }

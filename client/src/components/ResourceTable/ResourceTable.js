@@ -7,22 +7,22 @@ import { fetchResourceList, resetResourceData } from '../../actions';
 
 const columns = [
   {
-    title: 'Title',
+    title: 'TITLE',
     field: 'title'
   },
   {
-    title: 'Description',
+    title: 'DESCRIPTION',
     field: 'description',
     cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 100 },
     searchable: false
   },
   {
-    title: 'Creator',
+    title: 'CREATOR',
     field: 'first_name',
     searchable: false
   },
   {
-    title: 'Type',
+    title: 'TYPE',
     field: 'type',
     searchable: false
   }
