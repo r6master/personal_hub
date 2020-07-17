@@ -63,8 +63,8 @@ class GuideTable extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-          maxBodyHeight: '84.4vh',
-          minBodyHeight: '84.4vh',
+          maxBodyHeight: '84vh',
+          minBodyHeight: '84vh',
           pageSize: 10,
           paginationType: 'stepped',
           rowStyle: rowData => ({

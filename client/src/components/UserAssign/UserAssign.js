@@ -173,14 +173,15 @@ class UserAssign extends Component {
                 actionsColumnIndex: -1,
                 draggable: false,
                 headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-                minBodyHeight: '52vh',
-                maxBodyHeight: '52vh',
+                minBodyHeight: '50vh',
+                maxBodyHeight: '50vh',
                 pageSize: 10,
                 paginationType: 'stepped',
                 search: true,
-                searchFieldAlignment: 'left'
+                searchFieldAlignment: 'left',
+                showTitle: false
               }}
-              title={null}
+              style={{ marginBottom: '1em' }}
             />
           )}
         </GroupLevelDropdownWrapper>

@@ -62,7 +62,7 @@ class ReportList extends Component {
             canDblClick
             columns={columns}
             data={this.props.reports.data}
-            height='84.4vh'
+            height='84.2vh'
             isLoading={this.props.reports.is_fetching}
             onRowClick={data => this.props.fetchGuideData(data.guide_id)}
           />
