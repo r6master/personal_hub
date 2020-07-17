@@ -46,7 +46,6 @@ class CompanyDetailCard extends Component {
     const blob = await getBase64Async(file[0].originFileObj);
     const request = await axios.put('/api/company_logo', { id, blob, logo_url, name: file[0].name, type: file[0].type }, authorizeRequest());
     await this.props.changeCompanyLogoUrl(request.data);
-    this.setState({ isModifying: false });
     return message.success('Company logo has been successfully updated');
   }
 
@@ -159,7 +158,6 @@ class CompanyDetailCard extends Component {
                       onConfirm={async () => {
                         await axios.delete('/api/company_logo', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
                         await this.props.deleteCompanyLogoUrl();
-                        this.setState({ isModifying: false });
                         return message.info('Company logo has been successfully removed');
                       }}
                       okText='Yes'
