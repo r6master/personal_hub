@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Button, Checkbox, Form, Input, Modal, message } from 'antd';
+import { Button, Checkbox, Empty, Form, Input, Modal, message } from 'antd';
 import {
   addCompanyRole,
   addRolePermissions,
@@ -182,7 +182,7 @@ class PermissionList extends Component {
         data={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
         isLoading={is_fetching || this.props.permissions.is_fetching}
         localization={{
-          body: { emptyDataSourceMessage: '' },
+          body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
           header: { actions: '' }
         }}
         options={{

@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
+import { Empty } from 'antd';
 import MaterialTable from 'material-table';
 
 class DataTable extends Component {
@@ -29,7 +30,7 @@ class DataTable extends Component {
         data={this.props.data}
         isLoading={this.props.isLoading}
         localization={{
-          body: { emptyDataSourceMessage: '' },
+          body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
           toolbar: { searchPlaceholder: 'Search' }
         }}
         options={{

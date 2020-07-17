@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Form, message, Modal } from 'antd';
+import { Empty, Form, message, Modal } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser } from '../../actions';
@@ -89,7 +89,7 @@ class UserList extends Component {
           data={this.props.users.data}
           isLoading={this.props.users.is_fetching}
           localization={{
-            body: { emptyDataSourceMessage: '' },
+            body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
             header: { actions: '' }
           }}
           options={{

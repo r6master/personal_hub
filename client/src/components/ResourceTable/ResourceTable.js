@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Tabs } from 'antd';
+import { Empty, Tabs } from 'antd';
 import AddResourceModal from '../Modals/AddResourceModal';
 import { fetchResourceList, resetResourceData } from '../../actions';
 
@@ -90,7 +90,7 @@ class ResourceTable extends Component {
           data={this.props.resources.data}
           isLoading={this.props.resources.is_fetching}
           localization={{
-            body: { emptyDataSourceMessage: '' },
+            body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
             toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
           }}
           options={{

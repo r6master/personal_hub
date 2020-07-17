@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Form, Select } from 'antd';
+import { Empty, Form, Select } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import requireAdmin from '../../utils/requireAdmin';
@@ -48,7 +48,7 @@ class GroupStatus extends Component {
         columns={columns()}
         data={this.state.selectedTypeData}
         isLoading={this.state.isFetching}
-        localization={{ body: { emptyDataSourceMessage: '' } }}
+        localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },

@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
+import { Empty } from 'antd';
 import { fetchGuideData, fetchGuideList } from '../../actions';
 
 const columns = [
@@ -56,7 +57,7 @@ class GuideTable extends Component {
         data={this.props.guides.data}
         isLoading={this.props.guides.is_fetching}
         localization={{
-          body: { emptyDataSourceMessage: '' },
+          body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
           toolbar: { searchPlaceholder: 'Search' }
         }}
         options={{

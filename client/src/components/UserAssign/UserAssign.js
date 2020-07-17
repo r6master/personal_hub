@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Select, Form, Modal, message } from 'antd';
+import { Button, Empty, Select, Form, Modal, message } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
@@ -165,7 +165,10 @@ class UserAssign extends Component {
               columns={columns}
               data={this.props.user_group_role.data}
               isLoading={this.props.user_group_role.is_fetching}
-              localization={{ header: { actions: '' } }}
+              localization={{
+                body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+                header: { actions: '' }
+              }}
               options={{
                 actionsColumnIndex: -1,
                 draggable: false,
