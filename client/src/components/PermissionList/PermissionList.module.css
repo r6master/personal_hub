@@ -2,10 +2,6 @@
   width: 15em;
 }
 
-.TableContainer {
-  margin: 1em 0;
-}
-
 .AddRoleBtn {
   float: right;
 }
@@ -16,4 +12,8 @@
 
 .RoleInput {
   width: 10em;
+}
+
+.SaveBtn {
+  margin-bottom: 1em;
 }

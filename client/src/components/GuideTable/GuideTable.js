@@ -71,7 +71,8 @@ class GuideTable extends Component {
             borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
           }),
           search: true,
-          searchFieldAlignment: 'left'
+          searchFieldAlignment: 'left',
+          showTitle: false
         }}
         onRowClick={(e, data) => {
           if (this.state.selectedRow !== data.tableData.id) {
@@ -80,8 +81,7 @@ class GuideTable extends Component {
             this.props.onRowClick(data);
           }
         }}
-        title={null}
-        style={{ height: '100%' }}
+        style={{ marginBottom: '1em' }}
       />
     );
   }

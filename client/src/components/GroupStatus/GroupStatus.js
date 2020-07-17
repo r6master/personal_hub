@@ -52,11 +52,12 @@ class GroupStatus extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-          maxBodyHeight: '38vh',
-          minBodyHeight: '38vh',
+          maxBodyHeight: '41.1vh',
+          minBodyHeight: '41.1vh',
           pageSize: 10,
           paginationType: 'stepped',
           search: true,
+          searchFieldAlignment: 'left',
           showTitle: false
         }}
       />

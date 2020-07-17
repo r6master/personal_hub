@@ -65,7 +65,7 @@ class GroupInfo extends Component {
             </Form.Item>
           </>
         )}
-        <GroupLevelDropdownWrapper>
+        <GroupLevelDropdownWrapper height='78%'>
           <Form onSubmit={this.handleFormSubmit}>
             <Form.Item required label='Name'>
               {getFieldDecorator('name',

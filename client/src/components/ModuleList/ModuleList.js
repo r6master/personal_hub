@@ -84,16 +84,17 @@ class ModuleList extends Component {
         {is_system_admin && <CompanyFilter />}
         <div className={styles.ModuleContainer}>
           {this.renderModulesTable()}
+          <Button
+            className={styles.SaveBtn}
+            disabled={!this.state['isChanged' || 'loading']}
+            icon='save'
+            loading={this.state.loading}
+            type='primary'
+            onClick={this.handleSave}
+          >
+            Save
+          </Button>
         </div>
-        <Button
-          disabled={!this.state['isChanged' || 'loading']}
-          icon='save'
-          loading={this.state.loading}
-          type='primary'
-          onClick={this.handleSave}
-        >
-          Save
-        </Button>
       </>
     );
   }

@@ -189,12 +189,13 @@ class PermissionList extends Component {
           draggable: false,
           fixedColumns: this.props.permissions.data.length < 5 ? null : { left: 1 },
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-          maxBodyHeight: '80vh',
-          minBodyHeight: '80vh',
+          maxBodyHeight: '75vh',
+          minBodyHeight: '75vh',
           paging: false,
-          search: false
+          search: false,
+          showTitle: false
         }}
-        title={null}
+        style={{ margin: '1em 0' }}
       />
     );
   }
@@ -203,10 +204,9 @@ class PermissionList extends Component {
     return (
       <>
         {this.props.current_user.data.is_system_admin && <CompanyFilter />}
-        <div className={styles.TableContainer}>
-          {this.renderPermissionTable()}
-        </div>
+        {this.renderPermissionTable()}
         <Button
+          className={styles.SaveBtn}
           disabled={!this.state['isChanged' || 'isSaving']}
           icon='save'
           loading={this.state.isSaving}
