@@ -157,7 +157,7 @@ class UserAssign extends Component {
                 {
                   icon: 'add',
                   iconProps: { style: { color: '#1890ff' } },
-                  tooltip: 'Add user',
+                  tooltip: 'Add User',
                   isFreeAction: true,
                   onClick: this.handleAddModalOpen
                 }
@@ -165,16 +165,13 @@ class UserAssign extends Component {
               columns={columns}
               data={this.props.user_group_role.data}
               isLoading={this.props.user_group_role.is_fetching}
-              localization={{
-                toolbar: { searchPlaceholder: 'Search user' },
-                header: { actions: '' }
-              }}
+              localization={{ header: { actions: '' } }}
               options={{
                 actionsColumnIndex: -1,
                 draggable: false,
                 headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-                minBodyHeight: '40vh',
-                maxBodyHeight: '40vh',
+                minBodyHeight: '50vh',
+                maxBodyHeight: '50vh',
                 pageSize: 10,
                 paginationType: 'stepped',
                 search: true,

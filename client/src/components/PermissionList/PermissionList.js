@@ -189,6 +189,8 @@ class PermissionList extends Component {
           draggable: false,
           fixedColumns: this.props.permissions.data.length < 5 ? null : { left: 1 },
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          maxBodyHeight: '80vh',
+          minBodyHeight: '80vh',
           paging: false,
           search: false
         }}
@@ -225,6 +227,7 @@ class PermissionList extends Component {
               rules: [{ required: true, message: 'Role is required' }]
             })(
               <Input
+                autoFocus
                 autoComplete='off'
                 className={styles.Input}
               />

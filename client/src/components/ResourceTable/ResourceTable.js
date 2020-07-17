@@ -114,6 +114,7 @@ class ResourceTable extends Component {
               this.props.onRowClick(data);
             }
           }}
+          style={{ height: '100%' }}
         />
         <AddResourceModal
           isVisible={this.props.isVisible}

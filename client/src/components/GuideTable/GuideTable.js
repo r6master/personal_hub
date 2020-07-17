@@ -81,6 +81,7 @@ class GuideTable extends Component {
           }
         }}
         title={null}
+        style={{ height: '100%' }}
       />
     );
   }

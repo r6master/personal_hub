@@ -78,7 +78,7 @@ class FileUploader extends Component {
           footer={null}
           onCancel={() => this.onResourceListModalCancel()}
           visible={this.state.resourceListModalVisible}
-          width={'60%'}
+          width='60%'
         >
           <ResourceTable
             onRowClick={data => {
@@ -90,6 +90,7 @@ class FileUploader extends Component {
         {this.state.guideListModalVisible && (
           <AttachGuideModal
             visible={this.state.guideListModalVisible}
+            width='60%'
             onCancel={() => this.setState({ guideListModalVisible: false })}
             onRowClick={data => this.props.onGuideAttach(data)}
           />

@@ -47,13 +47,13 @@ class ResourceList extends Component {
               ? [{
                 icon: 'add',
                 iconProps: { style: { color: '#1890ff' } },
-                tooltip: 'Add resource',
+                tooltip: 'Add Resource',
                 isFreeAction: true,
                 onClick: this.onResourceModalOpen
               }]
               : null
             }
-            height='78.2vh'
+            height='78vh'
             isVisible={this.state.isVisible}
             onResourceModalOpen={this.onResourceModalOpen}
             onResourceModalClose={this.onResourceModalClose}

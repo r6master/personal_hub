@@ -68,6 +68,7 @@ class AttachGuideModal extends Component {
         }}
         okButtonProps={{ disabled: this.state.selectedGuide ? false : true }}
         visible={this.props.visible}
+        width={this.props.width}
       >
         <DataTable
           columns={columns}

@@ -3,6 +3,10 @@
   margin: 0;
 }
 
+.Layout {
+  height: 100%;
+}
+
 .Dimmer {
   position: fixed;
   z-index: 100;

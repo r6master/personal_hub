@@ -92,21 +92,21 @@ class UserList extends Component {
             isLoading={this.props.users.is_fetching}
             localization={{
               body: { emptyDataSourceMessage: '' },
-              header: { actions: '' },
-              toolbar: { searchPlaceholder: 'Search user' },
+              header: { actions: '' }
             }}
             options={{
               actionsColumnIndex: -1,
               draggable: false,
               headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-              maxBodyHeight: '60vh',
-              minBodyHeight: '60vh',
+              maxBodyHeight: '73vh',
+              minBodyHeight: '73vh',
               pageSize: 10,
               paginationType: 'stepped',
               search: true,
               searchFieldAlignment: 'left'
             }}
             title={null}
+            style={{ height: '100%' }}
           />
         </div>
         <Modal

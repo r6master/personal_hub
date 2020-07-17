@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Form, Select, Table } from 'antd';
+import { Form, Select } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import requireAdmin from '../../utils/requireAdmin';
@@ -14,6 +15,7 @@ class GroupStatus extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isFetching: false,
       selectedType: null,
       selectedTypeData: []
     };
@@ -21,7 +23,7 @@ class GroupStatus extends Component {
 
   componentDidUpdate(prevProps) {
     const { selected_group_level_item } = this.props.group_level;
-    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) this.setState({ selectedType: null, selectedTypeData: [] });
+    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) this.setState({ isFetching: false, selectedType: null, selectedTypeData: [] });
   }
 
   renderSelectedTypeData() {
@@ -29,23 +31,34 @@ class GroupStatus extends Component {
     const columns = () => {
       if (selectedType === 'guide' || selectedType === 'resource') {
         return [
-          { title: 'TITLE', dataIndex: 'title', key: 'title' },
-          { title: 'TYPE', dataIndex: 'type', key: 'type' },
-          { title: 'CREATOR', dataIndex: 'creator', key: 'creator' }
+          { title: 'TITLE', field: 'title' },
+          { title: 'TYPE', field: 'type', searchable: false },
+          { title: 'CREATOR', field: 'creator', searchable: false }
         ];
       } else {
         return [
-          { title: 'NAME', dataIndex: 'name', key: 'name' },
-          { title: 'ROLE', dataIndex: 'role', key: 'role' },
+          { title: 'NAME', field: 'name' },
+          { title: 'ROLE', field: 'role', searchable: false },
         ];
       }
     };
     return (
-      <Table
+      <MaterialTable
+        actions={this.props.actions}
         columns={columns()}
-        dataSource={this.state.selectedTypeData}
-        pagination={false}
-        rowKey={({ id }) => id}
+        data={this.state.selectedTypeData}
+        isLoading={this.state.isFetching}
+        localization={{ body: { emptyDataSourceMessage: '' } }}
+        options={{
+          draggable: false,
+          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          maxBodyHeight: '38vh',
+          minBodyHeight: '38vh',
+          pageSize: 10,
+          paginationType: 'stepped',
+          search: true,
+          showTitle: false
+        }}
       />
     );
   }
@@ -71,9 +84,9 @@ class GroupStatus extends Component {
               disabled={Object.entries(selected_group_level_item).length === 0}
               value={this.state.selectedType ? this.state.selectedType : 'Select a type'}
               onSelect={async value => {
-                this.setState({ selectedType: value });
+                this.setState({ isFetching: true, selectedType: value });
                 const request = await axios.get(`/api/${value}_group?group_id=${selected_group_level_item.id}`, authorizeRequest());
-                this.setState({ selectedTypeData: request.data });
+                this.setState({ isFetching: false, selectedTypeData: request.data });
               }}
             >
               <Option value='guide'>GUIDE</Option>

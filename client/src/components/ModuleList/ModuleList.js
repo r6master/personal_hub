@@ -80,9 +80,11 @@ class ModuleList extends Component {
     const { is_system_admin } = this.props.current_user.data;
 
     return (
-      <div>
+      <>
         {is_system_admin && <CompanyFilter />}
-        {this.renderModulesTable()}
+        <div className={styles.ModuleContainer}>
+          {this.renderModulesTable()}
+        </div>
         <Button
           disabled={!this.state['isChanged' || 'loading']}
           icon='save'
@@ -92,7 +94,7 @@ class ModuleList extends Component {
         >
           Save
         </Button>
-      </div>
+      </>
     );
   }
 }

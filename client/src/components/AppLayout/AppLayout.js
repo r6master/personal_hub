@@ -11,7 +11,7 @@ const { Content } = Layout;
 class AppLayout extends Component {
   render() {
     return (
-      <Layout>
+      <Layout className={styles.Layout}>
         <div
           className={this.props.is_active ? styles.Dimmer : styles.DimmerHidden}
           onClick={() => {

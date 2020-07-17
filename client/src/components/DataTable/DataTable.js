@@ -54,6 +54,7 @@ class DataTable extends Component {
           }
         }}
         title={null}
+        style={{ height: '100%' }}
       />
     );
   }
