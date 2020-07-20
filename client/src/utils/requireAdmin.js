@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router-dom';
 import { Result } from 'antd';
 
 export default ChildComponent => {
@@ -34,5 +33,5 @@ export default ChildComponent => {
     return { current_user };
   };
 
-  return withRouter(connect(mapStateToProps)(ComposedComponent));
+  return connect(mapStateToProps)(ComposedComponent);
 }

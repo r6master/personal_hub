@@ -14,13 +14,11 @@ export default ChildComponent => {
 
     redirectUser() {
       const { is_fetching, data } = this.props.current_user;
-      if (is_fetching === null) {
-        return;
-      }
+      if (is_fetching === null) return;
 
       // If user is not authenticated through passport, redirect the user back to '/' route
       if (!is_fetching && typeof data !== 'object') this.props.history.push('/');
-      if (!is_fetching && !data.is_email_auth) this.props.history.push('/no_auth_email');
+      if (!is_fetching && typeof data === 'object' && !data.is_email_auth) this.props.history.push('/no_auth_email');
     }
 
     render() {
