@@ -95,10 +95,13 @@ class AddCompanyModal extends Component {
         title='Add Company'
         visible={this.props.visible}
         okButtonProps={{
+          icon: 'plus',
           disabled: !isFieldsTouched(),
           loading: this.state.isSubmitting
         }}
+        okText='Add'
         onCancel={this.props.onCancel}
+        cancelButtonProps={{ icon: 'close' }}
         onOk={async e => {
           await this.onFormSubmit(e);
           this.props.onOk();

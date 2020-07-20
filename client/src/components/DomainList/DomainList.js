@@ -124,6 +124,7 @@ class DomainList extends Component {
         {is_fetching && this.renderLoader()}
         {!is_fetching && this.renderDomainList(is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data)}
         <Modal
+          title='Delete Domain'
           okText='Yes'
           onCancel={this.handleModalClose}
           onOk={() => {
@@ -132,11 +133,13 @@ class DomainList extends Component {
             message.info(`${this.state.domain} has been removed successfully`);
             this.setState({ id: null, domain: null });
           }}
-          okButtonProps={{ type: 'danger' }}
+          okButtonProps={{ icon: 'delete', type: 'danger' }}
+          cancelButtonProps={{ icon: 'close' }}
           visible={this.state.visible}
         >
-          <p>Are you sure you want to delete this domain?</p>
+          <p>The following domain will be deleted:</p>
           <h1>{this.state.domain}</h1>
+          <p>Are you sure you want to delete this domain?</p>
         </Modal>
       </div>
     );

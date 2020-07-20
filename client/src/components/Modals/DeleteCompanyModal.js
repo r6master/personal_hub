@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, message } from 'antd';
+import { Modal, message } from 'antd';
 import { fetchToken } from '../../utils/token';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 
@@ -21,9 +21,11 @@ class DeleteCompanyModal extends Component {
           visible={visible}
           okText='Yes'
           okButtonProps={{
+            icon: 'delete',
             loading: this.state.isDeleting,
             type: 'danger'
           }}
+          cancelButtonProps={{ icon: 'close' }}
           onOk={async () => {
             try {
               this.setState({ isDeleting: true });
@@ -41,10 +43,9 @@ class DeleteCompanyModal extends Component {
           }}
           onCancel={onCancel}
         >
-          <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this company?</p>
-          <p>Title: {data.name}</p>
-          <p>Description: {data.description || 'N/A'}</p>
-          <div>Domain: {data.domain?.every(({ name }) => name) ? <ul>{data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}</ul> : 'N/A'}</div>
+          <p>The following company will be deleted:</p>
+          <h1>{data.name}</h1>
+          <p>Are you sure you want to delete this company?</p>
         </Modal>
       );
     }

@@ -240,6 +240,7 @@ class PermissionList extends Component {
           </Form.Item>
         </Modal>
         <Modal
+          title='Delete Role'
           okText='Yes'
           onCancel={this.handleDeleteModalClose}
           onOk={() => {
@@ -248,11 +249,13 @@ class PermissionList extends Component {
             message.info(`${this.state.deletingRoleName} has been removed successfully`);
             this.setState({ deletingRoleId: null, deletingRoleName: null });
           }}
-          okButtonProps={{ type: 'danger' }}
+          okButtonProps={{ icon: 'delete', type: 'danger' }}
+          cancelButtonProps={{ icon: 'close' }}
           visible={this.state.isDeleteModalVisible}
         >
-          <p>Are you sure you want to delete this role?</p>
+          <p>The following role will be deleted:</p>
           <h1>{this.state.deletingRoleName}</h1>
+          <p>Are you sure you want to delete this role?</p>
         </Modal>
       </>
     );

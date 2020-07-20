@@ -33,7 +33,7 @@ class ResourceDetailCard extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.resource.data.id !== this.props.resource.data.id) {
-      this.props.fetchResourceGroup(this.props.resource.data.id);
+      this.props.resource.data.id && this.props.fetchResourceGroup(this.props.resource.data.id);
       this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
     }
   }

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Icon, Modal, message } from 'antd';
+import { Icon, Modal, message } from 'antd';
 import axios from 'axios';
 import { fetchToken } from '../../utils/token';
 import styles from './Modals.module.css';
@@ -20,15 +20,30 @@ class DeleteGroupModal extends Component {
     return (
       <Modal
         destroyOnClose
-        title='Delete Item'
-        footer={null}
         closable={false}
+        title='Delete Item'
         visible={this.props.visible}
-        onOk={this.props.onOk}
+        onOk={async () => {
+          this.setState({ isDeleting: true });
+          try {
+            await axios.delete('/api/group_level', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, level } });
+            this.setState({ isDeleting: false });
+            this.props.onDeleteSuccess();
+            message.info('Group level item has been deleted successfully!');
+          } catch (err) {
+            this.setState({ isDeleting: false });
+            this.props.onCancel();
+            message.error('Unexpected error. Group level item cannot be deleted.');
+          }
+        }}
         onCancel={this.props.onCancel}
+        okText='Yes'
+        okButtonProps={{ type: 'danger', icon: 'delete', loading: this.state.isDeleting }}
+        cancelButtonProps={{ icon: 'close' }}
       >
+        <p>The following item will be deleted:</p>
+        <h1>{name}</h1>
         <p>Level: {level}</p>
-        <p>Name: {name}</p>
         {parentData.length > 0
           ? (
             <ul className={styles.GroupList}>
@@ -43,27 +58,8 @@ class DeleteGroupModal extends Component {
             </ul>
           )
           : null}
+        <p>Are you sure you want to delete this item?</p>
         {level < 4 && <p className={styles.DeleteWarning}><Icon type='warning' /> Warning: Deleting this item will also delete it's children</p>}
-        <Button
-          className={styles.ModalBtn}
-          loading={this.state.isDeleting}
-          icon='delete'
-          type='danger'
-          onClick={async () => {
-            this.setState({ isDeleting: true });
-            try {
-              await axios.delete('/api/group_level', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, level } });
-              this.props.onDeleteSuccess();
-              message.info('Group level item has been deleted successfully!');
-            } catch (err) {
-              message.error('Unexpected error. Group level item cannot be deleted.');
-            }
-            this.setState({ isDeleting: false });
-          }}
-        >
-          Delete
-        </Button>
-        <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
       </Modal>
     );
   }

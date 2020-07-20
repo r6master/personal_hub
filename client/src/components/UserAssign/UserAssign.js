@@ -14,6 +14,7 @@ import requireAuth from '../../utils/requireAuth';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
+
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
@@ -192,14 +193,16 @@ class UserAssign extends Component {
         <Modal
           onOk={this.handleDeleteModalOk}
           onCancel={this.handleDeleteModalCancel}
+          okButtonProps={{ icon: 'delete', type: 'danger' }}
           okText='Yes'
           cancelText='No'
+          cancelButtonProps={{ icon: 'close' }}
           title='Remove User'
           visible={this.state.isDeleteModalVisible}
         >
-          <p>The following user will be removed from the company:</p>
+          <p>The following user will be removed from the group:</p>
           <h1>{this.state.userGroupToDelete.name}</h1>
-          <p>Are you sure you want to remove this user from the company?</p>
+          <p>Are you sure you want to remove this user from the group?</p>
         </Modal>
         <Modal
           destroyOnClose
@@ -220,6 +223,7 @@ class UserAssign extends Component {
               value={this.state.email}
             />
             <Button
+              icon='plus'
               onClick={this.handleAddUser}
               type='primary'
             >

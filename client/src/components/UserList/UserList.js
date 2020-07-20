@@ -15,6 +15,7 @@ const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
 };
+
 const columns = [
   {
     title: 'NAME',
@@ -114,11 +115,13 @@ class UserList extends Component {
           />
         </div>
         <Modal
+          title='Remove User'
           onOk={this.handleModalOk}
           onCancel={this.handleModalCancel}
+          okButtonProps={{ icon: 'delete', type: 'danger' }}
           okText='Yes'
           cancelText='No'
-          title='Remove User'
+          cancelButtonProps={{ icon: 'close' }}
           visible={this.state.isVisible}
         >
           <p>The following user will be removed from the company:</p>

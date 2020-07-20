@@ -1,11 +1,7 @@
 import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { Button, Form, Input, Upload, Modal, Select, message } from 'antd';
-import axios from 'axios';
+import { Button, Form, Input, Upload, Modal, Select } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { authorizeRequest } from '../../utils/token';
 import AttachModal from './AttachModal';
-import styles from './Modals.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -14,13 +10,10 @@ class AddResourceModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      attach: [],
-      isSubmitting: false,
       previewModalVisible: false,
       previewType: null,
       previewUrl: null
     };
-    this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
   }
 
@@ -36,67 +29,29 @@ class AddResourceModal extends Component {
     this.setState({ previewModalVisible: false });
   }
 
-  onFormSubmit(e) {
-    e.preventDefault();
-    this.props.form.validateFields(async (err, value) => {
-      if (!err) {
-        this.setState({ isSubmitting: true });
-
-        if (this.state.attach.length === 0) {
-          this.setState({ isSubmitting: false });
-          return message.error('Please attach at least one file');
-        }
-
-        const { id, company_id } = this.props.current_user.data;
-        const { title, description, privacy_level } = value;
-        const { name, originFileObj, type } = this.state.attach[0];
-
-        const formData = {
-          company_id,
-          description,
-          name,
-          privacy_level,
-          title,
-          type,
-          time_updated: new Date().toUTCString(),
-          url: await getBase64Async(originFileObj),
-          updator_id: id
-        };
-        try {
-          const request = await axios.post('/api/add_resource', formData, authorizeRequest());
-          this.props.onResourceModalClose();
-          this.props.onTabChange(request.data.file_type);
-          message.success('Resource has been added');
-        } catch (error) {
-          message.error('Something went wrong! Resource could not be added');
-          this.props.onResourceModalClose();
-        }
-
-        this.setState({ attach: [], isSubmitting: false });
-      }
-    });
-  }
-
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
     return (
       <Modal
         destroyOnClose
-        footer={null}
-        title='Upload Resource'
+        closable={false}
+        title='Add Resource'
         visible={this.props.isVisible}
-        onOk={this.props.onResourceModalClose}
+        okButtonProps={{ icon: 'plus', disabled: !isFieldsTouched(), loading: this.props.isSubmitting }}
+        okText='Add'
+        cancelButtonProps={{ icon: 'close' }}
+        onOk={this.props.onFormSubmit}
         onCancel={this.props.onResourceModalClose}
       >
         <Form.Item label='Attachment'>
           <Upload
             action='/api/file'
             beforeUpload={() => false}
-            fileList={this.state.attach}
+            fileList={this.props.attach}
             listType='picture'
             onChange={({ fileList }) => {
               const attach = fileList.slice(-1);
-              this.setState({ attach });
+              this.props.onAttachChange(attach);
             }}
             onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
             previewFile={file => this.onFilePreview(file)}
@@ -104,7 +59,7 @@ class AddResourceModal extends Component {
             <Button icon='upload'>Upload</Button>
           </Upload>
         </Form.Item>
-        <Form onSubmit={this.onFormSubmit}>
+        <Form>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
               rules: [{ required: true, message: 'Title is required' }]
@@ -124,19 +79,6 @@ class AddResourceModal extends Component {
               </Select>
             )}
           </Form.Item>
-          <Form.Item>
-            <Button
-              className={styles.ModalBtn}
-              disabled={!isFieldsTouched()}
-              htmlType='submit'
-              icon='plus'
-              loading={this.state.isSubmitting}
-              type='primary'
-            >
-              Add
-            </Button>
-            <Button icon='close' onClick={this.props.onResourceModalClose}>Cancel</Button>
-          </Form.Item>
         </Form>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
@@ -149,10 +91,4 @@ class AddResourceModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
-  return {
-    current_user
-  };
-};
-
-export default connect(mapStateToProps)(Form.create({ name: 'add-resource' })(AddResourceModal));
+export default Form.create({ name: 'add-resource' })(AddResourceModal);

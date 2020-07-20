@@ -226,7 +226,7 @@ class CompanyDetailCard extends Component {
                   block
                   icon='close'
                   onClick={() => {
-                    this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
+                    this.setState({ isModifying: false });
                     this.props.form.resetFields();
                   }}
                 >
@@ -238,7 +238,7 @@ class CompanyDetailCard extends Component {
                   block
                   icon='delete'
                   type='danger'
-                  onClick={() => this.setState({ deleteContentModalVisible: true })}
+                  onClick={() => this.setState({ deleteModalVisible: true })}
                 >
                   Delete
                 </Button>

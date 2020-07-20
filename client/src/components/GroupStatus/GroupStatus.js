@@ -10,6 +10,7 @@ import styles from './GroupStatus.module.css';
 import { authorizeRequest } from '../../utils/token';
 
 const { Option } = Select;
+
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }

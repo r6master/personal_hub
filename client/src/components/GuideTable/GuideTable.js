@@ -9,6 +9,7 @@ const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
 };
+
 const columns = [
   {
     title: 'TITLE',

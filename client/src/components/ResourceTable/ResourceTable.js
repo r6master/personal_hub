@@ -1,7 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Empty, Tabs } from 'antd';
+import { Empty, Tabs, message } from 'antd';
+import axios from 'axios';
+import { getBase64Async } from '../../utils/getBase64Async';
+import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
 import { fetchResourceList, resetResourceData } from '../../actions';
 
@@ -14,6 +17,7 @@ const style = {
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)'
   }
 };
+
 const columns = [
   {
     title: 'TITLE',
@@ -51,9 +55,13 @@ class ResourceTable extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      attach: [],
+      isSubmitting: false,
       selectedRow: null,
       tab: 'model'
     };
+    this.onAttachChange = this.onAttachChange.bind(this);
+    this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onRowSelect = this.onRowSelect.bind(this);
     this.onTabChange = this.onTabChange.bind(this);
   }
@@ -79,6 +87,53 @@ class ResourceTable extends Component {
     this.props.resetResourceData();
     this.props.fetchResourceList(type);
   }
+
+  onAttachChange(attach) {
+    this.setState({ attach });
+  }
+
+  onFormSubmit() {
+    const { form } = this.formRef.props;
+    form.validateFields(async (err, value) => {
+      if (!err) {
+        this.setState({ isSubmitting: true });
+
+        if (this.state.attach.length === 0) {
+          this.setState({ isSubmitting: false });
+          return message.error('Please attach at least one file');
+        }
+
+        const { id, company_id } = this.props.current_user.data;
+        const { title, description, privacy_level } = value;
+        const { name, originFileObj, type } = this.state.attach[0];
+
+        const formData = {
+          company_id,
+          description,
+          name,
+          privacy_level,
+          title,
+          type,
+          time_updated: new Date().toUTCString(),
+          url: await getBase64Async(originFileObj),
+          updator_id: id
+        };
+        try {
+          const request = await axios.post('/api/add_resource', formData, authorizeRequest());
+          this.props.onResourceModalClose();
+          this.onTabChange(request.data.file_type);
+          message.success('Resource has been added');
+        } catch (err) {
+          message.error('Something went wrong! Resource could not be added');
+          this.props.onResourceModalClose();
+        }
+
+        this.setState({ attach: [], isSubmitting: false });
+      }
+    });
+  }
+
+  resourceFormRef = formRef => this.formRef = formRef;
 
   render() {
     return (
@@ -128,18 +183,23 @@ class ResourceTable extends Component {
           />
         </div>
         <AddResourceModal
+          attach={this.state.attach}
+          isSubmitting={this.state.isSubmitting}
           isVisible={this.props.isVisible}
+          onAttachChange={this.onAttachChange}
+          onFormSubmit={this.onFormSubmit}
           onResourceModalOpen={this.props.onResourceModalOpen}
           onResourceModalClose={this.props.onResourceModalClose}
-          onTabChange={this.onTabChange}
+          wrappedComponentRef={this.resourceFormRef}
         />
       </>
     );
   }
 }
 
-const mapStateToProps = ({ resource, resources }) => {
+const mapStateToProps = ({ current_user, resource, resources }) => {
   return {
+    current_user,
     resource,
     resources
   };
