@@ -5,7 +5,7 @@
 }
 
 .AddCompanyInput {
-  width: 20em;
+  width: 20em !important;
 }
 
 .GroupList {
@@ -41,4 +41,8 @@
 
 .Table {
   margin: 1em 0;
+}
+
+.GroupBtn {
+  margin-left: 0.5em;
 }

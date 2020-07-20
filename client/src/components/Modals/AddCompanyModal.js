@@ -108,6 +108,22 @@ class AddCompanyModal extends Component {
         }}
         width='40rem'
       >
+        <Form.Item label='Logo'>
+          <Upload
+            action='/api/company'
+            beforeUpload={() => false}
+            fileList={this.state.attach}
+            listType='picture'
+            onChange={({ fileList }) => {
+              const attach = fileList.slice(-1);
+              this.setState({ attach });
+            }}
+            onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+            previewFile={file => this.onFilePreview(file)}
+          >
+            <Button icon='upload'>Upload</Button>
+          </Upload>
+        </Form.Item>
         <Form.Item label='Name'>
           {getFieldDecorator('company_name', {
             rules: [{ required: true, message: 'Company name is required' }]
@@ -128,22 +144,6 @@ class AddCompanyModal extends Component {
               type='text'
             />
           )}
-        </Form.Item>
-        <Form.Item label='Logo'>
-          <Upload
-            action='/api/company'
-            beforeUpload={() => false}
-            fileList={this.state.attach}
-            listType='picture'
-            onChange={({ fileList }) => {
-              const attach = fileList.slice(-1);
-              this.setState({ attach });
-            }}
-            onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-            previewFile={file => this.onFilePreview(file)}
-          >
-            <Button icon='upload'>Upload</Button>
-          </Upload>
         </Form.Item>
         <Form.Item label='Role'>
           {getFieldDecorator('role', {

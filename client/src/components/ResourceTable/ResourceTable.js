@@ -61,6 +61,7 @@ class ResourceTable extends Component {
       tab: 'model'
     };
     this.onAttachChange = this.onAttachChange.bind(this);
+    this.onAttachReset = this.onAttachReset.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onRowSelect = this.onRowSelect.bind(this);
     this.onTabChange = this.onTabChange.bind(this);
@@ -92,6 +93,10 @@ class ResourceTable extends Component {
     this.setState({ attach });
   }
 
+  onAttachReset() {
+    this.setState({ attach: [] });
+  }
+
   onFormSubmit() {
     const { form } = this.formRef.props;
     form.validateFields(async (err, value) => {
@@ -100,7 +105,7 @@ class ResourceTable extends Component {
 
         if (this.state.attach.length === 0) {
           this.setState({ isSubmitting: false });
-          return message.error('Please attach at least one file');
+          return message.error('You must attach at least one file');
         }
 
         const { id, company_id } = this.props.current_user.data;
@@ -119,7 +124,18 @@ class ResourceTable extends Component {
           updator_id: id
         };
         try {
-          const request = await axios.post('/api/add_resource', formData, authorizeRequest());
+          let request;
+          if (value.privacy_level === 3) {
+            if (this.props.resource_group.data.length > 0) {
+              request = await axios.post('/api/add_resource', formData, authorizeRequest());
+              await axios.post('/api/resource_group_info', { resource_id: request.data.id, groups: this.props.resource_group.data }, authorizeRequest());
+            } else {
+              this.setState({ isSubmitting: false });
+              return message.error('You must select at least one group for this resource');
+            }
+          } else {
+            request = await axios.post('/api/add_resource', formData, authorizeRequest());
+          }
           this.props.onResourceModalClose();
           this.onTabChange(request.data.file_type);
           message.success('Resource has been added');
@@ -182,26 +198,30 @@ class ResourceTable extends Component {
             style={style.table}
           />
         </div>
-        <AddResourceModal
-          attach={this.state.attach}
-          isSubmitting={this.state.isSubmitting}
-          isVisible={this.props.isVisible}
-          onAttachChange={this.onAttachChange}
-          onFormSubmit={this.onFormSubmit}
-          onResourceModalOpen={this.props.onResourceModalOpen}
-          onResourceModalClose={this.props.onResourceModalClose}
-          wrappedComponentRef={this.resourceFormRef}
-        />
+        {this.props.isVisible && (
+          <AddResourceModal
+            attach={this.state.attach}
+            isSubmitting={this.state.isSubmitting}
+            isVisible={this.props.isVisible}
+            onAttachChange={this.onAttachChange}
+            onAttachReset={this.onAttachReset}
+            onFormSubmit={this.onFormSubmit}
+            onResourceModalOpen={this.props.onResourceModalOpen}
+            onResourceModalClose={this.props.onResourceModalClose}
+            wrappedComponentRef={this.resourceFormRef}
+          />
+        )}
       </>
     );
   }
 }
 
-const mapStateToProps = ({ current_user, resource, resources }) => {
+const mapStateToProps = ({ current_user, resource, resources, resource_group }) => {
   return {
     current_user,
     resource,
-    resources
+    resources,
+    resource_group
   };
 };
 

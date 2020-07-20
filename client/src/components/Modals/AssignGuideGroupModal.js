@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Breadcrumb, Icon, Modal, Table } from 'antd';
-import { changeGuideGroup } from '../../actions';
+import { Breadcrumb, Icon, Modal, Table, message } from 'antd';
+import { changeGuideGroup, fetchGuideGroup, resetGuideGroup } from '../../actions';
 import styles from './Modals.module.css';
 
 const columns = [
@@ -48,9 +48,20 @@ class AssignGuideGroupModal extends Component {
   render() {
     return (
       <Modal
+        closable={false}
+        title='Assign Group'
         visible={this.props.visible}
-        onCancel={this.props.onCancel}
-        onOk={this.props.onCancel}
+        onCancel={() => {
+          this.props.onCancel();
+          this.props.mode === 'CREATE' ? this.props.resetGuideGroup() : this.props.fetchGuideGroup(this.props.guide.data.id);
+        }}
+        onOk={() => {
+          if (this.props.guide_group.data.length > 0) this.props.onCancel();
+          else message.error('You must select at least one group for this guide');
+        }}
+        okButtonProps={{ icon: 'check' }}
+        cancelText='Close'
+        cancelButtonProps={{ icon: 'close' }}
       >
         {this.renderGroupsTable()}
       </Modal>
@@ -58,11 +69,12 @@ class AssignGuideGroupModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide_group }) {
+function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
+    guide,
     guide_group
   };
 };
 
-export default connect(mapStateToProps, { changeGuideGroup })(AssignGuideGroupModal);
+export default connect(mapStateToProps, { changeGuideGroup, fetchGuideGroup, resetGuideGroup })(AssignGuideGroupModal);

@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Breadcrumb, Icon, Modal, Table } from 'antd';
-import { changeResourceGroup, fetchResourceGroup } from '../../actions';
+import { Breadcrumb, Icon, Modal, Table, message } from 'antd';
+import { changeResourceGroup, fetchResourceGroup, resetResourceGroup } from '../../actions';
 import styles from './Modals.module.css';
 
 const columns = [
@@ -27,7 +27,7 @@ class AssignGuideGroupModal extends Component {
       selectedRowKeys: data.map(({ group_id }) => group_id),
       onChange: (_selectedRowKeys, selectedRows) => {
         this.props.changeResourceGroup(selectedRows);
-        this.props.onResourceGroupChange();
+        this.props.onResourceGroupChange && this.props.onResourceGroupChange();
       }
     };
 
@@ -51,12 +51,20 @@ class AssignGuideGroupModal extends Component {
   render() {
     return (
       <Modal
+        closable={false}
+        title='Assign Group'
         visible={this.props.visible}
         onCancel={() => {
           this.props.onCancel();
-          this.props.fetchResourceGroup(this.props.resource.data.id);
+          this.props.isAddingResource ? this.props.resetResourceGroup() : this.props.fetchResourceGroup(this.props.resource.data.id);
         }}
-        onOk={this.props.onCancel}
+        onOk={() => {
+          if (this.props.resource_group.data.length > 0) this.props.onCancel();
+          else message.error('You must select at least one group for this resource');
+        }}
+        okButtonProps={{ icon: 'check' }}
+        cancelText='Close'
+        cancelButtonProps={{ icon: 'close' }}
       >
         {this.renderGroupsTable()}
       </Modal>
@@ -72,4 +80,4 @@ function mapStateToProps({ current_user, resource, resource_group }) {
   };
 };
 
-export default connect(mapStateToProps, { changeResourceGroup, fetchResourceGroup })(AssignGuideGroupModal);
+export default connect(mapStateToProps, { changeResourceGroup, fetchResourceGroup, resetResourceGroup })(AssignGuideGroupModal);

@@ -40,7 +40,6 @@ class DeleteContentModal extends Component {
           }}
           onCancel={onCancel}
         >
-          <p>The following resource will be deleted:</p>
           {data.type !== 'pdf' && (
             <Preview
               type={data.type}
@@ -48,6 +47,7 @@ class DeleteContentModal extends Component {
               width='20em'
             />
           )}
+          <p>The following resource will be deleted:</p>
           <h1>{data.title}</h1>
           <p>Are you sure you want to delete this resource?</p>
         </Modal>

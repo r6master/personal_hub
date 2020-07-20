@@ -326,6 +326,7 @@ class GuideSummary extends Component {
           url={this.state.previewUrl}
         />
         <AssignGuideGroupModal
+          mode={this.props.mode}
           visible={this.state.isGuideGroupModalVisible}
           onCancel={this.onGuideGroupModalCancel}
         />
