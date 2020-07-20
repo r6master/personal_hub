@@ -34,10 +34,7 @@ class DataTable extends Component {
         columns={this.props.columns}
         data={this.props.data}
         isLoading={this.props.isLoading}
-        localization={{
-          body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-          toolbar: { searchPlaceholder: 'Search' }
-        }}
+        localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
         options={{
           draggable: false,
           headerStyle: style.header,
