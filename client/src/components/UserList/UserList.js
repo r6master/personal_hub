@@ -9,10 +9,11 @@ import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser } fr
 import { fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import requireAuth from '../../utils/requireAuth';
+import styles from './UserList.module.css';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em' }
+  table: { marginBottom: '1em', boxShadow: 'none' }
 };
 const columns = [
   {
@@ -77,39 +78,41 @@ class UserList extends Component {
             </Form.Item>
           </>
         )}
-        <MaterialTable
-          actions={[
-            {
-              icon: 'delete',
-              iconProps: { color: 'error' },
-              tooltip: 'Remove User',
-              onClick: (_e, data) => {
-                this.handleModalOpen();
-                this.setState({ userToDelete: data });
+        <div className={styles.TableContainer}>
+          <MaterialTable
+            actions={[
+              {
+                icon: 'delete',
+                iconProps: { color: 'error' },
+                tooltip: 'Remove User',
+                onClick: (_e, data) => {
+                  this.handleModalOpen();
+                  this.setState({ userToDelete: data });
+                }
               }
-            }
-          ]}
-          columns={columns}
-          data={this.props.users.data}
-          isLoading={this.props.users.is_fetching}
-          localization={{
-            body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-            header: { actions: '' }
-          }}
-          options={{
-            actionsColumnIndex: -1,
-            draggable: false,
-            headerStyle: style.header,
-            maxBodyHeight: '72vh',
-            minBodyHeight: '72vh',
-            pageSize: 10,
-            paginationType: 'stepped',
-            search: true,
-            searchFieldAlignment: 'left',
-            showTitle: false
-          }}
-          style={style.table}
-        />
+            ]}
+            columns={columns}
+            data={this.props.users.data}
+            isLoading={this.props.users.is_fetching}
+            localization={{
+              body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+              header: { actions: '' }
+            }}
+            options={{
+              actionsColumnIndex: -1,
+              draggable: false,
+              headerStyle: style.header,
+              maxBodyHeight: '70vh',
+              minBodyHeight: '70vh',
+              pageSize: 10,
+              paginationType: 'normal',
+              search: true,
+              searchFieldAlignment: 'left',
+              showTitle: false
+            }}
+            style={style.table}
+          />
+        </div>
         <Modal
           onOk={this.handleModalOk}
           onCancel={this.handleModalCancel}

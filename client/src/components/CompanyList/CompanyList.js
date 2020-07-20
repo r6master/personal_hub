@@ -65,25 +65,27 @@ class CompanyList extends Component {
       <>
         <Row className={styles.Row} gutter={24}>
           <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
-            <DataTable
-              actions={is_system_admin
-                ? [
-                  {
-                    icon: 'add',
-                    iconProps: { style: { color: '#1890ff' } },
-                    tooltip: 'Add Company',
-                    isFreeAction: true,
-                    onClick: () => this.setState({ addModalVisible: true })
-                  }
-                ]
-                : null
-              }
-              columns={columns}
-              data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
-              height='83vh'
-              isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}
-              onRowClick={data => this.props.fetchCompanyData(data.id)}
-            />
+            <div className={styles.TableContainer}>
+              <DataTable
+                actions={is_system_admin
+                  ? [
+                    {
+                      icon: 'add',
+                      iconProps: { style: { color: '#1890ff' } },
+                      tooltip: 'Add Company',
+                      isFreeAction: true,
+                      onClick: () => this.setState({ addModalVisible: true })
+                    }
+                  ]
+                  : null
+                }
+                columns={columns}
+                data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
+                height='80vh'
+                isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}
+                onRowClick={data => this.props.fetchCompanyData(data.id)}
+              />
+            </div>
           </Col>
           <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
             <CompanyDetailCard />

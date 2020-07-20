@@ -58,14 +58,16 @@ class ReportList extends Component {
     return (
       <Row className={styles.Row} gutter={24}>
         <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
-          <DataTable
-            canDblClick
-            columns={columns}
-            data={this.props.reports.data}
-            height='84.2vh'
-            isLoading={this.props.reports.is_fetching}
-            onRowClick={data => this.props.fetchGuideData(data.guide_id)}
-          />
+          <div className={styles.TableContainer}>
+            <DataTable
+              canDblClick
+              columns={columns}
+              data={this.props.reports.data}
+              height='80vh'
+              isLoading={this.props.reports.is_fetching}
+              onRowClick={data => this.props.fetchGuideData(data.guide_id)}
+            />
+          </div>
         </Col>
         <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
           <GuideDetailCard onViewClick={() => this.props.history.push(`/report/view/${this.props.guide.data.id}`)} />

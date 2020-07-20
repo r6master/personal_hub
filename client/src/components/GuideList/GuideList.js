@@ -25,10 +25,12 @@ class GuideList extends Component {
     return (
       <Row className={styles.Row} gutter={24}>
         <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
-          <GuideTable
-            canDblClick
-            onRowClick={data => this.props.fetchGuideData(data.id)}
-          />
+          <div className={styles.TableContainer}>
+            <GuideTable
+              canDblClick
+              onRowClick={data => this.props.fetchGuideData(data.id)}
+            />
+          </div>
         </Col>
         <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
           <GuideDetailCard onViewClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)} />

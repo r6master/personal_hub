@@ -12,7 +12,7 @@ import { authorizeRequest } from '../../utils/token';
 const { Option } = Select;
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em' }
+  table: { marginBottom: '1em', boxShadow: 'none' }
 };
 
 class GroupStatus extends Component {
@@ -59,7 +59,7 @@ class GroupStatus extends Component {
           maxBodyHeight: '40vh',
           minBodyHeight: '40vh',
           pageSize: 10,
-          paginationType: 'stepped',
+          paginationType: 'normal',
           search: true,
           searchFieldAlignment: 'left',
           showTitle: false

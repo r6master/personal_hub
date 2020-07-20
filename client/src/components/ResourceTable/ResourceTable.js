@@ -7,7 +7,12 @@ import { fetchResourceList, resetResourceData } from '../../actions';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em' }
+  table: { marginBottom: '1em', boxShadow: 'none' },
+  container: {
+    height: '99%',
+    backgroundColor: '#ffffff',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)'
+  }
 };
 const columns = [
   {
@@ -88,38 +93,40 @@ class ResourceTable extends Component {
             <TabPane tab={tab} key={key} />
           ))}
         </Tabs>
-        <MaterialTable
-          actions={this.props.actions}
-          columns={columns}
-          data={this.props.resources.data}
-          isLoading={this.props.resources.is_fetching}
-          localization={{
-            body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-            toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
-          }}
-          options={{
-            draggable: false,
-            headerStyle: style.header,
-            maxBodyHeight: this.props.height ? this.props.height : '60vh',
-            minBodyHeight: this.props.height ? this.props.height : '60vh',
-            pageSize: 10,
-            paginationType: 'stepped',
-            rowStyle: rowData => ({
-              backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
-              borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
-            }),
-            search: true,
-            searchFieldAlignment: 'left',
-            showTitle: false
-          }}
-          onRowClick={(_e, data) => {
-            if (this.state.selectedRow !== data.tableData.id) {
-              this.onRowSelect(data.tableData.id);
-              this.props.onRowClick(data);
-            }
-          }}
-          style={style.table}
-        />
+        <div style={style.container}>
+          <MaterialTable
+            actions={this.props.actions}
+            columns={columns}
+            data={this.props.resources.data}
+            isLoading={this.props.resources.is_fetching}
+            localization={{
+              body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+              toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
+            }}
+            options={{
+              draggable: false,
+              headerStyle: style.header,
+              maxBodyHeight: this.props.height ? this.props.height : '60vh',
+              minBodyHeight: this.props.height ? this.props.height : '60vh',
+              pageSize: 10,
+              paginationType: 'normal',
+              rowStyle: rowData => ({
+                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
+                borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
+              }),
+              search: true,
+              searchFieldAlignment: 'left',
+              showTitle: false
+            }}
+            onRowClick={(_e, data) => {
+              if (this.state.selectedRow !== data.tableData.id) {
+                this.onRowSelect(data.tableData.id);
+                this.props.onRowClick(data);
+              }
+            }}
+            style={style.table}
+          />
+        </div>
         <AddResourceModal
           isVisible={this.props.isVisible}
           onResourceModalOpen={this.props.onResourceModalOpen}

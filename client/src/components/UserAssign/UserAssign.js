@@ -16,7 +16,7 @@ import styles from './UserAssign.module.css';
 const { Option } = Select;
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em' }
+  table: { marginBottom: '1em', boxShadow: 'none' }
 };
 
 class UserAssign extends Component {
@@ -180,7 +180,7 @@ class UserAssign extends Component {
                 minBodyHeight: '50vh',
                 maxBodyHeight: '50vh',
                 pageSize: 10,
-                paginationType: 'stepped',
+                paginationType: 'normal',
                 search: true,
                 searchFieldAlignment: 'left',
                 showTitle: false

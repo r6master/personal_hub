@@ -6,7 +6,7 @@ import MaterialTable from 'material-table';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em' }
+  table: { marginBottom: '1em', boxShadow: 'none' }
 };
 
 class DataTable extends Component {
@@ -41,7 +41,7 @@ class DataTable extends Component {
           maxBodyHeight: this.props.height ? this.props.height : '60vh',
           minBodyHeight: this.props.height ? this.props.height : '60vh',
           pageSize: 10,
-          paginationType: 'stepped',
+          paginationType: 'normal',
           rowStyle: rowData => ({
             backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
             borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',

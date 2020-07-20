@@ -7,7 +7,7 @@ import { fetchGuideData, fetchGuideList } from '../../actions';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em' }
+  table: { marginBottom: '1em', boxShadow: 'none' }
 };
 const columns = [
   {
@@ -64,10 +64,10 @@ class GuideTable extends Component {
         options={{
           draggable: false,
           headerStyle: style.header,
-          maxBodyHeight: '83vh',
-          minBodyHeight: '83vh',
+          maxBodyHeight: '80vh',
+          minBodyHeight: '80vh',
           pageSize: 10,
-          paginationType: 'stepped',
+          paginationType: 'normal',
           rowStyle: rowData => ({
             backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
             borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',

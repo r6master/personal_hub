@@ -53,7 +53,7 @@ class ResourceList extends Component {
               }]
               : null
             }
-            height='77vh'
+            height='74vh'
             isVisible={this.state.isVisible}
             onResourceModalOpen={this.onResourceModalOpen}
             onResourceModalClose={this.onResourceModalClose}
