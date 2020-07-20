@@ -10,6 +10,10 @@ import styles from './GroupStatus.module.css';
 import { authorizeRequest } from '../../utils/token';
 
 const { Option } = Select;
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em' }
+};
 
 class GroupStatus extends Component {
   constructor(props) {
@@ -51,7 +55,7 @@ class GroupStatus extends Component {
         localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          headerStyle: style.header,
           maxBodyHeight: '40vh',
           minBodyHeight: '40vh',
           pageSize: 10,
@@ -60,7 +64,7 @@ class GroupStatus extends Component {
           searchFieldAlignment: 'left',
           showTitle: false
         }}
-        style={{ marginBottom: '1em' }}
+        style={style.table}
       />
     );
   }

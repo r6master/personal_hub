@@ -14,6 +14,10 @@ import requireAuth from '../../utils/requireAuth';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em' }
+};
 
 class UserAssign extends Component {
   constructor(props) {
@@ -172,7 +176,7 @@ class UserAssign extends Component {
               options={{
                 actionsColumnIndex: -1,
                 draggable: false,
-                headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+                headerStyle: style.header,
                 minBodyHeight: '50vh',
                 maxBodyHeight: '50vh',
                 pageSize: 10,
@@ -181,7 +185,7 @@ class UserAssign extends Component {
                 searchFieldAlignment: 'left',
                 showTitle: false
               }}
-              style={{ marginBottom: '1em' }}
+              style={style.table}
             />
           )}
         </GroupLevelDropdownWrapper>

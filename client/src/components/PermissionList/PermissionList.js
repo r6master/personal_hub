@@ -20,6 +20,11 @@ import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './PermissionList.module.css';
 
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { margin: '1em 0' }
+};
+
 class PermissionList extends Component {
   constructor(props) {
     super(props);
@@ -188,14 +193,14 @@ class PermissionList extends Component {
         options={{
           draggable: false,
           fixedColumns: this.props.permissions.data.length < 5 ? null : { left: 1 },
-          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          headerStyle: style.header,
           maxBodyHeight: '75vh',
           minBodyHeight: '75vh',
           paging: false,
           search: false,
           showTitle: false
         }}
-        style={{ margin: '1em 0' }}
+        style={style.table}
       />
     );
   }

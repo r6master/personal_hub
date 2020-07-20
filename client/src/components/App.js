@@ -29,6 +29,8 @@ const ResourcesList = lazy(() => import('./ResourceList'));
 const UserAssign = lazy(() => import('./UserAssign'));
 const UserList = lazy(() => import('./UserList'));
 
+const style = { height: '100vh' };
+
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
@@ -38,7 +40,7 @@ class App extends Component {
   render() {
     return (
       <BrowserRouter>
-        <Layout style={{ height: '100vh' }}>
+        <Layout style={style}>
           {this.props.current_user.data && this.props.current_user.data.is_email_auth && <Sidebar />}
           <AppLayout>
             <Suspense fallback={<Loader height='90vh' delay={500} />}>

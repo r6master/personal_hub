@@ -10,6 +10,10 @@ import { fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import requireAuth from '../../utils/requireAuth';
 
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em' }
+};
 const columns = [
   {
     title: 'NAME',
@@ -95,7 +99,7 @@ class UserList extends Component {
           options={{
             actionsColumnIndex: -1,
             draggable: false,
-            headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+            headerStyle: style.header,
             maxBodyHeight: '72vh',
             minBodyHeight: '72vh',
             pageSize: 10,
@@ -104,7 +108,7 @@ class UserList extends Component {
             searchFieldAlignment: 'left',
             showTitle: false
           }}
-          style={{ marginBottom: '1em' }}
+          style={style.table}
         />
         <Modal
           onOk={this.handleModalOk}

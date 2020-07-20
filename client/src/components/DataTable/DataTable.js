@@ -4,6 +4,11 @@ import { withRouter } from 'react-router-dom';
 import { Empty } from 'antd';
 import MaterialTable from 'material-table';
 
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em' }
+};
+
 class DataTable extends Component {
   constructor(props) {
     super(props);
@@ -35,7 +40,7 @@ class DataTable extends Component {
         }}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          headerStyle: style.header,
           maxBodyHeight: this.props.height ? this.props.height : '60vh',
           minBodyHeight: this.props.height ? this.props.height : '60vh',
           pageSize: 10,
@@ -55,7 +60,7 @@ class DataTable extends Component {
           }
         }}
         title={null}
-        style={{ marginBottom: '1em' }}
+        style={style.table}
       />
     );
   }

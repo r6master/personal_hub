@@ -5,6 +5,10 @@ import MaterialTable from 'material-table';
 import { Empty } from 'antd';
 import { fetchGuideData, fetchGuideList } from '../../actions';
 
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em' }
+};
 const columns = [
   {
     title: 'TITLE',
@@ -62,7 +66,7 @@ class GuideTable extends Component {
         }}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          headerStyle: style.header,
           maxBodyHeight: '84vh',
           minBodyHeight: '84vh',
           pageSize: 10,
@@ -82,7 +86,7 @@ class GuideTable extends Component {
             this.props.onRowClick(data);
           }
         }}
-        style={{ marginBottom: '1em' }}
+        style={style.table}
       />
     );
   }

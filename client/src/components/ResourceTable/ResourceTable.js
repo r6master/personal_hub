@@ -5,6 +5,10 @@ import { Empty, Tabs } from 'antd';
 import AddResourceModal from '../Modals/AddResourceModal';
 import { fetchResourceList, resetResourceData } from '../../actions';
 
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em' }
+};
 const columns = [
   {
     title: 'TITLE',
@@ -95,7 +99,7 @@ class ResourceTable extends Component {
           }}
           options={{
             draggable: false,
-            headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+            headerStyle: style.header,
             maxBodyHeight: this.props.height ? this.props.height : '60vh',
             minBodyHeight: this.props.height ? this.props.height : '60vh',
             pageSize: 10,
@@ -114,7 +118,7 @@ class ResourceTable extends Component {
               this.props.onRowClick(data);
             }
           }}
-          style={{ marginBottom: '1em' }}
+          style={style.table}
         />
         <AddResourceModal
           isVisible={this.props.isVisible}
