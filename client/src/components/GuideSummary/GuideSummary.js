@@ -161,6 +161,27 @@ class GuideSummary extends Component {
     ));
   }
 
+  renderEstimatedTime(steps) {
+    const time = steps.reduce((acc, curr) => acc + curr.expected_time, 0);
+    if (this.props.mode === 'CREATE') {
+      return (
+        <Form.Item className={styles.FormItem} label='Estimated Time'>
+          {time || 0} min
+        </Form.Item>
+      )
+    }
+
+    if (this.props.mode === 'VIEW' && time > 0) {
+      return (
+        <Form.Item className={styles.FormItem} label='Estimated Time'>
+          {time} min
+        </Form.Item>
+      );
+    }
+
+    return null;
+  }
+
   render() {
     const { data } = this.props.guide;
 
@@ -188,9 +209,7 @@ class GuideSummary extends Component {
                   value={data.description}
                 />
               </Form.Item>
-              <Form.Item className={styles.FormItem} label='Estimated Time'>
-                {data.guide_time || 0} min
-              </Form.Item>
+              {this.renderEstimatedTime(data.steps)}
               <Form.Item className={styles.FormItem} label='Total Steps'>
                 {this.props.mode === 'CREATE' ? 1 : data.step_count}
               </Form.Item>
