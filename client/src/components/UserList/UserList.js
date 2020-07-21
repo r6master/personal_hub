@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Empty, Form, message, Modal } from 'antd';
+import { Empty, message, Modal } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser } from '../../actions';
@@ -72,13 +72,7 @@ class UserList extends Component {
   render() {
     return (
       <>
-        {this.props.current_user.data.is_system_admin && (
-          <>
-            <Form.Item label='Company'>
-              <CompanyFilter fetching={this.props.users.is_fetching} />
-            </Form.Item>
-          </>
-        )}
+        <CompanyFilter fetching={this.props.users.is_fetching} />
         <div className={styles.TableContainer}>
           <MaterialTable
             actions={[
@@ -103,8 +97,8 @@ class UserList extends Component {
               actionsColumnIndex: -1,
               draggable: false,
               headerStyle: style.header,
-              maxBodyHeight: '70vh',
-              minBodyHeight: '70vh',
+              maxBodyHeight: '68vh',
+              minBodyHeight: '68vh',
               pageSize: 10,
               paginationType: 'normal',
               search: true,

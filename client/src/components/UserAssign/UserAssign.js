@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Empty, Select, Form, Modal, message } from 'antd';
+import { Button, Empty, Select, Modal, message } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
@@ -139,13 +139,7 @@ class UserAssign extends Component {
 
     return (
       <>
-        {this.props.current_user.data.is_system_admin && (
-          <>
-            <Form.Item label='Company'>
-              <CompanyFilter fetching={this.props.users.is_fetching} />
-            </Form.Item>
-          </>
-        )}
+        <CompanyFilter fetching={this.props.users.is_fetching} />
         <GroupLevelDropdownWrapper>
           {selected_group_level_item.id && (
             <MaterialTable

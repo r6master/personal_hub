@@ -58,13 +58,7 @@ class GroupInfo extends Component {
 
     return (
       <>
-        {this.props.current_user.data.is_system_admin && (
-          <>
-            <Form.Item label='Company'>
-              <CompanyFilter fetching={is_fetching} />
-            </Form.Item>
-          </>
-        )}
+        <CompanyFilter fetching={is_fetching} />
         <GroupLevelDropdownWrapper height='78%'>
           <Form onSubmit={this.handleFormSubmit}>
             <Form.Item required label='Name'>

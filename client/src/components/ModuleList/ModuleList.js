@@ -77,11 +77,9 @@ class ModuleList extends Component {
   }
 
   render() {
-    const { is_system_admin } = this.props.current_user.data;
-
     return (
       <>
-        {is_system_admin && <CompanyFilter />}
+        <CompanyFilter />
         <div className={styles.ModuleContainer}>
           {this.renderModulesTable()}
           <Button

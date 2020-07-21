@@ -77,13 +77,7 @@ class GroupStatus extends Component {
 
     return (
       <>
-        {this.props.current_user.data.is_system_admin && (
-          <>
-            <Form.Item label='Company'>
-              <CompanyFilter fetching={is_fetching} />
-            </Form.Item>
-          </>
-        )}
+        <CompanyFilter fetching={is_fetching} />
         <GroupLevelDropdownWrapper>
           <Form.Item label='Type'>
             <Select

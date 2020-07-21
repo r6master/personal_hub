@@ -101,7 +101,7 @@ class DomainList extends Component {
 
     return (
       <div>
-        {is_system_admin && <CompanyFilter />}
+        <CompanyFilter />
         <Form.Item label='Domain'>
           {this.props.form.getFieldDecorator('domain', {
             rules: [{ required: true, message: 'Domain is required' }]

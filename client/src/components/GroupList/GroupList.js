@@ -357,13 +357,7 @@ class GroupSetup extends Component {
 
     return (
       <>
-        {this.props.current_user.data.is_system_admin && (
-          <>
-            <Form.Item label='Company'>
-              <CompanyFilter fetching={is_fetching || isFetching} />
-            </Form.Item>
-          </>
-        )}
+        <CompanyFilter fetching={is_fetching || isFetching} />
         {is_fetching || isFetching
           ? <Loader height={'90vh'} delay={500} tip='Please wait while fetching company group data...' />
           : (

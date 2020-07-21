@@ -97,8 +97,8 @@ class RoleList extends Component {
     const { is_system_admin } = this.props.current_user.data;
 
     return (
-      <div>
-        {is_system_admin && <CompanyFilter />}
+      <>
+        <CompanyFilter />
         <Form.Item label='Role'>
           {this.props.form.getFieldDecorator('role', {
             rules: [{ required: true, message: 'Role is required' }]
@@ -134,7 +134,7 @@ class RoleList extends Component {
           <p>Are you sure you want to delete this role?</p>
           <h1>{this.state.role}</h1>
         </Modal>
-      </div>
+      </>
     );
   }
 }

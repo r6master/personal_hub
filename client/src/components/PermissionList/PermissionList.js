@@ -208,7 +208,7 @@ class PermissionList extends Component {
   render() {
     return (
       <>
-        {this.props.current_user.data.is_system_admin && <CompanyFilter />}
+        <CompanyFilter />
         {this.renderPermissionTable()}
         <Button
           className={styles.SaveBtn}
