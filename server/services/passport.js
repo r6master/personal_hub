@@ -27,11 +27,17 @@ passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
     } else {
       // Set req.user to user_data. Any routes that use passport.authenticate('jwt') middleware can now have access to req.user object
       req.user = user.rows[0];
-      const user_group_and_role = await query.get_user_group_and_role(req.user.id);
+
+      let group_roles;
+
+      if (req.user.is_system_admin) group_roles = await query.get_all_groups();
+      else if (req.user.is_company_admin) group_roles = await query.get_all_groups_by_company_id(req.user.company_id);
+      else group_roles = await query.get_user_group_and_role(req.user.id);
+
       const user_permissions = await query.get_permissions_by_user_id(req.user.id);
       const user_data = {
         ...req.user,
-        group_roles: user_group_and_role.rows,
+        group_roles: group_roles.rows,
         permissions: user_permissions.rows.map(({ feature_id }) => feature_id)
       };
       const { password, ...user_info } = user_data;

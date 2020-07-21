@@ -9,12 +9,12 @@ const columns = [
     title: 'GROUP',
     dataIndex: 'group',
     key: 'group',
-    render: (text, { top_parent, upper_parent, parent }) => (
+    render: (_text, { g1_name, g2_name, g3_name, g4_name }) => (
       <Breadcrumb separator='>'>
-        <Breadcrumb.Item>{top_parent}</Breadcrumb.Item>
-        <Breadcrumb.Item>{upper_parent}</Breadcrumb.Item>
-        <Breadcrumb.Item>{parent}</Breadcrumb.Item>
-        <Breadcrumb.Item>{text}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
       </Breadcrumb>
     )
   }
@@ -37,7 +37,6 @@ class AssignGuideGroupModal extends Component {
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
           spinning: is_fetching
         }}
-        pagination={false}
         rowKey={({ group_id }) => group_id}
         rowSelection={rowSelection}
         size='middle'

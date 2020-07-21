@@ -312,7 +312,7 @@ const query = {
     SELECT 
     	US.id, UG.group_id AS group_id,
     	RL.name AS role, RL.id AS role_id,
-    	GR.name AS group, G2.name AS parent, G3.name AS upper_parent, G4.name AS top_parent
+    	GR.name AS g4_name, G2.name AS g3_name, G3.name AS g2_name, G4.name AS g1_name
       FROM users AS US
       JOIN user_group_role AS UG
         ON US.id = UG.user_id
@@ -757,7 +757,45 @@ const query = {
   get_resource_group_by_resource_id: resource_id => pool.query('SELECT id, resource_id, group_id FROM resource_group WHERE resource_id = $1', [resource_id]),
   create_resource_group: (resource_id, group_id) => pool.query('INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)', [resource_id, group_id]),
   delete_resource_group: resource_id => pool.query('DELETE FROM resource_group WHERE resource_id = $1', [resource_id]),
-  get_users_count_by_company_id: company_id => pool.query('SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1', [company_id])
+  get_users_count_by_company_id: company_id => pool.query('SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1', [company_id]),
+  get_all_groups: () => pool.query(`
+    SELECT
+    GR1.company_id AS company_id, 
+    GR1.name AS g1_name,
+    GR2.name AS g2_name,
+    GR3.name AS g3_name,
+    GR4.name AS g4_name,
+    CASE WHEN GR4.name IS NOT NULL THEN GR4.id
+      WHEN GR3.name IS NOT NULL THEN GR3.id
+      WHEN GR2.name IS NOT NULL THEN GR2.id
+      WHEN GR1.name IS NOT NULL THEN GR1.id
+      END AS group_id
+    FROM groups AS GR1
+    LEFT OUTER JOIN groups AS GR2 ON GR2.parent_id = GR1.id AND GR2.level = 2
+    LEFT OUTER JOIN groups AS GR3 ON GR3.parent_id = GR2.id AND GR3.level = 3
+    LEFT OUTER JOIN groups AS GR4 ON GR4.parent_id = GR3.id AND GR4.level = 4
+    WHERE GR1.level = 1
+    ORDER BY GR1.company_id
+  `),
+  get_all_groups_by_company_id: company_id => pool.query(`
+    SELECT
+    GR1.company_id AS company_id, 
+    GR1.name AS g1_name,
+    GR2.name AS g2_name,
+    GR3.name AS g3_name,
+    GR4.name AS g4_name,
+    CASE WHEN GR4.name IS NOT NULL THEN GR4.id
+      WHEN GR3.name IS NOT NULL THEN GR3.id
+      WHEN GR2.name IS NOT NULL THEN GR2.id
+      WHEN GR1.name IS NOT NULL THEN GR1.id
+      END AS group_id
+    FROM groups AS GR1
+    LEFT OUTER JOIN groups AS GR2 ON GR2.parent_id = GR1.id AND GR2.level = 2
+    LEFT OUTER JOIN groups AS GR3 ON GR3.parent_id = GR2.id AND GR3.level = 3
+    LEFT OUTER JOIN groups AS GR4 ON GR4.parent_id = GR3.id AND GR4.level = 4
+    WHERE GR1.level = 1 AND GR1.company_id = $1
+    ORDER BY GR1.company_id
+  `, [company_id])
 };
 
 module.exports = query;
