@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Card, Col, Row, Button, Form, Icon, Radio, Select } from 'antd';
+import { Card, Col, Row, Button, Form, Icon, Input, Radio, Select } from 'antd';
 import {
   changeGuideInput,
   changeWarningInput,
@@ -21,6 +21,10 @@ import AttachModal from '../Modals/AttachModal';
 import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
 import FileUploader from '../FileUploader';
 import ToolImage from '../ToolImage';
+import Summary from './Summary';
+import Settings from './Settings';
+import Tools from './Tools';
+import Warning from './Warning';
 import styles from './GuideSummary.module.css';
 
 const { Option, OptGroup } = Select;
@@ -165,7 +169,9 @@ class GuideSummary extends Component {
       <Form onSubmit={this.onFormSubmit}>
         <Row gutter={24}>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-            <Card className={styles.SummaryCard} size='small' title={<div><Icon type='project' /> Summary</div>}>
+            <Summary />
+            <Settings />
+            {/* <Card className={styles.SummaryCard} size='small' title={<div><Icon type='project' /> Summary</div>}>
               <Form.Item label='Title' required>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
@@ -176,11 +182,10 @@ class GuideSummary extends Component {
                 />
               </Form.Item>
               <Form.Item label='Description'>
-                <DebounceInput
-                  className={`ant-input ${styles.Input}`}
-                  debounceTimeout={300}
+                <Input.TextArea
+                  autoSize
+                  className={styles.Input}
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-                  element='textarea'
                   onChange={e => this.props.changeGuideInput(e.target.value, 'description')}
                   value={data.description}
                 />
@@ -202,8 +207,8 @@ class GuideSummary extends Component {
                   {this.renderAttaches(data.attaches, this.props.deleteGuideAttach)}
                 </Row>
               </Form.Item>
-            </Card>
-            <Card className={styles.SettingsCard} size='small' title={<div><Icon type='setting' /> Settings</div>}>
+            </Card> */}
+            {/* <Card className={styles.SettingsCard} size='small' title={<div><Icon type='setting' /> Settings</div>}>
               <Form.Item label='Type'>
                 <Radio.Group
                   disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
@@ -240,10 +245,12 @@ class GuideSummary extends Component {
                   />
                 )}
               </Form.Item>
-            </Card>
+            </Card> */}
           </Col>
           <Col xs={24} sm={24} md={24} lg={12} xl={12}>
-            <Card className={styles.ToolsCard} size='small' title={<div><Icon type='tool' /> Tools</div>}>
+            <Tools />
+            <Warning />
+            {/* <Card className={styles.ToolsCard} size='small' title={<div><Icon type='tool' /> Tools</div>}>
               <Form.Item>
                 <div className={styles.ToolInputContainer}>
                   <Select
@@ -286,8 +293,8 @@ class GuideSummary extends Component {
                   {data.tools && this.renderGuideTools(data.tools)}
                 </div>
               </Form.Item>
-            </Card>
-            <Card className={styles.WarningCard} size='small' title={<div><Icon className={styles.WarningIcon} type='warning' /> Warning</div>}>
+            </Card> */}
+            {/* <Card className={styles.WarningCard} size='small' title={<div><Icon className={styles.WarningIcon} type='warning' /> Warning</div>}>
               <Form.Item label='Description'>
                 <DebounceInput
                   className={`ant-input ${styles.Input}`}
@@ -311,7 +318,7 @@ class GuideSummary extends Component {
                   {this.renderAttaches(data.warning.attaches, this.props.deleteWarningAttach)}
                 </Row>
               </Form.Item>
-            </Card>
+            </Card> */}
           </Col>
         </Row>
         <AttachModal

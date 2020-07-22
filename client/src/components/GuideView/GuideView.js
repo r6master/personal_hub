@@ -220,6 +220,7 @@ class GuideView extends Component {
   }
 
   render() {
+    console.log('GUIDE VIEW RENDERED')
     const { is_system_admin, permissions } = this.props.current_user.data;
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching guide data...' />;
@@ -246,19 +247,6 @@ class GuideView extends Component {
 
     return (
       <>
-        {this.state.selectedMenu === 'summary' && (
-          <div className={styles.BreadcrumbContainer}>
-            <Breadcrumb>
-              <Breadcrumb.Item>
-                {this.props.isReport
-                  ? <Link to='/report/list'><Icon type='arrow-left' /> Report List</Link>
-                  : <Link to='/guide/list'><Icon type='arrow-left' /> Guide List</Link>
-                }
-              </Breadcrumb.Item>
-              <Breadcrumb.Item>{this.props.guide.data.title}</Breadcrumb.Item>
-            </Breadcrumb>
-          </div>
-        )}
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}
@@ -267,14 +255,14 @@ class GuideView extends Component {
             onClick={e => this.setState({ selectedMenu: e.key })}
           >
             <Menu.Item key='summary'>Summary</Menu.Item>
-            {this.props.guide.data.type === 'PROCEDURE' && this.props.guide.data.steps.length > 0 && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
+            {this.props.guide_type === 'PROCEDURE' && this.props.guide_steps.length > 0 && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
           </Menu>
           {
             (!this.state.isModifying && !this.props.isReport)
             && (
               this.props.current_user.data.is_system_admin ||
               this.props.current_user.data.is_company_admin ||
-              this.props.current_user.data.id === this.props.guide.data.creator_id
+              this.props.current_user.data.id === this.props.guide_creator
             )
             && this.renderModifyBtn()
           }
@@ -312,7 +300,9 @@ class GuideView extends Component {
 function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
-    guide,
+    guide_creator: guide.data.creator_id,
+    guide_type: guide.data.type,
+    guide_steps: guide.data.steps,
     guide_group
   };
 }
