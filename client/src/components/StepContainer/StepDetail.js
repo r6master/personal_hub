@@ -1,7 +1,7 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Form, Icon, InputNumber } from 'antd';
+import { Button, Form, Icon, InputNumber, Row } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import FileUploader from '../FileUploader';
@@ -63,15 +63,13 @@ class StepDetail extends Component {
 
   renderAttaches(data) {
     return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
-      <div className={styles.AttachListItem} key={uid}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            thumbnail_url={thumbnail_url}
-            type={type}
-            url={url}
-          />
-          <p>{title || name}</p>
-        </div>
+      <Attach
+        key={uid}
+        thumbnail_url={thumbnail_url}
+        title={title || name}
+        type={type}
+        url={url}
+      >
         {(this.props.mode === 'CREATE' || this.props.isModifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
@@ -79,7 +77,7 @@ class StepDetail extends Component {
             onClick={() => this.props.deleteStepAttach(uid, this.props.stepSequence)}
           />
         )}
-      </div>
+      </Attach>
     ));
   }
 
@@ -164,9 +162,9 @@ class StepDetail extends Component {
             />
           )}
         </div>
-        <div className={styles.AttachContainer}>
+        <Row className={styles.AttachRow} type='flex'>
           {this.renderAttaches(this.props.attaches)}
-        </div>
+        </Row>
       </Form.Item>
     );
   }

@@ -117,47 +117,23 @@ class GuideSummary extends Component {
     ));
   }
 
-  renderAttaches(data) {
+  renderAttaches(data, onClick) {
     return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
-      <div className={styles.AttachListItem} key={uid}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            thumbnail_url={thumbnail_url}
-            type={type}
-            url={url}
-          />
-          <p>{title || name}</p>
-        </div>
+      <Attach
+        key={uid}
+        thumbnail_url={thumbnail_url}
+        title={title || name}
+        type={type}
+        url={url}
+      >
         {(this.props.mode === 'CREATE' || this.props.isModifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='delete'
-            onClick={() => this.props.deleteGuideAttach(uid)}
+            onClick={() => onClick(uid)}
           />
         )}
-      </div>
-    ));
-  }
-
-  renderWarningAttaches(data) {
-    return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
-      <div className={styles.AttachListItem} key={uid}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            thumbnail_url={thumbnail_url}
-            type={type}
-            url={url}
-          />
-          <p>{title || name}</p>
-        </div>
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
-          <Icon
-            className={styles.AttachRemoveIcon}
-            type='delete'
-            onClick={() => this.props.deleteWarningAttach(uid)}
-          />
-        )}
-      </div>
+      </Attach>
     ));
   }
 
@@ -222,9 +198,9 @@ class GuideSummary extends Component {
                   onServerAttach={file => this.props.addGuideAttachFromServer(file)}
                   onRemove={file => this.props.deleteGuideAttach(file.uid)}
                 />
-                <div className={styles.AttachContainer}>
-                  {this.renderAttaches(data.attaches)}
-                </div>
+                <Row className={styles.AttachRow} type='flex'>
+                  {this.renderAttaches(data.attaches, this.props.deleteGuideAttach)}
+                </Row>
               </Form.Item>
             </Card>
             <Card className={styles.SettingsCard} size='small' title={<div><Icon type='setting' /> Settings</div>}>
@@ -331,9 +307,9 @@ class GuideSummary extends Component {
                   onServerAttach={file => this.props.addWarningAttachFromServer(file)}
                   onRemove={file => this.props.deleteWarningAttach(file.uid)}
                 />
-                <div className={styles.AttachContainer}>
-                  {this.renderWarningAttaches(data.warning.attaches)}
-                </div>
+                <Row className={styles.AttachRow} type='flex'>
+                  {this.renderAttaches(data.warning.attaches, this.props.deleteWarningAttach)}
+                </Row>
               </Form.Item>
             </Card>
           </Col>

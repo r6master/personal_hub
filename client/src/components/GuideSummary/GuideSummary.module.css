@@ -1,3 +1,7 @@
+.AttachRow {
+  margin-top: 0.5em;
+}
+
 .ToolRow {
   display: flex;
   align-items: center;
@@ -5,24 +9,6 @@
 
 .CustomToolRemoveBtn {
   margin-left: 1em;
-}
-
-.AttachContainer {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.AttachListItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #d9d9d9;
-  border-radius: 4px;
-  padding: 8px;
-}
-
-.AttachListItemInner {
-  display: flex;
 }
 
 .AttachRemoveIcon {

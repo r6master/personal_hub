@@ -1,7 +1,7 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
-import { Button, Card, Checkbox, Form, Icon, Radio, Tooltip } from 'antd';
+import { Button, Card, Checkbox, Form, Icon, Radio, Row, Tooltip } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -64,15 +64,13 @@ class TaskDetail extends Component {
 
   renderAttaches(data) {
     return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
-      <div className={styles.AttachListItem} key={uid}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            thumbnail_url={thumbnail_url}
-            type={type}
-            url={url}
-          />
-          <p>{title || name}</p>
-        </div>
+      <Attach
+        key={uid}
+        thumbnail_url={thumbnail_url}
+        title={title || name}
+        type={type}
+        url={url}
+      >
         {(this.props.mode === 'CREATE' || this.props.isModifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
@@ -80,7 +78,7 @@ class TaskDetail extends Component {
             onClick={() => this.props.deleteTaskAttach(uid, this.props.taskSequence, this.props.stepSequence)}
           />
         )}
-      </div>
+      </Attach>
     ));
   }
 
@@ -179,9 +177,9 @@ class TaskDetail extends Component {
             />
           )}
         </div>
-        <div className={styles.AttachContainer}>
+        <Row className={styles.AttachRow} type='flex'>
           {this.renderAttaches(this.props.attaches)}
-        </div>
+        </Row>
       </Form.Item>
     );
   }

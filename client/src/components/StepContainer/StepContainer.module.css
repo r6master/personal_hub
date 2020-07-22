@@ -48,19 +48,6 @@
   margin-left: 0.5em;
 }
 
-.AttachListItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #d9d9d9;
-  border-radius: 4px;
-  padding: 8px;
-}
-
-.AttachListItemInner {
-  display: flex;
-}
-
 .AttachRemoveIcon {
   color: red;
 }
@@ -165,13 +152,12 @@
   left: 10.5em;
 }
 
-.AttachContainer {
-  display: flex;
-  flex-wrap: wrap;
-}
-
 .ActionIcon {
   width: 3em;
   margin-right: 0.5em;
   object-fit: contain;
+}
+
+.AttachRow {
+  margin-top: 0.5em;
 }

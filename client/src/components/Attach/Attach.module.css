@@ -1,9 +1,16 @@
 .Attach {
   cursor: pointer;
+  height: 7em;
+  object-fit: contain;
 }
 
-.AttachContainer {
-  margin: 0 0.5em;
+.Card {
+  width: 12em;
+  padding-top: 1em;
+}
+
+.CardBody {
   display: flex;
+  justify-content: space-between;
   align-items: center;
 }
