@@ -220,7 +220,7 @@ class GuideView extends Component {
   }
 
   render() {
-    console.log('GUIDE VIEW RENDERED')
+    console.log('GUIDE VIEW RENDERED', this.props)
     const { is_system_admin, permissions } = this.props.current_user.data;
     if (this.state.isFetching) {
       return <Loader height={'90vh'} delay={1000} tip='Please wait while fetching guide data...' />;
