@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { DebounceInput } from 'react-debounce-input';
-import { Button } from 'antd';
+import { Button, Input } from 'antd';
 import { addAction, changeActionInput, deleteAction } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -20,10 +19,8 @@ class ActionItem extends Component {
     return (
       <div className={styles.ActionContainer}>
         {this.renderActionBtn()}
-        <DebounceInput
+        <Input
           disabled={this.props.isReport}
-          className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'}`}
-          debounceTimeout={300}
           onChange={e => this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence)}
           placeholder='title'
           value={this.props.title || this.props.result}

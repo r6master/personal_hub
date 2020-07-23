@@ -1,7 +1,6 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
-import { DebounceInput } from 'react-debounce-input';
-import { Button, Card, Checkbox, Form, Icon, Radio, Row, Tooltip } from 'antd';
+import { Button, Card, Checkbox, Form, Icon, Input, Radio, Row, Tooltip } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -21,6 +20,8 @@ import {
   selectToolbar
 } from '../../actions';
 import styles from './StepContainer.module.css';
+
+const { TextArea } = Input;
 
 class TaskDetail extends Component {
   constructor(props) {
@@ -308,20 +309,18 @@ class TaskDetail extends Component {
         >
           <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
-            <DebounceInput
-              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
-              debounceTimeout={300}
+            <Input
+              className={styles.Input}
               disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
               onChange={e => this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.title}
             />
           </Form.Item>
           <Form.Item label='Description'>
-            <DebounceInput
-              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
-              debounceTimeout={300}
+            <TextArea
+              autoSize
+              className={styles.Input}
               disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-              element='textarea'
               onChange={e => this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.description}
             />

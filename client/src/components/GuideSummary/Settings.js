@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Card, Form, Icon, Radio, Select } from 'antd';
+import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
 import { changeGuideInput } from '../../actions';
 import styles from './GuideSummary.module.css';
 
@@ -10,8 +11,19 @@ class Settings extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isGroupBtnVisible: false
-    }
+      isGroupBtnVisible: false,
+      isGuideGroupModalVisible: false
+    };
+    this.onGuideGroupModalOpen = this.onGuideGroupModalOpen.bind(this);
+    this.onGuideGroupModalCancel = this.onGuideGroupModalCancel.bind(this);
+  }
+
+  onGuideGroupModalOpen() {
+    this.setState({ isGuideGroupModalVisible: true });
+  }
+
+  onGuideGroupModalCancel() {
+    this.setState({ isGuideGroupModalVisible: false });
   }
 
   render() {
@@ -53,6 +65,11 @@ class Settings extends Component {
             />
           )}
         </Form.Item>
+        <AssignGuideGroupModal
+          mode={this.props.mode}
+          visible={this.state.isGuideGroupModalVisible}
+          onCancel={this.onGuideGroupModalCancel}
+        />
       </Card>
     );
   }

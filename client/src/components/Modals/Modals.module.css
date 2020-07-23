@@ -46,3 +46,8 @@
 .GroupBtn {
   margin-left: 0.5em;
 }
+
+.AddUserInput {
+  width: 25em;
+  margin-right: 0.5em;
+}

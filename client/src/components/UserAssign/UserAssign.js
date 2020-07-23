@@ -2,12 +2,12 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { DebounceInput } from 'react-debounce-input';
-import { Button, Empty, Select, Modal, message } from 'antd';
+import { Empty, Select, Modal, message } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
-import { addUserToGroup, fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup } from '../../actions';
+import AssignUserModal from '../Modals/AssignUserModal';
+import { fetchCompanyRoles, fetchUserGroupRoles, removeUserFromGroup } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import requireAuth from '../../utils/requireAuth';
@@ -26,7 +26,6 @@ class UserAssign extends Component {
     this.state = {
       isAddModalVisible: false,
       isDeleteModalVisible: false,
-      email: '',
       userGroupToDelete: {}
     };
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
@@ -34,7 +33,6 @@ class UserAssign extends Component {
     this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
     this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
     this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
-    this.handleAddUser = this.handleAddUser.bind(this);
   }
 
   componentDidMount() {
@@ -74,24 +72,6 @@ class UserAssign extends Component {
       message.success('User has been removed from the group');
     } catch (err) {
       message.error('Unexpected error! User could not be removed from the group');
-    }
-  }
-
-  async handleAddUser() {
-    try {
-      const formData = {
-        email: this.state.email,
-        group_id: this.props.group_level.selected_group_level_item.id,
-        role_id: this.props.company_roles.data.find(({ is_default_role }) => is_default_role).id
-      };
-      const request = await axios.post('/api/user_group_role', formData, authorizeRequest());
-      if (request.data.message) return message.error('User with that email is not found');
-      this.props.addUserToGroup(request.data);
-      this.handleAddModalCancel();
-      this.setState({ email: '' });
-      return message.success('User has been successfully added to the group');
-    } catch (err) {
-      return message.error('Unexpected error! User could not be added to the group');
     }
   }
 
@@ -198,33 +178,10 @@ class UserAssign extends Component {
           <h1>{this.state.userGroupToDelete.name}</h1>
           <p>Are you sure you want to remove this user from the group?</p>
         </Modal>
-        <Modal
-          destroyOnClose
-          cancelText='No'
-          footer={null}
-          onCancel={this.handleAddModalCancel}
-          okText='Yes'
-          title='Add User'
+        <AssignUserModal
           visible={this.state.isAddModalVisible}
-        >
-          <div>
-            <DebounceInput
-              autoFocus
-              className={`ant-input ${styles.EmailInput}`}
-              debounceTimeout={300}
-              placeholder='Enter email'
-              onChange={e => this.setState({ email: e.target.value })}
-              value={this.state.email}
-            />
-            <Button
-              icon='plus'
-              onClick={this.handleAddUser}
-              type='primary'
-            >
-              Add
-            </Button>
-          </div>
-        </Modal>
+          onCancel={this.handleAddModalCancel}
+        />
       </>
     );
   }
@@ -241,8 +198,4 @@ function mapStateToProps({ company_roles, current_user, filtered_company, group_
   };
 };
 
-export default compose(
-  requireAuth,
-  requireAdmin,
-  connect(mapStateToProps, { addUserToGroup, fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUserFromGroup })
-)(UserAssign);
+export default compose(requireAuth, requireAdmin, connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, removeUserFromGroup }))(UserAssign);

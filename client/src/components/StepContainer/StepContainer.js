@@ -9,7 +9,7 @@ import styles from './StepContainer.module.css';
 
 class StepContainer extends Component {
   componentDidMount() {
-    if (this.props.guide.data.steps.length > 0) {
+    if (this.props.guide_steps.length > 0) {
       this.props.selectStep(1, 0);
       this.props.selectTask(1, '', '');
       this.props.selectToolbar('list-step-1');
@@ -17,14 +17,12 @@ class StepContainer extends Component {
   }
 
   render() {
-    const { data } = this.props.guide;
-
     return (
       <Row className={styles.StepContainer} gutter={80}>
         <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-          {data.steps.length > 0 && (
+          {this.props.guide_steps.length > 0 && (
             <div className={styles.StepListContainer}>
-              {data.steps.map(({ expected_time, sequence, tasks, title }, index) => (
+              {this.props.guide_steps.map(({ expected_time, sequence, tasks, title }, index) => (
                 <StepListItem
                   expectedTime={expected_time}
                   index={index}
@@ -42,7 +40,7 @@ class StepContainer extends Component {
         </Col>
         <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
           <div className={styles.StepDetailContainer}>
-            {data.steps
+            {this.props.guide_steps
               .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
               .map(({ attaches, description, expected_time, has_attachments, has_expected_time, sequence, tasks, title }, index) => (
                 <StepDetail
@@ -70,7 +68,7 @@ class StepContainer extends Component {
 
 function mapStateToProps({ guide, selected_step }) {
   return {
-    guide,
+    guide_steps: guide.data.steps,
     selected_step
   };
 };

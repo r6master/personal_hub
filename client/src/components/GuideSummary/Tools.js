@@ -1,13 +1,17 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Card, Form, Icon, Input, Select } from 'antd';
-import { changeToolsInput, deleteTools } from '../../actions';
+import { changeToolsInput, deleteTools, fetchTools, selectTools } from '../../actions';
 import ToolImage from '../ToolImage';
 import styles from './GuideSummary.module.css';
 
 const { OptGroup, Option } = Select;
 
 class Tools extends Component {
+  componentDidMount() {
+    this.props.fetchTools();
+  }
+
   renderTools() {
     return this.props.tools.data.map(({ id, title, tools, url }) => (
       <OptGroup key={id} label={title}>
@@ -110,4 +114,4 @@ function mapStateToProps({ guide, tools }) {
   };
 }
 
-export default connect(mapStateToProps, { changeToolsInput, deleteTools })(Tools);
+export default connect(mapStateToProps, { changeToolsInput, deleteTools, fetchTools, selectTools })(Tools);

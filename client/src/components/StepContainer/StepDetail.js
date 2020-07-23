@@ -1,7 +1,6 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
-import { DebounceInput } from 'react-debounce-input';
-import { Button, Form, Icon, InputNumber, Row } from 'antd';
+import { Button, Form, Icon, Input, InputNumber, Row } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import FileUploader from '../FileUploader';
@@ -20,6 +19,8 @@ import {
   selectToolbar
 } from '../../actions';
 import styles from './StepContainer.module.css';
+
+const { TextArea } = Input;
 
 class StepDetail extends Component {
   constructor(props) {
@@ -205,20 +206,18 @@ class StepDetail extends Component {
           }}
         >
           <Form.Item label='Title' required>
-            <DebounceInput
-              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
-              debounceTimeout={300}
+            <Input
+              className={styles.Input}
               disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
               onChange={e => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
               value={this.props.title}
             />
           </Form.Item>
           <Form.Item label='Description'>
-            <DebounceInput
-              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
-              debounceTimeout={300}
+            <TextArea
+              autoSize
+              className={styles.Input}
               disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-              element='textarea'
               onChange={e => this.props.changeStepInput('description', e.target.value, this.props.stepSequence)}
               value={this.props.description}
             />
@@ -239,9 +238,8 @@ class StepDetail extends Component {
   }
 }
 
-function mapStateToProps({ guide, selected_step, selected_toolbar }) {
+function mapStateToProps({ selected_step, selected_toolbar }) {
   return {
-    guide,
     selected_step,
     selected_toolbar
   };

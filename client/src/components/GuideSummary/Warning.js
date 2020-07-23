@@ -6,6 +6,8 @@ import Attach from '../Attach';
 import { addWarningAttach, addWarningAttachFromServer, changeWarningInput, deleteWarningAttach } from '../../actions';
 import styles from './GuideSummary.module.css';
 
+const { TextArea } = Input;
+
 class Warning extends Component {
   renderAttaches(data, onClick) {
     return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
@@ -31,7 +33,8 @@ class Warning extends Component {
     return (
       <Card className={styles.WarningCard} size='small' title={<div><Icon className={styles.WarningIcon} type='warning' /> Warning</div>}>
         <Form.Item label='Description'>
-          <Input
+          <TextArea
+            autoSize
             className={styles.Input}
             disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
             onChange={e => this.props.changeWarningInput(e.target.value, 'description')}
