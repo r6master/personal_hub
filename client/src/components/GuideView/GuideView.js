@@ -47,6 +47,7 @@ class GuideView extends Component {
   }
 
   componentWillUnmount() {
+    this.props.cancelModifyGuide();
     this.props.resetGuideData();
     this.props.resetGuideGroup();
     this.props.selectStep('', '');
