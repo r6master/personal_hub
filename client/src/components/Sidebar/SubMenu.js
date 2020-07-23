@@ -86,9 +86,9 @@ class SubMenu extends Component {
         <Menu.Item key='/company/permission'>
           <Link to='/company/permission'>Permission</Link>
         </Menu.Item>
-        <Menu.Item key='/company/usage'>
+        {/* <Menu.Item key='/company/usage'>
           <Link to='/company/usage'>Usage</Link>
-        </Menu.Item>
+        </Menu.Item> */}
       </Menu>
     );
   }
