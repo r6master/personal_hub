@@ -26,7 +26,7 @@ class StepListItem extends Component {
       },
       {
         description: 'Remove Step',
-        disabled: this.props.guide.data.steps.length === 1 ? true : false,
+        disabled: this.props.length === 1 ? true : false,
         url: '/icon/minus.png',
         onClick: () => {
           this.props.deleteStep(this.props.stepIndex);
@@ -49,20 +49,20 @@ class StepListItem extends Component {
     return (
       <div className={styles.StepListItemContainer}>
         <>
-          {this.props.guide.data.steps.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && (
+          {this.props.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && (
             <div className={styles.DragIconContainer}>
               <DragHandle />
             </div>
           )}
           <div
-            className={`${styles.StepTitleContainer} ${this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
+            className={`${styles.StepTitleContainer} ${this.props.selectedStep === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
             onClick={() => {
               this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
               this.props.selectTask(this.props.stepSequence, '', '');
               this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
             }}
           >
-            <h3 className={this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
+            <h3 className={this.props.selectedStep === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
           </div>
           {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
             <TaskListItem
@@ -84,10 +84,8 @@ class StepListItem extends Component {
   }
 }
 
-function mapStateToProps({ guide, selected_step, selected_toolbar }) {
+function mapStateToProps({ selected_toolbar }) {
   return {
-    guide,
-    selected_step,
     selected_toolbar
   };
 };
