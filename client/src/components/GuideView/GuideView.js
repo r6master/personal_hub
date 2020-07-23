@@ -300,6 +300,7 @@ class GuideView extends Component {
 function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
+    guide,
     guide_creator: guide.data.creator_id,
     guide_type: guide.data.type,
     guide_steps: guide.data.steps,

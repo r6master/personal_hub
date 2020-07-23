@@ -29,6 +29,27 @@ class Summary extends Component {
     ));
   }
 
+  renderEstimatedTime(steps) {
+    const time = steps.reduce((acc, curr) => acc + curr.expected_time, 0);
+    if (this.props.mode === 'CREATE') {
+      return (
+        <Form.Item className={styles.FormItem} label='Estimated Time'>
+          {time || 0} min
+        </Form.Item>
+      )
+    }
+
+    if (this.props.mode === 'VIEW' && time > 0) {
+      return (
+        <Form.Item className={styles.FormItem} label='Estimated Time'>
+          {time} min
+        </Form.Item>
+      );
+    }
+
+    return null;
+  }
+
   render() {
     return (
       <Card className={styles.SummaryCard} size='small' title={<div><Icon type='project' /> Summary</div>}>
@@ -49,6 +70,7 @@ class Summary extends Component {
             value={this.props.description}
           />
         </Form.Item>
+        {this.renderEstimatedTime(this.props.steps)}
         <Form.Item className={styles.FormItem} label='Attachment'>
           <FileUploader
             className=''
@@ -71,7 +93,8 @@ function mapStateToProps({ guide }) {
   return {
     attaches: guide.data.attaches,
     title: guide.data.title,
-    description: guide.data.description
+    description: guide.data.description,
+    steps: guide.data.steps
   };
 }
 
