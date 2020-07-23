@@ -14,6 +14,8 @@ import styles from './ResourceDetailCard.module.css';
 const { TextArea } = Input;
 const { Option } = Select;
 
+const style = { height: '85%', overflowY: 'scroll', overflowWrap: 'break-word' };
+
 class ResourceDetailCard extends Component {
   constructor(props) {
     super(props);
@@ -137,6 +139,7 @@ class ResourceDetailCard extends Component {
               initialValue: data.description
             })(
               <TextArea
+                autoSize
                 autoComplete='off'
                 className={styles.Input}
                 disabled={!this.state.isModifying}
@@ -243,7 +246,7 @@ class ResourceDetailCard extends Component {
     return (
       <>
         <Card
-          bodyStyle={{ height: '85%', overflowY: 'scroll' }}
+          bodyStyle={style}
           className={styles.DetailCard}
           title='Detail'
         >

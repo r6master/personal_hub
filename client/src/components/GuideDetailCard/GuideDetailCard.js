@@ -7,7 +7,7 @@ import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
 import styles from './GuideDetailCard.module.css';
 
-const style = { height: '85%', overflowY: 'scroll' };
+const style = { height: '85%', overflowY: 'scroll', overflowWrap: 'break-word' };
 
 class GuideDetailCard extends Component {
   constructor(props) {
