@@ -18,7 +18,7 @@ class Warning extends Component {
         type={type}
         url={url}
       >
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='close'
@@ -36,7 +36,7 @@ class Warning extends Component {
           <TextArea
             autoSize
             className={styles.Input}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             onChange={e => this.props.changeWarningInput(e.target.value, 'description')}
             value={this.props.warning && this.props.warning.description}
           />
@@ -44,8 +44,6 @@ class Warning extends Component {
         <Form.Item className={styles.FormItem} label='Attachment'>
           <FileUploader
             className=''
-            isModifying={this.props.isModifying}
-            mode={this.props.mode}
             onLocalAttach={({ file }) => this.props.addWarningAttach(file)}
             onServerAttach={file => this.props.addWarningAttachFromServer(file)}
             onRemove={file => this.props.deleteWarningAttach(file.uid)}
@@ -59,8 +57,10 @@ class Warning extends Component {
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ guide, guide_mode, is_modifying }) {
   return {
+    guide_mode,
+    is_modifying,
     warning: guide.data.warning
   };
 }

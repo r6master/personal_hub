@@ -72,7 +72,7 @@ class TaskDetail extends Component {
         type={type}
         url={url}
       >
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='close'
@@ -88,10 +88,8 @@ class TaskDetail extends Component {
       <ActionItem
         actionIndex={index}
         actionSequence={sequence}
-        isModifying={this.props.isModifying}
         isReport={this.props.isReport}
         key={sequence}
-        mode={this.props.mode}
         multiple={false}
         result={result}
         stepSequence={this.props.stepSequence}
@@ -113,10 +111,8 @@ class TaskDetail extends Component {
         <ActionItem
           actionIndex={index}
           actionSequence={sequence}
-          isModifying={this.props.isModifying}
           isReport={this.props.isReport}
           key={sequence}
-          mode={this.props.mode}
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
@@ -137,10 +133,8 @@ class TaskDetail extends Component {
         <ActionItem
           actionIndex={index}
           actionSequence={sequence}
-          isModifying={this.props.isModifying}
           isReport={this.props.isReport}
           key={sequence}
-          mode={this.props.mode}
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
@@ -156,14 +150,12 @@ class TaskDetail extends Component {
         <div>
           <FileUploader
             className='task-attachments'
-            isModifying={this.props.isModifying}
-            mode={this.props.mode}
             onLocalAttach={({ file }) => this.props.addTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
             onServerAttach={file => this.props.addTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
             onGuideAttach={guide => this.props.addGuideToTask(guide, this.props.taskSequence, this.props.stepSequence)}
             onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
           />
-          {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+          {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
             <Button
               ghost
               className={styles.CancelAttachBtn}
@@ -311,7 +303,7 @@ class TaskDetail extends Component {
           <Form.Item label='Title' required>
             <Input
               className={styles.Input}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
               onChange={e => this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.title}
             />
@@ -320,7 +312,7 @@ class TaskDetail extends Component {
             <TextArea
               autoSize
               className={styles.Input}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
               onChange={e => this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
               value={this.props.description}
             />
@@ -331,7 +323,7 @@ class TaskDetail extends Component {
               <Tooltip title='This task is mandatory'>
                 <img src='/icon/flag.png' alt='flag' width={24} />
               </Tooltip>
-              {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+              {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
                 <Button
                   ghost
                   className={styles.CancelBtn}
@@ -351,7 +343,7 @@ class TaskDetail extends Component {
           )}
         </Card>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
-          && (this.props.mode === 'CREATE' || this.props.isModifying))
+          && (this.props.guide_mode === 'CREATE' || this.props.is_modifying))
           && this.renderToolbar()}
         <AttachModal
           handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
@@ -364,8 +356,10 @@ class TaskDetail extends Component {
   }
 }
 
-function mapStateToProps({ selected_task, selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_task, selected_toolbar }) {
   return {
+    guide_mode,
+    is_modifying,
     selected_task,
     selected_toolbar
   };

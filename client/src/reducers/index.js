@@ -13,7 +13,9 @@ import filteredCompanyReducer from './filtered_company_reducer';
 import groupLevelReducer from './group_level_reducer';
 import guideReducer from './guide_reducer';
 import guidesReducer from './guides_reducer';
+import guideModeReducer from './guide_mode_reducer';
 import guideGroupReducer from './guide_group_reducer';
+import isModifyingReducer from './is_modifying_reducer';
 import openedMenuReducer from './opened_menu_reducer';
 import permissionsReducer from './permissions_reducer';
 import modulesReducer from './modules_reducer';
@@ -46,6 +48,8 @@ const rootReducer = combineReducers({
   guide: guideReducer,
   guides: guidesReducer,
   guide_group: guideGroupReducer,
+  guide_mode: guideModeReducer,
+  is_modifying: isModifyingReducer,
   modules: modulesReducer,
   opened_menu: openedMenuReducer,
   permissions: permissionsReducer,

@@ -31,7 +31,7 @@ class Settings extends Component {
       <Card className={styles.SettingsCard} size='small' title={<div><Icon type='setting' /> Settings</div>}>
         <Form.Item label='Type'>
           <Radio.Group
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             value={this.props.type}
             onChange={e => this.props.changeGuideInput(e.target.value, 'type')}
           >
@@ -42,7 +42,7 @@ class Settings extends Component {
         <Form.Item label='Privacy Level'>
           <Select
             className={styles.Input}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             notFoundContent={null}
             onChange={value => {
               if (value === 3) this.setState({ isGroupBtnVisible: true });
@@ -57,7 +57,7 @@ class Settings extends Component {
           {(this.state.isGroupBtnVisible || this.props.privacy_level === 3) && (
             <Button
               className={styles.GroupBtn}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
               icon='more'
               shape='circle'
               size='small'
@@ -65,18 +65,21 @@ class Settings extends Component {
             />
           )}
         </Form.Item>
-        <AssignGuideGroupModal
-          mode={this.props.mode}
-          visible={this.state.isGuideGroupModalVisible}
-          onCancel={this.onGuideGroupModalCancel}
-        />
+        {this.state.isGuideGroupModalVisible && (
+          <AssignGuideGroupModal
+            visible={this.state.isGuideGroupModalVisible}
+            onCancel={this.onGuideGroupModalCancel}
+          />
+        )}
       </Card>
     );
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ guide, guide_mode, is_modifying }) {
   return {
+    guide_mode,
+    is_modifying,
     privacy_level: guide.data.privacy_level,
     type: guide.data.type
   };

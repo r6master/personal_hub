@@ -25,10 +25,8 @@ class StepContainer extends Component {
               <StepListItem
                 expectedTime={expected_time}
                 index={index}
-                isModifying={this.props.isModifying}
                 key={sequence}
                 length={this.props.steps.length}
-                mode={this.props.mode}
                 selectedStep={this.props.selected_step.sequence}
                 stepIndex={index}
                 stepSequence={sequence}
@@ -49,10 +47,8 @@ class StepContainer extends Component {
                   expectedTime={expected_time}
                   hasAttachments={has_attachments}
                   hasExpectedTime={has_expected_time}
-                  isModifying={this.props.isModifying}
                   isReport={this.props.isReport}
                   key={sequence}
-                  mode={this.props.mode}
                   stepIndex={index}
                   stepSequence={sequence}
                   tasks={tasks}

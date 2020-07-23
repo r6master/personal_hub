@@ -20,7 +20,7 @@ const columns = [
   }
 ];
 
-class AssignGuideGroupModal extends Component {
+class AssignResourceGroupModal extends Component {
   renderGroupsTable() {
     const { data, is_fetching } = this.props.resource_group;
     const rowSelection = {
@@ -79,4 +79,4 @@ function mapStateToProps({ current_user, resource, resource_group }) {
   };
 };
 
-export default connect(mapStateToProps, { changeResourceGroup, fetchResourceGroup, resetResourceGroup })(AssignGuideGroupModal);
+export default connect(mapStateToProps, { changeResourceGroup, fetchResourceGroup, resetResourceGroup })(AssignResourceGroupModal);

@@ -71,7 +71,7 @@ class StepDetail extends Component {
         type={type}
         url={url}
       >
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='close'
@@ -90,10 +90,8 @@ class StepDetail extends Component {
         description={description}
         hasAttachments={has_attachments}
         isMandatory={is_mandatory}
-        isModifying={this.props.isModifying}
         isReport={this.props.isReport}
         key={sequence}
-        mode={this.props.mode}
         stepIndex={this.props.stepIndex}
         stepSequence={this.props.stepSequence}
         tasks={this.props.tasks}
@@ -110,14 +108,14 @@ class StepDetail extends Component {
       <Form.Item label='Expected Time (min)'>
         <InputNumber
           className={styles.Input}
-          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+          disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
           min={0}
           max={100}
           onChange={value => this.props.changeStepInput('expected_time', value, this.props.stepSequence)}
           onFocus={e => e.target.select()}
           value={this.props.expectedTime}
         />
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
           <Button
             ghost
             className={styles.CancelBtn}
@@ -141,14 +139,12 @@ class StepDetail extends Component {
         <div className={styles.FileUploaderContainer}>
           <FileUploader
             className='step-attachments'
-            isModifying={this.props.isModifying}
-            mode={this.props.mode}
             onLocalAttach={({ file }) => this.props.addStepAttach(file, this.props.stepSequence)}
             onServerAttach={file => this.props.addStepAttachFromServer(file, this.props.stepSequence)}
             onGuideAttach={guide => this.props.addGuideToStep(guide, this.props.stepSequence)}
             onRemove={file => this.props.deleteStepAttach(file.uid, this.props.stepSequence)}
           />
-          {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+          {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
             <Button
               ghost
               className={styles.CancelAttachBtn}
@@ -208,7 +204,7 @@ class StepDetail extends Component {
           <Form.Item label='Title' required>
             <Input
               className={styles.Input}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
               onChange={e => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
               value={this.props.title}
             />
@@ -217,7 +213,7 @@ class StepDetail extends Component {
             <TextArea
               autoSize
               className={styles.Input}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
               onChange={e => this.props.changeStepInput('description', e.target.value, this.props.stepSequence)}
               value={this.props.description}
             />
@@ -226,7 +222,7 @@ class StepDetail extends Component {
           {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
           {this.renderTaskDetail()}
         </div>
-        {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && this.renderToolbar()}
+        {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (this.props.guide_mode === 'CREATE' || this.props.is_modifying)) && this.renderToolbar()}
         <AttachModal
           handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
           isVisible={this.state.previewModalVisible}
@@ -238,8 +234,10 @@ class StepDetail extends Component {
   }
 }
 
-function mapStateToProps({ selected_step, selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_step, selected_toolbar }) {
   return {
+    guide_mode,
+    is_modifying,
     selected_step,
     selected_toolbar
   };

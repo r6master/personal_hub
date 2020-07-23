@@ -25,7 +25,7 @@ class ActionItem extends Component {
           placeholder='title'
           value={this.props.title || this.props.result}
         />
-        {(this.props.mode === 'CREATE' || (this.props.mode === 'VIEW' && this.props.isModifying)) && (
+        {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
           <div className={styles.ActionBtns}>
             {this.props.multiple && (
               <Button
@@ -53,4 +53,11 @@ class ActionItem extends Component {
   }
 }
 
-export default connect(null, { addAction, changeActionInput, deleteAction })(ActionItem);
+function mapStateToProps({ guide_mode, is_modifying }) {
+  return {
+    guide_mode,
+    is_modifying
+  };
+}
+
+export default connect(mapStateToProps, { addAction, changeActionInput, deleteAction })(ActionItem);

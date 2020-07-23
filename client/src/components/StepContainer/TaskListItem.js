@@ -55,15 +55,17 @@ class TaskListItem extends Component {
           </p>
         </Card>
         {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
-          && (this.props.mode === 'CREATE' || this.props.isModifying))
+          && (this.props.guide_mode === 'CREATE' || this.props.is_modifying))
           && this.renderToolbar()}
       </>
     );
   }
 }
 
-function mapStateToProps({ selected_task, selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_task, selected_toolbar }) {
   return {
+    guide_mode,
+    is_modifying,
     selected_task,
     selected_toolbar
   };

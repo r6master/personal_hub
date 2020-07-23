@@ -3,7 +3,19 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Button, Form, Menu, Result, notification } from 'antd';
 import axios from 'axios';
-import { fetchGuideData, resetGuideData, resetGuideGroup, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import {
+  fetchGuideData,
+  resetGuideData,
+  resetGuideGroup,
+  fetchGuideGroup,
+  modifyGuide,
+  cancelModifyGuide,
+  selectStep,
+  selectTask,
+  selectToolbar,
+  setGuideMode,
+  sortSteps
+} from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from '../GuideSummary';
@@ -13,31 +25,26 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './GuideView.module.css';
 
 class GuideView extends Component {
+  static whyDidYouRender = true
   constructor(props) {
     super(props);
     this.state = {
       isFetching: false,
       isSubmitting: false,
-      isModifying: false,
       guideNotFound: false,
       selectedMenu: 'summary'
     };
-    this.onCancelModify = this.onCancelModify.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
   }
 
   async componentDidMount() {
+    this.props.setGuideMode('VIEW');
     this.setState({ isFetching: true });
     const currentGuide = await this.props.fetchGuideData(this.props.match.params.id);
     await this.props.fetchGuideGroup(this.props.match.params.id);
-    if (currentGuide.payload.id) {
-      this.setState({ guideNotFound: false });
-    } else {
-      this.setState({ guideNotFound: true });
-    }
-
-    this.setState({ isFetching: false });
+    if (currentGuide.payload.id) this.setState({ guideNotFound: false, isFetching: false });
+    else this.setState({ guideNotFound: true, isFetching: false });
   }
 
   componentWillUnmount() {
@@ -180,10 +187,6 @@ class GuideView extends Component {
     }
   }
 
-  onCancelModify() {
-    this.setState({ isModifying: false });
-  }
-
   onSortEnd({ oldIndex, newIndex }) {
     const movedArray = arrayMove(this.props.guide.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
@@ -199,7 +202,7 @@ class GuideView extends Component {
         icon='edit'
         type='primary'
         shape='circle'
-        onClick={() => this.setState({ isModifying: true })}
+        onClick={this.props.modifyGuide}
       />
     );
   }
@@ -242,7 +245,7 @@ class GuideView extends Component {
             {this.props.guide.data.type === 'PROCEDURE' && this.props.guide.data.steps.length > 0 && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
           </Menu>
           {
-            (!this.state.isModifying && !this.props.isReport)
+            (!this.props.is_modifying && !this.props.isReport)
             && (
               this.props.current_user.data.is_system_admin ||
               this.props.current_user.data.is_company_admin ||
@@ -250,7 +253,7 @@ class GuideView extends Component {
             )
             && this.renderModifyBtn()
           }
-          {this.state.isModifying && (
+          {this.props.is_modifying && (
             <>
               <Button
                 className={styles.SaveBtn}
@@ -264,7 +267,7 @@ class GuideView extends Component {
               <Button
                 icon='close'
                 onClick={() => {
-                  this.onCancelModify();
+                  this.props.cancelModifyGuide();
                   this.props.fetchGuideData(this.props.match.params.id);
                   this.props.form.resetFields();
                 }}
@@ -274,16 +277,14 @@ class GuideView extends Component {
             </>
           )}
         </div>
-        {this.state.selectedMenu === 'summary' && <GuideSummary isModifying={this.state.isModifying} mode='VIEW' />}
+        {this.state.selectedMenu === 'summary' && <GuideSummary />}
         {this.state.selectedMenu === 'steps' && (
           <StepContainer
             useDragHandle
             distance={2}
-            isModifying={this.state.isModifying}
             isReport={this.props.isReport}
             lockAxis='y'
             onSortEnd={this.onSortEnd}
-            mode='VIEW'
           />
         )}
       </>
@@ -291,15 +292,28 @@ class GuideView extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, guide_group }) {
+function mapStateToProps({ current_user, guide, guide_group, is_modifying }) {
   return {
     current_user,
     guide,
-    guide_group
+    guide_group,
+    is_modifying
   };
 }
 
 export default compose(
-  connect(mapStateToProps, { fetchGuideData, resetGuideData, resetGuideGroup, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, {
+    fetchGuideData,
+    resetGuideData,
+    resetGuideGroup,
+    fetchGuideGroup,
+    modifyGuide,
+    cancelModifyGuide,
+    selectStep,
+    selectTask,
+    selectToolbar,
+    setGuideMode,
+    sortSteps
+  }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

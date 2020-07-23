@@ -49,7 +49,7 @@ class StepListItem extends Component {
     return (
       <div className={styles.StepListItemContainer}>
         <>
-          {this.props.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && (
+          {this.props.length > 1 && (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
             <div className={styles.DragIconContainer}>
               <DragHandle />
             </div>
@@ -67,9 +67,7 @@ class StepListItem extends Component {
           {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
             <TaskListItem
               isMandatory={is_mandatory}
-              isModifying={this.props.isModifying}
               key={sequence}
-              mode={this.props.mode}
               stepIndex={this.props.stepIndex}
               stepSequence={this.props.stepSequence}
               taskIndex={index}
@@ -78,14 +76,16 @@ class StepListItem extends Component {
             />
           ))}
         </>
-        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && this.renderToolbar()}
+        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.guide_mode === 'CREATE' || this.props.is_modifying)) && this.renderToolbar()}
       </div>
     );
   }
 }
 
-function mapStateToProps({ selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_toolbar }) {
   return {
+    guide_mode,
+    is_modifying,
     selected_toolbar
   };
 };

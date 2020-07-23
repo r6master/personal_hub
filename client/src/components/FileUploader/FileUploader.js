@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { connect } from 'react-redux';
 import { Modal, Upload, Select } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import AttachGuideModal from '../Modals/AttachGuideModal';
@@ -45,7 +46,7 @@ class FileUploader extends Component {
       <>
         <Select
           className={styles.SelectInput}
-          disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+          disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
           placeholder='Add'
         >
           <Option value='1'>
@@ -100,4 +101,11 @@ class FileUploader extends Component {
   }
 }
 
-export default FileUploader;
+function mapStateToProps({ guide_mode, is_modifying }) {
+  return {
+    guide_mode,
+    is_modifying
+  };
+}
+
+export default connect(mapStateToProps)(FileUploader);

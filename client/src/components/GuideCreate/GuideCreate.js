@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, Result, message, notification } from 'antd';
-import { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, setGuideMode, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import GuideSummary from '../GuideSummary';
@@ -20,6 +20,10 @@ class GuideCreate extends Component {
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
+  }
+
+  componentDidMount() {
+    this.props.setGuideMode('CREATE');
   }
 
   componentWillUnmount() {
@@ -213,16 +217,15 @@ class GuideCreate extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, guide_group, tools }) {
+function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
     guide,
-    guide_group,
-    tools
+    guide_group
   };
 }
 
 export default compose(
-  connect(mapStateToProps, { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, setGuideMode, sortSteps }),
   Form.create({ name: 'guide-create' })
 )(GuideCreate);

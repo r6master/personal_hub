@@ -783,3 +783,18 @@ export const changeRoleName = (role_id, role_name) => ({
     role_name
   }
 });
+
+export const modifyGuide = () => ({
+  type: types.MODIFY_GUIDE,
+  payload: true
+});
+
+export const cancelModifyGuide = () => ({
+  type: types.CANCEL_MODIFY_GUIDE,
+  payload: false
+});
+
+export const setGuideMode = type => ({
+  type: types.SET_GUIDE_MODE,
+  payload: type
+});

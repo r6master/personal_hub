@@ -18,7 +18,7 @@ class Summary extends Component {
         type={type}
         url={url}
       >
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
             type='close'
@@ -31,7 +31,7 @@ class Summary extends Component {
 
   renderEstimatedTime(steps) {
     const time = steps.reduce((acc, curr) => acc + curr.expected_time, 0);
-    if (this.props.mode === 'CREATE') {
+    if (this.props.guide_mode === 'CREATE') {
       return (
         <Form.Item className={styles.FormItem} label='Estimated Time'>
           {time || 0} min
@@ -39,7 +39,7 @@ class Summary extends Component {
       )
     }
 
-    if (this.props.mode === 'VIEW' && time > 0) {
+    if (this.props.guide_mode === 'VIEW' && time > 0) {
       return (
         <Form.Item className={styles.FormItem} label='Estimated Time'>
           {time} min
@@ -56,7 +56,7 @@ class Summary extends Component {
         <Form.Item label='Title' required>
           <Input
             className={styles.Input}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             onChange={e => this.props.changeGuideInput(e.target.value, 'title')}
             value={this.props.title}
           />
@@ -65,7 +65,7 @@ class Summary extends Component {
           <TextArea
             autoSize
             className={styles.Input}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             onChange={e => this.props.changeGuideInput(e.target.value, 'description')}
             value={this.props.description}
           />
@@ -74,8 +74,6 @@ class Summary extends Component {
         <Form.Item className={styles.FormItem} label='Attachment'>
           <FileUploader
             className=''
-            isModifying={this.props.isModifying}
-            mode={this.props.mode}
             onLocalAttach={({ file }) => this.props.addGuideAttach(file)}
             onServerAttach={file => this.props.addGuideAttachFromServer(file)}
             onRemove={file => this.props.deleteGuideAttach(file.uid)}
@@ -89,8 +87,10 @@ class Summary extends Component {
   }
 }
 
-function mapStateToProps({ guide }) {
+function mapStateToProps({ guide, guide_mode, is_modifying }) {
   return {
+    guide_mode,
+    is_modifying,
     attaches: guide.data.attaches,
     title: guide.data.title,
     description: guide.data.description,

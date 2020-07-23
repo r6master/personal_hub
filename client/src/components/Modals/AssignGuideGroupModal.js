@@ -52,7 +52,7 @@ class AssignGuideGroupModal extends Component {
         visible={this.props.visible}
         onCancel={() => {
           this.props.onCancel();
-          this.props.mode === 'CREATE' ? this.props.resetGuideGroup() : this.props.fetchGuideGroup(this.props.guide.data.id);
+          this.props.guide_mode === 'CREATE' ? this.props.resetGuideGroup() : this.props.fetchGuideGroup(this.props.guide.data.id);
         }}
         onOk={() => {
           if (this.props.guide_group.data.length > 0) this.props.onCancel();
@@ -68,10 +68,11 @@ class AssignGuideGroupModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, guide_group }) {
+function mapStateToProps({ current_user, guide, guide_mode, guide_group }) {
   return {
     current_user,
     guide,
+    guide_mode,
     guide_group
   };
 };

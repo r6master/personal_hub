@@ -37,11 +37,11 @@ class Tools extends Component {
           <ToolImage url={url} tools={tools.length} />
           <Input
             className={styles.SelectedToolsInput}
-            disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             onChange={e => this.props.changeToolsInput(index, e.target.value)}
             value={title}
           />
-          {this.props.mode === 'VIEW' && this.props.isModifying && (
+          {this.props.guide_mode === 'VIEW' && this.props.is_modifying && (
             <Button
               ghost
               className={styles.CustomToolRemoveBtn}
@@ -65,7 +65,7 @@ class Tools extends Component {
             <Select
               showSearch
               className={styles.Input}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
               filterOption={(value, option) => option.key.toLowerCase().includes(value)}
               notFoundContent={null}
               placeholder='Search for a tool'
@@ -81,7 +81,7 @@ class Tools extends Component {
             >
               {this.renderTools()}
             </Select>
-            {(this.props.mode === 'CREATE' || (this.props.mode === 'VIEW' && this.props.isModifying)) && (
+            {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
               <Button
                 ghost
                 className={styles.AddToolsBtn}
@@ -107,10 +107,12 @@ class Tools extends Component {
   }
 }
 
-function mapStateToProps({ guide, tools }) {
+function mapStateToProps({ guide, guide_mode, is_modifying, tools }) {
   return {
-    guide_tools: guide.data.tools,
-    tools
+    guide_mode,
+    is_modifying,
+    tools,
+    guide_tools: guide.data.tools
   };
 }
 
