@@ -75,7 +75,7 @@ class TaskDetail extends Component {
         {(this.props.mode === 'CREATE' || this.props.isModifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
-            type='delete'
+            type='close'
             onClick={() => this.props.deleteTaskAttach(uid, this.props.taskSequence, this.props.stepSequence)}
           />
         )}

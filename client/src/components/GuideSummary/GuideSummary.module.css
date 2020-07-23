@@ -13,6 +13,9 @@
 
 .AttachRemoveIcon {
   color: red;
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
 }
 
 .FormItem {

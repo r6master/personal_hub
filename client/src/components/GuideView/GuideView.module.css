@@ -76,11 +76,6 @@
   display: flex;
 }
 
-.AttachRemoveIcon {
-  cursor: pointer;
-  color: red;
-}
-
 .SelectedToolsContainer {
   height: 20vh;
   overflow-y: scroll;

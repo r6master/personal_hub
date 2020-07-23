@@ -21,7 +21,7 @@ class Summary extends Component {
         {(this.props.mode === 'CREATE' || this.props.isModifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
-            type='delete'
+            type='close'
             onClick={() => onClick(uid)}
           />
         )}
