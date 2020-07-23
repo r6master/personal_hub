@@ -25,7 +25,6 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './GuideView.module.css';
 
 class GuideView extends Component {
-  static whyDidYouRender = true
   constructor(props) {
     super(props);
     this.state = {
