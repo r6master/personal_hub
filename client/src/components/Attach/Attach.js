@@ -76,7 +76,7 @@ class Attach extends Component {
           className={styles.Card}
           cover={this.renderAttachPreview()}
         >
-          <div className={styles.CardBody}>
+          <div>
             <Card.Meta title={this.props.title} />
             {this.props.children}
           </div>
