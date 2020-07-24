@@ -66,7 +66,7 @@ class Settings extends Component {
             onChange={value => {
               if (value === 3) {
                 this.setState({ isGroupBtnVisible: true });
-                this.props.fetchGuideGroup(this.props.guide_id);
+                this.props.guide_mode === 'VIEW' && this.props.fetchGuideGroup(this.props.guide_id);
               } else {
                 this.setState({ isGroupBtnVisible: false });
                 this.props.resetGuideGroup();
