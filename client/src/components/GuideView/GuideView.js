@@ -20,7 +20,7 @@ import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from '../GuideSummary';
 import StepContainer from '../StepContainer';
-import { authorizeRequest } from '../../utils/token';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './GuideView.module.css';
 
@@ -111,7 +111,7 @@ class GuideView extends Component {
           url: await getBase64Async(attach.originFileObj)
         }
         : attach)),
-      id: this.props.match.params.id,
+      id: guide_id,
       is_assignable: false,
       steps: await Promise.all(steps.map(async step => ({
         ...step,
@@ -173,10 +173,12 @@ class GuideView extends Component {
             description: 'You must select at least one group for this guide'
           });
         }
+      } else {
+        await axios.delete('/api/guide_group_info', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { guide_id } });
       }
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
-      this.props.fetchGuideData(this.props.match.params.id);
+      this.props.fetchGuideData(guide_id);
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });

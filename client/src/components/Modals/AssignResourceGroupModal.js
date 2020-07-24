@@ -62,7 +62,7 @@ class AssignResourceGroupModal extends Component {
           else message.error('You must select at least one group for this resource');
         }}
         okButtonProps={{ icon: 'check' }}
-        cancelText='Close'
+        cancelText='Cancel'
         cancelButtonProps={{ icon: 'close' }}
       >
         {this.renderGroupsTable()}

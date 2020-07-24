@@ -23,4 +23,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.delete('/api/guide_group_info', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.delete_guide_group(req.body.guide_id);
+      return res.status(200).send({ message: 'Guide group has been deleted successfully' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

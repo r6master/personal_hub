@@ -749,7 +749,20 @@ const query = {
     WHERE company_id = $1	
   `, [company_id]),
   get_permissions_by_user_id: user_id => pool.query('SELECT feature_id FROM get_user_permission($1)', [user_id]),
-  get_guide_group_by_guide_id: guide_id => pool.query('SELECT id, guide_id, group_id FROM guide_group WHERE guide_id = $1', [guide_id]),
+  get_guide_group_by_guide_id: guide_id => pool.query(`
+    SELECT 
+      GG.guide_id, GG.group_id,
+      G1.name AS g1_name,
+      G2.name AS g2_name,
+      G3.name AS g3_name,
+      G4.name AS g4_name
+    FROM guide_group AS GG
+    LEFT OUTER JOIN groups AS G4 ON G4.id = GG.group_id
+    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
+    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
+    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
+    WHERE GG.guide_id = $1
+  `, [guide_id]),
   create_guide_group: (guide_id, group_id) => pool.query('INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)', [guide_id, group_id]),
   delete_guide_group: guide_id => pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id]),
   get_attachable_guide: (privacy_level, company_id, group_id) => pool.query('SELECT DISTINCT id, * FROM get_attachable_guide_list($1, $2, $3)', [privacy_level, company_id, group_id]),

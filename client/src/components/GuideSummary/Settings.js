@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, Form, Icon, Radio, Select } from 'antd';
+import { Button, Breadcrumb, Card, Form, Icon, Radio, Select } from 'antd';
 import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
-import { changeGuideInput } from '../../actions';
+import { changeGuideInput, fetchGuideGroup, resetGuideGroup } from '../../actions';
 import styles from './GuideSummary.module.css';
 
 const { Option } = Select;
@@ -26,6 +26,25 @@ class Settings extends Component {
     this.setState({ isGuideGroupModalVisible: false });
   }
 
+  renderGuideGroupList() {
+    if (this.props.guide_group.data.length > 0) {
+      return (
+        <Form.Item label='Selected Group'>
+          {this.props.guide_group.data.map(({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
+            <Breadcrumb key={group_id} separator='>'>
+              <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
+              <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
+              <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
+              <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
+            </Breadcrumb>
+          ))}
+        </Form.Item>
+      );
+    }
+
+    return null;
+  }
+
   render() {
     return (
       <Card className={styles.SettingsCard} size='small' title={<div><Icon type='setting' /> Settings</div>}>
@@ -45,7 +64,14 @@ class Settings extends Component {
             disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             notFoundContent={null}
             onChange={value => {
-              if (value === 3) this.setState({ isGroupBtnVisible: true });
+              if (value === 3) {
+                this.setState({ isGroupBtnVisible: true });
+                this.props.fetchGuideGroup(this.props.guide_id);
+              } else {
+                this.setState({ isGroupBtnVisible: false });
+                this.props.resetGuideGroup();
+              }
+
               this.props.changeGuideInput(value, 'privacy_level');
             }}
             value={this.props.privacy_level}
@@ -65,6 +91,7 @@ class Settings extends Component {
             />
           )}
         </Form.Item>
+        {this.renderGuideGroupList()}
         {this.state.isGuideGroupModalVisible && (
           <AssignGuideGroupModal
             visible={this.state.isGuideGroupModalVisible}
@@ -76,13 +103,15 @@ class Settings extends Component {
   }
 }
 
-function mapStateToProps({ guide, guide_mode, is_modifying }) {
+function mapStateToProps({ guide, guide_group, guide_mode, is_modifying }) {
   return {
+    guide_group,
     guide_mode,
     is_modifying,
+    guide_id: guide.data.id,
     privacy_level: guide.data.privacy_level,
     type: guide.data.type
   };
 }
 
-export default connect(mapStateToProps, { changeGuideInput })(Settings);
+export default connect(mapStateToProps, { changeGuideInput, fetchGuideGroup, resetGuideGroup })(Settings);
