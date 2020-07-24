@@ -194,8 +194,8 @@ class PermissionList extends Component {
           draggable: false,
           fixedColumns: this.props.permissions.data.length < 5 ? null : { left: 1 },
           headerStyle: style.header,
-          maxBodyHeight: '75vh',
-          minBodyHeight: '75vh',
+          maxBodyHeight: '72vh',
+          minBodyHeight: '72vh',
           paging: false,
           search: false,
           showTitle: false
