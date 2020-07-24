@@ -7,7 +7,7 @@ import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
-import { authorizeRequest } from '../../utils/token';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import { fetchResourceData, fetchResourceList, fetchResourceGroup, resetResourceData, resetResourceGroup } from '../../actions';
 import styles from './ResourceDetailCard.module.css';
 
@@ -64,6 +64,8 @@ class ResourceDetailCard extends Component {
               this.setState({ isSubmitting: false });
               return message.error('You must select at least one group for this resource');
             }
+          } else {
+            await axios.delete('/api/resource_group_info', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
           }
           await axios.put('/api/resource', formData, authorizeRequest());
           this.props.fetchResourceList(this.props.resource.data.type);

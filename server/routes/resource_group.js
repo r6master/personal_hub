@@ -22,4 +22,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.delete('/api/resource_group_info', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.delete_resource_group(req.body.id);
+      return res.status(200).send({ message: 'Resource group has been deleted successfully' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
