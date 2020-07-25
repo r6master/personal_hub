@@ -767,7 +767,20 @@ const query = {
   delete_guide_group: guide_id => pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id]),
   get_attachable_guide: (privacy_level, company_id, group_id) => pool.query('SELECT DISTINCT id, * FROM get_attachable_guide_list($1, $2, $3)', [privacy_level, company_id, group_id]),
   get_steps_by_guide_id: guide_id => pool.query('SELECT id, title, description, sequence FROM step WHERE guide_id = $1', [guide_id]),
-  get_resource_group_by_resource_id: resource_id => pool.query('SELECT id, resource_id, group_id FROM resource_group WHERE resource_id = $1', [resource_id]),
+  get_resource_group_by_resource_id: resource_id => pool.query(`
+    SELECT 
+      RG.resource_id, RG.group_id,
+      G1.name AS g1_name,
+      G2.name AS g2_name,
+      G3.name AS g3_name,
+      G4.name AS g4_name
+    FROM resource_group AS RG
+    LEFT OUTER JOIN groups AS G4 ON G4.id = RG.group_id
+    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
+    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
+    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
+    WHERE RG.resource_id = $1
+  `, [resource_id]),
   create_resource_group: (resource_id, group_id) => pool.query('INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)', [resource_id, group_id]),
   delete_resource_group: resource_id => pool.query('DELETE FROM resource_group WHERE resource_id = $1', [resource_id]),
   get_users_count_by_company_id: company_id => pool.query('SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1', [company_id]),

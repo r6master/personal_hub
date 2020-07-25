@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Form, Input, Select, message } from 'antd';
+import { Button, Breadcrumb, Card, Divider, Form, Input, Select, message } from 'antd';
 import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
@@ -69,12 +69,11 @@ class ResourceDetailCard extends Component {
           }
           await axios.put('/api/resource', formData, authorizeRequest());
           this.props.fetchResourceList(this.props.resource.data.type);
-          this.props.fetchResourceData(this.props.resource.data.id);
           message.success('Resource successfully updated');
         } catch (err) {
           message.error('Something went wrong! Resource could not be modified');
         }
-        this.setState({ isModifying: false, isSubmitting: false });
+        this.setState({ isSubmitting: false });
       }
     });
   }
@@ -108,6 +107,25 @@ class ResourceDetailCard extends Component {
 
   renderDefaultMessage() {
     return <p>Select a row for detail</p>;
+  }
+
+  renderResourceGroupList() {
+    if (this.props.resource_group.data.length > 0) {
+      return (
+        <Form.Item label='Selected Group'>
+          {this.props.resource_group.data.map(({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
+            <Breadcrumb key={group_id} separator='>'>
+              <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
+              <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
+              <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
+              <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
+            </Breadcrumb>
+          ))}
+        </Form.Item>
+      );
+    }
+
+    return null;
   }
 
   renderResourceDetail(data) {
@@ -156,7 +174,11 @@ class ResourceDetailCard extends Component {
               <Select
                 className={styles.Input}
                 disabled={!this.state.isModifying}
-                onChange={value => this.setState({ selectedPrivacyLevel: value })}
+                onChange={value => {
+                  this.setState({ selectedPrivacyLevel: value });
+                  if (value === 3) this.props.fetchResourceGroup(this.props.resource.data.id);
+                  else this.props.resetResourceGroup();
+                }}
               >
                 <Option key='PUBLIC' value={1}>PUBLIC</Option>
                 <Option key='COMPANY' value={2}>COMPANY</Option>
@@ -174,6 +196,7 @@ class ResourceDetailCard extends Component {
               />
             )}
           </Form.Item>
+          {this.renderResourceGroupList()}
           <h1>Type: {data.type}</h1>
           <h1>Creator: {data.first_name} {data.last_name}</h1>
           <h1>Time Updated: {data.time_updated}</h1>

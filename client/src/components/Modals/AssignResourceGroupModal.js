@@ -21,11 +21,19 @@ const columns = [
 ];
 
 class AssignResourceGroupModal extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isModifying: false
+    };
+  }
+
   renderGroupsTable() {
     const { data, is_fetching } = this.props.resource_group;
     const rowSelection = {
       selectedRowKeys: data.map(({ group_id }) => group_id),
       onChange: (_selectedRowKeys, selectedRows) => {
+        this.setState({ isModifying: true });
         this.props.changeResourceGroup(selectedRows);
         this.props.onResourceGroupChange && this.props.onResourceGroupChange();
       }
@@ -55,13 +63,15 @@ class AssignResourceGroupModal extends Component {
         visible={this.props.visible}
         onCancel={() => {
           this.props.onCancel();
-          this.props.isAddingResource ? this.props.resetResourceGroup() : this.props.fetchResourceGroup(this.props.resource.data.id);
+          if (this.props.isAddingResource) this.props.resetResourceGroup()
+          if (this.state.isModifying) this.props.fetchResourceGroup(this.props.resource_id);
+          this.setState({ isModifying: false });
         }}
         onOk={() => {
           if (this.props.resource_group.data.length > 0) this.props.onCancel();
           else message.error('You must select at least one group for this resource');
         }}
-        okButtonProps={{ icon: 'check' }}
+        okButtonProps={{ disabled: !this.state.isModifying, icon: 'check' }}
         cancelText='Cancel'
         cancelButtonProps={{ icon: 'close' }}
       >
@@ -74,8 +84,8 @@ class AssignResourceGroupModal extends Component {
 function mapStateToProps({ current_user, resource, resource_group }) {
   return {
     current_user,
-    resource,
-    resource_group
+    resource_group,
+    resource_id: resource.data.id
   };
 };
 

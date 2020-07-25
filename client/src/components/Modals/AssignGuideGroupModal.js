@@ -21,11 +21,21 @@ const columns = [
 ];
 
 class AssignGuideGroupModal extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isModifying: false
+    };
+  }
+
   renderGroupsTable() {
     const { data, is_fetching } = this.props.guide_group;
     const rowSelection = {
       selectedRowKeys: data.map(({ group_id }) => group_id),
-      onChange: (_selectedRowKeys, selectedRows) => this.props.changeGuideGroup(selectedRows)
+      onChange: (_selectedRowKeys, selectedRows) => {
+        this.setState({ isModifying: true });
+        this.props.changeGuideGroup(selectedRows);
+      }
     };
 
     return (
@@ -52,13 +62,15 @@ class AssignGuideGroupModal extends Component {
         visible={this.props.visible}
         onCancel={() => {
           this.props.onCancel();
-          this.props.guide_mode === 'CREATE' ? this.props.resetGuideGroup() : this.props.fetchGuideGroup(this.props.guide.data.id);
+          if (this.props.guide_mode === 'CREATE') this.props.resetGuideGroup();
+          if (this.state.isModifying) this.props.fetchGuideGroup(this.props.guide_id);
+          this.setState({ isModifying: false });
         }}
         onOk={() => {
           if (this.props.guide_group.data.length > 0) this.props.onCancel();
           else message.error('You must select at least one group for this guide');
         }}
-        okButtonProps={{ icon: 'check' }}
+        okButtonProps={{ disabled: !this.state.isModifying, icon: 'check' }}
         cancelText='Cancel'
         cancelButtonProps={{ icon: 'close' }}
       >
@@ -71,9 +83,9 @@ class AssignGuideGroupModal extends Component {
 function mapStateToProps({ current_user, guide, guide_mode, guide_group }) {
   return {
     current_user,
-    guide,
     guide_mode,
-    guide_group
+    guide_group,
+    guide_id: guide.data.id
   };
 };
 
