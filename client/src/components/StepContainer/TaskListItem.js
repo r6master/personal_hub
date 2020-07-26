@@ -6,6 +6,18 @@ import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
 
 class TaskListItem extends Component {
+  constructor(props) {
+    super(props);
+    this.handleTaskClick = this.handleTaskClick.bind(this);
+  }
+
+  handleTaskClick(e) {
+    e.stopPropagation();
+    this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
+    this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
+    this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
+  }
+
   renderToolbar() {
     const tools = [
       {
@@ -41,12 +53,7 @@ class TaskListItem extends Component {
               ? styles.ActiveTaskContainer
               : ''}`}
           size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
-            this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
-            this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
-          }}
+          onClick={this.handleTaskClick}
         >
           <p>
             {this.props.taskSequence}. {this.props.title} {this.props.isMandatory && (

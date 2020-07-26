@@ -35,6 +35,12 @@ const columns = [
 ];
 
 class ReportList extends Component {
+  constructor(props) {
+    super(props);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleViewClick = this.handleViewClick.bind(this);
+  }
+
   componentDidMount() {
     const { is_system_admin } = this.props.current_user.data;
     is_system_admin ? this.props.fetchReportList(true) : this.props.fetchReportList();
@@ -42,6 +48,14 @@ class ReportList extends Component {
 
   componentWillUnmount() {
     this.props.resetGuideData();
+  }
+
+  handleRowClick({ guide_id }) {
+    this.props.fetchGuideData(guide_id);
+  }
+
+  handleViewClick() {
+    this.props.history.push(`/report/view/${this.props.guide.data.id}`);
   }
 
   render() {
@@ -65,12 +79,12 @@ class ReportList extends Component {
               data={this.props.reports.data}
               height='80vh'
               isLoading={this.props.reports.is_fetching}
-              onRowClick={data => this.props.fetchGuideData(data.guide_id)}
+              onRowClick={this.handleRowClick}
             />
           </div>
         </Col>
         <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
-          <GuideDetailCard onViewClick={() => this.props.history.push(`/report/view/${this.props.guide.data.id}`)} />
+          <GuideDetailCard onViewClick={this.handleViewClick} />
         </Col>
       </Row>
     );

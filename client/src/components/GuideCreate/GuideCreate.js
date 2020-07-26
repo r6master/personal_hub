@@ -11,6 +11,8 @@ import GuideSummary from '../GuideSummary';
 import StepContainer from '../StepContainer';
 import styles from './GuideCreate.module.css';
 
+const defaultSelectedKeys = ['summary'];
+
 class GuideCreate extends Component {
   constructor(props) {
     super(props);
@@ -20,6 +22,7 @@ class GuideCreate extends Component {
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
+    this.handleMenuChange = this.handleMenuChange.bind(this);
   }
 
   componentDidMount() {
@@ -170,6 +173,10 @@ class GuideCreate extends Component {
     this.props.selectToolbar(`list-step-${newIndex + 1}`);
   }
 
+  handleMenuChange(e) {
+    this.setState({ selectedMenu: e.key });
+  }
+
   render() {
     if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(4)) {
       return (
@@ -186,9 +193,9 @@ class GuideCreate extends Component {
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}
-            defaultSelectedKeys={['summary']}
+            defaultSelectedKeys={defaultSelectedKeys}
             mode='horizontal'
-            onClick={e => this.setState({ selectedMenu: e.key })}
+            onClick={this.handleMenuChange}
           >
             <Menu.Item key='summary'>Summary</Menu.Item>
             <Menu.Item key='steps'>Steps & Tasks</Menu.Item>

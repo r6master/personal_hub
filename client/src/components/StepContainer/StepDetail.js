@@ -25,14 +25,16 @@ const { TextArea } = Input;
 class StepDetail extends Component {
   constructor(props) {
     super(props);
-    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
-    this.onSetPreviewType = this.onSetPreviewType.bind(this);
-    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
     this.state = {
       previewModalVisible: false,
       previewType: null,
       previewUrl: null
     };
+    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
+    this.onSetPreviewType = this.onSetPreviewType.bind(this);
+    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
+    this.handleDetailClick = this.handleDetailClick.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
     this.stepRef = createRef();
   }
 
@@ -60,6 +62,16 @@ class StepDetail extends Component {
 
   onSetPreviewUrl(url) {
     this.setState({ previewUrl: url });
+  }
+
+  handleDetailClick() {
+    this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
+    this.props.selectTask(this.props.stepSequence, '', '');
+    this.props.selectToolbar(`detail-step-${this.props.stepSequence}`);
+  }
+
+  handleInputChange(e) {
+    this.props.changeStepInput(e.target.name, e.target.value, this.props.stepSequence);
   }
 
   renderAttaches(data) {
@@ -195,17 +207,14 @@ class StepDetail extends Component {
       <div ref={this.stepRef}>
         <div
           className={`${styles.StepDetail} ${this.props.stepSequence === this.props.selected_step.sequence ? styles.ActiveStepDetail : ''}`}
-          onClick={() => {
-            this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
-            this.props.selectTask(this.props.stepSequence, '', '');
-            this.props.selectToolbar(`detail-step-${this.props.stepSequence}`);
-          }}
+          onClick={this.handleDetailClick}
         >
           <Form.Item label='Title' required>
             <Input
               className={styles.Input}
               disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-              onChange={e => this.props.changeStepInput('title', e.target.value, this.props.stepSequence)}
+              name='title'
+              onChange={this.handleInputChange}
               value={this.props.title}
             />
           </Form.Item>
@@ -214,7 +223,8 @@ class StepDetail extends Component {
               autoSize
               className={styles.Input}
               disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-              onChange={e => this.props.changeStepInput('description', e.target.value, this.props.stepSequence)}
+              name='description'
+              onChange={this.handleInputChange}
               value={this.props.description}
             />
           </Form.Item>

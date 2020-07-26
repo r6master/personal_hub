@@ -7,12 +7,26 @@ import styles from './CompanyFilter.module.css';
 const { Option } = Select;
 
 class CompanyFilter extends Component {
+  constructor(props) {
+    super(props);
+    this.handleSelectFilter = this.handleSelectFilter.bind(this);
+    this.handleOnSelect = this.handleOnSelect.bind(this);
+  }
+
   componentDidMount() {
     this.props.current_user.data.is_system_admin && this.props.fetchCompanyList();
   }
 
   componentWillUnmount() {
     this.props.resetCompanyFilter();
+  }
+
+  handleSelectFilter(value, option) {
+    return option.key.toLowerCase().includes(value);
+  }
+
+  handleOnSelect(id) {
+    this.props.filterCompanyFromList(id)
   }
 
   render() {
@@ -25,11 +39,11 @@ class CompanyFilter extends Component {
             className={styles.SelectInput}
             disabled={this.props.fetching}
             defaultValue={1}
-            filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+            filterOption={this.handleSelectFilter}
             loading={this.props.fetching}
             notFoundContent={null}
             placeholder='Select a company'
-            onSelect={id => this.props.filterCompanyFromList(id)}
+            onSelect={this.handleOnSelect}
           >
             {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>

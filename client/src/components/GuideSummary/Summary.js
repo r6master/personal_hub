@@ -9,6 +9,30 @@ import styles from './GuideSummary.module.css';
 const { TextArea } = Input;
 
 class Summary extends Component {
+  constructor(props) {
+    super(props);
+    this.handleGuideInputChange = this.handleGuideInputChange.bind(this);
+    this.handleLocalAttach = this.handleLocalAttach.bind(this);
+    this.handleServerAttach = this.handleServerAttach.bind(this);
+    this.handleAttachRemove = this.handleAttachRemove.bind(this);
+  }
+
+  handleGuideInputChange(e) {
+    this.props.changeGuideInput(e.target.value, e.target.name);
+  }
+
+  handleLocalAttach({ file }) {
+    this.props.addGuideAttach(file);
+  }
+
+  handleServerAttach(file) {
+    this.props.addGuideAttachFromServer(file);
+  }
+
+  handleAttachRemove({ uid }) {
+    this.props.deleteGuideAttach(uid);
+  }
+
   renderAttaches(data, onClick) {
     return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
       <Attach
@@ -57,7 +81,8 @@ class Summary extends Component {
           <Input
             className={styles.Input}
             disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-            onChange={e => this.props.changeGuideInput(e.target.value, 'title')}
+            name='title'
+            onChange={this.handleGuideInputChange}
             value={this.props.title}
           />
         </Form.Item>
@@ -66,7 +91,8 @@ class Summary extends Component {
             autoSize
             className={styles.Input}
             disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-            onChange={e => this.props.changeGuideInput(e.target.value, 'description')}
+            name='description'
+            onChange={this.handleGuideInputChange}
             value={this.props.description}
           />
         </Form.Item>
@@ -74,9 +100,9 @@ class Summary extends Component {
         <Form.Item className={styles.FormItem} label='Attachment'>
           <FileUploader
             className=''
-            onLocalAttach={({ file }) => this.props.addGuideAttach(file)}
-            onServerAttach={file => this.props.addGuideAttachFromServer(file)}
-            onRemove={file => this.props.deleteGuideAttach(file.uid)}
+            onLocalAttach={this.handleLocalAttach}
+            onServerAttach={this.handleServerAttach}
+            onRemove={this.handleAttachRemove}
           />
           <Row className={styles.AttachRow} type='flex'>
             {this.renderAttaches(this.props.attaches, this.props.deleteGuideAttach)}

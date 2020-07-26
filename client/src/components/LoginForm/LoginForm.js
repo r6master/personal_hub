@@ -21,6 +21,7 @@ class LoginForm extends Component {
       unVerifiedUser: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.resetFieldError = this.resetFieldError.bind(this);
   }
 
   componentWillUnmount() {
@@ -70,8 +71,8 @@ class LoginForm extends Component {
     });
   };
 
-  resetFieldError(field) {
-    this.setState({ [`${field}Error`]: null });
+  resetFieldError(e) {
+    this.setState({ [`${e.target.name}Error`]: null });
   }
 
   renderFormItem() {
@@ -90,7 +91,8 @@ class LoginForm extends Component {
           <Input
             autoComplete='off'
             className={styles.Input}
-            onChange={() => this.resetFieldError(name)}
+            name={name}
+            onChange={this.resetFieldError}
             onFocus={e => e.target.select()}
             placeholder={placeholder}
             prefix={<Icon type={icon} />}

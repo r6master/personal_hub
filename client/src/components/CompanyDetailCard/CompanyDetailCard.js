@@ -31,6 +31,9 @@ class CompanyDetailCard extends Component {
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
+    this.handleEdit = this.handleEdit.bind(this);
+    this.handleEditCancel = this.handleEditCancel.bind(this);
+    this.handleDeleteModalView = this.handleDeleteModalView.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -84,6 +87,19 @@ class CompanyDetailCard extends Component {
 
   handleOnCancel() {
     this.setState({ deleteModalVisible: false });
+  }
+
+  handleEdit() {
+    this.setState({ isModifying: true });
+  }
+
+  handleEditCancel() {
+    this.setState({ isModifying: false });
+    this.props.form.resetFields();
+  }
+
+  handleDeleteModalView() {
+    this.setState({ deleteModalVisible: true });
   }
 
   renderLoading() {
@@ -205,7 +221,7 @@ class CompanyDetailCard extends Component {
               icon='save'
               loading={this.state.isSubmitting}
               type='primary'
-              onClick={e => this.handleFormSubmit(e)}
+              onClick={this.handleFormSubmit}
             >
               Save
             </Button>
@@ -215,7 +231,7 @@ class CompanyDetailCard extends Component {
               block
               icon='edit'
               type='primary'
-              onClick={() => this.setState({ isModifying: true })}
+              onClick={this.handleEdit}
             >
               Edit
             </Button>
@@ -228,10 +244,7 @@ class CompanyDetailCard extends Component {
                 <Button
                   block
                   icon='close'
-                  onClick={() => {
-                    this.setState({ isModifying: false });
-                    this.props.form.resetFields();
-                  }}
+                  onClick={this.handleEditCancel}
                 >
                   Cancel
                 </Button>
@@ -241,7 +254,7 @@ class CompanyDetailCard extends Component {
                   block
                   icon='delete'
                   type='danger'
-                  onClick={() => this.setState({ deleteModalVisible: true })}
+                  onClick={this.handleDeleteModalView}
                 >
                   Delete
                 </Button>

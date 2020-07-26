@@ -19,6 +19,7 @@ class GroupInfo extends Component {
       isSubmitting: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleModify = this.handleModify.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -51,6 +52,10 @@ class GroupInfo extends Component {
     });
   }
 
+  handleModify() {
+    this.setState({ isModifying: true });
+  }
+
   render() {
     const { selected_group_level_item } = this.props.group_level;
     const { is_fetching } = this.props.company_group;
@@ -71,7 +76,7 @@ class GroupInfo extends Component {
                     autoComplete='off'
                     className={styles.Input}
                     disabled={Object.entries(selected_group_level_item).length === 0}
-                    onChange={() => this.setState({ isModifying: true })}
+                    onChange={this.handleModify}
                   />
                 )}
             </Form.Item>
@@ -81,7 +86,7 @@ class GroupInfo extends Component {
                   autoComplete='off'
                   className={styles.Input}
                   disabled={Object.entries(selected_group_level_item).length === 0}
-                  onChange={() => this.setState({ isModifying: true })}
+                  onChange={this.handleModify}
                 />
               )}
             </Form.Item>

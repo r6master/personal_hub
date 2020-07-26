@@ -7,6 +7,9 @@ import { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList } from '.
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './DomainList.module.css';
 
+const okButtonProps = { icon: 'delete', type: 'danger' };
+const cancelButtonProps = { icon: 'close' };
+
 class DomainList extends Component {
   constructor(props) {
     super(props);
@@ -19,6 +22,7 @@ class DomainList extends Component {
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
   }
 
   componentDidMount() {
@@ -65,6 +69,13 @@ class DomainList extends Component {
         this.setState({ isSubmitting: false });
       }
     });
+  }
+
+  handleModalOk() {
+    this.props.deleteDomain(this.state.id);
+    this.handleModalClose();
+    message.info(`${this.state.domain} has been removed successfully`);
+    this.setState({ id: null, domain: null });
   }
 
   renderLoader() {
@@ -127,14 +138,9 @@ class DomainList extends Component {
           title='Delete Domain'
           okText='Yes'
           onCancel={this.handleModalClose}
-          onOk={() => {
-            this.props.deleteDomain(this.state.id);
-            this.handleModalClose();
-            message.info(`${this.state.domain} has been removed successfully`);
-            this.setState({ id: null, domain: null });
-          }}
-          okButtonProps={{ icon: 'delete', type: 'danger' }}
-          cancelButtonProps={{ icon: 'close' }}
+          onOk={this.handleModalOk}
+          okButtonProps={okButtonProps}
+          cancelButtonProps={cancelButtonProps}
           visible={this.state.visible}
         >
           <p>The following domain will be deleted:</p>

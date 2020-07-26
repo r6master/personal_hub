@@ -22,6 +22,9 @@ class AddResourceModal extends Component {
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
     this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(this);
+    this.onFilePreview = this.onFilePreview.bind(this);
+    this.handlePreviewClick = this.handlePreviewClick.bind(this);
+    this.handleUploadChange = this.handleUploadChange.bind(this);
   }
 
   componentWillUnmount() {
@@ -46,6 +49,15 @@ class AddResourceModal extends Component {
     this.setState({ isResourceGroupModalVisible: false });
   }
 
+  handlePreviewClick({ originFileObj, type }) {
+    this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })
+  }
+
+  handleUploadChange({ fileList }) {
+    const attach = fileList.slice(-1);
+    this.props.onAttachChange(attach);
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
     return (
@@ -66,12 +78,9 @@ class AddResourceModal extends Component {
             beforeUpload={() => false}
             fileList={this.props.attach}
             listType='picture'
-            onChange={({ fileList }) => {
-              const attach = fileList.slice(-1);
-              this.props.onAttachChange(attach);
-            }}
-            onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-            previewFile={file => this.onFilePreview(file)}
+            onChange={this.handleUploadChange}
+            onPreview={this.handlePreviewClick}
+            previewFile={this.onFilePreview}
           >
             <Button icon='upload'>Upload</Button>
           </Upload>

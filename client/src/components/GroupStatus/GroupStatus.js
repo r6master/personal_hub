@@ -24,11 +24,18 @@ class GroupStatus extends Component {
       selectedType: null,
       selectedTypeData: []
     };
+    this.handleOnSelect = this.handleOnSelect.bind(this);
   }
 
   componentDidUpdate(prevProps) {
     const { selected_group_level_item } = this.props.group_level;
     if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) this.setState({ isFetching: false, selectedType: null, selectedTypeData: [] });
+  }
+
+  async handleOnSelect(value) {
+    this.setState({ isFetching: true, selectedType: value });
+    const request = await axios.get(`/api/${value}_group?group_id=${this.props.group_level.selected_group_level_item.id}`, authorizeRequest());
+    this.setState({ isFetching: false, selectedTypeData: request.data });
   }
 
   renderSelectedTypeData() {
@@ -84,11 +91,7 @@ class GroupStatus extends Component {
               className={styles.Input}
               disabled={Object.entries(selected_group_level_item).length === 0}
               value={this.state.selectedType ? this.state.selectedType : 'Select a type'}
-              onSelect={async value => {
-                this.setState({ isFetching: true, selectedType: value });
-                const request = await axios.get(`/api/${value}_group?group_id=${selected_group_level_item.id}`, authorizeRequest());
-                this.setState({ isFetching: false, selectedTypeData: request.data });
-              }}
+              onSelect={this.handleOnSelect}
             >
               <Option value='guide'>GUIDE</Option>
               <Option value='resource'>RESOURCE</Option>

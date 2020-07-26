@@ -12,11 +12,10 @@ const style = { height: '85%', overflowY: 'scroll', overflowWrap: 'break-word' }
 class GuideDetailCard extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      deleteGuideModalVisible: false
-    };
+    this.state = { deleteGuideModalVisible: false };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.handleDeleteModalShow = this.handleDeleteModalShow.bind(this);
   }
 
   handleOnOk() {
@@ -26,6 +25,10 @@ class GuideDetailCard extends Component {
 
   handleOnCancel() {
     this.setState({ deleteGuideModalVisible: false });
+  }
+
+  handleDeleteModalShow() {
+    this.setState({ deleteGuideModalVisible: true });
   }
 
   renderBtns() {
@@ -52,7 +55,7 @@ class GuideDetailCard extends Component {
                 icon='delete'
                 size='large'
                 type='danger'
-                onClick={() => this.setState({ deleteGuideModalVisible: true })}
+                onClick={this.handleDeleteModalShow}
               >
                 Delete
               </Button>

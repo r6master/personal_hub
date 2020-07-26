@@ -33,13 +33,15 @@ const columns = [
   }
 ];
 
+const localization = { body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } };
+
 class GuideTable extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      selectedRow: null
-    };
+    this.state = { selectedRow: null };
     this.onRowSelect = this.onRowSelect.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
   }
 
   componentDidMount() {
@@ -55,13 +57,28 @@ class GuideTable extends Component {
     this.setState({ selectedRow: index });
   }
 
+  handleRowClick(e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
+      this.onRowSelect(data.tableData.id);
+      this.props.onRowClick(data);
+    }
+  }
+
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
+      borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
+    };
+  }
+
   render() {
     return (
       <MaterialTable
         columns={columns}
         data={this.props.guides.data}
         isLoading={this.props.guides.is_fetching}
-        localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
+        localization={localization}
         options={{
           draggable: false,
           headerStyle: style.header,
@@ -69,21 +86,12 @@ class GuideTable extends Component {
           minBodyHeight: '80vh',
           pageSize: 10,
           paginationType: 'normal',
-          rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
-            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
-          }),
+          rowStyle: this.handleRowStyle,
           search: true,
           searchFieldAlignment: 'left',
           showTitle: false
         }}
-        onRowClick={(e, data) => {
-          if (this.state.selectedRow !== data.tableData.id) {
-            if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
-            this.onRowSelect(data.tableData.id);
-            this.props.onRowClick(data);
-          }
-        }}
+        onRowClick={this.handleRowClick}
         style={style.table}
       />
     );

@@ -9,6 +9,30 @@ import styles from './GuideSummary.module.css';
 const { TextArea } = Input;
 
 class Warning extends Component {
+  constructor(props) {
+    super(props);
+    this.handleWarningInputChange = this.handleWarningInputChange.bind(this);
+    this.handleLocalAttach = this.handleLocalAttach.bind(this);
+    this.handleServerAttach = this.handleServerAttach.bind(this);
+    this.handleAttachRemove = this.handleAttachRemove.bind(this);
+  }
+
+  handleWarningInputChange(e) {
+    this.props.changeWarningInput(e.target.value, e.target.name);
+  }
+
+  handleLocalAttach({ file }) {
+    this.props.addWarningAttach(file);
+  }
+
+  handleServerAttach(file) {
+    this.props.addWarningAttachFromServer(file);
+  }
+
+  handleAttachRemove({ uid }) {
+    this.props.deleteWarningAttach(uid);
+  }
+
   renderAttaches(data, onClick) {
     return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
       <Attach
@@ -37,16 +61,17 @@ class Warning extends Component {
             autoSize
             className={styles.Input}
             disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-            onChange={e => this.props.changeWarningInput(e.target.value, 'description')}
+            name='description'
+            onChange={this.handleWarningInputChange}
             value={this.props.warning && this.props.warning.description}
           />
         </Form.Item>
         <Form.Item className={styles.FormItem} label='Attachment'>
           <FileUploader
             className=''
-            onLocalAttach={({ file }) => this.props.addWarningAttach(file)}
-            onServerAttach={file => this.props.addWarningAttachFromServer(file)}
-            onRemove={file => this.props.deleteWarningAttach(file.uid)}
+            onLocalAttach={this.handleLocalAttach}
+            onServerAttach={this.handleServerAttach}
+            onRemove={this.handleAttachRemove}
           />
           <Row className={styles.AttachRow} type='flex'>
             {this.renderAttaches(this.props.warning.attaches, this.props.deleteWarningAttach)}

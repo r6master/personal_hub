@@ -16,6 +16,8 @@ class Settings extends Component {
     };
     this.onGuideGroupModalOpen = this.onGuideGroupModalOpen.bind(this);
     this.onGuideGroupModalCancel = this.onGuideGroupModalCancel.bind(this);
+    this.handleGuideTypeChange = this.handleGuideTypeChange.bind(this);
+    this.handleGuidePrivacyLevelChange = this.handleGuidePrivacyLevelChange.bind(this);
   }
 
   onGuideGroupModalOpen() {
@@ -24,6 +26,22 @@ class Settings extends Component {
 
   onGuideGroupModalCancel() {
     this.setState({ isGuideGroupModalVisible: false });
+  }
+
+  handleGuideTypeChange(e) {
+    this.props.changeGuideInput(e.target.value, 'type');
+  }
+
+  handleGuidePrivacyLevelChange(value) {
+    if (value === 3) {
+      this.setState({ isGroupBtnVisible: true });
+      this.props.guide_mode === 'VIEW' && this.props.fetchGuideGroup(this.props.guide_id);
+    } else {
+      this.setState({ isGroupBtnVisible: false });
+      this.props.resetGuideGroup();
+    }
+
+    this.props.changeGuideInput(value, 'privacy_level');
   }
 
   renderGuideGroupList() {
@@ -52,7 +70,7 @@ class Settings extends Component {
           <Radio.Group
             disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             value={this.props.type}
-            onChange={e => this.props.changeGuideInput(e.target.value, 'type')}
+            onChange={this.handleGuideTypeChange}
           >
             <Radio disabled value='AR'>AR</Radio>
             <Radio value='PROCEDURE'>Procedure</Radio>
@@ -63,17 +81,7 @@ class Settings extends Component {
             className={styles.Input}
             disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
             notFoundContent={null}
-            onChange={value => {
-              if (value === 3) {
-                this.setState({ isGroupBtnVisible: true });
-                this.props.guide_mode === 'VIEW' && this.props.fetchGuideGroup(this.props.guide_id);
-              } else {
-                this.setState({ isGroupBtnVisible: false });
-                this.props.resetGuideGroup();
-              }
-
-              this.props.changeGuideInput(value, 'privacy_level');
-            }}
+            onChange={this.handleGuidePrivacyLevelChange}
             value={this.props.privacy_level}
           >
             <Option value={1}>PUBLIC</Option>

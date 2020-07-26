@@ -9,15 +9,22 @@ import styles from './AppLayout.module.css';
 const { Content } = Layout;
 
 class AppLayout extends Component {
+  constructor(props) {
+    super(props);
+    this.handleDimmerClick = this.handleDimmerClick.bind(this);
+  }
+
+  handleDimmerClick() {
+    this.props.toggleDimmer(false);
+    this.props.openMenu('');
+  }
+
   render() {
     return (
       <Layout className={styles.Layout}>
         <div
           className={this.props.is_active ? styles.Dimmer : styles.DimmerHidden}
-          onClick={() => {
-            this.props.toggleDimmer(false);
-            this.props.openMenu('');
-          }}
+          onClick={this.handleDimmerClick}
         />
         <Content className={styles.Content}>
           {this.props.children}

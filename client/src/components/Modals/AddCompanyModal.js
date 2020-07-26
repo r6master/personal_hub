@@ -24,6 +24,10 @@ class AddCompanyModal extends Component {
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
+    this.onFilePreview = this.onFilePreview.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+    this.handlePreviewClick = this.handlePreviewClick.bind(this);
+    this.handleUploadChange = this.handleUploadChange.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -86,6 +90,20 @@ class AddCompanyModal extends Component {
     });
   }
 
+  async handleModalOk(e) {
+    await this.onFormSubmit(e);
+    this.props.onOk();
+  }
+
+  handlePreviewClick({ originFileObj, type }) {
+    this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl });
+  }
+
+  handleUploadChange({ fileList }) {
+    const attach = fileList.slice(-1);
+    this.setState({ attach });
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
@@ -102,10 +120,7 @@ class AddCompanyModal extends Component {
         okText='Add'
         onCancel={this.props.onCancel}
         cancelButtonProps={{ icon: 'close' }}
-        onOk={async e => {
-          await this.onFormSubmit(e);
-          this.props.onOk();
-        }}
+        onOk={this.handleModalOk}
         width='40rem'
       >
         <Form.Item label='Logo'>
@@ -114,12 +129,9 @@ class AddCompanyModal extends Component {
             beforeUpload={() => false}
             fileList={this.state.attach}
             listType='picture'
-            onChange={({ fileList }) => {
-              const attach = fileList.slice(-1);
-              this.setState({ attach });
-            }}
-            onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-            previewFile={file => this.onFilePreview(file)}
+            onChange={this.handleUploadChange}
+            onPreview={this.handlePreviewClick}
+            previewFile={this.onFilePreview}
           >
             <Button icon='upload'>Upload</Button>
           </Upload>

@@ -36,6 +36,9 @@ class GroupSetup extends Component {
     this.handleDeleteSuccess = this.handleDeleteSuccess.bind(this);
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleGroupItemAdd = this.handleGroupItemAdd.bind(this);
+    this.handleOnSelect = this.handleOnSelect.bind(this);
+    this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
+    this.handleDeleteModalClose = this.handleDeleteModalClose.bind(this);
   }
 
   componentDidMount() {
@@ -231,6 +234,19 @@ class GroupSetup extends Component {
     });
   }
 
+  handleOnSelect(value) {
+    this.setState({ companyGroupLevel: value, isModifying: true });
+    this.props.changeCompanyGroupLevel(value);
+  }
+
+  handleAddModalOpen() {
+    this.setState({ addModalOpen: false });
+  }
+
+  handleDeleteModalClose() {
+    this.setState({ deleteModalOpen: false });
+  }
+
   groupItemFormRef = formRef => this.formRef = formRef;
 
   renderGroupLevelCard() {
@@ -366,10 +382,7 @@ class GroupSetup extends Component {
                 <Select
                   className={styles.Input}
                   value={this.props.company_group.data.length}
-                  onSelect={value => {
-                    this.setState({ companyGroupLevel: value, isModifying: true });
-                    this.props.changeCompanyGroupLevel(value);
-                  }}
+                  onSelect={this.handleOnSelect}
                 >
                   <Option value={1}>1</Option>
                   <Option value={2}>2</Option>
@@ -386,13 +399,13 @@ class GroupSetup extends Component {
                   level={currentlyOpenLevel}
                   parentLevel={parentLevel}
                   onOk={this.handleGroupItemAdd}
-                  onCancel={() => this.setState({ addModalOpen: false })}
+                  onCancel={this.handleAddModalOpen}
                   visible={addModalOpen}
                   wrappedComponentRef={this.groupItemFormRef}
                 />
                 <DeleteGroupModal
-                  onOk={() => this.setState({ deleteModalOpen: false })}
-                  onCancel={() => this.setState({ deleteModalOpen: false })}
+                  onOk={this.handleDeleteModalClose}
+                  onCancel={this.handleDeleteModalClose}
                   onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
                   visible={deleteModalOpen}
                 />

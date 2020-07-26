@@ -16,6 +16,8 @@ class Profile extends Component {
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleProfileDelete = this.handleProfileDelete.bind(this);
   }
 
   handleFormSubmit(e) {
@@ -49,9 +51,20 @@ class Profile extends Component {
     return message.success('Profile picture has been successfully updated');
   }
 
+  handleInputChange() {
+    this.setState({ isChanged: true });
+  }
+
+  async handleProfileDelete() {
+    const { id, profile_url } = this.props.current_user.data;
+    await axios.delete('/api/profile_pic', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, profile_url } });
+    await this.props.deleteUserProfileUrl();
+    return message.info('Profile picture has been successfully removed');
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    const { id, first_name, last_name, profile_url, email, title, telephone } = this.props.current_user.data;
+    const { first_name, last_name, profile_url, email, title, telephone } = this.props.current_user.data;
     return (
       <>
         <div>
@@ -80,11 +93,7 @@ class Profile extends Component {
               <Popconfirm
                 placement='right'
                 title='Are you sure you want to remove your profile picture?'
-                onConfirm={async () => {
-                  await axios.delete('/api/profile_pic', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, profile_url } });
-                  await this.props.deleteUserProfileUrl();
-                  return message.info('Profile picture has been successfully removed');
-                }}
+                onConfirm={this.handleProfileDelete}
                 okText='Yes'
                 cancelText='No'
               >
@@ -114,7 +123,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={() => this.setState({ isChanged: true })}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>
@@ -126,7 +135,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={() => this.setState({ isChanged: true })}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>
@@ -137,7 +146,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={() => this.setState({ isChanged: true })}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>
@@ -148,7 +157,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={() => this.setState({ isChanged: true })}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>

@@ -9,11 +9,11 @@ import styles from './ResourceList.module.css';
 class ResourceList extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      isVisible: false
-    };
+    this.state = { isVisible: false };
     this.onResourceModalOpen = this.onResourceModalOpen.bind(this);
     this.onResourceModalClose = this.onResourceModalClose.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.renderActions = this.renderActions.bind(this);
   }
 
   componentWillUnmount() {
@@ -26,6 +26,24 @@ class ResourceList extends Component {
 
   onResourceModalClose() {
     this.setState({ isVisible: false });
+  }
+
+  handleRowClick({ id }) {
+    this.props.fetchResourceData(id);
+  }
+
+  renderActions() {
+    if (this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(15)) {
+      return [{
+        icon: 'add',
+        iconProps: { style: { color: '#1890ff' } },
+        tooltip: 'Add Resource',
+        isFreeAction: true,
+        onClick: this.onResourceModalOpen
+      }];
+    } else {
+      return null;
+    }
   }
 
   render() {
@@ -43,21 +61,12 @@ class ResourceList extends Component {
       <Row className={styles.Row} gutter={24}>
         <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
           <ResourceTable
-            actions={this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(15)
-              ? [{
-                icon: 'add',
-                iconProps: { style: { color: '#1890ff' } },
-                tooltip: 'Add Resource',
-                isFreeAction: true,
-                onClick: this.onResourceModalOpen
-              }]
-              : null
-            }
+            actions={this.renderActions()}
             height='74vh'
             isVisible={this.state.isVisible}
             onResourceModalOpen={this.onResourceModalOpen}
             onResourceModalClose={this.onResourceModalClose}
-            onRowClick={data => this.props.fetchResourceData(data.id)}
+            onRowClick={this.handleRowClick}
           />
         </Col>
         <Col className={`${styles.Col} ${styles.ResourceDetailCard}`} xl={8} lg={8} md={8} sm={12} xs={24}>

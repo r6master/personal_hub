@@ -7,8 +7,22 @@ import { fetchGuideData, resetGuideData } from '../../actions';
 import styles from './GuideList.module.css';
 
 class GuideList extends Component {
+  constructor(props) {
+    super(props);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleViewClick = this.handleViewClick.bind(this);
+  }
+
   componentWillUnmount() {
     this.props.resetGuideData();
+  }
+
+  handleRowClick({ id }) {
+    this.props.fetchGuideData(id);
+  }
+
+  handleViewClick() {
+    this.props.history.push(`/guide/view/${this.props.guide.data.id}`)
   }
 
   render() {
@@ -28,12 +42,12 @@ class GuideList extends Component {
           <div className={styles.TableContainer}>
             <GuideTable
               canDblClick
-              onRowClick={data => this.props.fetchGuideData(data.id)}
+              onRowClick={this.handleRowClick}
             />
           </div>
         </Col>
         <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
-          <GuideDetailCard onViewClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)} />
+          <GuideDetailCard onViewClick={this.handleViewClick} />
         </Col>
       </Row>
     );

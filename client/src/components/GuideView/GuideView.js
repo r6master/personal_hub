@@ -24,6 +24,8 @@ import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './GuideView.module.css';
 
+const defaultSelectedKeys = ['summary'];
+
 class GuideView extends Component {
   constructor(props) {
     super(props);
@@ -35,6 +37,9 @@ class GuideView extends Component {
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
+    this.handleMenuChange = this.handleMenuChange.bind(this);
+    this.handleModifyCancel = this.handleModifyCancel.bind(this);
+    this.handleBackToList = this.handleBackToList.bind(this);
   }
 
   async componentDidMount() {
@@ -209,6 +214,20 @@ class GuideView extends Component {
     );
   }
 
+  handleMenuChange(e) {
+    this.setState({ selectedMenu: e.key });
+  }
+
+  handleModifyCancel() {
+    this.props.cancelModifyGuide();
+    this.props.fetchGuideData(this.props.match.params.id);
+    this.props.form.resetFields();
+  }
+
+  handleBackToList() {
+    this.props.history.push('/guide/list');
+  }
+
   render() {
     const { is_system_admin, permissions } = this.props.current_user.data;
     if (this.state.isFetching) {
@@ -225,7 +244,7 @@ class GuideView extends Component {
             <Button
               type='primary'
               icon='arrow-left'
-              onClick={() => this.props.history.push('/guide/list')}
+              onClick={this.handleBackToList}
             >
               Back to List
             </Button>
@@ -239,9 +258,9 @@ class GuideView extends Component {
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}
-            defaultSelectedKeys={['summary']}
+            defaultSelectedKeys={defaultSelectedKeys}
             mode='horizontal'
-            onClick={e => this.setState({ selectedMenu: e.key })}
+            onClick={this.handleMenuChange}
           >
             <Menu.Item key='summary'>Summary</Menu.Item>
             {this.props.guide.data.type === 'PROCEDURE' && this.props.guide.data.steps.length > 0 && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
@@ -268,11 +287,7 @@ class GuideView extends Component {
               </Button>
               <Button
                 icon='close'
-                onClick={() => {
-                  this.props.cancelModifyGuide();
-                  this.props.fetchGuideData(this.props.match.params.id);
-                  this.props.form.resetFields();
-                }}
+                onClick={this.handleModifyCancel}
               >
                 Cancel
               </Button>

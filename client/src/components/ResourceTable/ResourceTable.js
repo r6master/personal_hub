@@ -65,6 +65,12 @@ class ResourceTable extends Component {
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onRowSelect = this.onRowSelect.bind(this);
     this.onTabChange = this.onTabChange.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.localization = {
+      body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+      toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
+    };
   }
 
   componentDidMount() {
@@ -73,9 +79,7 @@ class ResourceTable extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (Object.entries(prevProps.resource.data).length > 0 && Object.entries(this.props.resource.data).length === 0) {
-      this.onRowSelect(null);
-    }
+    if (Object.entries(prevProps.resource.data).length > 0 && Object.entries(this.props.resource.data).length === 0) this.onRowSelect(null);
   }
 
   onRowSelect(index) {
@@ -149,6 +153,20 @@ class ResourceTable extends Component {
     });
   }
 
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
+      borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
+    };
+  }
+
+  handleRowClick(_e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      this.onRowSelect(data.tableData.id);
+      this.props.onRowClick(data);
+    }
+  }
+
   resourceFormRef = formRef => this.formRef = formRef;
 
   render() {
@@ -170,10 +188,7 @@ class ResourceTable extends Component {
             columns={columns}
             data={this.props.resources.data}
             isLoading={this.props.resources.is_fetching}
-            localization={{
-              body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-              toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
-            }}
+            localization={this.localization}
             options={{
               draggable: false,
               headerStyle: style.header,
@@ -181,20 +196,12 @@ class ResourceTable extends Component {
               minBodyHeight: this.props.height ? this.props.height : '60vh',
               pageSize: 10,
               paginationType: 'normal',
-              rowStyle: rowData => ({
-                backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
-                borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
-              }),
+              rowStyle: this.handleRowStyle,
               search: true,
               searchFieldAlignment: 'left',
               showTitle: false
             }}
-            onRowClick={(_e, data) => {
-              if (this.state.selectedRow !== data.tableData.id) {
-                this.onRowSelect(data.tableData.id);
-                this.props.onRowClick(data);
-              }
-            }}
+            onRowClick={this.handleRowClick}
             style={style.table}
           />
         </div>

@@ -26,14 +26,17 @@ const { TextArea } = Input;
 class TaskDetail extends Component {
   constructor(props) {
     super(props);
-    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
-    this.onSetPreviewType = this.onSetPreviewType.bind(this);
-    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
     this.state = {
       previewModalVisible: false,
       previewType: null,
       previewUrl: null
     };
+    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
+    this.onSetPreviewType = this.onSetPreviewType.bind(this);
+    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
+    this.handleTaskClick = this.handleTaskClick.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleMandatoryChange = this.handleMandatoryChange.bind(this);
     this.taskRef = createRef();
   }
 
@@ -61,6 +64,20 @@ class TaskDetail extends Component {
 
   onSetPreviewUrl(url) {
     this.setState({ previewUrl: url });
+  }
+
+  handleTaskClick(e) {
+    e.stopPropagation();
+    this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
+    this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
+  }
+
+  handleInputChange(e) {
+    this.props.changeTaskInput(e.target.name, e.target.value, this.props.taskSequence, this.props.stepSequence);
+  }
+
+  handleMandatoryChange() {
+    this.props.changeTaskInput('is_mandatory', false, this.props.taskSequence, this.props.stepSequence);
   }
 
   renderAttaches(data) {
@@ -293,18 +310,15 @@ class TaskDetail extends Component {
               ? styles.ActiveTaskDetail
               : ''}
           `}
-          onClick={e => {
-            e.stopPropagation();
-            this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
-            this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
-          }}
+          onClick={this.handleTaskClick}
         >
           <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
             <Input
               className={styles.Input}
               disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-              onChange={e => this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+              name='title'
+              onChange={this.handleInputChange}
               value={this.props.title}
             />
           </Form.Item>
@@ -313,7 +327,8 @@ class TaskDetail extends Component {
               autoSize
               className={styles.Input}
               disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-              onChange={e => this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+              name='description'
+              onChange={this.handleInputChange}
               value={this.props.description}
             />
           </Form.Item>
@@ -331,7 +346,7 @@ class TaskDetail extends Component {
                   shape='circle'
                   size='small'
                   type='danger'
-                  onClick={() => this.props.changeTaskInput('is_mandatory', false, this.props.taskSequence, this.props.stepSequence)}
+                  onClick={this.handleMandatoryChange}
                 />
               )}
             </Form.Item>

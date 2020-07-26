@@ -15,10 +15,16 @@ import styles from './UserAssign.module.css';
 
 const { Option } = Select;
 
+const localization = {
+  body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+  header: { actions: '' }
+};
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
 };
+const okButtonProps = { icon: 'delete', type: 'danger' };
+const cancelButtonProps = { icon: 'close' };
 
 class UserAssign extends Component {
   constructor(props) {
@@ -83,6 +89,27 @@ class UserAssign extends Component {
     return this.props.company_roles.data.map(({ id, name }) => <Option value={id} key={name}>{name}</Option>);
   }
 
+  renderActions() {
+    return [
+      {
+        icon: 'delete',
+        iconProps: { color: 'error' },
+        tooltip: 'Remove User',
+        onClick: (_e, data) => {
+          this.handleDeleteModalOpen();
+          this.setState({ userGroupToDelete: data });
+        }
+      },
+      {
+        icon: 'add',
+        iconProps: { style: { color: '#1890ff' } },
+        tooltip: 'Add User',
+        isFreeAction: true,
+        onClick: this.handleAddModalOpen
+      }
+    ];
+  }
+
   render() {
     const { selected_group_level_item } = this.props.group_level;
     const columns = [
@@ -123,31 +150,11 @@ class UserAssign extends Component {
         <GroupLevelDropdownWrapper>
           {selected_group_level_item.id && (
             <MaterialTable
-              actions={[
-                {
-                  icon: 'delete',
-                  iconProps: { color: 'error' },
-                  tooltip: 'Remove User',
-                  onClick: (_e, data) => {
-                    this.handleDeleteModalOpen();
-                    this.setState({ userGroupToDelete: data });
-                  }
-                },
-                {
-                  icon: 'add',
-                  iconProps: { style: { color: '#1890ff' } },
-                  tooltip: 'Add User',
-                  isFreeAction: true,
-                  onClick: this.handleAddModalOpen
-                }
-              ]}
+              actions={this.renderActions()}
               columns={columns}
               data={this.props.user_group_role.data}
               isLoading={this.props.user_group_role.is_fetching}
-              localization={{
-                body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-                header: { actions: '' }
-              }}
+              localization={localization}
               options={{
                 actionsColumnIndex: -1,
                 draggable: false,
@@ -167,10 +174,10 @@ class UserAssign extends Component {
         <Modal
           onOk={this.handleDeleteModalOk}
           onCancel={this.handleDeleteModalCancel}
-          okButtonProps={{ icon: 'delete', type: 'danger' }}
+          okButtonProps={okButtonProps}
           okText='Yes'
           cancelText='No'
-          cancelButtonProps={{ icon: 'close' }}
+          cancelButtonProps={cancelButtonProps}
           title='Remove User'
           visible={this.state.isDeleteModalVisible}
         >

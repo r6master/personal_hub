@@ -15,7 +15,6 @@ const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
 };
-
 const columns = [
   {
     title: 'NAME',
@@ -27,6 +26,12 @@ const columns = [
     searchable: false
   }
 ];
+const localization = {
+  body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+  header: { actions: '' }
+};
+const okButtonProps = { icon: 'delete', type: 'danger' };
+const cancelButtonProps = { icon: 'close' };
 
 class UserList extends Component {
   constructor(props) {
@@ -69,30 +74,29 @@ class UserList extends Component {
     this.setState({ isVisible: false });
   }
 
+  renderActions() {
+    return [{
+      icon: 'delete',
+      iconProps: { color: 'error' },
+      tooltip: 'Remove User',
+      onClick: (_e, data) => {
+        this.handleModalOpen();
+        this.setState({ userToDelete: data });
+      }
+    }];
+  }
+
   render() {
     return (
       <>
         <CompanyFilter fetching={this.props.users.is_fetching} />
         <div className={styles.TableContainer}>
           <MaterialTable
-            actions={[
-              {
-                icon: 'delete',
-                iconProps: { color: 'error' },
-                tooltip: 'Remove User',
-                onClick: (_e, data) => {
-                  this.handleModalOpen();
-                  this.setState({ userToDelete: data });
-                }
-              }
-            ]}
+            actions={this.renderActions()}
             columns={columns}
             data={this.props.users.data}
             isLoading={this.props.users.is_fetching}
-            localization={{
-              body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-              header: { actions: '' }
-            }}
+            localization={localization}
             options={{
               actionsColumnIndex: -1,
               draggable: false,
@@ -112,10 +116,10 @@ class UserList extends Component {
           title='Remove User'
           onOk={this.handleModalOk}
           onCancel={this.handleModalCancel}
-          okButtonProps={{ icon: 'delete', type: 'danger' }}
+          okButtonProps={okButtonProps}
           okText='Yes'
           cancelText='No'
-          cancelButtonProps={{ icon: 'close' }}
+          cancelButtonProps={cancelButtonProps}
           visible={this.state.isVisible}
         >
           <p>The following user will be removed from the company:</p>

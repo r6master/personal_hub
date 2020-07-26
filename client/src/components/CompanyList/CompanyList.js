@@ -37,11 +37,11 @@ const columns = [
 class CompanyList extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      addModalVisible: false
-    };
+    this.state = { addModalVisible: false };
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
     this.handleAddModalOk = this.handleAddModalOk.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.renderActions = this.renderActions.bind(this);
   }
 
   componentDidMount() {
@@ -58,6 +58,24 @@ class CompanyList extends Component {
     this.setState({ addModalVisible: false });
   }
 
+  handleRowClick({ id }) {
+    this.props.fetchCompanyData(id);
+  }
+
+  renderActions() {
+    if (this.props.current_user.data.is_system_admin) {
+      return [{
+        icon: 'add',
+        iconProps: { style: { color: '#1890ff' } },
+        tooltip: 'Add Company',
+        isFreeAction: true,
+        onClick: () => this.setState({ addModalVisible: true })
+      }];
+    } else {
+      return null;
+    }
+  }
+
   render() {
     const { is_system_admin } = this.props.current_user.data;
 
@@ -67,23 +85,12 @@ class CompanyList extends Component {
           <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
             <div className={styles.TableContainer}>
               <DataTable
-                actions={is_system_admin
-                  ? [
-                    {
-                      icon: 'add',
-                      iconProps: { style: { color: '#1890ff' } },
-                      tooltip: 'Add Company',
-                      isFreeAction: true,
-                      onClick: () => this.setState({ addModalVisible: true })
-                    }
-                  ]
-                  : null
-                }
+                actions={this.renderActions()}
                 columns={columns}
                 data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
                 height='80vh'
                 isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}
-                onRowClick={data => this.props.fetchCompanyData(data.id)}
+                onRowClick={this.handleRowClick}
               />
             </div>
           </Col>

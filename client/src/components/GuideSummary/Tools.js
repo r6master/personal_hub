@@ -8,8 +8,37 @@ import styles from './GuideSummary.module.css';
 const { OptGroup, Option } = Select;
 
 class Tools extends Component {
+  constructor(props) {
+    super(props);
+    this.handleSelectFilter = this.handleSelectFilter.bind(this);
+    this.handleOnSelect = this.handleOnSelect.bind(this);
+    this.handleAddTool = this.handleAddTool.bind(this);
+  }
+
   componentDidMount() {
     this.props.fetchTools();
+  }
+
+  handleSelectFilter(value, option) {
+    return option.key.toLowerCase().includes(value);
+  }
+
+  handleOnSelect(value, option) {
+    this.props.selectTools({
+      id: value,
+      title: option.key,
+      type: option.props.tooltype,
+      url: option.props.url
+    });
+  }
+
+  handleAddTool() {
+    this.props.selectTools({
+      id: null,
+      title: '',
+      type: 'etc',
+      url: 'image/etc/etc.png'
+    });
   }
 
   renderTools() {
@@ -66,18 +95,11 @@ class Tools extends Component {
               showSearch
               className={styles.Input}
               disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-              filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+              filterOption={this.handleSelectFilter}
               notFoundContent={null}
               placeholder='Search for a tool'
               showArrow={false}
-              onSelect={(value, option) => {
-                this.props.selectTools({
-                  id: value,
-                  title: option.key,
-                  type: option.props.tooltype,
-                  url: option.props.url
-                });
-              }}
+              onSelect={this.handleOnSelect}
             >
               {this.renderTools()}
             </Select>
@@ -89,12 +111,7 @@ class Tools extends Component {
                 shape='circle'
                 size='small'
                 type='primary'
-                onClick={() => this.props.selectTools({
-                  id: null,
-                  title: '',
-                  type: 'etc',
-                  url: 'image/etc/etc.png'
-                })}
+                onClick={this.handleAddTool}
               />
             )}
           </div>

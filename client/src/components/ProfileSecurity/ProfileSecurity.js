@@ -13,6 +13,7 @@ class ProfileSecurity extends Component {
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handlePasswordValidation = this.handlePasswordValidation.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
   }
 
   handleFormSubmit(e) {
@@ -41,6 +42,10 @@ class ProfileSecurity extends Component {
     }
   }
 
+  handleInputChange() {
+    this.setState({ isIncorrect: false });
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
@@ -56,7 +61,7 @@ class ProfileSecurity extends Component {
               autoComplete='off'
               className={styles.Input}
               type='password'
-              onChange={() => this.setState({ isIncorrect: false })}
+              onChange={this.handleInputChange}
             />
           )}
         </Form.Item>

@@ -24,6 +24,8 @@ const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { margin: '1em 0' }
 };
+const okButtonProps = { icon: 'delete', type: 'danger' };
+const cancelButtonProps = { icon: 'close' };
 
 class PermissionList extends Component {
   constructor(props) {
@@ -43,6 +45,7 @@ class PermissionList extends Component {
     this.handleDeleteModalClose = this.handleDeleteModalClose.bind(this);
     this.handleAddRoleFormSubmit = this.handleAddRoleFormSubmit.bind(this);
     this.handlePermissionSave = this.handlePermissionSave.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
   }
 
   componentDidMount() {
@@ -108,6 +111,13 @@ class PermissionList extends Component {
         this.setState({ isSubmitting: false, isAddModalVisible: false, isChanged: false });
       }
     });
+  }
+
+  handleModalOk() {
+    this.props.deleteCompanyRole(this.state.deletingRoleId);
+    this.handleDeleteModalClose();
+    message.info(`${this.state.deletingRoleName} has been removed successfully`);
+    this.setState({ deletingRoleId: null, deletingRoleName: null });
   }
 
   async handlePermissionSave() {
@@ -243,14 +253,9 @@ class PermissionList extends Component {
           title='Delete Role'
           okText='Yes'
           onCancel={this.handleDeleteModalClose}
-          onOk={() => {
-            this.props.deleteCompanyRole(this.state.deletingRoleId);
-            this.handleDeleteModalClose();
-            message.info(`${this.state.deletingRoleName} has been removed successfully`);
-            this.setState({ deletingRoleId: null, deletingRoleName: null });
-          }}
-          okButtonProps={{ icon: 'delete', type: 'danger' }}
-          cancelButtonProps={{ icon: 'close' }}
+          onOk={this.handleModalOk}
+          okButtonProps={okButtonProps}
+          cancelButtonProps={cancelButtonProps}
           visible={this.state.isDeleteModalVisible}
         >
           <p>The following role will be deleted:</p>

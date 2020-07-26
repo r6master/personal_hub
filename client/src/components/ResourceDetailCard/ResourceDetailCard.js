@@ -31,6 +31,8 @@ class ResourceDetailCard extends Component {
     this.handleOnCancel = this.handleOnCancel.bind(this);
     this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(this);
     this.onResourceGroupChange = this.onResourceGroupChange.bind(this);
+    this.handleSelectChange = this.handleSelectChange.bind(this);
+    this.handleModalView = this.handleModalView.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -85,6 +87,16 @@ class ResourceDetailCard extends Component {
 
   handleOnCancel() {
     this.setState({ deleteContentModalVisible: false });
+  }
+
+  handleSelectChange(value) {
+    this.setState({ selectedPrivacyLevel: value });
+    if (value === 3) this.props.fetchResourceGroup(this.props.resource.data.id);
+    else this.props.resetResourceGroup();
+  }
+
+  handleModalView() {
+    this.setState({ isResourceGroupModalVisible: true });
   }
 
   onResourceGroupModalCancel() {
@@ -174,11 +186,7 @@ class ResourceDetailCard extends Component {
               <Select
                 className={styles.Input}
                 disabled={!this.state.isModifying}
-                onChange={value => {
-                  this.setState({ selectedPrivacyLevel: value });
-                  if (value === 3) this.props.fetchResourceGroup(this.props.resource.data.id);
-                  else this.props.resetResourceGroup();
-                }}
+                onChange={this.handleSelectChange}
               >
                 <Option key='PUBLIC' value={1}>PUBLIC</Option>
                 <Option key='COMPANY' value={2}>COMPANY</Option>
@@ -192,7 +200,7 @@ class ResourceDetailCard extends Component {
                 icon='more'
                 shape='circle'
                 size='small'
-                onClick={() => this.setState({ isResourceGroupModalVisible: true })}
+                onClick={this.handleModalView}
               />
             )}
           </Form.Item>

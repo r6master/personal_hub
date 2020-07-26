@@ -19,6 +19,13 @@ class FileUploader extends Component {
       resourceListModalVisible: false
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
+    this.onGuideListModalOpen = this.onGuideListModalOpen.bind(this);
+    this.onGuideListModalCancel = this.onGuideListModalCancel.bind(this);
+    this.onResourceListModalOpen = this.onResourceListModalOpen.bind(this);
+    this.onResourceListModalCancel = this.onResourceListModalCancel.bind(this);
+    this.handlePreview = this.handlePreview.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleGuideAttach = this.handleGuideAttach.bind(this);
   }
 
   onPreviewModalCancel() {
@@ -41,6 +48,19 @@ class FileUploader extends Component {
     this.setState({ resourceListModalVisible: false });
   }
 
+  handlePreview({ originFileObj, type }) {
+    this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl });
+  }
+
+  handleRowClick(data) {
+    this.props.onServerAttach(data);
+    this.onResourceListModalCancel();
+  }
+
+  handleGuideAttach(data) {
+    this.props.onGuideAttach(data);
+  }
+
   render() {
     return (
       <>
@@ -57,15 +77,15 @@ class FileUploader extends Component {
               className={this.props.className}
               listType='picture'
               onChange={this.props.onLocalAttach}
-              onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
+              onPreview={this.handlePreview}
               onRemove={this.props.onRemove}
               showUploadList={false}
             >
               From Local
             </Upload>
           </Option>
-          <Option value='2' onClick={() => this.onResourceListModalOpen()}>From Server</Option>
-          {this.props.className && <Option value='3' onClick={() => this.onGuideListModalOpen()}>Attach Guide</Option>}
+          <Option value='2' onClick={this.onResourceListModalOpen}>From Server</Option>
+          {this.props.className && <Option value='3' onClick={this.onGuideListModalOpen}>Attach Guide</Option>}
         </Select>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
@@ -77,23 +97,18 @@ class FileUploader extends Component {
           centered
           destroyOnClose
           footer={null}
-          onCancel={() => this.onResourceListModalCancel()}
+          onCancel={this.onResourceListModalCancel}
           visible={this.state.resourceListModalVisible}
           width='60%'
         >
-          <ResourceTable
-            onRowClick={data => {
-              this.props.onServerAttach(data);
-              this.onResourceListModalCancel();
-            }}
-          />
+          <ResourceTable onRowClick={this.handleRowClick} />
         </Modal>
         {this.state.guideListModalVisible && (
           <AttachGuideModal
             visible={this.state.guideListModalVisible}
             width='60%'
-            onCancel={() => this.setState({ guideListModalVisible: false })}
-            onRowClick={data => this.props.onGuideAttach(data)}
+            onCancel={this.onGuideListModalCancel}
+            onRowClick={this.handleGuideAttach}
           />
         )}
       </>
