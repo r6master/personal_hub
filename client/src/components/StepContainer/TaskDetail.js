@@ -49,7 +49,7 @@ class TaskDetail extends Component {
   }
 
   onScrollToTask() {
-    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) {
+    if (this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) {
       this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }
@@ -133,6 +133,7 @@ class TaskDetail extends Component {
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
+          taskType={this.props.taskType}
           title={title}
         />
       </div>
@@ -155,6 +156,7 @@ class TaskDetail extends Component {
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
+          taskType={this.props.taskType}
           title={title}
         />
       </div>
@@ -204,7 +206,8 @@ class TaskDetail extends Component {
           e.stopPropagation();
           this.props.addTask(this.props.stepSequence, this.props.taskSequence);
           this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
-          this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+          this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+          this.onScrollToTask();
         },
       },
       {

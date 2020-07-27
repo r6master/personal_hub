@@ -25,6 +25,10 @@ class ActionItem extends Component {
   }
 
   renderActionBtn() {
+    if (this.props.taskType === 'CHECK' || this.props.taskType === 'RADIO') {
+      return null;
+    }
+
     return (
       <img
         alt='icon'
