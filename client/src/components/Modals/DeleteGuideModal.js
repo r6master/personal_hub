@@ -6,12 +6,30 @@ import { fetchGuideList } from '../../actions';
 import { fetchToken } from '../../utils/token';
 
 class DeleteGuideModal extends Component {
-  state = {
-    isDeleting: false
-  };
+  constructor(props) {
+    super(props);
+    this.state = { isDeleting: false };
+    this.handleModalOk = this.handleModalOk.bind(this);
+  }
+
+  async handleModalOk() {
+    const { fetchGuideList, guide: { data }, onOk, onCancel } = this.props;
+    try {
+      this.setState({ isDeleting: true });
+      await axios.delete('/api/guide', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
+      this.setState({ isDeleting: false });
+      onOk();
+      fetchGuideList();
+      message.info('Guide has been deleted successfully');
+    } catch (err) {
+      this.setState({ isDeleting: false });
+      onCancel();
+      message.error('Unexpected error! Guide could not be deleted');
+    }
+  }
 
   render() {
-    const { fetchGuideList, guide: { data }, visible, onOk, onCancel } = this.props;
+    const { guide: { data }, visible, onCancel } = this.props;
 
     if (data) {
       return (
@@ -24,20 +42,7 @@ class DeleteGuideModal extends Component {
           cancelText='No'
           cancelButtonProps={{ icon: 'close' }}
           visible={visible}
-          onOk={async () => {
-            try {
-              this.setState({ isDeleting: true });
-              await axios.delete('/api/guide', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
-              this.setState({ isDeleting: false });
-              onOk();
-              fetchGuideList();
-              message.info('Guide has been deleted successfully');
-            } catch (err) {
-              this.setState({ isDeleting: false });
-              onCancel();
-              message.error('Unexpected error! Guide could not be deleted');
-            }
-          }}
+          onOk={this.handleModalOk}
           onCancel={onCancel}
         >
           <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this guide? This action is irreversible</p>

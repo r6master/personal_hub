@@ -23,9 +23,21 @@ const columns = [
 class AssignGuideGroupModal extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      isModifying: false
-    };
+    this.state = { isModifying: false };
+    this.handleModalCancel = this.handleModalCancel.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+  }
+
+  handleModalCancel() {
+    this.props.onCancel();
+    if (this.props.guide_mode === 'CREATE') this.props.resetGuideGroup();
+    if (this.state.isModifying) this.props.fetchGuideGroup(this.props.guide_id);
+    this.setState({ isModifying: false });
+  }
+
+  handleModalOk() {
+    if (this.props.guide_group.data.length > 0) this.props.onCancel();
+    else message.error('You must select at least one group for this guide');
   }
 
   renderGroupsTable() {
@@ -60,16 +72,8 @@ class AssignGuideGroupModal extends Component {
         closable={false}
         title='Assign Group'
         visible={this.props.visible}
-        onCancel={() => {
-          this.props.onCancel();
-          if (this.props.guide_mode === 'CREATE') this.props.resetGuideGroup();
-          if (this.state.isModifying) this.props.fetchGuideGroup(this.props.guide_id);
-          this.setState({ isModifying: false });
-        }}
-        onOk={() => {
-          if (this.props.guide_group.data.length > 0) this.props.onCancel();
-          else message.error('You must select at least one group for this guide');
-        }}
+        onCancel={this.handleModalCancel}
+        onOk={this.handleModalOk}
         okButtonProps={{ disabled: !this.state.isModifying, icon: 'check' }}
         cancelText='Cancel'
         cancelButtonProps={{ icon: 'close' }}

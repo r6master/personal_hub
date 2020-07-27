@@ -3,6 +3,20 @@ import axios from 'axios';
 import { Button, Icon, Modal, notification } from 'antd';
 
 class EmailVerificationModal extends Component {
+  constructor(props) {
+    super(props);
+    this.handleClick = this.handleClick.bind(this);
+  }
+
+  async handleClick() {
+    await axios.post('/api/request_verification', { email: this.props.unVerifiedEmail, first_name: this.props.unVerifiedUser });
+    this.props.onCancel();
+    return notification.info({
+      message: 'Verification email has been sent to your email',
+      description: 'Please check your inbox'
+    });
+  }
+
   render() {
     return (
       <Modal
@@ -17,14 +31,7 @@ class EmailVerificationModal extends Component {
         {this.props.isFromLogin && (
           <Button
             type='primary'
-            onClick={async () => {
-              await axios.post('/api/request_verification', { email: this.props.unVerifiedEmail, first_name: this.props.unVerifiedUser });
-              this.props.onCancel();
-              return notification.info({
-                message: 'Verification email has been sent to your email',
-                description: 'Please check your inbox'
-              });
-            }}
+            onClick={this.handleClick}
           >
             Resend verification
           </Button>

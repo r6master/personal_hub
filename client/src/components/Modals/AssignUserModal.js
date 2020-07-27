@@ -13,6 +13,7 @@ class AssignUserModal extends Component {
       email: ''
     };
     this.handleAddUser = this.handleAddUser.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
   }
 
   async handleAddUser() {
@@ -33,6 +34,10 @@ class AssignUserModal extends Component {
     }
   }
 
+  handleInputChange(e) {
+    this.setState({ email: e.target.value });
+  }
+
   render() {
     return (
       <Modal
@@ -49,7 +54,7 @@ class AssignUserModal extends Component {
             autoFocus
             className={styles.AddUserInput}
             placeholder='Enter email'
-            onChange={e => this.setState({ email: e.target.value })}
+            onChange={this.handleInputChange}
             value={this.state.email}
           />
           <Button

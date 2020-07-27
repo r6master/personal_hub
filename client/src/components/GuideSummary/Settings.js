@@ -100,12 +100,10 @@ class Settings extends Component {
           )}
         </Form.Item>
         {this.renderGuideGroupList()}
-        {this.state.isGuideGroupModalVisible && (
-          <AssignGuideGroupModal
-            visible={this.state.isGuideGroupModalVisible}
-            onCancel={this.onGuideGroupModalCancel}
-          />
-        )}
+        <AssignGuideGroupModal
+          visible={this.state.isGuideGroupModalVisible}
+          onCancel={this.onGuideGroupModalCancel}
+        />
       </Card>
     );
   }

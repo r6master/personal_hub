@@ -6,12 +6,29 @@ import { fetchToken } from '../../utils/token';
 import styles from './Modals.module.css';
 
 class DeleteGroupModal extends Component {
-  state = {
-    isDeleting: false
-  };
+  constructor(props) {
+    super(props);
+    this.state = { isDeleting: false };
+    this.handleModalOk = this.handleModalOk.bind(this);
+  }
+
+  async handleModalOk() {
+    const { level, id } = this.props.group_level.selected_group_level_item;
+    this.setState({ isDeleting: true });
+    try {
+      await axios.delete('/api/group_level', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, level } });
+      this.setState({ isDeleting: false });
+      this.props.onDeleteSuccess();
+      message.info('Group level item has been deleted successfully!');
+    } catch (err) {
+      this.setState({ isDeleting: false });
+      this.props.onCancel();
+      message.error('Unexpected error. Group level item cannot be deleted.');
+    }
+  }
 
   render() {
-    const { level, name, id } = this.props.group_level.selected_group_level_item;
+    const { level, name } = this.props.group_level.selected_group_level_item;
     const childrenData = this.props.group_level[`level_${level + 1}_data`] || [];
     const parentData = this.props.group_level[`level_${level - 1}_data`]
       ? this.props.group_level[`level_${level - 1}_data`].filter(({ id }) => id === this.props.group_level.selected_group_level_item.parent_id)
@@ -23,19 +40,7 @@ class DeleteGroupModal extends Component {
         closable={false}
         title='Delete Item'
         visible={this.props.visible}
-        onOk={async () => {
-          this.setState({ isDeleting: true });
-          try {
-            await axios.delete('/api/group_level', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, level } });
-            this.setState({ isDeleting: false });
-            this.props.onDeleteSuccess();
-            message.info('Group level item has been deleted successfully!');
-          } catch (err) {
-            this.setState({ isDeleting: false });
-            this.props.onCancel();
-            message.error('Unexpected error. Group level item cannot be deleted.');
-          }
-        }}
+        onOk={this.handleModalOk}
         onCancel={this.props.onCancel}
         okText='Yes'
         okButtonProps={{ type: 'danger', icon: 'delete', loading: this.state.isDeleting }}

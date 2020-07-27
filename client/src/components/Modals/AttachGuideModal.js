@@ -33,6 +33,8 @@ class AttachGuideModal extends Component {
       selectedStepSequence: null,
       steps: []
     };
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
   }
 
   async componentDidMount() {
@@ -43,6 +45,19 @@ class AttachGuideModal extends Component {
     this.setState({ isFetching: true });
     const request = await axios.get(`/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id={${group_id}}`, authorizeRequest());
     this.setState({ data: request.data, isFetching: false });
+  }
+
+  async handleRowClick(data) {
+    const request = await axios.get(`/api/steps?guide_id=${data.id}`, authorizeRequest());
+    this.setState({
+      selectedGuide: data,
+      steps: request.data
+    });
+  }
+
+  handleModalOk() {
+    this.props.onRowClick({ ...this.state.selectedGuide, step_index: this.state.selectedStepSequence });
+    this.props.onCancel();
   }
 
   renderSteps() {
@@ -62,10 +77,7 @@ class AttachGuideModal extends Component {
       <Modal
         destroyOnClose
         onCancel={this.props.onCancel}
-        onOk={() => {
-          this.props.onRowClick({ ...this.state.selectedGuide, step_index: this.state.selectedStepSequence });
-          this.props.onCancel();
-        }}
+        onOk={this.handleModalOk}
         okButtonProps={{ disabled: this.state.selectedGuide ? false : true }}
         visible={this.props.visible}
         width={this.props.width}
@@ -74,13 +86,7 @@ class AttachGuideModal extends Component {
           columns={columns}
           data={this.state.data}
           height='30vh'
-          onRowClick={async data => {
-            const request = await axios.get(`/api/steps?guide_id=${data.id}`, authorizeRequest());
-            this.setState({
-              selectedGuide: data,
-              steps: request.data
-            });
-          }}
+          onRowClick={this.handleRowClick}
         />
         {this.state.selectedGuide && (
           <>

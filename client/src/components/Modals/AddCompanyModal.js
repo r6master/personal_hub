@@ -28,6 +28,8 @@ class AddCompanyModal extends Component {
     this.handleModalOk = this.handleModalOk.bind(this);
     this.handlePreviewClick = this.handlePreviewClick.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
+    this.handleOnSelect = this.handleOnSelect.bind(this);
+    this.handleSelectFilter = this.handleSelectFilter.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -104,6 +106,14 @@ class AddCompanyModal extends Component {
     this.setState({ attach });
   }
 
+  handleOnSelect(id) {
+    this.setState({ selectedRoleCompany: id });
+  }
+
+  handleSelectFilter(value, option) {
+    return option.key.toLowerCase().includes(value);
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
@@ -165,10 +175,10 @@ class AddCompanyModal extends Component {
               showArrow
               showSearch
               className={styles.AddCompanyInput}
-              filterOption={(value, option) => option.key.toLowerCase().includes(value)}
+              filterOption={this.handleSelectFilter}
               notFoundContent={null}
               placeholder='Copy from'
-              onSelect={id => this.setState({ selectedRoleCompany: id })}
+              onSelect={this.handleOnSelect}
             >
               <Option value={null}>None</Option>
               {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}

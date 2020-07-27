@@ -23,9 +23,21 @@ const columns = [
 class AssignResourceGroupModal extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      isModifying: false
-    };
+    this.state = { isModifying: false };
+    this.handleModalCancel = this.handleModalCancel.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+  }
+
+  handleModalCancel() {
+    this.props.onCancel();
+    if (this.props.isAddingResource) this.props.resetResourceGroup()
+    if (this.state.isModifying) this.props.fetchResourceGroup(this.props.resource_id);
+    this.setState({ isModifying: false });
+  }
+
+  handleModalOk() {
+    if (this.props.resource_group.data.length > 0) this.props.onCancel();
+    else message.error('You must select at least one group for this resource');
   }
 
   renderGroupsTable() {
@@ -61,16 +73,8 @@ class AssignResourceGroupModal extends Component {
         closable={false}
         title='Assign Group'
         visible={this.props.visible}
-        onCancel={() => {
-          this.props.onCancel();
-          if (this.props.isAddingResource) this.props.resetResourceGroup()
-          if (this.state.isModifying) this.props.fetchResourceGroup(this.props.resource_id);
-          this.setState({ isModifying: false });
-        }}
-        onOk={() => {
-          if (this.props.resource_group.data.length > 0) this.props.onCancel();
-          else message.error('You must select at least one group for this resource');
-        }}
+        onCancel={this.handleModalCancel}
+        onOk={this.handleModalOk}
         okButtonProps={{ disabled: !this.state.isModifying, icon: 'check' }}
         cancelText='Cancel'
         cancelButtonProps={{ icon: 'close' }}

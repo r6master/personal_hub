@@ -6,12 +6,31 @@ import { fetchToken } from '../../utils/token';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 
 class DeleteCompanyModal extends Component {
-  state = {
-    isDeleting: false
-  };
+  constructor(props) {
+    super(props);
+    this.state = { isDeleting: false };
+    this.handleModalOk = this.handleModalOk.bind(this);
+  }
+
+  async handleModalOk() {
+    const { company: { data }, onOk, onCancel } = this.props;
+    try {
+      this.setState({ isDeleting: true });
+      await axios.delete('/api/company', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
+      this.setState({ isDeleting: false });
+      onOk();
+      this.props.resetCompanyData();
+      this.props.fetchCompanyList(data.type);
+      message.info('Company has been deleted successfully');
+    } catch (err) {
+      this.setState({ isDeleting: false });
+      onCancel();
+      message.error('Company could not be deleted');
+    }
+  }
 
   render() {
-    const { company: { data }, visible, onOk, onCancel } = this.props;
+    const { company: { data }, visible, onCancel } = this.props;
 
     if (data) {
       return (
@@ -26,21 +45,7 @@ class DeleteCompanyModal extends Component {
             type: 'danger'
           }}
           cancelButtonProps={{ icon: 'close' }}
-          onOk={async () => {
-            try {
-              this.setState({ isDeleting: true });
-              await axios.delete('/api/company', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
-              this.setState({ isDeleting: false });
-              onOk();
-              this.props.resetCompanyData();
-              this.props.fetchCompanyList(data.type);
-              message.info('Company has been deleted successfully');
-            } catch (err) {
-              this.setState({ isDeleting: false });
-              onCancel();
-              message.error('Company could not be deleted');
-            }
-          }}
+          onOk={this.handleModalOk}
           onCancel={onCancel}
         >
           <p>The following company will be deleted:</p>
