@@ -130,7 +130,7 @@ class FileUploader extends Component {
           onCancel={this.onResourceListModalCancel}
           onOk={this.handleModalOk}
           visible={this.state.resourceListModalVisible}
-          okButtonProps={{ icon: 'plus' }}
+          okButtonProps={{ disabled: !this.state.selectedResources.length > 0, icon: 'plus' }}
           cancelButtonProps={{ icon: 'close' }}
           okText='Add'
           cancelText='Close'
