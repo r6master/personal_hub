@@ -26,33 +26,8 @@ export const fetchResourceData = id => async dispatch => {
   }
 };
 
-export const fetchFileList = type_id => async dispatch => {
-  dispatch({ type: types.FETCH_FILE_LIST_REQUEST, payload: true });
-  try {
-    const request = await axios.get(`/api/files?type_id=${type_id}`, authorizeRequest());
-    const { data } = request;
-    return dispatch({ type: types.FETCH_FILE_LIST_SUCCESS, payload: { data, type_id } });
-  } catch (err) {
-    return dispatch({ type: types.FETCH_FILE_LIST_FAIL, payload: err });
-  }
-};
-
-export const fetchFileData = (type, id) => async dispatch => {
-  dispatch({ type: types.FETCH_FILE_DATA_REQUEST, payload: true });
-  try {
-    const request = await axios.get(`/api/file?type=${type}&id=${id}`, authorizeRequest());
-    return dispatch({ type: types.FETCH_FILE_DATA_SUCCESS, payload: request.data });
-  } catch (err) {
-    return dispatch({ type: types.FETCH_FILE_DATA_FAIL, payload: err });
-  }
-};
-
 export const resetResourceData = () => ({
   type: types.RESET_RESOURCE_DATA
-});
-
-export const resetFileData = () => ({
-  type: types.RESET_FILE_DATA
 });
 
 export const fetchCurrentUserData = () => async dispatch => {
