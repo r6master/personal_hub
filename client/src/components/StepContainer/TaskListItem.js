@@ -51,7 +51,7 @@ class TaskListItem extends Component {
           className={`${styles.TaskTitleContainer} 
           ${this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
               ? styles.ActiveTaskContainer
-              : ''}`}
+              : styles.TaskContainer}`}
           size='small'
           onClick={this.handleTaskClick}
         >
