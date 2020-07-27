@@ -13,10 +13,10 @@ const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon
 class StepListItem extends Component {
   constructor(props) {
     super(props);
-    this.handleStepClick = this.handleStepClick.bind(this);
+    this.handleListClick = this.handleListClick.bind(this);
   }
 
-  handleStepClick() {
+  handleListClick() {
     this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
     this.props.selectTask(this.props.stepSequence, '', '');
     this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
@@ -67,7 +67,7 @@ class StepListItem extends Component {
           )}
           <div
             className={`${styles.StepTitleContainer} ${this.props.selectedStep === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
-            onClick={this.handleStepClick}
+            onClick={this.handleListClick}
           >
             <h3 className={this.props.selectedStep === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
           </div>

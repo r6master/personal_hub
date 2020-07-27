@@ -8,10 +8,10 @@ import styles from './StepContainer.module.css';
 class TaskListItem extends Component {
   constructor(props) {
     super(props);
-    this.handleTaskClick = this.handleTaskClick.bind(this);
+    this.handleListClick = this.handleListClick.bind(this);
   }
 
-  handleTaskClick(e) {
+  handleListClick(e) {
     e.stopPropagation();
     this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
     this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
@@ -53,7 +53,7 @@ class TaskListItem extends Component {
               ? styles.ActiveTaskContainer
               : styles.TaskContainer}`}
           size='small'
-          onClick={this.handleTaskClick}
+          onClick={this.handleListClick}
         >
           <p>
             {this.props.taskSequence}. {this.props.title} {this.props.isMandatory && (

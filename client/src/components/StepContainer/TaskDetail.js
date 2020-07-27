@@ -34,7 +34,7 @@ class TaskDetail extends Component {
     this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
     this.onSetPreviewType = this.onSetPreviewType.bind(this);
     this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
-    this.handleTaskClick = this.handleTaskClick.bind(this);
+    this.handleDetailClick = this.handleDetailClick.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleMandatoryChange = this.handleMandatoryChange.bind(this);
     this.taskRef = createRef();
@@ -49,9 +49,7 @@ class TaskDetail extends Component {
   }
 
   onScrollToTask() {
-    if (this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) {
-      this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
   }
 
   onSetPreviewModalVisibility(value) {
@@ -66,7 +64,7 @@ class TaskDetail extends Component {
     this.setState({ previewUrl: url });
   }
 
-  handleTaskClick(e) {
+  handleDetailClick(e) {
     e.stopPropagation();
     this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
     this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
@@ -313,7 +311,7 @@ class TaskDetail extends Component {
               ? styles.ActiveTaskDetail
               : ''}
           `}
-          onClick={this.handleTaskClick}
+          onClick={this.handleDetailClick}
         >
           <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
