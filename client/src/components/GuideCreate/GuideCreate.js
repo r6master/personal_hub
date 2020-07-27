@@ -59,11 +59,26 @@ class GuideCreate extends Component {
       });
     }
 
+    const empty = steps.filter(({ title }) => !title).map(({ sequence, tasks }) => ({
+      sequence,
+      taskSequence: tasks.filter(({ title }) => !title).map(({ sequence }) => sequence)
+    }));
+
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
       return notification.error({
         message: 'Guide Create Error',
-        description: 'One or more step and/or task titles are empty'
+        description: (
+          <div>
+            <h3>The following steps/tasks title are emtpy:</h3>
+            {empty.map(({ sequence, taskSequence }) => (
+              <div key={sequence}>
+                <p>Step {sequence}</p>
+                {taskSequence.length > 0 && taskSequence.map(taskSequence => <p key={taskSequence}>Step {sequence} Task {taskSequence}</p>)}
+              </div>
+            ))}
+          </div>
+        )
       });
     }
 
