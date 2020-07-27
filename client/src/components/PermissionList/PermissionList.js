@@ -131,6 +131,25 @@ class PermissionList extends Component {
     this.setState({ isChanged: false, isSaving: false });
   }
 
+  renderActions() {
+    return [{
+      icon: 'delete',
+      iconProps: { color: 'error' },
+      tooltip: 'Delete Role',
+      onClick: (_e, { role_id, role_name }) => {
+        this.setState({ deletingRoleId: role_id, deletingRoleName: role_name });
+        this.handleDeleteModalOpen();
+      }
+    },
+    {
+      icon: 'add',
+      iconProps: { style: { color: '#1890ff' } },
+      tooltip: 'Add Role',
+      isFreeAction: true,
+      onClick: this.handleAddModalOpen
+    }];
+  }
+
   renderPermissionTable() {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
@@ -156,6 +175,8 @@ class PermissionList extends Component {
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
         field: 'permissions',
+        cellStyle: { textAlign: 'center' },
+        headerStyle: { textAlign: 'center' },
         width: 180,
         filtering: false,
         sorting: false,
@@ -175,24 +196,7 @@ class PermissionList extends Component {
 
     return (
       <MaterialTable
-        actions={[
-          {
-            icon: 'delete',
-            iconProps: { color: 'error' },
-            tooltip: 'Delete Role',
-            onClick: (_e, { role_id, role_name }) => {
-              this.setState({ deletingRoleId: role_id, deletingRoleName: role_name });
-              this.handleDeleteModalOpen();
-            }
-          },
-          {
-            icon: 'add',
-            iconProps: { style: { color: '#1890ff' } },
-            tooltip: 'Add Role',
-            isFreeAction: true,
-            onClick: this.handleAddModalOpen
-          }
-        ]}
+        actions={this.renderActions()}
         columns={columns}
         data={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
         isLoading={is_fetching || this.props.permissions.is_fetching}
@@ -234,6 +238,10 @@ class PermissionList extends Component {
           destroyOnClose
           title='Add Role'
           visible={this.state.isAddModalVisible}
+          okButtonProps={{ icon: 'plus' }}
+          cancelButtonProps={{ icon: 'close' }}
+          okText='Add'
+          cancelText='Close'
           onCancel={this.handleAddModalClose}
           onOk={this.handleAddRoleFormSubmit}
         >
