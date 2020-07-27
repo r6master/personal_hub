@@ -124,7 +124,7 @@ class ResourceDetailCard extends Component {
   renderResourceGroupList() {
     if (this.props.resource_group.data.length > 0) {
       return (
-        <Form.Item label='Selected Group'>
+        <Form.Item label='Assigned Group'>
           {this.props.resource_group.data.map(({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
             <Breadcrumb key={group_id} separator='>'>
               <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>

@@ -49,7 +49,6 @@ module.exports = app => {
           return acc.concat({
             description: curr.step_description,
             expected_time: curr.expected_time,
-            guide_id: curr.guide_id,
             id: curr.step_id,
             sequence: curr.step_sequence,
             title: curr.step_title,

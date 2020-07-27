@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Modal, Upload, Select } from 'antd';
+import { Icon, Modal, Upload, Select } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import AttachGuideModal from '../Modals/AttachGuideModal';
+import Attach from '../Attach';
 import ResourceTable from '../ResourceTable';
 import styles from './FileUploader.module.css';
 
@@ -16,7 +17,8 @@ class FileUploader extends Component {
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
-      resourceListModalVisible: false
+      resourceListModalVisible: false,
+      selectedResources: []
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
     this.onGuideListModalOpen = this.onGuideListModalOpen.bind(this);
@@ -26,6 +28,8 @@ class FileUploader extends Component {
     this.handlePreview = this.handlePreview.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleGuideAttach = this.handleGuideAttach.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+    this.renderAttach = this.renderAttach.bind(this);
   }
 
   onPreviewModalCancel() {
@@ -45,7 +49,7 @@ class FileUploader extends Component {
   }
 
   onResourceListModalCancel() {
-    this.setState({ resourceListModalVisible: false });
+    this.setState({ resourceListModalVisible: false, selectedResources: [] });
   }
 
   handlePreview({ originFileObj, type }) {
@@ -53,12 +57,39 @@ class FileUploader extends Component {
   }
 
   handleRowClick(data) {
-    this.props.onServerAttach(data);
-    this.onResourceListModalCancel();
+    this.setState({ selectedResources: [...this.state.selectedResources, data] });
   }
 
   handleGuideAttach(data) {
     this.props.onGuideAttach(data);
+  }
+
+  handleModalOk() {
+    this.props.onServerAttach(this.state.selectedResources);
+    this.onResourceListModalCancel();
+    this.setState({ selectedResources: [] });
+  }
+
+  renderAttach() {
+    return (
+      <div className={styles.AttachContainer}>
+        {this.state.selectedResources.map(({ id, name, thumbnail_url, title, type, url }) => (
+          <Attach
+            key={id}
+            thumbnail_url={thumbnail_url}
+            title={title || name}
+            type={type}
+            url={url}
+          >
+            <Icon
+              className={styles.AttachRemoveIcon}
+              type='close'
+              onClick={() => this.setState({ selectedResources: this.state.selectedResources.filter(resource => resource.id !== id) })}
+            />
+          </Attach>
+        ))}
+      </div>
+    );
   }
 
   render() {
@@ -96,12 +127,17 @@ class FileUploader extends Component {
         <Modal
           centered
           destroyOnClose
-          footer={null}
           onCancel={this.onResourceListModalCancel}
+          onOk={this.handleModalOk}
           visible={this.state.resourceListModalVisible}
+          okButtonProps={{ icon: 'plus' }}
+          cancelButtonProps={{ icon: 'close' }}
+          okText='Add'
+          cancelText='Close'
           width='60%'
         >
-          <ResourceTable onRowClick={this.handleRowClick} />
+          <ResourceTable height='40vh' onRowClick={this.handleRowClick} />
+          {this.renderAttach()}
         </Modal>
         {this.state.guideListModalVisible && (
           <AttachGuideModal

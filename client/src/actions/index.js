@@ -233,12 +233,9 @@ export const deleteGuideAttach = uid => ({
   payload: uid
 });
 
-export const addGuideAttachFromServer = (file, type) => ({
+export const addGuideAttachFromServer = file => ({
   type: types.ADD_GUIDE_ATTACH_FROM_SERVER,
-  payload: {
-    file,
-    type
-  }
+  payload: file
 });
 
 export const addWarningAttach = file => async dispatch => {
@@ -257,12 +254,9 @@ export const deleteWarningAttach = uid => ({
   payload: uid
 });
 
-export const addWarningAttachFromServer = (file, type) => ({
+export const addWarningAttachFromServer = file => ({
   type: types.ADD_WARNING_ATTACH_FROM_SERVER,
-  payload: {
-    file,
-    type
-  }
+  payload: file
 });
 
 export const addStep = index => ({
@@ -334,12 +328,11 @@ export const deleteStepAttach = (uid, sequence) => ({
   }
 });
 
-export const addStepAttachFromServer = (file, sequence, type) => ({
+export const addStepAttachFromServer = (file, sequence) => ({
   type: types.ADD_STEP_ATTACH_FROM_SERVER,
   payload: {
     file,
-    sequence,
-    type
+    sequence
   }
 });
 
@@ -398,11 +391,10 @@ export const deleteTaskAttach = (uid, taskSequence, stepSequence) => ({
   }
 });
 
-export const addTaskAttachFromServer = (file, taskSequence, stepSequence, type) => ({
+export const addTaskAttachFromServer = (file, taskSequence, stepSequence) => ({
   type: types.ADD_TASK_ATTACH_FROM_SERVER,
   payload: {
     file,
-    type,
     taskSequence,
     stepSequence
   }

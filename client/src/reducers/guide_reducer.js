@@ -148,16 +148,13 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: {
           ...state.data,
-          attaches: [
-            ...state.data.attaches,
-            {
-              resource_id: payload.file.id,
-              title: payload.file.title,
-              type: payload.file.type,
-              uid: payload.file.id,
-              url: payload.file.url
-            }
-          ]
+          attaches: [...state.data.attaches, ...payload.map(({ id, title, type, url }) => ({
+            title,
+            type,
+            url,
+            resource_id: id,
+            uid: id
+          }))]
         },
         is_modifying_guide: true
       };
@@ -200,16 +197,13 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           warning: {
             ...state.data.warning,
-            attaches: [
-              ...state.data.warning.attaches,
-              {
-                resource_id: payload.file.id,
-                title: payload.file.title,
-                type: payload.file.type,
-                uid: payload.file.id,
-                url: payload.file.url
-              }
-            ]
+            attaches: [...state.data.warning.attaches, ...payload.map(({ id, title, type, url }) => ({
+              title,
+              type,
+              url,
+              resource_id: id,
+              uid: id
+            }))]
           }
         },
         is_modifying_guide: true
@@ -395,17 +389,14 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
           steps: state.data.steps.map(step => step.sequence === payload.sequence
             ? {
               ...step,
-              attaches: [
-                ...step.attaches,
-                {
-                  guide_id: null,
-                  resource_id: payload.file.id,
-                  title: payload.file.title,
-                  type: payload.file.type,
-                  uid: payload.file.id,
-                  url: payload.file.url
-                }
-              ]
+              attaches: [...step.attaches, ...payload.file.map(({ id, title, type, url }) => ({
+                title,
+                type,
+                url,
+                guide_id: null,
+                resource_id: id,
+                uid: id
+              }))]
             }
             : step)
         },
@@ -543,16 +534,14 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
               tasks: step.tasks.map(task => task.sequence === payload.taskSequence
                 ? {
                   ...task,
-                  attaches: [
-                    ...task.attaches,
-                    {
-                      resource_id: payload.file.id,
-                      title: payload.file.title,
-                      type: payload.file.type,
-                      uid: payload.file.id,
-                      url: payload.file.url
-                    }
-                  ]
+                  attaches: [...task.attaches, ...payload.file.map(({ id, title, type, url }) => ({
+                    title,
+                    type,
+                    url,
+                    guide_id: null,
+                    resource_id: id,
+                    uid: id
+                  }))]
                 }
                 : task)
             }
