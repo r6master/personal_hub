@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Empty, Tabs, message } from 'antd';
+import { Avatar, Empty, Tabs, message } from 'antd';
 import axios from 'axios';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
@@ -15,31 +15,14 @@ const style = {
     height: '99%',
     backgroundColor: '#ffffff',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)'
+  },
+  image: {
+    width: 25,
+    height: 25,
+    borderRadius: '50%',
+    objectFit: 'contain'
   }
 };
-
-const columns = [
-  {
-    title: 'TITLE',
-    field: 'title'
-  },
-  {
-    title: 'DESCRIPTION',
-    field: 'description',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 100 },
-    searchable: false
-  },
-  {
-    title: 'CREATOR',
-    field: 'first_name',
-    searchable: false
-  },
-  {
-    title: 'TYPE',
-    field: 'type',
-    searchable: false
-  }
-];
 
 const TABPANE = [
   { tab: 'Model', key: 'model' },
@@ -67,10 +50,52 @@ class ResourceTable extends Component {
     this.onTabChange = this.onTabChange.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
-    this.localization = {
-      body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-      toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
-    };
+    this.handleImageError = this.handleImageError.bind(this);
+    this.columns = [
+      {
+        title: '',
+        field: 'url',
+        render: ({ thumbnail_url, type, url }) => {
+          if (type === 'image') {
+            if (thumbnail_url) {
+              return <Avatar src={`/${thumbnail_url}`} />;
+            } else {
+              return (
+                <img
+                  alt='thumbnail'
+                  src={`/${url}`}
+                  onError={this.handleImageError}
+                  style={style.image}
+                />
+              );
+            }
+          }
+
+          if (thumbnail_url) return <Avatar src={`/${thumbnail_url}`} />;
+          return <Avatar src='/icon/image.png' />;
+        },
+      },
+      {
+        title: 'TITLE',
+        field: 'title'
+      },
+      {
+        title: 'DESCRIPTION',
+        field: 'description',
+        cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 100 },
+        searchable: false
+      },
+      {
+        title: 'CREATOR',
+        field: 'first_name',
+        searchable: false
+      },
+      {
+        title: 'TYPE',
+        field: 'type',
+        searchable: false
+      }
+    ];
   }
 
   componentDidMount() {
@@ -167,6 +192,11 @@ class ResourceTable extends Component {
     }
   }
 
+  handleImageError(e) {
+    e.target.onerror = null;
+    e.target.src = '/icon/image.png';
+  }
+
   resourceFormRef = formRef => this.formRef = formRef;
 
   render() {
@@ -185,10 +215,13 @@ class ResourceTable extends Component {
         <div style={style.container}>
           <MaterialTable
             actions={this.props.actions}
-            columns={columns}
+            columns={this.columns}
             data={this.props.resources.data}
             isLoading={this.props.resources.is_fetching}
-            localization={this.localization}
+            localization={{
+              body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+              toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
+            }}
             options={{
               draggable: false,
               headerStyle: style.header,
