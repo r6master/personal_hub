@@ -2,8 +2,10 @@ import React from 'react';
 import { Button, Tooltip } from 'antd';
 import styles from './Toolbar.module.css';
 
+const handleClick = e => e.stopPropagation();
+
 const Toolbar = ({ tools }) => (
-  <div className={styles.Toolbar}>
+  <div className={styles.Toolbar} onClick={handleClick}>
     {tools.map(({ description, disabled, onClick, url }, index) => (
       <Tooltip
         key={index}
@@ -25,6 +27,6 @@ const Toolbar = ({ tools }) => (
       </Tooltip>
     ))}
   </div>
-)
+);
 
 export default Toolbar;
