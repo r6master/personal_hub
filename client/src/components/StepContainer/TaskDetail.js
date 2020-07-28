@@ -52,6 +52,11 @@ class TaskDetail extends Component {
     if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
   }
 
+  onScrollToNewTask() {
+    const activeTask = document.getElementById('active-task-detail');
+    activeTask.scrollIntoView({ behavior: 'smooth' });
+  }
+
   onSetPreviewModalVisibility(value) {
     this.setState({ previewModalVisible: value });
   }
@@ -200,22 +205,23 @@ class TaskDetail extends Component {
         description: 'Add Task',
         disabled: false,
         url: '/icon/plus.png',
-        onClick: e => {
+        onClick: async e => {
           e.stopPropagation();
-          this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-          this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
-          this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+          await this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+          await this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
+          await this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+          this.onScrollToNewTask();
         },
       },
       {
         description: 'Remove Task',
         disabled: false,
         url: '/icon/minus.png',
-        onClick: e => {
+        onClick: async e => {
           e.stopPropagation();
-          this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
-          this.props.selectTask(this.props.stepSequence, '', '');
-          this.props.selectToolbar('');
+          await this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+          await this.props.selectTask(this.props.stepSequence, '', '');
+          await this.props.selectToolbar('');
         },
       },
       {
@@ -304,6 +310,9 @@ class TaskDetail extends Component {
     return (
       <div ref={this.taskRef}>
         <Card
+          id={this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
+            ? 'active-task-detail'
+            : null}
           className={`
           ${styles.FadeIn} 
           ${this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence

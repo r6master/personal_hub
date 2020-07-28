@@ -184,22 +184,22 @@ class StepDetail extends Component {
         description: 'Add Step',
         disabled: false,
         url: '/icon/plus.png',
-        onClick: () => {
-          this.props.addStep(this.props.stepIndex);
-          this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
-          this.props.selectTask(this.props.stepSequence + 1, '', '');
-          this.props.selectToolbar(`detail-step-${this.props.stepSequence + 1}`);
+        onClick: async () => {
+          await this.props.addStep(this.props.stepIndex);
+          await this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
+          await this.props.selectTask(this.props.stepSequence + 1, '', '');
+          await this.props.selectToolbar(`detail-step-${this.props.stepSequence + 1}`);
         },
       },
       {
         description: 'Remove Step',
         disabled: this.props.length === 1 ? true : false,
         url: '/icon/minus.png',
-        onClick: () => {
-          this.props.deleteStep(this.props.stepSequence - 1);
-          this.props.selectStep('', '');
-          this.props.selectTask('', '', '');
-          this.props.selectToolbar('');
+        onClick: async () => {
+          await this.props.deleteStep(this.props.stepSequence - 1);
+          await this.props.selectStep('', '');
+          await this.props.selectTask('', '', '');
+          await this.props.selectToolbar('');
         },
       },
       {

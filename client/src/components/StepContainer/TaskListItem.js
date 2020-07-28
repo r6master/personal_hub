@@ -56,9 +56,9 @@ class TaskListItem extends Component {
           onClick={this.handleListClick}
         >
           <p>
-            {this.props.taskSequence}. {this.props.title} {this.props.isMandatory && (
+            {this.props.taskSequence}. {this.props.isMandatory && (
               <Tooltip title='This task is mandatory' placement='right'><img alt='flag' src='/icon/flag.png' width={12} /></Tooltip>
-            )}
+            )} {this.props.title}
           </p>
         </Card>
         {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
