@@ -7,12 +7,14 @@ import FileUploader from '../FileUploader';
 import TaskDetail from './TaskDetail';
 import Toolbar from '../Toolbar';
 import {
+  addStep,
   addTask,
   addStepAttach,
   addStepAttachFromServer,
   addGuideToStep,
   changeStepInput,
   deleteAllStepAttach,
+  deleteStep,
   deleteStepAttach,
   selectStep,
   selectTask,
@@ -179,6 +181,28 @@ class StepDetail extends Component {
   renderToolbar() {
     const tools = [
       {
+        description: 'Add Step',
+        disabled: false,
+        url: '/icon/plus.png',
+        onClick: () => {
+          this.props.addStep(this.props.stepIndex);
+          this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
+          this.props.selectTask(this.props.stepSequence + 1, '', '');
+          this.props.selectToolbar(`detail-step-${this.props.stepSequence + 1}`);
+        },
+      },
+      {
+        description: 'Remove Step',
+        disabled: this.props.length === 1 ? true : false,
+        url: '/icon/minus.png',
+        onClick: () => {
+          this.props.deleteStep(this.props.stepSequence - 1);
+          this.props.selectStep('', '');
+          this.props.selectTask('', '', '');
+          this.props.selectToolbar('');
+        },
+      },
+      {
         description: 'Add Expected Time',
         disabled: this.props.hasExpectedTime || this.props.expectedTime > 0,
         url: '/icon/clock.png',
@@ -254,12 +278,14 @@ function mapStateToProps({ guide_mode, is_modifying, selected_step, selected_too
 export default connect(
   mapStateToProps,
   {
+    addStep,
     addTask,
     addStepAttach,
     addStepAttachFromServer,
     addGuideToStep,
     changeStepInput,
     deleteAllStepAttach,
+    deleteStep,
     deleteStepAttach,
     selectStep,
     selectTask,

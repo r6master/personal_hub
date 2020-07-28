@@ -205,7 +205,6 @@ class TaskDetail extends Component {
           this.props.addTask(this.props.stepSequence, this.props.taskSequence);
           this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
           this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
-          this.onScrollToTask();
         },
       },
       {
