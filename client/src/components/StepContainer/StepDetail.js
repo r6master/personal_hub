@@ -197,7 +197,7 @@ class StepDetail extends Component {
         disabled: this.props.length === 1 ? true : false,
         url: '/icon/minus.png',
         onClick: async () => {
-          await this.props.deleteStep(this.props.step.sequence - 1);
+          await this.props.deleteStep(this.props.selected_step.sequence - 1);
           await this.props.selectStep('', '');
           await this.props.selectTask('', '', '');
           await this.props.selectToolbar('');
@@ -252,7 +252,7 @@ class StepDetail extends Component {
                 value={this.props.step.description}
               />
             </Form.Item>
-            {(this.props.step.has_expected_time || this.props.step.expected_time > 0) && this.renderExpectedTime()}
+            {(this.props.step.has_expected_time || this.props.step.expected_time > 0 || this.props.step.expected_time !== null) && this.renderExpectedTime()}
             {(this.props.step.has_attachments || this.props.step.attaches.length > 0) && this.renderUpload()}
             {this.renderTaskDetail()}
           </div>
