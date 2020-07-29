@@ -38,23 +38,6 @@ class StepContainer extends Component {
         <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
           <div className={styles.StepDetailContainer}>
             <StepDetail />
-            {/* {this.props.steps
-              .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
-              .map(({ attaches, description, expected_time, has_attachments, has_expected_time, sequence, tasks, title }, index) => (
-                <StepDetail
-                  attaches={attaches}
-                  description={description}
-                  expectedTime={expected_time}
-                  hasAttachments={has_attachments}
-                  hasExpectedTime={has_expected_time}
-                  isReport={this.props.isReport}
-                  key={sequence}
-                  stepIndex={index}
-                  stepSequence={sequence}
-                  tasks={tasks}
-                  title={title}
-                />
-              ))} */}
           </div>
         </Col>
       </Row>
