@@ -67,3 +67,9 @@
 .ant-select-selection__placeholder {
   color: rgba(0, 0, 0, 0.85);
 }
+
+.ant-layout-sider-zero-width-trigger {
+  top: 0;
+  background-color: #3a4150 !important;
+  color: #ffffff !important;
+}
