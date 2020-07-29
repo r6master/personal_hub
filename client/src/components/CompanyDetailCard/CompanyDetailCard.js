@@ -21,11 +21,7 @@ class CompanyDetailCard extends Component {
       attach: [],
       deleteModalVisible: false,
       isModifying: false,
-      isLogoChanged: false,
       isSubmitting: false,
-      previewModalVisible: false,
-      previewType: null,
-      previewUrl: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
