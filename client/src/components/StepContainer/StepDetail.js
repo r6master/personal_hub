@@ -96,7 +96,7 @@ class StepDetail extends Component {
   }
 
   renderTaskDetail() {
-    return this.props.guide_step.tasks.map(({ actions, attaches, description, has_attachments, is_mandatory, sequence, title, type }, index) => (
+    return this.props.step.tasks.map(({ actions, attaches, description, has_attachments, is_mandatory, sequence, title, type }, index) => (
       <TaskDetail
         actions={actions}
         attaches={attaches}
@@ -107,7 +107,7 @@ class StepDetail extends Component {
         key={sequence}
         stepIndex={this.props.selected_step.index}
         stepSequence={this.props.selected_step.sequence}
-        tasks={this.props.guide_step.tasks}
+        tasks={this.props.step.tasks}
         taskIndex={index}
         taskSequence={sequence}
         taskType={type}
@@ -126,7 +126,7 @@ class StepDetail extends Component {
           max={100}
           onChange={value => this.props.changeStepInput('expected_time', value, this.props.selected_step.sequence)}
           onFocus={e => e.target.select()}
-          value={this.props.expectedTime}
+          value={this.props.step.expected_time}
         />
         {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
           <Button
@@ -173,7 +173,7 @@ class StepDetail extends Component {
           )}
         </div>
         <Row className={styles.AttachRow} type='flex'>
-          {this.renderAttaches(this.props.guide_step.attaches)}
+          {this.renderAttaches(this.props.step.attaches)}
         </Row>
       </Form.Item>
     );
@@ -197,7 +197,7 @@ class StepDetail extends Component {
         disabled: this.props.length === 1 ? true : false,
         url: '/icon/minus.png',
         onClick: async () => {
-          await this.props.deleteStep(this.props.guide_step.sequence - 1);
+          await this.props.deleteStep(this.props.step.sequence - 1);
           await this.props.selectStep('', '');
           await this.props.selectTask('', '', '');
           await this.props.selectToolbar('');
@@ -205,19 +205,19 @@ class StepDetail extends Component {
       },
       {
         description: 'Add Expected Time',
-        disabled: this.props.guide_step.has_expected_time || this.props.guide_step.expected_time > 0,
+        disabled: this.props.step.has_expected_time || this.props.step.expected_time > 0,
         url: '/icon/clock.png',
         onClick: () => this.props.changeStepInput('has_expected_time', true, this.props.selected_step.sequence)
       },
       {
         description: 'Add Attachment',
-        disabled: this.props.guide_step.has_attachments || this.props.guide_step.attaches.length > 0,
+        disabled: this.props.step.has_attachments || this.props.step.attaches.length > 0,
         url: '/icon/paper-clip.png',
         onClick: () => this.props.changeStepInput('has_attachments', true, this.props.selected_step.sequence)
       },
       {
         description: 'Add Task',
-        disabled: this.props.guide_step.tasks.length > 0,
+        disabled: this.props.step.tasks.length > 0,
         url: '/icon/cluster.png',
         onClick: () => this.props.addTask(this.props.selected_step.sequence, 0)
       }
@@ -226,7 +226,7 @@ class StepDetail extends Component {
   }
 
   render() {
-    if (this.props.guide_step) {
+    if (this.props.step) {
       return (
         <div ref={this.stepRef}>
           <div
@@ -239,7 +239,7 @@ class StepDetail extends Component {
                 disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
                 name='title'
                 onChange={this.handleInputChange}
-                value={this.props.guide_step.title}
+                value={this.props.step.title}
               />
             </Form.Item>
             <Form.Item label='Description'>
@@ -249,11 +249,11 @@ class StepDetail extends Component {
                 disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
                 name='description'
                 onChange={this.handleInputChange}
-                value={this.props.guide_step.description}
+                value={this.props.step.description}
               />
             </Form.Item>
-            {(this.props.guide_step.has_expected_time || this.props.guide_step.expected_time > 0) && this.renderExpectedTime()}
-            {(this.props.guide_step.has_attachments || this.props.guide_step.attaches.length > 0) && this.renderUpload()}
+            {(this.props.step.has_expected_time || this.props.step.expected_time > 0) && this.renderExpectedTime()}
+            {(this.props.step.has_attachments || this.props.step.attaches.length > 0) && this.renderUpload()}
             {this.renderTaskDetail()}
           </div>
           {
@@ -277,10 +277,10 @@ class StepDetail extends Component {
 function mapStateToProps(state) {
   return {
     guide_mode: state.guide_mode,
-    guide_step: getSelectedStepState(state),
     is_modifying: state.is_modifying,
     selected_step: state.selected_step,
-    selected_toolbar: state.selected_toolbar
+    selected_toolbar: state.selected_toolbar,
+    step: getSelectedStepState(state)
   };
 };
 

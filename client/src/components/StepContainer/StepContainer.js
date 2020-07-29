@@ -37,7 +37,7 @@ class StepContainer extends Component {
         </Col>
         <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
           <div className={styles.StepDetailContainer}>
-            <StepDetail />
+            <StepDetail isReport={this.props.isReport} />
           </div>
         </Col>
       </Row>
