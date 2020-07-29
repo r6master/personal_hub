@@ -20,6 +20,7 @@ import {
   selectTask,
   selectToolbar
 } from '../../actions';
+import { getSelectedStepState } from '../../selectors';
 import styles from './StepContainer.module.css';
 
 const { TextArea } = Input;
@@ -49,7 +50,7 @@ class StepDetail extends Component {
   }
 
   onScrollToStep() {
-    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}`) this.stepRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (this.props.selected_toolbar === `list-step-${this.props.selected_step.sequence}`) this.stepRef.current.scrollIntoView({ behavior: 'smooth' });
   }
 
   onSetPreviewModalVisibility(value) {
@@ -65,13 +66,13 @@ class StepDetail extends Component {
   }
 
   handleDetailClick() {
-    this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
-    this.props.selectTask(this.props.stepSequence, '', '');
-    this.props.selectToolbar(`detail-step-${this.props.stepSequence}`);
+    this.props.selectStep(this.props.selected_step.sequence, this.props.selected_step.index);
+    this.props.selectTask(this.props.selected_step.sequence, '', '');
+    this.props.selectToolbar(`detail-step-${this.props.selected_step.sequence}`);
   }
 
   handleInputChange(e) {
-    this.props.changeStepInput(e.target.name, e.target.value, this.props.stepSequence);
+    this.props.changeStepInput(e.target.name, e.target.value, this.props.selected_step.sequence);
   }
 
   renderAttaches(data) {
@@ -87,7 +88,7 @@ class StepDetail extends Component {
           <Icon
             className={styles.AttachRemoveIcon}
             type='close'
-            onClick={() => this.props.deleteStepAttach(uid, this.props.stepSequence)}
+            onClick={() => this.props.deleteStepAttach(uid, this.props.selected_step.sequence)}
           />
         )}
       </Attach>
@@ -95,7 +96,7 @@ class StepDetail extends Component {
   }
 
   renderTaskDetail() {
-    return this.props.tasks.map(({ actions, attaches, description, has_attachments, is_mandatory, sequence, title, type }, index) => (
+    return this.props.guide_step.tasks.map(({ actions, attaches, description, has_attachments, is_mandatory, sequence, title, type }, index) => (
       <TaskDetail
         actions={actions}
         attaches={attaches}
@@ -104,9 +105,9 @@ class StepDetail extends Component {
         isMandatory={is_mandatory}
         isReport={this.props.isReport}
         key={sequence}
-        stepIndex={this.props.stepIndex}
-        stepSequence={this.props.stepSequence}
-        tasks={this.props.tasks}
+        stepIndex={this.props.selected_step.index}
+        stepSequence={this.props.selected_step.sequence}
+        tasks={this.props.guide_step.tasks}
         taskIndex={index}
         taskSequence={sequence}
         taskType={type}
@@ -123,7 +124,7 @@ class StepDetail extends Component {
           disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
           min={0}
           max={100}
-          onChange={value => this.props.changeStepInput('expected_time', value, this.props.stepSequence)}
+          onChange={value => this.props.changeStepInput('expected_time', value, this.props.selected_step.sequence)}
           onFocus={e => e.target.select()}
           value={this.props.expectedTime}
         />
@@ -136,8 +137,8 @@ class StepDetail extends Component {
             size='small'
             type='danger'
             onClick={() => {
-              this.props.changeStepInput('has_expected_time', false, this.props.stepSequence);
-              this.props.changeStepInput('expected_time', 0, this.props.stepSequence)
+              this.props.changeStepInput('has_expected_time', false, this.props.selected_step.sequence);
+              this.props.changeStepInput('expected_time', 0, this.props.selected_step.sequence)
             }}
           />
         )}
@@ -151,10 +152,10 @@ class StepDetail extends Component {
         <div className={styles.FileUploaderContainer}>
           <FileUploader
             className='step-attachments'
-            onLocalAttach={({ file }) => this.props.addStepAttach(file, this.props.stepSequence)}
-            onServerAttach={file => this.props.addStepAttachFromServer(file, this.props.stepSequence)}
-            onGuideAttach={guide => this.props.addGuideToStep(guide, this.props.stepSequence)}
-            onRemove={file => this.props.deleteStepAttach(file.uid, this.props.stepSequence)}
+            onLocalAttach={({ file }) => this.props.addStepAttach(file, this.props.selected_step.sequence)}
+            onServerAttach={file => this.props.addStepAttachFromServer(file, this.props.selected_step.sequence)}
+            onGuideAttach={guide => this.props.addGuideToStep(guide, this.props.selected_step.sequence)}
+            onRemove={file => this.props.deleteStepAttach(file.uid, this.props.selected_step.sequence)}
           />
           {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
             <Button
@@ -165,14 +166,14 @@ class StepDetail extends Component {
               size='small'
               type='danger'
               onClick={() => {
-                this.props.changeStepInput('has_attachments', false, this.props.stepSequence);
-                this.props.deleteAllStepAttach(this.props.stepSequence);
+                this.props.changeStepInput('has_attachments', false, this.props.selected_step.sequence);
+                this.props.deleteAllStepAttach(this.props.selected_step.sequence);
               }}
             />
           )}
         </div>
         <Row className={styles.AttachRow} type='flex'>
-          {this.renderAttaches(this.props.attaches)}
+          {this.renderAttaches(this.props.guide_step.attaches)}
         </Row>
       </Form.Item>
     );
@@ -185,10 +186,10 @@ class StepDetail extends Component {
         disabled: false,
         url: '/icon/plus.png',
         onClick: async () => {
-          await this.props.addStep(this.props.stepIndex);
-          await this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
-          await this.props.selectTask(this.props.stepSequence + 1, '', '');
-          await this.props.selectToolbar(`detail-step-${this.props.stepSequence + 1}`);
+          await this.props.addStep(this.props.selected_step.index);
+          await this.props.selectStep(this.props.selected_step.sequence + 1, this.props.selected_step.index + 1);
+          await this.props.selectTask(this.props.selected_step.sequence + 1, '', '');
+          await this.props.selectToolbar(`detail-step-${this.props.selected_step.sequence + 1}`);
         },
       },
       {
@@ -196,7 +197,7 @@ class StepDetail extends Component {
         disabled: this.props.length === 1 ? true : false,
         url: '/icon/minus.png',
         onClick: async () => {
-          await this.props.deleteStep(this.props.stepSequence - 1);
+          await this.props.deleteStep(this.props.guide_step.sequence - 1);
           await this.props.selectStep('', '');
           await this.props.selectTask('', '', '');
           await this.props.selectToolbar('');
@@ -204,74 +205,82 @@ class StepDetail extends Component {
       },
       {
         description: 'Add Expected Time',
-        disabled: this.props.hasExpectedTime || this.props.expectedTime > 0,
+        disabled: this.props.guide_step.has_expected_time || this.props.guide_step.expected_time > 0,
         url: '/icon/clock.png',
-        onClick: () => this.props.changeStepInput('has_expected_time', true, this.props.stepSequence)
+        onClick: () => this.props.changeStepInput('has_expected_time', true, this.props.selected_step.sequence)
       },
       {
         description: 'Add Attachment',
-        disabled: this.props.hasAttachments || this.props.attaches.length > 0,
+        disabled: this.props.guide_step.has_attachments || this.props.guide_step.attaches.length > 0,
         url: '/icon/paper-clip.png',
-        onClick: () => this.props.changeStepInput('has_attachments', true, this.props.stepSequence)
+        onClick: () => this.props.changeStepInput('has_attachments', true, this.props.selected_step.sequence)
       },
       {
         description: 'Add Task',
-        disabled: this.props.tasks.length > 0,
+        disabled: this.props.guide_step.tasks.length > 0,
         url: '/icon/cluster.png',
-        onClick: () => this.props.addTask(this.props.stepSequence, 0)
+        onClick: () => this.props.addTask(this.props.selected_step.sequence, 0)
       }
     ];
     return <Toolbar tools={tools} />;
   }
 
   render() {
-    return (
-      <div ref={this.stepRef}>
-        <div
-          className={`${styles.StepDetail} ${this.props.stepSequence === this.props.selected_step.sequence ? styles.ActiveStepDetail : ''}`}
-          onClick={this.handleDetailClick}
-        >
-          <Form.Item label='Title' required>
-            <Input
-              className={styles.Input}
-              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-              name='title'
-              onChange={this.handleInputChange}
-              value={this.props.title}
-            />
-          </Form.Item>
-          <Form.Item label='Description'>
-            <TextArea
-              autoSize
-              className={styles.Input}
-              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-              name='description'
-              onChange={this.handleInputChange}
-              value={this.props.description}
-            />
-          </Form.Item>
-          {(this.props.hasExpectedTime || this.props.expectedTime > 0) && this.renderExpectedTime()}
-          {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
-          {this.renderTaskDetail()}
+    if (this.props.guide_step) {
+      return (
+        <div ref={this.stepRef}>
+          <div
+            className={`${styles.StepDetail} ${this.props.selected_step.sequence ? styles.ActiveStepDetail : ''}`}
+            onClick={this.handleDetailClick}
+          >
+            <Form.Item label='Title' required>
+              <Input
+                className={styles.Input}
+                disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+                name='title'
+                onChange={this.handleInputChange}
+                value={this.props.guide_step.title}
+              />
+            </Form.Item>
+            <Form.Item label='Description'>
+              <TextArea
+                autoSize
+                className={styles.Input}
+                disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+                name='description'
+                onChange={this.handleInputChange}
+                value={this.props.guide_step.description}
+              />
+            </Form.Item>
+            {(this.props.guide_step.has_expected_time || this.props.guide_step.expected_time > 0) && this.renderExpectedTime()}
+            {(this.props.guide_step.has_attachments || this.props.guide_step.attaches.length > 0) && this.renderUpload()}
+            {this.renderTaskDetail()}
+          </div>
+          {
+            (this.props.selected_toolbar === `detail-step-${this.props.selected_step.sequence}` && (this.props.guide_mode === 'CREATE' || this.props.is_modifying))
+            && this.renderToolbar()
+          }
+          <AttachModal
+            handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
+            isVisible={this.state.previewModalVisible}
+            type={this.state.previewType}
+            url={this.state.previewUrl}
+          />
         </div>
-        {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}` && (this.props.guide_mode === 'CREATE' || this.props.is_modifying)) && this.renderToolbar()}
-        <AttachModal
-          handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
-          isVisible={this.state.previewModalVisible}
-          type={this.state.previewType}
-          url={this.state.previewUrl}
-        />
-      </div>
-    );
+      );
+    }
+
+    return null;
   }
 }
 
-function mapStateToProps({ guide_mode, is_modifying, selected_step, selected_toolbar }) {
+function mapStateToProps(state) {
   return {
-    guide_mode,
-    is_modifying,
-    selected_step,
-    selected_toolbar
+    guide_mode: state.guide_mode,
+    guide_step: getSelectedStepState(state),
+    is_modifying: state.is_modifying,
+    selected_step: state.selected_step,
+    selected_toolbar: state.selected_toolbar
   };
 };
 
@@ -290,4 +299,5 @@ export default connect(
     selectStep,
     selectTask,
     selectToolbar
-  })(StepDetail);
+  }
+)(StepDetail);

@@ -27,7 +27,6 @@ class StepContainer extends Component {
                 index={index}
                 key={sequence}
                 length={this.props.steps.length}
-                selectedStep={this.props.selected_step.sequence}
                 stepIndex={index}
                 stepSequence={sequence}
                 tasks={tasks}
@@ -38,7 +37,8 @@ class StepContainer extends Component {
         </Col>
         <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
           <div className={styles.StepDetailContainer}>
-            {this.props.steps
+            <StepDetail />
+            {/* {this.props.steps
               .filter(({ sequence }) => sequence === this.props.selected_step.sequence)
               .map(({ attaches, description, expected_time, has_attachments, has_expected_time, sequence, tasks, title }, index) => (
                 <StepDetail
@@ -54,7 +54,7 @@ class StepContainer extends Component {
                   tasks={tasks}
                   title={title}
                 />
-              ))}
+              ))} */}
           </div>
         </Col>
       </Row>
@@ -62,10 +62,9 @@ class StepContainer extends Component {
   }
 }
 
-function mapStateToProps({ guide, selected_step }) {
+function mapStateToProps({ guide }) {
   return {
-    steps: guide.data.steps,
-    selected_step
+    steps: guide.data.steps
   };
 };
 

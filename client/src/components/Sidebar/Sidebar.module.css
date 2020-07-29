@@ -28,7 +28,7 @@
 }
 
 .SubMenu, .Sidebar {
-  box-shadow: 2px 0 5px -2px #202020;
+  box-shadow: 2px 0 5px -4px #202020;
 }
 
 .OpenedMenu {

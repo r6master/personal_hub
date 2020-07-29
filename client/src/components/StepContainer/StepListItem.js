@@ -66,10 +66,10 @@ class StepListItem extends Component {
             </div>
           )}
           <div
-            className={`${styles.StepTitleContainer} ${this.props.selectedStep === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
+            className={`${styles.StepTitleContainer} ${this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
             onClick={this.handleListClick}
           >
-            <h3 className={this.props.selectedStep === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
+            <h3 className={this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
           </div>
           {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
             <TaskListItem
@@ -89,10 +89,11 @@ class StepListItem extends Component {
   }
 }
 
-function mapStateToProps({ guide_mode, is_modifying, selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_step, selected_toolbar }) {
   return {
     guide_mode,
     is_modifying,
+    selected_step,
     selected_toolbar
   };
 };

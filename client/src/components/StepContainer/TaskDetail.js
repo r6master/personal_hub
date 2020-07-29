@@ -403,4 +403,5 @@ export default connect(
     deleteTask,
     selectTask,
     selectToolbar
-  })(TaskDetail);
+  }
+)(TaskDetail);
