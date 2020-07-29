@@ -73,10 +73,6 @@
   margin: auto;
 }
 
-.CompanyDropdown {
-  width: 15em;
-}
-
 .CardContainer {
   margin: 1em 1.5em 1em 0;
 }
@@ -90,7 +86,7 @@
 }
 
 .Input {
-  width: 15em;
+  width: 20em;
 }
 
 .SaveBtn {

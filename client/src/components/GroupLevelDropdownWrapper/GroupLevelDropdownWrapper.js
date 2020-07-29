@@ -16,6 +16,7 @@ class GroupLevelDropdownWrapper extends Component {
       selectedGroupLevel3Item: null,
       selectedGroupLevel4Item: null
     };
+    this.style = { height: this.props.height };
   }
 
   componentDidMount() {
@@ -102,14 +103,14 @@ class GroupLevelDropdownWrapper extends Component {
     return (
       <>
         {is_fetching
-          ? <Loader height={'90vh'} delay={1000} tip='Please wait while fetching the data...' />
+          ? <Loader height='90vh' delay={1000} tip='Please wait while fetching the data...' />
           : (
             <>
               <div className={styles.DropdownContainer}>
                 {this.renderDropdown()}
               </div>
               {selected_group_level_item.id && (
-                <div className={styles.InfoContainer} style={{ height: this.props.height }}>
+                <div className={styles.InfoContainer} style={this.style}>
                   <Form.Item label='Group Info'>
                     <Breadcrumb separator='>'>
                       <Breadcrumb.Item>{selectedGroupLevel1Item?.name}</Breadcrumb.Item>

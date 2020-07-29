@@ -64,8 +64,8 @@ class GroupStatus extends Component {
         options={{
           draggable: false,
           headerStyle: style.header,
-          maxBodyHeight: '40vh',
-          minBodyHeight: '40vh',
+          maxBodyHeight: '37vh',
+          minBodyHeight: '37vh',
           pageSize: 10,
           paginationType: 'normal',
           search: true,

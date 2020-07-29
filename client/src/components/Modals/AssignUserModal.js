@@ -53,7 +53,7 @@ class AssignUserModal extends Component {
           <Input
             autoFocus
             className={styles.AddUserInput}
-            placeholder='Enter email'
+            placeholder='Enter an email'
             onChange={this.handleInputChange}
             value={this.state.email}
           />

@@ -253,6 +253,7 @@ class PermissionList extends Component {
                 autoFocus
                 autoComplete='off'
                 className={styles.Input}
+                placeholder='Enter a role name'
               />
             )}
           </Form.Item>
