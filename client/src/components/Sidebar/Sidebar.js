@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { AiOutlineProfile } from 'react-icons/ai';
-import { FaChartLine, FaRegBuilding } from 'react-icons/fa';
-import { FiPackage, FiUser } from 'react-icons/fi';
-import { GrGroup, GrTasks } from 'react-icons/gr';
+import { AiFillProfile, AiFillProject } from 'react-icons/ai';
+import { FaChartBar, FaRegBuilding, FaUser, FaUserFriends } from 'react-icons/fa';
+import { FiPackage } from 'react-icons/fi';
 import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import SubMenu from './SubMenu';
@@ -33,14 +32,14 @@ class Sidebar extends Component {
   }
 
   renderModuleIcon() {
-    if (this.props.selected_module === 'guide') return <GrTasks />;
-    if (this.props.selected_module === 'group') return <GrGroup />;
-    if (this.props.selected_module === 'report') return <GrTasks />;
+    if (this.props.selected_module === 'guide') return <AiFillProject />;
+    if (this.props.selected_module === 'group') return <FaUserFriends />;
+    if (this.props.selected_module === 'report') return <AiFillProject />;
     if (this.props.selected_module === 'resource') return <FiPackage />;
-    if (this.props.selected_module === 'analytics') return <FaChartLine />;
+    if (this.props.selected_module === 'analytics') return <FaChartBar />;
     if (this.props.selected_module === 'company') return <FaRegBuilding />;
-    if (this.props.selected_module === 'user') return <FiUser />;
-    if (this.props.selected_module === 'profile') return <AiOutlineProfile />;
+    if (this.props.selected_module === 'user') return <FaUser />;
+    if (this.props.selected_module === 'profile') return <AiFillProfile />;
     return null;
   }
 
@@ -93,7 +92,7 @@ class Sidebar extends Component {
           collapsed={!this.props.opened_menu}
           collapsedWidth={60}
           theme='light'
-          width={200}
+          width={240}
         >
           {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
         </Sider>

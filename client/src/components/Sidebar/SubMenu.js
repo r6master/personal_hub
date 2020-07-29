@@ -9,8 +9,8 @@ const { Sider } = Layout;
 class SubMenu extends Component {
   guideMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
-        <Menu.Item key='/guide/list'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+        <Menu.Item className={styles.SubMenuMenuItem} key='/guide/list'>
           <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
         <Menu.Item key='/guide/create'>
@@ -31,7 +31,7 @@ class SubMenu extends Component {
 
   reportMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/guide/list'>
           <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
@@ -53,7 +53,7 @@ class SubMenu extends Component {
 
   resourceMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/resource/list'>
           <Link to='/resource/list'>Resource</Link>
         </Menu.Item>
@@ -63,7 +63,7 @@ class SubMenu extends Component {
 
   analyticsMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/analytics/summary'>
           <Link to='/analytics/summary'>Summary</Link>
         </Menu.Item>
@@ -73,7 +73,7 @@ class SubMenu extends Component {
 
   companyMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/company/list'>
           <Link to='/company/list'>Company</Link>
         </Menu.Item>
@@ -95,7 +95,7 @@ class SubMenu extends Component {
 
   groupMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/group/list'>
           <Link to='/group/list'>Group</Link>
         </Menu.Item>
@@ -111,7 +111,7 @@ class SubMenu extends Component {
 
   userMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/user/list'>
           <Link to='/user/list'>User</Link>
         </Menu.Item>
@@ -124,7 +124,7 @@ class SubMenu extends Component {
 
   profileMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/profile/info'>
           <Link to='/profile/info'>Profile</Link>
         </Menu.Item>
@@ -140,7 +140,7 @@ class SubMenu extends Component {
       <Sider
         className={styles.SubMenu}
         theme='light'
-        width={140}
+        width={180}
       >
         {this[`${this.props.selected_module}Menu`] ? this[`${this.props.selected_module}Menu`]() : <Redirect to='/' />}
       </Sider>
