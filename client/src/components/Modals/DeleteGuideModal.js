@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Icon, Modal, message } from 'antd';
-import { fetchGuideList } from '../../actions';
+import { deleteGuide, resetDeleteGuide } from '../../actions';
 import { fetchToken } from '../../utils/token';
 
 class DeleteGuideModal extends Component {
@@ -13,17 +13,18 @@ class DeleteGuideModal extends Component {
   }
 
   async handleModalOk() {
-    const { fetchGuideList, guide: { data }, onOk, onCancel } = this.props;
+    const { data } = this.props.guide;
     try {
       this.setState({ isDeleting: true });
       await axios.delete('/api/guide', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
       this.setState({ isDeleting: false });
-      onOk();
-      fetchGuideList(0);
+      this.props.onOk();
+      this.props.deleteGuide(data.id);
       message.info('Guide has been deleted successfully');
+      this.props.resetDeleteGuide();
     } catch (err) {
       this.setState({ isDeleting: false });
-      onCancel();
+      this.props.onCancel();
       message.error('Unexpected error! Guide could not be deleted');
     }
   }
@@ -61,4 +62,4 @@ function mapStateToProps({ guide }) {
   };
 }
 
-export default connect(mapStateToProps, { fetchGuideList })(DeleteGuideModal);
+export default connect(mapStateToProps, { deleteGuide, resetDeleteGuide })(DeleteGuideModal);

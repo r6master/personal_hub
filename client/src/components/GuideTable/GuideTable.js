@@ -42,6 +42,8 @@ class GuideTable extends Component {
     this.onRowSelect = this.onRowSelect.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.tableRef = React.createRef();
   }
 
   componentDidMount() {
@@ -51,6 +53,7 @@ class GuideTable extends Component {
   componentDidUpdate(prevProps) {
     if (prevProps.guides.data.length !== this.props.guides.data.length) this.onRowSelect(null);
     if (prevProps.filtered_company !== this.props.filtered_company) this.onRowSelect(null);
+    if (!prevProps.guides.is_deleted && this.props.guides.is_deleted) this.tableRef.current.onQueryChange();
   }
 
   onRowSelect(index) {
@@ -72,18 +75,20 @@ class GuideTable extends Component {
     };
   }
 
+  async handleTableDataFetch(query) {
+    const request = await this.props.fetchGuideList(query.page);
+    return {
+      data: request.payload.results,
+      page: parseInt(request.payload.page),
+      totalCount: parseInt(request.payload.total_count)
+    };
+  }
+
   render() {
     return (
       <MaterialTable
         columns={columns}
-        data={async query => {
-          const request = await this.props.fetchGuideList(query.page);
-          return {
-            data: request.payload.results,
-            page: parseInt(request.payload.page),
-            totalCount: parseInt(request.payload.total_count)
-          };
-        }}
+        data={this.handleTableDataFetch}
         isLoading={this.props.guides.is_fetching}
         localization={localization}
         options={{
@@ -100,6 +105,7 @@ class GuideTable extends Component {
         }}
         onRowClick={this.handleRowClick}
         style={style.table}
+        tableRef={this.tableRef}
       />
     );
   }

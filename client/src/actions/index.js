@@ -197,6 +197,16 @@ export const fetchGuideData = id => async dispatch => {
   }
 };
 
+export const deleteGuide = id => ({
+  type: types.DELETE_GUIDE,
+  payload: id
+});
+
+export const resetDeleteGuide = () => ({
+  type: types.RESET_DELETE_GUIDE,
+  payload: false
+});
+
 export const resetGuideData = () => ({
   type: types.RESET_GUIDE_DATA
 });
