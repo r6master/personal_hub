@@ -12,7 +12,8 @@ import styles from './CompanyList.module.css';
 const columns = [
   {
     title: 'NAME',
-    field: 'name'
+    field: 'name',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
   },
   {
     title: 'DESCRIPTION',

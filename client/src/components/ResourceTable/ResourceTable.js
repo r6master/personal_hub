@@ -8,7 +8,7 @@ import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
 import { addResource, fetchResourceList, resetAddResource, resetResourceData, searchResource } from '../../actions';
 
-const style = {
+const styles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' },
   container: {
@@ -21,6 +21,10 @@ const style = {
     height: 25,
     borderRadius: '50%',
     objectFit: 'contain'
+  },
+  imageContainer: {
+    width: 25,
+    height: 25
   }
 };
 
@@ -63,23 +67,30 @@ class ResourceTable extends Component {
               return <Avatar src={`/${thumbnail_url}`} />;
             } else {
               return (
-                <img
-                  alt='thumbnail'
-                  src={`/${url}`}
-                  onError={this.handleImageError}
-                  style={style.image}
-                />
+                <div style={styles.imageContainer}>
+                  <img
+                    alt='thumbnail'
+                    src={`/${url}`}
+                    onError={this.handleImageError}
+                    style={styles.image}
+                  />
+                </div>
               );
             }
           }
 
           if (thumbnail_url) return <Avatar src={`/${thumbnail_url}`} />;
-          return <Avatar src='/icon/image.png' />;
+          return (
+            <div style={styles.imageContainer}>
+              <Avatar src='/icon/image.png' />
+            </div>
+          );
         },
       },
       {
         title: 'TITLE',
-        field: 'title'
+        field: 'title',
+        cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 100 },
       },
       {
         title: 'DESCRIPTION',
@@ -231,7 +242,7 @@ class ResourceTable extends Component {
             <TabPane tab={tab} key={key} />
           ))}
         </Tabs>
-        <div style={style.container}>
+        <div style={styles.container}>
           <MaterialTable
             actions={this.props.actions}
             columns={this.columns}
@@ -244,7 +255,7 @@ class ResourceTable extends Component {
             options={{
               debounceInterval: 500,
               draggable: false,
-              headerStyle: style.header,
+              headerStyle: styles.header,
               maxBodyHeight: this.props.height ? this.props.height : '60vh',
               minBodyHeight: this.props.height ? this.props.height : '60vh',
               pageSize: 10,
@@ -255,7 +266,7 @@ class ResourceTable extends Component {
               showTitle: false
             }}
             onRowClick={this.handleRowClick}
-            style={style.table}
+            style={styles.table}
             tableRef={this.tableRef}
           />
         </div>

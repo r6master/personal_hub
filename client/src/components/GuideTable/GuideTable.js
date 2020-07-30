@@ -13,7 +13,8 @@ const style = {
 const columns = [
   {
     title: 'TITLE',
-    field: 'title'
+    field: 'title',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
   },
   {
     title: 'DESCRIPTION',

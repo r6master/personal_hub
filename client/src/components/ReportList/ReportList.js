@@ -9,7 +9,8 @@ import styles from './ReportList.module.css';
 const columns = [
   {
     title: 'Title',
-    field: 'title'
+    field: 'title',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
   },
   {
     title: 'Assigned From',
