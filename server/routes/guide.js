@@ -9,11 +9,11 @@ module.exports = app => {
     const offset = req.query.page * 10;
     try {
       if (is_system_admin) {
-        const total_count = await query.get_guides_total_count();
+        const total_count = await query.get_total_guides_count();
         const guides = await query.get_all_guides_list(offset);
         return res.status(200).send({ page: req.query.page, results: guides.rows, total_count: total_count.rows[0].total_count });
       } else {
-        const total_count = await query.get_guides_total_count_for_specific_user(company_id, id);
+        const total_count = await query.get_guide_count(company_id, id);
         const guides_list = await query.get_guides_list(company_id, id, offset);
         const merged_guide = guides_list.rows.reduce((acc, curr) => {
           const removed = acc.filter(({ id }) => id !== curr.id);
@@ -208,6 +208,26 @@ module.exports = app => {
       const { privacy_level, company_id, group_id } = req.query;
       const attachable_guide = await query.get_attachable_guide(privacy_level, company_id, group_id);
       return res.status(200).send(attachable_guide.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/guide_search', AUTHENTICATE, async (req, res) => {
+    try {
+      let guide;
+      let total_count;
+      const { search } = req.query;
+      const { company_id, id, is_system_admin } = req.user;
+      const search_query = `%${search.toLowerCase()}%`;
+      if (is_system_admin) {
+        total_count = await query.get_total_guides_search_count(search_query);
+        guide = await query.search_all_guides(search_query);
+      } else {
+        total_count = await query.get_guide_search_count(company_id, id, search_query);
+        guide = await query.search_guide(company_id, id, search_query);
+      }
+      return res.status(200).send({ page: 0, results: guide.rows, total_count: total_count.rows[0].total_count });
     } catch (err) {
       return res.status(400).send(err);
     }

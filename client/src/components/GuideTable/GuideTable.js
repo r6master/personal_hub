@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { Empty } from 'antd';
-import { fetchGuideData, fetchGuideList } from '../../actions';
+import { fetchGuideData, fetchGuideList, searchGuide } from '../../actions';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
@@ -76,7 +76,9 @@ class GuideTable extends Component {
   }
 
   async handleTableDataFetch(query) {
-    const request = await this.props.fetchGuideList(query.page);
+    let request;
+    if (query.search) request = await this.props.searchGuide(query.search);
+    else request = await this.props.fetchGuideList(query.page);
     return {
       data: request.payload.results,
       page: parseInt(request.payload.page),
@@ -92,6 +94,7 @@ class GuideTable extends Component {
         isLoading={this.props.guides.is_fetching}
         localization={localization}
         options={{
+          debounceInterval: 500,
           draggable: false,
           headerStyle: style.header,
           maxBodyHeight: '80vh',
@@ -118,4 +121,4 @@ function mapStateToProps({ filtered_company, guides }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList })(GuideTable));
+export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList, searchGuide })(GuideTable));

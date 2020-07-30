@@ -57,6 +57,7 @@ class DataTable extends Component {
         isLoading={this.props.isLoading}
         localization={localization}
         options={{
+          debounceInterval: 500,
           draggable: false,
           headerStyle: style.header,
           maxBodyHeight: this.props.height ? this.props.height : '60vh',

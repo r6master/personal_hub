@@ -68,7 +68,7 @@ const query = {
       US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
     JOIN users AS US
-        ON RS.updator_id = US.id
+      ON RS.updator_id = US.id
     ORDER BY RS.title, RS.type
   `),
   get_all_resource_list_by_type: (type, offset) => pool.query(`
@@ -826,8 +826,8 @@ const query = {
     WHERE GR1.level = 1 AND GR1.company_id = $1
     ORDER BY GR1.company_id
   `, [company_id]),
-  get_guides_total_count: () => pool.query('SELECT count(*) as total_count FROM guide'),
-  get_guides_total_count_for_specific_user: (company_id, id) => pool.query(`
+  get_total_guides_count: () => pool.query('SELECT count(*) as total_count FROM guide'),
+  get_guide_count: (company_id, id) => pool.query(`
     SELECT  count(*) as total_count FROM guide AS GD
     JOIN users AS US ON GD.creator_id = US.id
     LEFT OUTER JOIN guide_history AS GH	 ON GD.id = GH.guide_id
@@ -849,15 +849,15 @@ const query = {
       )
       AND GH2.id IS NULL
   `, [company_id, id]),
-  get_resources_total_count_by_type: type => pool.query(`
+  get_total_resources_count: type => pool.query(`
     SELECT count (*) as total_count FROM resource AS RS
     JOIN users AS US ON RS.updator_id = US.id
     WHERE RS.type = $1
   `, [type]),
-  get_resources_total_count_by_type_for_specific_user: (company_id, id, type) => pool.query(`
+  get_resource_count: (company_id, id, type) => pool.query(`
     SELECT count (*) as total_count FROM resource AS RS
     JOIN users AS US
-        ON RS.updator_id = US.id
+      ON RS.updator_id = US.id
     WHERE (RS.privacy_level = 1
       OR (RS.privacy_level = 2 AND RS.company_id = $1)
       OR (RS.privacy_level = 3 AND 
@@ -874,7 +874,131 @@ const query = {
             )
       )
       AND RS.type = $3
-  `, [company_id, id, type])
+  `, [company_id, id, type]),
+  get_total_resources_search_count: (type, title) => pool.query('SELECT count(*) as total_count FROM resource AS RS WHERE RS.type = $1 AND LOWER(RS.title) LIKE $2', [type, title]),
+  search_all_resources: (type, title) => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, 
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
+    FROM resource AS RS
+    JOIN users AS US
+      ON RS.updator_id = US.id
+     WHERE RS.type = $1 AND LOWER(RS.title) LIKE $2
+    ORDER BY RS.title, RS.type
+  `, [type, title]),
+  get_resource_search_count: (company_id, id, type, title) => pool.query(`
+    SELECT count (*) AS total_count FROM resource AS RS
+    WHERE (RS.privacy_level = 1
+      OR (RS.privacy_level = 2 AND RS.company_id = $1)
+      OR (RS.privacy_level = 3 AND 
+        RS.id IN (
+          SELECT
+            distinct(resource_id)
+          FROM resource_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
+        )
+      )
+    AND RS.type = $3 AND LOWER(RS.title) LIKE $4
+  `, [company_id, id, type, title]),
+  search_resource: (company_id, id, type, title) => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, 
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
+    FROM resource AS RS
+    JOIN users AS US
+      ON RS.updator_id = US.id
+    WHERE (RS.privacy_level = 1
+      OR (RS.privacy_level = 2 AND RS.company_id = $1)
+      OR (RS.privacy_level = 3 AND 
+        RS.id IN (
+          SELECT
+            distinct(resource_id)
+          FROM resource_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
+        )
+      )
+    AND RS.type = $3 AND LOWER(RS.title) LIKE $4
+  `, [company_id, id, type, title]),
+  get_total_guides_search_count: title => pool.query('SELECT count(*) as total_count FROM guide AS GD WHERE LOWER(GD.title) LIKE $1', [title]),
+  search_all_guides: title => pool.query(`
+    SELECT 
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
+      GH.version, GH.time_updated, GD.thumbnail_url
+    FROM guide AS GD
+    JOIN users AS US
+      ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH	
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH2.guide_id
+      AND GH.time_updated < GH2.time_updated
+      AND GH2.id IS NULL
+      WHERE LOWER(GD.title) LIKE $1
+    ORDER BY GD.id                
+  `, [title]),
+  get_guide_search_count: (company_id, id, title) => pool.query(`
+    SELECT count(*) AS total_count FROM guide AS GD
+    WHERE (GD.privacy_level = 1
+      OR (GD.privacy_level = 2 AND GD.company_id = $1)
+      OR (GD.privacy_level = 3 AND 
+        GD.id IN (
+          SELECT
+            distinct(guide_id)
+          FROM guide_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
+        )
+      )
+      AND LOWER(GD.title) LIKE $3
+  `, [company_id, id, title]),
+  search_guide: (company_id, id, title) => pool.query(`
+    SELECT 
+      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
+      GH.version, GH.time_updated, GD.thumbnail_url
+    FROM guide AS GD
+    JOIN users AS US
+      ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH	
+      ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2
+      ON GD.id = GH2.guide_id
+      AND GH.time_updated < GH2.time_updated
+    WHERE (GD.privacy_level = 1
+      OR (GD.privacy_level = 2 AND GD.company_id = $1)
+      OR (GD.privacy_level = 3 AND 
+        GD.id IN (
+          SELECT
+            distinct(guide_id)
+          FROM guide_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
+        )
+      )
+      AND GH2.id IS NULL AND LOWER(GD.title) LIKE $3
+    ORDER BY GD.id
+  `, [company_id, id, title])
 };
 
 module.exports = query;

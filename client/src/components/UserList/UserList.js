@@ -100,6 +100,7 @@ class UserList extends Component {
             options={{
               actionsColumnIndex: -1,
               draggable: false,
+              debounceInterval: 500,
               headerStyle: style.header,
               maxBodyHeight: '68vh',
               minBodyHeight: '68vh',

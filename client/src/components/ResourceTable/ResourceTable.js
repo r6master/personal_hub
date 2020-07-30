@@ -6,7 +6,7 @@ import axios from 'axios';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
-import { addResource, fetchResourceList, resetAddResource, resetResourceData } from '../../actions';
+import { addResource, fetchResourceList, resetAddResource, resetResourceData, searchResource } from '../../actions';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
@@ -206,9 +206,11 @@ class ResourceTable extends Component {
   }
 
   async handleTableDataFetch(query) {
-    const request = await this.props.fetchResourceList(this.state.tab, query.page);
+    let request;
+    if (query.search) request = await this.props.searchResource(this.state.tab, query.search);
+    else request = await this.props.fetchResourceList(this.state.tab, query.page);
     return {
-      data: request.payload.results.filter(({ title }) => title.toLowerCase().includes(query.search.toLowerCase())),
+      data: request.payload.results,
       page: parseInt(request.payload.page),
       totalCount: parseInt(request.payload.total_count)
     };
@@ -240,6 +242,7 @@ class ResourceTable extends Component {
               toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
             }}
             options={{
+              debounceInterval: 500,
               draggable: false,
               headerStyle: style.header,
               maxBodyHeight: this.props.height ? this.props.height : '60vh',
@@ -283,4 +286,4 @@ const mapStateToProps = ({ current_user, resource, resources, resource_group }) 
   };
 };
 
-export default connect(mapStateToProps, { addResource, fetchResourceList, resetAddResource, resetResourceData })(ResourceTable);
+export default connect(mapStateToProps, { addResource, fetchResourceList, resetAddResource, resetResourceData, searchResource })(ResourceTable);
