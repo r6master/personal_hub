@@ -45,7 +45,7 @@ class GuideTable extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchGuideList();
+    this.props.fetchGuideList(0);
   }
 
   componentDidUpdate(prevProps) {
@@ -76,7 +76,14 @@ class GuideTable extends Component {
     return (
       <MaterialTable
         columns={columns}
-        data={this.props.guides.data}
+        data={async query => {
+          const request = await this.props.fetchGuideList(query.page);
+          return {
+            data: request.payload.results,
+            page: parseInt(request.payload.page),
+            totalCount: parseInt(request.payload.total_count)
+          };
+        }}
         isLoading={this.props.guides.is_fetching}
         localization={localization}
         options={{

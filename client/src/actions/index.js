@@ -177,10 +177,10 @@ export const fetchModules = () => async dispatch => {
   }
 };
 
-export const fetchGuideList = () => async dispatch => {
+export const fetchGuideList = page => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get('/api/guides', authorizeRequest());
+    const request = await axios.get(`/api/guides?page=${page}`, authorizeRequest());
     return dispatch({ type: types.FETCH_GUIDE_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });

@@ -17,7 +17,7 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         is_fetching: false,
-        data: payload,
+        data: payload.results,
         error_msg: null
       };
     case FETCH_GUIDE_LIST_FAIL:

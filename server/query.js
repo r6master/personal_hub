@@ -328,7 +328,7 @@ const query = {
         ON G3.parent_id = G4.id  	
     WHERE US.id = $1
   `, [id]),
-  get_all_guides_list: () => pool.query(`
+  get_all_guides_list: offset => pool.query(`
     SELECT 
       GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
       GH.version, GH.time_updated, GD.thumbnail_url
@@ -342,8 +342,9 @@ const query = {
       AND GH.time_updated < GH2.time_updated
       AND GH2.id IS NULL
     ORDER BY GD.id
+    OFFSET ${offset} LIMIT 10
   `),
-  get_guides_list: (company_id, id) => pool.query(`
+  get_guides_list: (company_id, id, offset) => pool.query(`
     SELECT 
       GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
       GH.version, GH.time_updated, GD.thumbnail_url
@@ -372,6 +373,7 @@ const query = {
       )
       AND GH2.id IS NULL
     ORDER BY GD.id
+    OFFSET ${offset} LIMIT 10
   `, [company_id, id]),
   get_ar_guide_uuid: guide_id => pool.query(`
     SELECT 
@@ -821,7 +823,30 @@ const query = {
     LEFT OUTER JOIN groups AS GR4 ON GR4.parent_id = GR3.id AND GR4.level = 4
     WHERE GR1.level = 1 AND GR1.company_id = $1
     ORDER BY GR1.company_id
-  `, [company_id])
+  `, [company_id]),
+  get_guides_total_count: () => pool.query('SELECT count(*) as total_count FROM guide'),
+  get_guides_total_count_for_specific_user: (company_id, id) => pool.query(`
+    SELECT  count(*) as total_count FROM guide AS GD
+    JOIN users AS US ON GD.creator_id = US.id
+    LEFT OUTER JOIN guide_history AS GH	 ON GD.id = GH.guide_id
+    LEFT OUTER JOIN guide_history AS GH2 ON GD.id = GH2.guide_id AND GH.time_updated < GH2.time_updated
+    WHERE (GD.privacy_level = 1
+      OR (GD.privacy_level = 2 AND GD.company_id = $1)
+      OR (GD.privacy_level = 3 AND 
+        GD.id IN (
+          SELECT
+            distinct(guide_id)
+          FROM guide_group
+          WHERE group_id IN (
+            SELECT group_id 
+            FROM user_group_role
+            WHERE user_id = $2
+            )
+          )
+        )
+      )
+      AND GH2.id IS NULL
+  `, [company_id, id])
 };
 
 module.exports = query;

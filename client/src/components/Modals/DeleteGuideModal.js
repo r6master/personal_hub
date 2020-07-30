@@ -19,7 +19,7 @@ class DeleteGuideModal extends Component {
       await axios.delete('/api/guide', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
       this.setState({ isDeleting: false });
       onOk();
-      fetchGuideList();
+      fetchGuideList(0);
       message.info('Guide has been deleted successfully');
     } catch (err) {
       this.setState({ isDeleting: false });
