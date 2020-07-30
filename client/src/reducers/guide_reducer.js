@@ -47,7 +47,7 @@ const INITIAL_STATE = {
     steps: [{
       attaches: [],
       description: '',
-      expected_time: 0,
+      expected_time: null,
       has_attachments: false,
       has_expected_time: false,
       sequence: 1,
@@ -218,7 +218,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
             {
               attaches: [],
               description: '',
-              expected_time: 0,
+              expected_time: null,
               has_attachments: false,
               has_expected_time: false,
               sequence: payload + 2,

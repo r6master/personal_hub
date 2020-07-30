@@ -123,12 +123,12 @@ class StepDetail extends Component {
           className={styles.Input}
           disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
           min={0}
-          max={100}
+          max={1000}
           onChange={value => this.props.changeStepInput('expected_time', value, this.props.selected_step.sequence)}
           onFocus={e => e.target.select()}
           value={this.props.step.expected_time}
         />
-        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
+        {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
           <Button
             ghost
             className={styles.CancelBtn}
@@ -138,7 +138,7 @@ class StepDetail extends Component {
             type='danger'
             onClick={() => {
               this.props.changeStepInput('has_expected_time', false, this.props.selected_step.sequence);
-              this.props.changeStepInput('expected_time', 0, this.props.selected_step.sequence)
+              this.props.changeStepInput('expected_time', null, this.props.selected_step.sequence)
             }}
           />
         )}

@@ -70,7 +70,7 @@ class Tools extends Component {
             onChange={e => this.props.changeToolsInput(index, e.target.value)}
             value={title}
           />
-          {this.props.guide_mode === 'VIEW' && this.props.is_modifying && (
+          {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
             <Button
               ghost
               className={styles.CustomToolRemoveBtn}
