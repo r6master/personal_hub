@@ -105,6 +105,7 @@ class UserList extends Component {
               maxBodyHeight: '68vh',
               minBodyHeight: '68vh',
               pageSize: 10,
+              pageSizeOptions: [],
               paginationType: 'normal',
               search: true,
               searchFieldAlignment: 'left',

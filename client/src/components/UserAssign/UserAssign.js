@@ -162,6 +162,7 @@ class UserAssign extends Component {
                 minBodyHeight: '50vh',
                 maxBodyHeight: '50vh',
                 pageSize: 10,
+                pageSizeOptions: [],
                 paginationType: 'normal',
                 search: true,
                 searchFieldAlignment: 'left',

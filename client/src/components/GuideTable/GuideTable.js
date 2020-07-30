@@ -5,7 +5,7 @@ import MaterialTable from 'material-table';
 import { Empty } from 'antd';
 import { fetchGuideData, fetchGuideList, searchGuide } from '../../actions';
 
-const style = {
+const styles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
 };
@@ -97,10 +97,11 @@ class GuideTable extends Component {
         options={{
           debounceInterval: 500,
           draggable: false,
-          headerStyle: style.header,
+          headerStyle: styles.header,
           maxBodyHeight: '80vh',
           minBodyHeight: '80vh',
           pageSize: 10,
+          pageSizeOptions: [],
           paginationType: 'normal',
           rowStyle: this.handleRowStyle,
           search: true,
@@ -108,7 +109,7 @@ class GuideTable extends Component {
           showTitle: false
         }}
         onRowClick={this.handleRowClick}
-        style={style.table}
+        style={styles.table}
         tableRef={this.tableRef}
       />
     );

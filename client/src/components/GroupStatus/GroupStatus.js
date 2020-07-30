@@ -68,6 +68,7 @@ class GroupStatus extends Component {
           maxBodyHeight: '37vh',
           minBodyHeight: '37vh',
           pageSize: 10,
+          pageSizeOptions: [],
           paginationType: 'normal',
           search: true,
           searchFieldAlignment: 'left',

@@ -63,6 +63,7 @@ class DataTable extends Component {
           maxBodyHeight: this.props.height ? this.props.height : '60vh',
           minBodyHeight: this.props.height ? this.props.height : '60vh',
           pageSize: 10,
+          pageSizeOptions: [],
           paginationType: 'normal',
           rowStyle: this.handleRowStyle,
           search: true,
