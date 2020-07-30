@@ -25,11 +25,12 @@ export const fetchResourceData = id => async dispatch => {
 };
 
 export const searchResource = (type, search) => async dispatch => {
+  dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/resource_search?type=${type}&search=${search}`, authorizeRequest());
-    return dispatch({ type: types.SEARCH_RESOURCE, payload: request.data });
+    return dispatch({ type: types.FETCH_RESOURCE_LIST_SUCCESS, payload: request.data });
   } catch (err) {
-    return dispatch({ type: types.SEARCH_RESOURCE, payload: err });
+    return dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
   }
 }
 
@@ -225,11 +226,12 @@ export const fetchGuideList = page => async dispatch => {
 };
 
 export const searchGuide = search => async dispatch => {
+  dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/guide_search?search=${search}`, authorizeRequest());
-    return dispatch({ type: types.SEARCH_GUIDE, payload: request.data });
+    return dispatch({ type: types.FETCH_GUIDE_LIST_SUCCESS, payload: request.data });
   } catch (err) {
-    return dispatch({ type: types.SEARCH_GUIDE, payload: err });
+    return dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
   }
 }
 
