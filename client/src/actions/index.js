@@ -3,13 +3,11 @@ import * as types from './types';
 import { authorizeRequest, fetchToken } from '../utils/token';
 import { getBase64Async } from '../utils/getBase64Async';
 
-export const fetchResourceList = type => async dispatch => {
+export const fetchResourceList = (type, page) => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
   try {
-    const url = type ? `/api/resources?type=${type}` : '/api/resources';
-    const request = await axios.get(url, authorizeRequest());
-    const { data } = request;
-    return dispatch({ type: types.FETCH_RESOURCE_LIST_SUCCESS, payload: data });
+    const request = await axios.get(`/api/resources?type=${type}&page=${page}`, authorizeRequest());
+    return dispatch({ type: types.FETCH_RESOURCE_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     return dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
   }
@@ -25,6 +23,36 @@ export const fetchResourceData = id => async dispatch => {
     return dispatch({ type: types.FETCH_RESOURCE_DATA_FAIL, payload: err });
   }
 };
+
+export const addResource = () => ({
+  type: types.ADD_RESOURCE,
+  payload: true
+});
+
+export const resetAddResource = () => ({
+  type: types.RESET_ADD_RESOURCE,
+  payload: false
+});
+
+export const deleteResource = id => ({
+  type: types.DELETE_RESOURCE,
+  payload: id
+});
+
+export const resetDeleteResource = () => ({
+  type: types.RESET_DELETE_RESOURCE,
+  payload: false
+});
+
+export const updateResource = () => ({
+  type: types.UPDATE_RESOURCE,
+  payload: true
+});
+
+export const resetUpdateResource = () => ({
+  type: types.RESET_UPDATE_RESOURCE,
+  payload: false
+});
 
 export const resetResourceData = () => ({
   type: types.RESET_RESOURCE_DATA

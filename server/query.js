@@ -71,7 +71,7 @@ const query = {
         ON RS.updator_id = US.id
     ORDER BY RS.title, RS.type
   `),
-  get_all_resource_list_by_type: type => pool.query(`
+  get_all_resource_list_by_type: (type, offset) => pool.query(`
     SELECT 
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
@@ -82,6 +82,7 @@ const query = {
         ON RS.updator_id = US.id
      WHERE RS.type = $1   
     ORDER BY RS.title, RS.type
+    OFFSET ${offset} LIMIT 10
   `, [type]),
   get_resource_list: (domain, id) => pool.query(`
     SELECT 
@@ -109,7 +110,7 @@ const query = {
       )
     ORDER BY RS.title, RS.type
   `, [domain, id]),
-  get_resource_list_by_type: (company_id, id, type) => pool.query(`
+  get_resource_list_by_type: (company_id, id, type, offset) => pool.query(`
     SELECT 
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
@@ -135,6 +136,7 @@ const query = {
       )
       AND RS.type = $3
     ORDER BY RS.title, RS.type
+    OFFSET ${offset} LIMIT 10
   `, [company_id, id, type]),
   get_resource_data: (company_id, user_id, resource_id) => pool.query(`
     SELECT 
@@ -846,7 +848,33 @@ const query = {
         )
       )
       AND GH2.id IS NULL
-  `, [company_id, id])
+  `, [company_id, id]),
+  get_resources_total_count_by_type: type => pool.query(`
+    SELECT count (*) as total_count FROM resource AS RS
+    JOIN users AS US ON RS.updator_id = US.id
+    WHERE RS.type = $1
+  `, [type]),
+  get_resources_total_count_by_type_for_specific_user: (company_id, id, type) => pool.query(`
+    SELECT count (*) as total_count FROM resource AS RS
+    JOIN users AS US
+        ON RS.updator_id = US.id
+    WHERE (RS.privacy_level = 1
+      OR (RS.privacy_level = 2 AND RS.company_id = $1)
+      OR (RS.privacy_level = 3 AND 
+            RS.id IN (
+              SELECT
+                distinct(resource_id)
+              FROM resource_group
+              WHERE group_id IN (
+                SELECT group_id 
+                FROM user_group_role
+                WHERE user_id = $2
+                )
+              )
+            )
+      )
+      AND RS.type = $3
+  `, [company_id, id, type])
 };
 
 module.exports = query;

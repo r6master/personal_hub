@@ -7,20 +7,22 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
-    const { type } = req.query;
+    const { page, type } = req.query;
     const { company_id, id, is_system_admin } = req.user;
-
+    const offset = page * 10;
     try {
       if (is_system_admin) {
-        const resources = type ? await query.get_all_resource_list_by_type(type) : await query.get_all_resource_list();
-        return res.status(200).send(resources.rows);
+        const total_count = await query.get_resources_total_count_by_type(type);
+        const resources = await query.get_all_resource_list_by_type(type, offset);
+        return res.status(200).send({ page, results: resources.rows, total_count: total_count.rows[0].total_count });
       } else {
-        const resource_list = type ? await query.get_resource_list_by_type(company_id, id, type) : await query.get_resource_list(company_id, id);
+        const total_count = await query.get_resources_total_count_by_type_for_specific_user(company_id, id, type);
+        const resource_list = await query.get_resource_list_by_type(company_id, id, type, offset);
         const merged_resource = resource_list.rows.reduce((acc, curr) => {
           const removed = acc.filter(({ id }) => id !== curr.id);
           return [...removed, curr];
-        }, [])
-        return res.status(200).send(merged_resource);
+        }, []);
+        return res.status(200).send({ page, results: merged_resource, total_count: total_count.rows[0].total_count });
       }
     } catch (err) {
       return res.status(400).send(err);

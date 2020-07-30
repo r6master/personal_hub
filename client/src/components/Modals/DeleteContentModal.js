@@ -2,9 +2,9 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Modal, message } from 'antd';
-import { fetchToken } from '../../utils/token';
-import { fetchResourceList } from '../../actions';
 import Preview from '../Preview';
+import { deleteResource, resetDeleteResource } from '../../actions';
+import { fetchToken } from '../../utils/token';
 
 class DeleteContentModal extends Component {
   constructor(props) {
@@ -14,17 +14,18 @@ class DeleteContentModal extends Component {
   }
 
   async handleModalOk() {
-    const { resource: { data }, onOk, onCancel } = this.props;
+    const { data } = this.props.resource;
     try {
       this.setState({ isDeleting: true });
       await axios.delete('/api/resource', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, url: data.url } });
       this.setState({ isDeleting: false });
-      onOk();
-      this.props.fetchResourceList(data.type);
+      this.props.onOk();
+      this.props.deleteResource(data.id);
       message.info('Resource has been deleted successfully');
+      this.props.resetDeleteResource();
     } catch (err) {
       this.setState({ isDeleting: false });
-      onCancel();
+      this.props.onCancel();
       message.error('Resource could not be deleted');
     }
   }
@@ -69,4 +70,4 @@ function mapStateToProps({ resource }) {
   };
 }
 
-export default connect(mapStateToProps, { fetchResourceList })(DeleteContentModal);
+export default connect(mapStateToProps, { deleteResource, resetDeleteResource })(DeleteContentModal);

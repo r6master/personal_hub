@@ -2,6 +2,8 @@ import React from 'react';
 import { Icon } from 'antd';
 import PDFViewer from 'pdf-viewer-reactjs';
 
+const style = { height: '12em', objectFit: 'contain' };
+
 const handleImageError = e => {
   e.target.onerror = null;
   e.target.src = '/icon/image.png';
@@ -15,7 +17,7 @@ const AttachModal = ({ type, url, width }) => {
         alt='attachment'
         onError={handleImageError}
         src={src}
-        style={{ width }}
+        style={{ ...style, width }}
       />
     );
   }

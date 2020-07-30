@@ -8,7 +8,7 @@ import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import { fetchResourceData, fetchResourceList, fetchResourceGroup, resetResourceData, resetResourceGroup } from '../../actions';
+import { fetchResourceGroup, resetResourceData, resetResourceGroup, resetUpdateResource, updateResource } from '../../actions';
 import styles from './ResourceDetailCard.module.css';
 
 const { TextArea } = Input;
@@ -70,12 +70,13 @@ class ResourceDetailCard extends Component {
             await axios.delete('/api/resource_group_info', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
           }
           await axios.put('/api/resource', formData, authorizeRequest());
-          this.props.fetchResourceList(this.props.resource.data.type);
+          this.props.updateResource();
           message.success('Resource successfully updated');
+          this.props.resetUpdateResource();
         } catch (err) {
           message.error('Something went wrong! Resource could not be modified');
         }
-        this.setState({ isSubmitting: false });
+        this.setState({ isModifying: false, isSubmitting: false });
       }
     });
   }
@@ -312,5 +313,5 @@ function mapStateToProps({ current_user, resource, resource_group }) {
 };
 
 export default withRouter(
-  connect(mapStateToProps, { fetchResourceData, fetchResourceList, fetchResourceGroup, resetResourceData, resetResourceGroup })
+  connect(mapStateToProps, { fetchResourceGroup, resetResourceData, resetResourceGroup, resetUpdateResource, updateResource })
     (Form.create({ name: 'modify-resource' })(ResourceDetailCard)));

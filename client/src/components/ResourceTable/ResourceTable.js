@@ -6,7 +6,7 @@ import axios from 'axios';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
-import { fetchResourceList, resetResourceData } from '../../actions';
+import { addResource, fetchResourceList, resetAddResource, resetResourceData } from '../../actions';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
@@ -51,6 +51,8 @@ class ResourceTable extends Component {
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
+    this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.tableRef = React.createRef();
     this.columns = [
       {
         title: '',
@@ -100,11 +102,15 @@ class ResourceTable extends Component {
 
   componentDidMount() {
     this.props.resetResourceData();
-    this.props.fetchResourceList('model');
+    this.props.fetchResourceList('model', 0);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps, prevState) {
     if (Object.entries(prevProps.resource.data).length > 0 && Object.entries(this.props.resource.data).length === 0) this.onRowSelect(null);
+    if (prevState.tab !== this.state.tab) this.tableRef.current.onQueryChange();
+    if (!prevProps.resources.is_added && this.props.resources.is_added) this.tableRef.current.onQueryChange();
+    if (!prevProps.resources.is_deleted && this.props.resources.is_deleted) this.tableRef.current.onQueryChange();
+    if (!prevProps.resources.is_updated && this.props.resources.is_updated) this.tableRef.current.onQueryChange();
   }
 
   onRowSelect(index) {
@@ -115,7 +121,7 @@ class ResourceTable extends Component {
     this.setState({ tab: type });
     this.onRowSelect(null);
     this.props.resetResourceData();
-    this.props.fetchResourceList(type);
+    this.props.fetchResourceList(type, 0);
   }
 
   onAttachChange(attach) {
@@ -166,8 +172,10 @@ class ResourceTable extends Component {
             request = await axios.post('/api/add_resource', formData, authorizeRequest());
           }
           this.props.onResourceModalClose();
+          this.props.addResource();
           this.onTabChange(request.data.file_type);
           message.success('Resource has been added');
+          this.props.resetAddResource();
         } catch (err) {
           message.error('Something went wrong! Resource could not be added');
           this.props.onResourceModalClose();
@@ -197,6 +205,15 @@ class ResourceTable extends Component {
     e.target.src = '/icon/image.png';
   }
 
+  async handleTableDataFetch(query) {
+    const request = await this.props.fetchResourceList(this.state.tab, query.page);
+    return {
+      data: request.payload.results.filter(({ title }) => title.toLowerCase().includes(query.search.toLowerCase())),
+      page: parseInt(request.payload.page),
+      totalCount: parseInt(request.payload.total_count)
+    };
+  }
+
   resourceFormRef = formRef => this.formRef = formRef;
 
   render() {
@@ -216,7 +233,7 @@ class ResourceTable extends Component {
           <MaterialTable
             actions={this.props.actions}
             columns={this.columns}
-            data={this.props.resources.data}
+            data={this.handleTableDataFetch}
             isLoading={this.props.resources.is_fetching}
             localization={{
               body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
@@ -236,6 +253,7 @@ class ResourceTable extends Component {
             }}
             onRowClick={this.handleRowClick}
             style={style.table}
+            tableRef={this.tableRef}
           />
         </div>
         {this.props.isVisible && (
@@ -265,4 +283,4 @@ const mapStateToProps = ({ current_user, resource, resources, resource_group }) 
   };
 };
 
-export default connect(mapStateToProps, { fetchResourceList, resetResourceData })(ResourceTable);
+export default connect(mapStateToProps, { addResource, fetchResourceList, resetAddResource, resetResourceData })(ResourceTable);
