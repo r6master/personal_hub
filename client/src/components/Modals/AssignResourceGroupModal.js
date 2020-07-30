@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Breadcrumb, Icon, Modal, Table } from 'antd';
-import { changeResourceGroup, fetchResourceGroup } from '../../actions';
+import { Breadcrumb, Icon, Modal, Table, message } from 'antd';
+import { changeResourceGroup, fetchResourceGroup, resetResourceGroup } from '../../actions';
 import styles from './Modals.module.css';
 
 const columns = [
@@ -9,25 +9,45 @@ const columns = [
     title: 'GROUP',
     dataIndex: 'group',
     key: 'group',
-    render: (text, { top_parent, upper_parent, parent }) => (
+    render: (_text, { g1_name, g2_name, g3_name, g4_name }) => (
       <Breadcrumb separator='>'>
-        {top_parent && <Breadcrumb.Item>{top_parent}</Breadcrumb.Item>}
-        {upper_parent && <Breadcrumb.Item>{upper_parent}</Breadcrumb.Item>}
-        {parent && <Breadcrumb.Item>{parent}</Breadcrumb.Item>}
-        <Breadcrumb.Item>{text}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
+        <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
       </Breadcrumb>
     )
   }
 ];
 
-class AssignGuideGroupModal extends Component {
+class AssignResourceGroupModal extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { isModifying: false };
+    this.handleModalCancel = this.handleModalCancel.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+  }
+
+  handleModalCancel() {
+    this.props.onCancel();
+    if (this.props.isAddingResource) this.props.resetResourceGroup()
+    if (this.state.isModifying) this.props.fetchResourceGroup(this.props.resource_id);
+    this.setState({ isModifying: false });
+  }
+
+  handleModalOk() {
+    if (this.props.resource_group.data.length > 0) this.props.onCancel();
+    else message.error('You must select at least one group for this resource');
+  }
+
   renderGroupsTable() {
     const { data, is_fetching } = this.props.resource_group;
     const rowSelection = {
       selectedRowKeys: data.map(({ group_id }) => group_id),
       onChange: (_selectedRowKeys, selectedRows) => {
+        this.setState({ isModifying: true });
         this.props.changeResourceGroup(selectedRows);
-        this.props.onResourceGroupChange();
+        this.props.onResourceGroupChange && this.props.onResourceGroupChange();
       }
     };
 
@@ -40,7 +60,6 @@ class AssignGuideGroupModal extends Component {
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
           spinning: is_fetching
         }}
-        pagination={false}
         rowKey={({ group_id }) => group_id}
         rowSelection={rowSelection}
         size='middle'
@@ -51,12 +70,14 @@ class AssignGuideGroupModal extends Component {
   render() {
     return (
       <Modal
+        closable={false}
+        title='Assign Group'
         visible={this.props.visible}
-        onCancel={() => {
-          this.props.onCancel();
-          this.props.fetchResourceGroup(this.props.resource.data.id);
-        }}
-        onOk={this.props.onCancel}
+        onCancel={this.handleModalCancel}
+        onOk={this.handleModalOk}
+        okButtonProps={{ disabled: !this.state.isModifying, icon: 'check' }}
+        cancelText='Cancel'
+        cancelButtonProps={{ icon: 'close' }}
       >
         {this.renderGroupsTable()}
       </Modal>
@@ -67,9 +88,9 @@ class AssignGuideGroupModal extends Component {
 function mapStateToProps({ current_user, resource, resource_group }) {
   return {
     current_user,
-    resource,
-    resource_group
+    resource_group,
+    resource_id: resource.data.id
   };
 };
 
-export default connect(mapStateToProps, { changeResourceGroup, fetchResourceGroup })(AssignGuideGroupModal);
+export default connect(mapStateToProps, { changeResourceGroup, fetchResourceGroup, resetResourceGroup })(AssignResourceGroupModal);

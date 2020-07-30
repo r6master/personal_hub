@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Form, message, Modal } from 'antd';
+import { Empty, message, Modal } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser } from '../../actions';
@@ -11,6 +11,10 @@ import requireAdmin from '../../utils/requireAdmin';
 import requireAuth from '../../utils/requireAuth';
 import styles from './UserList.module.css';
 
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em', boxShadow: 'none' }
+};
 const columns = [
   {
     title: 'NAME',
@@ -22,6 +26,12 @@ const columns = [
     searchable: false
   }
 ];
+const localization = {
+  body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+  header: { actions: '' }
+};
+const okButtonProps = { icon: 'delete', type: 'danger' };
+const cancelButtonProps = { icon: 'close' };
 
 class UserList extends Component {
   constructor(props) {
@@ -64,60 +74,56 @@ class UserList extends Component {
     this.setState({ isVisible: false });
   }
 
+  renderActions() {
+    return [{
+      icon: 'delete',
+      iconProps: { color: 'error' },
+      tooltip: 'Remove User',
+      onClick: (_e, data) => {
+        this.handleModalOpen();
+        this.setState({ userToDelete: data });
+      }
+    }];
+  }
+
   render() {
     return (
       <>
-        {this.props.current_user.data.is_system_admin && (
-          <>
-            <Form.Item label='Company'>
-              <CompanyFilter fetching={this.props.users.is_fetching} />
-            </Form.Item>
-          </>
-        )}
+        <CompanyFilter fetching={this.props.users.is_fetching} />
         <div className={styles.TableContainer}>
           <MaterialTable
-            actions={[
-              {
-                icon: 'remove',
-                iconProps: { color: 'error' },
-                tooltip: 'Remove user',
-                onClick: (_e, data) => {
-                  this.handleModalOpen();
-                  this.setState({ userToDelete: data });
-                }
-              }
-            ]}
+            actions={this.renderActions()}
             columns={columns}
             data={this.props.users.data}
             isLoading={this.props.users.is_fetching}
-            localization={{
-              toolbar: { searchPlaceholder: 'Search user' },
-              header: { actions: '' }
-            }}
+            localization={localization}
             options={{
               actionsColumnIndex: -1,
               draggable: false,
-              headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-              maxBodyHeight: '60vh',
-              minBodyHeight: '60vh',
+              headerStyle: style.header,
+              maxBodyHeight: '68vh',
+              minBodyHeight: '68vh',
               pageSize: 10,
-              paginationType: 'stepped',
+              paginationType: 'normal',
               search: true,
-              searchFieldAlignment: 'left'
+              searchFieldAlignment: 'left',
+              showTitle: false
             }}
-            title={null}
+            style={style.table}
           />
         </div>
         <Modal
+          title='Remove User'
           onOk={this.handleModalOk}
           onCancel={this.handleModalCancel}
+          okButtonProps={okButtonProps}
           okText='Yes'
           cancelText='No'
-          title='Remove User'
+          cancelButtonProps={cancelButtonProps}
           visible={this.state.isVisible}
         >
           <p>The following user will be removed from the company:</p>
-          <h3>{this.state.userToDelete.name}</h3>
+          <h1>{this.state.userToDelete.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
       </>

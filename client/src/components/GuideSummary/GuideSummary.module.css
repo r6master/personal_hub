@@ -1,3 +1,7 @@
+.AttachRow {
+  margin-top: 0.5em;
+}
+
 .ToolRow {
   display: flex;
   align-items: center;
@@ -7,26 +11,11 @@
   margin-left: 1em;
 }
 
-.AttachContainer {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.AttachListItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #d9d9d9;
-  border-radius: 4px;
-  padding: 8px;
-}
-
-.AttachListItemInner {
-  display: flex;
-}
-
 .AttachRemoveIcon {
   color: red;
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
 }
 
 .FormItem {
@@ -41,11 +30,11 @@
 }
 
 .SummaryCard {
-  border-left: 0.5em solid #3f51b5;
+  border-left: 0.5em solid #1890ff;
 }
 
 .SettingsCard {
-  border-left: 0.5em solid #e6ebf5;
+  border-left: 0.5em solid #a2d2ff;
 }
 
 .ToolsCard {

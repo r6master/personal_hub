@@ -1,5 +1,5 @@
 .SidebarMenu {
-  background-color: #fdfcfc !important;
+  background-color: #f4f5f7 !important;
 }
 
 .BasicMenu {
@@ -9,6 +9,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  background: #3a4150 !important;
+  color: #ffffff !important;
 }
 
 .CloseOpenedMenuBtn {
@@ -24,15 +26,22 @@
   pointer-events: none;
   animation: fade-in 0.5s ease-in-out;
   margin: 0.2em auto auto auto !important;
-  font-size: 1.5em !important;
+  font-size: 2.5em !important;
 }
 
 .SubMenu, .Sidebar {
-  box-shadow: 2px 0 5px -2px #202020;
+  box-shadow: 2px 0 5px -4px #202020;
+  background: #f4f5f7 !important;
+}
+
+.SubMenuItem {
+  border: none !important;
+  background: #f4f5f7 !important;
 }
 
 .OpenedMenu {
   animation: slide-out 0.3s ease-in-out;
+  background: #f4f5f7 !important;
 }
 
 .OpenedMenuTitle {
@@ -41,18 +50,17 @@
 
 .BottomMenu {
   animation: fade-in 0.5s ease-in-out;
+  margin-bottom: 1.5em !important;
 }
 
 .UserAvatar {
-  background-color: #3f51b5 !important;
+  background-color: #1890ff !important;
 }
 
 .UserMenu {
-  cursor: pointer;
   bottom: 10px;
   left: 0;
   right: 0;
-  margin: auto;
   text-align: center;
   animation: fade-in 0.5s ease-in-out;
 }

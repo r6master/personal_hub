@@ -7,17 +7,13 @@
   margin-bottom: 1em;
 }
 
-.Input {
-  width: 15em;
-}
-
 .MoreIcon {
   font-size: 1.5em;
   cursor: pointer;
 }
 
 .MoreIcon:hover {
-  color: #3f51b5;
+  color: #1890ff;
 }
 
 .DeleteUserBtn {
@@ -25,7 +21,7 @@
 }
 
 .TableContainer {
+  height: 87%;
   background-color: #ffffff;
-  margin-top: 2em;
-  width: 63em;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
 }

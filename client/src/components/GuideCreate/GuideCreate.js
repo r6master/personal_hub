@@ -4,12 +4,14 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, Result, message, notification } from 'antd';
-import { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, setGuideMode, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import GuideSummary from '../GuideSummary';
 import StepContainer from '../StepContainer';
 import styles from './GuideCreate.module.css';
+
+const defaultSelectedKeys = ['summary'];
 
 class GuideCreate extends Component {
   constructor(props) {
@@ -20,6 +22,11 @@ class GuideCreate extends Component {
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
+    this.handleMenuChange = this.handleMenuChange.bind(this);
+  }
+
+  componentDidMount() {
+    this.props.setGuideMode('CREATE');
   }
 
   componentWillUnmount() {
@@ -52,11 +59,26 @@ class GuideCreate extends Component {
       });
     }
 
+    const empty = steps.filter(({ title }) => !title).map(({ sequence, tasks }) => ({
+      sequence,
+      taskSequence: tasks.filter(({ title }) => !title).map(({ sequence }) => sequence)
+    }));
+
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
       return notification.error({
         message: 'Guide Create Error',
-        description: 'One or more step and/or task titles are empty'
+        description: (
+          <div>
+            <h3>The following steps/tasks title are emtpy:</h3>
+            {empty.map(({ sequence, taskSequence }) => (
+              <div key={sequence}>
+                <p>Step {sequence}</p>
+                {taskSequence.length > 0 && taskSequence.map(taskSequence => <p key={taskSequence}>Step {sequence} Task {taskSequence}</p>)}
+              </div>
+            ))}
+          </div>
+        )
       });
     }
 
@@ -166,6 +188,10 @@ class GuideCreate extends Component {
     this.props.selectToolbar(`list-step-${newIndex + 1}`);
   }
 
+  handleMenuChange(e) {
+    this.setState({ selectedMenu: e.key });
+  }
+
   render() {
     if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(4)) {
       return (
@@ -182,9 +208,9 @@ class GuideCreate extends Component {
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}
-            defaultSelectedKeys={['summary']}
+            defaultSelectedKeys={defaultSelectedKeys}
             mode='horizontal'
-            onClick={e => this.setState({ selectedMenu: e.key })}
+            onClick={this.handleMenuChange}
           >
             <Menu.Item key='summary'>Summary</Menu.Item>
             <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
@@ -213,16 +239,15 @@ class GuideCreate extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, guide_group, tools }) {
+function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
     guide,
-    guide_group,
-    tools
+    guide_group
   };
 }
 
 export default compose(
-  connect(mapStateToProps, { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, setGuideMode, sortSteps }),
   Form.create({ name: 'guide-create' })
 )(GuideCreate);

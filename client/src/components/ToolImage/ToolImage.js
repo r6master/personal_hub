@@ -9,10 +9,15 @@ class ToolImage extends Component {
       isVisible: false
     };
     this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.handleModalVisible = this.handleModalVisible.bind(this);
   }
 
   handleOnCancel() {
     this.setState({ isVisible: false });
+  }
+
+  handleModalVisible() {
+    this.setState({ isVisible: true });
   }
 
   render() {
@@ -22,7 +27,7 @@ class ToolImage extends Component {
           alt='tools'
           className={styles.ToolImg}
           src={`/${this.props.url}`}
-          onClick={() => this.setState({ isVisible: true })}
+          onClick={this.handleModalVisible}
         />
         <ToolImageModal
           handleOnCancel={this.handleOnCancel}

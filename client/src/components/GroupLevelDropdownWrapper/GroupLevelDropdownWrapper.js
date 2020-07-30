@@ -7,7 +7,7 @@ import styles from './GroupLevelDropdownWrapper.module.css';
 
 const { Option } = Select;
 
-class GroupInfo extends Component {
+class GroupLevelDropdownWrapper extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -16,6 +16,7 @@ class GroupInfo extends Component {
       selectedGroupLevel3Item: null,
       selectedGroupLevel4Item: null
     };
+    this.style = { height: this.props.height };
   }
 
   componentDidMount() {
@@ -44,9 +45,9 @@ class GroupInfo extends Component {
   fetchGroupData(company_id) {
     this.props.fetchCompanyGroup(company_id);
     const level1Data = this.props.fetchGroupLevelData(1, company_id);
-    const level2Data = level1Data.payload && level1Data.payload.data.length > 0 ? this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : this.props.fetchGroupLevelData(2, null);
-    const level3Data = level2Data.payload && level2Data.payload.data.length > 0 ? this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : this.props.fetchGroupLevelData(3, null);
-    level3Data.payload && level3Data.payload.data.length > 0 ? this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : this.props.fetchGroupLevelData(4, null);
+    const level2Data = level1Data.payload?.data.length > 0 ? this.props.fetchGroupLevelData(2, level1Data.payload?.data[0].id) : this.props.fetchGroupLevelData(2, null);
+    const level3Data = level2Data.payload?.data.length > 0 ? this.props.fetchGroupLevelData(3, level2Data.payload?.data[0].id) : this.props.fetchGroupLevelData(3, null);
+    level3Data.payload?.data.length > 0 ? this.props.fetchGroupLevelData(4, level3Data.payload?.data[0].id) : this.props.fetchGroupLevelData(4, null);
   }
 
   onSelectChange(id, level, item) {
@@ -102,20 +103,20 @@ class GroupInfo extends Component {
     return (
       <>
         {is_fetching
-          ? <Loader height={'90vh'} delay={1000} tip='Please wait while fetching the data...' />
+          ? <Loader height='90vh' delay={1000} tip='Please wait while fetching the data...' />
           : (
             <>
               <div className={styles.DropdownContainer}>
                 {this.renderDropdown()}
               </div>
               {selected_group_level_item.id && (
-                <div className={styles.InfoContainer}>
+                <div className={styles.InfoContainer} style={this.style}>
                   <Form.Item label='Group Info'>
                     <Breadcrumb separator='>'>
-                      {selectedGroupLevel1Item && <Breadcrumb.Item>{selectedGroupLevel1Item.name}</Breadcrumb.Item>}
-                      {selectedGroupLevel2Item && <Breadcrumb.Item>{selectedGroupLevel2Item.name}</Breadcrumb.Item>}
-                      {selectedGroupLevel3Item && <Breadcrumb.Item>{selectedGroupLevel3Item.name}</Breadcrumb.Item>}
-                      {selectedGroupLevel4Item && <Breadcrumb.Item>{selectedGroupLevel4Item.name}</Breadcrumb.Item>}
+                      <Breadcrumb.Item>{selectedGroupLevel1Item?.name}</Breadcrumb.Item>
+                      <Breadcrumb.Item>{selectedGroupLevel2Item?.name}</Breadcrumb.Item>
+                      <Breadcrumb.Item>{selectedGroupLevel3Item?.name}</Breadcrumb.Item>
+                      <Breadcrumb.Item>{selectedGroupLevel4Item?.name}</Breadcrumb.Item>
                     </Breadcrumb>
                   </Form.Item>
                   {this.props.children}
@@ -137,4 +138,4 @@ function mapStateToProps({ current_user, company_group, filtered_company, group_
   }
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetSelectedGroupLevelItem, setGroupLevelItem })(GroupInfo);
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetSelectedGroupLevelItem, setGroupLevelItem })(GroupLevelDropdownWrapper);

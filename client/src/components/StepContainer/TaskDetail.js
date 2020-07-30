@@ -1,7 +1,6 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
-import { DebounceInput } from 'react-debounce-input';
-import { Button, Card, Checkbox, Form, Icon, Radio, Tooltip } from 'antd';
+import { Button, Card, Checkbox, Form, Icon, Input, Radio, Row, Tooltip } from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -22,17 +21,22 @@ import {
 } from '../../actions';
 import styles from './StepContainer.module.css';
 
+const { TextArea } = Input;
+
 class TaskDetail extends Component {
   constructor(props) {
     super(props);
-    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
-    this.onSetPreviewType = this.onSetPreviewType.bind(this);
-    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
     this.state = {
       previewModalVisible: false,
       previewType: null,
       previewUrl: null
     };
+    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
+    this.onSetPreviewType = this.onSetPreviewType.bind(this);
+    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
+    this.handleDetailClick = this.handleDetailClick.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleMandatoryChange = this.handleMandatoryChange.bind(this);
     this.taskRef = createRef();
   }
 
@@ -45,9 +49,12 @@ class TaskDetail extends Component {
   }
 
   onScrollToTask() {
-    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) {
-      this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  onScrollToNewTask() {
+    const activeTask = document.getElementById('active-task-detail');
+    activeTask.scrollIntoView({ behavior: 'smooth' });
   }
 
   onSetPreviewModalVisibility(value) {
@@ -62,25 +69,37 @@ class TaskDetail extends Component {
     this.setState({ previewUrl: url });
   }
 
+  handleDetailClick(e) {
+    e.stopPropagation();
+    this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
+    this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
+  }
+
+  handleInputChange(e) {
+    this.props.changeTaskInput(e.target.name, e.target.value, this.props.taskSequence, this.props.stepSequence);
+  }
+
+  handleMandatoryChange() {
+    this.props.changeTaskInput('is_mandatory', false, this.props.taskSequence, this.props.stepSequence);
+  }
+
   renderAttaches(data) {
     return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
-      <div className={styles.AttachListItem} key={uid}>
-        <div className={styles.AttachListItemInner}>
-          <Attach
-            thumbnail_url={thumbnail_url}
-            type={type}
-            url={url}
-          />
-          <p>{title || name}</p>
-        </div>
-        {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+      <Attach
+        key={uid}
+        thumbnail_url={thumbnail_url}
+        title={title || name}
+        type={type}
+        url={url}
+      >
+        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
           <Icon
             className={styles.AttachRemoveIcon}
-            type='delete'
+            type='close'
             onClick={() => this.props.deleteTaskAttach(uid, this.props.taskSequence, this.props.stepSequence)}
           />
         )}
-      </div>
+      </Attach>
     ));
   }
 
@@ -89,10 +108,8 @@ class TaskDetail extends Component {
       <ActionItem
         actionIndex={index}
         actionSequence={sequence}
-        isModifying={this.props.isModifying}
         isReport={this.props.isReport}
         key={sequence}
-        mode={this.props.mode}
         multiple={false}
         result={result}
         stepSequence={this.props.stepSequence}
@@ -114,13 +131,12 @@ class TaskDetail extends Component {
         <ActionItem
           actionIndex={index}
           actionSequence={sequence}
-          isModifying={this.props.isModifying}
           isReport={this.props.isReport}
           key={sequence}
-          mode={this.props.mode}
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
+          taskType={this.props.taskType}
           title={title}
         />
       </div>
@@ -138,13 +154,12 @@ class TaskDetail extends Component {
         <ActionItem
           actionIndex={index}
           actionSequence={sequence}
-          isModifying={this.props.isModifying}
           isReport={this.props.isReport}
           key={sequence}
-          mode={this.props.mode}
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
+          taskType={this.props.taskType}
           title={title}
         />
       </div>
@@ -157,14 +172,12 @@ class TaskDetail extends Component {
         <div>
           <FileUploader
             className='task-attachments'
-            isModifying={this.props.isModifying}
-            mode={this.props.mode}
             onLocalAttach={({ file }) => this.props.addTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
             onServerAttach={file => this.props.addTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
             onGuideAttach={guide => this.props.addGuideToTask(guide, this.props.taskSequence, this.props.stepSequence)}
             onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
           />
-          {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+          {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
             <Button
               ghost
               className={styles.CancelAttachBtn}
@@ -179,9 +192,9 @@ class TaskDetail extends Component {
             />
           )}
         </div>
-        <div className={styles.AttachContainer}>
+        <Row className={styles.AttachRow} type='flex'>
           {this.renderAttaches(this.props.attaches)}
-        </div>
+        </Row>
       </Form.Item>
     );
   }
@@ -192,22 +205,23 @@ class TaskDetail extends Component {
         description: 'Add Task',
         disabled: false,
         url: '/icon/plus.png',
-        onClick: e => {
+        onClick: async e => {
           e.stopPropagation();
-          this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-          this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
-          this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+          await this.props.addTask(this.props.stepSequence, this.props.taskSequence);
+          await this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
+          await this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+          this.onScrollToNewTask();
         },
       },
       {
         description: 'Remove Task',
         disabled: false,
         url: '/icon/minus.png',
-        onClick: e => {
+        onClick: async e => {
           e.stopPropagation();
-          this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
-          this.props.selectTask(this.props.stepSequence, '', '');
-          this.props.selectToolbar('');
+          await this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+          await this.props.selectTask(this.props.stepSequence, '', '');
+          await this.props.selectToolbar('');
         },
       },
       {
@@ -296,35 +310,34 @@ class TaskDetail extends Component {
     return (
       <div ref={this.taskRef}>
         <Card
+          id={this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
+            ? 'active-task-detail'
+            : null}
           className={`
           ${styles.FadeIn} 
           ${this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
               ? styles.ActiveTaskDetail
               : ''}
           `}
-          onClick={e => {
-            e.stopPropagation();
-            this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
-            this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
-          }}
+          onClick={this.handleDetailClick}
         >
           <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
-            <DebounceInput
-              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
-              debounceTimeout={300}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-              onChange={e => this.props.changeTaskInput('title', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+            <Input
+              className={styles.Input}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+              name='title'
+              onChange={this.handleInputChange}
               value={this.props.title}
             />
           </Form.Item>
           <Form.Item label='Description'>
-            <DebounceInput
-              className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'} ${styles.Input}`}
-              debounceTimeout={300}
-              disabled={this.props.mode === 'VIEW' && !this.props.isModifying}
-              element='textarea'
-              onChange={e => this.props.changeTaskInput('description', e.target.value, this.props.taskSequence, this.props.stepSequence)}
+            <TextArea
+              autoSize
+              className={styles.Input}
+              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+              name='description'
+              onChange={this.handleInputChange}
               value={this.props.description}
             />
           </Form.Item>
@@ -334,7 +347,7 @@ class TaskDetail extends Component {
               <Tooltip title='This task is mandatory'>
                 <img src='/icon/flag.png' alt='flag' width={24} />
               </Tooltip>
-              {(this.props.mode === 'CREATE' || this.props.isModifying) && (
+              {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
                 <Button
                   ghost
                   className={styles.CancelBtn}
@@ -342,7 +355,7 @@ class TaskDetail extends Component {
                   shape='circle'
                   size='small'
                   type='danger'
-                  onClick={() => this.props.changeTaskInput('is_mandatory', false, this.props.taskSequence, this.props.stepSequence)}
+                  onClick={this.handleMandatoryChange}
                 />
               )}
             </Form.Item>
@@ -354,7 +367,7 @@ class TaskDetail extends Component {
           )}
         </Card>
         {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
-          && (this.props.mode === 'CREATE' || this.props.isModifying))
+          && (this.props.guide_mode === 'CREATE' || this.props.is_modifying))
           && this.renderToolbar()}
         <AttachModal
           handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
@@ -367,8 +380,10 @@ class TaskDetail extends Component {
   }
 }
 
-function mapStateToProps({ selected_task, selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_task, selected_toolbar }) {
   return {
+    guide_mode,
+    is_modifying,
     selected_task,
     selected_toolbar
   };
@@ -388,4 +403,5 @@ export default connect(
     deleteTask,
     selectTask,
     selectToolbar
-  })(TaskDetail);
+  }
+)(TaskDetail);

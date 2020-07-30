@@ -7,10 +7,20 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 class SubMenu extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { isCollapsed: false };
+    this.handleCollapse = this.handleCollapse.bind(this);
+  }
+
+  handleCollapse() {
+    this.setState({ isCollapsed: !this.state.isCollapsed });
+  }
+
   guideMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
-        <Menu.Item key='/guide/list'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+        <Menu.Item className={styles.SubMenuMenuItem} key='/guide/list'>
           <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
         <Menu.Item key='/guide/create'>
@@ -31,7 +41,7 @@ class SubMenu extends Component {
 
   reportMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/guide/list'>
           <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
@@ -53,7 +63,7 @@ class SubMenu extends Component {
 
   resourceMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/resource/list'>
           <Link to='/resource/list'>Resource</Link>
         </Menu.Item>
@@ -63,7 +73,7 @@ class SubMenu extends Component {
 
   analyticsMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/analytics/summary'>
           <Link to='/analytics/summary'>Summary</Link>
         </Menu.Item>
@@ -73,7 +83,7 @@ class SubMenu extends Component {
 
   companyMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/company/list'>
           <Link to='/company/list'>Company</Link>
         </Menu.Item>
@@ -86,16 +96,16 @@ class SubMenu extends Component {
         <Menu.Item key='/company/permission'>
           <Link to='/company/permission'>Permission</Link>
         </Menu.Item>
-        <Menu.Item key='/company/usage'>
+        {/* <Menu.Item key='/company/usage'>
           <Link to='/company/usage'>Usage</Link>
-        </Menu.Item>
+        </Menu.Item> */}
       </Menu>
     );
   }
 
   groupMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/group/list'>
           <Link to='/group/list'>Group</Link>
         </Menu.Item>
@@ -111,7 +121,7 @@ class SubMenu extends Component {
 
   userMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/user/list'>
           <Link to='/user/list'>User</Link>
         </Menu.Item>
@@ -124,7 +134,7 @@ class SubMenu extends Component {
 
   profileMenu() {
     return (
-      <Menu selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
         <Menu.Item key='/profile/info'>
           <Link to='/profile/info'>Profile</Link>
         </Menu.Item>
@@ -138,9 +148,12 @@ class SubMenu extends Component {
   render() {
     return (
       <Sider
+        breakpoint='xl'
         className={styles.SubMenu}
-        theme='light'
-        width={140}
+        collapsed={this.state.isCollapsed}
+        collapsedWidth={0}
+        width={180}
+        onCollapse={this.handleCollapse}
       >
         {this[`${this.props.selected_module}Menu`] ? this[`${this.props.selected_module}Menu`]() : <Redirect to='/' />}
       </Sider>

@@ -7,14 +7,15 @@ import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
 import styles from './GuideDetailCard.module.css';
 
+const style = { height: '85%', overflowY: 'scroll', overflowWrap: 'break-word' };
+
 class GuideDetailCard extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      deleteGuideModalVisible: false
-    };
+    this.state = { deleteGuideModalVisible: false };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
+    this.handleDeleteModalShow = this.handleDeleteModalShow.bind(this);
   }
 
   handleOnOk() {
@@ -26,16 +27,22 @@ class GuideDetailCard extends Component {
     this.setState({ deleteGuideModalVisible: false });
   }
 
+  handleDeleteModalShow() {
+    this.setState({ deleteGuideModalVisible: true });
+  }
+
   renderBtns() {
     return (
-      <div>
+      <div className={styles.ActionContainer}>
         <Button
+          block
           icon='eye'
-          shape='circle'
-          size='small'
+          size='large'
           type='primary'
           onClick={this.props.onViewClick}
-        />
+        >
+          View
+        </Button>
         {(this.props.current_user.data.is_system_admin
           || this.props.current_user.data.id === this.props.guide.data.creator_id
           || this.props.current_user.data.permissions.includes(5)
@@ -44,13 +51,14 @@ class GuideDetailCard extends Component {
             <>
               <Divider type='vertical' />
               <Button
-                ghost
+                block
                 icon='delete'
-                shape='circle'
-                size='small'
+                size='large'
                 type='danger'
-                onClick={() => this.setState({ deleteGuideModalVisible: true })}
-              />
+                onClick={this.handleDeleteModalShow}
+              >
+                Delete
+              </Button>
             </>
           )}
       </div>
@@ -92,14 +100,14 @@ class GuideDetailCard extends Component {
     return (
       <>
         <Card
-          bodyStyle={{ height: '25vh', overflowY: 'scroll' }}
+          bodyStyle={style}
           className={styles.DetailCard}
-          extra={(!is_fetching && data.id) && this.renderBtns()}
           title='Detail'
         >
           {is_fetching && this.renderLoading()}
           {(!is_fetching && !data.id) && this.renderDefaultMessage()}
           {(!is_fetching && data.id) && this.renderGuideDetail(data)}
+          {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteGuideModal
           visible={this.state.deleteGuideModalVisible}

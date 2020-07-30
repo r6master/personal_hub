@@ -1,17 +1,27 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
+import { Empty } from 'antd';
 import MaterialTable from 'material-table';
 
-const style = { 'marginTop': '1em', 'marginBottom': '2em' };
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em', boxShadow: 'none' }
+};
+
+const localization = { body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } };
 
 class DataTable extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      selectedRow: null
-    };
+    this.state = { selectedRow: null };
     this.onRowSelect = this.onRowSelect.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+  }
+
+  componentDidMount() {
+    if (!this.props.current_user.data.is_system_admin) this.setState({ selectedRow: 0 })
   }
 
   componentDidUpdate(prevProps) {
@@ -23,6 +33,21 @@ class DataTable extends Component {
     this.setState({ selectedRow: index });
   }
 
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
+      borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
+    };
+  }
+
+  handleRowClick(e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/report/view/${data.guide_id}`);
+      this.onRowSelect(data.tableData.id);
+      this.props.onRowClick(data);
+    }
+  }
+
   render() {
     return (
       <MaterialTable
@@ -30,37 +55,29 @@ class DataTable extends Component {
         columns={this.props.columns}
         data={this.props.data}
         isLoading={this.props.isLoading}
-        localization={{ toolbar: { searchPlaceholder: 'Search' } }}
+        localization={localization}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
+          headerStyle: style.header,
           maxBodyHeight: this.props.height ? this.props.height : '60vh',
           minBodyHeight: this.props.height ? this.props.height : '60vh',
           pageSize: 10,
-          paginationType: 'stepped',
-          rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
-            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
-          }),
+          paginationType: 'normal',
+          rowStyle: this.handleRowStyle,
           search: true,
-          searchFieldAlignment: 'left'
+          searchFieldAlignment: 'left',
+          showTitle: false
         }}
-        onRowClick={(e, data) => {
-          if (this.state.selectedRow !== data.tableData.id) {
-            if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/report/view/${data.guide_id}`);
-            this.onRowSelect(data.tableData.id);
-            this.props.onRowClick(data);
-          }
-        }}
-        style={style}
-        title={null}
+        onRowClick={this.handleRowClick}
+        style={style.table}
       />
     );
   }
 }
 
-function mapStateToProps({ filtered_company }) {
+function mapStateToProps({ current_user, filtered_company }) {
   return {
+    current_user,
     filtered_company
   };
 };

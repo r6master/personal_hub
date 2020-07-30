@@ -8,7 +8,6 @@
     "array-move": "^2.2.1",
     "axios": "^0.19.2",
     "http-proxy-middleware": "^0.19.1",
-    "lodash": "^4.17.15",
     "material-table": "^1.57.2",
     "pdf-viewer-reactjs": "^2.0.6",
     "react": "^16.13.1",
@@ -21,7 +20,8 @@
     "react-scripts": "^3.4.1",
     "react-sortable-hoc": "^1.11.0",
     "redux": "^4.0.5",
-    "redux-thunk": "^2.3.0"
+    "redux-thunk": "^2.3.0",
+    "reselect": "^4.0.0"
   },
   "scripts": {
     "start": "react-scripts start",

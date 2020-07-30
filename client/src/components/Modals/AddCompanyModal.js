@@ -1,14 +1,15 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, message, Modal, Input, Upload } from 'antd';
+import { Button, Form, message, Modal, Input, Select, Upload } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
 import styles from './Modals.module.css';
 
-const TextArea = Input;
+const { TextArea } = Input;
+const { Option } = Select;
 
 class AddCompanyModal extends Component {
   constructor(props) {
@@ -18,10 +19,17 @@ class AddCompanyModal extends Component {
       isSubmitting: false,
       previewModalVisible: false,
       previewType: null,
-      previewUrl: null
+      previewUrl: null,
+      selectedRoleCompany: null
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
+    this.onFilePreview = this.onFilePreview.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
+    this.handlePreviewClick = this.handlePreviewClick.bind(this);
+    this.handleUploadChange = this.handleUploadChange.bind(this);
+    this.handleOnSelect = this.handleOnSelect.bind(this);
+    this.handleSelectFilter = this.handleSelectFilter.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -55,20 +63,27 @@ class AddCompanyModal extends Component {
             type,
             blob: await getBase64Async(originFileObj),
             privacy_level: 2,
+            selected_role_company: this.state.selectedRoleCompany,
             time_updated: new Date().toUTCString(),
             updator_id: id
           };
         } else {
-          formData = { ...value };
+          formData = { ...value, selected_role_company: this.state.selectedRoleCompany };
         }
         try {
-          await axios.post('/api/company', formData, authorizeRequest());
+          const request = await axios.post('/api/company', formData, authorizeRequest());
+
+          if (request.data.message.includes('Error')) {
+            this.setState({ isSubmitting: false });
+            return message.error('Company with the same name already exists');
+          }
+
           message.success('New company has been added');
           this.props.onOk();
           this.props.resetCompanyData();
           this.props.fetchCompanyList();
         } catch (err) {
-          message.error('Something went wrong! Company info could not be added');
+          message.error('Something went wrong! Company could not be added');
           this.props.onCancel();
         }
 
@@ -77,71 +92,99 @@ class AddCompanyModal extends Component {
     });
   }
 
+  async handleModalOk(e) {
+    await this.onFormSubmit(e);
+    this.props.onOk();
+  }
+
+  handlePreviewClick({ originFileObj, type }) {
+    this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl });
+  }
+
+  handleUploadChange({ fileList }) {
+    const attach = fileList.slice(-1);
+    this.setState({ attach });
+  }
+
+  handleOnSelect(id) {
+    this.setState({ selectedRoleCompany: id });
+  }
+
+  handleSelectFilter(value, option) {
+    return option.key.toLowerCase().includes(value);
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     return (
       <Modal
         destroyOnClose
-        footer={null}
         title='Add Company'
         visible={this.props.visible}
+        okButtonProps={{
+          icon: 'plus',
+          disabled: !isFieldsTouched(),
+          loading: this.state.isSubmitting
+        }}
+        okText='Add'
         onCancel={this.props.onCancel}
-        onOk={this.props.onOk}
+        cancelButtonProps={{ icon: 'close' }}
+        onOk={this.handleModalOk}
         width='40rem'
       >
-        <Form onSubmit={this.onFormSubmit}>
-          <Form.Item label='Name'>
-            {getFieldDecorator('company_name', {
-              rules: [{ required: true, message: 'Company name is required' }]
-            })(
-              <Input
-                autoComplete='off'
-                autoFocus
-                className={styles.AddCompanyInput}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Description'>
-            {getFieldDecorator('description')(
-              <TextArea
-                autoComplete='off'
-                className={styles.AddCompanyInput}
-                type='text'
-              />
-            )}
-          </Form.Item>
-          <Form.Item label='Logo'>
-            <Upload
-              action='/api/company'
-              beforeUpload={() => false}
-              fileList={this.state.attach}
-              listType='picture'
-              onChange={({ fileList }) => {
-                const attach = fileList.slice(-1);
-                this.setState({ attach });
-              }}
-              onPreview={({ originFileObj, type }) => this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })}
-              previewFile={file => this.onFilePreview(file)}
+        <Form.Item label='Logo'>
+          <Upload
+            action='/api/company'
+            beforeUpload={() => false}
+            fileList={this.state.attach}
+            listType='picture'
+            onChange={this.handleUploadChange}
+            onPreview={this.handlePreviewClick}
+            previewFile={this.onFilePreview}
+          >
+            <Button icon='upload'>Upload</Button>
+          </Upload>
+        </Form.Item>
+        <Form.Item label='Name'>
+          {getFieldDecorator('company_name', {
+            rules: [{ required: true, message: 'Company name is required' }]
+          })(
+            <Input
+              autoComplete='off'
+              autoFocus
+              className={styles.AddCompanyInput}
+              type='text'
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Description'>
+          {getFieldDecorator('description')(
+            <TextArea
+              autoComplete='off'
+              className={styles.AddCompanyInput}
+              type='text'
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Role'>
+          {getFieldDecorator('role', {
+            initalValue: null
+          })(
+            <Select
+              showArrow
+              showSearch
+              className={styles.AddCompanyInput}
+              filterOption={this.handleSelectFilter}
+              notFoundContent={null}
+              placeholder='Copy from'
+              onSelect={this.handleOnSelect}
             >
-              <Button icon='upload'>Upload</Button>
-            </Upload>
-          </Form.Item>
-          <Form.Item>
-            <Button
-              className={styles.ModalBtn}
-              disabled={!isFieldsTouched()}
-              htmlType='submit'
-              icon='plus'
-              loading={this.state.isSubmitting}
-              type='primary'
-            >
-              Add
-            </Button>
-            <Button icon='close' onClick={this.props.onCancel}>Cancel</Button>
-          </Form.Item>
-        </Form>
+              <Option value={null}>None</Option>
+              {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+            </Select>
+          )}
+        </Form.Item>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
           isVisible={this.state.previewModalVisible}
@@ -153,8 +196,9 @@ class AddCompanyModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ companies, current_user }) {
   return {
+    companies,
     current_user
   };
 };

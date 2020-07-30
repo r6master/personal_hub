@@ -42,7 +42,7 @@ module.exports = app => {
             <div>
               <p>Your password has been updated successfully!</p>
               <a href='http://localhost:3000' style='text-decoration: none;'>
-                <button style='padding: 1em; background-color: #3f51b5; border-radius: 0.5em; border: none; color: white'>Go to login</button>
+                <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Go to login</button>
               </a>
             </div>
           </div>

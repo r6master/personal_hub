@@ -7,10 +7,20 @@ import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import styles from './Sidebar.module.css';
 
 class OpenedMenu extends Component {
+  constructor(props) {
+    super(props);
+    this.handleMenuClose = this.handleMenuClose.bind(this);
+  }
+
   onMenuItemClick(route) {
     this.props.toggleDimmer(false);
     this.props.selectModule(route, this.props.current_user.data.id);
     this.props.history.push(route);
+  }
+
+  handleMenuClose() {
+    this.props.toggleDimmer(false);
+    this.props.openMenu('');
   }
 
   renderNotificationsMenu() {
@@ -105,10 +115,7 @@ class OpenedMenu extends Component {
           <Icon
             className={styles.CloseOpenedMenuBtn}
             type='close'
-            onClick={() => {
-              this.props.toggleDimmer(false);
-              this.props.openMenu('');
-            }}
+            onClick={this.handleMenuClose}
           />
           {this.props.opened_menu}
         </div>

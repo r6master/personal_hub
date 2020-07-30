@@ -1,12 +1,34 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { DebounceInput } from 'react-debounce-input';
-import { Button } from 'antd';
+import { Button, Input } from 'antd';
 import { addAction, changeActionInput, deleteAction } from '../../actions';
 import styles from './StepContainer.module.css';
 
 class ActionItem extends Component {
+  constructor(props) {
+    super(props);
+    this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleActionAdd = this.handleActionAdd.bind(this);
+    this.handleActionDelete = this.handleActionDelete.bind(this);
+  }
+
+  handleInputChange(e) {
+    this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence);
+  }
+
+  handleActionAdd() {
+    this.props.addAction(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence);
+  }
+
+  handleActionDelete() {
+    this.props.deleteAction(this.props.stepSequence, this.props.taskSequence, this.props.actionIndex);
+  }
+
   renderActionBtn() {
+    if (this.props.taskType === 'CHECK' || this.props.taskType === 'RADIO') {
+      return null;
+    }
+
     return (
       <img
         alt='icon'
@@ -20,15 +42,13 @@ class ActionItem extends Component {
     return (
       <div className={styles.ActionContainer}>
         {this.renderActionBtn()}
-        <DebounceInput
-          disabled={this.props.isReport}
-          className={`ant-input ${(this.props.mode === 'VIEW' && !this.props.isModifying) && 'ant-input-disabled'}`}
-          debounceTimeout={300}
-          onChange={e => this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence)}
+        <Input
+          disabled={this.props.isReport || !this.props.is_modifying}
+          onChange={this.handleInputChange}
           placeholder='title'
           value={this.props.title || this.props.result}
         />
-        {(this.props.mode === 'CREATE' || (this.props.mode === 'VIEW' && this.props.isModifying)) && (
+        {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
           <div className={styles.ActionBtns}>
             {this.props.multiple && (
               <Button
@@ -38,7 +58,7 @@ class ActionItem extends Component {
                 shape='circle'
                 size='small'
                 type='primary'
-                onClick={() => this.props.addAction(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence)}
+                onClick={this.handleActionAdd}
               />
             )}
             <Button
@@ -47,7 +67,7 @@ class ActionItem extends Component {
               shape='circle'
               size='small'
               type='danger'
-              onClick={() => this.props.deleteAction(this.props.stepSequence, this.props.taskSequence, this.props.actionIndex)}
+              onClick={this.handleActionDelete}
             />
           </div>
         )}
@@ -56,4 +76,11 @@ class ActionItem extends Component {
   }
 }
 
-export default connect(null, { addAction, changeActionInput, deleteAction })(ActionItem);
+function mapStateToProps({ guide_mode, is_modifying }) {
+  return {
+    guide_mode,
+    is_modifying
+  };
+}
+
+export default connect(mapStateToProps, { addAction, changeActionInput, deleteAction })(ActionItem);

@@ -1,13 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, List, Icon, Input, Tooltip, Result, Divider, Form, Select, message } from 'antd';
+import { Button, Card, List, Icon, Input, Tooltip, Result, Form, Select, message } from 'antd';
 import { changeCompanyGroupLevel, fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import { authorizeRequest } from '../../utils/token';
 import AddGroupModal from '../Modals/AddGroupModal';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
-import ModifyGroupModal from '../Modals/ModifyGroupModal';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
 import styles from './GroupList.module.css';
@@ -25,8 +24,7 @@ class GroupSetup extends Component {
       isFetching: false,
       isModifying: false,
       isSubmitting: false,
-      modifyModalOpen: false,
-      selectedCompanyId: this.props.current_user.data.is_system_admin ? 1 : this.props.current_user.data.company_id,
+      selectedCompanyId: null,
       selectedGroupLevel1Item: null,
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
@@ -35,21 +33,33 @@ class GroupSetup extends Component {
       tooltipIndex: null
     };
     this.handleAddSuccess = this.handleAddSuccess.bind(this);
-    this.handleModifySuccess = this.handleModifySuccess.bind(this);
     this.handleDeleteSuccess = this.handleDeleteSuccess.bind(this);
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleGroupItemAdd = this.handleGroupItemAdd.bind(this);
+    this.handleOnSelect = this.handleOnSelect.bind(this);
+    this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
+    this.handleDeleteModalClose = this.handleDeleteModalClose.bind(this);
   }
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.filtered_company) this.fetchGroupData(this.props.filtered_company);
-    else this.fetchGroupData(company_id);
+    if (is_system_admin && this.props.filtered_company) {
+      this.fetchGroupData(this.props.filtered_company);
+      this.setState({ selectedCompanyId: this.props.filtered_company });
+    } else {
+      this.fetchGroupData(company_id);
+      this.setState({ selectedCompanyId: company_id });
+    }
   }
 
   componentDidUpdate(prevProps) {
     if (prevProps.filtered_company !== this.props.filtered_company) {
       this.fetchGroupData(this.props.filtered_company);
-      this.setState({ companyGroupLevel: this.props.company_group.data.length });
+      this.setState({
+        companyGroupLevel: this.props.company_group.data.length,
+        isModifying: false,
+        selectedCompanyId: this.props.filtered_company
+      });
     }
   }
 
@@ -98,22 +108,6 @@ class GroupSetup extends Component {
     if (currentlyOpenLevel === 3) {
       this.props.resetLevelData(4);
     }
-  }
-
-  async handleModifySuccess(company_id, currentlyOpenLevel, parentLevel) {
-    let data;
-    if (currentlyOpenLevel === 1) {
-      data = await this.props.fetchGroupLevelData(1, company_id);
-    } else {
-      data = await this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
-    }
-
-    const modifiedData = data.payload.data.find(({ id }) => id === this.state[`selectedGroupLevel${currentlyOpenLevel}Item`].id);
-    const index = data.payload.data.findIndex(({ id }) => id === modifiedData.id);
-    this.setState({
-      [`selectedGroupLevel${currentlyOpenLevel}Item`]: { ...modifiedData, index },
-      modifyModalOpen: false
-    });
   }
 
   handleDeleteSuccess(currentlyOpenLevel, parentLevel) {
@@ -207,6 +201,54 @@ class GroupSetup extends Component {
     });
   }
 
+  handleGroupItemAdd() {
+    const { form } = this.formRef.props;
+    const parentLevel = this.state[`selectedGroupLevel${this.state.currentlyOpenLevel - 1}Item`];
+
+    form.validateFields(async (err, { item_name }) => {
+      if (!err) {
+        const { current_user: { data: { company_id, is_system_admin } }, filtered_company } = this.props;
+        const group_company_id = is_system_admin ? filtered_company : company_id
+
+        try {
+          this.setState({ isSubmitting: true });
+          await axios.post(
+            '/api/group_level',
+            {
+              group_company_id,
+              level: this.state.currentlyOpenLevel,
+              parent_id: this.state.currentlyOpenLevel === 1 ? null : parentLevel.id,
+              name: item_name,
+              description: ''
+            },
+            authorizeRequest()
+          );
+          this.handleAddSuccess(this.state.selectedCompanyId, this.state.currentlyOpenLevel, parentLevel)
+          this.setState({ isSubmitting: false });
+          message.success('Group level item has been added successfully!');
+        } catch (err) {
+          this.setState({ isSubmitting: false });
+          message.error('Unexpected error. Group level item cannot be added.');
+        }
+      }
+    });
+  }
+
+  handleOnSelect(value) {
+    this.setState({ companyGroupLevel: value, isModifying: true });
+    this.props.changeCompanyGroupLevel(value);
+  }
+
+  handleAddModalOpen() {
+    this.setState({ addModalOpen: false });
+  }
+
+  handleDeleteModalClose() {
+    this.setState({ deleteModalOpen: false });
+  }
+
+  groupItemFormRef = formRef => this.formRef = formRef;
+
   renderGroupLevelCard() {
     const { company_group: { data, is_fetching }, form: { getFieldDecorator } } = this.props;
 
@@ -272,7 +314,7 @@ class GroupSetup extends Component {
   }
 
   renderGroupLevelData(level) {
-    const isActive = index => this.state[`selectedGroupLevel${level}Item`] && this.state[`selectedGroupLevel${level}Item`].index === index;
+    const isActive = index => this.state[`selectedGroupLevel${level}Item`]?.index === index;
 
     return (
       <List
@@ -298,28 +340,12 @@ class GroupSetup extends Component {
   }
 
   renderActions(index, item, level) {
-    const isActive = this.state[`selectedGroupLevel${level}Item`] && this.state[`selectedGroupLevel${level}Item`].index === index;
+    const isActive = this.state[`selectedGroupLevel${level}Item`]?.index === index;
 
     if (isActive) {
       return (
         <div className={styles.ButtonContainer}>
-          {/* <Button
-            icon='edit'
-            shape='circle'
-            type='primary'
-            onClick={() => {
-              this.props.setGroupLevelItem({ ...item, level });
-              this.setState({
-                currentlyOpenLevel: level,
-                modifyModalOpen: true,
-                tooltipVisible: false,
-                [`selectedGroupLevel${level}Item`]: { ...item, index }
-              });
-            }}
-          /> */}
-          <Divider type='vertical' />
           <Button
-            ghost
             icon='delete'
             shape='circle'
             type='danger'
@@ -341,20 +367,13 @@ class GroupSetup extends Component {
   }
 
   render() {
-    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetching, modifyModalOpen } = this.state;
+    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetching, isModifying, isSubmitting } = this.state;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
-    const { isFieldsTouched } = this.props.form;
     const { is_fetching } = this.props.company_group;
 
     return (
       <>
-        {this.props.current_user.data.is_system_admin && (
-          <>
-            <Form.Item label='Company'>
-              <CompanyFilter fetching={is_fetching || isFetching} />
-            </Form.Item>
-          </>
-        )}
+        <CompanyFilter fetching={is_fetching || isFetching} />
         {is_fetching || isFetching
           ? <Loader height={'90vh'} delay={500} tip='Please wait while fetching company group data...' />
           : (
@@ -363,12 +382,8 @@ class GroupSetup extends Component {
                 <Select
                   className={styles.Input}
                   value={this.props.company_group.data.length}
-                  onSelect={value => {
-                    this.setState({ companyGroupLevel: value, isModifying: true });
-                    this.props.changeCompanyGroupLevel(value);
-                  }}
+                  onSelect={this.handleOnSelect}
                 >
-                  <Option value={0}>None</Option>
                   <Option value={1}>1</Option>
                   <Option value={2}>2</Option>
                   <Option value={3}>3</Option>
@@ -380,32 +395,26 @@ class GroupSetup extends Component {
                   {this.renderGroupLevelCard()}
                 </Form>
                 <AddGroupModal
+                  isSubmitting={this.state.isSubmitting}
                   level={currentlyOpenLevel}
                   parentLevel={parentLevel}
-                  selectedCompanyId={this.state.selectedCompanyId}
-                  onOk={() => this.setState({ addModalOpen: false })}
-                  onCancel={() => this.setState({ addModalOpen: false })}
-                  onAddSuccess={() => this.handleAddSuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
+                  onOk={this.handleGroupItemAdd}
+                  onCancel={this.handleAddModalOpen}
                   visible={addModalOpen}
-                />
-                <ModifyGroupModal
-                  onOk={() => this.setState({ modifyModalOpen: false })}
-                  onCancel={() => this.setState({ modifyModalOpen: false })}
-                  onModifySuccess={() => this.handleModifySuccess(this.state.selectedCompanyId, currentlyOpenLevel, parentLevel)}
-                  visible={modifyModalOpen}
+                  wrappedComponentRef={this.groupItemFormRef}
                 />
                 <DeleteGroupModal
-                  onOk={() => this.setState({ deleteModalOpen: false })}
-                  onCancel={() => this.setState({ deleteModalOpen: false })}
+                  onOk={this.handleDeleteModalClose}
+                  onCancel={this.handleDeleteModalClose}
                   onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
                   visible={deleteModalOpen}
                 />
               </>
               <Button
                 className={styles.SaveBtn}
-                disabled={!isFieldsTouched() && !this.state.isModifying}
+                disabled={!isModifying}
                 htmlType='submit'
-                icon={this.state.isSubmitting ? 'loading' : 'save'}
+                icon={isSubmitting ? 'loading' : 'save'}
                 type='primary'
                 onClick={this.handleFormSubmit}
               >

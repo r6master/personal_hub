@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { Card, Col } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import styles from './Attach.module.css';
 
@@ -34,7 +35,6 @@ class Attach extends Component {
   renderAttachPreview() {
     const props = {
       className: styles.Attach,
-      width: 48,
       onClick: () => this.setState({ isVisible: true })
     };
 
@@ -69,16 +69,26 @@ class Attach extends Component {
 
   render() {
     return (
-      <div className={styles.AttachContainer}>
-        {this.renderAttachPreview()}
-        <AttachModal
-          handleOnCancel={this.handleOnCancel}
-          isVisible={this.state.isVisible}
-          thumbnail_url={this.props.thumbnail_url}
-          type={this.props.type}
-          url={this.props.url}
-        />
-      </div>
+      <Col>
+        <Card
+          hoverable
+          bodyStyle={{ cursor: 'auto' }}
+          className={styles.Card}
+          cover={this.renderAttachPreview()}
+        >
+          <div>
+            <Card.Meta title={this.props.title} />
+            {this.props.children}
+          </div>
+          <AttachModal
+            handleOnCancel={this.handleOnCancel}
+            isVisible={this.state.isVisible}
+            thumbnail_url={this.props.thumbnail_url}
+            type={this.props.type}
+            url={this.props.url}
+          />
+        </Card>
+      </Col>
     );
   }
 }

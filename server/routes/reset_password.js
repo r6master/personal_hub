@@ -40,7 +40,7 @@ module.exports = app => {
                   <input name="id" type="hidden" value=${decoded.id}>
                 </div>
                 <div>
-                  <button style='padding: 1em; background-color: #3f51b5; border-radius: 0.5em; border: none; color: white' id="submitBtn">UPDATE</button>
+                  <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white' id="submitBtn">UPDATE</button>
                 </div>
                 <div id="warningContainer" style='display: none'>
                   <p style='color: red'>Please match the passwords</p>

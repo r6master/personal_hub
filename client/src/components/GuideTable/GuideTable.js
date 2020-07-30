@@ -2,9 +2,13 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
+import { Empty } from 'antd';
 import { fetchGuideData, fetchGuideList } from '../../actions';
 
-const style = { 'marginTop': '1em', 'marginBottom': '2em' };
+const style = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em', boxShadow: 'none' }
+};
 
 const columns = [
   {
@@ -29,13 +33,15 @@ const columns = [
   }
 ];
 
+const localization = { body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } };
+
 class GuideTable extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      selectedRow: null
-    };
+    this.state = { selectedRow: null };
     this.onRowSelect = this.onRowSelect.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
   }
 
   componentDidMount() {
@@ -51,36 +57,42 @@ class GuideTable extends Component {
     this.setState({ selectedRow: index });
   }
 
+  handleRowClick(e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
+      this.onRowSelect(data.tableData.id);
+      this.props.onRowClick(data);
+    }
+  }
+
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
+      borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
+    };
+  }
+
   render() {
     return (
       <MaterialTable
         columns={columns}
         data={this.props.guides.data}
         isLoading={this.props.guides.is_fetching}
-        localization={{ toolbar: { searchPlaceholder: 'Search' } }}
+        localization={localization}
         options={{
           draggable: false,
-          headerStyle: { backgroundColor: '#3f51b5', color: '#ffffff' },
-          maxBodyHeight: '60vh',
-          minBodyHeight: '60vh',
+          headerStyle: style.header,
+          maxBodyHeight: '80vh',
+          minBodyHeight: '80vh',
           pageSize: 10,
-          paginationType: 'stepped',
-          rowStyle: rowData => ({
-            backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6ebf5' : '#ffffff',
-            borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #3f51b5' : 'none',
-          }),
+          paginationType: 'normal',
+          rowStyle: this.handleRowStyle,
           search: true,
-          searchFieldAlignment: 'left'
+          searchFieldAlignment: 'left',
+          showTitle: false
         }}
-        onRowClick={(e, data) => {
-          if (this.state.selectedRow !== data.tableData.id) {
-            if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
-            this.onRowSelect(data.tableData.id);
-            this.props.onRowClick(data);
-          }
-        }}
-        style={style}
-        title={null}
+        onRowClick={this.handleRowClick}
+        style={style.table}
       />
     );
   }

@@ -7,8 +7,22 @@ import { fetchGuideData, resetGuideData } from '../../actions';
 import styles from './GuideList.module.css';
 
 class GuideList extends Component {
+  constructor(props) {
+    super(props);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleViewClick = this.handleViewClick.bind(this);
+  }
+
   componentWillUnmount() {
     this.props.resetGuideData();
+  }
+
+  handleRowClick({ id }) {
+    this.props.fetchGuideData(id);
+  }
+
+  handleViewClick() {
+    this.props.history.push(`/guide/view/${this.props.guide.data.id}`)
   }
 
   render() {
@@ -23,15 +37,17 @@ class GuideList extends Component {
     }
 
     return (
-      <Row gutter={24}>
-        <Col xl={16} lg={16} md={16} sm={12} xs={24}>
-          <GuideTable
-            canDblClick
-            onRowClick={data => this.props.fetchGuideData(data.id)}
-          />
+      <Row className={styles.Row} gutter={14}>
+        <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
+          <div className={styles.TableContainer}>
+            <GuideTable
+              canDblClick
+              onRowClick={this.handleRowClick}
+            />
+          </div>
         </Col>
-        <Col xl={8} lg={8} md={8} sm={12} xs={24} className={styles.GuideDetailCard}>
-          <GuideDetailCard onViewClick={() => this.props.history.push(`/guide/view/${this.props.guide.data.id}`)} />
+        <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
+          <GuideDetailCard onViewClick={this.handleViewClick} />
         </Col>
       </Row>
     );

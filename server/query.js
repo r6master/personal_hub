@@ -161,8 +161,18 @@ const query = {
             )
       )
       AND RS.id = $3
-    ORDER BY RS.title, RS.type
   `, [company_id, user_id, resource_id]),
+  get_resource_data_for_admin: id => pool.query(`
+    SELECT 
+      RS.id, RS.title, RS.description, RS.privacy_level,
+      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      US.last_name, US.first_name, RS.time_updated, RS.type
+    FROM resource AS RS
+    JOIN users AS US
+      ON RS.updator_id = US.id
+    WHERE RS.id = $1
+  `, [id]),
   save_scenario_data: (id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) => pool.query(`
     INSERT INTO scenario (id, type, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) 
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
@@ -267,7 +277,7 @@ const query = {
   `, [company_id]),
   create_company_module: (company_id, module_id) => pool.query('INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)', [company_id, module_id]),
   delete_company_module: company_id => pool.query('DELETE FROM company_module WHERE company_id = $1', [company_id]),
-  create_company: (name, description, logo_url) => pool.query('INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3)', [name, description, logo_url]),
+  create_company: (name, description, logo_url) => pool.query('INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3) RETURNING *', [name, description, logo_url]),
   update_company_info: (company_id, name, description) => pool.query('UPDATE company SET name = $2, description = $3 WHERE id = $1', [company_id, name, description]),
   update_company_logo_url: (company_id, logo_url) => pool.query('UPDATE company SET logo_url = $2 WHERE id = $1', [company_id, logo_url]),
   delete_company_logo_url: company_id => pool.query('UPDATE company SET logo_url = NULL WHERE id = $1', [company_id]),
@@ -302,7 +312,7 @@ const query = {
     SELECT 
     	US.id, UG.group_id AS group_id,
     	RL.name AS role, RL.id AS role_id,
-    	GR.name AS group, G2.name AS parent, G3.name AS upper_parent, G4.name AS top_parent
+    	GR.name AS g4_name, G2.name AS g3_name, G3.name AS g2_name, G4.name AS g1_name
       FROM users AS US
       JOIN user_group_role AS UG
         ON US.id = UG.user_id
@@ -661,8 +671,9 @@ const query = {
   `, [group_id]),
   get_company_roles_by_company_id: company_id => pool.query('SELECT id, name, is_default_role FROM role WHERE company_id = $1', [company_id]),
   get_company_roles_for_managers: company_id => pool.query('SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id', [company_id]),
-  create_company_role: (company_id, role) => pool.query('INSERT INTO role (company_id, name) VALUES ($1, $2) RETURNING *', [company_id, role]),
+  create_company_role: (company_id, role, is_default_role) => pool.query('INSERT INTO role (company_id, name, is_default_role) VALUES ($1, $2, $3) RETURNING *', [company_id, role, is_default_role]),
   delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),
+  delete_company_role_by_company_id: company_id => pool.query('DELETE FROM role WHERE company_id = $1', [company_id]),
   get_company_feature_based_on_module: company_id => pool.query(`
     SELECT FT.id, FT.name 
     FROM feature AS FT
@@ -699,6 +710,8 @@ const query = {
   `, [company_id]),
   create_role_permission: (company_id, feature_id, role_id) => pool.query('INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)', [company_id, feature_id, role_id]),
   delete_role_permission: role_id => pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
+  delete_role_permission_by_company_id: company_id => pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
+  update_role_name: (id, name) => pool.query('UPDATE role SET name = $2 WHERE id = $1', [id, name]),
   check_if_verified_email: email => pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email, company_id) => pool.query('UPDATE users SET is_email_auth = TRUE, company_id = $2 WHERE email = $1', [email, company_id]),
   update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name]),
@@ -736,15 +749,79 @@ const query = {
     WHERE company_id = $1	
   `, [company_id]),
   get_permissions_by_user_id: user_id => pool.query('SELECT feature_id FROM get_user_permission($1)', [user_id]),
-  get_guide_group_by_guide_id: guide_id => pool.query('SELECT id, guide_id, group_id FROM guide_group WHERE guide_id = $1', [guide_id]),
+  get_guide_group_by_guide_id: guide_id => pool.query(`
+    SELECT 
+      GG.guide_id, GG.group_id,
+      G1.name AS g1_name,
+      G2.name AS g2_name,
+      G3.name AS g3_name,
+      G4.name AS g4_name
+    FROM guide_group AS GG
+    LEFT OUTER JOIN groups AS G4 ON G4.id = GG.group_id
+    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
+    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
+    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
+    WHERE GG.guide_id = $1
+  `, [guide_id]),
   create_guide_group: (guide_id, group_id) => pool.query('INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)', [guide_id, group_id]),
   delete_guide_group: guide_id => pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id]),
   get_attachable_guide: (privacy_level, company_id, group_id) => pool.query('SELECT DISTINCT id, * FROM get_attachable_guide_list($1, $2, $3)', [privacy_level, company_id, group_id]),
   get_steps_by_guide_id: guide_id => pool.query('SELECT id, title, description, sequence FROM step WHERE guide_id = $1', [guide_id]),
-  get_resource_group_by_resource_id: resource_id => pool.query('SELECT id, resource_id, group_id FROM resource_group WHERE resource_id = $1', [resource_id]),
+  get_resource_group_by_resource_id: resource_id => pool.query(`
+    SELECT 
+      RG.resource_id, RG.group_id,
+      G1.name AS g1_name,
+      G2.name AS g2_name,
+      G3.name AS g3_name,
+      G4.name AS g4_name
+    FROM resource_group AS RG
+    LEFT OUTER JOIN groups AS G4 ON G4.id = RG.group_id
+    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
+    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
+    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
+    WHERE RG.resource_id = $1
+  `, [resource_id]),
   create_resource_group: (resource_id, group_id) => pool.query('INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)', [resource_id, group_id]),
   delete_resource_group: resource_id => pool.query('DELETE FROM resource_group WHERE resource_id = $1', [resource_id]),
-  get_users_count_by_company_id: company_id => pool.query('SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1', [company_id])
+  get_users_count_by_company_id: company_id => pool.query('SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1', [company_id]),
+  get_all_groups: () => pool.query(`
+    SELECT
+    GR1.company_id AS company_id, 
+    GR1.name AS g1_name,
+    GR2.name AS g2_name,
+    GR3.name AS g3_name,
+    GR4.name AS g4_name,
+    CASE WHEN GR4.name IS NOT NULL THEN GR4.id
+      WHEN GR3.name IS NOT NULL THEN GR3.id
+      WHEN GR2.name IS NOT NULL THEN GR2.id
+      WHEN GR1.name IS NOT NULL THEN GR1.id
+      END AS group_id
+    FROM groups AS GR1
+    LEFT OUTER JOIN groups AS GR2 ON GR2.parent_id = GR1.id AND GR2.level = 2
+    LEFT OUTER JOIN groups AS GR3 ON GR3.parent_id = GR2.id AND GR3.level = 3
+    LEFT OUTER JOIN groups AS GR4 ON GR4.parent_id = GR3.id AND GR4.level = 4
+    WHERE GR1.level = 1
+    ORDER BY GR1.company_id
+  `),
+  get_all_groups_by_company_id: company_id => pool.query(`
+    SELECT
+    GR1.company_id AS company_id, 
+    GR1.name AS g1_name,
+    GR2.name AS g2_name,
+    GR3.name AS g3_name,
+    GR4.name AS g4_name,
+    CASE WHEN GR4.name IS NOT NULL THEN GR4.id
+      WHEN GR3.name IS NOT NULL THEN GR3.id
+      WHEN GR2.name IS NOT NULL THEN GR2.id
+      WHEN GR1.name IS NOT NULL THEN GR1.id
+      END AS group_id
+    FROM groups AS GR1
+    LEFT OUTER JOIN groups AS GR2 ON GR2.parent_id = GR1.id AND GR2.level = 2
+    LEFT OUTER JOIN groups AS GR3 ON GR3.parent_id = GR2.id AND GR3.level = 3
+    LEFT OUTER JOIN groups AS GR4 ON GR4.parent_id = GR3.id AND GR4.level = 4
+    WHERE GR1.level = 1 AND GR1.company_id = $1
+    ORDER BY GR1.company_id
+  `, [company_id])
 };
 
 module.exports = query;

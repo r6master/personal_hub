@@ -11,6 +11,17 @@ import styles from './StepContainer.module.css';
 const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
 
 class StepListItem extends Component {
+  constructor(props) {
+    super(props);
+    this.handleListClick = this.handleListClick.bind(this);
+  }
+
+  handleListClick() {
+    this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
+    this.props.selectTask(this.props.stepSequence, '', '');
+    this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
+  }
+
   renderToolbar() {
     const tools = [
       {
@@ -26,7 +37,7 @@ class StepListItem extends Component {
       },
       {
         description: 'Remove Step',
-        disabled: this.props.guide.data.steps.length === 1 ? true : false,
+        disabled: this.props.length === 1 ? true : false,
         url: '/icon/minus.png',
         onClick: () => {
           this.props.deleteStep(this.props.stepIndex);
@@ -49,27 +60,21 @@ class StepListItem extends Component {
     return (
       <div className={styles.StepListItemContainer}>
         <>
-          {this.props.guide.data.steps.length > 1 && (this.props.mode === 'CREATE' || this.props.isModifying) && (
+          {this.props.length > 1 && (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
             <div className={styles.DragIconContainer}>
               <DragHandle />
             </div>
           )}
           <div
             className={`${styles.StepTitleContainer} ${this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
-            onClick={() => {
-              this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
-              this.props.selectTask(this.props.stepSequence, '', '');
-              this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
-            }}
+            onClick={this.handleListClick}
           >
             <h3 className={this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
           </div>
           {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
             <TaskListItem
               isMandatory={is_mandatory}
-              isModifying={this.props.isModifying}
               key={sequence}
-              mode={this.props.mode}
               stepIndex={this.props.stepIndex}
               stepSequence={this.props.stepSequence}
               taskIndex={index}
@@ -78,15 +83,16 @@ class StepListItem extends Component {
             />
           ))}
         </>
-        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.mode === 'CREATE' || this.props.isModifying)) && this.renderToolbar()}
+        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.guide_mode === 'CREATE' || this.props.is_modifying)) && this.renderToolbar()}
       </div>
     );
   }
 }
 
-function mapStateToProps({ guide, selected_step, selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_step, selected_toolbar }) {
   return {
-    guide,
+    guide_mode,
+    is_modifying,
     selected_step,
     selected_toolbar
   };

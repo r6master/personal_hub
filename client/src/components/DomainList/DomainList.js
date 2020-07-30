@@ -7,6 +7,9 @@ import { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList } from '.
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './DomainList.module.css';
 
+const okButtonProps = { icon: 'delete', type: 'danger' };
+const cancelButtonProps = { icon: 'close' };
+
 class DomainList extends Component {
   constructor(props) {
     super(props);
@@ -19,6 +22,7 @@ class DomainList extends Component {
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
+    this.handleModalOk = this.handleModalOk.bind(this);
   }
 
   componentDidMount() {
@@ -67,6 +71,13 @@ class DomainList extends Component {
     });
   }
 
+  handleModalOk() {
+    this.props.deleteDomain(this.state.id);
+    this.handleModalClose();
+    message.info(`${this.state.domain} has been removed successfully`);
+    this.setState({ id: null, domain: null });
+  }
+
   renderLoader() {
     return (
       <Loader
@@ -82,8 +93,7 @@ class DomainList extends Component {
       <div className={styles.DomainListItem} key={id}>
         <h3>{domain}</h3>
         <Button
-          ghost
-          icon='close'
+          icon='delete'
           shape='circle'
           size='small'
           type='danger'
@@ -102,7 +112,7 @@ class DomainList extends Component {
 
     return (
       <div>
-        {is_system_admin && <CompanyFilter />}
+        <CompanyFilter />
         <Form.Item label='Domain'>
           {this.props.form.getFieldDecorator('domain', {
             rules: [{ required: true, message: 'Domain is required' }]
@@ -114,7 +124,6 @@ class DomainList extends Component {
             />
           )}
           <Button
-            ghost
             className={styles.AddDomainBtn}
             icon='plus'
             shape='circle'
@@ -126,18 +135,17 @@ class DomainList extends Component {
         {is_fetching && this.renderLoader()}
         {!is_fetching && this.renderDomainList(is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data)}
         <Modal
+          title='Delete Domain'
           okText='Yes'
           onCancel={this.handleModalClose}
-          onOk={() => {
-            this.props.deleteDomain(this.state.id);
-            this.handleModalClose();
-            message.info(`${this.state.domain} has been removed successfully`);
-            this.setState({ id: null, domain: null });
-          }}
+          onOk={this.handleModalOk}
+          okButtonProps={okButtonProps}
+          cancelButtonProps={cancelButtonProps}
           visible={this.state.visible}
         >
+          <p>The following domain will be deleted:</p>
+          <h1>{this.state.domain}</h1>
           <p>Are you sure you want to delete this domain?</p>
-          <h3>{this.state.domain}</h3>
         </Modal>
       </div>
     );

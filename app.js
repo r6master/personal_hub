@@ -39,6 +39,7 @@ require('./server/routes/privacy_level')(app);
 require('./server/routes/profile')(app);
 require('./server/routes/remote')(app);
 require('./server/routes/report')(app);
+require('./server/routes/resource')(app);
 require('./server/routes/resource_group')(app);
 require('./server/routes/reset_password')(app);
 require('./server/routes/role_permission')(app);

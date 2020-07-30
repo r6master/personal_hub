@@ -6,6 +6,18 @@ import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
 
 class TaskListItem extends Component {
+  constructor(props) {
+    super(props);
+    this.handleListClick = this.handleListClick.bind(this);
+  }
+
+  handleListClick(e) {
+    e.stopPropagation();
+    this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
+    this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
+    this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
+  }
+
   renderToolbar() {
     const tools = [
       {
@@ -39,31 +51,28 @@ class TaskListItem extends Component {
           className={`${styles.TaskTitleContainer} 
           ${this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
               ? styles.ActiveTaskContainer
-              : ''}`}
+              : styles.TaskContainer}`}
           size='small'
-          onClick={e => {
-            e.stopPropagation();
-            this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
-            this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
-            this.props.selectToolbar(`list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
-          }}
+          onClick={this.handleListClick}
         >
           <p>
-            {this.props.taskSequence}. {this.props.title} {this.props.isMandatory && (
+            {this.props.taskSequence}. {this.props.isMandatory && (
               <Tooltip title='This task is mandatory' placement='right'><img alt='flag' src='/icon/flag.png' width={12} /></Tooltip>
-            )}
+            )} {this.props.title}
           </p>
         </Card>
         {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
-          && (this.props.mode === 'CREATE' || this.props.isModifying))
+          && (this.props.guide_mode === 'CREATE' || this.props.is_modifying))
           && this.renderToolbar()}
       </>
     );
   }
 }
 
-function mapStateToProps({ selected_task, selected_toolbar }) {
+function mapStateToProps({ guide_mode, is_modifying, selected_task, selected_toolbar }) {
   return {
+    guide_mode,
+    is_modifying,
     selected_task,
     selected_toolbar
   };

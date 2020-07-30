@@ -1,16 +1,19 @@
 .Input {
-  width: 15em;
-}
-
-.AddRoleBtn {
-  margin-left: 0.5em;
-}
-
-.Table {
-  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
-  margin: 1em 0;
+  width: 20em;
 }
 
 .AddRoleBtn {
   float: right;
+}
+
+.DeleteRoleBtn {
+  z-index: 1;
+}
+
+.RoleInput {
+  width: 10em;
+}
+
+.SaveBtn {
+  margin-bottom: 1em;
 }

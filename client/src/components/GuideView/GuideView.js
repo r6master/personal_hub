@@ -1,17 +1,30 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Link } from 'react-router-dom';
-import { Button, Breadcrumb, Form, Icon, Menu, Result, notification } from 'antd';
+import { Button, Form, Menu, Result, notification } from 'antd';
 import axios from 'axios';
-import { fetchGuideData, resetGuideData, resetGuideGroup, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps } from '../../actions';
+import {
+  fetchGuideData,
+  resetGuideData,
+  resetGuideGroup,
+  fetchGuideGroup,
+  modifyGuide,
+  cancelModifyGuide,
+  selectStep,
+  selectTask,
+  selectToolbar,
+  setGuideMode,
+  sortSteps
+} from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from '../GuideSummary';
 import StepContainer from '../StepContainer';
-import { authorizeRequest } from '../../utils/token';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './GuideView.module.css';
+
+const defaultSelectedKeys = ['summary'];
 
 class GuideView extends Component {
   constructor(props) {
@@ -19,29 +32,27 @@ class GuideView extends Component {
     this.state = {
       isFetching: false,
       isSubmitting: false,
-      isModifying: false,
       guideNotFound: false,
       selectedMenu: 'summary'
     };
-    this.onCancelModify = this.onCancelModify.bind(this);
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
+    this.handleMenuChange = this.handleMenuChange.bind(this);
+    this.handleModifyCancel = this.handleModifyCancel.bind(this);
+    this.handleBackToList = this.handleBackToList.bind(this);
   }
 
   async componentDidMount() {
+    this.props.setGuideMode('VIEW');
     this.setState({ isFetching: true });
     const currentGuide = await this.props.fetchGuideData(this.props.match.params.id);
     await this.props.fetchGuideGroup(this.props.match.params.id);
-    if (currentGuide.payload.id) {
-      this.setState({ guideNotFound: false });
-    } else {
-      this.setState({ guideNotFound: true });
-    }
-
-    this.setState({ isFetching: false });
+    if (currentGuide.payload.id) this.setState({ guideNotFound: false, isFetching: false });
+    else this.setState({ guideNotFound: true, isFetching: false });
   }
 
   componentWillUnmount() {
+    this.props.cancelModifyGuide();
     this.props.resetGuideData();
     this.props.resetGuideGroup();
     this.props.selectStep('', '');
@@ -74,11 +85,26 @@ class GuideView extends Component {
       });
     }
 
+    const empty = steps.filter(({ title }) => !title).map(({ sequence, tasks }) => ({
+      sequence,
+      taskSequence: tasks.filter(({ title }) => !title).map(({ sequence }) => sequence)
+    }));
+
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Guide Modify Error',
-        description: 'One or more step and/or task titles are empty'
+        message: 'Guide Create Error',
+        description: (
+          <div>
+            <h3>The following steps/tasks title are emtpy:</h3>
+            {empty.map(({ sequence, taskSequence }) => (
+              <div key={sequence}>
+                <p>Step {sequence}</p>
+                {taskSequence.length > 0 && taskSequence.map(taskSequence => <p key={taskSequence}>Step {sequence} Task {taskSequence}</p>)}
+              </div>
+            ))}
+          </div>
+        )
       });
     }
 
@@ -105,7 +131,7 @@ class GuideView extends Component {
           url: await getBase64Async(attach.originFileObj)
         }
         : attach)),
-      id: this.props.match.params.id,
+      id: guide_id,
       is_assignable: false,
       steps: await Promise.all(steps.map(async step => ({
         ...step,
@@ -167,11 +193,11 @@ class GuideView extends Component {
             description: 'You must select at least one group for this guide'
           });
         }
+      } else {
+        await axios.delete('/api/guide_group_info', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { guide_id } });
       }
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
-      this.onCancelModify();
-      this.props.fetchGuideData(this.props.match.params.id);
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });
@@ -180,10 +206,6 @@ class GuideView extends Component {
         description: 'Unexpected error! Changes to guide detail could not be saved'
       });
     }
-  }
-
-  onCancelModify() {
-    this.setState({ isModifying: false });
   }
 
   onSortEnd({ oldIndex, newIndex }) {
@@ -201,23 +223,23 @@ class GuideView extends Component {
         icon='edit'
         type='primary'
         shape='circle'
-        onClick={() => this.setState({ isModifying: true })}
+        onClick={this.props.modifyGuide}
       />
     );
   }
 
-  renderStepsContainer() {
-    return (
-      <StepContainer
-        useDragHandle
-        distance={2}
-        isModifying={this.state.isModifying}
-        isReport={this.props.isReport}
-        lockAxis='y'
-        onSortEnd={this.onSortEnd}
-        mode='VIEW'
-      />
-    );
+  handleMenuChange(e) {
+    this.setState({ selectedMenu: e.key });
+  }
+
+  handleModifyCancel() {
+    this.props.cancelModifyGuide();
+    this.props.fetchGuideData(this.props.match.params.id);
+    this.props.form.resetFields();
+  }
+
+  handleBackToList() {
+    this.props.history.push('/guide/list');
   }
 
   render() {
@@ -236,7 +258,7 @@ class GuideView extends Component {
             <Button
               type='primary'
               icon='arrow-left'
-              onClick={() => this.props.history.push('/guide/list')}
+              onClick={this.handleBackToList}
             >
               Back to List
             </Button>
@@ -247,31 +269,18 @@ class GuideView extends Component {
 
     return (
       <>
-        {this.state.selectedMenu === 'summary' && (
-          <div className={styles.BreadcrumbContainer}>
-            <Breadcrumb>
-              <Breadcrumb.Item>
-                {this.props.isReport
-                  ? <Link to='/report/list'><Icon type='arrow-left' /> Report List</Link>
-                  : <Link to='/guide/list'><Icon type='arrow-left' /> Guide List</Link>
-                }
-              </Breadcrumb.Item>
-              <Breadcrumb.Item>{this.props.guide.data.title}</Breadcrumb.Item>
-            </Breadcrumb>
-          </div>
-        )}
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}
-            defaultSelectedKeys={['summary']}
+            defaultSelectedKeys={defaultSelectedKeys}
             mode='horizontal'
-            onClick={e => this.setState({ selectedMenu: e.key })}
+            onClick={this.handleMenuChange}
           >
             <Menu.Item key='summary'>Summary</Menu.Item>
-            {this.props.guide.data.type === 'PROCEDURE' && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
+            {this.props.guide.data.type === 'PROCEDURE' && this.props.guide.data.steps.length > 0 && <Menu.Item key='steps'>Steps & Tasks</Menu.Item>}
           </Menu>
           {
-            (!this.state.isModifying && !this.props.isReport)
+            (!this.props.is_modifying && !this.props.isReport)
             && (
               this.props.current_user.data.is_system_admin ||
               this.props.current_user.data.is_company_admin ||
@@ -279,7 +288,7 @@ class GuideView extends Component {
             )
             && this.renderModifyBtn()
           }
-          {this.state.isModifying && (
+          {this.props.is_modifying && (
             <>
               <Button
                 className={styles.SaveBtn}
@@ -292,33 +301,50 @@ class GuideView extends Component {
               </Button>
               <Button
                 icon='close'
-                onClick={() => {
-                  this.onCancelModify();
-                  this.props.fetchGuideData(this.props.match.params.id);
-                  this.props.form.resetFields();
-                }}
+                onClick={this.handleModifyCancel}
               >
                 Cancel
               </Button>
             </>
           )}
         </div>
-        {this.state.selectedMenu === 'summary' && <GuideSummary isModifying={this.state.isModifying} mode='VIEW' />}
-        {this.state.selectedMenu === 'steps' && this.renderStepsContainer()}
+        {this.state.selectedMenu === 'summary' && <GuideSummary />}
+        {this.state.selectedMenu === 'steps' && (
+          <StepContainer
+            useDragHandle
+            distance={2}
+            isReport={this.props.isReport}
+            lockAxis='y'
+            onSortEnd={this.onSortEnd}
+          />
+        )}
       </>
     );
   }
 }
 
-function mapStateToProps({ current_user, guide, guide_group }) {
+function mapStateToProps({ current_user, guide, guide_group, is_modifying }) {
   return {
     current_user,
     guide,
-    guide_group
+    guide_group,
+    is_modifying
   };
 }
 
 export default compose(
-  connect(mapStateToProps, { fetchGuideData, resetGuideData, resetGuideGroup, fetchGuideGroup, selectStep, selectTask, selectToolbar, sortSteps }),
+  connect(mapStateToProps, {
+    fetchGuideData,
+    resetGuideData,
+    resetGuideGroup,
+    fetchGuideGroup,
+    modifyGuide,
+    cancelModifyGuide,
+    selectStep,
+    selectTask,
+    selectToolbar,
+    setGuideMode,
+    sortSteps
+  }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

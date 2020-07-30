@@ -23,6 +23,9 @@ class LandingPage extends Component {
     this.handleModalClose = this.handleModalClose.bind(this);
     this.handleUserCreate = this.handleUserCreate.bind(this);
     this.handlePasswordReset = this.handlePasswordReset.bind(this);
+    this.handleEmailModalClose = this.handleEmailModalClose.bind(this);
+    this.handlePasswordModalOpen = this.handlePasswordModalOpen.bind(this);
+    this.handlePasswordModalClose = this.handlePasswordModalClose.bind(this);
   }
 
   handleModalOpen() {
@@ -31,6 +34,18 @@ class LandingPage extends Component {
 
   handleModalClose() {
     this.setState({ signupModalVisible: false });
+  }
+
+  handleEmailModalClose() {
+    this.setState({ verificationModalVisible: false });
+  }
+
+  handlePasswordModalOpen() {
+    this.setState({ resetPasswordModalVisible: true });
+  }
+
+  handlePasswordModalClose() {
+    this.setState({ resetPasswordModalVisible: false });
   }
 
   handleUserCreate(email, first_name) {
@@ -65,7 +80,7 @@ class LandingPage extends Component {
           });
         }
 
-        this.setState({ isSubmitting: false, resetPasswordModalVisible: false });
+        this.handlePasswordModalClose();
         return notification.info({
           message: 'Password reset email has been sent to your email',
           description: 'Please check your inbox'
@@ -93,7 +108,7 @@ class LandingPage extends Component {
             >
               Sign Up
             </Button>
-            <p className={styles.ForgotPasswordText} onClick={() => this.setState({ resetPasswordModalVisible: true })}>Forgot my password</p>
+            <p className={styles.ForgotPasswordText} onClick={this.handlePasswordModalOpen}>Forgot my password</p>
           </div>
           <div className={styles.CopyrightContainer}>
             <p className={styles.CopyrightText}>Powered by Zinnotech - ©2020 Zinnotech, Inc. All rights reserved.</p>
@@ -104,7 +119,7 @@ class LandingPage extends Component {
           destroyOnClose
           closable={false}
           footer={null}
-          title='Create an account'
+          title='Create New Account'
           visible={this.state.signupModalVisible}
           onCancel={this.handleModalClose}
         >
@@ -116,12 +131,16 @@ class LandingPage extends Component {
         <Modal
           centered
           destroyOnClose
-          footer={null}
+          okText='Send'
+          cancelText='Close'
+          okButtonProps={{ icon: 'caret-right' }}
+          cancelButtonProps={{ icon: 'close' }}
           title='Reset Password'
           visible={this.state.resetPasswordModalVisible}
-          onCancel={() => this.setState({ resetPasswordModalVisible: false })}
+          onOk={this.handlePasswordReset}
+          onCancel={this.handlePasswordModalClose}
         >
-          <Form onSubmit={this.handlePasswordReset}>
+          <Form>
             <Form.Item required label='Email'>
               {getFieldDecorator('email', {
                 rules: [{ required: true, whitespace: true },]
@@ -143,21 +162,13 @@ class LandingPage extends Component {
                 />
               )}
             </Form.Item>
-            <Button
-              htmlType='submit'
-              loading={this.state.isSubmitting}
-              type='primary'
-              onClick={this.handlePasswordReset}
-            >
-              Send
-            </Button>
           </Form>
         </Modal>
         <EmailVerificationModal
           isVisible={this.state.verificationModalVisible}
           unVerifiedEmail={this.state.unVerifiedEmail}
           unVerifiedUser={this.state.unVerifiedUser}
-          onCancel={() => this.setState({ verificationModalVisible: false })}
+          onCancel={this.handleEmailModalClose}
         />
       </Fade>
     );
