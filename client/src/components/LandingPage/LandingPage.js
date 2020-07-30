@@ -115,7 +115,7 @@ class LandingPage extends Component {
           destroyOnClose
           closable={false}
           footer={null}
-          title='Create an account'
+          title='Create New Account'
           visible={this.state.signupModalVisible}
           onCancel={this.handleModalClose}
         >
@@ -127,12 +127,16 @@ class LandingPage extends Component {
         <Modal
           centered
           destroyOnClose
-          footer={null}
-          title='Reset password'
+          okText='Send'
+          cancelText='Close'
+          okButtonProps={{ icon: 'caret-right' }}
+          cancelButtonProps={{ icon: 'close' }}
+          title='Reset Password'
           visible={this.state.resetPasswordModalVisible}
+          onOk={this.handlePasswordReset}
           onCancel={this.handlePasswordModalClose}
         >
-          <Form onSubmit={this.handlePasswordReset}>
+          <Form>
             <Form.Item required label='Email'>
               {getFieldDecorator('email', {
                 rules: [{ required: true, whitespace: true },]
@@ -154,13 +158,6 @@ class LandingPage extends Component {
                 />
               )}
             </Form.Item>
-            <Button
-              htmlType='submit'
-              type='primary'
-              onClick={this.handlePasswordReset}
-            >
-              Send
-            </Button>
           </Form>
         </Modal>
         <EmailVerificationModal
