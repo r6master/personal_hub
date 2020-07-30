@@ -13,9 +13,9 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 const BASIC_MENU = [
-  { id: 1, title: 'Notifications', icon: 'notification' },
-  { id: 2, title: 'Modules', icon: 'appstore' },
-  { id: 3, title: 'Setting', icon: 'setting' }
+  { id: 1, title: 'Notifications', icon: 'notification', style: { fontSize: '2em' } },
+  { id: 2, title: 'Modules', icon: 'appstore', style: { fontSize: '2em' } },
+  { id: 3, title: 'Setting', icon: 'setting', style: { fontSize: '2em' } }
 ];
 
 class Sidebar extends Component {
@@ -53,7 +53,7 @@ class Sidebar extends Component {
         <Menu.Item className={styles.ModuleIcon}>
           {this.renderModuleIcon()}
         </Menu.Item>
-        {BASIC_MENU.map(({ icon, id, title }) => {
+        {BASIC_MENU.map(({ icon, id, style, title }) => {
           if (title === 'Setting' && !this.props.current_user.data.is_system_admin && !this.props.current_user.data.is_company_admin) return null;
           return (
             <Menu.Item
@@ -64,7 +64,7 @@ class Sidebar extends Component {
                 this.props.toggleDimmer(true);
               }}
             >
-              <Icon type={icon} />
+              <Icon style={style} type={icon} />
             </Menu.Item>
           );
         })}
@@ -75,7 +75,7 @@ class Sidebar extends Component {
             this.props.toggleDimmer(true);
           }}
         >
-          <Avatar className={styles.UserAvatar} size='small'>
+          <Avatar className={styles.UserAvatar} size='large'>
             {this.props.current_user.data.first_name.charAt(0)}{this.props.current_user.data.last_name.charAt(0)}
           </Avatar>
         </Menu.Item>
@@ -90,9 +90,9 @@ class Sidebar extends Component {
           defaultCollapsed
           className={styles.Sidebar}
           collapsed={!this.props.opened_menu}
-          collapsedWidth={60}
+          collapsedWidth={80}
           theme='light'
-          width={240}
+          width={260}
         >
           {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
         </Sider>

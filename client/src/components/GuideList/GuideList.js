@@ -37,7 +37,7 @@ class GuideList extends Component {
     }
 
     return (
-      <Row className={styles.Row} gutter={24}>
+      <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
           <div className={styles.TableContainer}>
             <GuideTable

@@ -7,7 +7,7 @@ import Warning from './Warning';
 
 const GuideSummary = () => (
   <div>
-    <Row gutter={24}>
+    <Row gutter={14}>
       <Col xs={24} sm={24} md={24} lg={12} xl={12}>
         <Summary />
         <Settings />
