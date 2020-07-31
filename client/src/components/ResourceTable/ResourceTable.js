@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import { Avatar, Empty, Tabs, message } from 'antd';
 import axios from 'axios';
+import Loader from '../Loader';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
@@ -17,14 +18,14 @@ const styles = {
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)'
   },
   image: {
-    width: 25,
-    height: 25,
+    width: 40,
+    height: 40,
     borderRadius: '50%',
     objectFit: 'contain'
   },
   imageContainer: {
-    width: 25,
-    height: 25
+    width: 40,
+    height: 40
   }
 };
 
@@ -35,6 +36,16 @@ const TABPANE = [
   { tab: 'PDF', key: 'pdf' },
   { tab: 'Etc', key: 'etc' },
 ];
+
+const components = {
+  OverlayLoading: props => (
+    <Loader
+      {...props}
+      delay={500}
+      height='100%'
+    />
+  )
+};
 
 const { TabPane } = Tabs;
 
@@ -64,7 +75,16 @@ class ResourceTable extends Component {
         render: ({ thumbnail_url, type, url }) => {
           if (type === 'image') {
             if (thumbnail_url) {
-              return <Avatar src={`/${thumbnail_url}`} />;
+              return (
+                <div style={styles.imageContainer}>
+                  <img
+                    alt='thumbnail'
+                    src={`/${thumbnail_url}`}
+                    onError={this.handleImageError}
+                    style={styles.image}
+                  />
+                </div>
+              );
             } else {
               return (
                 <div style={styles.imageContainer}>
@@ -82,7 +102,11 @@ class ResourceTable extends Component {
           if (thumbnail_url) return <Avatar src={`/${thumbnail_url}`} />;
           return (
             <div style={styles.imageContainer}>
-              <Avatar src='/icon/image.png' />
+              <img
+                alt='thumbnail'
+                src='/icon/image.png'
+                style={styles.image}
+              />
             </div>
           );
         },
@@ -109,6 +133,20 @@ class ResourceTable extends Component {
         searchable: false
       }
     ];
+    this.options = {
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: styles.header,
+      maxBodyHeight: this.props.height ? this.props.height : '60vh',
+      minBodyHeight: this.props.height ? this.props.height : '60vh',
+      pageSize: 10,
+      pageSizeOptions: [],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false
+    };
   }
 
   componentDidMount() {
@@ -246,26 +284,14 @@ class ResourceTable extends Component {
           <MaterialTable
             actions={this.props.actions}
             columns={this.columns}
+            components={components}
             data={this.handleTableDataFetch}
             isLoading={this.props.resources.is_fetching}
             localization={{
               body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
               toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
             }}
-            options={{
-              debounceInterval: 500,
-              draggable: false,
-              headerStyle: styles.header,
-              maxBodyHeight: this.props.height ? this.props.height : '60vh',
-              minBodyHeight: this.props.height ? this.props.height : '60vh',
-              pageSize: 10,
-              pageSizeOptions: [],
-              paginationType: 'normal',
-              rowStyle: this.handleRowStyle,
-              search: true,
-              searchFieldAlignment: 'left',
-              showTitle: false
-            }}
+            options={this.options}
             onRowClick={this.handleRowClick}
             style={styles.table}
             tableRef={this.tableRef}

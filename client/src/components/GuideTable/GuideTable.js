@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { Empty } from 'antd';
+import Loader from '../Loader';
 import { fetchGuideData, fetchGuideList, searchGuide } from '../../actions';
 
 const styles = {
@@ -36,6 +37,16 @@ const columns = [
 
 const localization = { body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } };
 
+const components = {
+  OverlayLoading: props => (
+    <Loader
+      {...props}
+      delay={500}
+      height='100%'
+    />
+  )
+};
+
 class GuideTable extends Component {
   constructor(props) {
     super(props);
@@ -45,6 +56,20 @@ class GuideTable extends Component {
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
     this.tableRef = React.createRef();
+    this.options = {
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: styles.header,
+      maxBodyHeight: '80vh',
+      minBodyHeight: '80vh',
+      pageSize: 10,
+      pageSizeOptions: [],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false
+    };
   }
 
   componentDidMount() {
@@ -91,23 +116,11 @@ class GuideTable extends Component {
     return (
       <MaterialTable
         columns={columns}
+        components={components}
         data={this.handleTableDataFetch}
         isLoading={this.props.guides.is_fetching}
         localization={localization}
-        options={{
-          debounceInterval: 500,
-          draggable: false,
-          headerStyle: styles.header,
-          maxBodyHeight: '80vh',
-          minBodyHeight: '80vh',
-          pageSize: 10,
-          pageSizeOptions: [],
-          paginationType: 'normal',
-          rowStyle: this.handleRowStyle,
-          search: true,
-          searchFieldAlignment: 'left',
-          showTitle: false
-        }}
+        options={this.options}
         onRowClick={this.handleRowClick}
         style={styles.table}
         tableRef={this.tableRef}
