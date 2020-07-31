@@ -10,7 +10,8 @@ const { Option } = Select;
 const columns = [
   {
     title: 'Title',
-    field: 'title'
+    field: 'title',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
   },
   {
     title: 'Description',

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
-import { Button, Form, Input, message } from 'antd';
+import { Button, Form, Input, notification } from 'antd';
 import { authorizeRequest } from '../../utils/token';
 import styles from './ProfileSecurity.module.css';
 
@@ -24,10 +24,10 @@ class ProfileSecurity extends Component {
         try {
           const request = await axios.put('/api/update_password', value, authorizeRequest());
           if (request.data.message.includes('Error')) return this.setState({ isIncorrect: true });
-          message.success('Password successfully updated');
+          notification.success({ message: 'Password successfully updated' });
           this.props.form.resetFields();
         } catch (err) {
-          message.error('Something went wrong! Password could not be updated');
+          notification.error({ message: 'Password could not be updated' });
         }
         this.setState({ isSubmitting: false });
       }

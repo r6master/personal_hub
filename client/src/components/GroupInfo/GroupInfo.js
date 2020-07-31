@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Form, Input, message } from 'antd';
+import { Button, Form, Input, notification } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import { setGroupLevelItem } from '../../actions';
@@ -43,9 +43,9 @@ class GroupInfo extends Component {
           await axios.put('/api/group_level', formData, authorizeRequest());
           this.props.setGroupLevelItem({ ...formData, level });
           this.setState({ [`selectedGroupLevel${level}Item`]: formData });
-          message.success('Level information has been updated');
+          notification.success({ message: 'Level information has been updated' });
         } catch (err) {
-          message.error('Something went wrong! Level information could not be updated');
+          notification.error({ message: 'Level information could not be updated' });
         }
         this.setState({ isModifying: false, isSubmitting: false });
       }

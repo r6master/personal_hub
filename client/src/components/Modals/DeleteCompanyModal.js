@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Modal, message } from 'antd';
+import { Modal, notification } from 'antd';
 import { fetchToken } from '../../utils/token';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 
@@ -21,11 +21,11 @@ class DeleteCompanyModal extends Component {
       onOk();
       this.props.resetCompanyData();
       this.props.fetchCompanyList(data.type);
-      message.info('Company has been deleted successfully');
+      notification.success({ message: 'Company has been deleted successfully' });
     } catch (err) {
       this.setState({ isDeleting: false });
       onCancel();
-      message.error('Company could not be deleted');
+      notification.error({ message: 'Company could not be deleted' });
     }
   }
 

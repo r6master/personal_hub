@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Empty, message, Modal } from 'antd';
+import { Empty, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import { fetchCompanyRoles, fetchUserGroupRoles, fetchUsersList, removeUser } from '../../actions';
@@ -64,9 +64,9 @@ class UserList extends Component {
       await axios.delete('/api/user', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userToDelete.id } });
       this.props.removeUser(this.state.userToDelete.id);
       this.setState({ isVisible: false });
-      message.success('User has been removed from the company');
+      notification.success({ message: 'User has been removed from the company' });
     } catch (err) {
-      message.error('Unexpected error! User could not be removed from the company');
+      notification.error({ message: 'User could not be removed from the company' });
     }
   }
 
@@ -100,10 +100,12 @@ class UserList extends Component {
             options={{
               actionsColumnIndex: -1,
               draggable: false,
+              debounceInterval: 500,
               headerStyle: style.header,
               maxBodyHeight: '68vh',
               minBodyHeight: '68vh',
               pageSize: 10,
+              pageSizeOptions: [],
               paginationType: 'normal',
               search: true,
               searchFieldAlignment: 'left',

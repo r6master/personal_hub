@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Form, Input, Popconfirm, Upload, message } from 'antd';
+import { Button, Card, Divider, Form, Input, Popconfirm, Upload, notification } from 'antd';
 import Loader from '../Loader';
 import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
 import { authorizeRequest, fetchToken } from '../../utils/token';
@@ -44,10 +44,16 @@ class CompanyDetailCard extends Component {
   async handleUploadChange({ fileList }) {
     const { id, logo_url } = this.props.company.data;
     const file = fileList.slice(-1);
-    const blob = await getBase64Async(file[0].originFileObj);
-    const request = await axios.put('/api/company_logo', { id, blob, logo_url, name: file[0].name, type: file[0].type }, authorizeRequest());
-    await this.props.changeCompanyLogoUrl(request.data);
-    return message.success('Company logo has been successfully updated');
+    try {
+      const blob = await getBase64Async(file[0].originFileObj);
+      const request = await axios.put('/api/company_logo', { id, blob, logo_url, name: file[0].name, type: file[0].type }, authorizeRequest());
+      await this.props.changeCompanyLogoUrl(request.data);
+      notification.success({ message: 'Company logo has been successfully updated' });
+    } catch (error) {
+      notification.error({ message: 'Company logo could not be updated' });
+    }
+
+    this.setState({ isModifying: false });
   }
 
   handleFormSubmit(e) {
@@ -67,9 +73,9 @@ class CompanyDetailCard extends Component {
           await axios.put('/api/company', formData, authorizeRequest());
           if (is_system_admin) this.props.fetchCompanyList();
           else this.props.fetchCompanyData(company_id);
-          message.success('Company info has been modified');
+          notification.success({ message: 'Company info has been modified' });
         } catch (error) {
-          message.error('Something went wrong! Company info could not be modified');
+          notification.error({ message: 'Company info could not be modified' });
         }
 
         this.setState({ isModifying: false, isSubmitting: false });
@@ -173,7 +179,8 @@ class CompanyDetailCard extends Component {
                       onConfirm={async () => {
                         await axios.delete('/api/company_logo', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
                         await this.props.deleteCompanyLogoUrl();
-                        return message.info('Company logo has been successfully removed');
+                        notification.success({ message: 'Company logo has been successfully removed' });
+                        this.setState({ isModifying: false });
                       }}
                       okText='Yes'
                       cancelText='No'

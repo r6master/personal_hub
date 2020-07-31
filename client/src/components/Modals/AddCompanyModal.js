@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, message, Modal, Input, Select, Upload } from 'antd';
+import { Button, Form, Modal, Input, Select, Upload, notification } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
@@ -75,15 +75,15 @@ class AddCompanyModal extends Component {
 
           if (request.data.message.includes('Error')) {
             this.setState({ isSubmitting: false });
-            return message.error('Company with the same name already exists');
+            return notification.warning({ message: 'Company with the same name already exists' });
           }
 
-          message.success('New company has been added');
+          notification.success({ message: 'New company has been added' });
           this.props.onOk();
           this.props.resetCompanyData();
           this.props.fetchCompanyList();
         } catch (err) {
-          message.error('Something went wrong! Company could not be added');
+          notification.error({ message: 'Something went wrong!', description: 'Company could not be added' });
           this.props.onCancel();
         }
 

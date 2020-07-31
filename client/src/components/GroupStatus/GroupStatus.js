@@ -62,11 +62,13 @@ class GroupStatus extends Component {
         isLoading={this.state.isFetching}
         localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
         options={{
+          debounceInterval: 500,
           draggable: false,
           headerStyle: style.header,
           maxBodyHeight: '37vh',
           minBodyHeight: '37vh',
           pageSize: 10,
+          pageSizeOptions: [],
           paginationType: 'normal',
           search: true,
           searchFieldAlignment: 'left',

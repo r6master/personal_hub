@@ -1,14 +1,15 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Avatar, Empty, Tabs, message } from 'antd';
+import { Avatar, Empty, Tabs, notification } from 'antd';
 import axios from 'axios';
+import Loader from '../Loader';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
-import { fetchResourceList, resetResourceData } from '../../actions';
+import { addResource, fetchResourceList, resetAddResource, resetResourceData, searchResource } from '../../actions';
 
-const style = {
+const styles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' },
   container: {
@@ -17,10 +18,14 @@ const style = {
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)'
   },
   image: {
-    width: 25,
-    height: 25,
+    width: 40,
+    height: 40,
     borderRadius: '50%',
     objectFit: 'contain'
+  },
+  imageContainer: {
+    width: 40,
+    height: 40
   }
 };
 
@@ -31,6 +36,16 @@ const TABPANE = [
   { tab: 'PDF', key: 'pdf' },
   { tab: 'Etc', key: 'etc' },
 ];
+
+const components = {
+  OverlayLoading: props => (
+    <Loader
+      {...props}
+      delay={500}
+      height='100%'
+    />
+  )
+};
 
 const { TabPane } = Tabs;
 
@@ -51,6 +66,8 @@ class ResourceTable extends Component {
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
+    this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.tableRef = React.createRef();
     this.columns = [
       {
         title: '',
@@ -58,26 +75,46 @@ class ResourceTable extends Component {
         render: ({ thumbnail_url, type, url }) => {
           if (type === 'image') {
             if (thumbnail_url) {
-              return <Avatar src={`/${thumbnail_url}`} />;
+              return (
+                <div style={styles.imageContainer}>
+                  <img
+                    alt='thumbnail'
+                    src={`/${thumbnail_url}`}
+                    onError={this.handleImageError}
+                    style={styles.image}
+                  />
+                </div>
+              );
             } else {
               return (
-                <img
-                  alt='thumbnail'
-                  src={`/${url}`}
-                  onError={this.handleImageError}
-                  style={style.image}
-                />
+                <div style={styles.imageContainer}>
+                  <img
+                    alt='thumbnail'
+                    src={`/${url}`}
+                    onError={this.handleImageError}
+                    style={styles.image}
+                  />
+                </div>
               );
             }
           }
 
           if (thumbnail_url) return <Avatar src={`/${thumbnail_url}`} />;
-          return <Avatar src='/icon/image.png' />;
+          return (
+            <div style={styles.imageContainer}>
+              <img
+                alt='thumbnail'
+                src='/icon/image.png'
+                style={styles.image}
+              />
+            </div>
+          );
         },
       },
       {
         title: 'TITLE',
-        field: 'title'
+        field: 'title',
+        cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 100 },
       },
       {
         title: 'DESCRIPTION',
@@ -96,15 +133,33 @@ class ResourceTable extends Component {
         searchable: false
       }
     ];
+    this.options = {
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: styles.header,
+      maxBodyHeight: this.props.height ? this.props.height : '60vh',
+      minBodyHeight: this.props.height ? this.props.height : '60vh',
+      pageSize: 10,
+      pageSizeOptions: [],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false
+    };
   }
 
   componentDidMount() {
     this.props.resetResourceData();
-    this.props.fetchResourceList('model');
+    this.props.fetchResourceList('model', 0);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps, prevState) {
     if (Object.entries(prevProps.resource.data).length > 0 && Object.entries(this.props.resource.data).length === 0) this.onRowSelect(null);
+    if (prevState.tab !== this.state.tab) this.tableRef.current.onQueryChange();
+    if (!prevProps.resources.is_added && this.props.resources.is_added) this.tableRef.current.onQueryChange();
+    if (!prevProps.resources.is_deleted && this.props.resources.is_deleted) this.tableRef.current.onQueryChange();
+    if (!prevProps.resources.is_updated && this.props.resources.is_updated) this.tableRef.current.onQueryChange();
   }
 
   onRowSelect(index) {
@@ -115,7 +170,7 @@ class ResourceTable extends Component {
     this.setState({ tab: type });
     this.onRowSelect(null);
     this.props.resetResourceData();
-    this.props.fetchResourceList(type);
+    this.props.fetchResourceList(type, 0);
   }
 
   onAttachChange(attach) {
@@ -134,7 +189,7 @@ class ResourceTable extends Component {
 
         if (this.state.attach.length === 0) {
           this.setState({ isSubmitting: false });
-          return message.error('You must attach at least one file');
+          return notification.warning({ message: 'You must attach at least one file' });
         }
 
         const { id, company_id } = this.props.current_user.data;
@@ -160,16 +215,18 @@ class ResourceTable extends Component {
               await axios.post('/api/resource_group_info', { resource_id: request.data.id, groups: this.props.resource_group.data }, authorizeRequest());
             } else {
               this.setState({ isSubmitting: false });
-              return message.error('You must select at least one group for this resource');
+              return notification.warning({ message: 'You must select at least one group for this resource' });
             }
           } else {
             request = await axios.post('/api/add_resource', formData, authorizeRequest());
           }
           this.props.onResourceModalClose();
+          this.props.addResource();
           this.onTabChange(request.data.file_type);
-          message.success('Resource has been added');
+          notification.success({ message: 'Resource has been added' });
+          this.props.resetAddResource();
         } catch (err) {
-          message.error('Something went wrong! Resource could not be added');
+          notification.error({ message: 'Resource could not be added' });
           this.props.onResourceModalClose();
         }
 
@@ -197,6 +254,17 @@ class ResourceTable extends Component {
     e.target.src = '/icon/image.png';
   }
 
+  async handleTableDataFetch(query) {
+    let request;
+    if (query.search) request = await this.props.searchResource(this.state.tab, query.search);
+    else request = await this.props.fetchResourceList(this.state.tab, query.page);
+    return {
+      data: request.payload.results,
+      page: parseInt(request.payload.page),
+      totalCount: parseInt(request.payload.total_count)
+    };
+  }
+
   resourceFormRef = formRef => this.formRef = formRef;
 
   render() {
@@ -212,30 +280,21 @@ class ResourceTable extends Component {
             <TabPane tab={tab} key={key} />
           ))}
         </Tabs>
-        <div style={style.container}>
+        <div style={styles.container}>
           <MaterialTable
             actions={this.props.actions}
             columns={this.columns}
-            data={this.props.resources.data}
+            components={components}
+            data={this.handleTableDataFetch}
             isLoading={this.props.resources.is_fetching}
             localization={{
               body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
               toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
             }}
-            options={{
-              draggable: false,
-              headerStyle: style.header,
-              maxBodyHeight: this.props.height ? this.props.height : '60vh',
-              minBodyHeight: this.props.height ? this.props.height : '60vh',
-              pageSize: 10,
-              paginationType: 'normal',
-              rowStyle: this.handleRowStyle,
-              search: true,
-              searchFieldAlignment: 'left',
-              showTitle: false
-            }}
+            options={this.options}
             onRowClick={this.handleRowClick}
-            style={style.table}
+            style={styles.table}
+            tableRef={this.tableRef}
           />
         </div>
         {this.props.isVisible && (
@@ -265,4 +324,4 @@ const mapStateToProps = ({ current_user, resource, resources, resource_group }) 
   };
 };
 
-export default connect(mapStateToProps, { fetchResourceList, resetResourceData })(ResourceTable);
+export default connect(mapStateToProps, { addResource, fetchResourceList, resetAddResource, resetResourceData, searchResource })(ResourceTable);

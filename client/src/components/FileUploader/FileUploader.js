@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, Upload, Select, message } from 'antd';
+import { Icon, Modal, Upload, Select, notification } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import AttachGuideModal from '../Modals/AttachGuideModal';
 import Attach from '../Attach';
@@ -57,7 +57,7 @@ class FileUploader extends Component {
   }
 
   handleRowClick(data) {
-    if (this.state.selectedResources.find(({ id }) => id === data.id)) return message.error('Resource is already selected');
+    if (this.state.selectedResources.find(({ id }) => id === data.id)) return notification.warning({ message: 'Resource is already selected' });
     else this.setState({ selectedResources: [...this.state.selectedResources, data] });
   }
 

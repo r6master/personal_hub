@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, message } from 'antd';
+import { Icon, Modal, notification } from 'antd';
 import axios from 'axios';
 import { fetchToken } from '../../utils/token';
 import styles from './Modals.module.css';
@@ -19,11 +19,11 @@ class DeleteGroupModal extends Component {
       await axios.delete('/api/group_level', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, level } });
       this.setState({ isDeleting: false });
       this.props.onDeleteSuccess();
-      message.info('Group level item has been deleted successfully!');
+      notification.success({ message: 'Group level item has been deleted successfully!' });
     } catch (err) {
       this.setState({ isDeleting: false });
       this.props.onCancel();
-      message.error('Unexpected error. Group level item cannot be deleted.');
+      notification.error({ message: 'Group level item cannot be deleted' });
     }
   }
 

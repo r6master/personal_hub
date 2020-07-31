@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button, Form, Input, Popconfirm, Upload, message } from 'antd';
+import { Avatar, Button, Form, Input, Popconfirm, Upload, notification } from 'antd';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { changeUserProfileUrl, deleteUserProfileUrl, fetchCurrentUserData } from '../../actions';
@@ -33,9 +33,9 @@ class Profile extends Component {
           };
           await axios.put('/api/profile', formData, authorizeRequest());
           this.props.fetchCurrentUserData();
-          message.success('Information has been successfully updated');
+          notification.success({ message: 'Information has been successfully updated' });
         } catch (err) {
-          message.error('Unexpected error! Changes could not be saved');
+          notification.error({ message: 'Changes could not be saved' });
         }
         this.setState({ isChanged: false, isSubmitting: false });
       }
@@ -48,7 +48,7 @@ class Profile extends Component {
     const blob = await getBase64Async(file[0].originFileObj);
     const request = await axios.put('/api/profile_pic', { id, blob, profile_url, name: file[0].name, type: file[0].type }, authorizeRequest());
     await this.props.changeUserProfileUrl(request.data);
-    return message.success('Profile picture has been successfully updated');
+    return notification.success({ message: 'Profile picture has been updated' });
   }
 
   handleInputChange() {
@@ -59,7 +59,7 @@ class Profile extends Component {
     const { id, profile_url } = this.props.current_user.data;
     await axios.delete('/api/profile_pic', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, profile_url } });
     await this.props.deleteUserProfileUrl();
-    return message.info('Profile picture has been successfully removed');
+    return notification.success({ message: 'Profile picture has been removed' });
   }
 
   render() {

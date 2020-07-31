@@ -1,6 +1,7 @@
-import { FETCH_GUIDE_LIST_REQUEST, FETCH_GUIDE_LIST_SUCCESS, FETCH_GUIDE_LIST_FAIL } from '../actions/types';
+import { FETCH_GUIDE_LIST_REQUEST, FETCH_GUIDE_LIST_SUCCESS, FETCH_GUIDE_LIST_FAIL, DELETE_GUIDE, RESET_DELETE_GUIDE } from '../actions/types';
 
 const INITIAL_STATE = {
+  is_deleted: false,
   is_fetching: false,
   data: [],
   error_msg: null
@@ -17,7 +18,7 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         is_fetching: false,
-        data: payload,
+        data: payload.results,
         error_msg: null
       };
     case FETCH_GUIDE_LIST_FAIL:
@@ -26,6 +27,17 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
         is_fetching: false,
         data: [],
         error_msg: payload
+      };
+    case DELETE_GUIDE:
+      return {
+        ...state,
+        data: state.data.filter(guide => guide.id !== payload),
+        is_deleted: true
+      };
+    case RESET_DELETE_GUIDE:
+      return {
+        ...state,
+        is_deleted: false
       };
     default:
       return state;

@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, List, Icon, Input, Tooltip, Result, Form, Select, message } from 'antd';
+import { Button, Card, List, Icon, Input, Tooltip, Result, Form, Select, notification } from 'antd';
 import { changeCompanyGroupLevel, fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import { authorizeRequest } from '../../utils/token';
@@ -192,9 +192,9 @@ class GroupSetup extends Component {
             data: groupData
           };
           await axios.put('/api/company_group', formData, authorizeRequest());
-          message.success('Company group has been updated');
+          notification.success({ message: 'Company group has been updated' });
         } catch (err) {
-          message.error('Something went wrong! Company group could not be updated');
+          notification.error({ message: 'Company group could not be updated' });
         }
         this.setState({ isModifying: false, isSubmitting: false });
       }
@@ -225,10 +225,10 @@ class GroupSetup extends Component {
           );
           this.handleAddSuccess(this.state.selectedCompanyId, this.state.currentlyOpenLevel, parentLevel)
           this.setState({ isSubmitting: false });
-          message.success('Group level item has been added successfully!');
+          notification.success({ message: 'Group level item has been added' });
         } catch (err) {
           this.setState({ isSubmitting: false });
-          message.error('Unexpected error. Group level item cannot be added.');
+          notification.error({ message: 'Group level item cannot be added' });
         }
       }
     });

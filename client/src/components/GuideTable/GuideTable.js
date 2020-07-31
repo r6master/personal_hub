@@ -3,9 +3,10 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { Empty } from 'antd';
-import { fetchGuideData, fetchGuideList } from '../../actions';
+import Loader from '../Loader';
+import { fetchGuideData, fetchGuideList, searchGuide } from '../../actions';
 
-const style = {
+const styles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
 };
@@ -13,7 +14,8 @@ const style = {
 const columns = [
   {
     title: 'TITLE',
-    field: 'title'
+    field: 'title',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
   },
   {
     title: 'DESCRIPTION',
@@ -35,6 +37,16 @@ const columns = [
 
 const localization = { body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } };
 
+const components = {
+  OverlayLoading: props => (
+    <Loader
+      {...props}
+      delay={500}
+      height='100%'
+    />
+  )
+};
+
 class GuideTable extends Component {
   constructor(props) {
     super(props);
@@ -42,15 +54,32 @@ class GuideTable extends Component {
     this.onRowSelect = this.onRowSelect.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.tableRef = React.createRef();
+    this.options = {
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: styles.header,
+      maxBodyHeight: '80vh',
+      minBodyHeight: '80vh',
+      pageSize: 10,
+      pageSizeOptions: [],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false
+    };
   }
 
   componentDidMount() {
-    this.props.fetchGuideList();
+    this.props.fetchGuideList(0);
   }
 
   componentDidUpdate(prevProps) {
     if (prevProps.guides.data.length !== this.props.guides.data.length) this.onRowSelect(null);
     if (prevProps.filtered_company !== this.props.filtered_company) this.onRowSelect(null);
+    if (!prevProps.guides.is_deleted && this.props.guides.is_deleted) this.tableRef.current.onQueryChange();
   }
 
   onRowSelect(index) {
@@ -72,27 +101,29 @@ class GuideTable extends Component {
     };
   }
 
+  async handleTableDataFetch(query) {
+    let request;
+    if (query.search) request = await this.props.searchGuide(query.search);
+    else request = await this.props.fetchGuideList(query.page);
+    return {
+      data: request.payload.results,
+      page: parseInt(request.payload.page),
+      totalCount: parseInt(request.payload.total_count)
+    };
+  }
+
   render() {
     return (
       <MaterialTable
         columns={columns}
-        data={this.props.guides.data}
+        components={components}
+        data={this.handleTableDataFetch}
         isLoading={this.props.guides.is_fetching}
         localization={localization}
-        options={{
-          draggable: false,
-          headerStyle: style.header,
-          maxBodyHeight: '80vh',
-          minBodyHeight: '80vh',
-          pageSize: 10,
-          paginationType: 'normal',
-          rowStyle: this.handleRowStyle,
-          search: true,
-          searchFieldAlignment: 'left',
-          showTitle: false
-        }}
+        options={this.options}
         onRowClick={this.handleRowClick}
-        style={style.table}
+        style={styles.table}
+        tableRef={this.tableRef}
       />
     );
   }
@@ -105,4 +136,4 @@ function mapStateToProps({ filtered_company, guides }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList })(GuideTable));
+export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList, searchGuide })(GuideTable));
