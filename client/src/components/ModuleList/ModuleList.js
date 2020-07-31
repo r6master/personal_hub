@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { connect } from 'react-redux';
-import { Button, Icon, Table, message } from 'antd';
+import { Button, Icon, Table, notification } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import { changeCompanyModules, fetchCompanyModules, fetchModules } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
@@ -43,9 +43,9 @@ class ModuleList extends Component {
         modules: this.props.company_modules.data
       };
       await axios.post('/api/company_module', formData, authorizeRequest());
-      message.success('Modules have been saved successfully');
+      notification.success({ message: 'Modules have been saved successfully' });
     } catch (err) {
-      return message.error('Unexpected error. Modules could not be saved');
+      return notification.error({ message: 'Modules could not be saved' });
     }
     this.setState({ isChanged: false, loading: false });
   }

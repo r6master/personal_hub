@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Button, Form, Menu, Result, message, notification } from 'antd';
+import { Button, Form, Menu, Result, notification } from 'antd';
 import { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, setGuideMode, sortSteps } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
@@ -53,10 +53,7 @@ class GuideCreate extends Component {
 
     if (!title) {
       this.setState({ isSubmitting: false });
-      return notification.error({
-        message: 'Guide Create Error',
-        description: 'Guide title cannot be empty'
-      });
+      return notification.warning({ message: 'Guide title cannot be empty' });
     }
 
     const empty = steps.filter(({ title }) => !title).map(({ sequence, tasks }) => ({
@@ -66,8 +63,8 @@ class GuideCreate extends Component {
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
-      return notification.error({
-        message: 'Guide Create Error',
+      return notification.warning({
+        message: 'Guide Create Warning',
         description: (
           <div>
             <h3>The following steps/tasks title are emtpy:</h3>
@@ -169,7 +166,7 @@ class GuideCreate extends Component {
         await axios.post('/api/guide', formData, authorizeRequest());
       }
       this.setState({ isSubmitting: false });
-      message.success('Guide created successfully');
+      notification.success({ message: 'Guide created successfully' });
       return this.props.history.push('/guide/list');
     } catch (err) {
       this.setState({ isSubmitting: false });

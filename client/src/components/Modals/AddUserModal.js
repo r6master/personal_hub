@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Icon, Input, message, Modal, Select } from 'antd';
+import { Button, Form, Icon, Input, Modal, Select, notification } from 'antd';
 import { fetchGroupLevelData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
@@ -29,14 +29,14 @@ class AddUserModal extends Component {
             this.props.onOk('add');
             this.props.onSuccess();
             this.setState({ isSubmitting: false });
-            message.success('User has been added to the company');
+            notification.success({ message: 'User has been added to the company' });
           } catch (err) {
             this.props.onOk('add');
             this.setState({ isSubmitting: false });
-            message.error('Unexpected error. User could not be added');
+            notification.error({ message: 'User could not be added' });
           }
         } else {
-          message.error('Email not found');
+          notification.error({ message: 'Email is not found' });
         }
       }
     });

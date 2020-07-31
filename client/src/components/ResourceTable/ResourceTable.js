@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Avatar, Empty, Tabs, message } from 'antd';
+import { Avatar, Empty, Tabs, notification } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
 import { getBase64Async } from '../../utils/getBase64Async';
@@ -189,7 +189,7 @@ class ResourceTable extends Component {
 
         if (this.state.attach.length === 0) {
           this.setState({ isSubmitting: false });
-          return message.error('You must attach at least one file');
+          return notification.warning({ message: 'You must attach at least one file' });
         }
 
         const { id, company_id } = this.props.current_user.data;
@@ -215,7 +215,7 @@ class ResourceTable extends Component {
               await axios.post('/api/resource_group_info', { resource_id: request.data.id, groups: this.props.resource_group.data }, authorizeRequest());
             } else {
               this.setState({ isSubmitting: false });
-              return message.error('You must select at least one group for this resource');
+              return notification.warning({ message: 'You must select at least one group for this resource' });
             }
           } else {
             request = await axios.post('/api/add_resource', formData, authorizeRequest());
@@ -223,10 +223,10 @@ class ResourceTable extends Component {
           this.props.onResourceModalClose();
           this.props.addResource();
           this.onTabChange(request.data.file_type);
-          message.success('Resource has been added');
+          notification.success({ message: 'Resource has been added' });
           this.props.resetAddResource();
         } catch (err) {
-          message.error('Something went wrong! Resource could not be added');
+          notification.error({ message: 'Resource could not be added' });
           this.props.onResourceModalClose();
         }
 

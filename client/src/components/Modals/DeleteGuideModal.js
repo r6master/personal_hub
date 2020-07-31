@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, message } from 'antd';
+import { Icon, Modal, notification } from 'antd';
 import { deleteGuide, resetDeleteGuide } from '../../actions';
 import { fetchToken } from '../../utils/token';
 
@@ -20,12 +20,12 @@ class DeleteGuideModal extends Component {
       this.setState({ isDeleting: false });
       this.props.onOk();
       this.props.deleteGuide(data.id);
-      message.info('Guide has been deleted successfully');
+      notification.success({ message: 'Guide has been deleted successfully' });
       this.props.resetDeleteGuide();
     } catch (err) {
       this.setState({ isDeleting: false });
       this.props.onCancel();
-      message.error('Unexpected error! Guide could not be deleted');
+      notification.error({ message: 'Guide could not be deleted' });
     }
   }
 

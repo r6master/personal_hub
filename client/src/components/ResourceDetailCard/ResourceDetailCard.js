@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Breadcrumb, Card, Divider, Form, Input, Select, message } from 'antd';
+import { Button, Breadcrumb, Card, Divider, Form, Input, Select, notification } from 'antd';
 import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
@@ -64,17 +64,17 @@ class ResourceDetailCard extends Component {
               await axios.post('/api/resource_group_info', { resource_id: id, groups: this.props.resource_group.data }, authorizeRequest());
             } else {
               this.setState({ isSubmitting: false });
-              return message.error('You must select at least one group for this resource');
+              return notification.warning({ message: 'You must select at least one group for this resource' });
             }
           } else {
             await axios.delete('/api/resource_group_info', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
           }
           await axios.put('/api/resource', formData, authorizeRequest());
           this.props.updateResource();
-          message.success('Resource successfully updated');
+          notification.success({ message: 'Resource successfully updated' });
           this.props.resetUpdateResource();
         } catch (err) {
-          message.error('Something went wrong! Resource could not be modified');
+          notification.error({ message: 'Resource could not be modified' });
         }
         this.setState({ isModifying: false, isSubmitting: false });
       }

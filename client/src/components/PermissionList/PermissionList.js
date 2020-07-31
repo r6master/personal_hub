@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Button, Checkbox, Empty, Form, Input, Modal, message } from 'antd';
+import { Button, Checkbox, Empty, Form, Input, Modal, notification } from 'antd';
 import {
   addCompanyRole,
   addRolePermissions,
@@ -103,9 +103,9 @@ class PermissionList extends Component {
           };
           await this.props.addCompanyRole(formData);
           this.props.form.resetFields();
-          message.success('Role has been added');
+          notification.success({ message: 'Role has been added' });
         } catch (err) {
-          message.error('Something went wrong! Role could not be added');
+          notification.error({ message: 'Role could not be added' });
         }
 
         this.setState({ isSubmitting: false, isAddModalVisible: false, isChanged: false });
@@ -116,7 +116,7 @@ class PermissionList extends Component {
   handleModalOk() {
     this.props.deleteCompanyRole(this.state.deletingRoleId);
     this.handleDeleteModalClose();
-    message.info(`${this.state.deletingRoleName} has been removed successfully`);
+    notification.success({ message: `${this.state.deletingRoleName} has been removed successfully` });
     this.setState({ deletingRoleId: null, deletingRoleName: null });
   }
 
@@ -124,9 +124,9 @@ class PermissionList extends Component {
     this.setState({ isSaving: true });
     try {
       await axios.post('/api/role_permission', this.props.role_permissions.data, authorizeRequest());
-      message.success('Permissions have been saved successfully');
+      notification.success({ message: 'Permissions have been saved successfully' });
     } catch (err) {
-      return message.error('Unexpected Error. Permissions could not be saved');
+      return notification.error({ message: 'Permissions could not be saved' });
     }
     this.setState({ isChanged: false, isSaving: false });
   }

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Modal, message } from 'antd';
+import { Modal, notification } from 'antd';
 import Preview from '../Preview';
 import { deleteResource, resetDeleteResource } from '../../actions';
 import { fetchToken } from '../../utils/token';
@@ -21,12 +21,12 @@ class DeleteContentModal extends Component {
       this.setState({ isDeleting: false });
       this.props.onOk();
       this.props.deleteResource(data.id);
-      message.info('Resource has been deleted successfully');
+      notification.success({ message: 'Resource has been deleted successfully' });
       this.props.resetDeleteResource();
     } catch (err) {
       this.setState({ isDeleting: false });
       this.props.onCancel();
-      message.error('Resource could not be deleted');
+      notification.error({ message: 'Resource could not be deleted' });
     }
   }
 

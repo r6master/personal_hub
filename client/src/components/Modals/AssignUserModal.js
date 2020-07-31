@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Input, Modal, message } from 'antd';
+import { Button, Input, Modal, notification } from 'antd';
 import { addUserToGroup } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
@@ -24,13 +24,13 @@ class AssignUserModal extends Component {
         role_id: this.props.company_roles.data.find(({ is_default_role }) => is_default_role).id
       };
       const request = await axios.post('/api/user_group_role', formData, authorizeRequest());
-      if (request.data.message) return message.error('User with that email is not found');
+      if (request.data.message) return notification.warning({ message: 'User with that email is not found' });
       this.props.addUserToGroup(request.data);
       this.props.onCancel();
       this.setState({ email: '' });
-      return message.success('User has been successfully added to the group');
+      return notification.success({ message: 'User has been successfully added to the group' });
     } catch (err) {
-      return message.error('Unexpected error! User could not be added to the group');
+      return notification.error({ message: 'User could not be added to the group' });
     }
   }
 

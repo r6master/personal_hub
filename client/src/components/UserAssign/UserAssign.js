@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Empty, Select, Modal, message } from 'antd';
+import { Empty, Select, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
@@ -75,9 +75,9 @@ class UserAssign extends Component {
       await axios.delete('/api/user_group_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userGroupToDelete.id } });
       this.props.removeUserFromGroup(this.state.userGroupToDelete.id);
       this.setState({ isDeleteModalVisible: false });
-      message.success('User has been removed from the group');
+      notification.success({ message: 'User has been removed from the group' });
     } catch (err) {
-      message.error('Unexpected error! User could not be removed from the group');
+      notification.error({ message: 'User could not be removed from the group' });
     }
   }
 
@@ -132,9 +132,9 @@ class UserAssign extends Component {
             onChange={async value => {
               try {
                 await axios.put('/api/user_group_role', { user_id, group_id, role_id: value }, authorizeRequest());
-                message.success(`Successfully changed ${name}'s role`);
+                notification.success({ message: `Successfully changed ${name}'s role` });
               } catch (err) {
-                message.error('Unexpected error! User role could not be changed');
+                notification.error({ message: 'User role could not be updated' });
               }
             }}
           >

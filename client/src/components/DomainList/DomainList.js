@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input, Modal, message } from 'antd';
+import { Button, Form, Input, Modal, notification } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
 import { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList } from '../../actions';
@@ -58,12 +58,12 @@ class DomainList extends Component {
           };
           const request = await this.props.addDomain(formData);
 
-          if (request.payload.message) return message.error(request.payload.message);
+          if (request.payload.message) return notification.error({ message: 'Error', description: request.payload.message });
 
           this.props.form.resetFields();
-          message.success('Domain has been added');
+          notification.success({ message: 'Domain has been added' });
         } catch (err) {
-          message.error('Something went wrong! Domain could not be added');
+          notification.error({ message: 'Domain could not be added' });
         }
 
         this.setState({ isSubmitting: false });
@@ -74,7 +74,7 @@ class DomainList extends Component {
   handleModalOk() {
     this.props.deleteDomain(this.state.id);
     this.handleModalClose();
-    message.info(`${this.state.domain} has been removed successfully`);
+    notification.success({ message: `${this.state.domain} has been removed successfully` });
     this.setState({ id: null, domain: null });
   }
 

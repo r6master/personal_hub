@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Breadcrumb, Icon, Modal, Table, message } from 'antd';
+import { Breadcrumb, Icon, Modal, Table, notification } from 'antd';
 import { changeResourceGroup, fetchResourceGroup, resetResourceGroup } from '../../actions';
 import styles from './Modals.module.css';
 
@@ -37,7 +37,7 @@ class AssignResourceGroupModal extends Component {
 
   handleModalOk() {
     if (this.props.resource_group.data.length > 0) this.props.onCancel();
-    else message.error('You must select at least one group for this resource');
+    else notification.warning({ message: 'You must select at least one group for this guide' });
   }
 
   renderGroupsTable() {

@@ -79,10 +79,7 @@ class GuideView extends Component {
 
     if (!title) {
       this.setState({ isSubmitting: false });
-      return notification.error({
-        message: 'Guide Modify Error',
-        description: 'Guide title cannot be empty'
-      });
+      return notification.warning({ message: 'Guide title cannot be empty' });
     }
 
     const empty = steps.filter(({ title }) => !title).map(({ sequence, tasks }) => ({
@@ -92,8 +89,8 @@ class GuideView extends Component {
 
     if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
       this.setState({ isSubmitting: false });
-      return notification.error({
-        message: 'Guide Create Error',
+      return notification.warning({
+        message: 'Guide Modify Warning',
         description: (
           <div>
             <h3>The following steps/tasks title are emtpy:</h3>
@@ -188,10 +185,7 @@ class GuideView extends Component {
           await axios.post('/api/guide_group_info', { guide_id, groups: this.props.guide_group.data }, authorizeRequest());
         } else {
           this.setState({ isSubmitting: false });
-          return notification.error({
-            message: 'Guide Modify Error',
-            description: 'You must select at least one group for this guide'
-          });
+          return notification.warning({ message: 'You must select at least one group for this guide' });
         }
       } else {
         await axios.delete('/api/guide_group_info', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { guide_id } });
@@ -201,10 +195,7 @@ class GuideView extends Component {
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });
-      return notification.error({
-        message: 'Guide Modify Error',
-        description: 'Unexpected error! Changes to guide detail could not be saved'
-      });
+      return notification.error({ message: 'Changes to guide detail could not be saved' });
     }
   }
 
