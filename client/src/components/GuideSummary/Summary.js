@@ -53,8 +53,7 @@ class Summary extends Component {
     ));
   }
 
-  renderEstimatedTime(steps) {
-    const time = steps.reduce((acc, curr) => acc + curr.expected_time, 0);
+  renderEstimatedTime(time) {
     if (this.props.guide_mode === 'CREATE') {
       return (
         <Form.Item className={styles.FormItem} label='Estimated Time'>
@@ -96,7 +95,7 @@ class Summary extends Component {
             value={this.props.description}
           />
         </Form.Item>
-        {this.renderEstimatedTime(this.props.steps)}
+        {this.renderEstimatedTime(this.props.guide_time)}
         <Form.Item className={styles.FormItem} label='Attachment'>
           <FileUploader
             className=''
@@ -118,9 +117,9 @@ function mapStateToProps({ guide, guide_mode, is_modifying }) {
     guide_mode,
     is_modifying,
     attaches: guide.data.attaches,
-    title: guide.data.title,
     description: guide.data.description,
-    steps: guide.data.steps
+    guide_time: guide.data.steps.reduce((acc, curr) => acc + curr.expected_time, 0),
+    title: guide.data.title
   };
 }
 

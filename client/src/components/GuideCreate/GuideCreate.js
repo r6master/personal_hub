@@ -221,16 +221,17 @@ class GuideCreate extends Component {
             Save
           </Button>
         </div>
-        {this.state.selectedMenu === 'summary' && <GuideSummary mode='CREATE' />}
-        {this.state.selectedMenu === 'steps' && (
+        <div className={this.state.selectedMenu === 'summary' ? '' : styles.HideContainer}>
+          <GuideSummary />
+        </div>
+        <div className={this.state.selectedMenu === 'steps' ? '' : styles.HideContainer}>
           <StepContainer
             useDragHandle
             distance={2}
             lockAxis='y'
             onSortEnd={this.onSortEnd}
-            mode='CREATE'
           />
-        )}
+        </div>
       </>
     );
   }

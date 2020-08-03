@@ -17,3 +17,7 @@
 .SaveBtn {
   margin-right: 0.5em;
 }
+
+.HideContainer {
+  display: none;
+}

@@ -298,8 +298,10 @@ class GuideView extends Component {
             </>
           )}
         </div>
-        {this.state.selectedMenu === 'summary' && <GuideSummary />}
-        {this.state.selectedMenu === 'steps' && (
+        <div className={this.state.selectedMenu === 'summary' ? '' : styles.HideContainer}>
+          <GuideSummary />
+        </div>
+        <div className={this.state.selectedMenu === 'steps' ? '' : styles.HideContainer}>
           <StepContainer
             useDragHandle
             distance={2}
@@ -307,7 +309,7 @@ class GuideView extends Component {
             lockAxis='y'
             onSortEnd={this.onSortEnd}
           />
-        )}
+        </div>
       </>
     );
   }
