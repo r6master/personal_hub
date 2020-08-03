@@ -12,6 +12,7 @@ class LandingPage extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSubmitting: false,
       resetPasswordModalVisible: false,
       signupModalVisible: false,
       verificationModalVisible: false,
@@ -58,11 +59,13 @@ class LandingPage extends Component {
 
   async handlePasswordReset(e) {
     e.preventDefault();
+    this.setState({ isSubmitting: true });
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         const { email, first_name } = value;
         const request = await axios.post('/api/reset_password', { email, first_name });
         if (request.data.message === 'Error: Email not found') {
+          this.setState({ isSubmitting: false });
           return notification.error({
             message: 'Email is not found',
             description: 'Please check your email and try again'
@@ -70,6 +73,7 @@ class LandingPage extends Component {
         }
 
         if (request.data.message === 'Error: First name does not match') {
+          this.setState({ isSubmitting: false });
           return notification.error({
             message: 'Email is not found',
             description: 'Email associated with your first name is not found'
@@ -77,6 +81,7 @@ class LandingPage extends Component {
         }
 
         this.handlePasswordModalClose();
+        this.setState({ isSubmitting: false });
         return notification.info({
           message: 'Password reset email has been sent to your email',
           description: 'Please check your inbox'
@@ -128,7 +133,7 @@ class LandingPage extends Component {
           destroyOnClose
           okText='Send'
           cancelText='Close'
-          okButtonProps={{ icon: 'caret-right' }}
+          okButtonProps={{ icon: 'mail', loading: this.state.isSubmitting }}
           cancelButtonProps={{ icon: 'close' }}
           title='Reset Password'
           visible={this.state.resetPasswordModalVisible}
