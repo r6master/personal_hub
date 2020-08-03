@@ -59,6 +59,7 @@ class LandingPage extends Component {
 
   async handlePasswordReset(e) {
     e.preventDefault();
+    this.setState({ isSubmitting: true });
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
@@ -81,6 +82,7 @@ class LandingPage extends Component {
         }
 
         this.handlePasswordModalClose();
+        this.setState({ isSubmitting: false });
         return notification.info({
           message: 'Password reset email has been sent to your email',
           description: 'Please check your inbox'
@@ -132,7 +134,7 @@ class LandingPage extends Component {
           destroyOnClose
           okText='Send'
           cancelText='Close'
-          okButtonProps={{ icon: 'caret-right' }}
+          okButtonProps={{ icon: 'mail', loading: this.state.isSubmitting }}
           cancelButtonProps={{ icon: 'close' }}
           title='Reset Password'
           visible={this.state.resetPasswordModalVisible}
