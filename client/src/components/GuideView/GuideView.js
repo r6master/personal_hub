@@ -210,7 +210,6 @@ class GuideView extends Component {
   renderModifyBtn() {
     return (
       <Button
-        className={styles.ModifyButton}
         icon='edit'
         type='primary'
         shape='circle'

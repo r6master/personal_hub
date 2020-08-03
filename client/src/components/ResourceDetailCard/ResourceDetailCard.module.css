@@ -3,28 +3,12 @@
   height: 99%;
 }
 
-.RoleDropdown {
-  width: 8em !important;
-}
-
 .Input {
   width: 20em !important;
 }
 
-.Breadcrumb {
-  margin-bottom: 1em;
-}
-
-.SaveForm {
-  margin-top: 1em;
-}
-
 .SaveButton {
   margin-right: 0.5em;
-}
-
-.GroupCustomAuthTable {
-  margin-bottom: 2em;
 }
 
 .GroupBtn {

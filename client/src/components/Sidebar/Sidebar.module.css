@@ -1,7 +1,3 @@
-.SidebarMenu {
-  background-color: #f4f5f7 !important;
-}
-
 .BasicMenu {
   border: none !important;
   animation: slide-in 0.3s ease-in-out;

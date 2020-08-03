@@ -2,14 +2,6 @@
   width: 20em;
 }
 
-.AddRoleBtn {
-  float: right;
-}
-
-.DeleteRoleBtn {
-  z-index: 1;
-}
-
 .RoleInput {
   width: 10em;
 }
