@@ -2,10 +2,6 @@
   width: 70% !important;
 }
 
-.TaskPanel {
-  margin-bottom: 0.2em;
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -55,22 +51,8 @@
   right: 0.5em;
 }
 
-.ExpandAllBtn {
-  margin-right: 0.5em;
-}
-
-.PanelButtonContainer {
-  margin-bottom: 1em;
-}
-
 .UploadForm {
   display: flex;
-}
-
-.AddStepBtn {
-  position: absolute;
-  top: 0;
-  left: 4em;
 }
 
 .StepContainer {

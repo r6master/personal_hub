@@ -84,7 +84,6 @@ class ModuleList extends Component {
           {this.renderModulesTable()}
         </div>
         <Button
-          className={styles.SaveBtn}
           disabled={!this.state['isChanged' || 'loading']}
           icon='save'
           loading={this.state.loading}

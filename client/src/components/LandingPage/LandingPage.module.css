@@ -1,10 +1,14 @@
+.Container {
+  height: 100%;
+  background-color: #ffffff;
+}
+
 .LandingPageContainer {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 95vh;
-  background-color: #ffffff;
+  height: 100%;
 }
 
 .Header {
@@ -17,16 +21,6 @@
   flex-direction: column;
   align-items: center;
   justify-items: stretch;
-}
-
-.CopyrightContainer {
-  position: fixed;
-  bottom: 0;
-  text-align: center;
-}
-
-.CopyrightText {
-  font-size: 0.7em;
 }
 
 .Logo {

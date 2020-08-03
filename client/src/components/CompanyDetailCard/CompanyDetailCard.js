@@ -213,12 +213,11 @@ class CompanyDetailCard extends Component {
 
   renderBtns() {
     return (
-      <div className={styles.ActionContainer}>
+      <div className={styles.BtnsContainer}>
         {this.state.isModifying
           ? (
             <Button
               block
-              className={styles.SaveButton}
               disabled={!this.props.form.isFieldsTouched() && !this.state.isResourceGroupChanged}
               htmlType='submit'
               icon='save'

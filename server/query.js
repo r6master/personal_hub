@@ -84,32 +84,6 @@ const query = {
     ORDER BY RS.title, RS.type
     OFFSET ${offset} LIMIT 10
   `, [type]),
-  get_resource_list: (domain, id) => pool.query(`
-    SELECT 
-      RS.id, RS.title, RS.description, 
-      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
-      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
-    FROM resource AS RS
-    JOIN users AS US
-        ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND RS.company_id = $1)
-      OR (RS.privacy_level = 3 AND 
-            RS.id IN (
-              SELECT
-                distinct(resource_id)
-              FROM resource_group
-              WHERE group_id IN (
-                SELECT group_id 
-                FROM user_group_role
-                WHERE user_id = $2
-                )
-              )
-            )
-      )
-    ORDER BY RS.title, RS.type
-  `, [domain, id]),
   get_resource_list_by_type: (company_id, id, type, offset) => pool.query(`
     SELECT 
       RS.id, RS.title, RS.description, 
@@ -186,58 +160,8 @@ const query = {
   delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
   delete_scenario_resource: (type, id) => pool.query(`DELETE FROM scenario_resource WHERE ${type} = $1`, [id]),
-  modify_scenario: (id, name, description, privacy_level) => pool.query('UPDATE scenario SET name = $2, description = $3, privacy_level = $4 WHERE id = $1', [id, name, description, privacy_level]),
   modify_resource: ({ title, description, time_updated, privacy_level, id }) => pool.query('UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5', [title, description, time_updated, privacy_level, id]),
   delete_company_group: company_id => pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
-  get_all_users: () => pool.query(`
-    SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, profile_pic,
-      CASE WHEN USR.is_admin THEN 'ADMIN' ELSE RL.name END AS role,
-      G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4,
-      COM.id AS company_id, G1.id AS g1_id, G2.id AS g2_id, G3.id AS g3_id, G4.id AS g4_id
-      FROM users AS USR
-      LEFT OUTER JOIN user_group_role AS UGR
-        ON USR.id = UGR.user_id
-      LEFT OUTER JOIN company AS COM
-        ON USR.company_id = COM.id
-      LEFT OUTER JOIN module AS MD
-        ON UGR.module_id = MD.id
-      LEFT OUTER JOIN role AS RL
-        ON UGR.role_id = RL.id
-      LEFT OUTER JOIN group_l1 AS G1
-        ON UGR.group_l1 = G1.id
-      LEFT OUTER JOIN group_l2 AS G2
-        ON UGR.group_l2 = G2.id
-      LEFT OUTER JOIN group_l3 AS G3
-        ON UGR.group_l3 = G3.id
-      LEFT OUTER JOIN group_l4 AS G4
-        ON UGR.group_l4 = G4.id
-      ORDER BY UGR.company_id, UGR.module_id, USR.id
-  `),
-  get_single_user: user_id => pool.query(`
-    SELECT USR.id, USR.email, USR.first_name, USR.last_name, COM.name AS company_name, MD.name AS module_name, 
-      CASE WHEN USR.is_admin THEN 'ADMIN' ELSE RL.name END AS role,
-      G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4,
-      COM.id AS company_id, G1.id AS g1_id, G2.id AS g2_id, G3.id AS g3_id, G4.id AS g4_id
-      FROM users AS USR
-      LEFT OUTER JOIN user_group_role AS UGR
-        ON USR.id = UGR.user_id
-      LEFT OUTER JOIN company AS COM
-        ON USR.company_id = COM.id
-      LEFT OUTER JOIN module AS MD
-        ON UGR.module_id = MD.id
-      LEFT OUTER JOIN role AS RL
-        ON UGR.role_id = RL.id
-      LEFT OUTER JOIN group_l1 AS G1
-        ON UGR.group_l1 = G1.id
-      LEFT OUTER JOIN group_l2 AS G2
-        ON UGR.group_l2 = G2.id
-      LEFT OUTER JOIN group_l3 AS G3
-        ON UGR.group_l3 = G3.id
-      LEFT OUTER JOIN group_l4 AS G4
-        ON UGR.group_l4 = G4.id
-      WHERE USR.id = $1
-      ORDER BY UGR.company_id, UGR.module_id, USR.id
-  `, [user_id]),
   get_company_group: company_id => pool.query('SELECT * FROM company_group WHERE company_id = $1 ORDER BY level ASC', [company_id]),
   get_group_level_1: company_id => pool.query('SELECT * FROM groups WHERE company_id = $1 AND level = 1 ORDER BY id ASC', [company_id]),
   get_group_level_2: l1_id => pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [l1_id]),
@@ -262,11 +186,6 @@ const query = {
     `, [company_id]),
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
   delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id]),
-  get_all_managers: company_id => pool.query(`
-    SELECT USR.id, USR.first_name, USR.last_name, USR.email, USR.profile_pic, UGR.company_id, UGR.role_id FROM user_group_role AS UGR
-    LEFT OUTER JOIN users AS USR ON USR.id = UGR.user_id
-    WHERE UGR.company_id = $1 AND UGR.role_id = 2
-  `, [company_id]),
   get_modules: () => pool.query('SELECT id, name, description FROM module ORDER BY id'),
   get_company_module: company_id => pool.query(`
     SELECT 
@@ -686,7 +605,6 @@ const query = {
     WHERE CM.company_id = $1
     ORDER BY id
   `, [company_id]),
-  get_all_permissions: () => pool.query('SELECT id, name FROM feature ORDER BY id'),
   get_role_permissions: () => pool.query(`
     SELECT 
       RL.id AS role_id, RL.company_id, RL.name AS role_name,
@@ -718,7 +636,6 @@ const query = {
   update_role_name: (id, name) => pool.query('UPDATE role SET name = $2 WHERE id = $1', [id, name]),
   check_if_verified_email: email => pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email, company_id) => pool.query('UPDATE users SET is_email_auth = TRUE, company_id = $2 WHERE email = $1', [email, company_id]),
-  update_company_group_name: (company_id, level, name) => pool.query('UPDATE company_group SET name = $3 WHERE company_id = $1 AND level = $2', [company_id, level, name]),
   get_guide_group_by_group_id: group_id => pool.query(`
     SELECT GD.id, GD.title, GD.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
     FROM guide_group AS GG

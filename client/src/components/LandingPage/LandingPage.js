@@ -93,26 +93,25 @@ class LandingPage extends Component {
     const { getFieldDecorator } = this.props.form;
 
     return (
-      <Fade>
+      <div className={styles.Container}>
         <div className={styles.LandingPageContainer}>
-          <div className={styles.LogoInputContainer}>
-            <img alt='logo' src={logo} className={styles.Logo} />
-            <h1 className={styles.Header}>Make Workforce Smarter</h1>
-            <LoginForm />
-            <Button
-              block
-              ghost
-              icon='user-add'
-              onClick={this.handleModalOpen}
-              type='primary'
-            >
-              Sign Up
-            </Button>
-            <p className={styles.ForgotPasswordText} onClick={this.handlePasswordModalOpen}>Forgot my password</p>
-          </div>
-          <div className={styles.CopyrightContainer}>
-            <p className={styles.CopyrightText}>Powered by Zinnotech - ©2020 Zinnotech, Inc. All rights reserved.</p>
-          </div>
+          <Fade>
+            <div className={styles.LogoInputContainer}>
+              <img alt='logo' src={logo} className={styles.Logo} />
+              <h1 className={styles.Header}>Make Workforce Smarter</h1>
+              <LoginForm />
+              <Button
+                block
+                ghost
+                icon='user-add'
+                onClick={this.handleModalOpen}
+                type='primary'
+              >
+                Sign Up
+              </Button>
+              <p className={styles.ForgotPasswordText} onClick={this.handlePasswordModalOpen}>Forgot my password</p>
+            </div>
+          </Fade>
         </div>
         <Modal
           centered
@@ -170,7 +169,7 @@ class LandingPage extends Component {
           unVerifiedUser={this.state.unVerifiedUser}
           onCancel={this.handleEmailModalClose}
         />
-      </Fade>
+      </div>
     );
   }
 }

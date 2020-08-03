@@ -1,25 +1,3 @@
-.RoleSelect {
-  width: 8em;
-}
-
-.ReloadButton {
-  margin-left: 1em;
-  margin-bottom: 1em;
-}
-
-.MoreIcon {
-  font-size: 1.5em;
-  cursor: pointer;
-}
-
-.MoreIcon:hover {
-  color: #1890ff;
-}
-
-.DeleteUserBtn {
-  margin-right: 0.5em;
-}
-
 .TableContainer {
   height: 87%;
   background-color: #ffffff;

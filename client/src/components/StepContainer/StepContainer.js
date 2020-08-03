@@ -16,23 +16,27 @@ class StepContainer extends Component {
     }
   }
 
+  renderStepListItem() {
+    return this.props.steps.map(({ expected_time, sequence, tasks, title }, index) => (
+      <StepListItem
+        expectedTime={expected_time}
+        index={index}
+        key={sequence}
+        length={this.props.steps.length}
+        stepIndex={index}
+        stepSequence={sequence}
+        tasks={tasks}
+        title={title}
+      />
+    ));
+  }
+
   render() {
     return (
       <Row className={styles.StepContainer} gutter={80}>
         <Col xs={24} sm={24} md={24} lg={10} xl={10}>
           <div className={styles.StepListContainer}>
-            {this.props.steps.map(({ expected_time, sequence, tasks, title }, index) => (
-              <StepListItem
-                expectedTime={expected_time}
-                index={index}
-                key={sequence}
-                length={this.props.steps.length}
-                stepIndex={index}
-                stepSequence={sequence}
-                tasks={tasks}
-                title={title}
-              />
-            ))}
+            {this.renderStepListItem()}
           </div>
         </Col>
         <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
