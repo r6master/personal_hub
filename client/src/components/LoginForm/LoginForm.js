@@ -21,6 +21,7 @@ class LoginForm extends Component {
       unVerifiedUser: null
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleModalClose = this.handleModalClose.bind(this);
     this.resetFieldError = this.resetFieldError.bind(this);
   }
 
@@ -69,7 +70,11 @@ class LoginForm extends Component {
         }
       }
     });
-  };
+  }
+
+  handleModalClose() {
+    this.setState({ isModalVisible: false });
+  }
 
   resetFieldError(e) {
     this.setState({ [`${e.target.name}Error`]: null });
@@ -119,11 +124,10 @@ class LoginForm extends Component {
           </Button>
         </Form.Item>
         <EmailVerificationModal
-          isFromLogin={true}
           isVisible={this.state.isModalVisible}
           unVerifiedUser={this.state.unVerifiedUser}
           unVerifiedEmail={this.state.unVerifiedEmail}
-          onCancel={() => this.setState({ isModalVisible: false })}
+          onCancel={this.handleModalClose}
         />
       </Form>
     );

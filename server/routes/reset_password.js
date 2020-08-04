@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
+const sendmail = require('sendmail')();
 const query = require('../query');
-const transporter = require('../utils/email_transporter');
 
 module.exports = app => {
   app.get('/api/reset_password', async (req, res) => {
@@ -100,7 +100,7 @@ module.exports = app => {
             <p>Your Intellian team</p>
           `
         };
-        await transporter.sendMail(mail_options);
+        await sendmail(mail_options);
         return res.status(200).send({ message: 'Password reset email successfully sent' });
       } catch (err) {
         return res.status(400).send(err);

@@ -85,7 +85,7 @@ class LandingPage extends Component {
         this.setState({ isSubmitting: false });
         return notification.info({
           message: 'Password reset email has been sent to your email',
-          description: 'Please check your inbox'
+          description: 'Please check your inbox and/or spam folder'
         });
       }
     });
