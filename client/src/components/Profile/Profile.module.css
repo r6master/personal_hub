@@ -13,7 +13,7 @@
   justify-content: center;
   align-items: center;
   position: absolute;
-  top: 60%;
+  top: 70%;
 }
 
 .UploadButton {
@@ -35,4 +35,8 @@
   position: absolute;
   border-radius: 50%;
   top: 30px;
+}
+
+.Hidden {
+  display: none;
 }

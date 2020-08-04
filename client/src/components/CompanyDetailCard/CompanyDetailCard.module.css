@@ -9,7 +9,12 @@
 }
 
 .UploadBtnContainer {
-  margin-left: 1em;
+  width: 15em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  top: 70%;
 }
 
 .BtnsContainer {
@@ -19,4 +24,26 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.CompanyLogo {
+  margin-bottom: 0.1em !important;
+  border: 0.015em solid #d9d9d9;
+}
+
+.Input {
+  width: 23em;
+}
+
+.Dimmer {
+  background-color: rgba(0, 0, 0, 0.65);
+  width: 200px;
+  height: 200px;
+  position: absolute;
+  border-radius: 50%;
+  top: 80px;
+}
+
+.Hidden {
+  display: none;
 }

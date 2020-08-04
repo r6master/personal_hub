@@ -86,48 +86,42 @@ class Profile extends Component {
             size={200}
             src={`/${profile_url}`}
           />
-          {this.state.isHovering
-            ? (
-              <div
-                className={styles.Dimmer}
-                onMouseEnter={this.handleMouseEnter}
-                onMouseLeave={this.handleMouseLeave}
+          <div
+            className={`${this.state.isHovering ? styles.Dimmer : styles.Hidden}`}
+            onMouseEnter={this.handleMouseEnter}
+            onMouseLeave={this.handleMouseLeave}
+          >
+            <div className={styles.UploadButtonContainer}>
+              <Upload
+                action='/api/profile_pic'
+                beforeUpload={() => false}
+                onChange={this.handleUploadChange}
+                showUploadList={false}
               >
-                <div className={styles.UploadButtonContainer}>
-                  <Upload
-                    action='/api/profile_pic'
-                    beforeUpload={() => false}
-                    onChange={this.handleUploadChange}
-                    showUploadList={false}
-                  >
-                    <Button
-                      className={styles.UploadButton}
-                      icon='camera'
-                      size='large'
-                      shape='circle'
-                      type='primary'
-                    />
-                  </Upload>
-                  {profile_url && (
-                    <Popconfirm
-                      placement='right'
-                      title='Are you sure you want to remove your profile picture?'
-                      onConfirm={this.handleProfileDelete}
-                      okText='Yes'
-                      cancelText='No'
-                    >
-                      <Button
-                        icon='delete'
-                        shape='circle'
-                        size='large'
-                        type='danger'
-                      />
-                    </Popconfirm>
-                  )}
-                </div>
-              </div>
-            )
-            : null}
+                <Button
+                  className={styles.UploadButton}
+                  icon='camera'
+                  shape='circle'
+                  type='primary'
+                />
+              </Upload>
+              {profile_url && (
+                <Popconfirm
+                  placement='right'
+                  title='Are you sure you want to remove your profile picture?'
+                  onConfirm={this.handleProfileDelete}
+                  okText='Yes'
+                  cancelText='No'
+                >
+                  <Button
+                    icon='delete'
+                    shape='circle'
+                    type='danger'
+                  />
+                </Popconfirm>
+              )}
+            </div>
+          </div>
         </div>
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Email'>

@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Form, Input, Popconfirm, Upload, notification } from 'antd';
+import { Avatar, Button, Card, Divider, Form, Input, Popconfirm, Upload, notification } from 'antd';
 import Loader from '../Loader';
 import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
 import { authorizeRequest, fetchToken } from '../../utils/token';
@@ -20,6 +20,7 @@ class CompanyDetailCard extends Component {
     this.state = {
       attach: [],
       deleteModalVisible: false,
+      isHovering: false,
       isModifying: false,
       isSubmitting: false,
     };
@@ -30,6 +31,9 @@ class CompanyDetailCard extends Component {
     this.handleEdit = this.handleEdit.bind(this);
     this.handleEditCancel = this.handleEditCancel.bind(this);
     this.handleDeleteModalView = this.handleDeleteModalView.bind(this);
+    this.handleMouseEnter = this.handleMouseEnter.bind(this);
+    this.handleMouseLeave = this.handleMouseLeave.bind(this);
+    this.handlePopconfirm = this.handlePopconfirm.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -104,6 +108,26 @@ class CompanyDetailCard extends Component {
     this.setState({ deleteModalVisible: true });
   }
 
+  handleMouseEnter() {
+    this.setState({ isHovering: true });
+  }
+
+  handleMouseLeave() {
+    this.setState({ isHovering: false });
+  }
+
+  async handlePopconfirm() {
+    const { data } = this.props.company;
+    try {
+      await axios.delete('/api/company_logo', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
+      await this.props.deleteCompanyLogoUrl();
+      notification.success({ message: 'Company logo has been successfully removed' });
+    } catch (err) {
+      notification.error({ message: 'Company logo could not be removed' });
+    }
+    this.setState({ isModifying: false });
+  }
+
   renderLoading() {
     return (
       <Loader
@@ -118,11 +142,57 @@ class CompanyDetailCard extends Component {
     return <p>Select a row for detail</p>;
   }
 
-  renderCompanyDetail(data) {
+  renderCompanyDetail() {
+    const { data } = this.props.company;
     const { getFieldDecorator } = this.props.form;
-
     return (
       <Form onSubmit={this.handleFormSubmit}>
+        <div className={styles.LogoContainer}>
+          <Avatar
+            className={styles.CompanyLogo}
+            icon='picture'
+            onMouseEnter={this.handleMouseEnter}
+            onMouseLeave={this.handleMouseLeave}
+            size={200}
+            src={`/${data.logo_url}`}
+          />
+          {this.state.isModifying && (
+            <div
+              className={`${this.state.isHovering ? styles.Dimmer : styles.Hidden}`}
+              onMouseEnter={this.handleMouseEnter}
+              onMouseLeave={this.handleMouseLeave}
+            >
+              <div className={styles.UploadBtnContainer}>
+                <Upload
+                  action='/api/company_logo'
+                  beforeUpload={() => false}
+                  onChange={this.handleUploadChange}
+                  showUploadList={false}
+                >
+                  <Button
+                    disabled={!this.state.isModifying}
+                    icon='camera'
+                    shape='circle'
+                    type='primary'
+                  />
+                </Upload>
+                <Popconfirm
+                  placement='top'
+                  title={`Are you sure you want to remove your company's logo?`}
+                  onConfirm={this.handlePopconfirm}
+                  okText='Yes'
+                  cancelText='No'
+                >
+                  <Button
+                    icon='close'
+                    shape='circle'
+                    type='danger'
+                  />
+                </Popconfirm>
+              </div>
+            </div>
+          )}
+        </div>
         <Form.Item label='Name'>
           <Input
             disabled
@@ -147,65 +217,6 @@ class CompanyDetailCard extends Component {
         </Form.Item>
         <Form.Item label='Domain'>
           {data.domain.every(({ name }) => name) ? <ul>{data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}</ul> : 'N/A'}
-        </Form.Item>
-        <Form.Item label='Logo'>
-          {data.logo_url
-            ? (
-              <div className={styles.LogoContainer}>
-                <img
-                  alt='company_logo'
-                  src={`/${data.logo_url}`}
-                  width={80}
-                />
-                {this.state.isModifying && (
-                  <div className={styles.UploadBtnContainer}>
-                    <Upload
-                      action='/api/company_logo'
-                      beforeUpload={() => false}
-                      onChange={this.handleUploadChange}
-                      showUploadList={false}
-                    >
-                      <Button
-                        disabled={!this.state.isModifying}
-                        icon='camera'
-                        size='small'
-                        shape='circle'
-                        type='primary'
-                      />
-                    </Upload>
-                    <Popconfirm
-                      placement='top'
-                      title={`Are you sure you want to remove your company's logo?`}
-                      onConfirm={async () => {
-                        await axios.delete('/api/company_logo', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
-                        await this.props.deleteCompanyLogoUrl();
-                        notification.success({ message: 'Company logo has been successfully removed' });
-                        this.setState({ isModifying: false });
-                      }}
-                      okText='Yes'
-                      cancelText='No'
-                    >
-                      <Button
-                        icon='close'
-                        shape='circle'
-                        size='small'
-                        type='danger'
-                      />
-                    </Popconfirm>
-                  </div>
-                )}
-              </div>
-            )
-            : (
-              <Upload
-                action='/api/company_logo'
-                beforeUpload={() => false}
-                onChange={this.handleUploadChange}
-                showUploadList={false}
-              >
-                <Button disabled={!this.state.isModifying} icon='upload'>Upload</Button>
-              </Upload>
-            )}
         </Form.Item>
       </Form>
     );
@@ -269,7 +280,6 @@ class CompanyDetailCard extends Component {
 
   render() {
     const { data, is_fetching } = this.props.company;
-
     return (
       <>
         <Card
@@ -279,7 +289,7 @@ class CompanyDetailCard extends Component {
         >
           {is_fetching && this.renderLoading()}
           {(!is_fetching && !data.id) && this.renderDefaultMessage()}
-          {(!is_fetching && data.id) && this.renderCompanyDetail(data)}
+          {(!is_fetching && data.id) && this.renderCompanyDetail()}
           {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteCompanyModal
