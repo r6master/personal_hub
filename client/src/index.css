@@ -73,3 +73,7 @@
   background-color: #3a4150 !important;
   color: #ffffff !important;
 }
+
+.ant-layout-content {
+  height: 100%;
+}
