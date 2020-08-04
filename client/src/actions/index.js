@@ -105,6 +105,16 @@ export const resetCompanyData = () => ({
   type: types.RESET_COMPANY_DATA
 })
 
+export const fetchUserData = id => async dispatch => {
+  dispatch({ type: types.FETCH_USER_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/user?id=${id}`, authorizeRequest());
+    dispatch({ type: types.FETCH_USER_DATA_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_USER_DATA_FAIL, payload: err });
+  }
+};
+
 export const fetchUsersList = company_id => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
   try {

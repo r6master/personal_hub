@@ -16,9 +16,12 @@ module.exports = app => {
   // Get user with matching email
   app.get('/api/user', AUTHENTICATE, async (req, res) => {
     try {
-      const user = await query.get_user_by_value('id', req.query.id);
+      const { id } = req.query;
+      const user = await query.get_user_by_value('id', id);
+      const group_roles = await query.get_user_group_and_role(id);
       const { password, ...without_password } = user.rows[0];
-      return res.status(200).send(without_password);
+      const data = { ...without_password, group_roles: group_roles.rows };
+      return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);
     }

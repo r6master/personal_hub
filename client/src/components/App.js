@@ -27,6 +27,7 @@ const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
 const UserAssign = lazy(() => import('./UserAssign'));
+const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./UserList'));
 
 const style = { height: '100vh' };
@@ -147,6 +148,11 @@ class App extends Component {
                   exact
                   path='/user/list'
                   render={props => <UserList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/user/:id'
+                  render={props => <UserDetail {...props} />}
                 />
                 <Route
                   exact

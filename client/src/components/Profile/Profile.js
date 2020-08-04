@@ -150,7 +150,7 @@ class Profile extends Component {
               />
             )}
           </Form.Item>
-          <Form.Item label='Contact'>
+          <Form.Item label='Telephone'>
             {getFieldDecorator('telephone', {
               initialValue: telephone
             })(

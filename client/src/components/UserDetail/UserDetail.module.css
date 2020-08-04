@@ -1,0 +1,27 @@
+.Input {
+  width: 20em;
+}
+
+.UserAvatar {
+  margin-bottom: 0.1em !important;
+  border: 0.015em solid #d9d9d9;
+}
+
+.GroupRoleContainer {
+  display: flex;
+  align-items: center;
+}
+
+.TopContainer {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 0.5em;
+}
+
+.Link {
+  margin-right: 1em;
+}
+
+.Role {
+  margin-right: 0.5em;
+}

@@ -669,7 +669,7 @@ const query = {
     FROM users AS US
     WHERE company_id = $1	
   `, [company_id]),
-  get_permissions_by_user_id: user_id => pool.query('SELECT feature_id FROM get_user_permission($1)', [user_id]),
+  get_permissions_by_user_id: user_id => pool.query('SELECT feature_id, FT.name FROM get_user_permission($1) LEFT JOIN feature AS FT ON feature_id = FT.id', [user_id]),
   get_guide_group_by_guide_id: guide_id => pool.query(`
     SELECT 
       GG.guide_id, GG.group_id,

@@ -75,15 +75,23 @@ class UserList extends Component {
   }
 
   renderActions() {
-    return [{
-      icon: 'delete',
-      iconProps: { color: 'error' },
-      tooltip: 'Remove User',
-      onClick: (_e, data) => {
-        this.handleModalOpen();
-        this.setState({ userToDelete: data });
+    return [
+      {
+        icon: 'more_vert',
+        iconProps: { color: 'action' },
+        tooltip: 'User Detail',
+        onClick: (_e, data) => this.props.history.push(`/user/${data.id}`)
+      },
+      {
+        icon: 'delete',
+        iconProps: { color: 'error' },
+        tooltip: 'Remove User',
+        onClick: (_e, data) => {
+          this.handleModalOpen();
+          this.setState({ userToDelete: data });
+        }
       }
-    }];
+    ];
   }
 
   render() {
