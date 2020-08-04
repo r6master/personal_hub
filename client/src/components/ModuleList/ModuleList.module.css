@@ -8,4 +8,5 @@
   padding: 1em;
   margin: 1em 0;
   background-color: #ffffff;
+  overflow-y: scroll;
 }

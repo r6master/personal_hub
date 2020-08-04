@@ -12,12 +12,15 @@ class Profile extends Component {
     super(props);
     this.state = {
       isChanged: false,
+      isHovering: false,
       isSubmitting: false
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleProfileDelete = this.handleProfileDelete.bind(this);
+    this.handleMouseEnter = this.handleMouseEnter.bind(this);
+    this.handleMouseLeave = this.handleMouseLeave.bind(this);
   }
 
   handleFormSubmit(e) {
@@ -61,48 +64,70 @@ class Profile extends Component {
     return notification.success({ message: 'Profile picture has been removed' });
   }
 
+  handleMouseEnter() {
+    this.setState({ isHovering: true });
+  }
+
+  handleMouseLeave() {
+    this.setState({ isHovering: false });
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
     const { first_name, last_name, profile_url, email, title, telephone } = this.props.current_user.data;
     return (
       <div className={styles.Container}>
-        <Avatar
-          className={styles.UserAvatar}
-          icon='user'
-          size={200}
-          src={`/${profile_url}`}
-        />
-        <div className={styles.UploadButtonContainer}>
-          <Upload
-            action='/api/profile_pic'
-            beforeUpload={() => false}
-            onChange={this.handleUploadChange}
-            showUploadList={false}
-          >
-            <Button
-              className={styles.UploadButton}
-              icon='camera'
-              size='large'
-              shape='circle'
-              type='primary'
-            />
-          </Upload>
-          {profile_url && (
-            <Popconfirm
-              placement='right'
-              title='Are you sure you want to remove your profile picture?'
-              onConfirm={this.handleProfileDelete}
-              okText='Yes'
-              cancelText='No'
-            >
-              <Button
-                icon='delete'
-                shape='circle'
-                size='large'
-                type='danger'
-              />
-            </Popconfirm>
-          )}
+        <div>
+          <Avatar
+            className={styles.UserAvatar}
+            icon='user'
+            onMouseEnter={this.handleMouseEnter}
+            onMouseLeave={this.handleMouseLeave}
+            size={200}
+            src={`/${profile_url}`}
+          />
+          {this.state.isHovering
+            ? (
+              <div
+                className={styles.Dimmer}
+                onMouseEnter={this.handleMouseEnter}
+                onMouseLeave={this.handleMouseLeave}
+              >
+                <div className={styles.UploadButtonContainer}>
+                  <Upload
+                    action='/api/profile_pic'
+                    beforeUpload={() => false}
+                    onChange={this.handleUploadChange}
+                    showUploadList={false}
+                  >
+                    <Button
+                      className={styles.UploadButton}
+                      icon='camera'
+                      size='large'
+                      shape='circle'
+                      type='primary'
+                    />
+                  </Upload>
+                  {profile_url && (
+                    <Popconfirm
+                      placement='right'
+                      title='Are you sure you want to remove your profile picture?'
+                      onConfirm={this.handleProfileDelete}
+                      okText='Yes'
+                      cancelText='No'
+                    >
+                      <Button
+                        icon='delete'
+                        shape='circle'
+                        size='large'
+                        type='danger'
+                      />
+                    </Popconfirm>
+                  )}
+                </div>
+              </div>
+            )
+            : null}
         </div>
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Email'>
