@@ -77,9 +77,9 @@ class GuideTable extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.guides.data.length !== this.props.guides.data.length) this.onRowSelect(null);
+    if (prevProps.length !== this.props.length) this.onRowSelect(null);
     if (prevProps.filtered_company !== this.props.filtered_company) this.onRowSelect(null);
-    if (!prevProps.guides.is_deleted && this.props.guides.is_deleted) this.tableRef.current.onQueryChange();
+    if (!prevProps.is_deleted && this.props.is_deleted) this.tableRef.current.onQueryChange();
   }
 
   onRowSelect(index) {
@@ -105,6 +105,7 @@ class GuideTable extends Component {
     let request;
     if (query.search) request = await this.props.searchGuide(query.search);
     else request = await this.props.fetchGuideList(query.page);
+    this.setState({ selectedRow: null });
     return {
       data: request.payload.results,
       page: parseInt(request.payload.page),
@@ -118,7 +119,7 @@ class GuideTable extends Component {
         columns={columns}
         components={components}
         data={this.handleTableDataFetch}
-        isLoading={this.props.guides.is_fetching}
+        isLoading={this.props.is_fetching}
         localization={localization}
         options={this.options}
         onRowClick={this.handleRowClick}
@@ -132,7 +133,9 @@ class GuideTable extends Component {
 function mapStateToProps({ filtered_company, guides }) {
   return {
     filtered_company,
-    guides
+    is_deleted: guides.is_deleted,
+    is_fetching: guides.is_fetching,
+    length: guides.data.length
   };
 };
 

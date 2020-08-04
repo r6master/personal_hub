@@ -155,11 +155,11 @@ class ResourceTable extends Component {
   }
 
   componentDidUpdate(prevProps, prevState) {
-    if (Object.entries(prevProps.resource.data).length > 0 && Object.entries(this.props.resource.data).length === 0) this.onRowSelect(null);
+    if (prevProps.length > 0 && this.props.length === 0) this.onRowSelect(null);
     if (prevState.tab !== this.state.tab) this.tableRef.current.onQueryChange();
-    if (!prevProps.resources.is_added && this.props.resources.is_added) this.tableRef.current.onQueryChange();
-    if (!prevProps.resources.is_deleted && this.props.resources.is_deleted) this.tableRef.current.onQueryChange();
-    if (!prevProps.resources.is_updated && this.props.resources.is_updated) this.tableRef.current.onQueryChange();
+    if (!prevProps.is_added && this.props.is_added) this.tableRef.current.onQueryChange();
+    if (!prevProps.is_deleted && this.props.is_deleted) this.tableRef.current.onQueryChange();
+    if (!prevProps.is_updated && this.props.is_updated) this.tableRef.current.onQueryChange();
   }
 
   onRowSelect(index) {
@@ -258,6 +258,7 @@ class ResourceTable extends Component {
     let request;
     if (query.search) request = await this.props.searchResource(this.state.tab, query.search);
     else request = await this.props.fetchResourceList(this.state.tab, query.page);
+    this.setState({ selectedRow: null });
     return {
       data: request.payload.results,
       page: parseInt(request.payload.page),
@@ -286,7 +287,7 @@ class ResourceTable extends Component {
             columns={this.columns}
             components={components}
             data={this.handleTableDataFetch}
-            isLoading={this.props.resources.is_fetching}
+            isLoading={this.props.is_fetching}
             localization={{
               body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
               toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
@@ -318,9 +319,12 @@ class ResourceTable extends Component {
 const mapStateToProps = ({ current_user, resource, resources, resource_group }) => {
   return {
     current_user,
-    resource,
-    resources,
-    resource_group
+    resource_group,
+    is_added: resources.is_added,
+    is_deleted: resources.is_deleted,
+    is_fetching: resources.is_fetching,
+    is_updated: resources.is_updated,
+    length: Object.entries(resource.data).length
   };
 };
 
