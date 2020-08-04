@@ -7,7 +7,6 @@ import { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList } from '.
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './DomainList.module.css';
 
-const okButtonProps = { icon: 'delete', type: 'danger' };
 const cancelButtonProps = { icon: 'close' };
 
 class DomainList extends Component {
@@ -57,25 +56,23 @@ class DomainList extends Component {
             company_id: is_system_admin ? this.props.filtered_company : company_id
           };
           const request = await this.props.addDomain(formData);
-
           if (request.payload.message) return notification.error({ message: 'Error', description: request.payload.message });
-
           this.props.form.resetFields();
           notification.success({ message: 'Domain has been added' });
         } catch (err) {
           notification.error({ message: 'Domain could not be added' });
         }
-
         this.setState({ isSubmitting: false });
       }
     });
   }
 
   handleModalOk() {
+    this.setState({ isSubmitting: true });
     this.props.deleteDomain(this.state.id);
     this.handleModalClose();
     notification.success({ message: `${this.state.domain} has been removed successfully` });
-    this.setState({ id: null, domain: null });
+    this.setState({ id: null, isSubmitting: false, domain: null });
   }
 
   renderLoader() {
@@ -111,7 +108,7 @@ class DomainList extends Component {
     const { is_system_admin } = this.props.current_user.data;
 
     return (
-      <div>
+      <div className={styles.Container}>
         <CompanyFilter />
         <Form.Item label='Domain'>
           {this.props.form.getFieldDecorator('domain', {
@@ -126,6 +123,7 @@ class DomainList extends Component {
           <Button
             className={styles.AddDomainBtn}
             icon='plus'
+            loading={this.state.isSubmitting}
             shape='circle'
             size='small'
             type='primary'
@@ -139,7 +137,7 @@ class DomainList extends Component {
           okText='Yes'
           onCancel={this.handleModalClose}
           onOk={this.handleModalOk}
-          okButtonProps={okButtonProps}
+          okButtonProps={{ icon: 'delete', loading: this.state.isSubmitting, type: 'danger' }}
           cancelButtonProps={cancelButtonProps}
           visible={this.state.visible}
         >

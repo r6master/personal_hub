@@ -57,7 +57,7 @@ class UserDetail extends Component {
     }
 
     return (
-      <>
+      <div className={styles.Container}>
         <div className={styles.TopContainer}>
           <Link className={styles.Link} to='/user/list'>
             <Button
@@ -119,7 +119,7 @@ class UserDetail extends Component {
             </Form.Item>
           </Col>
         </Row>
-      </>
+      </div>
     );
   }
 }

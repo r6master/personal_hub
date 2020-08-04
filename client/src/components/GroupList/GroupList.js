@@ -276,10 +276,12 @@ class GroupSetup extends Component {
               title='Please select a parent first'
             >
               <Button
+                ghost
                 className={styles.AddItemBtn}
                 icon='plus'
                 shape='circle'
                 size='small'
+                type='primary'
                 onClick={() => {
                   if (this.state[`selectedGroupLevel${index}Item`] === null) {
                     this.setState({ tooltipVisible: true, tooltipIndex: index });
@@ -391,7 +393,7 @@ class GroupSetup extends Component {
                 </Select>
               </Form.Item>
               <>
-                <Form className={styles.Container}>
+                <Form className={styles.FormContainer}>
                   {this.renderGroupLevelCard()}
                 </Form>
                 <AddGroupModal

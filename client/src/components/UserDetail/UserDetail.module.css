@@ -25,3 +25,10 @@
 .Role {
   margin-right: 0.5em;
 }
+
+.Container {
+  background-color: #ffffff;
+  height: 100%;
+  border-radius: 0.5em;
+  padding: 1em;
+}

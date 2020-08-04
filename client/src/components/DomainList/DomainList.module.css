@@ -3,7 +3,7 @@
 }
 
 .DomainListItem {
-  background-color: #ffffff;
+  background-color: #f0f4fb;
   border-left: 0.2em solid #1890ff;
   border-radius: 0.2em;
   padding: 1em;
@@ -15,4 +15,11 @@
 
 .AddDomainBtn {
   margin-left: 0.5em;
+}
+
+.Container {
+  background-color: #ffffff;
+  height: 100%;
+  border-radius: 0.5em;
+  padding: 1em;
 }
