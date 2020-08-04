@@ -102,7 +102,7 @@ class UserList extends Component {
           <MaterialTable
             actions={this.renderActions()}
             columns={columns}
-            data={this.props.users.data}
+            data={this.props.users}
             isLoading={this.props.users.is_fetching}
             localization={localization}
             options={{
@@ -143,9 +143,8 @@ class UserList extends Component {
 
 function mapStateToProps({ current_user, filtered_company, users }) {
   return {
-    current_user,
     filtered_company,
-    users
+    users: users.data.filter(user => user.id !== current_user.data.id)
   };
 };
 
