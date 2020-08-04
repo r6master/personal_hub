@@ -39,7 +39,7 @@ class EmailVerificationModal extends Component {
       >
         <h3>Please verify your email to complete the signup process</h3>
         <p>Verification email has been sent to <b>{this.props.unVerifiedEmail}</b></p>
-        <p>Please check your inbox</p>
+        <p>Please check your inbox and/or spam folder</p>
       </Modal>
     );
   }

@@ -56,7 +56,6 @@ class LoginForm extends Component {
               unVerifiedEmail: data.email
             });
           }
-
         } catch (err) {
           const errorMsg = err.response.data;
 

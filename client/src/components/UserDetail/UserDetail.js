@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Avatar, Breadcrumb, Button, Col, Input, Form, Row } from 'antd';
+import { Avatar, Breadcrumb, Button, Col, Input, Form, Result, Row } from 'antd';
 import Loader from '../Loader';
 import requireAdmin from '../../utils/requireAdmin';
 import requireAuth from '../../utils/requireAuth';
@@ -41,6 +41,17 @@ class UserDetail extends Component {
           height='100%'
           delay={1000}
           tip='Please wait while fetching user data...'
+        />
+      );
+    }
+
+    if (!this.props.is_system_admin && this.props.company_id !== data.company_id) {
+      return (
+        <Result
+          className={styles.NoGroupResult}
+          status='warning'
+          title='User Detail Not Available'
+          subTitle='This user is not in your company'
         />
       );
     }
@@ -113,9 +124,11 @@ class UserDetail extends Component {
   }
 }
 
-function mapStateToProps({ user }) {
+function mapStateToProps({ current_user, user }) {
   return {
-    user
+    user,
+    company_id: current_user.data.company_id,
+    is_system_admin: current_user.data.is_system_admin
   };
 };
 
