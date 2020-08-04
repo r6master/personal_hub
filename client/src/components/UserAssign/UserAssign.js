@@ -23,7 +23,6 @@ const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
 };
-const okButtonProps = { icon: 'delete', type: 'danger' };
 const cancelButtonProps = { icon: 'close' };
 
 class UserAssign extends Component {
@@ -32,6 +31,7 @@ class UserAssign extends Component {
     this.state = {
       isAddModalVisible: false,
       isDeleteModalVisible: false,
+      isSubmitting: false,
       userGroupToDelete: {}
     };
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
@@ -72,11 +72,13 @@ class UserAssign extends Component {
 
   async handleDeleteModalOk() {
     try {
+      this.setState({ isSubmitting: true });
       await axios.delete('/api/user_group_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userGroupToDelete.id } });
       this.props.removeUserFromGroup(this.state.userGroupToDelete.id);
-      this.setState({ isDeleteModalVisible: false });
+      this.setState({ isDeleteModalVisible: false, isSubmitting: false });
       notification.success({ message: 'User has been removed from the group' });
     } catch (err) {
+      this.setState({ isSubmitting: false });
       notification.error({ message: 'User could not be removed from the group' });
     }
   }
@@ -175,7 +177,7 @@ class UserAssign extends Component {
         <Modal
           onOk={this.handleDeleteModalOk}
           onCancel={this.handleDeleteModalCancel}
-          okButtonProps={okButtonProps}
+          okButtonProps={{ icon: 'delete', loading: this.state.isSubmitting, type: 'danger' }}
           okText='Yes'
           cancelText='No'
           cancelButtonProps={cancelButtonProps}

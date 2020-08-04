@@ -10,6 +10,7 @@ class AssignUserModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isSubmitting: false,
       email: ''
     };
     this.handleAddUser = this.handleAddUser.bind(this);
@@ -18,6 +19,7 @@ class AssignUserModal extends Component {
 
   async handleAddUser() {
     try {
+      this.setState({ isSubmitting: true });
       const formData = {
         email: this.state.email,
         group_id: this.props.group_level.selected_group_level_item.id,
@@ -27,9 +29,10 @@ class AssignUserModal extends Component {
       if (request.data.message) return notification.warning({ message: 'User with that email is not found' });
       this.props.addUserToGroup(request.data);
       this.props.onCancel();
-      this.setState({ email: '' });
+      this.setState({ isSubmitting: false, email: '' });
       return notification.success({ message: 'User has been successfully added to the group' });
     } catch (err) {
+      this.setState({ isSubmitting: false });
       return notification.error({ message: 'User could not be added to the group' });
     }
   }
@@ -59,6 +62,7 @@ class AssignUserModal extends Component {
           />
           <Button
             icon='plus'
+            loading={this.state.isSubmitting}
             onClick={this.handleAddUser}
             type='primary'
           >

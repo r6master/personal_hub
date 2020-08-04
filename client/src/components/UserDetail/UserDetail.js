@@ -16,22 +16,20 @@ class UserDetail extends Component {
 
   renderGroupRole({ group_roles }) {
     if (group_roles.length > 0) {
-      return (
-        <Form.Item label='Groups & Roles'>
-          {group_roles.map(({ group_id, g1_name, g2_name, g3_name, g4_name, role }) => (
-            <div className={styles.GroupRoleContainer} key={group_id}>
-              <span className={styles.Role}>{role}:</span>
-              <Breadcrumb separator='>'>
-                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-              </Breadcrumb>
-            </div>
-          ))}
-        </Form.Item>
-      );
+      return group_roles.map(({ group_id, g1_name, g2_name, g3_name, g4_name, role }) => (
+        <div className={styles.GroupRoleContainer} key={group_id}>
+          <span className={styles.Role}>{role}:</span>
+          <Breadcrumb separator='>'>
+            <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
+            <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
+            <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
+            <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
+          </Breadcrumb>
+        </div>
+      ));
     }
+
+    return <span>Not Assigned</span>;
   }
 
   render() {
@@ -105,9 +103,9 @@ class UserDetail extends Component {
             </Form.Item>
           </Col>
           <Col xl={12} lg={12} md={24} sm={24} xs={24}>
-            <div>
+            <Form.Item label='Groups & Roles'>
               {data.group_roles && this.renderGroupRole(data)}
-            </div>
+            </Form.Item>
           </Col>
         </Row>
       </>
