@@ -53,7 +53,7 @@ class DomainList extends Component {
         try {
           const formData = {
             ...value,
-            company_id: is_system_admin ? this.props.filtered_company : company_id
+            company_id: is_system_admin ? this.props.filtered_company_id : company_id
           };
           const request = await this.props.addDomain(formData);
           if (request.payload.message) return notification.error({ message: 'Error', description: request.payload.message });
@@ -131,7 +131,7 @@ class DomainList extends Component {
           />
         </Form.Item>
         {is_fetching && this.renderLoader()}
-        {!is_fetching && this.renderDomainList(is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data)}
+        {!is_fetching && this.renderDomainList(is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company_id) : data)}
         <Modal
           title='Delete Domain'
           okText='Yes'
@@ -150,11 +150,11 @@ class DomainList extends Component {
   }
 }
 
-function mapStateToProps({ company_domains, current_user, filtered_company }) {
+function mapStateToProps({ company_domains, current_user, filtered_company_id }) {
   return {
     company_domains,
     current_user,
-    filtered_company
+    filtered_company_id
   };
 };
 

@@ -14,11 +14,6 @@ import requireAuth from '../../utils/requireAuth';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
-
-const localization = {
-  body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-  header: { actions: '' }
-};
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' }
@@ -39,22 +34,38 @@ class UserAssign extends Component {
     this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
     this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
     this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
+    this.renderRoleColumn = this.renderRoleColumn.bind(this);
+    this.columns = [
+      {
+        title: 'NAME',
+        field: 'name'
+      },
+      {
+        title: 'EMAIL',
+        field: 'email',
+        searchable: false
+      },
+      {
+        title: 'ROLE',
+        searchable: false,
+        render: this.renderRoleColumn
+      }
+    ];
   }
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin) this.props.fetchCompanyRoles(this.props.filtered_company);
+    if (is_system_admin) this.props.fetchCompanyRoles(this.props.filtered_company_id);
     else this.props.fetchCompanyRoles(company_id);
   }
 
   componentDidUpdate(prevProps) {
-    const { selected_group_level_item } = this.props.group_level;
-    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
-      this.props.fetchUserGroupRoles(selected_group_level_item.id);
+    if (this.props.selected_group_level_item.id && (prevProps.selected_group_level_item.id !== this.props.selected_group_level_item.id)) {
+      this.props.fetchUserGroupRoles(this.props.selected_group_level_item.id);
     }
 
-    if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.props.fetchCompanyRoles(this.props.filtered_company);
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
+      this.props.fetchCompanyRoles(this.props.filtered_company_id);
     }
   }
 
@@ -87,10 +98,6 @@ class UserAssign extends Component {
     this.setState({ isDeleteModalVisible: false });
   }
 
-  renderRoleDropdownItem() {
-    return this.props.company_roles.data.map(({ id, name }) => <Option value={id} key={name}>{name}</Option>);
-  }
-
   renderActions() {
     return [
       {
@@ -112,51 +119,40 @@ class UserAssign extends Component {
     ];
   }
 
-  render() {
-    const { selected_group_level_item } = this.props.group_level;
-    const columns = [
-      {
-        title: 'NAME',
-        field: 'name'
-      },
-      {
-        title: 'EMAIL',
-        field: 'email',
-        searchable: false
-      },
-      {
-        title: 'ROLE',
-        searchable: false,
-        render: ({ group_id, name, role_name, user_id }) => (
-          <Select
-            defaultValue={role_name}
-            className={styles.Input}
-            onChange={async value => {
-              try {
-                await axios.put('/api/user_group_role', { user_id, group_id, role_id: value }, authorizeRequest());
-                notification.success({ message: `Successfully changed ${name}'s role` });
-              } catch (err) {
-                notification.error({ message: 'User role could not be updated' });
-              }
-            }}
-          >
-            {this.renderRoleDropdownItem()}
-          </Select>
-        )
-      }
-    ];
+  renderRoleColumn({ group_id, name, role_name, user_id }) {
+    return (
+      <Select
+        className={styles.Input}
+        defaultValue={role_name}
+        onChange={async value => {
+          try {
+            await axios.put('/api/user_group_role', { user_id, group_id, role_id: value }, authorizeRequest());
+            notification.success({ message: `Successfully changed ${name}'s role` });
+          } catch (err) {
+            notification.error({ message: 'User role could not be updated' });
+          }
+        }}
+      >
+        {this.props.company_roles.data.map(({ id, name }) => <Option value={id} key={name}>{name}</Option>)}
+      </Select>
+    );
+  }
 
+  render() {
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={this.props.users.is_fetching} />
+        <CompanyFilter fetching={this.props.is_fetching_users} />
         <GroupLevelDropdownWrapper>
-          {selected_group_level_item.id && (
+          {this.props.selected_group_level_item.id && (
             <MaterialTable
               actions={this.renderActions()}
-              columns={columns}
+              columns={this.columns}
               data={this.props.data}
-              isLoading={this.props.is_fetching}
-              localization={localization}
+              isLoading={this.props.is_fetching_user_group_role}
+              localization={{
+                body: { emptyDataSourceMessage: !this.props.is_fetching_user_group_role && this.props.data.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+                header: { actions: '' }
+              }}
               options={{
                 actionsColumnIndex: -1,
                 draggable: false,
@@ -197,15 +193,15 @@ class UserAssign extends Component {
   }
 }
 
-function mapStateToProps({ company_roles, current_user, filtered_company, group_level, users, user_group_role }) {
+function mapStateToProps({ company_roles, current_user, filtered_company_id, group_level, users, user_group_role }) {
   return {
     company_roles,
     current_user,
-    filtered_company,
-    group_level,
-    users,
+    filtered_company_id,
     data: user_group_role.data.filter(data => data.user_id !== current_user.data.id),
-    is_fetching: user_group_role.is_fetching,
+    is_fetching_user_group_role: user_group_role.is_fetching,
+    is_fetching_users: users.is_fetching,
+    selected_group_level_item: group_level.selected_group_level_item
   };
 };
 

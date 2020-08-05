@@ -13,12 +13,15 @@ class CompanyFilter extends Component {
     this.handleOnSelect = this.handleOnSelect.bind(this);
   }
 
-  componentDidMount() {
-    this.props.current_user.data.is_system_admin && this.props.fetchCompanyList();
+  async componentDidMount() {
+    if (this.props.is_system_admin) {
+      await this.props.fetchCompanyList();
+      this.props.filterCompanyFromList(this.props.companies.data[0].id);
+    }
   }
 
   componentWillUnmount() {
-    this.props.resetCompanyFilter();
+    this.props.resetCompanyFilter(this.props.companies.data[0].id);
   }
 
   handleSelectFilter(value, option) {
@@ -26,12 +29,12 @@ class CompanyFilter extends Component {
   }
 
   handleOnSelect(id) {
-    this.props.filterCompanyFromList(id)
+    this.props.filterCompanyFromList(id);
   }
 
   render() {
-    return this.props.current_user.data.is_system_admin
-      ? (
+    if (this.props.is_system_admin) {
+      return (
         <Form.Item label='Company'>
           <Select
             showSearch
@@ -48,15 +51,17 @@ class CompanyFilter extends Component {
             {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
           </Select>
         </Form.Item>
-      )
-      : null
+      );
+    }
+
+    return null;
   }
 }
 
 function mapStateToProps({ companies, current_user }) {
   return {
     companies,
-    current_user
+    is_system_admin: current_user.data.is_system_admin
   };
 };
 

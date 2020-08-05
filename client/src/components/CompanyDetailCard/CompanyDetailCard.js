@@ -38,7 +38,7 @@ class CompanyDetailCard extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.company.data.id !== this.props.company.data.id) this.setState({ attach: [], isModifying: false });
-    if (prevProps.filtered_company !== this.props.filtered_company) this.props.resetCompanyData();
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) this.props.resetCompanyData();
   }
 
   componentWillUnmount() {
@@ -302,11 +302,11 @@ class CompanyDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ company, current_user, filtered_company }) {
+function mapStateToProps({ company, current_user, filtered_company_id }) {
   return {
     company,
     current_user,
-    filtered_company
+    filtered_company_id
   };
 };
 

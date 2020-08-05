@@ -26,7 +26,7 @@ class DataTable extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.data.length !== this.props.data.length) this.onRowSelect(null);
-    if (prevProps.filtered_company !== this.props.filtered_company) this.onRowSelect(null);
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) this.onRowSelect(null);
   }
 
   onRowSelect(index) {
@@ -77,10 +77,10 @@ class DataTable extends Component {
   }
 }
 
-function mapStateToProps({ current_user, filtered_company }) {
+function mapStateToProps({ current_user, filtered_company_id }) {
   return {
     current_user,
-    filtered_company
+    filtered_company_id
   };
 };
 

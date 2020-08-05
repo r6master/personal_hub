@@ -40,7 +40,7 @@ const rootReducer = combineReducers({
   companies: companiesReducer,
   current_user: currentUserReducer,
   dimmer: dimmerReducer,
-  filtered_company: filteredCompanyReducer,
+  filtered_company_id: filteredCompanyReducer,
   group_level: groupLevelReducer,
   guide: guideReducer,
   guides: guidesReducer,

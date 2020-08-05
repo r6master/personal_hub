@@ -28,9 +28,9 @@ class ModuleList extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company !== this.props.filtered_company) {
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.setState({ isChanged: false });
-      this.props.fetchCompanyModules(this.props.filtered_company);
+      this.props.fetchCompanyModules(this.props.filtered_company_id);
     }
   }
 
@@ -39,7 +39,7 @@ class ModuleList extends Component {
     try {
       const { company_id, is_system_admin } = this.props.current_user.data;
       const formData = {
-        company_id: is_system_admin ? this.props.filtered_company : company_id,
+        company_id: is_system_admin ? this.props.filtered_company_id : company_id,
         modules: this.props.company_modules.data
       };
       await axios.post('/api/company_module', formData, authorizeRequest());
@@ -95,11 +95,11 @@ class ModuleList extends Component {
   }
 }
 
-function mapStateToProps({ company_modules, current_user, filtered_company, modules }) {
+function mapStateToProps({ company_modules, current_user, filtered_company_id, modules }) {
   return {
     company_modules,
     current_user,
-    filtered_company,
+    filtered_company_id,
     modules
   };
 };

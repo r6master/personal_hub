@@ -52,8 +52,8 @@ class PermissionList extends Component {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (company_id) {
       if (is_system_admin) {
-        this.props.fetchPermissions(this.props.filtered_company);
-        this.props.fetchRolePermissions(this.props.filtered_company);
+        this.props.fetchPermissions(this.props.filtered_company_id);
+        this.props.fetchRolePermissions(this.props.filtered_company_id);
       } else {
         this.props.fetchPermissions(company_id);
         this.props.fetchRolePermissions(company_id);
@@ -67,10 +67,10 @@ class PermissionList extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company !== this.props.filtered_company) {
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.setState({ isChanged: false });
-      this.props.fetchPermissions(this.props.filtered_company);
-      this.props.fetchRolePermissions(this.props.filtered_company);
+      this.props.fetchPermissions(this.props.filtered_company_id);
+      this.props.fetchRolePermissions(this.props.filtered_company_id);
     };
   }
 
@@ -99,7 +99,7 @@ class PermissionList extends Component {
         try {
           const formData = {
             ...value,
-            company_id: is_system_admin ? this.props.filtered_company : company_id
+            company_id: is_system_admin ? this.props.filtered_company_id : company_id
           };
           await this.props.addCompanyRole(formData);
           this.props.form.resetFields();
@@ -195,7 +195,7 @@ class PermissionList extends Component {
       <MaterialTable
         actions={this.renderActions()}
         columns={columns}
-        data={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company) : data}
+        data={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company_id) : data}
         isLoading={is_fetching || this.props.permissions.is_fetching}
         localization={{
           body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
@@ -272,10 +272,10 @@ class PermissionList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, filtered_company, permissions, role_permissions }) {
+function mapStateToProps({ current_user, filtered_company_id, permissions, role_permissions }) {
   return {
     current_user,
-    filtered_company,
+    filtered_company_id,
     permissions,
     role_permissions
   };

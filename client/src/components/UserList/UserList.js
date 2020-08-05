@@ -47,12 +47,12 @@ class UserList extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin) this.props.fetchUsersList(this.props.filtered_company);
+    if (is_system_admin) this.props.fetchUsersList(this.props.filtered_company_id);
     else this.props.fetchUsersList(company_id)
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company !== this.props.filtered_company) this.props.fetchUsersList(this.props.filtered_company);
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) this.props.fetchUsersList(this.props.filtered_company_id);
   }
 
   handleModalOpen() {
@@ -139,9 +139,9 @@ class UserList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, filtered_company, users }) {
+function mapStateToProps({ current_user, filtered_company_id, users }) {
   return {
-    filtered_company,
+    filtered_company_id,
     users: users.data.filter(user => user.id !== current_user.data.id)
   };
 };

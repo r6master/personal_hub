@@ -43,9 +43,9 @@ class GroupSetup extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.filtered_company) {
-      this.fetchGroupData(this.props.filtered_company);
-      this.setState({ selectedCompanyId: this.props.filtered_company });
+    if (is_system_admin && this.props.filtered_company_id) {
+      this.fetchGroupData(this.props.filtered_company_id);
+      this.setState({ selectedCompanyId: this.props.filtered_company_id });
     } else {
       this.fetchGroupData(company_id);
       this.setState({ selectedCompanyId: company_id });
@@ -53,12 +53,12 @@ class GroupSetup extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company !== this.props.filtered_company) {
-      this.fetchGroupData(this.props.filtered_company);
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
+      this.fetchGroupData(this.props.filtered_company_id);
       this.setState({
         companyGroupLevel: this.props.company_group.data.length,
         isModifying: false,
-        selectedCompanyId: this.props.filtered_company
+        selectedCompanyId: this.props.filtered_company_id
       });
     }
   }
@@ -72,10 +72,10 @@ class GroupSetup extends Component {
     const level4Data = level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
     this.setState({
       isFetching: false,
-      selectedGroupLevel1Item: { ...level1Data.payload.data[0], index: 0 },
-      selectedGroupLevel2Item: { ...level2Data.payload.data[0], index: 0 },
-      selectedGroupLevel3Item: { ...level3Data.payload.data[0], index: 0 },
-      selectedGroupLevel4Item: { ...level4Data.payload.data[0], index: 0 }
+      selectedGroupLevel1Item: level1Data.payload.data.length > 0 ? { ...level1Data.payload.data[0], index: 0 } : null,
+      selectedGroupLevel2Item: level2Data.payload.data.length > 0 ? { ...level2Data.payload.data[0], index: 0 } : null,
+      selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
+      selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null
     });
   }
 
@@ -138,7 +138,7 @@ class GroupSetup extends Component {
     this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
   }
 
-  async handleListOnClick(index, item, level) {
+  async handleListClick(index, item, level) {
     this.setState({
       [`selectedGroupLevel${level}Item`]: { ...item, index },
       tooltipVisible: false
@@ -151,20 +151,20 @@ class GroupSetup extends Component {
     const data = await this.props.fetchGroupLevelData(level + 1, item.id);
 
     if (level === 1) {
-      const level3 = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
-      const level4 = level3.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+      const level3Data = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+      const level4Data = level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
       this.setState({
         selectedGroupLevel2Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null,
-        selectedGroupLevel3Item: level3.payload.data.length > 0 ? { ...level3.payload.data[0], index: 0 } : null,
-        selectedGroupLevel4Item: level4.payload.data.length > 0 ? { ...level4.payload.data[0], index: 0 } : null
+        selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
+        selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null
       });
     }
 
     if (level === 2) {
-      const level4 = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
+      const level4Data = data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
       this.setState({
         selectedGroupLevel3Item: data.payload.data.length > 0 ? { ...data.payload.data[0], index: 0 } : null,
-        selectedGroupLevel4Item: level4.payload.data.length > 0 ? { ...level4.payload.data[0], index: 0 } : null
+        selectedGroupLevel4Item: level4Data.payload.data.length > 0 ? { ...level4Data.payload.data[0], index: 0 } : null
       });
     }
 
@@ -185,10 +185,10 @@ class GroupSetup extends Component {
           const groupData = Object.entries(value).map(data => ({
             level: data[0],
             name: data[1],
-            company_id: is_system_admin ? this.props.filtered_company : company_id
+            company_id: is_system_admin ? this.props.filtered_company_id : company_id
           }));
           const formData = {
-            company_id: is_system_admin ? this.props.filtered_company : company_id,
+            company_id: is_system_admin ? this.props.filtered_company_id : company_id,
             data: groupData
           };
           await axios.put('/api/company_group', formData, authorizeRequest());
@@ -207,8 +207,8 @@ class GroupSetup extends Component {
 
     form.validateFields(async (err, { item_name }) => {
       if (!err) {
-        const { current_user: { data: { company_id, is_system_admin } }, filtered_company } = this.props;
-        const group_company_id = is_system_admin ? filtered_company : company_id
+        const { current_user: { data: { company_id, is_system_admin } }, filtered_company_id } = this.props;
+        const group_company_id = is_system_admin ? filtered_company_id : company_id
 
         try {
           this.setState({ isSubmitting: true });
@@ -329,7 +329,7 @@ class GroupSetup extends Component {
           <div className={styles.ListContainer}>
             <p
               className={isActive(index) ? `${styles.ListItem} ${styles.ActiveItem}` : styles.ListItem}
-              onClick={() => this.handleListOnClick(index, item, level)}
+              onClick={() => this.handleListClick(index, item, level)}
             >
               {item.name}
             </p>
@@ -371,12 +371,11 @@ class GroupSetup extends Component {
     const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetching, isModifying, isSubmitting } = this.state;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
     const { is_fetching } = this.props.company_group;
-
     return (
       <div className={styles.Container}>
         <CompanyFilter fetching={is_fetching || isFetching} />
         {is_fetching || isFetching
-          ? <Loader height={'90vh'} delay={500} tip='Please wait while fetching company group data...' />
+          ? <Loader height='100%' delay={500} tip='Please wait while fetching company group data...' />
           : (
             <>
               <Form.Item label='Company Group Level'>
@@ -428,11 +427,11 @@ class GroupSetup extends Component {
   }
 }
 
-function mapStateToProps({ current_user, company_group, filtered_company, group_level }) {
+function mapStateToProps({ current_user, company_group, filtered_company_id, group_level }) {
   return {
     current_user,
     company_group,
-    filtered_company,
+    filtered_company_id,
     group_level
   };
 }

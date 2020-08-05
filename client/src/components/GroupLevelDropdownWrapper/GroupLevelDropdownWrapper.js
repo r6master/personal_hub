@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Breadcrumb, Form, Select } from 'antd';
 import Loader from '../Loader';
-import { fetchCompanyGroup, fetchGroupLevelData, resetSelectedGroupLevelItem, setGroupLevelItem } from '../../actions';
+import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, resetSelectedGroupLevelItem, setGroupLevelItem } from '../../actions';
 import styles from './GroupLevelDropdownWrapper.module.css';
 
 const { Option } = Select;
@@ -16,19 +16,17 @@ class GroupLevelDropdownWrapper extends Component {
       selectedGroupLevel3Item: null,
       selectedGroupLevel4Item: null
     };
-    this.style = { height: this.props.height };
   }
 
   componentDidMount() {
-    const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.filtered_company) this.fetchGroupData(this.props.filtered_company);
-    else this.fetchGroupData(company_id);
+    if (this.props.is_system_admin && this.props.filtered_company_id) this.fetchGroupData(this.props.filtered_company_id);
+    else this.fetchGroupData(this.props.company_id);
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company !== this.props.filtered_company) {
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.props.resetSelectedGroupLevelItem();
-      this.fetchGroupData(this.props.filtered_company);
+      this.fetchGroupData(this.props.filtered_company_id);
       this.setState({
         selectedGroupLevel1Item: null,
         selectedGroupLevel2Item: null,
@@ -51,16 +49,23 @@ class GroupLevelDropdownWrapper extends Component {
   }
 
   onSelectChange(id, level, item) {
-    const { company_id, is_system_admin } = this.props.current_user.data;
     this.setState({ [`selectedGroupLevel${level}Item`]: item });
     this.props.setGroupLevelItem({ ...item });
-    if (level === 4) return;
     if (level === 1) {
-      this.props.fetchGroupLevelData(level, is_system_admin ? this.props.filtered_company : company_id);
+      this.props.fetchGroupLevelData(level, this.props.is_system_admin ? this.props.filtered_company_id : this.props.company_id);
       this.props.fetchGroupLevelData(level + 1, id);
+      this.props.resetLevelData(3);
+      this.props.resetLevelData(4);
+    } else if (level === 2) {
+      this.props.fetchGroupLevelData(level, item.parent_id);
+      this.props.fetchGroupLevelData(level + 1, id);
+      this.props.resetLevelData(4);
+    } else if (level === 3) {
+      this.props.fetchGroupLevelData(level, item.parent_id);
+      this.props.fetchGroupLevelData(level + 1, id);
+    } else {
+      return;
     }
-    this.props.fetchGroupLevelData(level, item.parent_id);
-    this.props.fetchGroupLevelData(level + 1, id);
   }
 
   renderDropdown() {
@@ -77,65 +82,70 @@ class GroupLevelDropdownWrapper extends Component {
             if (option.props.level === 3) this.setState({ selectedGroupLevel4Item: null });
           }}
         >
-          {this.renderDropdownItem(level)}
+          {this.props.group_level[`level_${level}_data`].map(({ description, id, level, name, parent_id }) => (
+            <Option
+              data={{ description, id, level, name, parent_id }}
+              key={id}
+              level={level}
+            >
+              {name}
+            </Option>
+          ))}
         </Select>
       </div>
     ));
   }
 
-  renderDropdownItem(level) {
-    return this.props.group_level[`level_${level}_data`].map(({ description, id, level, name, parent_id }) => (
-      <Option
-        data={{ description, id, level, name, parent_id }}
-        key={id}
-        level={level}
-      >
-        {name}
-      </Option>
-    ));
+  renderGroupLevelDetail() {
+    const { selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item } = this.state;
+    const style = { height: this.props.height };
+    return (
+      <div style={style}>
+        <Form.Item label='Group Info'>
+          <Breadcrumb separator='>'>
+            <Breadcrumb.Item>{selectedGroupLevel1Item?.name}</Breadcrumb.Item>
+            <Breadcrumb.Item>{selectedGroupLevel2Item?.name}</Breadcrumb.Item>
+            <Breadcrumb.Item>{selectedGroupLevel3Item?.name}</Breadcrumb.Item>
+            <Breadcrumb.Item>{selectedGroupLevel4Item?.name}</Breadcrumb.Item>
+          </Breadcrumb>
+        </Form.Item>
+        {this.props.children}
+      </div>
+    );
   }
 
   render() {
-    const { selectedGroupLevel1Item, selectedGroupLevel2Item, selectedGroupLevel3Item, selectedGroupLevel4Item } = this.state;
     const { is_fetching } = this.props.company_group;
     const { selected_group_level_item } = this.props.group_level;
+    if (is_fetching) {
+      return (
+        <Loader
+          height='90vh'
+          delay={1000}
+          tip='Please wait while fetching the data...'
+        />
+      );
+    }
 
     return (
       <>
-        {is_fetching
-          ? <Loader height='90vh' delay={1000} tip='Please wait while fetching the data...' />
-          : (
-            <>
-              <div className={styles.DropdownContainer}>
-                {this.renderDropdown()}
-              </div>
-              {selected_group_level_item.id && (
-                <div style={this.style}>
-                  <Form.Item label='Group Info'>
-                    <Breadcrumb separator='>'>
-                      <Breadcrumb.Item>{selectedGroupLevel1Item?.name}</Breadcrumb.Item>
-                      <Breadcrumb.Item>{selectedGroupLevel2Item?.name}</Breadcrumb.Item>
-                      <Breadcrumb.Item>{selectedGroupLevel3Item?.name}</Breadcrumb.Item>
-                      <Breadcrumb.Item>{selectedGroupLevel4Item?.name}</Breadcrumb.Item>
-                    </Breadcrumb>
-                  </Form.Item>
-                  {this.props.children}
-                </div>
-              )}
-            </>
-          )}
+        <div className={styles.DropdownContainer}>
+          {this.renderDropdown()}
+        </div>
+        {selected_group_level_item.id && this.renderGroupLevelDetail()}
       </>
     );
   }
 }
 
-function mapStateToProps({ current_user, company_group, filtered_company, group_level }) {
+function mapStateToProps({ current_user, company_group, filtered_company_id, group_level }) {
   return {
-    current_user,
     company_group,
-    filtered_company,
-    group_level
+    filtered_company_id,
+    group_level,
+    company_id: current_user.data.company_id,
+    is_system_admin: current_user.data.is_system_admin
   }
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetSelectedGroupLevelItem, setGroupLevelItem })(GroupLevelDropdownWrapper);
+export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, resetSelectedGroupLevelItem, setGroupLevelItem })(GroupLevelDropdownWrapper);

@@ -11,7 +11,9 @@ function userGroupRoleReducer(state = INITIAL_STATE, { type, payload }) {
     case FETCH_USER_GROUP_ROLE_REQUEST:
       return {
         ...state,
-        is_fetching: payload
+        data: [],
+        is_fetching: payload,
+        error_msg: null
       };
     case FETCH_USER_GROUP_ROLE_SUCCESS:
       return {

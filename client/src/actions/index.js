@@ -585,8 +585,9 @@ export const filterCompanyFromList = id => ({
   payload: id
 });
 
-export const resetCompanyFilter = () => ({
-  type: types.RESET_COMPANY_LIST
+export const resetCompanyFilter = id => ({
+  type: types.RESET_COMPANY_LIST,
+  payload: id
 });
 
 export const fetchCompanyDomains = company_id => async dispatch => {
