@@ -184,7 +184,7 @@ class CompanyDetailCard extends Component {
                   cancelText='No'
                 >
                   <Button
-                    icon='close'
+                    icon='delete'
                     shape='circle'
                     type='danger'
                   />

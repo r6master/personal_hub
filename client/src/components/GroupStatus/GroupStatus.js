@@ -85,7 +85,7 @@ class GroupStatus extends Component {
     const { is_fetching } = this.props.company_group;
 
     return (
-      <>
+      <div className={styles.Container}>
         <CompanyFilter fetching={is_fetching} />
         <GroupLevelDropdownWrapper>
           <Form.Item label='Type'>
@@ -102,7 +102,7 @@ class GroupStatus extends Component {
           </Form.Item>
           {selectedType && this.renderSelectedTypeData()}
         </GroupLevelDropdownWrapper>
-      </>
+      </div>
     );
   }
 }

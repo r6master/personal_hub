@@ -276,7 +276,6 @@ class GroupSetup extends Component {
               title='Please select a parent first'
             >
               <Button
-                ghost
                 className={styles.AddItemBtn}
                 icon='plus'
                 shape='circle'
@@ -374,7 +373,7 @@ class GroupSetup extends Component {
     const { is_fetching } = this.props.company_group;
 
     return (
-      <>
+      <div className={styles.Container}>
         <CompanyFilter fetching={is_fetching || isFetching} />
         {is_fetching || isFetching
           ? <Loader height={'90vh'} delay={500} tip='Please wait while fetching company group data...' />
@@ -424,7 +423,7 @@ class GroupSetup extends Component {
               </Button>
             </>
           )}
-      </>
+      </div>
     );
   }
 }

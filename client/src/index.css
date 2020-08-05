@@ -21,6 +21,10 @@
   background-color: transparent;
 }
 
+::-webkit-scrollbar {
+  width: 0.5em;
+}
+
 .ant-card-body::-webkit-scrollbar {
   width: 0.3em;
 }

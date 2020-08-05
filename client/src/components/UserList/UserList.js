@@ -96,32 +96,30 @@ class UserList extends Component {
 
   render() {
     return (
-      <>
+      <div className={styles.Container}>
         <CompanyFilter fetching={this.props.users.is_fetching} />
-        <div className={styles.TableContainer}>
-          <MaterialTable
-            actions={this.renderActions()}
-            columns={columns}
-            data={this.props.users}
-            isLoading={this.props.users.is_fetching}
-            localization={localization}
-            options={{
-              actionsColumnIndex: -1,
-              draggable: false,
-              debounceInterval: 500,
-              headerStyle: style.header,
-              maxBodyHeight: '68vh',
-              minBodyHeight: '68vh',
-              pageSize: 10,
-              pageSizeOptions: [],
-              paginationType: 'normal',
-              search: true,
-              searchFieldAlignment: 'left',
-              showTitle: false
-            }}
-            style={style.table}
-          />
-        </div>
+        <MaterialTable
+          actions={this.renderActions()}
+          columns={columns}
+          data={this.props.users}
+          isLoading={this.props.users.is_fetching}
+          localization={localization}
+          options={{
+            actionsColumnIndex: -1,
+            draggable: false,
+            debounceInterval: 500,
+            headerStyle: style.header,
+            maxBodyHeight: '67vh',
+            minBodyHeight: '67vh',
+            pageSize: 10,
+            pageSizeOptions: [],
+            paginationType: 'normal',
+            search: true,
+            searchFieldAlignment: 'left',
+            showTitle: false
+          }}
+          style={style.table}
+        />
         <Modal
           title='Remove User'
           onOk={this.handleModalOk}
@@ -136,7 +134,7 @@ class UserList extends Component {
           <h1>{this.state.userToDelete.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
-      </>
+      </div>
     );
   }
 }

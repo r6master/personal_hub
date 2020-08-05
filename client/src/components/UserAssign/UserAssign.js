@@ -147,15 +147,15 @@ class UserAssign extends Component {
     ];
 
     return (
-      <>
+      <div className={styles.Container}>
         <CompanyFilter fetching={this.props.users.is_fetching} />
         <GroupLevelDropdownWrapper>
           {selected_group_level_item.id && (
             <MaterialTable
               actions={this.renderActions()}
               columns={columns}
-              data={this.props.user_group_role.data}
-              isLoading={this.props.user_group_role.is_fetching}
+              data={this.props.data}
+              isLoading={this.props.is_fetching}
               localization={localization}
               options={{
                 actionsColumnIndex: -1,
@@ -192,7 +192,7 @@ class UserAssign extends Component {
           visible={this.state.isAddModalVisible}
           onCancel={this.handleAddModalCancel}
         />
-      </>
+      </div>
     );
   }
 }
@@ -204,7 +204,8 @@ function mapStateToProps({ company_roles, current_user, filtered_company, group_
     filtered_company,
     group_level,
     users,
-    user_group_role
+    data: user_group_role.data.filter(data => data.user_id !== current_user.data.id),
+    is_fetching: user_group_role.is_fetching,
   };
 };
 

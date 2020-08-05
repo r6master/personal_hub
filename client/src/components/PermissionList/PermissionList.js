@@ -22,7 +22,7 @@ import styles from './PermissionList.module.css';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { margin: '1em 0' }
+  table: { boxShadow: 'none' }
 };
 const okButtonProps = { icon: 'delete', type: 'danger' };
 const cancelButtonProps = { icon: 'close' };
@@ -143,7 +143,7 @@ class PermissionList extends Component {
     },
     {
       icon: 'add',
-      iconProps: { style: { color: '#1890ff' } },
+      iconProps: { style: { color: '#1890ff', fontSize: '1.5em' } },
       tooltip: 'Add Role',
       isFreeAction: true,
       onClick: this.handleAddModalOpen
@@ -157,7 +157,6 @@ class PermissionList extends Component {
       {
         title: 'ROLE',
         field: 'role_name',
-        width: 180,
         filtering: false,
         sorting: false,
         render: ({ role_id, role_name }) => (
@@ -175,9 +174,8 @@ class PermissionList extends Component {
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
         field: 'permissions',
-        cellStyle: { textAlign: 'center' },
-        headerStyle: { textAlign: 'center' },
-        width: 180,
+        cellStyle: { textAlign: 'center', width: 180, minWidth: 180 },
+        headerStyle: { textAlign: 'center', width: 180, minWidth: 180 },
         filtering: false,
         sorting: false,
         render: ({ permissions, role_id }) => (
@@ -193,7 +191,6 @@ class PermissionList extends Component {
         )
       })),
     ];
-
     return (
       <MaterialTable
         actions={this.renderActions()}
@@ -206,10 +203,9 @@ class PermissionList extends Component {
         }}
         options={{
           draggable: false,
-          fixedColumns: this.props.permissions.data.length < 5 ? null : { left: 1 },
           headerStyle: style.header,
-          maxBodyHeight: '72vh',
-          minBodyHeight: '72vh',
+          maxBodyHeight: '68vh',
+          minBodyHeight: '68vh',
           paging: false,
           search: false,
           showTitle: false
@@ -221,7 +217,7 @@ class PermissionList extends Component {
 
   render() {
     return (
-      <>
+      <div className={styles.Container}>
         <CompanyFilter />
         {this.renderPermissionTable()}
         <Button
@@ -271,7 +267,7 @@ class PermissionList extends Component {
           <h1>{this.state.deletingRoleName}</h1>
           <p>Are you sure you want to delete this role?</p>
         </Modal>
-      </>
+      </div>
     );
   }
 }

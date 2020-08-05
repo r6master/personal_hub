@@ -78,11 +78,9 @@ class ModuleList extends Component {
 
   render() {
     return (
-      <>
+      <div className={styles.ModuleContainer}>
         <CompanyFilter />
-        <div className={styles.ModuleContainer}>
-          {this.renderModulesTable()}
-        </div>
+        {this.renderModulesTable()}
         <Button
           disabled={!this.state['isChanged' || 'loading']}
           icon='save'
@@ -92,7 +90,7 @@ class ModuleList extends Component {
         >
           Save
         </Button>
-      </>
+      </div>
     );
   }
 }

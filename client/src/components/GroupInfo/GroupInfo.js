@@ -62,7 +62,7 @@ class GroupInfo extends Component {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     return (
-      <>
+      <div className={styles.Container}>
         <CompanyFilter fetching={is_fetching} />
         <GroupLevelDropdownWrapper height='78%'>
           <Form onSubmit={this.handleFormSubmit}>
@@ -100,7 +100,7 @@ class GroupInfo extends Component {
             </Button>
           </Form>
         </GroupLevelDropdownWrapper>
-      </>
+      </div>
     );
   }
 }

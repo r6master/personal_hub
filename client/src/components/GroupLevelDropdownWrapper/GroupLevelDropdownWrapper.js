@@ -110,7 +110,7 @@ class GroupLevelDropdownWrapper extends Component {
                 {this.renderDropdown()}
               </div>
               {selected_group_level_item.id && (
-                <div className={styles.InfoContainer} style={this.style}>
+                <div style={this.style}>
                   <Form.Item label='Group Info'>
                     <Breadcrumb separator='>'>
                       <Breadcrumb.Item>{selectedGroupLevel1Item?.name}</Breadcrumb.Item>
