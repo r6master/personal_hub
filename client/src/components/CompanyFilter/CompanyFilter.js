@@ -21,7 +21,7 @@ class CompanyFilter extends Component {
   }
 
   componentWillUnmount() {
-    this.props.resetCompanyFilter(this.props.companies.data[0].id);
+    if (this.props.is_system_admin) this.props.resetCompanyFilter(this.props.companies.data[0].id);
   }
 
   handleSelectFilter(value, option) {
