@@ -24,6 +24,7 @@ require('./server/routes/auth')(app);
 require('./server/routes/company')(app);
 require('./server/routes/company_domain')(app);
 require('./server/routes/company_group')(app);
+require('./server/routes/company_invitation')(app);
 require('./server/routes/company_module')(app);
 require('./server/routes/company_role')(app);
 require('./server/routes/custom_scenario_auth')(app);

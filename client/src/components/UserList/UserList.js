@@ -10,6 +10,7 @@ import { fetchToken } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import requireAuth from '../../utils/requireAuth';
 import styles from './UserList.module.css';
+import InviteUserModal from '../Modals/InviteUserModal';
 
 const style = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
@@ -26,28 +27,29 @@ const columns = [
     searchable: false
   }
 ];
-const localization = {
-  body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-  header: { actions: '' }
-};
-const okButtonProps = { icon: 'delete', type: 'danger' };
-const cancelButtonProps = { icon: 'close' };
 
 class UserList extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isVisible: false,
+      email: '',
+      isAddModalVisible: false,
+      isDeleteModalVisible: false,
+      isDeleting: false,
+      isSubmitting: false,
       userToDelete: {}
     };
     this.handleModalOpen = this.handleModalOpen.bind(this);
-    this.handleModalOk = this.handleModalOk.bind(this);
-    this.handleModalCancel = this.handleModalCancel.bind(this);
+    this.handleAddModalOk = this.handleAddModalOk.bind(this);
+    this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
+    this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
+    this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
   }
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin) this.props.fetchUsersList(this.props.filtered_company_id);
+    if (is_system_admin && this.props.filtered_company_id) this.props.fetchUsersList(this.props.filtered_company_id);
     else this.props.fetchUsersList(company_id)
   }
 
@@ -56,22 +58,36 @@ class UserList extends Component {
   }
 
   handleModalOpen() {
-    this.setState({ isVisible: true });
+    this.setState({ isDeleteModalVisible: true });
   }
 
-  async handleModalOk() {
+  async handleDeleteModalOk() {
+    this.setState({ isDeleting: true });
     try {
       await axios.delete('/api/user', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userToDelete.id } });
       this.props.removeUser(this.state.userToDelete.id);
-      this.setState({ isVisible: false });
+      this.setState({ isDeleteModalVisible: false });
       notification.success({ message: 'User has been removed from the company' });
     } catch (err) {
       notification.error({ message: 'User could not be removed from the company' });
     }
+    this.setState({ isDeleting: false });
   }
 
-  handleModalCancel() {
-    this.setState({ isVisible: false });
+  handleDeleteModalCancel() {
+    this.setState({ isDeleteModalVisible: false });
+  }
+
+  handleAddModalOk() {
+    console.log(this.state.email)
+  }
+
+  handleAddModalCancel() {
+    this.setState({ isAddModalVisible: false });
+  }
+
+  handleInputChange(e) {
+    this.setState({ email: e.target.value });
   }
 
   renderActions() {
@@ -89,7 +105,14 @@ class UserList extends Component {
         onClick: (_e, data) => {
           this.handleModalOpen();
           this.setState({ userToDelete: data });
-        }
+        },
+      },
+      {
+        icon: 'add',
+        iconProps: { style: { color: '#1890ff' } },
+        tooltip: 'Add Company',
+        isFreeAction: true,
+        onClick: () => this.setState({ isAddModalVisible: true })
       }
     ];
   }
@@ -97,13 +120,16 @@ class UserList extends Component {
   render() {
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={this.props.users.is_fetching} />
+        <CompanyFilter fetching={this.props.is_fetching_users} />
         <MaterialTable
           actions={this.renderActions()}
           columns={columns}
           data={this.props.users}
-          isLoading={this.props.users.is_fetching}
-          localization={localization}
+          isLoading={this.props.is_fetching_users}
+          localization={{
+            body: { emptyDataSourceMessage: !this.props.is_fetching_users && this.props.users.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+            header: { actions: '' }
+          }}
           options={{
             actionsColumnIndex: -1,
             draggable: false,
@@ -122,18 +148,22 @@ class UserList extends Component {
         />
         <Modal
           title='Remove User'
-          onOk={this.handleModalOk}
-          onCancel={this.handleModalCancel}
-          okButtonProps={okButtonProps}
+          onOk={this.handleDeleteModalOk}
+          onCancel={this.handleDeleteModalCancel}
+          okButtonProps={{ icon: 'delete', loading: this.state.isDeleting, type: 'danger' }}
           okText='Yes'
           cancelText='No'
-          cancelButtonProps={cancelButtonProps}
-          visible={this.state.isVisible}
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isDeleteModalVisible}
         >
           <p>The following user will be removed from the company:</p>
           <h1>{this.state.userToDelete.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
+        <InviteUserModal
+          visible={this.state.isAddModalVisible}
+          onCancel={this.handleAddModalCancel}
+        />
       </div>
     );
   }
@@ -142,6 +172,7 @@ class UserList extends Component {
 function mapStateToProps({ current_user, filtered_company_id, users }) {
   return {
     filtered_company_id,
+    is_fetching_users: users.is_fetching,
     users: users.data.filter(user => user.id !== current_user.data.id)
   };
 };

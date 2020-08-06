@@ -143,7 +143,7 @@ class PermissionList extends Component {
     },
     {
       icon: 'add',
-      iconProps: { style: { color: '#1890ff', fontSize: '1.5em' } },
+      iconProps: { style: { color: '#1890ff' } },
       tooltip: 'Add Role',
       isFreeAction: true,
       onClick: this.handleAddModalOpen
