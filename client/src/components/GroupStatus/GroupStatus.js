@@ -82,11 +82,9 @@ class GroupStatus extends Component {
   render() {
     const { selectedType } = this.state;
     const { selected_group_level_item } = this.props.group_level;
-    const { is_fetching } = this.props.company_group;
-
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={is_fetching} />
+        <CompanyFilter fetching={this.props.is_fetching} />
         <GroupLevelDropdownWrapper>
           <Form.Item label='Type'>
             <Select
@@ -110,8 +108,8 @@ class GroupStatus extends Component {
 function mapStateToProps({ current_user, company_group, group_level }) {
   return {
     current_user,
-    company_group,
-    group_level
+    group_level,
+    is_fetching: company_group.is_fetching,
   }
 }
 

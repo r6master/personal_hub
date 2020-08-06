@@ -58,12 +58,11 @@ class GroupInfo extends Component {
 
   render() {
     const { selected_group_level_item } = this.props.group_level;
-    const { is_fetching } = this.props.company_group;
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
 
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={is_fetching} />
+        <CompanyFilter fetching={this.props.is_fetching} />
         <GroupLevelDropdownWrapper height='78%'>
           <Form onSubmit={this.handleFormSubmit}>
             <Form.Item required label='Name'>
@@ -108,8 +107,8 @@ class GroupInfo extends Component {
 function mapStateToProps({ current_user, company_group, group_level }) {
   return {
     current_user,
-    company_group,
-    group_level
+    group_level,
+    is_fetching: company_group.is_fetching,
   }
 }
 

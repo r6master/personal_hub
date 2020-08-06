@@ -2,7 +2,14 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Breadcrumb, Form, Select } from 'antd';
 import Loader from '../Loader';
-import { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, resetSelectedGroupLevelItem, setGroupLevelItem } from '../../actions';
+import {
+  fetchCompanyGroup,
+  fetchGroupLevelData,
+  resetCompanyFilter,
+  resetLevelData,
+  resetSelectedGroupLevelItem,
+  setGroupLevelItem
+} from '../../actions';
 import styles from './GroupLevelDropdownWrapper.module.css';
 
 const { Option } = Select;
@@ -19,8 +26,12 @@ class GroupLevelDropdownWrapper extends Component {
   }
 
   componentDidMount() {
-    if (this.props.is_system_admin && this.props.filtered_company_id) this.fetchGroupData(this.props.filtered_company_id);
-    else this.fetchGroupData(this.props.company_id);
+    if (this.props.is_system_admin && this.props.filtered_company_id) {
+      this.props.resetCompanyFilter(this.props.filtered_company_id);
+      this.fetchGroupData(this.props.filtered_company_id);
+    } else {
+      this.fetchGroupData(this.props.company_id);
+    }
   }
 
   componentDidUpdate(prevProps) {
@@ -37,15 +48,16 @@ class GroupLevelDropdownWrapper extends Component {
   }
 
   componentWillUnmount() {
-    this.props.resetSelectedGroupLevelItem();
+    if (this.props.is_system_admin) this.props.resetCompanyFilter(this.props.companies_data[0].id);
+    else this.props.resetSelectedGroupLevelItem();
   }
 
-  fetchGroupData(company_id) {
-    this.props.fetchCompanyGroup(company_id);
-    const level1Data = this.props.fetchGroupLevelData(1, company_id);
-    const level2Data = level1Data.payload?.data.length > 0 ? this.props.fetchGroupLevelData(2, level1Data.payload?.data[0].id) : this.props.fetchGroupLevelData(2, null);
-    const level3Data = level2Data.payload?.data.length > 0 ? this.props.fetchGroupLevelData(3, level2Data.payload?.data[0].id) : this.props.fetchGroupLevelData(3, null);
-    level3Data.payload?.data.length > 0 ? this.props.fetchGroupLevelData(4, level3Data.payload?.data[0].id) : this.props.fetchGroupLevelData(4, null);
+  async fetchGroupData(company_id) {
+    await this.props.fetchCompanyGroup(company_id);
+    const level1Data = await this.props.fetchGroupLevelData(1, company_id);
+    const level2Data = level1Data.payload?.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload?.data[0].id) : await this.props.fetchGroupLevelData(2, null);
+    const level3Data = level2Data.payload?.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload?.data[0].id) : await this.props.fetchGroupLevelData(3, null);
+    level3Data.payload?.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload?.data[0].id) : await this.props.fetchGroupLevelData(4, null);
   }
 
   onSelectChange(id, level, item) {
@@ -138,14 +150,24 @@ class GroupLevelDropdownWrapper extends Component {
   }
 }
 
-function mapStateToProps({ current_user, company_group, filtered_company_id, group_level }) {
+function mapStateToProps({ current_user, company_group, companies, filtered_company_id, group_level }) {
   return {
     company_group,
     filtered_company_id,
     group_level,
     company_id: current_user.data.company_id,
+    companies_data: companies.data,
     is_system_admin: current_user.data.is_system_admin
   }
 }
 
-export default connect(mapStateToProps, { fetchCompanyGroup, fetchGroupLevelData, resetLevelData, resetSelectedGroupLevelItem, setGroupLevelItem })(GroupLevelDropdownWrapper);
+export default connect(
+  mapStateToProps, {
+  fetchCompanyGroup,
+  fetchGroupLevelData,
+  resetCompanyFilter,
+  resetLevelData,
+  resetSelectedGroupLevelItem,
+  setGroupLevelItem
+}
+)(GroupLevelDropdownWrapper);

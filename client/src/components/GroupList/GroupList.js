@@ -437,7 +437,12 @@ function mapStateToProps({ current_user, company_group, filtered_company_id, gro
 }
 
 export default requireAdmin(
-  connect(
-    mapStateToProps,
-    { changeCompanyGroupLevel, fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem }
+  connect(mapStateToProps,
+    {
+      changeCompanyGroupLevel,
+      fetchCompanyGroup,
+      fetchGroupLevelData,
+      resetLevelData,
+      setGroupLevelItem
+    }
   )(Form.create({ name: 'company-group' })(GroupSetup)));
