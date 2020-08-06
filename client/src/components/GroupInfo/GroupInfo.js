@@ -59,7 +59,6 @@ class GroupInfo extends Component {
   render() {
     const { selected_group_level_item } = this.props.group_level;
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-
     return (
       <div className={styles.Container}>
         <CompanyFilter fetching={this.props.is_fetching} />

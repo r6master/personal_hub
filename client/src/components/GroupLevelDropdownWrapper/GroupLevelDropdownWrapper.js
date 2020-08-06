@@ -26,6 +26,7 @@ class GroupLevelDropdownWrapper extends Component {
   }
 
   componentDidMount() {
+    this.props.resetSelectedGroupLevelItem();
     if (this.props.is_system_admin && this.props.filtered_company_id) {
       this.props.resetCompanyFilter(this.props.filtered_company_id);
       this.fetchGroupData(this.props.filtered_company_id);
