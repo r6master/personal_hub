@@ -15,11 +15,14 @@ module.exports = app => {
   app.post('/api/user_group_role', AUTHENTICATE, async (req, res) => {
     try {
       const { email, group_id, role_id } = req.body;
-      const user = await query.get_user_by_value('email', email);
+      const user_data = await query.get_user_by_value('email', email);
 
-      if (user.rowCount !== 1) return res.status(200).send({ message: 'Error! User with that email is not found' });
+      if (user_data.rowCount !== 1) return res.status(200).send({ message: 'Error! User associated with that email is not found' });
 
-      const new_user_group_role = await query.create_user_group_role(user.rows[0].id, role_id, group_id);
+      const { id } = user_data.rows[0];
+      const is_duplicate = await query.check_user_in_user_group_role(id, group_id);
+      if (is_duplicate.rowCount === 1) return res.status(200).send({ message: 'Error! The user associated with that email is already in the group' });
+      const new_user_group_role = await query.create_user_group_role(user_data.rows[0].id, role_id, group_id);
       const request = await query.get_user_group_role_by_id(new_user_group_role.rows[0].id);
       return res.status(201).send(request.rows[0]);
     } catch (err) {

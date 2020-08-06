@@ -915,7 +915,9 @@ const query = {
       )
       AND GH2.id IS NULL AND LOWER(GD.title) LIKE $3
     ORDER BY GD.id
-  `, [company_id, id, title])
+  `, [company_id, id, title]),
+  accept_company_invitation: (company_id, email) => pool.query('UPDATE users SET company_id = $1 WHERE email = $2', [company_id, email]),
+  check_user_in_user_group_role: (user_id, group_id) => pool.query('SELECT id FROM user_group_role WHERE user_id = $1 AND group_id = $2', [user_id, group_id])
 };
 
 module.exports = query;

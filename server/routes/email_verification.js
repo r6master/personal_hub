@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const sendmail = require('sendmail')();
+const transporter = require('../utils/email_transporter');
 const query = require('../query');
 
 module.exports = app => {
@@ -92,7 +93,7 @@ module.exports = app => {
             <p>Your Intellian team</p>
           `
         };
-        await sendmail(mail_options);
+        await transporter.sendMail(mail_options);
         return res.status(200).send({ message: 'Verification email successfully sent' });
       } catch (err) {
         return res.status(400).send(err);

@@ -18,10 +18,16 @@ class AssignUserModal extends Component {
   }
 
   async handleInviteUser() {
+    const isValidEmail = /\S+@\S+\.\S+/.test(this.state.email);
     this.setState({ isSubmitting: true });
     if (!this.state.email) {
       this.setState({ isSubmitting: false });
       return notification.warning({ message: 'Email cannot be empty' });
+    }
+
+    if (!isValidEmail) {
+      this.setState({ isSubmitting: false });
+      return notification.warning({ message: 'Please enter a valid email address' });
     }
 
     try {
@@ -30,13 +36,11 @@ class AssignUserModal extends Component {
         company_id: this.props.current_user.data.is_system_admin ? this.props.filtered_company_id : this.props.current_user.data.company_id
       };
       const request = await axios.post('/api/company_invitation', formData, authorizeRequest());
-
       if (request.data.message.includes('Error')) {
         this.setState({ isSubmitting: false });
-        return notification.warning({ message: 'User associated with that email is not found' });
+        return notification.warning({ message: request.data.message });
       }
-
-      notification.success({ message: 'Invitation was successfully sent' });
+      notification.success({ message: 'Invitation email has been sent successfully' });
     } catch (err) {
       notification.error({ message: 'Invitation could not be sent due to an unexpected error' });
     }
@@ -65,6 +69,7 @@ class AssignUserModal extends Component {
             className={styles.AddUserInput}
             placeholder='Enter an email'
             onChange={this.handleInputChange}
+            type='email'
             value={this.state.email}
           />
           <Button

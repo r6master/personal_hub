@@ -40,7 +40,6 @@ class UserList extends Component {
       userToDelete: {}
     };
     this.handleModalOpen = this.handleModalOpen.bind(this);
-    this.handleAddModalOk = this.handleAddModalOk.bind(this);
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
     this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
     this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
@@ -76,10 +75,6 @@ class UserList extends Component {
 
   handleDeleteModalCancel() {
     this.setState({ isDeleteModalVisible: false });
-  }
-
-  handleAddModalOk() {
-    console.log(this.state.email)
   }
 
   handleAddModalCancel() {
