@@ -11,12 +11,12 @@ module.exports = app => {
       jwt.verify(token, 'supersecretkey', async (err, decoded) => {
         if (err) {
           return res.status(200).send(`
-            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
               <div>
                 <img src='/intellian-logo.png' alt='logo' />
               </div>
               <div>
-                <p>The link has expired</p>
+                <p>The link has expired.</p>
               </div>
             </div>
           `)
@@ -26,7 +26,7 @@ module.exports = app => {
         const user_data = await query.get_user_by_value('email', email);
 
         if (user_data.rows[0].company_id) return res.status(200).send(`
-          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
               <img src='/intellian-logo.png' alt='logo' />
             </div>
@@ -44,8 +44,8 @@ module.exports = app => {
               <img src='/intellian-logo.png' alt='logo' />
             </div>
             <div>
-              <p>Thank you ${first_name}</p>
-              <p>Your invitation to join ${company_name} has been accepted successfully</p>
+              <p>Thank you ${first_name}!</p>
+              <p>Your invitation to join ${company_name} has been accepted successfully.</p>
               <a href='http://localhost:3000' style='text-decoration: none;'>
                 <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Go to login</button>
               </a>
@@ -81,14 +81,14 @@ module.exports = app => {
           subject: `Invitation from ${company_name}`,
           html: `
             <p>Hello, ${first_name}</p>
-            <p>This is an invitation email to join ${company_name}</p>
+            <p>This is an invitation email to join ${company_name}.</p>
             <p>Click the link below to accept the invitation. This link will expire in 1 hour.</p>
             <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
               <a href='http://localhost:5000/api/company_invitation?token=${token}' style='text-decoration: none; color: white'>ACCEPT</a>
             </button>
             <p>If you were not expecting an inivitation from ${company_name}, please ignore this email.</p>
             <p>Thank you,</p>
-            <p>Your Intellian team</p>
+            <p>Your Intellian team.</p>
           `
         };
         await transporter.sendMail(mail_options);

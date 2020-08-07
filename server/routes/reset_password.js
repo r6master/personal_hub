@@ -11,18 +11,18 @@ module.exports = app => {
       jwt.verify(token, 'supersecretkey', (err, decoded) => {
         if (err) {
           return res.status(200).send(`
-            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
               <div>
                 <img src='/intellian-logo.png' alt='logo' />
               </div>
               <div>
-                <p>The link has expired</p>
+                <p>The link has expired.</p>
               </div>
             </div>
           `)
         }
         return res.status(200).send(`
-          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
               <img src='/intellian-logo.png' alt='logo' />
             </div>
@@ -98,7 +98,7 @@ module.exports = app => {
             </a>
             <p>If you didn't ask to reset your password, please ignore this email.</p>
             <p>Thank you,</p>
-            <p>Your Intellian team</p>
+            <p>Your Intellian team.</p>
           `
         };
         await transporter.sendMail(mail_options);

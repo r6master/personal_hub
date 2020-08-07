@@ -11,12 +11,12 @@ module.exports = app => {
       jwt.verify(token, 'supersecretkey', async (err, decoded) => {
         if (err) {
           return res.status(200).send(`
-            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
               <div>
                 <img src='/intellian-logo.png' alt='logo' />
               </div>
               <div>
-                <p>The link has expired</p>
+                <p>The link has expired.</p>
               </div>
             </div>
           `)
@@ -26,12 +26,12 @@ module.exports = app => {
         const is_verified = await query.check_if_verified_email(email);
 
         if (is_verified.rows[0].is_email_auth) return res.status(200).send(`
-          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
               <img src='/intellian-logo.png' alt='logo' />
             </div>
             <div>
-              <p>Your email has already been verified</p>
+              <p>Your email has already been verified.</p>
             </div>
           </div>
       `);
@@ -39,7 +39,7 @@ module.exports = app => {
         const company_data = await query.get_company_id_by_domain(email.split('@')[1]);
 
         if (company_data.rowCount === 0) return res.status(200).send(`
-          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column'>
+          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
               <img src='/intellian-logo.png' alt='logo' />
             </div>
@@ -57,8 +57,8 @@ module.exports = app => {
               <img src='/intellian-logo.png' alt='logo' />
             </div>
             <div>
-              <p>Thank you ${first_name}</p>
-              <p>Your email ${email} has been successfully verified</p>
+              <p>Thank you ${first_name}!</p>
+              <p>Your email ${email} has been successfully verified.</p>
               <a href='http://localhost:3000' style='text-decoration: none;'>
                 <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Go to login</button>
               </a>
