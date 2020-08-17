@@ -204,8 +204,8 @@ class PermissionList extends Component {
         options={{
           draggable: false,
           headerStyle: style.header,
-          maxBodyHeight: '68vh',
-          minBodyHeight: '68vh',
+          maxBodyHeight: '63vh',
+          minBodyHeight: '63vh',
           paging: false,
           search: false,
           showTitle: false

@@ -83,7 +83,7 @@ class Profile extends Component {
             icon='user'
             onMouseEnter={this.handleMouseEnter}
             onMouseLeave={this.handleMouseLeave}
-            size={200}
+            size={180}
             src={`/${profile_url}`}
           />
           <div

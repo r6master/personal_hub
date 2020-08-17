@@ -89,7 +89,7 @@ class CompanyList extends Component {
                 actions={this.renderActions()}
                 columns={columns}
                 data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
-                height='80vh'
+                height='75vh'
                 isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}
                 onRowClick={this.handleRowClick}
               />
