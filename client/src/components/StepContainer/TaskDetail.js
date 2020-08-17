@@ -49,7 +49,9 @@ class TaskDetail extends Component {
   }
 
   onScrollToTask() {
-    if (this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (this.taskRef.current && this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) {
+      this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   onScrollToNewTask() {

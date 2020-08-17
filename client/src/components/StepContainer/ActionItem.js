@@ -43,7 +43,7 @@ class ActionItem extends Component {
       <div className={styles.ActionContainer}>
         {this.renderActionBtn()}
         <Input
-          disabled={this.props.isReport || !this.props.is_modifying}
+          disabled={this.props.guide_mode !== 'CREATE' && (this.props.isReport || !this.props.is_modifying)}
           onChange={this.handleInputChange}
           placeholder='title'
           value={this.props.title || this.props.result}

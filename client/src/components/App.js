@@ -95,7 +95,6 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/guide/view/:id'
                   component={GuideView}
-                  isReport={false}
                 />
                 <Route
                   exact

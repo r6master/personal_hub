@@ -50,7 +50,9 @@ class StepDetail extends Component {
   }
 
   onScrollToStep() {
-    if (this.props.selected_toolbar === `list-step-${this.props.selected_step.sequence}`) this.stepRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (this.stepRef.current && this.props.selected_toolbar === `list-step-${this.props.selected_step.sequence}`) {
+      this.stepRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   onSetPreviewModalVisibility(value) {
