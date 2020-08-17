@@ -35,8 +35,6 @@ const columns = [
   }
 ];
 
-const localization = { body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } };
-
 const components = {
   OverlayLoading: props => (
     <Loader
@@ -120,7 +118,7 @@ class GuideTable extends Component {
         components={components}
         data={this.handleTableDataFetch}
         isLoading={this.props.is_fetching}
-        localization={localization}
+        localization={{ body: { emptyDataSourceMessage: !this.props.is_fetching && this.props.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
         options={this.options}
         onRowClick={this.handleRowClick}
         style={styles.table}

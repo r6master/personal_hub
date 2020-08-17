@@ -289,7 +289,7 @@ class ResourceTable extends Component {
             data={this.handleTableDataFetch}
             isLoading={this.props.is_fetching}
             localization={{
-              body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
+              body: { emptyDataSourceMessage: !this.props.is_fetching && this.props.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
               toolbar: { searchPlaceholder: `Search ${this.state.tab}` }
             }}
             options={this.options}
