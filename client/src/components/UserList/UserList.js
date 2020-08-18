@@ -130,8 +130,6 @@ class UserList extends Component {
             draggable: false,
             debounceInterval: 500,
             headerStyle: style.header,
-            maxBodyHeight: '62vh',
-            minBodyHeight: '62vh',
             pageSize: 10,
             pageSizeOptions: [],
             paginationType: 'normal',

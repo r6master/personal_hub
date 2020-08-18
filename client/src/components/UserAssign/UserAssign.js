@@ -157,8 +157,6 @@ class UserAssign extends Component {
                 actionsColumnIndex: -1,
                 draggable: false,
                 headerStyle: style.header,
-                minBodyHeight: '40vh',
-                maxBodyHeight: '40vh',
                 pageSize: 10,
                 pageSizeOptions: [],
                 paginationType: 'normal',

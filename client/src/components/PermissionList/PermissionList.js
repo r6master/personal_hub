@@ -50,14 +50,13 @@ class PermissionList extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (company_id) {
-      if (is_system_admin) {
-        this.props.fetchPermissions(this.props.filtered_company_id);
-        this.props.fetchRolePermissions(this.props.filtered_company_id);
-      } else {
-        this.props.fetchPermissions(company_id);
-        this.props.fetchRolePermissions(company_id);
-      }
+    if (is_system_admin && this.props.filtered_company_id) {
+      this.props.fetchPermissions(this.props.filtered_company_id);
+      this.props.fetchRolePermissions(this.props.filtered_company_id);
+    }
+    if (!is_system_admin && company_id) {
+      this.props.fetchPermissions(company_id);
+      this.props.fetchRolePermissions(company_id);
     }
   }
 

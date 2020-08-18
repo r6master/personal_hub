@@ -50,6 +50,7 @@ class GroupStatus extends Component {
       } else {
         return [
           { title: 'NAME', field: 'name' },
+          { title: 'EMAIL', field: 'email' },
           { title: 'ROLE', field: 'role', searchable: false },
         ];
       }
@@ -65,8 +66,6 @@ class GroupStatus extends Component {
           debounceInterval: 500,
           draggable: false,
           headerStyle: style.header,
-          maxBodyHeight: '27vh',
-          minBodyHeight: '27vh',
           pageSize: 10,
           pageSizeOptions: [],
           paginationType: 'normal',

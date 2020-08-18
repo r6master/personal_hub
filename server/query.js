@@ -655,7 +655,7 @@ const query = {
     WHERE RG.group_id = $1;
   `, [group_id]),
   get_user_group_by_group_id: group_id => pool.query(`
-    SELECT US.id, CONCAT(US.first_name, ' ', US.last_name) AS name, RL.name as role
+    SELECT US.id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role
     FROM user_group_role AS UG
     LEFT OUTER JOIN users AS US
       ON US.id = UG.user_id
