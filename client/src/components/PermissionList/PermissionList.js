@@ -149,6 +149,8 @@ class PermissionList extends Component {
       {
         title: 'ROLE',
         field: 'role_name',
+        cellStyle: { textAlign: 'center' },
+        headerStyle: { textAlign: 'center' },
         filtering: false,
         sorting: false,
         render: ({ role_id, role_name }) => (
@@ -196,8 +198,6 @@ class PermissionList extends Component {
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-          maxBodyHeight: '63vh',
-          minBodyHeight: '63vh',
           paging: false,
           search: false,
           showTitle: false

@@ -562,8 +562,8 @@ const query = {
       AND id != $2
     ORDER BY first_name, last_name, title
   `, [domain, user_id]),
-  get_company_domain_list: () => pool.query('SELECT id, company_id, domain FROM company_domain ORDER BY company_id'),
-  get_company_domain_list_for_manager: company_id => pool.query('SELECT id, company_id, domain FROM company_domain WHERE company_id = $1', [company_id]),
+  get_company_domain_list: () => pool.query('SELECT id, company_id, domain FROM company_domain ORDER BY id'),
+  get_company_domain_list_for_manager: company_id => pool.query('SELECT id, company_id, domain FROM company_domain WHERE company_id = $1 ORDER BY id', [company_id]),
   create_company_domain: (company_id, domain) => pool.query('INSERT INTO company_domain (company_id, domain) VALUES ($1, $2) RETURNING *', [company_id, domain]),
   delete_company_domain: id => pool.query('DELETE FROM company_domain WHERE id = $1', [id]),
   get_user_group_role_by_id: id => pool.query(`

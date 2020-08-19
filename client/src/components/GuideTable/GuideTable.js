@@ -11,17 +11,18 @@ const columns = [
   {
     title: 'TITLE',
     field: 'title',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 180 },
   },
   {
     title: 'DESCRIPTION',
     field: 'description',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 180 },
     searchable: false
   },
   {
     title: 'CREATOR',
     field: 'first_name',
+    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 180 },
     searchable: false
   },
   {
@@ -53,8 +54,8 @@ class GuideTable extends Component {
       debounceInterval: 500,
       draggable: false,
       headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-      maxBodyHeight: '75vh',
-      minBodyHeight: '75vh',
+      maxBodyHeight: '70vh',
+      minBodyHeight: '70vh',
       pageSize: 10,
       pageSizeOptions: [],
       paginationType: 'normal',

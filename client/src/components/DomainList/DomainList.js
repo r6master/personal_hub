@@ -104,9 +104,6 @@ class DomainList extends Component {
   }
 
   render() {
-    const { data, is_fetching } = this.props.company_domains;
-    const { is_system_admin } = this.props.current_user.data;
-
     return (
       <div className={styles.Container}>
         <CompanyFilter />
@@ -130,8 +127,8 @@ class DomainList extends Component {
             onClick={this.handleFormSubmit}
           />
         </Form.Item>
-        {is_fetching && this.renderLoader()}
-        {!is_fetching && this.renderDomainList(is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company_id) : data)}
+        {this.props.is_fetching && this.renderLoader()}
+        {!this.props.is_fetching && this.renderDomainList(this.props.data)}
         <Modal
           title='Delete Domain'
           okText='Yes'
@@ -152,9 +149,10 @@ class DomainList extends Component {
 
 function mapStateToProps({ company_domains, current_user, filtered_company_id }) {
   return {
-    company_domains,
     current_user,
-    filtered_company_id
+    filtered_company_id,
+    data: current_user.data.is_system_admin ? company_domains.data.filter(({ company_id }) => company_id === filtered_company_id) : company_domains.data,
+    is_fetching: company_domains.is_fetching
   };
 };
 

@@ -122,6 +122,7 @@ class ResourceTable extends Component {
       {
         title: 'CREATOR',
         field: 'first_name',
+        cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 100 },
         searchable: false
       },
       {

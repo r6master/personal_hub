@@ -153,7 +153,7 @@ class CompanyDetailCard extends Component {
             icon='picture'
             onMouseEnter={this.handleMouseEnter}
             onMouseLeave={this.handleMouseLeave}
-            size={200}
+            size={180}
             src={`/${data.logo_url}`}
           />
           {this.state.isModifying && (

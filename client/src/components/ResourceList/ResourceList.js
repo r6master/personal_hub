@@ -62,7 +62,7 @@ class ResourceList extends Component {
         <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
           <ResourceTable
             actions={this.renderActions()}
-            height='69vh'
+            height='65vh'
             isVisible={this.state.isVisible}
             onResourceModalOpen={this.onResourceModalOpen}
             onResourceModalClose={this.onResourceModalClose}

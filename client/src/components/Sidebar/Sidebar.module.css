@@ -9,6 +9,10 @@
   color: #ffffff !important;
 }
 
+.BasicMenuIcon {
+  font-size: 1.8em !important;
+}
+
 .CloseOpenedMenuBtn {
   margin: 0 1em;
 }
@@ -51,7 +55,7 @@
 
 .UserAvatar {
   background-color: #1890ff !important;
-  font-size: 1.2em !important;
+  font-size: 1em !important;
 }
 
 .UserMenu {

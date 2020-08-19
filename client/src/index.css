@@ -13,16 +13,18 @@
   color: #1890ff !important;
 }
 
-::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, .5) !important;
+.ant-table-thead tr th {
+  background-color: #1890ff;
+  color: #ffffff;
 }
 
-::-webkit-scrollbar-track {
-  background-color: transparent;
+.ant-table-header-column .ant-checkbox-inner {
+  background-color: #ffffff;
+  border-color: #ffffff;
 }
 
-::-webkit-scrollbar {
-  width: 0.5em;
+.ant-table-header-column .ant-checkbox-checked .ant-checkbox-inner:after {
+  border-color: #1890ff;
 }
 
 .ant-card-body::-webkit-scrollbar {

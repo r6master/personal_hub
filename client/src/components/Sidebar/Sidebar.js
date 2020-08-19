@@ -13,9 +13,9 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 const BASIC_MENU = [
-  { id: 1, title: 'Notifications', icon: 'notification', style: { fontSize: '2em' } },
-  { id: 2, title: 'Modules', icon: 'appstore', style: { fontSize: '2em' } },
-  { id: 3, title: 'Setting', icon: 'setting', style: { fontSize: '2em' } }
+  { id: 1, title: 'Notifications', icon: 'notification' },
+  { id: 2, title: 'Modules', icon: 'appstore' },
+  { id: 3, title: 'Setting', icon: 'setting' }
 ];
 
 class Sidebar extends Component {
@@ -53,29 +53,31 @@ class Sidebar extends Component {
         <Menu.Item className={styles.ModuleIcon}>
           {this.renderModuleIcon()}
         </Menu.Item>
-        {BASIC_MENU.map(({ icon, id, style, title }) => {
+        {BASIC_MENU.map(({ icon, id, title }) => {
           if (title === 'Setting' && !this.props.current_user.data.is_system_admin && !this.props.current_user.data.is_company_admin) return null;
           return (
             <Menu.Item
               className={styles.BottomMenu}
               key={id}
+              title={title}
               onClick={() => {
                 this.props.openMenu(title);
                 this.props.toggleDimmer(true);
               }}
             >
-              <Icon style={style} type={icon} />
+              <Icon className={styles.BasicMenuIcon} type={icon} />
             </Menu.Item>
           );
         })}
         <Menu.Item
           className={styles.UserMenu}
+          title='Profile'
           onClick={() => {
             this.props.openMenu('User');
             this.props.toggleDimmer(true);
           }}
         >
-          <Avatar className={styles.UserAvatar} size='large'>
+          <Avatar className={styles.UserAvatar} size={32}>
             {this.props.current_user.data.first_name.charAt(0)}{this.props.current_user.data.last_name.charAt(0)}
           </Avatar>
         </Menu.Item>
