@@ -11,11 +11,6 @@ import { authorizeRequest } from '../../utils/token';
 
 const { Option } = Select;
 
-const style = {
-  header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em', boxShadow: 'none' }
-};
-
 class GroupStatus extends Component {
   constructor(props) {
     super(props);
@@ -65,7 +60,7 @@ class GroupStatus extends Component {
         options={{
           debounceInterval: 500,
           draggable: false,
-          headerStyle: style.header,
+          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
           pageSize: 10,
           pageSizeOptions: [],
           paginationType: 'normal',
@@ -73,7 +68,7 @@ class GroupStatus extends Component {
           searchFieldAlignment: 'left',
           showTitle: false
         }}
-        style={style.table}
+        style={{ marginBottom: '1em', boxShadow: 'none' }}
       />
     );
   }

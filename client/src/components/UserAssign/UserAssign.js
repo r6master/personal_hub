@@ -14,11 +14,6 @@ import requireAuth from '../../utils/requireAuth';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
-const style = {
-  header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em', boxShadow: 'none' }
-};
-const cancelButtonProps = { icon: 'close' };
 
 class UserAssign extends Component {
   constructor(props) {
@@ -156,7 +151,7 @@ class UserAssign extends Component {
               options={{
                 actionsColumnIndex: -1,
                 draggable: false,
-                headerStyle: style.header,
+                headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
                 pageSize: 10,
                 pageSizeOptions: [],
                 paginationType: 'normal',
@@ -164,7 +159,7 @@ class UserAssign extends Component {
                 searchFieldAlignment: 'left',
                 showTitle: false
               }}
-              style={style.table}
+              style={{ marginBottom: '1em', boxShadow: 'none' }}
             />
           )}
         </GroupLevelDropdownWrapper>
@@ -174,7 +169,7 @@ class UserAssign extends Component {
           okButtonProps={{ icon: 'delete', loading: this.state.isSubmitting, type: 'danger' }}
           okText='Yes'
           cancelText='No'
-          cancelButtonProps={cancelButtonProps}
+          cancelButtonProps={{ icon: 'close' }}
           title='Remove User'
           visible={this.state.isDeleteModalVisible}
         >

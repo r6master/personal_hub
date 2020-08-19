@@ -9,6 +9,7 @@ import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
 import { addResource, fetchResourceList, resetAddResource, resetResourceData, searchResource } from '../../actions';
 
+const { TabPane } = Tabs;
 const styles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' },
@@ -28,7 +29,6 @@ const styles = {
     height: 40
   }
 };
-
 const TABPANE = [
   { tab: 'Model', key: 'model' },
   { tab: 'Video', key: 'video' },
@@ -36,7 +36,6 @@ const TABPANE = [
   { tab: 'PDF', key: 'pdf' },
   { tab: 'Etc', key: 'etc' },
 ];
-
 const components = {
   OverlayLoading: props => (
     <Loader
@@ -46,8 +45,6 @@ const components = {
     />
   )
 };
-
-const { TabPane } = Tabs;
 
 class ResourceTable extends Component {
   constructor(props) {
@@ -258,6 +255,7 @@ class ResourceTable extends Component {
     let request;
     if (query.search) request = await this.props.searchResource(this.state.tab, query.search);
     else request = await this.props.fetchResourceList(this.state.tab, query.page);
+    this.props.resetResourceData();
     this.setState({ selectedRow: null });
     return {
       data: request.payload.results,

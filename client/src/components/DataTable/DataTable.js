@@ -4,13 +4,6 @@ import { withRouter } from 'react-router-dom';
 import { Empty } from 'antd';
 import MaterialTable from 'material-table';
 
-const style = {
-  header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em', boxShadow: 'none' }
-};
-
-const localization = { body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } };
-
 class DataTable extends Component {
   constructor(props) {
     super(props);
@@ -55,11 +48,11 @@ class DataTable extends Component {
         columns={this.props.columns}
         data={this.props.data}
         isLoading={this.props.isLoading}
-        localization={localization}
+        localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
         options={{
           debounceInterval: 500,
           draggable: false,
-          headerStyle: style.header,
+          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
           maxBodyHeight: this.props.height ? this.props.height : '60vh',
           minBodyHeight: this.props.height ? this.props.height : '60vh',
           pageSize: 10,
@@ -71,7 +64,7 @@ class DataTable extends Component {
           showTitle: false
         }}
         onRowClick={this.handleRowClick}
-        style={style.table}
+        style={{ marginBottom: '1em', boxShadow: 'none' }}
       />
     );
   }

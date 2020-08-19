@@ -12,10 +12,6 @@ import requireAuth from '../../utils/requireAuth';
 import styles from './UserList.module.css';
 import InviteUserModal from '../Modals/InviteUserModal';
 
-const style = {
-  header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em', boxShadow: 'none' }
-};
 const columns = [
   {
     title: 'NAME',
@@ -129,7 +125,7 @@ class UserList extends Component {
             actionsColumnIndex: -1,
             draggable: false,
             debounceInterval: 500,
-            headerStyle: style.header,
+            headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
             pageSize: 10,
             pageSizeOptions: [],
             paginationType: 'normal',
@@ -137,7 +133,7 @@ class UserList extends Component {
             searchFieldAlignment: 'left',
             showTitle: false
           }}
-          style={style.table}
+          style={{ marginBottom: '1em', boxShadow: 'none' }}
         />
         <Modal
           title='Remove User'

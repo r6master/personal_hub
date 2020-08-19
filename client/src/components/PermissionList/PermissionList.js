@@ -20,13 +20,6 @@ import { authorizeRequest } from '../../utils/token';
 import requireAdmin from '../../utils/requireAdmin';
 import styles from './PermissionList.module.css';
 
-const style = {
-  header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { boxShadow: 'none' }
-};
-const okButtonProps = { icon: 'delete', type: 'danger' };
-const cancelButtonProps = { icon: 'close' };
-
 class PermissionList extends Component {
   constructor(props) {
     super(props);
@@ -202,14 +195,14 @@ class PermissionList extends Component {
         }}
         options={{
           draggable: false,
-          headerStyle: style.header,
+          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
           maxBodyHeight: '63vh',
           minBodyHeight: '63vh',
           paging: false,
           search: false,
           showTitle: false
         }}
-        style={style.table}
+        style={{ boxShadow: 'none' }}
       />
     );
   }
@@ -258,8 +251,8 @@ class PermissionList extends Component {
           okText='Yes'
           onCancel={this.handleDeleteModalClose}
           onOk={this.handleModalOk}
-          okButtonProps={okButtonProps}
-          cancelButtonProps={cancelButtonProps}
+          okButtonProps={{ icon: 'delete', type: 'danger' }}
+          cancelButtonProps={{ icon: 'close' }}
           visible={this.state.isDeleteModalVisible}
         >
           <p>The following role will be deleted:</p>

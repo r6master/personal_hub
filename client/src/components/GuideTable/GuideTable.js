@@ -4,13 +4,9 @@ import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { Empty } from 'antd';
 import Loader from '../Loader';
-import { fetchGuideData, fetchGuideList, searchGuide } from '../../actions';
+import { fetchGuideData, fetchGuideList, resetGuideData, searchGuide } from '../../actions';
 
-const styles = {
-  header: { backgroundColor: '#1890ff', color: '#ffffff' },
-  table: { marginBottom: '1em', boxShadow: 'none' }
-};
-
+const styles = { table: { marginBottom: '1em', boxShadow: 'none' } };
 const columns = [
   {
     title: 'TITLE',
@@ -34,7 +30,6 @@ const columns = [
     searchable: false
   }
 ];
-
 const components = {
   OverlayLoading: props => (
     <Loader
@@ -57,7 +52,7 @@ class GuideTable extends Component {
     this.options = {
       debounceInterval: 500,
       draggable: false,
-      headerStyle: styles.header,
+      headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
       maxBodyHeight: '75vh',
       minBodyHeight: '75vh',
       pageSize: 10,
@@ -103,6 +98,7 @@ class GuideTable extends Component {
     let request;
     if (query.search) request = await this.props.searchGuide(query.search);
     else request = await this.props.fetchGuideList(query.page);
+    this.props.resetGuideData();
     this.setState({ selectedRow: null });
     return {
       data: request.payload.results,
@@ -137,4 +133,4 @@ function mapStateToProps({ filtered_company_id, guides }) {
   };
 };
 
-export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList, searchGuide })(GuideTable));
+export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList, resetGuideData, searchGuide })(GuideTable));
