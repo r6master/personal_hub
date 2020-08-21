@@ -834,3 +834,13 @@ export const setGuideMode = type => ({
   type: types.SET_GUIDE_MODE,
   payload: type
 });
+
+export const addGroup = (data, level) => ({
+  type: types.ADD_GROUP,
+  payload: { data, level }
+});
+
+export const deleteGroup = (id, level) => ({
+  type: types.DELETE_GROUP,
+  payload: { id, level }
+});

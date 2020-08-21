@@ -38,7 +38,7 @@ module.exports = app => {
 
     try {
       const data = await query.create_group(name, description, parent_id, level, group_company_id);
-      return res.status(201).send(data.rows);
+      return res.status(201).send(data.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
     }

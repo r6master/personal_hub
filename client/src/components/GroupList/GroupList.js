@@ -2,7 +2,16 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Button, Card, List, Icon, Input, Tooltip, Result, Form, Select, notification } from 'antd';
-import { changeCompanyGroupLevel, fetchCompanyGroup, fetchGroupLevelData, resetLevelData, setGroupLevelItem } from '../../actions';
+import {
+  addGroup,
+  changeCompanyGroupLevel,
+  deleteGroup,
+  fetchCompanyGroup,
+  fetchGroupLevelData,
+  resetLevelData,
+  resetSelectedGroupLevelItem,
+  setGroupLevelItem
+} from '../../actions';
 import requireAdmin from '../../utils/requireAdmin';
 import { authorizeRequest } from '../../utils/token';
 import AddGroupModal from '../Modals/AddGroupModal';
@@ -53,6 +62,10 @@ class GroupSetup extends Component {
   }
 
   componentDidUpdate(prevProps) {
+    if (prevProps.group_level.level_1_data[0]?.id !== this.props.group_level.level_1_data[0]?.id) {
+      this.props.setGroupLevelItem({ ...this.props.group_level.level_1_data[0] });
+    }
+
     if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.fetchGroupData(this.props.filtered_company_id);
       this.setState({
@@ -79,63 +92,58 @@ class GroupSetup extends Component {
     });
   }
 
-  async handleAddSuccess(company_id, currentlyOpenLevel, parentLevel) {
-    let data;
-    if (currentlyOpenLevel === 1) {
-      data = await this.props.fetchGroupLevelData(1, company_id);
-    } else {
-      data = await this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
-    }
-
-    const lastIndex = [data.payload.data.length - 1];
-
+  async handleAddSuccess(data, level) {
+    await this.props.addGroup(data, level);
+    const lastIndex = [this.props.group_level[`level_${level}_data`].length - 1];
     this.setState({
-      [`selectedGroupLevel${currentlyOpenLevel}Item`]: { ...data.payload.data[lastIndex], index: lastIndex[0] },
+      [`selectedGroupLevel${level}Item`]: { ...this.props.group_level[`level_${level}_data`][lastIndex], index: lastIndex[0] },
       addModalOpen: false
     });
 
-    if (currentlyOpenLevel === 1) {
+    if (level === 1) {
       this.props.resetLevelData(2);
       this.props.resetLevelData(3);
       this.props.resetLevelData(4);
     }
 
-    if (currentlyOpenLevel === 2) {
+    if (level === 2) {
       this.props.resetLevelData(3);
       this.props.resetLevelData(4);
     }
 
-    if (currentlyOpenLevel === 3) {
+    if (level === 3) {
       this.props.resetLevelData(4);
     }
+
+    this.props.setGroupLevelItem({ ...this.state[`selectedGroupLevel${level}Item`], level });
   }
 
-  handleDeleteSuccess(currentlyOpenLevel, parentLevel) {
-    this.setState({ deleteModalOpen: false });
-
-    if (currentlyOpenLevel === 1) {
-      return this.fetchGroupData(this.state.selectedCompanyId);
+  handleDeleteSuccess(id, level) {
+    if (level === 1) {
+      this.props.resetLevelData(2);
+      this.props.resetLevelData(3);
+      this.props.resetLevelData(4);
+      this.setState({ selectedGroupLevel1Item: null, selectedGroupLevel2Item: null, selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
     }
 
-    if (currentlyOpenLevel === 2) {
-      this.props.resetLevelData(2);
+    if (level === 2) {
       this.props.resetLevelData(3);
       this.props.resetLevelData(4);
       this.setState({ selectedGroupLevel2Item: null, selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
     }
 
-    if (currentlyOpenLevel === 3) {
-      this.props.resetLevelData(3);
+    if (level === 3) {
       this.props.resetLevelData(4);
       this.setState({ selectedGroupLevel3Item: null, selectedGroupLevel4Item: null });
     }
 
-    if (currentlyOpenLevel === 4) {
-      this.props.resetLevelData(4);
+    if (level === 4) {
       this.setState({ selectedGroupLevel4Item: null });
     }
 
-    this.props.fetchGroupLevelData(currentlyOpenLevel, parentLevel.id);
+    this.props.deleteGroup(id, level);
+    this.props.resetSelectedGroupLevelItem();
+    this.setState({ deleteModalOpen: false });
   }
 
   async handleListClick(index, item, level) {
@@ -207,12 +215,11 @@ class GroupSetup extends Component {
 
     form.validateFields(async (err, { item_name }) => {
       if (!err) {
+        this.setState({ isSubmitting: true });
         const { current_user: { data: { company_id, is_system_admin } }, filtered_company_id } = this.props;
         const group_company_id = is_system_admin ? filtered_company_id : company_id
-
         try {
-          this.setState({ isSubmitting: true });
-          await axios.post(
+          const request = await axios.post(
             '/api/group_level',
             {
               group_company_id,
@@ -223,13 +230,12 @@ class GroupSetup extends Component {
             },
             authorizeRequest()
           );
-          this.handleAddSuccess(this.state.selectedCompanyId, this.state.currentlyOpenLevel, parentLevel)
-          this.setState({ isSubmitting: false });
+          this.handleAddSuccess(request.data, this.state.currentlyOpenLevel);
           notification.success({ message: 'Group level item has been added' });
         } catch (err) {
-          this.setState({ isSubmitting: false });
           notification.error({ message: 'Group level item cannot be added' });
         }
+        this.setState({ isSubmitting: false });
       }
     });
   }
@@ -406,7 +412,7 @@ class GroupSetup extends Component {
                 <DeleteGroupModal
                   onOk={this.handleDeleteModalClose}
                   onCancel={this.handleDeleteModalClose}
-                  onDeleteSuccess={() => this.handleDeleteSuccess(currentlyOpenLevel, parentLevel)}
+                  onDeleteSuccess={this.handleDeleteSuccess}
                   visible={deleteModalOpen}
                 />
               </>
@@ -439,10 +445,13 @@ function mapStateToProps({ current_user, company_group, filtered_company_id, gro
 export default requireAdmin(
   connect(mapStateToProps,
     {
+      addGroup,
       changeCompanyGroupLevel,
+      deleteGroup,
       fetchCompanyGroup,
       fetchGroupLevelData,
       resetLevelData,
+      resetSelectedGroupLevelItem,
       setGroupLevelItem
     }
   )(Form.create({ name: 'company-group' })(GroupSetup)));

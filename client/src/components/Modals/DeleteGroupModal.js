@@ -13,13 +13,13 @@ class DeleteGroupModal extends Component {
   }
 
   async handleModalOk() {
-    const { level, id } = this.props.group_level.selected_group_level_item;
+    const { id, level } = this.props.group_level.selected_group_level_item;
     this.setState({ isDeleting: true });
     try {
       await axios.delete('/api/group_level', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, level } });
       this.setState({ isDeleting: false });
-      this.props.onDeleteSuccess();
-      notification.success({ message: 'Group level item has been deleted successfully!' });
+      this.props.onDeleteSuccess(id, level);
+      notification.success({ message: 'Group level item has been deleted' });
     } catch (err) {
       this.setState({ isDeleting: false });
       this.props.onCancel();
@@ -37,12 +37,12 @@ class DeleteGroupModal extends Component {
     return (
       <Modal
         destroyOnClose
-        closable={false}
         title='Delete Item'
         visible={this.props.visible}
         onOk={this.handleModalOk}
         onCancel={this.props.onCancel}
         okText='Yes'
+        cancelText='No'
         okButtonProps={{ type: 'danger', icon: 'delete', loading: this.state.isDeleting }}
         cancelButtonProps={{ icon: 'close' }}
       >

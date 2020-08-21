@@ -9,7 +9,6 @@ class AddGroupModal extends Component {
     return (
       <Modal
         destroyOnClose
-        closable={false}
         title='Add Item'
         okButtonProps={{ icon: 'plus', loading: this.props.isSubmitting }}
         okText='Add'
