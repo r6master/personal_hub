@@ -30,7 +30,8 @@ class GroupSetup extends Component {
       companyGroupLevel: 0,
       currentlyOpenLevel: null,
       deleteModalOpen: false,
-      isFetching: false,
+      isFetchingGroupData: false,
+      isFetchingLevelData: false,
       isModifying: false,
       isSubmitting: false,
       selectedCompanyId: null,
@@ -77,14 +78,14 @@ class GroupSetup extends Component {
   }
 
   async fetchGroupData(company_id) {
-    this.setState({ isFetching: true });
+    this.setState({ isFetchingGroupData: true });
     await this.props.fetchCompanyGroup(company_id);
     const level1Data = await this.props.fetchGroupLevelData(1, company_id);
     const level2Data = level1Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id) : await this.props.fetchGroupLevelData(2, null);
     const level3Data = level2Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id) : await this.props.fetchGroupLevelData(3, null);
     const level4Data = level3Data.payload.data.length > 0 ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id) : await this.props.fetchGroupLevelData(4, null);
     this.setState({
-      isFetching: false,
+      isFetchingGroupData: false,
       selectedGroupLevel1Item: level1Data.payload.data.length > 0 ? { ...level1Data.payload.data[0], index: 0 } : null,
       selectedGroupLevel2Item: level2Data.payload.data.length > 0 ? { ...level2Data.payload.data[0], index: 0 } : null,
       selectedGroupLevel3Item: level3Data.payload.data.length > 0 ? { ...level3Data.payload.data[0], index: 0 } : null,
@@ -148,11 +149,13 @@ class GroupSetup extends Component {
 
   async handleListClick(index, item, level) {
     this.setState({
+      isFetchingLevelData: true,
       [`selectedGroupLevel${level}Item`]: { ...item, index },
       tooltipVisible: false
     });
 
     if (level === 4) {
+      this.setState({ isFetchingLevelData: false });
       return this.props.setGroupLevelItem({ ...item, level: 4 });
     }
 
@@ -181,6 +184,7 @@ class GroupSetup extends Component {
     }
 
     await this.props.setGroupLevelItem({ ...item, level });
+    this.setState({ isFetchingLevelData: false });
   }
 
   handleFormSubmit(e) {
@@ -329,7 +333,7 @@ class GroupSetup extends Component {
         loading={{
           delay: 500,
           indicator: <Icon type='loading' />,
-          spinning: this.props.group_level[`is_fetching_level_${level}_data`]
+          spinning: this.state.isFetchingLevelData
         }}
         renderItem={(item, index) => (
           <div className={styles.ListContainer}>
@@ -374,13 +378,13 @@ class GroupSetup extends Component {
   }
 
   render() {
-    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetching, isModifying, isSubmitting } = this.state;
+    const { addModalOpen, currentlyOpenLevel, deleteModalOpen, isFetchingGroupData, isModifying, isSubmitting } = this.state;
     const parentLevel = this.state[`selectedGroupLevel${currentlyOpenLevel - 1}Item`];
     const { is_fetching } = this.props.company_group;
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={is_fetching || isFetching} />
-        {is_fetching || isFetching
+        <CompanyFilter fetching={is_fetching || isFetchingGroupData} />
+        {is_fetching || isFetchingGroupData
           ? <Loader height='100%' delay={500} tip='Please wait while fetching company group data...' />
           : (
             <>
