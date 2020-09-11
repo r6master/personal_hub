@@ -8,7 +8,7 @@ const path = require('path');
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 Minutes
-  max: 100 // 100 login attempts
+  max: 100, // 100 login attempts
 });
 
 require('./server/services/passport');
@@ -61,7 +61,9 @@ app.use((err, _req, res, _next) => {
 
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static('client/build'));
-  app.get('*', (_req, res) => res.sendFile(path.resolve('client', 'build', 'index.html')));
+  app.get('*', (_req, res) =>
+    res.sendFile(path.resolve('client', 'build', 'index.html'))
+  );
 }
 
 app.listen(PORT, () => {

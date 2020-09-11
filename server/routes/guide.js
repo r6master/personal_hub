@@ -3,23 +3,38 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_attach = require('../utils/create_attach');
 
-module.exports = app => {
+module.exports = (app) => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { company_id, id, is_system_admin } = req.user;
-    const offset = req.query.page * 10;
+    const offset = req.query.page * req.query.limit;
     try {
       if (is_system_admin) {
         const total_count = await query.get_total_guides_count();
-        const guides = await query.get_all_guides_list(offset);
-        return res.status(200).send({ page: req.query.page, results: guides.rows, total_count: total_count.rows[0].total_count });
+        const guides = await query.get_all_guides_list(offset, req.query.limit);
+        return res.status(200).send({
+          page: req.query.page,
+          limit: req.query.limit,
+          results: guides.rows,
+          total_count: total_count.rows[0].total_count,
+        });
       } else {
         const total_count = await query.get_guide_count(company_id, id);
-        const guides_list = await query.get_guides_list(company_id, id, offset);
+        const guides_list = await query.get_guides_list(
+          company_id,
+          id,
+          offset,
+          req.query.limit
+        );
         const merged_guide = guides_list.rows.reduce((acc, curr) => {
           const removed = acc.filter(({ id }) => id !== curr.id);
           return [...removed, curr];
         }, []);
-        return res.status(200).send({ page: req.query.page, results: merged_guide, total_count: total_count.rows[0].total_count });
+        return res.status(200).send({
+          page: req.query.page,
+          limit: req.query.limit,
+          results: merged_guide,
+          total_count: total_count.rows[0].total_count,
+        });
       }
     } catch (err) {
       return res.status(400).send(err);
@@ -28,7 +43,10 @@ module.exports = app => {
 
   app.get('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
-      const guide_detail = await query.get_guide_detail(req.query.id, req.user.id);
+      const guide_detail = await query.get_guide_detail(
+        req.query.id,
+        req.user.id
+      );
       const guide_attaches = await query.get_guide_attach(req.query.id);
       const warning = await query.get_warning(req.query.id);
       const warning_attaches = await query.get_warning_attach(req.query.id);
@@ -44,7 +62,7 @@ module.exports = app => {
             is_mandatory: curr.is_mandatory,
             sequence: curr.task_sequence,
             title: curr.task_title,
-            type: curr.task_type
+            type: curr.task_type,
           });
           return acc;
         } else {
@@ -55,67 +73,73 @@ module.exports = app => {
             sequence: curr.step_sequence,
             title: curr.step_title,
             tasks: curr.task_sequence
-              ? [{
-                description: curr.task_description,
-                id: curr.task_id,
-                is_mandatory: curr.is_mandatory,
-                sequence: curr.task_sequence,
-                title: curr.task_title,
-                type: curr.task_type || 'NONE'
-              }]
-              : []
+              ? [
+                  {
+                    description: curr.task_description,
+                    id: curr.task_id,
+                    is_mandatory: curr.is_mandatory,
+                    sequence: curr.task_sequence,
+                    title: curr.task_title,
+                    type: curr.task_type || 'NONE',
+                  },
+                ]
+              : [],
           });
         }
       }, []);
 
       const data = {
         ...guide_detail.rows[0],
-        attaches: guide_attaches.rows.map(attach => ({
+        attaches: guide_attaches.rows.map((attach) => ({
           ...attach,
-          uid: attach.resource_id
+          uid: attach.resource_id,
         })),
-        steps: await Promise.all(merged_steps.map(async step => {
-          const step_attaches = await query.get_step_attach(step.id);
-          return {
-            ...step,
-            attaches: step_attaches.rows.map(attach => ({
-              ...attach,
-              type: attach.type,
-              uid: attach.resource_id || attach.guide_id,
-              url: attach.guide_id ? '/icon/model.png' : attach.url
-            })),
-            tasks: await Promise.all(step.tasks.map(async task => {
-              const task_actions = await query.get_task_action(task.id);
-              const task_attaches = await query.get_task_attach(task.id);
-              return {
-                ...task,
-                actions: task_actions.rows,
-                attaches: task_attaches.rows.map(attach => ({
-                  ...attach,
-                  type: attach.type,
-                  uid: attach.resource_id || attach.guide_id,
-                  url: attach.guide_id ? '/icon/model.png' : attach.url
-                }))
-              };
-            }))
-          };
-        })),
-        tools: tools.rows.map(({ tool_id, guide_id, title, tool_type, url }) => (
-          {
+        steps: await Promise.all(
+          merged_steps.map(async (step) => {
+            const step_attaches = await query.get_step_attach(step.id);
+            return {
+              ...step,
+              attaches: step_attaches.rows.map((attach) => ({
+                ...attach,
+                type: attach.type,
+                uid: attach.resource_id || attach.guide_id,
+                url: attach.guide_id ? '/icon/model.png' : attach.url,
+              })),
+              tasks: await Promise.all(
+                step.tasks.map(async (task) => {
+                  const task_actions = await query.get_task_action(task.id);
+                  const task_attaches = await query.get_task_attach(task.id);
+                  return {
+                    ...task,
+                    actions: task_actions.rows,
+                    attaches: task_attaches.rows.map((attach) => ({
+                      ...attach,
+                      type: attach.type,
+                      uid: attach.resource_id || attach.guide_id,
+                      url: attach.guide_id ? '/icon/model.png' : attach.url,
+                    })),
+                  };
+                })
+              ),
+            };
+          })
+        ),
+        tools: tools.rows.map(
+          ({ tool_id, guide_id, title, tool_type, url }) => ({
             guide_id,
             title,
             id: tool_id,
             type: tool_type ? tool_type : 'Etc',
-            url: tool_id ? url : 'image/etc/etc.png'
-          }
-        )),
+            url: tool_id ? url : 'image/etc/etc.png',
+          })
+        ),
         warning: {
           ...warning.rows[0],
-          attaches: warning_attaches.rows.map(attach => ({
+          attaches: warning_attaches.rows.map((attach) => ({
             ...attach,
-            uid: attach.resource_id
-          }))
-        }
+            uid: attach.resource_id,
+          })),
+        },
       };
 
       return res.status(200).send(data);
@@ -127,23 +151,68 @@ module.exports = app => {
   app.post('/api/guide', AUTHENTICATE, async (req, res) => {
     try {
       const new_guide = await query.create_guide(req.body);
-      const new_warning = await query.create_warning(new_guide.rows[0].id, req.body.warning_description);
+      const new_warning = await query.create_warning(
+        new_guide.rows[0].id,
+        req.body.warning_description
+      );
 
       create_attach(req.body.attaches, 'guide', new_guide.rows[0].id);
       create_attach(req.body.warning_attach, 'warning', new_warning.rows[0].id);
 
-      req.body.tools.forEach(async ({ id, title }) => await query.create_guide_tool(new_guide.rows[0].id, id, title));
-      req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, step_index, tasks, title }) => {
-        const new_step = await query.create_step(new_guide.rows[0].id, title, description, sequence, expected_time);
-        create_attach(attaches, 'step', new_step.rows[0].id, step_index);
-        tasks.forEach(async ({ actions, attaches, description, is_mandatory, sequence, title, type }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, step_index, is_mandatory);
-          create_attach(attaches, 'task', new_task.rows[0].id, step_index);
-          actions.forEach(async ({ description, sequence, title }) => {
-            await query.create_task_action(new_task.rows[0].id, title, description, sequence);
-          });
-        });
-      });
+      req.body.tools.forEach(
+        async ({ id, title }) =>
+          await query.create_guide_tool(new_guide.rows[0].id, id, title)
+      );
+      req.body.steps.forEach(
+        async ({
+          attaches,
+          description,
+          expected_time,
+          sequence,
+          step_index,
+          tasks,
+          title,
+        }) => {
+          const new_step = await query.create_step(
+            new_guide.rows[0].id,
+            title,
+            description,
+            sequence,
+            expected_time
+          );
+          create_attach(attaches, 'step', new_step.rows[0].id, step_index);
+          tasks.forEach(
+            async ({
+              actions,
+              attaches,
+              description,
+              is_mandatory,
+              sequence,
+              title,
+              type,
+            }) => {
+              const new_task = await query.create_task(
+                new_step.rows[0].id,
+                type,
+                title,
+                description,
+                sequence,
+                step_index,
+                is_mandatory
+              );
+              create_attach(attaches, 'task', new_task.rows[0].id, step_index);
+              actions.forEach(async ({ description, sequence, title }) => {
+                await query.create_task_action(
+                  new_task.rows[0].id,
+                  title,
+                  description,
+                  sequence
+                );
+              });
+            }
+          );
+        }
+      );
 
       return res.status(201).send(new_guide.rows[0]);
     } catch (err) {
@@ -163,21 +232,73 @@ module.exports = app => {
       create_attach(req.body.attaches, 'guide', req.body.id);
       create_attach(req.body.warning_attach, 'warning', req.body.warning_id);
 
-      req.body.tools.forEach(async ({ id, title }) => await query.create_guide_tool(req.body.id, id, title));
-      req.body.steps.forEach(async ({ attaches, description, expected_time, sequence, tasks, title }) => {
-        const new_step = await query.create_step(req.body.id, title, description, sequence, expected_time);
-        create_attach(attaches, 'step', new_step.rows[0].id);
-        tasks.forEach(async ({ actions, attaches, description, is_mandatory, sequence, title, type }) => {
-          const new_task = await query.create_task(new_step.rows[0].id, type, title, description, sequence, is_mandatory);
-          create_attach(attaches, 'task', new_task.rows[0].id);
-          actions.forEach(async ({ description, report_id, result, sequence, title }) => {
-            const new_action = await query.create_task_action(new_task.rows[0].id, title, description, sequence);
-            report_id && await query.create_report_result(report_id, new_step.rows[0].id, new_task.rows[0].id, new_action.rows[0].id, new Date().toUTCString(), result);
-          });
-        });
-      });
+      req.body.tools.forEach(
+        async ({ id, title }) =>
+          await query.create_guide_tool(req.body.id, id, title)
+      );
+      req.body.steps.forEach(
+        async ({
+          attaches,
+          description,
+          expected_time,
+          sequence,
+          tasks,
+          title,
+        }) => {
+          const new_step = await query.create_step(
+            req.body.id,
+            title,
+            description,
+            sequence,
+            expected_time
+          );
+          create_attach(attaches, 'step', new_step.rows[0].id);
+          tasks.forEach(
+            async ({
+              actions,
+              attaches,
+              description,
+              is_mandatory,
+              sequence,
+              title,
+              type,
+            }) => {
+              const new_task = await query.create_task(
+                new_step.rows[0].id,
+                type,
+                title,
+                description,
+                sequence,
+                is_mandatory
+              );
+              create_attach(attaches, 'task', new_task.rows[0].id);
+              actions.forEach(
+                async ({ description, report_id, result, sequence, title }) => {
+                  const new_action = await query.create_task_action(
+                    new_task.rows[0].id,
+                    title,
+                    description,
+                    sequence
+                  );
+                  report_id &&
+                    (await query.create_report_result(
+                      report_id,
+                      new_step.rows[0].id,
+                      new_task.rows[0].id,
+                      new_action.rows[0].id,
+                      new Date().toUTCString(),
+                      result
+                    ));
+                }
+              );
+            }
+          );
+        }
+      );
 
-      return res.status(200).send({ message: 'Guide successfully modified' });
+      return res.status(200).send({
+        message: 'Guide successfully modified',
+      });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -188,7 +309,9 @@ module.exports = app => {
 
     try {
       await query.delete_guide(id);
-      return res.status(200).send({ message: 'Guide successfully deleted' });
+      return res.status(200).send({
+        message: 'Guide successfully deleted',
+      });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -206,7 +329,11 @@ module.exports = app => {
   app.get('/api/attachable_guide', AUTHENTICATE, async (req, res) => {
     try {
       const { privacy_level, company_id, group_id } = req.query;
-      const attachable_guide = await query.get_attachable_guide(privacy_level, company_id, group_id);
+      const attachable_guide = await query.get_attachable_guide(
+        privacy_level,
+        company_id,
+        group_id
+      );
       return res.status(200).send(attachable_guide.rows);
     } catch (err) {
       return res.status(400).send(err);
@@ -224,10 +351,18 @@ module.exports = app => {
         total_count = await query.get_total_guides_search_count(search_query);
         guide = await query.search_all_guides(search_query);
       } else {
-        total_count = await query.get_guide_search_count(company_id, id, search_query);
+        total_count = await query.get_guide_search_count(
+          company_id,
+          id,
+          search_query
+        );
         guide = await query.search_guide(company_id, id, search_query);
       }
-      return res.status(200).send({ page: 0, results: guide.rows, total_count: total_count.rows[0].total_count });
+      return res.status(200).send({
+        page: 0,
+        results: guide.rows,
+        total_count: total_count.rows[0].total_count,
+      });
     } catch (err) {
       return res.status(400).send(err);
     }

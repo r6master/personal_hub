@@ -38,9 +38,14 @@ passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
       const user_data = {
         ...req.user,
         group_roles: group_roles.rows,
-        permissions: user_permissions.rows.map(({ feature_id }) => feature_id)
+        permissions: user_permissions.rows.map(({
+          feature_id
+        }) => feature_id)
       };
-      const { password, ...user_info } = user_data;
+      const {
+        password,
+        ...user_info
+      } = user_data;
       return done(null, user_info);
     }
   } catch (err) {
@@ -48,7 +53,9 @@ passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
   }
 }));
 
-passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
+passport.use(new LocalStrategy({
+  usernameField: 'email'
+}, async (email, password, done) => {
   try {
     // Find user by email from db
     const user = await query.get_user_by_value('email', email);

@@ -4,41 +4,55 @@ import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { Empty } from 'antd';
 import Loader from '../Loader';
-import { fetchGuideData, fetchGuideList, resetGuideData, searchGuide } from '../../actions';
+import {
+  fetchGuideData,
+  fetchGuideList,
+  resetGuideData,
+  searchGuide,
+} from '../../actions';
 
 const styles = { table: { marginBottom: '1em', boxShadow: 'none' } };
 const columns = [
   {
     title: 'TITLE',
     field: 'title',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 180 },
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 180,
+    },
   },
   {
     title: 'DESCRIPTION',
     field: 'description',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 180 },
-    searchable: false
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 180,
+    },
+    searchable: false,
   },
   {
     title: 'CREATOR',
     field: 'first_name',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 180 },
-    searchable: false
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 180,
+    },
+    searchable: false,
   },
   {
     title: 'TYPE',
     field: 'type',
-    searchable: false
-  }
+    searchable: false,
+  },
 ];
 const components = {
-  OverlayLoading: props => (
-    <Loader
-      {...props}
-      delay={500}
-      height='100%'
-    />
-  )
+  OverlayLoading: (props) => <Loader {...props} delay={500} height='100%' />,
 };
 
 class GuideTable extends Component {
@@ -57,23 +71,21 @@ class GuideTable extends Component {
       maxBodyHeight: '70vh',
       minBodyHeight: '70vh',
       pageSize: 10,
-      pageSizeOptions: [],
+      pageSizeOptions: [5, 10, 25],
       paginationType: 'normal',
       rowStyle: this.handleRowStyle,
       search: true,
       searchFieldAlignment: 'left',
-      showTitle: false
+      showTitle: false,
     };
-  }
-
-  componentDidMount() {
-    this.props.fetchGuideList(0);
   }
 
   componentDidUpdate(prevProps) {
     if (prevProps.length !== this.props.length) this.onRowSelect(null);
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) this.onRowSelect(null);
-    if (!prevProps.is_deleted && this.props.is_deleted) this.tableRef.current.onQueryChange();
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id)
+      this.onRowSelect(null);
+    if (!prevProps.is_deleted && this.props.is_deleted)
+      this.tableRef.current.onQueryChange();
   }
 
   onRowSelect(index) {
@@ -82,7 +94,9 @@ class GuideTable extends Component {
 
   handleRowClick(e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
-      if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/guide/view/${data.id}`);
+      if (this.props.canDblClick)
+        e.target.ondblclick = () =>
+          this.props.history.push(`/guide/view/${data.id}`);
       this.onRowSelect(data.tableData.id);
       this.props.onRowClick(data);
     }
@@ -90,21 +104,32 @@ class GuideTable extends Component {
 
   handleRowStyle(rowData) {
     return {
-      backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
-      borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
     };
   }
 
   async handleTableDataFetch(query) {
     let request;
     if (query.search) request = await this.props.searchGuide(query.search);
-    else request = await this.props.fetchGuideList(query.page);
+    else
+      request = await this.props.fetchGuideList({
+        page: query.page,
+        limit: query.pageSize,
+      });
     this.props.resetGuideData();
     this.setState({ selectedRow: null });
     return {
       data: request.payload.results,
       page: parseInt(request.payload.page),
-      totalCount: parseInt(request.payload.total_count)
+      limit: parseInt(request.payload.limit),
+      totalCount: parseInt(request.payload.total_count),
     };
   }
 
@@ -115,7 +140,14 @@ class GuideTable extends Component {
         components={components}
         data={this.handleTableDataFetch}
         isLoading={this.props.is_fetching}
-        localization={{ body: { emptyDataSourceMessage: !this.props.is_fetching && this.props.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
+        localization={{
+          body: {
+            emptyDataSourceMessage: !this.props.is_fetching &&
+              this.props.length === 0 && (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              ),
+          },
+        }}
         options={this.options}
         onRowClick={this.handleRowClick}
         style={styles.table}
@@ -130,8 +162,15 @@ function mapStateToProps({ filtered_company_id, guides }) {
     filtered_company_id,
     is_deleted: guides.is_deleted,
     is_fetching: guides.is_fetching,
-    length: guides.data.length
+    length: guides.data.length,
   };
-};
+}
 
-export default withRouter(connect(mapStateToProps, { fetchGuideData, fetchGuideList, resetGuideData, searchGuide })(GuideTable));
+export default withRouter(
+  connect(mapStateToProps, {
+    fetchGuideData,
+    fetchGuideList,
+    resetGuideData,
+    searchGuide,
+  })(GuideTable)
+);
