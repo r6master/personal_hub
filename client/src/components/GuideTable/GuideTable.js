@@ -81,11 +81,15 @@ class GuideTable extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.length !== this.props.length) this.onRowSelect(null);
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id)
+    if (prevProps.length !== this.props.length) {
       this.onRowSelect(null);
-    if (!prevProps.is_deleted && this.props.is_deleted)
+    }
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
+      this.onRowSelect(null);
+    }
+    if (!prevProps.is_deleted && this.props.is_deleted) {
       this.tableRef.current.onQueryChange();
+    }
   }
 
   onRowSelect(index) {
@@ -94,9 +98,10 @@ class GuideTable extends Component {
 
   handleRowClick(e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
-      if (this.props.canDblClick)
+      if (this.props.canDblClick) {
         e.target.ondblclick = () =>
           this.props.history.push(`/guide/view/${data.id}`);
+      }
       this.onRowSelect(data.tableData.id);
       this.props.onRowClick(data);
     }
@@ -117,12 +122,14 @@ class GuideTable extends Component {
 
   async handleTableDataFetch(query) {
     let request;
-    if (query.search) request = await this.props.searchGuide(query.search);
-    else
+    if (query.search) {
+      request = await this.props.searchGuide(query.search);
+    } else {
       request = await this.props.fetchGuideList({
         page: query.page,
         limit: query.pageSize,
       });
+    }
     this.props.resetGuideData();
     this.setState({ selectedRow: null });
     return {

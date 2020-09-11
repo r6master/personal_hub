@@ -8,84 +8,94 @@ const query = require('../query');
 const jwt_options = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
   secretOrKey: 'supersecretkey',
-  passReqToCallback: true
+  passReqToCallback: true,
 };
 
-passport.use(new JwtStrategy(jwt_options, async (req, payload, done) => {
-  try {
-    // Find user by email from db and get user's company & role
-    const user = await query.get_user_by_value('email', payload.email);
+passport.use(
+  new JwtStrategy(jwt_options, async (req, payload, done) => {
+    try {
+      // Find user by email from db and get user's company & role
+      const user = await query.get_user_by_value('email', payload.email);
 
-    // Send error if user is not found
-    if (user.rowCount === 0) {
-      const err = {
-        token: null,
-        iat: null,
-        message: 'Provided email is not found'
-      };
-      return done(err);
-    } else {
-      // Set req.user to user_data. Any routes that use passport.authenticate('jwt') middleware can now have access to req.user object
-      req.user = user.rows[0];
+      // Send error if user is not found
+      if (user.rowCount === 0) {
+        const err = {
+          token: null,
+          iat: null,
+          message: 'Provided email is not found',
+        };
+        return done(err);
+      } else {
+        // Set req.user to user_data. Any routes that use passport.authenticate('jwt') middleware can now have access to req.user object
+        req.user = user.rows[0];
 
-      let group_roles;
+        let group_roles;
 
-      if (req.user.is_system_admin) group_roles = await query.get_all_groups();
-      else if (req.user.is_company_admin) group_roles = await query.get_all_groups_by_company_id(req.user.company_id);
-      else group_roles = await query.get_user_group_and_role(req.user.id);
+        if (req.user.is_system_admin)
+          group_roles = await query.get_all_groups();
+        else if (req.user.is_company_admin)
+          group_roles = await query.get_all_groups_by_company_id(
+            req.user.company_id
+          );
+        else group_roles = await query.get_user_group_and_role(req.user.id);
 
-      const user_permissions = await query.get_permissions_by_user_id(req.user.id);
-      const user_data = {
-        ...req.user,
-        group_roles: group_roles.rows,
-        permissions: user_permissions.rows.map(({
-          feature_id
-        }) => feature_id)
-      };
-      const {
-        password,
-        ...user_info
-      } = user_data;
-      return done(null, user_info);
-    }
-  } catch (err) {
-    return done(err);
-  }
-}));
-
-passport.use(new LocalStrategy({
-  usernameField: 'email'
-}, async (email, password, done) => {
-  try {
-    // Find user by email from db
-    const user = await query.get_user_by_value('email', email);
-
-    // Send error if user is not found
-    if (user.rowCount === 0) {
-      const err = {
-        token: null,
-        iat: null,
-        message: 'Email is incorrect'
-      };
+        const user_permissions = await query.get_permissions_by_user_id(
+          req.user.id
+        );
+        const user_data = {
+          ...req.user,
+          group_roles: group_roles.rows,
+          permissions: user_permissions.rows.map(
+            ({ feature_id }) => feature_id
+          ),
+        };
+        const { password, ...user_info } = user_data;
+        return done(null, user_info);
+      }
+    } catch (err) {
       return done(err);
     }
+  })
+);
 
-    // Compare hashed password from DB to password provided by user
-    const match = await bcrypt.compare(password, user.rows[0].password);
+passport.use(
+  new LocalStrategy(
+    {
+      usernameField: 'email',
+    },
+    async (email, password, done) => {
+      try {
+        // Find user by email from db
+        const user = await query.get_user_by_value('email', email);
 
-    // If correct email & password is given, login user
-    if (match) {
-      return done(null, user);
+        // Send error if user is not found
+        if (user.rowCount === 0) {
+          const err = {
+            token: null,
+            iat: null,
+            message: 'Email is incorrect',
+          };
+          return done(err);
+        }
+
+        // Compare hashed password from DB to password provided by user
+        const match = await bcrypt.compare(password, user.rows[0].password);
+
+        // If correct email & password is given, login user
+        if (match) {
+          return done(null, user);
+        }
+
+        // Send error if password provided by user is incorrect
+        const err = {
+          token: null,
+          iat: null,
+          message: 'Password is incorrect',
+        };
+        return done(err);
+      } catch (err) {
+        return done(err);
+      }
     }
-
-    // Send error if password provided by user is incorrect
-    const err = {
-      token: null,
-      iat: null,
-      message: 'Password is incorrect'
-    };
-    return done(err);
-  } catch (err) {
-    return done(err);
-  }
-}));
+  )
+);

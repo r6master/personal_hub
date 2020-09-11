@@ -52,6 +52,8 @@ class ResourceTable extends Component {
     this.state = {
       attach: [],
       isSubmitting: false,
+      page: 0,
+      pageSize: 10,
       selectedRow: null,
       tab: 'model',
     };
@@ -64,6 +66,8 @@ class ResourceTable extends Component {
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.handlePageChange = this.handlePageChange.bind(this);
+    this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
     this.tableRef = React.createRef();
     this.columns = [
       {
@@ -96,7 +100,9 @@ class ResourceTable extends Component {
             }
           }
 
-          if (thumbnail_url) return <Avatar src={`/${thumbnail_url}`} />;
+          if (thumbnail_url) {
+            return <Avatar src={`/${thumbnail_url}`} />;
+          }
           return (
             <div style={styles.imageContainer}>
               <img alt='thumbnail' src='/icon/image.png' style={styles.image} />
@@ -148,7 +154,7 @@ class ResourceTable extends Component {
       headerStyle: styles.header,
       maxBodyHeight: this.props.height ? this.props.height : '60vh',
       minBodyHeight: this.props.height ? this.props.height : '60vh',
-      pageSize: 10,
+      pageSize: this.state.pageSize,
       pageSizeOptions: [5, 10, 25],
       paginationType: 'normal',
       rowStyle: this.handleRowStyle,
@@ -158,19 +164,25 @@ class ResourceTable extends Component {
     };
   }
 
-  componentDidMount() {
-    this.props.resetResourceData();
-  }
-
-  componentDidUpdate(prevProps, prevState) {
-    if (prevProps.length > 0 && this.props.length === 0) this.onRowSelect(null);
-    if (prevState.tab !== this.state.tab) this.tableRef.current.onQueryChange();
-    if (!prevProps.is_added && this.props.is_added)
+  async componentDidUpdate(prevProps, prevState) {
+    if (prevProps.length > 0 && this.props.length === 0) {
+      this.onRowSelect(null);
+    }
+    if (prevState.page !== this.state.page) {
       this.tableRef.current.onQueryChange();
-    if (!prevProps.is_deleted && this.props.is_deleted)
+    }
+    if (prevState.tab !== this.state.tab) {
       this.tableRef.current.onQueryChange();
-    if (!prevProps.is_updated && this.props.is_updated)
+    }
+    if (!prevProps.is_added && this.props.is_added) {
       this.tableRef.current.onQueryChange();
+    }
+    if (!prevProps.is_deleted && this.props.is_deleted) {
+      this.tableRef.current.onQueryChange();
+    }
+    if (!prevProps.is_updated && this.props.is_updated) {
+      this.tableRef.current.onQueryChange();
+    }
   }
 
   onRowSelect(index) {
@@ -178,10 +190,8 @@ class ResourceTable extends Component {
   }
 
   onTabChange(type) {
-    this.setState({ tab: type });
+    this.setState({ tab: type, page: 0 });
     this.onRowSelect(null);
-    this.props.resetResourceData();
-    this.props.fetchResourceList({ type, page: 0, limit: 10 });
   }
 
   onAttachChange(attach) {
@@ -285,21 +295,30 @@ class ResourceTable extends Component {
     }
   }
 
+  handlePageChange(value) {
+    this.setState({ page: value });
+  }
+
+  handleRowsPerPageChange(value) {
+    this.setState({ pageSize: value });
+  }
+
   handleImageError(e) {
     e.target.onerror = null;
     e.target.src = '/icon/image.png';
   }
 
-  async handleTableDataFetch(query) {
+  async handleTableDataFetch({ search }) {
     let request;
-    if (query.search)
-      request = await this.props.searchResource(this.state.tab, query.search);
-    else
+    if (search) {
+      request = await this.props.searchResource(this.state.tab, search);
+    } else {
       request = await this.props.fetchResourceList({
         type: this.state.tab,
-        page: query.page,
-        limit: query.pageSize,
+        page: this.state.page,
+        limit: this.state.pageSize,
       });
+    }
     this.props.resetResourceData();
     this.setState({ selectedRow: null });
     return {
@@ -342,6 +361,8 @@ class ResourceTable extends Component {
               toolbar: { searchPlaceholder: `Search ${this.state.tab}` },
             }}
             options={this.options}
+            onChangePage={(value) => this.handlePageChange(value)}
+            onChangeRowsPerPage={(value) => this.handleRowsPerPageChange(value)}
             onRowClick={this.handleRowClick}
             style={styles.table}
             tableRef={this.tableRef}
