@@ -28,6 +28,7 @@ require('./server/routes/company_invitation')(app);
 require('./server/routes/company_module')(app);
 require('./server/routes/company_role')(app);
 require('./server/routes/custom_scenario_auth')(app);
+require('./server/routes/discourse_sso')(app);
 require('./server/routes/email_verification')(app);
 require('./server/routes/files')(app);
 require('./server/routes/group_level')(app);

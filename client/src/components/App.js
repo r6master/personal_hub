@@ -10,6 +10,7 @@ import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
 const Analytics = lazy(() => import('./Analytics'));
 const CompanyList = lazy(() => import('./CompanyList'));
+const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
 const DomainList = lazy(() => import('./DomainList'));
 const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupList = lazy(() => import('./GroupList'));
@@ -35,14 +36,17 @@ const style = { height: '100vh' };
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
-    await this.props.fetchCompanyModules(this.props.current_user.data.company_id);
-  };
+    await this.props.fetchCompanyModules(
+      this.props.current_user.data.company_id
+    );
+  }
 
   render() {
     return (
       <BrowserRouter>
         <Layout style={style}>
-          {this.props.current_user.data && this.props.current_user.data.is_email_auth && <Sidebar />}
+          {this.props.current_user.data &&
+            this.props.current_user.data.is_email_auth && <Sidebar />}
           <AppLayout>
             <Suspense fallback={<Loader height='90vh' delay={500} />}>
               <Switch>
@@ -51,10 +55,15 @@ class App extends Component {
                   path='/'
                   render={() => {
                     if (this.props.current_user.data) {
-                      if (!this.props.selected_module) return <Redirect to='/guide/list' />;
-                      if (this.props.selected_module === 'analytics') return <Redirect to='/analytics/summary' />;
-                      if (this.props.selected_module === 'profile') return <Redirect to='/profile/info' />;
-                      return <Redirect to={`/${this.props.selected_module}/list`} />;
+                      if (!this.props.selected_module)
+                        return <Redirect to='/guide/list' />;
+                      if (this.props.selected_module === 'analytics')
+                        return <Redirect to='/analytics/summary' />;
+                      if (this.props.selected_module === 'profile')
+                        return <Redirect to='/profile/info' />;
+                      return (
+                        <Redirect to={`/${this.props.selected_module}/list`} />
+                      );
                     } else {
                       return <LandingPage />;
                     }
@@ -67,22 +76,27 @@ class App extends Component {
                 <Route
                   exact
                   path='/company/domain'
-                  render={props => <DomainList {...props} />}
+                  render={(props) => <DomainList {...props} />}
                 />
                 <Route
                   exact
                   path='/company/list'
-                  render={props => <CompanyList {...props} />}
+                  render={(props) => <CompanyList {...props} />}
                 />
                 <Route
                   exact
                   path='/company/module'
-                  render={props => <ModuleList {...props} />}
+                  render={(props) => <ModuleList {...props} />}
                 />
                 <Route
                   exact
                   path='/company/permission'
-                  render={props => <PermissionList {...props} />}
+                  render={(props) => <PermissionList {...props} />}
+                />
+                <Route
+                  exact
+                  path='/discourse/sso'
+                  render={(props) => <DiscourseSSO {...props} />}
                 />
                 <PrivateRouteWithModule
                   path='/guide/create'
@@ -99,27 +113,27 @@ class App extends Component {
                 <Route
                   exact
                   path='/group/info'
-                  render={props => <GroupInfo {...props} />}
+                  render={(props) => <GroupInfo {...props} />}
                 />
                 <Route
                   exact
                   path='/group/list'
-                  render={props => <GroupList {...props} />}
+                  render={(props) => <GroupList {...props} />}
                 />
                 <Route
                   exact
                   path='/group/status'
-                  render={props => <GroupStatus {...props} />}
+                  render={(props) => <GroupStatus {...props} />}
                 />
                 <Route
                   exact
                   path='/profile/info'
-                  render={props => <Profile {...props} />}
+                  render={(props) => <Profile {...props} />}
                 />
                 <Route
                   exact
                   path='/profile/security'
-                  render={props => <ProfileSecurity {...props} />}
+                  render={(props) => <ProfileSecurity {...props} />}
                 />
                 <PrivateRouteWithModule
                   path='/report/list'
@@ -136,27 +150,27 @@ class App extends Component {
                 <Route
                   exact
                   path='/no_auth_email'
-                  render={props => <NoAuthEmail {...props} />}
+                  render={(props) => <NoAuthEmail {...props} />}
                 />
                 <Route
                   exact
                   path='/user/assign'
-                  render={props => <UserAssign {...props} />}
+                  render={(props) => <UserAssign {...props} />}
                 />
                 <Route
                   exact
                   path='/user/list'
-                  render={props => <UserList {...props} />}
+                  render={(props) => <UserList {...props} />}
                 />
                 <Route
                   exact
                   path='/user/:id'
-                  render={props => <UserDetail {...props} />}
+                  render={(props) => <UserDetail {...props} />}
                 />
                 <Route
                   exact
                   path='*'
-                  render={props => (
+                  render={(props) => (
                     <Result
                       {...props}
                       status='error'
@@ -177,8 +191,11 @@ class App extends Component {
 function mapStateToProps({ current_user, selected_module }) {
   return {
     current_user,
-    selected_module
+    selected_module,
   };
-};
+}
 
-export default connect(mapStateToProps, { fetchCurrentUserData, fetchCompanyModules })(App);
+export default connect(mapStateToProps, {
+  fetchCurrentUserData,
+  fetchCompanyModules,
+})(App);
