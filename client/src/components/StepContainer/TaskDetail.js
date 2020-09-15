@@ -1,6 +1,16 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, Checkbox, Form, Icon, Input, Radio, Row, Tooltip } from 'antd';
+import {
+  Button,
+  Card,
+  Checkbox,
+  Form,
+  Icon,
+  Input,
+  Radio,
+  Row,
+  Tooltip,
+} from 'antd';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -17,7 +27,7 @@ import {
   deleteTaskAttach,
   deleteTask,
   selectTask,
-  selectToolbar
+  selectToolbar,
 } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -29,9 +39,11 @@ class TaskDetail extends Component {
     this.state = {
       previewModalVisible: false,
       previewType: null,
-      previewUrl: null
+      previewUrl: null,
     };
-    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(this);
+    this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(
+      this
+    );
     this.onSetPreviewType = this.onSetPreviewType.bind(this);
     this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
     this.handleDetailClick = this.handleDetailClick.bind(this);
@@ -49,7 +61,11 @@ class TaskDetail extends Component {
   }
 
   onScrollToTask() {
-    if (this.taskRef.current && this.props.selected_toolbar === `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`) {
+    if (
+      this.taskRef.current &&
+      this.props.selected_toolbar ===
+        `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
+    ) {
       this.taskRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }
@@ -73,16 +89,32 @@ class TaskDetail extends Component {
 
   handleDetailClick(e) {
     e.stopPropagation();
-    this.props.selectTask(this.props.stepSequence, this.props.taskSequence, this.props.taskIndex);
-    this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`);
+    this.props.selectTask(
+      this.props.stepSequence,
+      this.props.taskSequence,
+      this.props.taskIndex
+    );
+    this.props.selectToolbar(
+      `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
+    );
   }
 
   handleInputChange(e) {
-    this.props.changeTaskInput(e.target.name, e.target.value, this.props.taskSequence, this.props.stepSequence);
+    this.props.changeTaskInput(
+      e.target.name,
+      e.target.value,
+      this.props.taskSequence,
+      this.props.stepSequence
+    );
   }
 
   handleMandatoryChange() {
-    this.props.changeTaskInput('is_mandatory', false, this.props.taskSequence, this.props.stepSequence);
+    this.props.changeTaskInput(
+      'is_mandatory',
+      false,
+      this.props.taskSequence,
+      this.props.stepSequence
+    );
   }
 
   renderAttaches(data) {
@@ -98,7 +130,13 @@ class TaskDetail extends Component {
           <Icon
             className={styles.AttachRemoveIcon}
             type='close'
-            onClick={() => this.props.deleteTaskAttach(uid, this.props.taskSequence, this.props.stepSequence)}
+            onClick={() =>
+              this.props.deleteTaskAttach(
+                uid,
+                this.props.taskSequence,
+                this.props.stepSequence
+              )
+            }
           />
         )}
       </Attach>
@@ -125,11 +163,7 @@ class TaskDetail extends Component {
   renderRadioActionItem() {
     return this.props.actions.map(({ result, sequence, title }, index) => (
       <div className={styles.RadioContainer} key={sequence}>
-        <Radio
-          disabled
-          checked={result === 'true'}
-          value={result}
-        />
+        <Radio disabled checked={result === 'true'} value={result} />
         <ActionItem
           actionIndex={index}
           actionSequence={sequence}
@@ -174,10 +208,34 @@ class TaskDetail extends Component {
         <div>
           <FileUploader
             className='task-attachments'
-            onLocalAttach={({ file }) => this.props.addTaskAttach(file, this.props.taskSequence, this.props.stepSequence)}
-            onServerAttach={file => this.props.addTaskAttachFromServer(file, this.props.taskSequence, this.props.stepSequence)}
-            onGuideAttach={guide => this.props.addGuideToTask(guide, this.props.taskSequence, this.props.stepSequence)}
-            onRemove={file => this.props.deleteTaskAttach(file.uid, this.props.taskSequence, this.props.stepSequence)}
+            onLocalAttach={({ file }) =>
+              this.props.addTaskAttach(
+                file,
+                this.props.taskSequence,
+                this.props.stepSequence
+              )
+            }
+            onServerAttach={(file) =>
+              this.props.addTaskAttachFromServer(
+                file,
+                this.props.taskSequence,
+                this.props.stepSequence
+              )
+            }
+            onGuideAttach={(guide) =>
+              this.props.addGuideToTask(
+                guide,
+                this.props.taskSequence,
+                this.props.stepSequence
+              )
+            }
+            onRemove={(file) =>
+              this.props.deleteTaskAttach(
+                file.uid,
+                this.props.taskSequence,
+                this.props.stepSequence
+              )
+            }
           />
           {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
             <Button
@@ -188,8 +246,16 @@ class TaskDetail extends Component {
               size='small'
               type='danger'
               onClick={() => {
-                this.props.changeTaskInput('has_attachments', false, this.props.taskSequence, this.props.stepSequence);
-                this.props.deleteAllTaskAttach(this.props.taskSequence, this.props.stepSequence);
+                this.props.changeTaskInput(
+                  'has_attachments',
+                  false,
+                  this.props.taskSequence,
+                  this.props.stepSequence
+                );
+                this.props.deleteAllTaskAttach(
+                  this.props.taskSequence,
+                  this.props.stepSequence
+                );
               }}
             />
           )}
@@ -207,11 +273,22 @@ class TaskDetail extends Component {
         description: 'Add Task',
         disabled: false,
         url: '/icon/plus.png',
-        onClick: async e => {
+        onClick: async (e) => {
           e.stopPropagation();
-          await this.props.addTask(this.props.stepSequence, this.props.taskSequence);
-          await this.props.selectTask(this.props.stepSequence, this.props.taskSequence + 1, this.props.taskIndex + 1);
-          await this.props.selectToolbar(`detail-step-${this.props.stepSequence}-task-${this.props.taskSequence + 1}`);
+          await this.props.addTask(
+            this.props.stepSequence,
+            this.props.taskSequence
+          );
+          await this.props.selectTask(
+            this.props.stepSequence,
+            this.props.taskSequence + 1,
+            this.props.taskIndex + 1
+          );
+          await this.props.selectToolbar(
+            `detail-step-${this.props.stepSequence}-task-${
+              this.props.taskSequence + 1
+            }`
+          );
           this.onScrollToNewTask();
         },
       },
@@ -219,9 +296,12 @@ class TaskDetail extends Component {
         description: 'Remove Task',
         disabled: false,
         url: '/icon/minus.png',
-        onClick: async e => {
+        onClick: async (e) => {
           e.stopPropagation();
-          await this.props.deleteTask(this.props.stepSequence, this.props.taskIndex);
+          await this.props.deleteTask(
+            this.props.stepSequence,
+            this.props.taskIndex
+          );
           await this.props.selectTask(this.props.stepSequence, '', '');
           await this.props.selectToolbar('');
         },
@@ -230,78 +310,161 @@ class TaskDetail extends Component {
         description: 'Mandatory Task',
         disabled: this.props.isMandatory,
         url: '/icon/flag.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.changeTaskInput('is_mandatory', true, this.props.taskSequence, this.props.stepSequence);
+          this.props.changeTaskInput(
+            'is_mandatory',
+            true,
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
       {
         description: 'Add Attachment',
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         url: '/icon/paper-clip.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.changeTaskInput('has_attachments', true, this.props.taskSequence, this.props.stepSequence);
+          this.props.changeTaskInput(
+            'has_attachments',
+            true,
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
       {
         description: 'Add Radio',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/radio.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.changeTaskInput('type', 'RADIO', this.props.taskSequence, this.props.stepSequence);
+          this.props.addAction(
+            this.props.stepSequence,
+            this.props.taskSequence,
+            0
+          );
+          this.props.changeTaskInput(
+            'type',
+            'RADIO',
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
       {
         description: 'Add Checkbox',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/checkbox.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.changeTaskInput('type', 'CHECK', this.props.taskSequence, this.props.stepSequence);
+          this.props.addAction(
+            this.props.stepSequence,
+            this.props.taskSequence,
+            0
+          );
+          this.props.changeTaskInput(
+            'type',
+            'CHECK',
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
       {
         description: 'Add Text',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/text.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.changeTaskInput('type', 'TEXT', this.props.taskSequence, this.props.stepSequence);
+          this.props.addAction(
+            this.props.stepSequence,
+            this.props.taskSequence,
+            0
+          );
+          this.props.changeTaskInput(
+            'type',
+            'TEXT',
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
+        },
+      },
+      {
+        description: 'Add Number',
+        disabled: this.props.taskType !== 'NONE',
+        url: '/icon/number.png',
+        onClick: (e) => {
+          e.stopPropagation();
+          this.props.addAction(
+            this.props.stepSequence,
+            this.props.taskSequence,
+            0
+          );
+          this.props.changeTaskInput(
+            'type',
+            'NUMBER',
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
       {
         description: 'Add Photo',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/photo.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.changeTaskInput('type', 'PHOTO', this.props.taskSequence, this.props.stepSequence);
+          this.props.addAction(
+            this.props.stepSequence,
+            this.props.taskSequence,
+            0
+          );
+          this.props.changeTaskInput(
+            'type',
+            'PHOTO',
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
       {
         description: 'Add Video',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/video.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.changeTaskInput('type', 'VIDEO', this.props.taskSequence, this.props.stepSequence);
+          this.props.addAction(
+            this.props.stepSequence,
+            this.props.taskSequence,
+            0
+          );
+          this.props.changeTaskInput(
+            'type',
+            'VIDEO',
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
       {
         description: 'Add Barcode',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/barcode.png',
-        onClick: e => {
+        onClick: (e) => {
           e.stopPropagation();
-          this.props.addAction(this.props.stepSequence, this.props.taskSequence, 0);
-          this.props.changeTaskInput('type', 'BARCODE', this.props.taskSequence, this.props.stepSequence);
+          this.props.addAction(
+            this.props.stepSequence,
+            this.props.taskSequence,
+            0
+          );
+          this.props.changeTaskInput(
+            'type',
+            'BARCODE',
+            this.props.taskSequence,
+            this.props.stepSequence
+          );
         },
       },
     ];
@@ -312,14 +475,20 @@ class TaskDetail extends Component {
     return (
       <div ref={this.taskRef}>
         <Card
-          id={this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
-            ? 'active-task-detail'
-            : null}
+          id={
+            this.props.stepSequence === this.props.selected_task.stepSequence &&
+            this.props.taskSequence === this.props.selected_task.taskSequence
+              ? 'active-task-detail'
+              : null
+          }
           className={`
           ${styles.FadeIn} 
-          ${this.props.stepSequence === this.props.selected_task.stepSequence && this.props.taskSequence === this.props.selected_task.taskSequence
+          ${
+            this.props.stepSequence === this.props.selected_task.stepSequence &&
+            this.props.taskSequence === this.props.selected_task.taskSequence
               ? styles.ActiveTaskDetail
-              : ''}
+              : ''
+          }
           `}
           onClick={this.handleDetailClick}
         >
@@ -327,7 +496,9 @@ class TaskDetail extends Component {
           <Form.Item label='Title' required>
             <Input
               className={styles.Input}
-              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+              disabled={
+                this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+              }
               name='title'
               onChange={this.handleInputChange}
               value={this.props.title}
@@ -337,19 +508,23 @@ class TaskDetail extends Component {
             <TextArea
               autoSize
               className={styles.Input}
-              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+              disabled={
+                this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+              }
               name='description'
               onChange={this.handleInputChange}
               value={this.props.description}
             />
           </Form.Item>
-          {(this.props.hasAttachments || this.props.attaches.length > 0) && this.renderUpload()}
+          {(this.props.hasAttachments || this.props.attaches.length > 0) &&
+            this.renderUpload()}
           {this.props.isMandatory && (
             <Form.Item className={styles.UploadForm} label='Mandatory'>
               <Tooltip title='This task is mandatory'>
                 <img src='/icon/flag.png' alt='flag' width={24} />
               </Tooltip>
-              {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
+              {(this.props.guide_mode === 'CREATE' ||
+                this.props.is_modifying) && (
                 <Button
                   ghost
                   className={styles.CancelBtn}
@@ -364,13 +539,18 @@ class TaskDetail extends Component {
           )}
           {this.props.actions.length > 0 && (
             <Form.Item className={styles.UploadForm} label='Actions'>
-              {this.props.taskType === 'RADIO' ? this.renderRadioActionItem() : this.props.taskType === 'CHECK' ? this.renderCheckActionItem() : this.renderActionItem()}
+              {this.props.taskType === 'RADIO'
+                ? this.renderRadioActionItem()
+                : this.props.taskType === 'CHECK'
+                ? this.renderCheckActionItem()
+                : this.renderActionItem()}
             </Form.Item>
           )}
         </Card>
-        {(this.props.selected_toolbar === `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}`
-          && (this.props.guide_mode === 'CREATE' || this.props.is_modifying))
-          && this.renderToolbar()}
+        {this.props.selected_toolbar ===
+          `detail-step-${this.props.stepSequence}-task-${this.props.taskSequence}` &&
+          (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
+          this.renderToolbar()}
         <AttachModal
           handleOnCancel={() => this.onSetPreviewModalVisibility(false)}
           isVisible={this.state.previewModalVisible}
@@ -382,28 +562,30 @@ class TaskDetail extends Component {
   }
 }
 
-function mapStateToProps({ guide_mode, is_modifying, selected_task, selected_toolbar }) {
+function mapStateToProps({
+  guide_mode,
+  is_modifying,
+  selected_task,
+  selected_toolbar,
+}) {
   return {
     guide_mode,
     is_modifying,
     selected_task,
-    selected_toolbar
+    selected_toolbar,
   };
-};
+}
 
-export default connect(
-  mapStateToProps,
-  {
-    addAction,
-    addTask,
-    addTaskAttach,
-    addTaskAttachFromServer,
-    addGuideToTask,
-    changeTaskInput,
-    deleteAllTaskAttach,
-    deleteTaskAttach,
-    deleteTask,
-    selectTask,
-    selectToolbar
-  }
-)(TaskDetail);
+export default connect(mapStateToProps, {
+  addAction,
+  addTask,
+  addTaskAttach,
+  addTaskAttachFromServer,
+  addGuideToTask,
+  changeTaskInput,
+  deleteAllTaskAttach,
+  deleteTaskAttach,
+  deleteTask,
+  selectTask,
+  selectToolbar,
+})(TaskDetail);

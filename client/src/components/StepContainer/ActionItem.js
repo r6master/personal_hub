@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input } from 'antd';
+import { Button, Input, InputNumber } from 'antd';
 import { addAction, changeActionInput, deleteAction } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -8,20 +8,43 @@ class ActionItem extends Component {
   constructor(props) {
     super(props);
     this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleInputNumberChange = this.handleInputNumberChange.bind(this);
     this.handleActionAdd = this.handleActionAdd.bind(this);
     this.handleActionDelete = this.handleActionDelete.bind(this);
   }
 
   handleInputChange(e) {
-    this.props.changeActionInput(e.target.value, this.props.actionSequence, this.props.taskSequence, this.props.stepSequence);
+    this.props.changeActionInput(
+      e.target.value,
+      this.props.actionSequence,
+      this.props.taskSequence,
+      this.props.stepSequence
+    );
+  }
+
+  handleInputNumberChange(value) {
+    this.props.changeActionInput(
+      value,
+      this.props.actionSequence,
+      this.props.taskSequence,
+      this.props.stepSequence
+    );
   }
 
   handleActionAdd() {
-    this.props.addAction(this.props.stepSequence, this.props.taskSequence, this.props.actionSequence);
+    this.props.addAction(
+      this.props.stepSequence,
+      this.props.taskSequence,
+      this.props.actionSequence
+    );
   }
 
   handleActionDelete() {
-    this.props.deleteAction(this.props.stepSequence, this.props.taskSequence, this.props.actionIndex);
+    this.props.deleteAction(
+      this.props.stepSequence,
+      this.props.taskSequence,
+      this.props.actionIndex
+    );
   }
 
   renderActionBtn() {
@@ -38,17 +61,42 @@ class ActionItem extends Component {
     );
   }
 
+  renderActionInput() {
+    if (this.props.taskType === 'NUMBER') {
+      return (
+        <InputNumber
+          disabled={
+            this.props.guide_mode !== 'CREATE' &&
+            (this.props.isReport || !this.props.is_modifying)
+          }
+          min={0}
+          onChange={this.handleInputNumberChange}
+          defaultValue={0}
+          value={this.props.title || this.props.result}
+        />
+      );
+    }
+
+    return (
+      <Input
+        disabled={
+          this.props.guide_mode !== 'CREATE' &&
+          (this.props.isReport || !this.props.is_modifying)
+        }
+        onChange={this.handleInputChange}
+        placeholder='title'
+        value={this.props.title || this.props.result}
+      />
+    );
+  }
+
   render() {
     return (
       <div className={styles.ActionContainer}>
         {this.renderActionBtn()}
-        <Input
-          disabled={this.props.guide_mode !== 'CREATE' && (this.props.isReport || !this.props.is_modifying)}
-          onChange={this.handleInputChange}
-          placeholder='title'
-          value={this.props.title || this.props.result}
-        />
-        {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
+        {this.renderActionInput()}
+        {(this.props.guide_mode === 'CREATE' ||
+          (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
           <div className={styles.ActionBtns}>
             {this.props.multiple && (
               <Button
@@ -79,8 +127,12 @@ class ActionItem extends Component {
 function mapStateToProps({ guide_mode, is_modifying }) {
   return {
     guide_mode,
-    is_modifying
+    is_modifying,
   };
 }
 
-export default connect(mapStateToProps, { addAction, changeActionInput, deleteAction })(ActionItem);
+export default connect(mapStateToProps, {
+  addAction,
+  changeActionInput,
+  deleteAction,
+})(ActionItem);
