@@ -39,6 +39,7 @@ const TABPANE = [
   { tab: 'Model', key: 'model' },
   { tab: 'Video', key: 'video' },
   { tab: 'Image', key: 'image' },
+  { tab: 'Audio', key: 'audio' },
   { tab: 'PDF', key: 'pdf' },
   { tab: 'Etc', key: 'etc' },
 ];
@@ -103,9 +104,14 @@ class ResourceTable extends Component {
           if (thumbnail_url) {
             return <Avatar src={`/${thumbnail_url}`} />;
           }
+
           return (
             <div style={styles.imageContainer}>
-              <img alt='thumbnail' src='/icon/image.png' style={styles.image} />
+              <img
+                alt='thumbnail'
+                src={`/icon/${type}.png`}
+                style={styles.image}
+              />
             </div>
           );
         },
