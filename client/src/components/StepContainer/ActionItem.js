@@ -69,6 +69,7 @@ class ActionItem extends Component {
             this.props.guide_mode !== 'CREATE' &&
             (this.props.isReport || !this.props.is_modifying)
           }
+          placeholder='number'
           min={0}
           onChange={this.handleInputNumberChange}
           defaultValue={0}
