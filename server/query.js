@@ -712,27 +712,20 @@ const query = {
   get_assigned_guides_list: (user_id) =>
     pool.query(
       `
-    SELECT 
-    GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
-    GH.version, GH.time_updated
-    FROM guide AS GD
-    JOIN company AS CP
-      ON GD.company_id = CP.id
-    JOIN users AS US
-      ON GD.creator_id = US.id
-    LEFT OUTER JOIN guide_history AS GH
-      ON GD.id = GH.guide_id
-    LEFT OUTER JOIN guide_history AS GH2
-      ON GD.id = GH2.guide_id
-      AND GH.time_updated < GH2.time_updated
-    WHERE GD.id in (
-        SELECT guide_id
-        FROM guide_assign
-        WHERE receiver_id = $1
-      )
-      AND GH2.id IS NULL
-    ORDER BY GD.id
-  `,
+      SELECT 
+      GA.guide_id, 
+      max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, max(US.first_name) AS first_name, max(US.last_name) AS last_name, max(GA.time_assign) AS time_assign, bool_or(GD.is_multiple_report) AS is_multiple_report, count(RP.id) AS count_report, max(RP.time_finish) AS time_last_report
+      FROM guide_assign AS GA
+      JOIN guide AS GD
+        ON GA.guide_id = GD.id
+      JOIN users AS US
+        ON GD.creator_id = US.id
+      LEFT OUTER JOIN report AS RP
+        ON GA.guide_id = RP.guide_id AND GA.receiver_id = RP.creator_id
+      WHERE GA.receiver_id = $1
+      GROUP BY GA.guide_id
+      ORDER BY GA.guide_id
+    `,
       [user_id]
     ),
   get_guide_detail: (guide_id, user_id) =>
