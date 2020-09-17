@@ -468,7 +468,11 @@ class TaskDetail extends Component {
         },
       },
     ];
-    return <Toolbar tools={tools} />;
+    return (
+      <Toolbar
+        tools={this.props.guide_type === 'GUIDE' ? tools : tools.slice(0, 4)}
+      />
+    );
   }
 
   render() {
@@ -563,6 +567,7 @@ class TaskDetail extends Component {
 }
 
 function mapStateToProps({
+  guide,
   guide_mode,
   is_modifying,
   selected_task,
@@ -573,6 +578,7 @@ function mapStateToProps({
     is_modifying,
     selected_task,
     selected_toolbar,
+    guide_type: guide.data.type,
   };
 }
 

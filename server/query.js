@@ -411,20 +411,18 @@ const query = {
     description,
     creator_id,
     time_created,
-    is_assignable,
     company_id,
     privacy_level,
     thumbnail_url,
   }) =>
     pool.query(
-      'INSERT INTO guide (type, title, description, creator_id, time_created, is_assignable, company_id, privacy_level, thumbnail_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *',
+      'INSERT INTO guide (type, title, description, creator_id, time_created, company_id, privacy_level, thumbnail_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *',
       [
         type,
         title,
         description,
         creator_id,
         time_created,
-        is_assignable,
         company_id,
         privacy_level,
         thumbnail_url,
@@ -523,21 +521,19 @@ const query = {
     description,
     creator_id,
     time_created,
-    is_assignable,
     company_id,
     privacy_level,
     thumbnail_url,
     id,
   }) =>
     pool.query(
-      'UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, time_created = $5, is_assignable = $6, company_id = $7, privacy_level = $8, thumbnail_url = $9 WHERE id = $10',
+      'UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, time_created = $5, company_id = $6, privacy_level = $7, thumbnail_url = $8 WHERE id = $9',
       [
         type,
         title,
         description,
         creator_id,
         time_created,
-        is_assignable,
         company_id,
         privacy_level,
         thumbnail_url,
@@ -743,7 +739,7 @@ const query = {
     pool.query(
       `
     SELECT
-    GD.id, GD.type, GD.title, GD.description, GD.is_assignable, GD.time_created, GD.privacy_level, GD.company_id,
+    GD.id, GD.type, GD.title, GD.description, GD.time_created, GD.privacy_level, GD.company_id,
     US.first_name, US.last_name, US.id AS creator_id,
     GH.version, GH.time_updated,
     CASE WHEN GA.id IS NOT NULL THEN true ELSE false END AS is_assigned_me,

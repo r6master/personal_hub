@@ -4,7 +4,15 @@ import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
 import { Button, Form, Menu, Result, notification } from 'antd';
-import { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, setGuideMode, sortSteps } from '../../actions';
+import {
+  resetGuideData,
+  resetGuideGroup,
+  selectStep,
+  selectTask,
+  selectToolbar,
+  setGuideMode,
+  sortSteps,
+} from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import GuideSummary from '../GuideSummary';
@@ -18,7 +26,7 @@ class GuideCreate extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      selectedMenu: 'summary'
+      selectedMenu: 'summary',
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onSortEnd = this.onSortEnd.bind(this);
@@ -48,7 +56,7 @@ class GuideCreate extends Component {
       title,
       tools,
       type,
-      warning: { attaches: warning_attach, description: warning_description }
+      warning: { attaches: warning_attach, description: warning_description },
     } = this.props.guide.data;
 
     if (!title) {
@@ -56,12 +64,20 @@ class GuideCreate extends Component {
       return notification.warning({ message: 'Guide title cannot be empty' });
     }
 
-    const empty = steps.filter(({ title }) => !title).map(({ sequence, tasks }) => ({
-      sequence,
-      taskSequence: tasks.filter(({ title }) => !title).map(({ sequence }) => sequence)
-    }));
+    const empty = steps
+      .filter(({ title }) => !title)
+      .map(({ sequence, tasks }) => ({
+        sequence,
+        taskSequence: tasks
+          .filter(({ title }) => !title)
+          .map(({ sequence }) => sequence),
+      }));
 
-    if (steps.some(({ title, tasks }) => !title || tasks.some(({ title }) => !title))) {
+    if (
+      steps.some(
+        ({ title, tasks }) => !title || tasks.some(({ title }) => !title)
+      )
+    ) {
       this.setState({ isSubmitting: false });
       return notification.warning({
         message: 'Guide Create Warning',
@@ -71,11 +87,16 @@ class GuideCreate extends Component {
             {empty.map(({ sequence, taskSequence }) => (
               <div key={sequence}>
                 <p>Step {sequence}</p>
-                {taskSequence.length > 0 && taskSequence.map(taskSequence => <p key={taskSequence}>Step {sequence} Task {taskSequence}</p>)}
+                {taskSequence.length > 0 &&
+                  taskSequence.map((taskSequence) => (
+                    <p key={taskSequence}>
+                      Step {sequence} Task {taskSequence}
+                    </p>
+                  ))}
               </div>
             ))}
           </div>
-        )
+        ),
       });
     }
 
@@ -87,79 +108,106 @@ class GuideCreate extends Component {
       tools,
       type,
       warning_description,
-      attaches: await Promise.all(attaches.map(async attach => attach.originFileObj
-        ? {
-          company_id,
-          description: '',
-          is_new_local_attach: true,
-          privacy_level: 2,
-          time_updated: new Date().toUTCString(),
-          title: attach.title,
-          type: attach.type,
-          updator_id: id,
-          url: await getBase64Async(attach.originFileObj)
-        }
-        : attach)),
-      creator_id: id,
-      is_assignable: false,
-      steps: await Promise.all(steps.map(async step => ({
-        ...step,
-        attaches: await Promise.all(step.attaches.map(async attach => attach.originFileObj
-          ? {
-            company_id,
-            description: '',
-            is_new_local_attach: true,
-            privacy_level: 2,
-            time_updated: new Date().toUTCString(),
-            title: attach.title,
-            type: attach.type,
-            updator_id: id,
-            url: await getBase64Async(attach.originFileObj)
-          }
-          : attach)),
-        tasks: await Promise.all(step.tasks.map(async task => ({
-          ...task,
-          attaches: await Promise.all(task.attaches.map(async attach => attach.originFileObj
+      attaches: await Promise.all(
+        attaches.map(async (attach) =>
+          attach.originFileObj
             ? {
-              company_id,
-              description: '',
-              is_new_local_attach: true,
-              privacy_level: 2,
-              time_updated: new Date().toUTCString(),
-              title: attach.title,
-              type: attach.type,
-              updator_id: id,
-              url: await getBase64Async(attach.originFileObj)
-            }
-            : attach))
-        })))
-      }))),
+                company_id,
+                description: '',
+                is_new_local_attach: true,
+                privacy_level: 2,
+                time_updated: new Date().toUTCString(),
+                title: attach.title,
+                type: attach.type,
+                updator_id: id,
+                url: await getBase64Async(attach.originFileObj),
+              }
+            : attach
+        )
+      ),
+      creator_id: id,
+      steps: await Promise.all(
+        steps.map(async (step) => ({
+          ...step,
+          attaches: await Promise.all(
+            step.attaches.map(async (attach) =>
+              attach.originFileObj
+                ? {
+                    company_id,
+                    description: '',
+                    is_new_local_attach: true,
+                    privacy_level: 2,
+                    time_updated: new Date().toUTCString(),
+                    title: attach.title,
+                    type: attach.type,
+                    updator_id: id,
+                    url: await getBase64Async(attach.originFileObj),
+                  }
+                : attach
+            )
+          ),
+          tasks: await Promise.all(
+            step.tasks.map(async (task) => ({
+              ...task,
+              attaches: await Promise.all(
+                task.attaches.map(async (attach) =>
+                  attach.originFileObj
+                    ? {
+                        company_id,
+                        description: '',
+                        is_new_local_attach: true,
+                        privacy_level: 2,
+                        time_updated: new Date().toUTCString(),
+                        title: attach.title,
+                        type: attach.type,
+                        updator_id: id,
+                        url: await getBase64Async(attach.originFileObj),
+                      }
+                    : attach
+                )
+              ),
+            }))
+          ),
+        }))
+      ),
       time_created: new Date().toUTCString(),
-      warning_attach: await Promise.all(warning_attach.map(async attach => attach.originFileObj
-        ? {
-          company_id,
-          description: '',
-          is_new_local_attach: true,
-          privacy_level: 2,
-          time_updated: new Date().toUTCString(),
-          title: attach.title,
-          type: attach.type,
-          updator_id: id,
-          url: await getBase64Async(attach.originFileObj)
-        }
-        : attach)),
+      warning_attach: await Promise.all(
+        warning_attach.map(async (attach) =>
+          attach.originFileObj
+            ? {
+                company_id,
+                description: '',
+                is_new_local_attach: true,
+                privacy_level: 2,
+                time_updated: new Date().toUTCString(),
+                title: attach.title,
+                type: attach.type,
+                updator_id: id,
+                url: await getBase64Async(attach.originFileObj),
+              }
+            : attach
+        )
+      ),
     };
 
     try {
       if (this.props.guide.data.privacy_level === 3) {
         if (this.props.guide_group.data.length > 0) {
-          const request = await axios.post('/api/guide', formData, authorizeRequest());
-          await axios.post('/api/guide_group_info', { guide_id: request.data.id, groups: this.props.guide_group.data }, authorizeRequest());
+          const request = await axios.post(
+            '/api/guide',
+            formData,
+            authorizeRequest()
+          );
+          await axios.post(
+            '/api/guide_group_info',
+            { guide_id: request.data.id, groups: this.props.guide_group.data },
+            authorizeRequest()
+          );
         } else {
           this.setState({ isSubmitting: false });
           return notification.error({
             message: 'Guide Modify Error',
-            description: 'You must select at least one group for this guide'
+            description: 'You must select at least one group for this guide',
           });
         }
       } else {
@@ -172,13 +220,17 @@ class GuideCreate extends Component {
       this.setState({ isSubmitting: false });
       return notification.error({
         message: 'Guide Create Error',
-        description: 'Unexpected error! Guide could not be created'
+        description: 'Unexpected error! Guide could not be created',
       });
     }
   }
 
   onSortEnd({ oldIndex, newIndex }) {
-    const movedArray = arrayMove(this.props.guide.data.steps, oldIndex, newIndex).map((step, i) => ({ ...step, sequence: i + 1 }));
+    const movedArray = arrayMove(
+      this.props.guide.data.steps,
+      oldIndex,
+      newIndex
+    ).map((step, i) => ({ ...step, sequence: i + 1 }));
     this.props.sortSteps(movedArray);
     this.props.selectStep(newIndex + 1, newIndex);
     this.props.selectTask(newIndex + 1);
@@ -190,7 +242,10 @@ class GuideCreate extends Component {
   }
 
   render() {
-    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(4)) {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(4)
+    ) {
       return (
         <Result
           status='warning'
@@ -221,10 +276,18 @@ class GuideCreate extends Component {
             Save
           </Button>
         </div>
-        <div className={this.state.selectedMenu === 'summary' ? '' : styles.HideContainer}>
+        <div
+          className={
+            this.state.selectedMenu === 'summary' ? '' : styles.HideContainer
+          }
+        >
           <GuideSummary />
         </div>
-        <div className={this.state.selectedMenu === 'steps' ? '' : styles.HideContainer}>
+        <div
+          className={
+            this.state.selectedMenu === 'steps' ? '' : styles.HideContainer
+          }
+        >
           <StepContainer
             useDragHandle
             distance={2}
@@ -241,11 +304,19 @@ function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
     guide,
-    guide_group
+    guide_group,
   };
 }
 
 export default compose(
-  connect(mapStateToProps, { resetGuideData, resetGuideGroup, selectStep, selectTask, selectToolbar, setGuideMode, sortSteps }),
+  connect(mapStateToProps, {
+    resetGuideData,
+    resetGuideGroup,
+    selectStep,
+    selectTask,
+    selectToolbar,
+    setGuideMode,
+    sortSteps,
+  }),
   Form.create({ name: 'guide-create' })
 )(GuideCreate);
