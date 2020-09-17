@@ -9,13 +9,12 @@ module.exports = (app) => {
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     const { page, type, limit } = req.query;
     const { company_id, id, is_system_admin } = req.user;
-    const offset = page * limit;
     try {
       if (is_system_admin) {
         const total_count = await query.get_total_resources_count(type);
         const resources = await query.get_all_resource_list_by_type(
           type,
-          offset,
+          page,
           limit
         );
         return res.status(200).send({
@@ -34,7 +33,7 @@ module.exports = (app) => {
           company_id,
           id,
           type,
-          offset,
+          page,
           limit
         );
         const merged_resource = resource_list.rows.reduce((acc, curr) => {

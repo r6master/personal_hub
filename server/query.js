@@ -155,7 +155,7 @@ const query = {
       ON RS.updator_id = US.id
     ORDER BY RS.title, RS.type
   `),
-  get_all_resource_list_by_type: (type, offset, limit) =>
+  get_all_resource_list_by_type: (type, page, limit) =>
     pool.query(
       `
     SELECT 
@@ -168,11 +168,11 @@ const query = {
         ON RS.updator_id = US.id
      WHERE RS.type = $1   
     ORDER BY RS.title, RS.type
-    ${offset && limit ? `OFFSET ${offset} LIMIT ${limit}` : ''}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `,
       [type]
     ),
-  get_resource_list_by_type: (company_id, id, type, offset, limit) =>
+  get_resource_list_by_type: (company_id, id, type, page, limit) =>
     pool.query(
       `
     SELECT 
@@ -200,7 +200,7 @@ const query = {
       )
       AND RS.type = $3
     ORDER BY RS.title, RS.type
-    ${offset && limit ? `OFFSET ${offset} LIMIT ${limit}` : ''}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `,
       [company_id, id, type]
     ),
@@ -586,7 +586,7 @@ const query = {
   `,
       [id]
     ),
-  get_all_guides_list: (offset, limit) =>
+  get_all_guides_list: (page, limit) =>
     pool.query(`
     SELECT 
       GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
@@ -601,9 +601,9 @@ const query = {
       AND GH.time_updated < GH2.time_updated
       AND GH2.id IS NULL
     ORDER BY GD.id
-    ${offset && limit ? `OFFSET ${offset} LIMIT ${limit}` : ''}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `),
-  get_guides_list: (company_id, id, offset, limit) =>
+  get_guides_list: (company_id, id, page, limit) =>
     pool.query(
       `
     SELECT 
@@ -634,7 +634,7 @@ const query = {
       )
       AND GH2.id IS NULL
     ORDER BY GD.id
-    ${offset && limit ? `OFFSET ${offset} LIMIT ${limit}` : ''}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `,
       [company_id, id]
     ),

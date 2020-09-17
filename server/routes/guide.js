@@ -6,14 +6,14 @@ const create_attach = require('../utils/create_attach');
 module.exports = (app) => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { company_id, id, is_system_admin } = req.user;
-    const offset = req.query.page * req.query.limit;
+    const { page, limit } = req.query;
     try {
       if (is_system_admin) {
         const total_count = await query.get_total_guides_count();
-        const guides = await query.get_all_guides_list(offset, req.query.limit);
+        const guides = await query.get_all_guides_list(page, limit);
         return res.status(200).send({
-          page: req.query.page,
-          limit: req.query.limit,
+          page,
+          limit,
           results: guides.rows,
           total_count: total_count.rows[0].total_count,
         });
@@ -22,16 +22,16 @@ module.exports = (app) => {
         const guides_list = await query.get_guides_list(
           company_id,
           id,
-          offset,
-          req.query.limit
+          page,
+          limit
         );
         const merged_guide = guides_list.rows.reduce((acc, curr) => {
           const removed = acc.filter(({ id }) => id !== curr.id);
           return [...removed, curr];
         }, []);
         return res.status(200).send({
-          page: req.query.page,
-          limit: req.query.limit,
+          page,
+          limit,
           results: merged_guide,
           total_count: total_count.rows[0].total_count,
         });
