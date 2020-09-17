@@ -22,6 +22,7 @@ class DiscourseSSO extends Component {
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
+    this.handleRedirect = this.handleRedirect.bind(this);
     this.resetFieldError = this.resetFieldError.bind(this);
   }
 
@@ -78,6 +79,10 @@ class DiscourseSSO extends Component {
     this.setState({ isModalVisible: false });
   }
 
+  handleRedirect() {
+    return this.props.history.push('/');
+  }
+
   resetFieldError(e) {
     this.setState({ [`${e.target.name}Error`]: null });
   }
@@ -115,26 +120,38 @@ class DiscourseSSO extends Component {
   render() {
     return (
       <div className={styles.Container}>
-        <Form onSubmit={this.handleFormSubmit}>
-          {this.renderFormItem()}
-          <Form.Item>
-            <Button
-              block
-              htmlType='submit'
-              icon='login'
-              loading={this.state.isSubmitting}
-              type='primary'
-            >
-              Log in
-            </Button>
-          </Form.Item>
-          <EmailVerificationModal
-            isVisible={this.state.isModalVisible}
-            unVerifiedUser={this.state.unVerifiedUser}
-            unVerifiedEmail={this.state.unVerifiedEmail}
-            onCancel={this.handleModalClose}
-          />
-        </Form>
+        <div>
+          <h1>Log In to Intellian's Community</h1>
+          <Form onSubmit={this.handleFormSubmit}>
+            {this.renderFormItem()}
+            <Form.Item>
+              <Button
+                block
+                htmlType='submit'
+                icon='login'
+                loading={this.state.isSubmitting}
+                type='primary'
+              >
+                Log in
+              </Button>
+            </Form.Item>
+            <EmailVerificationModal
+              isVisible={this.state.isModalVisible}
+              unVerifiedUser={this.state.unVerifiedUser}
+              unVerifiedEmail={this.state.unVerifiedEmail}
+              onCancel={this.handleModalClose}
+            />
+          </Form>
+          <Button
+            block
+            ghost
+            icon='user-add'
+            type='primary'
+            onClick={this.handleRedirect}
+          >
+            Sign Up
+          </Button>
+        </div>
       </div>
     );
   }

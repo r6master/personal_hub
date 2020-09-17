@@ -3,8 +3,10 @@
 }
 
 .Container {
+  background-color: #ffffff;
   height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
+  text-align: center;
 }
