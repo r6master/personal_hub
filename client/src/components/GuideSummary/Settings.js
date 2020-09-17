@@ -93,7 +93,7 @@ class Settings extends Component {
               AR
             </Radio>
             <Radio value='PROCEDURE'>Procedure</Radio>
-            <Radio value='GUIDE'>Guide</Radio>
+            <Radio value='REPORT'>Report</Radio>
           </Radio.Group>
         </Form.Item>
         <Form.Item label='Privacy Level'>

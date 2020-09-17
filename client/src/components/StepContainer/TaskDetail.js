@@ -470,7 +470,7 @@ class TaskDetail extends Component {
     ];
     return (
       <Toolbar
-        tools={this.props.guide_type === 'GUIDE' ? tools : tools.slice(0, 4)}
+        tools={this.props.guide_type === 'REPORT' ? tools : tools.slice(0, 4)}
       />
     );
   }
