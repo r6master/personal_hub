@@ -9,12 +9,12 @@ const storage = multer.diskStorage({
   },
   filename: (_req, file, cb) => {
     cb(null, file.originalname);
-  }
+  },
 });
 const upload = multer({ storage }).array('files');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
-module.exports = app => {
+module.exports = (app) => {
   app.get('/api/files', AUTHENTICATE, async (req, res) => {
     const { type_id } = req.query;
 
@@ -24,7 +24,9 @@ module.exports = app => {
 
     try {
       if (type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
-        const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
+        const scenario_data = req.user.is_admin
+          ? await query.get_all_scenario_list()
+          : await query.get_accessible_scenario_per_user(req.user.id);
         return res.status(200).send(scenario_data.rows);
       }
 
@@ -46,14 +48,16 @@ module.exports = app => {
 
     try {
       if (type === 'scenario') {
-        const scenario_data = req.user.is_admin ? await query.get_all_scenario_list() : await query.get_accessible_scenario_per_user(req.user.id);
-        const data = scenario_data.rows.find(scenario => scenario.id === id);
+        const scenario_data = req.user.is_admin
+          ? await query.get_all_scenario_list()
+          : await query.get_accessible_scenario_per_user(req.user.id);
+        const data = scenario_data.rows.find((scenario) => scenario.id === id);
         return res.status(200).send(data);
       }
 
       if (type === 'resource') {
         const resource_data = await query.get_all_resource_list();
-        const data = resource_data.rows.find(resource => resource.id === id);
+        const data = resource_data.rows.find((resource) => resource.id === id);
         return res.status(200).send(data);
       }
     } catch (err) {
@@ -64,15 +68,20 @@ module.exports = app => {
   app.post('/api/files', AUTHENTICATE, (req, res) => {
     const { file_type_id } = req.query;
 
-    upload(req, res, async err => {
+    upload(req, res, async (err) => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
-        return res.status(400).send('Multer error has occured while trying to upload');
+        return res
+          .status(400)
+          .send('Multer error has occured while trying to upload');
       } else if (err) {
-        return res.status(400).send('Unknown error has occurred while trying to upload');
+        console.log(err);
+        return res
+          .status(400)
+          .send('Unknown error has occurred while trying to upload');
       }
 
-      // Send error if files have not been selected 
+      // Send error if files have not been selected
       if (req.files === undefined || req.files.length === 0) {
         return res.status(400).send('You must select a file to upload');
       }
@@ -86,7 +95,21 @@ module.exports = app => {
         // Check if a file is metadata
         if (mimetype === 'application/json') {
           const metadata = JSON.parse(fs.readFileSync(path, 'utf-8'));
-          const { id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level, l1_id, l2_id, l3_id, l4_id } = metadata;
+          const {
+            id,
+            type_name,
+            scenario_type,
+            name,
+            description,
+            creator_id,
+            company_id,
+            time_created,
+            privacy_level,
+            l1_id,
+            l2_id,
+            l3_id,
+            l4_id,
+          } = metadata;
 
           if (type_name === 'Element.Guide') {
             const { resources } = metadata;
@@ -102,7 +125,7 @@ module.exports = app => {
               company_id,
               time_created,
               privacy_level,
-              fn: query.save_scenario_data
+              fn: query.save_scenario_data,
             });
 
             if (privacy_level !== 'PUBLIC') {
@@ -113,16 +136,16 @@ module.exports = app => {
                 l2_id,
                 l3_id,
                 l4_id,
-                fn: query.create_scenario_auth
+                fn: query.create_scenario_auth,
               });
             }
 
             // Push data to scenario_resource_promise array to invoke the query function later
-            resources.forEach(resource_id => {
+            resources.forEach((resource_id) => {
               scenario_resource_promise.push({
                 scenario_id: id,
                 resource_id,
-                fn: query.save_scenario_resource_data
+                fn: query.save_scenario_resource_data,
               });
             });
           } else {
@@ -135,7 +158,7 @@ module.exports = app => {
               type_name,
               description,
               name,
-              fn: query.save_resource_data
+              fn: query.save_resource_data,
             });
           }
           // Delete metadata file from files folder
@@ -155,7 +178,7 @@ module.exports = app => {
           const new_path = `${dir}/${originalname}`;
 
           // Move the file to the created folder
-          mv(path, new_path, err => {
+          mv(path, new_path, (err) => {
             if (err) {
               fs.unlinkSync(path);
               return res.status(400).send(err);
@@ -167,16 +190,57 @@ module.exports = app => {
       // If uploaded file type is scenario, run the promise function that saves scenario data & scenario_resource data
       if (file_type_id === '651dfce3-7412-4982-b4de-0fcf27036609') {
         try {
-          await Promise.all(scenario_promise.map(({ fn, id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level }) => fn(id, type_name, scenario_type, name, description, creator_id, company_id, time_created, privacy_level)));
-          await Promise.all(scenario_resource_promise.map(({ fn, scenario_id, resource_id }) => fn(scenario_id, resource_id)));
-          scenario_auth_promise.length > 0 && await Promise.all(scenario_auth_promise.map(({ fn, id, company_id, l1_id, l2_id, l3_id, l4_id }) => fn(id, company_id, l1_id, l2_id, l3_id, l4_id)));
+          await Promise.all(
+            scenario_promise.map(
+              ({
+                fn,
+                id,
+                type_name,
+                scenario_type,
+                name,
+                description,
+                creator_id,
+                company_id,
+                time_created,
+                privacy_level,
+              }) =>
+                fn(
+                  id,
+                  type_name,
+                  scenario_type,
+                  name,
+                  description,
+                  creator_id,
+                  company_id,
+                  time_created,
+                  privacy_level
+                )
+            )
+          );
+          await Promise.all(
+            scenario_resource_promise.map(({ fn, scenario_id, resource_id }) =>
+              fn(scenario_id, resource_id)
+            )
+          );
+          scenario_auth_promise.length > 0 &&
+            (await Promise.all(
+              scenario_auth_promise.map(
+                ({ fn, id, company_id, l1_id, l2_id, l3_id, l4_id }) =>
+                  fn(id, company_id, l1_id, l2_id, l3_id, l4_id)
+              )
+            ));
           return res.status(201).send(true);
         } catch (err) {
           return res.status(400).send(err.detail);
         }
       } else {
         try {
-          await Promise.all(resource_promise.map(({ fn, id, type_name, name, type_id, description }) => fn(id, type_name, name, type_id, description)));
+          await Promise.all(
+            resource_promise.map(
+              ({ fn, id, type_name, name, type_id, description }) =>
+                fn(id, type_name, name, type_id, description)
+            )
+          );
           return res.status(201).send(true);
         } catch (err) {
           return res.status(400).send(err.detail);
@@ -189,14 +253,21 @@ module.exports = app => {
     const { id, company_id, type_id } = req.body;
 
     if (!id) {
-      return res.status(400).send('Please specify the id of the file you want to delete');
+      return res
+        .status(400)
+        .send('Please specify the id of the file you want to delete');
     }
 
     if (!type_id) {
-      return res.status(400).send('Please specify the type id of the file you want to delete');
+      return res
+        .status(400)
+        .send('Please specify the type id of the file you want to delete');
     }
 
-    const file_type = type_id === '651dfce3-7412-4982-b4de-0fcf27036609' ? 'scenario' : 'resource';
+    const file_type =
+      type_id === '651dfce3-7412-4982-b4de-0fcf27036609'
+        ? 'scenario'
+        : 'resource';
     const folder = `./files/${type_id}/${id}`;
 
     if (file_type === 'scenario') {
@@ -235,11 +306,15 @@ module.exports = app => {
     const { type_id, id } = req.query;
 
     if (!type_id) {
-      return res.status(400).send('Please specify the type id of the file you want to download');
+      return res
+        .status(400)
+        .send('Please specify the type id of the file you want to download');
     }
 
     if (!id) {
-      return res.status(400).send('Please specify the id of the file you want to download');
+      return res
+        .status(400)
+        .send('Please specify the id of the file you want to download');
     }
 
     const folder = `./files/${type_id}/${id}`;
@@ -248,10 +323,14 @@ module.exports = app => {
       const file = fs.readdirSync(folder, 'utf-8');
 
       if (file.length === 0) {
-        return res.status(400).send('No file(s) to download inside this folder');
+        return res
+          .status(400)
+          .send('No file(s) to download inside this folder');
       }
 
-      const path = `${folder}/${file.filter(file => file.includes('.zip'))[0]}`;
+      const path = `${folder}/${
+        file.filter((file) => file.includes('.zip'))[0]
+      }`;
 
       return res.status(200).download(path);
     } catch (err) {

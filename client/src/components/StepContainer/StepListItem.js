@@ -3,12 +3,21 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { MdDragHandle } from 'react-icons/md';
-import { addStep, addTask, deleteStep, selectStep, selectTask, selectToolbar } from '../../actions';
+import {
+  addStep,
+  addTask,
+  deleteStep,
+  selectStep,
+  selectTask,
+  selectToolbar,
+} from '../../actions';
 import TaskListItem from './TaskListItem';
 import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
 
-const DragHandle = SortableHandle(() => <MdDragHandle className={styles.DragIcon} />);
+const DragHandle = SortableHandle(() => (
+  <MdDragHandle className={styles.DragIcon} />
+));
 
 class StepListItem extends Component {
   constructor(props) {
@@ -22,6 +31,11 @@ class StepListItem extends Component {
     this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
   }
 
+  onScrollToNewTask() {
+    const activeTask = document.getElementById('active-task-detail');
+    activeTask.scrollIntoView({ behavior: 'smooth' });
+  }
+
   renderToolbar() {
     const tools = [
       {
@@ -30,7 +44,10 @@ class StepListItem extends Component {
         url: '/icon/plus.png',
         onClick: () => {
           this.props.addStep(this.props.stepIndex);
-          this.props.selectStep(this.props.stepSequence + 1, this.props.stepIndex + 1);
+          this.props.selectStep(
+            this.props.stepSequence + 1,
+            this.props.stepIndex + 1
+          );
           this.props.selectTask(this.props.stepSequence + 1, '', '');
           this.props.selectToolbar(`list-step-${this.props.stepSequence + 1}`);
         },
@@ -48,9 +65,19 @@ class StepListItem extends Component {
       },
       {
         description: 'Add Task',
-        disabled: this.props.tasks.length > 0,
         url: '/icon/cluster.png',
-        onClick: () => this.props.addTask(this.props.stepSequence, 0),
+        onClick: async () => {
+          await this.props.addTask(
+            this.props.stepSequence,
+            this.props.tasks.length
+          );
+          await this.props.selectTask(
+            this.props.stepSequence,
+            this.props.tasks.length,
+            this.props.tasks.length
+          );
+          this.onScrollToNewTask();
+        },
       },
     ];
     return <Toolbar tools={tools} />;
@@ -60,16 +87,29 @@ class StepListItem extends Component {
     return (
       <div className={styles.StepListItemContainer}>
         <>
-          {this.props.length > 1 && (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
-            <div className={styles.DragIconContainer}>
-              <DragHandle />
-            </div>
-          )}
+          {this.props.length > 1 &&
+            (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
+              <div className={styles.DragIconContainer}>
+                <DragHandle />
+              </div>
+            )}
           <div
-            className={`${styles.StepTitleContainer} ${this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepContainer : ''}`}
+            className={`${styles.StepTitleContainer} ${
+              this.props.selected_step.sequence === this.props.stepSequence
+                ? styles.ActiveStepContainer
+                : ''
+            }`}
             onClick={this.handleListClick}
           >
-            <h3 className={this.props.selected_step.sequence === this.props.stepSequence ? styles.ActiveStepTitle : ''}>{this.props.stepSequence}. {this.props.title}</h3>
+            <h3
+              className={
+                this.props.selected_step.sequence === this.props.stepSequence
+                  ? styles.ActiveStepTitle
+                  : ''
+              }
+            >
+              {this.props.stepSequence}. {this.props.title}
+            </h3>
           </div>
           {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
             <TaskListItem
@@ -83,22 +123,37 @@ class StepListItem extends Component {
             />
           ))}
         </>
-        {(this.props.selected_toolbar === `list-step-${this.props.stepSequence}` && (this.props.guide_mode === 'CREATE' || this.props.is_modifying)) && this.renderToolbar()}
+        {this.props.selected_toolbar ===
+          `list-step-${this.props.stepSequence}` &&
+          (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
+          this.renderToolbar()}
       </div>
     );
   }
 }
 
-function mapStateToProps({ guide_mode, is_modifying, selected_step, selected_toolbar }) {
+function mapStateToProps({
+  guide_mode,
+  is_modifying,
+  selected_step,
+  selected_toolbar,
+}) {
   return {
     guide_mode,
     is_modifying,
     selected_step,
-    selected_toolbar
+    selected_toolbar,
   };
-};
+}
 
 export default compose(
-  connect(mapStateToProps, { addStep, addTask, deleteStep, selectStep, selectTask, selectToolbar }),
+  connect(mapStateToProps, {
+    addStep,
+    addTask,
+    deleteStep,
+    selectStep,
+    selectTask,
+    selectToolbar,
+  }),
   SortableElement
 )(StepListItem);

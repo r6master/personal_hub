@@ -17,18 +17,20 @@ class StepContainer extends Component {
   }
 
   renderStepListItem() {
-    return this.props.steps.map(({ expected_time, sequence, tasks, title }, index) => (
-      <StepListItem
-        expectedTime={expected_time}
-        index={index}
-        key={sequence}
-        length={this.props.steps.length}
-        stepIndex={index}
-        stepSequence={sequence}
-        tasks={tasks}
-        title={title}
-      />
-    ));
+    return this.props.steps.map(
+      ({ expected_time, sequence, tasks, title }, index) => (
+        <StepListItem
+          expectedTime={expected_time}
+          index={index}
+          key={sequence}
+          length={this.props.steps.length}
+          stepIndex={index}
+          stepSequence={sequence}
+          tasks={tasks}
+          title={title}
+        />
+      )
+    );
   }
 
   render() {
@@ -39,9 +41,19 @@ class StepContainer extends Component {
             {this.renderStepListItem()}
           </div>
         </Col>
-        <Col className={styles.StepDetailCol} xs={24} sm={24} md={24} lg={13} xl={13}>
+        <Col
+          className={styles.StepDetailCol}
+          xs={24}
+          sm={24}
+          md={24}
+          lg={13}
+          xl={13}
+        >
           <div className={styles.StepDetailContainer}>
-            <StepDetail isReport={this.props.isReport} />
+            <StepDetail
+              isReport={this.props.isReport}
+              length={this.props.steps.length}
+            />
           </div>
         </Col>
       </Row>
@@ -51,8 +63,12 @@ class StepContainer extends Component {
 
 function mapStateToProps({ guide }) {
   return {
-    steps: guide.data.steps
+    steps: guide.data.steps,
   };
-};
+}
 
-export default connect(mapStateToProps, { selectStep, selectTask, selectToolbar })(SortableContainer(StepContainer));
+export default connect(mapStateToProps, {
+  selectStep,
+  selectTask,
+  selectToolbar,
+})(SortableContainer(StepContainer));
