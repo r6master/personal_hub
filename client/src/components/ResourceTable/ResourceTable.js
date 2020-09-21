@@ -232,8 +232,8 @@ class ResourceTable extends Component {
           privacy_level,
           title,
           type,
+          blob: await getBase64Async(originFileObj),
           time_updated: new Date().toUTCString(),
-          url: await getBase64Async(originFileObj),
           updator_id: id,
         };
         try {
@@ -241,7 +241,7 @@ class ResourceTable extends Component {
           if (value.privacy_level === 3) {
             if (this.props.resource_group.data.length > 0) {
               request = await axios.post(
-                '/api/add_resource',
+                '/api/resource',
                 formData,
                 authorizeRequest()
               );
@@ -261,7 +261,7 @@ class ResourceTable extends Component {
             }
           } else {
             request = await axios.post(
-              '/api/add_resource',
+              '/api/resource',
               formData,
               authorizeRequest()
             );

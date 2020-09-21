@@ -105,7 +105,7 @@ module.exports = (app) => {
     }
   });
 
-  app.post('/api/add_resource', AUTHENTICATE, async (req, res) => {
+  app.post('/api/resource', AUTHENTICATE, async (req, res) => {
     const {
       company_id,
       description,
@@ -116,10 +116,10 @@ module.exports = (app) => {
       title,
       type,
       updator_id,
-      url,
+      blob,
     } = req.body;
     try {
-      const new_file = create_file(name, url, type);
+      const new_file = create_file(name, blob, type);
       const { file_name, folder, uuid } = new_file;
       const data = {
         updator_id,
