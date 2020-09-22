@@ -1586,7 +1586,7 @@ const query = {
   get_assigned_guide_users: (guide_id) =>
     pool.query(
       `
-      SELECT GA.guide_id, GA.creator_id, GA.receiver_id, US.first_name, US.last_name
+      SELECT GA.guide_id, GA.creator_id, GA.receiver_id, US.first_name, US.last_name, GA.is_multiple_report
       FROM guide_assign AS GA
       LEFT OUTER JOIN users AS US ON GA.receiver_id = US.id
       WHERE GA.guide_id = $1
