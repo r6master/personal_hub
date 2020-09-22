@@ -1530,6 +1530,19 @@ const query = {
       WHERE GD.type = 'REPORT'
       ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `),
+  get_assignable_guides_list_for_user: (id, page, limit) =>
+    pool.query(
+      `
+      SELECT * FROM get_report_list_for_user($1) 
+      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+      `,
+      [id]
+    ),
+  get_total_assignable_guides_count_for_user: (id) =>
+    pool.query(
+      'SELECT count(*) as total_count FROM get_report_list_for_user($1)',
+      [id]
+    ),
   get_assignable_guide_detail: (id) =>
     pool.query(
       `
@@ -1582,6 +1595,16 @@ const query = {
     pool.query(
       `SELECT count(*) as total_count FROM guide AS GD WHERE type = 'REPORT' AND LOWER(GD.title) LIKE $1`,
       [title]
+    ),
+  search_assignable_guides_for_user: (id, search) =>
+    pool.query(
+      'SELECT * FROM get_report_list_for_user($1) WHERE LOWER(title) LIKE $2',
+      [id, search]
+    ),
+  get_total_assignable_guides_search_count_for_user: (id, search) =>
+    pool.query(
+      'SELECT count(*) as total_count FROM get_report_list_for_user($1) WHERE LOWER(title) LIKE $2',
+      [id, search]
     ),
   get_assigned_guide_users: (guide_id) =>
     pool.query(

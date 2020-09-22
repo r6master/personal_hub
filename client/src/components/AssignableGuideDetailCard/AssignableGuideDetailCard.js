@@ -13,7 +13,7 @@ const tableStyles = {
 };
 const columns = [
   {
-    title: 'NAME',
+    title: 'FIRST NAME',
     field: 'first_name',
     cellStyle: {
       textOverflow: 'ellipsis',
@@ -75,7 +75,7 @@ class AssignableGuideDetailCard extends Component {
       {
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
-        tooltip: 'Add User',
+        tooltip: 'Assign User',
         isFreeAction: true,
       },
       {
