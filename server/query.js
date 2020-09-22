@@ -1504,6 +1504,27 @@ const query = {
       'SELECT id FROM user_group_role WHERE user_id = $1 AND group_id = $2',
       [user_id, group_id]
     ),
+  get_assignable_guides_list_for_admin: () =>
+    pool.query(`
+      SELECT GD.id AS guide_id, GD.title, GD.description, 
+      LATEST_SET.time_assign AS last_assign, LATEST_SET.receiver_id,
+      US.first_name, US.last_name
+      FROM guide AS GD
+      LEFT OUTER JOIN (
+        SELECT GA.guide_id, GA.receiver_id, GA.time_assign
+        FROM guide_assign AS GA
+        JOIN (
+          SELECT guide_id, max(time_assign) AS last_assigned
+          FROM guide_assign
+          GROUP BY guide_id
+        ) AS LATEST
+        ON GA.guide_id = LATEST.guide_id AND GA.time_assign = LATEST.last_assigned
+      ) AS LATEST_SET
+      ON GD.id = LATEST_SET.guide_id
+      JOIN users AS US
+      ON LATEST_SET.receiver_id = US.id
+      WHERE GD.type = 'REPORT'
+    `),
 };
 
 module.exports = query;
