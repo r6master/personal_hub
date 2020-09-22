@@ -36,6 +36,7 @@ class AssignableGuideDetailCard extends Component {
 
   render() {
     const { data, is_fetching } = this.props.assignable_guide;
+    console.log(this.props.assigned_guide_users);
     return (
       <>
         <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
@@ -50,9 +51,10 @@ class AssignableGuideDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ assignable_guide }) {
+function mapStateToProps({ assignable_guide, assigned_guide_users }) {
   return {
     assignable_guide,
+    assigned_guide_users,
   };
 }
 

@@ -1070,3 +1070,29 @@ export const searchAssignableGuide = (search) => async (dispatch) => {
 export const resetAssignableGuideData = () => ({
   type: types.RESET_ASSIGNABLE_GUIDE_DATA,
 });
+
+export const fetchAssignedGuideUsers = (guide_id) => async (dispatch) => {
+  dispatch({
+    type: types.FETCH_ASSIGNED_GUIDE_USERS_DATA_REQUEST,
+    payload: true,
+  });
+  try {
+    const request = await axios.get(
+      `/api/assigned_guide_users?id=${guide_id}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_ASSIGNED_GUIDE_USERS_DATA_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({
+      type: types.FETCH_ASSIGNED_GUIDE_USERS_DATA_FAIL,
+      payload: err,
+    });
+  }
+};
+
+export const resetAssignedGuideUsersData = () => ({
+  type: types.RESET_ASSIGNED_GUIDE_USERS_DATA,
+});

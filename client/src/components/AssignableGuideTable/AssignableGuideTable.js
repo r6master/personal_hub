@@ -8,6 +8,7 @@ import styles from './AssignableGuideTable.module.css';
 import {
   fetchAssignableGuideList,
   fetchAssignableGuideData,
+  fetchAssignedGuideUsers,
   resetAssignableGuideData,
   searchAssignableGuide,
 } from '../../actions';
@@ -110,6 +111,7 @@ class AssignableGuideTable extends Component {
     if (this.state.selectedRow !== data.tableData.id) {
       this.onRowSelect(data.tableData.id);
       this.props.fetchAssignableGuideData(data.guide_id);
+      this.props.fetchAssignedGuideUsers(data.guide_id);
     }
   }
 
@@ -182,6 +184,7 @@ export default withRouter(
   connect(mapStateToProps, {
     fetchAssignableGuideList,
     fetchAssignableGuideData,
+    fetchAssignedGuideUsers,
     resetAssignableGuideData,
     searchAssignableGuide,
   })(AssignableGuideTable)

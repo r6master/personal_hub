@@ -2,7 +2,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
 import requireAdmin from '../../utils/requireAdmin';
-import { resetAssignableGuideList } from '../../actions';
+import {
+  resetAssignableGuideList,
+  resetAssignedGuideUsersData,
+} from '../../actions';
 import AssignableGuideTable from '../AssignableGuideTable';
 import AssignableGuideDetailCard from '../AssignableGuideDetailCard';
 import styles from './AssignGuide.module.css';
@@ -10,6 +13,7 @@ import styles from './AssignGuide.module.css';
 class AssignGuide extends Component {
   componentWillUnmount() {
     this.props.resetAssignableGuideList();
+    this.props.resetAssignedGuideUsersData();
   }
 
   render() {
@@ -35,5 +39,6 @@ const mapStateToProps = ({ assignable_guides }) => {
 export default requireAdmin(
   connect(mapStateToProps, {
     resetAssignableGuideList,
+    resetAssignedGuideUsersData,
   })(AssignGuide)
 );
