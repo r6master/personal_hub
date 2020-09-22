@@ -1016,7 +1016,7 @@ export const fetchAssignableGuideList = ({ page, limit }) => async (
       `/api/assignable_guides?page=${page}&limit=${limit}`,
       authorizeRequest()
     );
-    dispatch({
+    return dispatch({
       type: types.FETCH_ASSIGNABLE_GUIDE_LIST_SUCCESS,
       payload: request.data,
     });
@@ -1027,4 +1027,27 @@ export const fetchAssignableGuideList = ({ page, limit }) => async (
 
 export const resetAssignableGuideList = () => ({
   type: types.RESET_ASSIGNABLE_GUIDE_LIST,
+});
+
+export const fetchAssignableGuideData = (id) => async (dispatch) => {
+  dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/assignable_guide?id=${id}`,
+      authorizeRequest()
+    );
+    return dispatch({
+      type: types.FETCH_ASSIGNABLE_GUIDE_DATA_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_ASSIGNABLE_GUIDE_DATA_FAIL,
+      payload: err,
+    });
+  }
+};
+
+export const resetAssignableGuideData = () => ({
+  type: types.RESET_ASSIGNABLE_GUIDE_DATA,
 });

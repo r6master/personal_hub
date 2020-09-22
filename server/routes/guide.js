@@ -386,4 +386,14 @@ module.exports = (app) => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/assignable_guide', AUTHENTICATE, async (req, res) => {
+    const { id } = req.query;
+    try {
+      const data = await query.get_assignable_guide_detail(id);
+      return res.status(200).send(data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

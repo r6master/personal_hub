@@ -1,23 +1,30 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import { Col, Row } from 'antd';
 import requireAdmin from '../../utils/requireAdmin';
-import {
-  fetchAssignableGuideList,
-  resetAssignableGuideList,
-} from '../../actions';
+import { resetAssignableGuideList } from '../../actions';
+import AssignableGuideTable from '../AssignableGuideTable';
+import AssignableGuideDetailCard from '../AssignableGuideDetailCard';
+import styles from './AssignGuide.module.css';
 
 class AssignGuide extends Component {
-  componentDidMount() {
-    this.props.fetchAssignableGuideList({ page: 0, limit: 10 });
-  }
-
   componentWillUnmount() {
     this.props.resetAssignableGuideList();
   }
 
   render() {
-    console.log(this.props.assignable_guides);
-    return <h1>Assign Guide</h1>;
+    return (
+      <Row className={styles.Row} gutter={14}>
+        <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
+          <div className={styles.TableContainer}>
+            <AssignableGuideTable />
+          </div>
+        </Col>
+        <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
+          <AssignableGuideDetailCard />
+        </Col>
+      </Row>
+    );
   }
 }
 
@@ -27,7 +34,6 @@ const mapStateToProps = ({ assignable_guides }) => {
 
 export default requireAdmin(
   connect(mapStateToProps, {
-    fetchAssignableGuideList,
     resetAssignableGuideList,
   })(AssignGuide)
 );
