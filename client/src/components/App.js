@@ -9,6 +9,7 @@ import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
 const Analytics = lazy(() => import('./Analytics'));
+const AssignGuide = lazy(() => import('./AssignGuide'));
 const CompanyList = lazy(() => import('./CompanyList'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
 const DomainList = lazy(() => import('./DomainList'));
@@ -72,6 +73,11 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/analytics/summary'
                   component={Analytics}
+                />
+                <Route
+                  exact
+                  path='/guide/assign'
+                  render={(props) => <AssignGuide {...props} />}
                 />
                 <Route
                   exact

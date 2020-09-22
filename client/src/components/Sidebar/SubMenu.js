@@ -18,17 +18,26 @@ class SubMenu extends Component {
   }
 
   guideMenu() {
+    const {
+      data: { is_company_admin, is_system_admin },
+    } = this.props.current_user;
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item className={styles.SubMenuMenuItem} key='/guide/list'>
           <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
         <Menu.Item key='/guide/create'>
           <Link to='/guide/create'>Create Guide</Link>
         </Menu.Item>
-        <Menu.Item key='/guide/assign'>
-          <Link to='/guide/assign'>Assign Guide</Link>
-        </Menu.Item>
+        {(is_company_admin || is_system_admin) && (
+          <Menu.Item key='/guide/assign'>
+            <Link to='/guide/assign'>Assign Guide</Link>
+          </Menu.Item>
+        )}
         <Menu.Item key='/guide/my'>
           <Link to='/guide/my'>My Guide</Link>
         </Menu.Item>
@@ -40,17 +49,26 @@ class SubMenu extends Component {
   }
 
   reportMenu() {
+    const {
+      data: { is_company_admin, is_system_admin },
+    } = this.props.current_user;
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item key='/guide/list'>
           <Link to='/guide/list'>Guide List</Link>
         </Menu.Item>
         <Menu.Item key='/guide/create'>
           <Link to='/guide/create'>Create Guide</Link>
         </Menu.Item>
-        <Menu.Item key='/guide/assign'>
-          <Link to='/guide/assign'>Assign Guide</Link>
-        </Menu.Item>
+        {(is_company_admin || is_system_admin) && (
+          <Menu.Item key='/guide/assign'>
+            <Link to='/guide/assign'>Assign Guide</Link>
+          </Menu.Item>
+        )}
         <Menu.Item key='/guide/my'>
           <Link to='/guide/my'>My Guide</Link>
         </Menu.Item>
@@ -63,7 +81,11 @@ class SubMenu extends Component {
 
   resourceMenu() {
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item key='/resource/list'>
           <Link to='/resource/list'>Resource</Link>
         </Menu.Item>
@@ -73,7 +95,11 @@ class SubMenu extends Component {
 
   analyticsMenu() {
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item key='/analytics/summary'>
           <Link to='/analytics/summary'>Summary</Link>
         </Menu.Item>
@@ -83,7 +109,11 @@ class SubMenu extends Component {
 
   companyMenu() {
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item key='/company/list'>
           <Link to='/company/list'>Company</Link>
         </Menu.Item>
@@ -96,16 +126,17 @@ class SubMenu extends Component {
         <Menu.Item key='/company/permission'>
           <Link to='/company/permission'>Permission</Link>
         </Menu.Item>
-        {/* <Menu.Item key='/company/usage'>
-          <Link to='/company/usage'>Usage</Link>
-        </Menu.Item> */}
       </Menu>
     );
   }
 
   groupMenu() {
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item key='/group/list'>
           <Link to='/group/list'>Group</Link>
         </Menu.Item>
@@ -121,7 +152,11 @@ class SubMenu extends Component {
 
   userMenu() {
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item key='/user/list'>
           <Link to='/user/list'>User</Link>
         </Menu.Item>
@@ -134,7 +169,11 @@ class SubMenu extends Component {
 
   profileMenu() {
     return (
-      <Menu className={styles.SubMenuItem} selectedKeys={[this.props.location.pathname]} theme='light'>
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
         <Menu.Item key='/profile/info'>
           <Link to='/profile/info'>Profile</Link>
         </Menu.Item>
@@ -155,16 +194,21 @@ class SubMenu extends Component {
         width={180}
         onCollapse={this.handleCollapse}
       >
-        {this[`${this.props.selected_module}Menu`] ? this[`${this.props.selected_module}Menu`]() : <Redirect to='/' />}
+        {this[`${this.props.selected_module}Menu`] ? (
+          this[`${this.props.selected_module}Menu`]()
+        ) : (
+          <Redirect to='/' />
+        )}
       </Sider>
     );
   }
 }
 
-function mapStateToProps({ selected_module }) {
+function mapStateToProps({ current_user, selected_module }) {
   return {
-    selected_module
+    current_user,
+    selected_module,
   };
-};
+}
 
 export default withRouter(connect(mapStateToProps)(SubMenu));
