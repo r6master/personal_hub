@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Card, Typography } from 'antd';
+import { Button, Card, Typography } from 'antd';
 import Loader from '../Loader';
 import { resetGuideData } from '../../actions';
 import styles from './AssignableGuideDetailCard.module.css';
@@ -26,13 +26,16 @@ class AssignableGuideDetailCard extends Component {
       <>
         <Typography>Title: {data.title}</Typography>
         <Typography>Description: {data.description || 'N/A'}</Typography>
+        <Typography>
+          Assigned Users:{' '}
+          <Button type='primary' shape='circle' icon='plus' size='small' />
+        </Typography>
       </>
     );
   }
 
   render() {
     const { data, is_fetching } = this.props.assignable_guide;
-    console.log(this.props.assignable_guide);
     return (
       <>
         <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>

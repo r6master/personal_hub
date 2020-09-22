@@ -1554,6 +1554,45 @@ const query = {
     `,
       [id]
     ),
+  search_all_assignable_guides: (search) =>
+    pool.query(
+      `
+      SELECT GD.id AS guide_id, GD.title, GD.description, 
+      LATEST_SET.time_assign AS last_assign, LATEST_SET.receiver_id,
+      US.first_name, US.last_name
+      FROM guide AS GD
+      LEFT OUTER JOIN (
+        SELECT GA.guide_id, GA.receiver_id, GA.time_assign
+        FROM guide_assign AS GA
+        JOIN (
+          SELECT guide_id, max(time_assign) AS last_assigned
+          FROM guide_assign
+          GROUP BY guide_id
+        ) AS LATEST
+        ON GA.guide_id = LATEST.guide_id AND GA.time_assign = LATEST.last_assigned
+      ) AS LATEST_SET
+      ON GD.id = LATEST_SET.guide_id
+      JOIN users AS US
+      ON LATEST_SET.receiver_id = US.id
+      WHERE GD.type = 'REPORT' AND LOWER(GD.title) LIKE $1
+  `,
+      [search]
+    ),
+  get_total_assignable_guides_search_count: (title) =>
+    pool.query(
+      `SELECT count(*) as total_count FROM guide AS GD WHERE type = 'REPORT' AND LOWER(GD.title) LIKE $1`,
+      [title]
+    ),
+  get_assigned_guide_users: (guide_id) =>
+    pool.query(
+      `
+      SELECT GA.guide_id, GA.creator_id, GA.receiver_id, US.first_name, US.last_name
+      FROM guide_assign AS GA
+      LEFT OUTER JOIN users AS US ON GA.receiver_id = US.id
+      WHERE GA.guide_id = $1
+    `,
+      [guide_id]
+    ),
 };
 
 module.exports = query;

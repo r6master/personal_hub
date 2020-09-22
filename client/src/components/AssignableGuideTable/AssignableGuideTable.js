@@ -9,6 +9,7 @@ import {
   fetchAssignableGuideList,
   fetchAssignableGuideData,
   resetAssignableGuideData,
+  searchAssignableGuide,
 } from '../../actions';
 
 const tableStyles = {
@@ -128,7 +129,7 @@ class AssignableGuideTable extends Component {
   async handleTableDataFetch(query) {
     let request;
     if (query.search) {
-      request = await this.props.searchGuide(query.search);
+      request = await this.props.searchAssignableGuide(query.search);
     } else {
       request = await this.props.fetchAssignableGuideList({
         page: query.page,
@@ -182,5 +183,6 @@ export default withRouter(
     fetchAssignableGuideList,
     fetchAssignableGuideData,
     resetAssignableGuideData,
+    searchAssignableGuide,
   })(AssignableGuideTable)
 );

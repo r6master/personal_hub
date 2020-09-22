@@ -1048,6 +1048,25 @@ export const fetchAssignableGuideData = (id) => async (dispatch) => {
   }
 };
 
+export const searchAssignableGuide = (search) => async (dispatch) => {
+  dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_LIST_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/assignable_guide_search?search=${search}`,
+      authorizeRequest()
+    );
+    return dispatch({
+      type: types.FETCH_ASSIGNABLE_GUIDE_LIST_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_ASSIGNABLE_GUIDE_LIST_FAIL,
+      payload: err,
+    });
+  }
+};
+
 export const resetAssignableGuideData = () => ({
   type: types.RESET_ASSIGNABLE_GUIDE_DATA,
 });

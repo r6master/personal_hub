@@ -387,11 +387,39 @@ module.exports = (app) => {
     }
   });
 
+  app.get('/api/assignable_guide_search', AUTHENTICATE, async (req, res) => {
+    try {
+      const { search } = req.query;
+      const search_query = `%${search.toLowerCase()}%`;
+      const total_count = await query.get_total_assignable_guides_search_count(
+        search_query
+      );
+      const data = await query.search_all_assignable_guides(search_query);
+      return res.status(200).send({
+        page: 0,
+        results: data.rows,
+        total_count: total_count.rows[0].total_count,
+      });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.get('/api/assignable_guide', AUTHENTICATE, async (req, res) => {
     const { id } = req.query;
     try {
       const data = await query.get_assignable_guide_detail(id);
       return res.status(200).send(data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/assigned_guide_users', AUTHENTICATE, async (req, res) => {
+    const { id } = req.query;
+    try {
+      const data = await query.get_assigned_guide_users(id);
+      return res.status(200).send(data.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
