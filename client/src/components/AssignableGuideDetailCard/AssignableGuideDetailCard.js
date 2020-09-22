@@ -6,6 +6,7 @@ import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
 import { resetGuideData } from '../../actions';
+import AssignGuideUserModal from '../Modals/AssignGuideUserModal';
 import styles from './AssignableGuideDetailCard.module.css';
 
 const tableStyles = {
@@ -49,9 +50,12 @@ class AssignableGuideDetailCard extends Component {
     this.state = {
       anchorEl: null,
       selectedUserData: null,
+      visible: false,
     };
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
+    this.handleAssignModalOpen = this.handleAssignModalOpen.bind(this);
+    this.handleAssignModalClose = this.handleAssignModalClose.bind(this);
   }
 
   handleMenuOpen(e, data) {
@@ -60,6 +64,14 @@ class AssignableGuideDetailCard extends Component {
 
   handleMenuClose() {
     this.setState({ anchorEl: null });
+  }
+
+  handleAssignModalOpen() {
+    this.setState({ visible: true });
+  }
+
+  handleAssignModalClose() {
+    this.setState({ visible: false });
   }
 
   renderLoading() {
@@ -77,6 +89,7 @@ class AssignableGuideDetailCard extends Component {
         iconProps: { style: { color: '#1890ff' } },
         tooltip: 'Assign User',
         isFreeAction: true,
+        onClick: this.handleAssignModalOpen,
       },
       {
         icon: 'more_vert',
@@ -125,7 +138,6 @@ class AssignableGuideDetailCard extends Component {
 
   render() {
     const { data, is_fetching } = this.props.assignable_guide;
-    console.log(this.props.assigned_guide_users);
     return (
       <>
         <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
@@ -158,6 +170,10 @@ class AssignableGuideDetailCard extends Component {
             Remove
           </MenuItem>
         </Menu>
+        <AssignGuideUserModal
+          visible={this.state.visible}
+          onClose={this.handleAssignModalClose}
+        />
       </>
     );
   }

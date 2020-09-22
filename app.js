@@ -20,6 +20,7 @@ app.use(express.urlencoded({ extended: true, limit: 100000000 }));
 app.use(express.static('resource'));
 app.use('/api/login', apiLimiter);
 
+require('./server/routes/assign_guide')(app);
 require('./server/routes/auth')(app);
 require('./server/routes/company')(app);
 require('./server/routes/company_domain')(app);
