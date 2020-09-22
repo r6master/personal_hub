@@ -1504,7 +1504,11 @@ const query = {
       'SELECT id FROM user_group_role WHERE user_id = $1 AND group_id = $2',
       [user_id, group_id]
     ),
-  get_assignable_guides_list_for_admin: () =>
+  get_total_assignable_guides_count: () =>
+    pool.query(
+      `SELECT count(*) as total_count FROM guide WHERE type = 'REPORT'`
+    ),
+  get_assignable_guides_list_for_admin: (page, limit) =>
     pool.query(`
       SELECT GD.id AS guide_id, GD.title, GD.description, 
       LATEST_SET.time_assign AS last_assign, LATEST_SET.receiver_id,
@@ -1524,6 +1528,7 @@ const query = {
       JOIN users AS US
       ON LATEST_SET.receiver_id = US.id
       WHERE GD.type = 'REPORT'
+      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `),
 };
 

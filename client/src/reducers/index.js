@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import assignableGuidesReducer from './assignable_guides_reducer';
 import companyGroupReducer from './company_group_reducer';
 import companyReducer from './company_reducer';
 import companyModulesReducer from './company_modules_reducer';
@@ -32,6 +33,7 @@ import userGroupRoleReducer from './user_group_role_reducer';
 import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
+  assignable_guides: assignableGuidesReducer,
   company_group: companyGroupReducer,
   company: companyReducer,
   company_domains: companyDomainsReducer,
@@ -62,7 +64,7 @@ const rootReducer = combineReducers({
   tools: toolsReducer,
   user: userReducer,
   user_group_role: userGroupRoleReducer,
-  users: usersReducer
+  users: usersReducer,
 });
 
 export default rootReducer;

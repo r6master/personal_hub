@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Col, Result, Row } from 'antd';
 import GuideTable from '../GuideTable';
 import GuideDetailCard from '../GuideDetailCard';
-import { fetchGuideData, resetGuideData } from '../../actions';
+import { fetchGuideData, resetGuideData, resetGuideList } from '../../actions';
 import styles from './GuideList.module.css';
 
 class GuideList extends Component {
@@ -15,6 +15,7 @@ class GuideList extends Component {
 
   componentWillUnmount() {
     this.props.resetGuideData();
+    this.props.resetGuideList();
   }
 
   handleRowClick({ id }) {
@@ -22,11 +23,14 @@ class GuideList extends Component {
   }
 
   handleViewClick() {
-    this.props.history.push(`/guide/view/${this.props.guide.data.id}`)
+    this.props.history.push(`/guide/view/${this.props.guide.data.id}`);
   }
 
   render() {
-    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(3)) {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(3)
+    ) {
       return (
         <Result
           status='warning'
@@ -40,10 +44,7 @@ class GuideList extends Component {
       <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
           <div className={styles.TableContainer}>
-            <GuideTable
-              canDblClick
-              onRowClick={this.handleRowClick}
-            />
+            <GuideTable canDblClick onRowClick={this.handleRowClick} />
           </div>
         </Col>
         <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
@@ -57,8 +58,12 @@ class GuideList extends Component {
 function mapStateToProps({ current_user, guide }) {
   return {
     current_user,
-    guide
+    guide,
   };
-};
+}
 
-export default connect(mapStateToProps, { fetchGuideData, resetGuideData })(GuideList);
+export default connect(mapStateToProps, {
+  fetchGuideData,
+  resetGuideData,
+  resetGuideList,
+})(GuideList);

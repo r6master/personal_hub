@@ -298,6 +298,10 @@ export const fetchGuideList = ({ page, limit }) => async (dispatch) => {
   }
 };
 
+export const resetGuideList = () => ({
+  type: types.RESET_GUIDE_LIST,
+});
+
 export const searchGuide = (search) => async (dispatch) => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
@@ -1001,4 +1005,26 @@ export const addGroup = (data, level) => ({
 export const deleteGroup = (id, level) => ({
   type: types.DELETE_GROUP,
   payload: { id, level },
+});
+
+export const fetchAssignableGuideList = ({ page, limit }) => async (
+  dispatch
+) => {
+  dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_LIST_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/assignable_guides?page=${page}&limit=${limit}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_ASSIGNABLE_GUIDE_LIST_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_LIST_FAIL, payload: err });
+  }
+};
+
+export const resetAssignableGuideList = () => ({
+  type: types.RESET_ASSIGNABLE_GUIDE_LIST,
 });

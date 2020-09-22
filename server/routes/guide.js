@@ -367,4 +367,23 @@ module.exports = (app) => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/assignable_guides', AUTHENTICATE, async (req, res) => {
+    const { page, limit } = req.query;
+    try {
+      const total_count = await query.get_total_assignable_guides_count();
+      const data = await query.get_assignable_guides_list_for_admin(
+        page,
+        limit
+      );
+      return res.status(200).send({
+        page,
+        limit,
+        results: data.rows,
+        total_count: total_count.rows[0].total_count,
+      });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
