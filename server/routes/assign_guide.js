@@ -101,7 +101,7 @@ module.exports = (app) => {
           .send({ message: 'User associated with that email is not found' });
       } else {
         const { id, first_name, last_name } = existing_user.rows[0];
-        await query.assign_user_to_guide(
+        const request = await query.assign_user_to_guide(
           guide_id,
           creator_id,
           id,
@@ -112,11 +112,23 @@ module.exports = (app) => {
           creator_id,
           first_name,
           last_name,
+          id: request.rows[0].id,
           is_multiple_report: string_to_bool,
           receiver_id: id,
         };
         return res.status(201).send(data);
       }
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/assign_guide', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.remove_guide_from_user(req.body.id);
+      return res
+        .status(200)
+        .send({ message: 'Guide has been removed from the user' });
     } catch (err) {
       return res.status(400).send(err);
     }

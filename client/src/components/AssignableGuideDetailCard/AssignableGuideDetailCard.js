@@ -7,6 +7,7 @@ import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
 import { resetGuideData } from '../../actions';
 import AssignGuideUserModal from '../Modals/AssignGuideUserModal';
+import RemoveGuideUserModal from '../Modals/RemoveGuideUserModal';
 import styles from './AssignableGuideDetailCard.module.css';
 
 const tableStyles = {
@@ -50,12 +51,15 @@ class AssignableGuideDetailCard extends Component {
     this.state = {
       anchorEl: null,
       selectedUserData: null,
-      visible: false,
+      assignModalVisible: false,
+      removeModalVisible: false,
     };
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
     this.handleAssignModalOpen = this.handleAssignModalOpen.bind(this);
     this.handleAssignModalClose = this.handleAssignModalClose.bind(this);
+    this.handleRemoveModalOpen = this.handleRemoveModalOpen.bind(this);
+    this.handleRemoveModalClose = this.handleRemoveModalClose.bind(this);
   }
 
   handleMenuOpen(e, data) {
@@ -67,11 +71,19 @@ class AssignableGuideDetailCard extends Component {
   }
 
   handleAssignModalOpen() {
-    this.setState({ visible: true });
+    this.setState({ assignModalVisible: true });
   }
 
   handleAssignModalClose() {
-    this.setState({ visible: false });
+    this.setState({ assignModalVisible: false });
+  }
+
+  handleRemoveModalOpen() {
+    this.setState({ removeModalVisible: true });
+  }
+
+  handleRemoveModalClose() {
+    this.setState({ removeModalVisible: false });
   }
 
   renderLoading() {
@@ -161,18 +173,16 @@ class AssignableGuideDetailCard extends Component {
           >
             Edit
           </MenuItem>
-          <MenuItem
-            onClick={() => {
-              console.log(this.state.selectedUserData);
-              this.handleMenuClose();
-            }}
-          >
-            Remove
-          </MenuItem>
+          <MenuItem onClick={this.handleRemoveModalOpen}>Remove</MenuItem>
         </Menu>
         <AssignGuideUserModal
-          visible={this.state.visible}
+          visible={this.state.assignModalVisible}
           onClose={this.handleAssignModalClose}
+        />
+        <RemoveGuideUserModal
+          visible={this.state.removeModalVisible}
+          onClose={this.handleRemoveModalClose}
+          selectedUserData={this.state.selectedUserData}
         />
       </>
     );

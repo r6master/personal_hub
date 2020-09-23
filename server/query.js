@@ -1609,10 +1609,10 @@ const query = {
   get_assigned_guide_users: (guide_id) =>
     pool.query(
       `
-      SELECT GA.guide_id, GA.creator_id, GA.receiver_id, US.first_name, US.last_name, GA.is_multiple_report
+      SELECT GA.id, GA.guide_id, GA.creator_id, GA.receiver_id, US.first_name, US.last_name, GA.is_multiple_report
       FROM guide_assign AS GA
       LEFT OUTER JOIN users AS US ON GA.receiver_id = US.id
-      WHERE GA.guide_id = $1
+      WHERE GA.guide_id = $1 ORDER BY GA.id
     `,
       [guide_id]
     ),
@@ -1626,6 +1626,8 @@ const query = {
       'INSERT INTO guide_assign (guide_id, creator_id, receiver_id, is_multiple_report) VALUES ($1, $2, $3, $4) RETURNING *',
       [guide_id, creator_id, receiver_id, is_multiple_report]
     ),
+  remove_guide_from_user: (id) =>
+    pool.query('DELETE FROM guide_assign WHERE id = $1', [id]),
 };
 
 module.exports = query;
