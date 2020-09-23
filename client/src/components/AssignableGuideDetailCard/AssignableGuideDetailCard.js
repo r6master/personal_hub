@@ -239,6 +239,7 @@ class AssignableGuideDetailCard extends Component {
         <Typography>
           Assigned Users:{' '}
           <Button
+            size='small'
             icon='plus'
             type='primary'
             shape='circle'

@@ -91,7 +91,7 @@ class MyJobDetailCard extends Component {
     const localization = {
       body: {
         emptyDataSourceMessage: !this.props.is_fetching_users &&
-          this.props.my_job.data.length === 0 && (
+          this.props.my_job.data.time_finished.length === 0 && (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
           ),
       },
