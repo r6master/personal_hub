@@ -1111,3 +1111,23 @@ export const removeAssignedGuideFromUser = (id) => ({
   type: types.REMOVE_ASSIGNED_GUIDE_FROM_USER,
   payload: id,
 });
+
+export const fetchMyJobList = ({ page, limit }) => async (dispatch) => {
+  dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/jobs?page=${page}&limit=${limit}`,
+      authorizeRequest()
+    );
+    return dispatch({
+      type: types.FETCH_MY_JOB_LIST_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_MY_JOB_LIST_FAIL, payload: err });
+  }
+};
+
+export const resetMyJobList = () => ({
+  type: types.RESET_MY_JOB_LIST,
+});

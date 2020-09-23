@@ -20,6 +20,7 @@ app.use(express.urlencoded({ extended: true, limit: 100000000 }));
 app.use(express.static('resource'));
 app.use('/api/login', apiLimiter);
 
+// Import api routes
 require('./server/routes/assign_guide')(app);
 require('./server/routes/auth')(app);
 require('./server/routes/company')(app);
@@ -35,6 +36,7 @@ require('./server/routes/files')(app);
 require('./server/routes/group_level')(app);
 require('./server/routes/guide')(app);
 require('./server/routes/guide_group')(app);
+require('./server/routes/job')(app);
 require('./server/routes/module')(app);
 require('./server/routes/my')(app);
 require('./server/routes/permission')(app);

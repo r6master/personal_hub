@@ -1633,6 +1633,79 @@ const query = {
     ),
   remove_guide_from_user: (id) =>
     pool.query('DELETE FROM guide_assign WHERE id = $1', [id]),
+  get_my_job_list: (user_id, page, limit) =>
+    pool.query(
+      `
+      SELECT
+      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
+      FROM guide_assign AS GA
+      JOIN guide AS GD
+      ON GA.guide_id = GD.id
+      LEFT JOIN report AS RP
+      ON GD.id = RP.guide_id AND RP.creator_id = $1
+      WHERE GA.receiver_id = $1
+      GROUP BY GD.id
+      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+  `,
+      [user_id]
+    ),
+  get_my_job_list_count: (user_id) =>
+    pool.query(
+      `
+      SELECT count (*) as total_count
+      FROM guide_assign AS GA
+      JOIN guide AS GD
+      ON GA.guide_id = GD.id
+      LEFT JOIN report AS RP
+      ON GD.id = RP.guide_id AND RP.creator_id = $1
+      WHERE GA.receiver_id = $1
+  `,
+      [user_id]
+    ),
+  get_my_job_detail: (user_id, guide_id) =>
+    pool.query(
+      `
+      SELECT
+      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
+      FROM guide_assign AS GA
+      JOIN guide AS GD
+      ON GA.guide_id = GD.id
+      LEFT JOIN report AS RP
+      ON GD.id = RP.guide_id AND RP.creator_id = $1
+      WHERE GA.receiver_id = $1 AND GD.id = $2
+      GROUP BY GD.id
+    `,
+      [user_id, guide_id]
+    ),
+  search_my_job: (user_id, search) =>
+    pool.query(
+      `
+    SELECT
+    GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
+    FROM guide_assign AS GA
+    JOIN guide AS GD
+    ON GA.guide_id = GD.id
+    LEFT JOIN report AS RP
+    ON GD.id = RP.guide_id AND RP.creator_id = $1
+    WHERE GA.receiver_id = $1 AND LOWER(GD.title) LIKE $2
+    GROUP BY GD.id
+    `,
+      [user_id, search]
+    ),
+  get_my_job_search_count: (user_id, search) =>
+    pool.query(
+      `
+    SELECT count(*) as total_count
+    FROM guide_assign AS GA
+    JOIN guide AS GD
+    ON GA.guide_id = GD.id
+    LEFT JOIN report AS RP
+    ON GD.id = RP.guide_id AND RP.creator_id = $1
+    WHERE GA.receiver_id = $1 AND LOWER(GD.title) LIKE $2
+    GROUP BY GD.id
+    `,
+      [user_id, search]
+    ),
 };
 
 module.exports = query;

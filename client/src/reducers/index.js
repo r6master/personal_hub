@@ -20,6 +20,7 @@ import isModifyingReducer from './is_modifying_reducer';
 import openedMenuReducer from './opened_menu_reducer';
 import permissionsReducer from './permissions_reducer';
 import modulesReducer from './modules_reducer';
+import myJobsReducer from './my_jobs_reducer';
 import reportsReducer from './reports_reducer';
 import resourcesReducer from './resources_reducer';
 import resourceReducer from './resource_reducer';
@@ -54,6 +55,7 @@ const rootReducer = combineReducers({
   guide_mode: guideModeReducer,
   is_modifying: isModifyingReducer,
   modules: modulesReducer,
+  my_jobs: myJobsReducer,
   opened_menu: openedMenuReducer,
   permissions: permissionsReducer,
   reports: reportsReducer,
