@@ -1135,8 +1135,15 @@ export const resetMyJobList = () => ({
 export const fetchMyJobData = (id) => async (dispatch) => {
   dispatch({ type: types.FETCH_MY_JOB_DATA_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/job?id=${id}`, authorizeRequest());
-    dispatch({ type: types.FETCH_MY_JOB_DATA_SUCCESS, payload: request.data });
+    const myJob = await axios.get(`/api/job?id=${id}`, authorizeRequest());
+    const timeFinished = await axios.get(
+      `/api/report_time_finish?id=${id}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_MY_JOB_DATA_SUCCESS,
+      payload: { ...myJob.data, time_finished: timeFinished.data },
+    });
   } catch (err) {
     dispatch({ type: types.FETCH_MY_JOB_DATA_FAIL, payload: err });
   }

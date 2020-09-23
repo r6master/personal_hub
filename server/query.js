@@ -1706,6 +1706,11 @@ const query = {
     `,
       [id, search]
     ),
+  get_report_time_finished: (user_id, guide_id) =>
+    pool.query(
+      'SELECT time_finish FROM report WHERE creator_id = $1 AND guide_id = $2',
+      [user_id, guide_id]
+    ),
 };
 
 module.exports = query;

@@ -58,6 +58,10 @@ class MyJobDetailCard extends Component {
     return (
       <>
         <Typography>Title: {data.title}</Typography>
+        <Typography>Reports:</Typography>
+        {data.time_finished.map(({ time_finish }) => (
+          <Typography key={time_finish}>{time_finish}</Typography>
+        ))}
       </>
     );
   }
