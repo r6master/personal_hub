@@ -43,6 +43,7 @@ const columns = [
   },
   {
     title: 'REPORTS',
+    field: 'count_report',
   },
 ];
 const components = {
