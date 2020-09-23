@@ -99,25 +99,36 @@ module.exports = (app) => {
         return res
           .status(200)
           .send({ message: 'User associated with that email is not found' });
-      } else {
-        const { id, first_name, last_name } = existing_user.rows[0];
-        const request = await query.assign_user_to_guide(
-          guide_id,
-          creator_id,
-          id,
-          string_to_bool
-        );
-        const data = {
-          guide_id,
-          creator_id,
-          first_name,
-          last_name,
-          id: request.rows[0].id,
-          is_multiple_report: string_to_bool,
-          receiver_id: id,
-        };
-        return res.status(201).send(data);
       }
+
+      const { id, first_name, last_name } = existing_user.rows[0];
+      const duplicate_user = await query.find_user_from_guide_assign(
+        guide_id,
+        id
+      );
+
+      if (duplicate_user.rowCount === 1) {
+        return res
+          .status(200)
+          .send({ message: 'Guide is already assigned to that user' });
+      }
+
+      const request = await query.assign_user_to_guide(
+        guide_id,
+        creator_id,
+        id,
+        string_to_bool
+      );
+      const data = {
+        guide_id,
+        creator_id,
+        first_name,
+        last_name,
+        id: request.rows[0].id,
+        is_multiple_report: string_to_bool,
+        receiver_id: id,
+      };
+      return res.status(201).send(data);
     } catch (err) {
       return res.status(400).send(err);
     }

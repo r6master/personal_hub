@@ -1711,6 +1711,11 @@ const query = {
       'SELECT time_finish FROM report WHERE creator_id = $1 AND guide_id = $2',
       [user_id, guide_id]
     ),
+  find_user_from_guide_assign: (guide_id, user_id) =>
+    pool.query(
+      'SELECT id FROM guide_assign WHERE guide_id = $1 AND receiver_id = $2',
+      [guide_id, user_id]
+    ),
 };
 
 module.exports = query;
