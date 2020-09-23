@@ -96,6 +96,10 @@ class AssignableGuideTable extends Component {
     }
   }
 
+  componentWillUnmount() {
+    this.props.resetAssignableGuideData();
+  }
+
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }

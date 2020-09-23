@@ -81,6 +81,10 @@ class MyJobTable extends Component {
     }
   }
 
+  componentWillUnmount() {
+    this.props.resetMyJobData();
+  }
+
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }
