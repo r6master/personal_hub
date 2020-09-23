@@ -84,8 +84,11 @@ class MyJobTable extends Component {
     this.setState({ selectedRow: index });
   }
 
-  handleRowClick(_e, data) {
+  handleRowClick(e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
+      e.target.ondblclick = () => {
+        this.props.history.push(`/guide/view/${data.guide_id}`);
+      };
       this.onRowSelect(data.tableData.id);
       this.props.fetchMyJobData(data.guide_id);
     }
@@ -106,7 +109,6 @@ class MyJobTable extends Component {
 
   async handleTableDataFetch(query) {
     let request;
-    console.log(query.search);
     if (query.search) {
       request = await this.props.searchMyJob(query.search);
     } else {

@@ -10,6 +10,7 @@ class MyJobList extends Component {
   componentWillUnmount() {
     this.props.resetMyJobList();
   }
+
   render() {
     return (
       <Row className={styles.Row} gutter={14}>
