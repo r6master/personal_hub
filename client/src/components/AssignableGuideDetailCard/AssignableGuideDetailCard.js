@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import axios from 'axios';
-import { Card, Empty, Select, Typography, notification } from 'antd';
+import { Button, Card, Empty, Select, Typography, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
@@ -14,7 +14,7 @@ import styles from './AssignableGuideDetailCard.module.css';
 
 const { Option } = Select;
 const tableStyles = {
-  table: { marginBottom: '1em', boxShadow: 'none' },
+  table: { marginBottom: '1em', boxShadow: 'none', marginTop: '1em' },
 };
 const style = {
   height: '85%',
@@ -135,13 +135,6 @@ class AssignableGuideDetailCard extends Component {
 
   renderActions() {
     return [
-      {
-        icon: 'add',
-        iconProps: { style: { color: '#1890ff' } },
-        tooltip: 'Assign User',
-        isFreeAction: true,
-        onClick: this.handleAssignModalOpen,
-      },
       (rowData) => {
         if (rowData.tableData.id === this.state.selectedRow) {
           if (this.state.isEditing) {
@@ -231,6 +224,7 @@ class AssignableGuideDetailCard extends Component {
       rowStyle: this.handleRowStyle,
       search: false,
       showTitle: false,
+      toolbar: false,
     };
     const localization = {
       body: {
@@ -244,7 +238,15 @@ class AssignableGuideDetailCard extends Component {
     return (
       <>
         <Typography>Title: {data.title}</Typography>
-        <Typography>Assigned Users:</Typography>
+        <Typography>
+          Assigned Users:{' '}
+          <Button
+            icon='plus'
+            type='primary'
+            shape='circle'
+            onClick={this.handleAssignModalOpen}
+          />
+        </Typography>
         <MaterialTable
           actions={this.renderActions()}
           columns={this.renderColumns()}
