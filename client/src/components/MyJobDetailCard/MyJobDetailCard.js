@@ -1,16 +1,20 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router';
-import { Card, Typography } from 'antd';
+import { withRouter } from 'react-router-dom';
+import { Empty, Card, Typography } from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
+import MaterialTable from 'material-table';
 import Loader from '../Loader';
 import { updateAssignedGuide } from '../../actions';
 import styles from './MyJobDetailCard.module.css';
 
 const style = {
-  height: '85%',
-  overflowY: 'scroll',
-  overflowWrap: 'break-word',
+  card: {
+    height: '85%',
+    overflowY: 'scroll',
+    overflowWrap: 'break-word',
+  },
+  table: { marginBottom: '1em', boxShadow: 'none', marginTop: '1em' },
 };
 
 class MyJobDetailCard extends Component {
@@ -18,32 +22,45 @@ class MyJobDetailCard extends Component {
     super(props);
     this.state = {
       anchorEl: null,
-      selectedUserData: null,
-      assignModalVisible: false,
-      isEditing: false,
-      removeModalVisible: false,
       selectedRow: null,
     };
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
   }
 
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate(prevProps) {
     if (prevProps.my_job.data.guide_id !== this.props.my_job.data.guide_id) {
       this.setState({ selectedRow: null });
-    }
-
-    if (prevState.selectedRow !== this.state.selectedRow) {
-      this.setState({ isEditing: false });
     }
   }
 
   handleMenuOpen(e, data) {
-    this.setState({ anchorEl: e.currentTarget, selectedUserData: data });
+    this.setState({ anchorEl: e.currentTarget });
   }
 
   handleMenuClose() {
     this.setState({ anchorEl: null });
+  }
+
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
+    };
+  }
+
+  handleRowClick(_e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      this.setState({ selectedRow: data.tableData.id });
+    }
   }
 
   renderLoading() {
@@ -55,13 +72,62 @@ class MyJobDetailCard extends Component {
   }
 
   renderMyJobDetail(data) {
+    const options = {
+      actionsColumnIndex: -1,
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: {
+        backgroundColor: '#1890ff',
+        color: '#ffffff',
+        maxWidth: 100,
+        minWidth: 100,
+      },
+      paging: false,
+      rowStyle: this.handleRowStyle,
+      search: false,
+      showTitle: false,
+      toolbar: false,
+    };
+    const localization = {
+      body: {
+        emptyDataSourceMessage: !this.props.is_fetching_users &&
+          this.props.my_job.data.length === 0 && (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          ),
+      },
+      header: { actions: '' },
+    };
+
     return (
       <>
         <Typography>Title: {data.title}</Typography>
         <Typography>Reports:</Typography>
-        {data.time_finished.map(({ time_finish }) => (
-          <Typography key={time_finish}>{time_finish}</Typography>
-        ))}
+        <MaterialTable
+          actions={[
+            (rowData) => {
+              if (rowData.tableData.id === this.state.selectedRow) {
+                return {
+                  icon: 'more_vert',
+                  iconProps: { color: 'action' },
+                  tooltip: 'More',
+                  onClick: (e, data) => this.handleMenuOpen(e, data),
+                };
+              }
+            },
+          ]}
+          columns={[
+            {
+              title: 'CREATED',
+              field: 'time_finish',
+            },
+          ]}
+          data={data.time_finished}
+          isLoading={this.props.my_job.is_fetching}
+          localization={localization}
+          options={options}
+          style={style.table}
+          onRowClick={this.handleRowClick}
+        />
       </>
     );
   }
@@ -70,7 +136,11 @@ class MyJobDetailCard extends Component {
     const { data, is_fetching } = this.props.my_job;
     return (
       <>
-        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
+        <Card
+          bodyStyle={style.card}
+          className={styles.DetailCard}
+          title='Detail'
+        >
           {is_fetching && this.renderLoading()}
           {!is_fetching && !data.guide_id && this.renderDefaultMessage()}
           {!is_fetching && data.guide_id && this.renderMyJobDetail(data)}
@@ -81,8 +151,16 @@ class MyJobDetailCard extends Component {
           open={Boolean(this.state.anchorEl)}
           onClose={this.handleMenuClose}
         >
-          <MenuItem onClick={this.handleMenuClose}>Edit</MenuItem>
-          <MenuItem onClick={this.handleMenuClose}>Remove</MenuItem>
+          <MenuItem
+            onClick={() => {
+              this.props.history.push(
+                `/guide/view/${this.props.my_job.data.guide_id}`
+              );
+              this.handleMenuClose();
+            }}
+          >
+            View report
+          </MenuItem>
         </Menu>
       </>
     );

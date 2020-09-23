@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router';
 import axios from 'axios';
 import { Button, Card, Empty, Select, Typography, notification } from 'antd';
 import MaterialTable from 'material-table';
@@ -13,15 +12,14 @@ import RemoveGuideUserModal from '../Modals/RemoveGuideUserModal';
 import styles from './AssignableGuideDetailCard.module.css';
 
 const { Option } = Select;
-const tableStyles = {
+const style = {
+  card: {
+    height: '85%',
+    overflowY: 'scroll',
+    overflowWrap: 'break-word',
+  },
   table: { marginBottom: '1em', boxShadow: 'none', marginTop: '1em' },
 };
-const style = {
-  height: '85%',
-  overflowY: 'scroll',
-  overflowWrap: 'break-word',
-};
-
 class AssignableGuideDetailCard extends Component {
   constructor(props) {
     super(props);
@@ -254,7 +252,7 @@ class AssignableGuideDetailCard extends Component {
           isLoading={this.props.assigned_guide_users.is_fetching}
           localization={localization}
           options={options}
-          style={tableStyles.table}
+          style={style.table}
           onRowClick={this.handleRowClick}
         />
       </>
@@ -265,7 +263,11 @@ class AssignableGuideDetailCard extends Component {
     const { data, is_fetching } = this.props.assignable_guide;
     return (
       <>
-        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
+        <Card
+          bodyStyle={style.card}
+          className={styles.DetailCard}
+          title='Detail'
+        >
           {is_fetching && this.renderLoading()}
           {!is_fetching && !data.guide_id && this.renderDefaultMessage()}
           {!is_fetching &&
@@ -316,6 +318,6 @@ function mapStateToProps({ assignable_guide, assigned_guide_users }) {
   };
 }
 
-export default withRouter(
-  connect(mapStateToProps, { updateAssignedGuide })(AssignableGuideDetailCard)
+export default connect(mapStateToProps, { updateAssignedGuide })(
+  AssignableGuideDetailCard
 );
