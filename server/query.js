@@ -1680,29 +1680,29 @@ const query = {
   search_my_job: (id, search) =>
     pool.query(
       `
-    SELECT
-    GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
-    FROM guide_assign AS GA
-    JOIN guide AS GD
-    ON GA.guide_id = GD.id
-    LEFT JOIN report AS RP
-    ON GD.id = RP.guide_id AND RP.creator_id = $1
-    WHERE GA.receiver_id = $1 AND LOWER(title) LIKE $2
-    GROUP BY GD.id
+      SELECT
+      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
+      FROM guide_assign AS GA
+      JOIN guide AS GD
+      ON GA.guide_id = GD.id
+      LEFT JOIN report AS RP
+      ON GD.id = RP.guide_id AND RP.creator_id = $1
+      WHERE GA.receiver_id = $1 AND LOWER(title) LIKE $2
+      GROUP BY GD.id
     `,
       [id, search]
     ),
   get_my_job_search_count: (id, search) =>
     pool.query(
       `
-    SELECT count(*) as total_count
-    FROM guide_assign AS GA
-    JOIN guide AS GD
-    ON GA.guide_id = GD.id
-    LEFT JOIN report AS RP
-    ON GD.id = RP.guide_id AND RP.creator_id = $1
-    WHERE GA.receiver_id = $1 AND LOWER(title) LIKE $2
-    GROUP BY GD.id
+      SELECT count(*) as total_count
+      FROM guide_assign AS GA
+      JOIN guide AS GD
+      ON GA.guide_id = GD.id
+      LEFT JOIN report AS RP
+      ON GD.id = RP.guide_id AND RP.creator_id = $1
+      WHERE GA.receiver_id = $1 AND LOWER(title) LIKE $2
+      GROUP BY GD.id
     `,
       [id, search]
     ),

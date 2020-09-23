@@ -32,7 +32,10 @@ module.exports = (app) => {
   app.get('/api/job_search', AUTHENTICATE, async (req, res) => {
     try {
       const search_query = `%${req.query.search.toLowerCase()}%`;
-      const total_count = await query.get_my_job_search_count(search_query);
+      const total_count = await query.get_my_job_search_count(
+        req.user.id,
+        search_query
+      );
       const request = await query.search_my_job(req.user.id, search_query);
       return res.status(200).send({
         page: 0,
@@ -40,7 +43,6 @@ module.exports = (app) => {
         total_count: total_count.rows[0].total_count,
       });
     } catch (err) {
-      console.log(err);
       return res.status(400).send(err);
     }
   });

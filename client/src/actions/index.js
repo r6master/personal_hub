@@ -1149,7 +1149,6 @@ export const resetMyJobData = () => ({
 export const searchMyJob = (search) => async (dispatch) => {
   dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
   try {
-    console.log(search);
     const request = await axios.get(
       `/api/job_search?search=${search}`,
       authorizeRequest()
@@ -1159,7 +1158,7 @@ export const searchMyJob = (search) => async (dispatch) => {
       payload: request.data,
     });
   } catch (err) {
-    dispatch({
+    return dispatch({
       type: types.FETCH_MY_JOB_LIST_FAIL,
       payload: err,
     });
