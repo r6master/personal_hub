@@ -92,7 +92,7 @@ class MyJobTable extends Component {
   handleRowClick(e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
       e.target.ondblclick = () => {
-        this.props.history.push(`/guide/view/${data.guide_id}`);
+        this.props.history.push(`/report/view/${data.guide_id}`);
       };
       this.onRowSelect(data.tableData.id);
       this.props.fetchMyJobData(data.guide_id);
