@@ -39,7 +39,7 @@ class SubMenu extends Component {
           </Menu.Item>
         )}
         <Menu.Item key='/guide/my'>
-          <Link to='/guide/my'>My Guide</Link>
+          <Link to='/guide/my'>My Job</Link>
         </Menu.Item>
         <Menu.Item key='/report/list'>
           <Link to='/report/list'>Report</Link>
@@ -70,7 +70,7 @@ class SubMenu extends Component {
           </Menu.Item>
         )}
         <Menu.Item key='/guide/my'>
-          <Link to='/guide/my'>My Guide</Link>
+          <Link to='/guide/my'>My Job</Link>
         </Menu.Item>
         <Menu.Item key='/report/list'>
           <Link to='/report/list'>Report</Link>

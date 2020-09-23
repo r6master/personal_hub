@@ -9,9 +9,9 @@ import {
 } from '../../actions';
 import AssignableGuideTable from '../AssignableGuideTable';
 import AssignableGuideDetailCard from '../AssignableGuideDetailCard';
-import styles from './AssignGuide.module.css';
+import styles from './AssignGuideList.module.css';
 
-class AssignGuide extends Component {
+class AssignGuideList extends Component {
   componentWillUnmount() {
     this.props.resetAssignableGuideList();
     this.props.resetAssignedGuideUsersData();
@@ -42,6 +42,6 @@ export default requireAuth(
     connect(mapStateToProps, {
       resetAssignableGuideList,
       resetAssignedGuideUsersData,
-    })(AssignGuide)
+    })(AssignGuideList)
   )
 );

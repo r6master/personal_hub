@@ -9,7 +9,7 @@ import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
 
 const Analytics = lazy(() => import('./Analytics'));
-const AssignGuide = lazy(() => import('./AssignGuide'));
+const AssignGuideList = lazy(() => import('./AssignGuideList'));
 const CompanyList = lazy(() => import('./CompanyList'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
 const DomainList = lazy(() => import('./DomainList'));
@@ -21,6 +21,7 @@ const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
 const ModuleList = lazy(() => import('./ModuleList'));
+const MyJobList = lazy(() => import('./MyJobList'));
 const NoAuthEmail = lazy(() => import('./NoAuthEmail'));
 const PermissionList = lazy(() => import('./PermissionList'));
 const Profile = lazy(() => import('./Profile'));
@@ -76,11 +77,6 @@ class App extends Component {
                 />
                 <Route
                   exact
-                  path='/guide/assign'
-                  render={(props) => <AssignGuide {...props} />}
-                />
-                <Route
-                  exact
                   path='/company/domain'
                   render={(props) => <DomainList {...props} />}
                 />
@@ -104,6 +100,11 @@ class App extends Component {
                   path='/discourse/sso'
                   render={(props) => <DiscourseSSO {...props} />}
                 />
+                <Route
+                  exact
+                  path='/guide/assign'
+                  render={(props) => <AssignGuideList {...props} />}
+                />
                 <PrivateRouteWithModule
                   path='/guide/create'
                   component={GuideCreate}
@@ -111,6 +112,11 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/guide/list'
                   component={GuideList}
+                />
+                <Route
+                  exact
+                  path='/guide/my'
+                  render={(props) => <MyJobList {...props} />}
                 />
                 <PrivateRouteWithModule
                   path='/guide/view/:id'
