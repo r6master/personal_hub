@@ -88,4 +88,37 @@ module.exports = (app) => {
       return res.status(400).send(err);
     }
   });
+
+  app.post('/api/assign_guide', AUTHENTICATE, async (req, res) => {
+    try {
+      const { guide_id, email, is_multiple_report, creator_id } = req.body;
+      const string_to_bool = is_multiple_report === 'true';
+      const existing_user = await query.get_user_by_value('email', email);
+
+      if (existing_user.rowCount === 0) {
+        return res
+          .status(200)
+          .send({ message: 'User associated with that email is not found' });
+      } else {
+        const { id, first_name, last_name } = existing_user.rows[0];
+        await query.assign_user_to_guide(
+          guide_id,
+          creator_id,
+          id,
+          string_to_bool
+        );
+        const data = {
+          guide_id,
+          creator_id,
+          first_name,
+          last_name,
+          is_multiple_report: string_to_bool,
+          receiver_id: id,
+        };
+        return res.status(201).send(data);
+      }
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

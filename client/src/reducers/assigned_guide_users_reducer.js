@@ -3,6 +3,7 @@ import {
   FETCH_ASSIGNED_GUIDE_USERS_DATA_SUCCESS,
   FETCH_ASSIGNED_GUIDE_USERS_DATA_FAIL,
   RESET_ASSIGNED_GUIDE_USERS_DATA,
+  ASSIGN_GUIDE_TO_USER,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -34,6 +35,11 @@ function assignedGuideUsersReducer(state = INITIAL_STATE, { type, payload }) {
       };
     case RESET_ASSIGNED_GUIDE_USERS_DATA:
       return INITIAL_STATE;
+    case ASSIGN_GUIDE_TO_USER:
+      return {
+        ...state,
+        data: [...state.data, payload],
+      };
     default:
       return state;
   }

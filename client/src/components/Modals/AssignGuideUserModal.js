@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Form, Input, Modal, Select, notification } from 'antd';
-import { addUserToGroup } from '../../actions';
+import { assignGuideToUser } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
 
@@ -38,24 +38,26 @@ class AssignGuideUserModal extends Component {
 
     try {
       const formData = {
+        guide_id: this.props.assignable_guide.data.guide_id,
         email: this.state.email,
         is_multiple_report: this.state.isMultipleReport,
         creator_id: this.props.current_user.data.id,
       };
-      console.log(formData);
-      // const request = await axios.post(
-      //   '/api/user_group_role',
-      //   formData,
-      //   authorizeRequest()
-      // );
-      // if (request.data.message) {
-      //   this.setState({ isSubmitting: false });
-      //   return notification.warning({ message: request.data.message });
-      // }
-      // this.props.addUserToGroup(request.data);
-      // notification.success({
-      //   message: 'User has been successfully added to the group',
-      // });
+
+      const request = await axios.post(
+        '/api/assign_guide',
+        formData,
+        authorizeRequest()
+      );
+
+      if (request.data.message) {
+        this.setState({ isSubmitting: false });
+        return notification.warning({ message: request.data.message });
+      }
+      this.props.assignGuideToUser(request.data);
+      notification.success({
+        message: 'Guide has been successfully assigned to the user',
+      });
     } catch (err) {
       notification.error({ message: 'User could not be added to the group' });
     }
@@ -98,14 +100,14 @@ class AssignGuideUserModal extends Component {
               value={this.state.email}
             />
           </Form.Item>
-          <Form.Item label='Multiple Report?'>
+          <Form.Item label='Multiple Report?' colon={false}>
             <Select
               className={styles.AddUserInput}
-              defaultValue={false}
+              defaultValue='false'
               onChange={this.handleSelectChange}
             >
-              <Option value={true}>True</Option>
-              <Option value={false}>False</Option>
+              <Option value='true'>True</Option>
+              <Option value='false'>False</Option>
             </Select>
           </Form.Item>
         </Form>
@@ -121,6 +123,6 @@ function mapStateToProps({ current_user, assignable_guide }) {
   };
 }
 
-export default connect(mapStateToProps, { addUserToGroup })(
+export default connect(mapStateToProps, { assignGuideToUser })(
   AssignGuideUserModal
 );

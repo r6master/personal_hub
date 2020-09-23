@@ -1096,3 +1096,8 @@ export const fetchAssignedGuideUsers = (guide_id) => async (dispatch) => {
 export const resetAssignedGuideUsersData = () => ({
   type: types.RESET_ASSIGNED_GUIDE_USERS_DATA,
 });
+
+export const assignGuideToUser = (data) => ({
+  type: types.ASSIGN_GUIDE_TO_USER,
+  payload: data,
+});

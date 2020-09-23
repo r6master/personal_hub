@@ -1616,6 +1616,16 @@ const query = {
     `,
       [guide_id]
     ),
+  assign_user_to_guide: (
+    guide_id,
+    creator_id,
+    receiver_id,
+    is_multiple_report
+  ) =>
+    pool.query(
+      'INSERT INTO guide_assign (guide_id, creator_id, receiver_id, is_multiple_report) VALUES ($1, $2, $3, $4) RETURNING *',
+      [guide_id, creator_id, receiver_id, is_multiple_report]
+    ),
 };
 
 module.exports = query;
