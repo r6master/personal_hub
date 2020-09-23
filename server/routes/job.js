@@ -40,6 +40,7 @@ module.exports = (app) => {
         total_count: total_count.rows[0].total_count,
       });
     } catch (err) {
+      console.log(err);
       return res.status(400).send(err);
     }
   });

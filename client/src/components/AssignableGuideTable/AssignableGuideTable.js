@@ -94,12 +94,6 @@ class AssignableGuideTable extends Component {
     if (prevProps.length !== this.props.length) {
       this.onRowSelect(null);
     }
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.onRowSelect(null);
-    }
-    if (!prevProps.is_deleted && this.props.is_deleted) {
-      this.tableRef.current.onQueryChange();
-    }
   }
 
   onRowSelect(index) {
@@ -171,9 +165,8 @@ class AssignableGuideTable extends Component {
   }
 }
 
-function mapStateToProps({ filtered_company_id, assignable_guides }) {
+function mapStateToProps({ assignable_guides }) {
   return {
-    filtered_company_id,
     is_fetching: assignable_guides.is_fetching,
     length: assignable_guides.data.length,
   };

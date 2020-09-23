@@ -1,22 +1,29 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { fetchMyJobList } from '../../actions';
+import { Col, Row } from 'antd';
+import { resetMyJobList } from '../../actions';
+import MyJobTable from '../MyJobTable/MyJobTable';
+import MyJobDetailCard from '../MyJobDetailCard/MyJobDetailCard';
+import styles from './MyJobList.module.css';
 
 class MyJobList extends Component {
-  componentDidMount() {
-    this.props.fetchMyJobList({ page: 0, limit: 10 });
+  componentWillUnmount() {
+    this.props.resetMyJobList();
   }
-
   render() {
-    console.log(this.props.my_jobs);
-    return <h1>My Job List</h1>;
+    return (
+      <Row className={styles.Row} gutter={14}>
+        <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
+          <div className={styles.TableContainer}>
+            <MyJobTable />
+          </div>
+        </Col>
+        <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
+          <MyJobDetailCard />
+        </Col>
+      </Row>
+    );
   }
 }
 
-const mapStateToProps = ({ my_jobs }) => {
-  return {
-    my_jobs,
-  };
-};
-
-export default connect(mapStateToProps, { fetchMyJobList })(MyJobList);
+export default connect(null, { resetMyJobList })(MyJobList);

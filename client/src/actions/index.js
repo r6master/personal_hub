@@ -1131,3 +1131,37 @@ export const fetchMyJobList = ({ page, limit }) => async (dispatch) => {
 export const resetMyJobList = () => ({
   type: types.RESET_MY_JOB_LIST,
 });
+
+export const fetchMyJobData = (id) => async (dispatch) => {
+  dispatch({ type: types.FETCH_MY_JOB_DATA_REQUEST, payload: true });
+  try {
+    const request = await axios.get(`/api/job?id=${id}`, authorizeRequest());
+    dispatch({ type: types.FETCH_MY_JOB_DATA_SUCCESS, payload: request.data });
+  } catch (err) {
+    dispatch({ type: types.FETCH_MY_JOB_DATA_FAIL, payload: err });
+  }
+};
+
+export const resetMyJobData = () => ({
+  type: types.RESET_MY_JOB_DATA,
+});
+
+export const searchMyJob = (search) => async (dispatch) => {
+  dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
+  try {
+    console.log(search);
+    const request = await axios.get(
+      `/api/job_search?search=${search}`,
+      authorizeRequest()
+    );
+    return dispatch({
+      type: types.FETCH_MY_JOB_LIST_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({
+      type: types.FETCH_MY_JOB_LIST_FAIL,
+      payload: err,
+    });
+  }
+};
