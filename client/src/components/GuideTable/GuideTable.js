@@ -74,6 +74,7 @@ class GuideTable extends Component {
       pageSizeOptions: [5, 10, 25],
       paginationType: 'normal',
       rowStyle: this.handleRowStyle,
+      selectedRow: null,
       search: true,
       searchFieldAlignment: 'left',
       showTitle: false,

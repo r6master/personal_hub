@@ -54,7 +54,6 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      maxWidth: 200,
     },
     searchable: false,
   },

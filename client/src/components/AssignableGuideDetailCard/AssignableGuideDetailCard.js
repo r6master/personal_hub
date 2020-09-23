@@ -31,6 +31,7 @@ class AssignableGuideDetailCard extends Component {
       assignModalVisible: false,
       isEditing: false,
       removeModalVisible: false,
+      selectedRow: null,
     };
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
@@ -39,51 +40,22 @@ class AssignableGuideDetailCard extends Component {
     this.handleRemoveModalOpen = this.handleRemoveModalOpen.bind(this);
     this.handleRemoveModalClose = this.handleRemoveModalClose.bind(this);
     this.handleSelectChange = this.handleSelectChange.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
     this.toggleEdit = this.toggleEdit.bind(this);
-    this.columns = [
-      {
-        title: 'FIRST NAME',
-        field: 'first_name',
-        cellStyle: {
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          maxWidth: 180,
-        },
-      },
-      {
-        title: 'LAST NAME',
-        field: 'last_name',
-        cellStyle: {
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          maxWidth: 180,
-        },
-      },
-      {
-        title: 'MULTIPLE REPORT',
-        field: 'is_multiple_report',
-        render: (data) => {
-          if (this.state.isEditing) {
-            return (
-              <Select
-                defaultValue={data.is_multiple_report.toString()}
-                onChange={(value) => {
-                  this.setState((prevState) => ({
-                    isEditing: !prevState.isEditing,
-                  }));
-                  this.handleSelectChange(value);
-                }}
-              >
-                <Option value='false'>false</Option>
-                <Option value='true'>true</Option>
-              </Select>
-            );
-          } else return <span>{data.is_multiple_report.toString()}</span>;
-        },
-      },
-    ];
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (
+      prevProps.assignable_guide.data.guide_id !==
+      this.props.assignable_guide.data.guide_id
+    ) {
+      this.setState({ selectedRow: null });
+    }
+
+    if (prevState.selectedRow !== this.state.selectedRow) {
+      this.setState({ isEditing: false });
+    }
   }
 
   handleMenuOpen(e, data) {
@@ -130,6 +102,25 @@ class AssignableGuideDetailCard extends Component {
     }
   }
 
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
+    };
+  }
+
+  handleRowClick(_e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      this.setState({ selectedRow: data.tableData.id });
+    }
+  }
+
   toggleEdit() {
     this.setState((prevState) => ({ isEditing: !prevState.isEditing }));
   }
@@ -143,24 +134,6 @@ class AssignableGuideDetailCard extends Component {
   }
 
   renderActions() {
-    const moreIcon = () => {
-      if (this.state.isEditing) {
-        return {
-          icon: 'close',
-          iconProps: { color: 'action' },
-          tooltip: 'Cancel',
-          onClick: this.toggleEdit,
-        };
-      } else {
-        return {
-          icon: 'more_vert',
-          iconProps: { color: 'action' },
-          tooltip: 'More',
-          onClick: (e, data) => this.handleMenuOpen(e, data),
-        };
-      }
-    };
-
     return [
       {
         icon: 'add',
@@ -169,7 +142,77 @@ class AssignableGuideDetailCard extends Component {
         isFreeAction: true,
         onClick: this.handleAssignModalOpen,
       },
-      moreIcon(),
+      (rowData) => {
+        if (rowData.tableData.id === this.state.selectedRow) {
+          if (this.state.isEditing) {
+            return {
+              icon: 'close',
+              iconProps: { color: 'action' },
+              tooltip: 'Cancel',
+              onClick: this.toggleEdit,
+            };
+          } else {
+            return {
+              icon: 'more_vert',
+              iconProps: { color: 'action' },
+              tooltip: 'More',
+              onClick: (e, data) => this.handleMenuOpen(e, data),
+            };
+          }
+        }
+      },
+    ];
+  }
+
+  renderColumns() {
+    return [
+      {
+        title: 'FIRST NAME',
+        field: 'first_name',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 180,
+        },
+      },
+      {
+        title: 'LAST NAME',
+        field: 'last_name',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 180,
+        },
+      },
+      {
+        title: 'MULTIPLE REPORT',
+        field: 'is_multiple_report',
+        render: (rowData) => {
+          if (
+            this.state.isEditing &&
+            rowData.tableData.id === this.state.selectedRow
+          ) {
+            return (
+              <Select
+                defaultValue={rowData.is_multiple_report.toString()}
+                onChange={(value) => {
+                  this.setState((prevState) => ({
+                    isEditing: !prevState.isEditing,
+                  }));
+                  this.handleSelectChange(value);
+                }}
+              >
+                <Option value='false'>false</Option>
+                <Option value='true'>true</Option>
+              </Select>
+            );
+          } else {
+            return <span>{rowData.is_multiple_report.toString()}</span>;
+          }
+        },
+      },
     ];
   }
 
@@ -178,8 +221,14 @@ class AssignableGuideDetailCard extends Component {
       actionsColumnIndex: -1,
       debounceInterval: 500,
       draggable: false,
-      headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+      headerStyle: {
+        backgroundColor: '#1890ff',
+        color: '#ffffff',
+        maxWidth: 100,
+        minWidth: 100,
+      },
       paging: false,
+      rowStyle: this.handleRowStyle,
       search: false,
       showTitle: false,
     };
@@ -198,12 +247,13 @@ class AssignableGuideDetailCard extends Component {
         <Typography>Assigned Users:</Typography>
         <MaterialTable
           actions={this.renderActions()}
-          columns={this.columns}
+          columns={this.renderColumns()}
           data={this.props.assigned_guide_users.data}
           isLoading={this.props.assigned_guide_users.is_fetching}
           localization={localization}
           options={options}
           style={tableStyles.table}
+          onRowClick={this.handleRowClick}
         />
       </>
     );

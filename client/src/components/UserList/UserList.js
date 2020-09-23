@@ -41,6 +41,7 @@ class UserList extends Component {
       isDeleting: false,
       isSubmitting: false,
       selectedUserData: {},
+      selectedRow: null,
       userToDelete: {},
     };
     this.handleModalOpen = this.handleModalOpen.bind(this);
@@ -50,6 +51,8 @@ class UserList extends Component {
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
     this.localization = {
       body: {
         emptyDataSourceMessage: !this.props.is_fetching_users &&
@@ -69,8 +72,10 @@ class UserList extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id)
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.props.fetchUsersList(this.props.filtered_company_id);
+      this.setState({ selectedRow: null });
+    }
   }
 
   handleModalOpen() {
@@ -117,29 +122,56 @@ class UserList extends Component {
     this.setState({ anchorEl: null });
   }
 
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
+    };
+  }
+
+  handleRowClick(_e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      this.setState({ selectedRow: data.tableData.id });
+    }
+  }
+
   renderActions() {
     return [
-      {
-        icon: 'more_vert',
-        iconProps: { color: 'action' },
-        tooltip: 'More',
-        onClick: (e, data) => this.handleMenuOpen(e, data),
-      },
-      {
-        icon: 'delete',
-        iconProps: { color: 'error' },
-        tooltip: 'Remove User',
-        onClick: (_e, data) => {
-          this.handleModalOpen();
-          this.setState({ userToDelete: data });
-        },
-      },
       {
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
         tooltip: 'Add User',
         isFreeAction: true,
         onClick: () => this.setState({ isAddModalVisible: true }),
+      },
+      (rowData) => {
+        if (rowData.tableData.id === this.state.selectedRow) {
+          return {
+            icon: 'more_vert',
+            iconProps: { color: 'action' },
+            tooltip: 'More',
+            onClick: (e, data) => this.handleMenuOpen(e, data),
+          };
+        }
+      },
+      (rowData) => {
+        if (rowData.tableData.id === this.state.selectedRow) {
+          return {
+            icon: 'delete',
+            iconProps: { color: 'error' },
+            tooltip: 'Remove User',
+            onClick: (_e, data) => {
+              this.handleModalOpen();
+              this.setState({ userToDelete: data });
+            },
+          };
+        }
       },
     ];
   }
@@ -158,15 +190,22 @@ class UserList extends Component {
             actionsColumnIndex: -1,
             draggable: false,
             debounceInterval: 500,
-            headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+            headerStyle: {
+              backgroundColor: '#1890ff',
+              color: '#ffffff',
+              maxWidth: 120,
+              minWidth: 120,
+            },
             pageSize: 10,
             pageSizeOptions: [],
             paginationType: 'normal',
+            rowStyle: this.handleRowStyle,
             search: true,
             searchFieldAlignment: 'left',
             showTitle: false,
           }}
           style={{ marginBottom: '1em', boxShadow: 'none' }}
+          onRowClick={this.handleRowClick}
         />
         <Modal
           title='Remove User'
