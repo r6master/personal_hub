@@ -123,6 +123,17 @@ module.exports = (app) => {
     }
   });
 
+  app.put('/api/assign_guide', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id, is_multiple_report } = req.body;
+      const string_to_bool = is_multiple_report === 'true';
+      const request = await query.edit_is_multiple_report(id, string_to_bool);
+      return res.status(200).send(request.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.delete('/api/assign_guide', AUTHENTICATE, async (req, res) => {
     try {
       await query.remove_guide_from_user(req.body.id);

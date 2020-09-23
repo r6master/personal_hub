@@ -1626,6 +1626,11 @@ const query = {
       'INSERT INTO guide_assign (guide_id, creator_id, receiver_id, is_multiple_report) VALUES ($1, $2, $3, $4) RETURNING *',
       [guide_id, creator_id, receiver_id, is_multiple_report]
     ),
+  edit_is_multiple_report: (id, is_multiple_report) =>
+    pool.query(
+      'UPDATE guide_assign SET is_multiple_report = $2 WHERE id = $1 RETURNING *',
+      [id, is_multiple_report]
+    ),
   remove_guide_from_user: (id) =>
     pool.query('DELETE FROM guide_assign WHERE id = $1', [id]),
 };

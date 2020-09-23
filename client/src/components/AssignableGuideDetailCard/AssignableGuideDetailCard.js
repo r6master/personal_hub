@@ -1,44 +1,21 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Card, Empty, Typography } from 'antd';
+import axios from 'axios';
+import { Card, Empty, Select, Typography, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
-import { resetGuideData } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
+import { updateAssignedGuide } from '../../actions';
 import AssignGuideUserModal from '../Modals/AssignGuideUserModal';
 import RemoveGuideUserModal from '../Modals/RemoveGuideUserModal';
 import styles from './AssignableGuideDetailCard.module.css';
 
+const { Option } = Select;
 const tableStyles = {
   table: { marginBottom: '1em', boxShadow: 'none' },
 };
-const columns = [
-  {
-    title: 'FIRST NAME',
-    field: 'first_name',
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      maxWidth: 180,
-    },
-  },
-  {
-    title: 'LAST NAME',
-    field: 'last_name',
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      maxWidth: 180,
-    },
-  },
-  {
-    title: 'MULTIPLE REPORT',
-    field: 'is_multiple_report',
-  },
-];
 const style = {
   height: '85%',
   overflowY: 'scroll',
@@ -52,6 +29,7 @@ class AssignableGuideDetailCard extends Component {
       anchorEl: null,
       selectedUserData: null,
       assignModalVisible: false,
+      isEditing: false,
       removeModalVisible: false,
     };
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
@@ -60,6 +38,52 @@ class AssignableGuideDetailCard extends Component {
     this.handleAssignModalClose = this.handleAssignModalClose.bind(this);
     this.handleRemoveModalOpen = this.handleRemoveModalOpen.bind(this);
     this.handleRemoveModalClose = this.handleRemoveModalClose.bind(this);
+    this.handleSelectChange = this.handleSelectChange.bind(this);
+    this.toggleEdit = this.toggleEdit.bind(this);
+    this.columns = [
+      {
+        title: 'FIRST NAME',
+        field: 'first_name',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 180,
+        },
+      },
+      {
+        title: 'LAST NAME',
+        field: 'last_name',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 180,
+        },
+      },
+      {
+        title: 'MULTIPLE REPORT',
+        field: 'is_multiple_report',
+        render: (data) => {
+          if (this.state.isEditing) {
+            return (
+              <Select
+                defaultValue={data.is_multiple_report.toString()}
+                onChange={(value) => {
+                  this.setState((prevState) => ({
+                    isEditing: !prevState.isEditing,
+                  }));
+                  this.handleSelectChange(value);
+                }}
+              >
+                <Option value='false'>false</Option>
+                <Option value='true'>true</Option>
+              </Select>
+            );
+          } else return <span>{data.is_multiple_report.toString()}</span>;
+        },
+      },
+    ];
   }
 
   handleMenuOpen(e, data) {
@@ -86,6 +110,30 @@ class AssignableGuideDetailCard extends Component {
     this.setState({ removeModalVisible: false });
   }
 
+  async handleSelectChange(value) {
+    try {
+      const formData = {
+        id: this.state.selectedUserData.id,
+        is_multiple_report: value,
+      };
+      const request = await axios.put(
+        '/api/assign_guide',
+        formData,
+        authorizeRequest()
+      );
+      this.props.updateAssignedGuide(request.data);
+      notification.success({
+        message: 'Assigned guide information has been successfully updated',
+      });
+    } catch (err) {
+      notification.error({ message: 'Guide could not be removed' });
+    }
+  }
+
+  toggleEdit() {
+    this.setState((prevState) => ({ isEditing: !prevState.isEditing }));
+  }
+
   renderLoading() {
     return <Loader delay={1000} height='100%' tip='' />;
   }
@@ -95,6 +143,24 @@ class AssignableGuideDetailCard extends Component {
   }
 
   renderActions() {
+    const moreIcon = () => {
+      if (this.state.isEditing) {
+        return {
+          icon: 'close',
+          iconProps: { color: 'action' },
+          tooltip: 'Cancel',
+          onClick: this.toggleEdit,
+        };
+      } else {
+        return {
+          icon: 'more_vert',
+          iconProps: { color: 'action' },
+          tooltip: 'More',
+          onClick: (e, data) => this.handleMenuOpen(e, data),
+        };
+      }
+    };
+
     return [
       {
         icon: 'add',
@@ -103,12 +169,7 @@ class AssignableGuideDetailCard extends Component {
         isFreeAction: true,
         onClick: this.handleAssignModalOpen,
       },
-      {
-        icon: 'more_vert',
-        iconProps: { color: 'action' },
-        tooltip: 'More',
-        onClick: (e, data) => this.handleMenuOpen(e, data),
-      },
+      moreIcon(),
     ];
   }
 
@@ -137,7 +198,7 @@ class AssignableGuideDetailCard extends Component {
         <Typography>Assigned Users:</Typography>
         <MaterialTable
           actions={this.renderActions()}
-          columns={columns}
+          columns={this.columns}
           data={this.props.assigned_guide_users.data}
           isLoading={this.props.assigned_guide_users.is_fetching}
           localization={localization}
@@ -167,13 +228,20 @@ class AssignableGuideDetailCard extends Component {
         >
           <MenuItem
             onClick={() => {
-              console.log(this.state.selectedUserData);
+              this.toggleEdit();
               this.handleMenuClose();
             }}
           >
             Edit
           </MenuItem>
-          <MenuItem onClick={this.handleRemoveModalOpen}>Remove</MenuItem>
+          <MenuItem
+            onClick={() => {
+              this.handleRemoveModalOpen();
+              this.handleMenuClose();
+            }}
+          >
+            Remove
+          </MenuItem>
         </Menu>
         <AssignGuideUserModal
           visible={this.state.assignModalVisible}
@@ -197,5 +265,5 @@ function mapStateToProps({ assignable_guide, assigned_guide_users }) {
 }
 
 export default withRouter(
-  connect(mapStateToProps, { resetGuideData })(AssignableGuideDetailCard)
+  connect(mapStateToProps, { updateAssignedGuide })(AssignableGuideDetailCard)
 );

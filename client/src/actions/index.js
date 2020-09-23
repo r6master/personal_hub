@@ -1102,7 +1102,12 @@ export const assignGuideToUser = (data) => ({
   payload: data,
 });
 
-export const removeGuideFromUser = (id) => ({
-  type: types.REMOVE_GUIDE_FROM_USER,
+export const updateAssignedGuide = (data) => ({
+  type: types.UPDATE_ASSIGNED_GUIDE,
+  payload: data,
+});
+
+export const removeAssignedGuideFromUser = (id) => ({
+  type: types.REMOVE_ASSIGNED_GUIDE_FROM_USER,
   payload: id,
 });

@@ -4,7 +4,8 @@ import {
   FETCH_ASSIGNED_GUIDE_USERS_DATA_FAIL,
   RESET_ASSIGNED_GUIDE_USERS_DATA,
   ASSIGN_GUIDE_TO_USER,
-  REMOVE_GUIDE_FROM_USER,
+  REMOVE_ASSIGNED_GUIDE_FROM_USER,
+  UPDATE_ASSIGNED_GUIDE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -41,10 +42,24 @@ function assignedGuideUsersReducer(state = INITIAL_STATE, { type, payload }) {
         ...state,
         data: [...state.data, payload],
       };
-    case REMOVE_GUIDE_FROM_USER:
+    case REMOVE_ASSIGNED_GUIDE_FROM_USER:
       return {
         ...state,
         data: state.data.filter(({ id }) => id !== payload),
+      };
+    case UPDATE_ASSIGNED_GUIDE:
+      const objIndex = state.data.findIndex((data) => data.id === payload.id);
+      const updated = {
+        ...state.data[objIndex],
+        is_multiple_report: payload.is_multiple_report,
+      };
+      return {
+        ...state,
+        data: [
+          ...state.data.slice(0, objIndex),
+          updated,
+          ...state.data.slice(objIndex + 1),
+        ],
       };
     default:
       return state;
