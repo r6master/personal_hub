@@ -917,21 +917,40 @@ const query = {
   get_reports_list_by_user: (user_id) =>
     pool.query(
       `
-    SELECT
-    GD.id AS guide_id,
-    GD.title,
-    US.first_name, US.last_name,
-    RP.id AS report_id, RP.time_start, RP.time_finish, RP.time_finish-RP.time_start as duration
-    FROM report AS RP
-    JOIN guide AS GD
-      ON RP.guide_id = GD.id
-    JOIN guide_assign AS GA
-      ON RP.creator_id = GA.receiver_id
-    JOIN users AS US
-      ON GA.creator_id = US.id
-    WHERE RP.creator_id = $1
+      SELECT
+      GD.id AS guide_id,
+      GD.title,
+      US.first_name, US.last_name,
+      RP.id AS report_id, RP.time_start, RP.time_finish, RP.time_finish-RP.time_start as duration
+      FROM report AS RP
+      JOIN guide AS GD
+        ON RP.guide_id = GD.id
+      JOIN guide_assign AS GA
+        ON RP.creator_id = GA.receiver_id
+      JOIN users AS US
+        ON GA.creator_id = US.id
+      WHERE RP.creator_id = $1
   `,
       [user_id]
+    ),
+  get_report_detail: (id) =>
+    pool.query(
+      `
+      SELECT
+      GD.id AS guide_id,
+      GD.title,
+      US.first_name, US.last_name,
+      RP.id AS report_id, RP.time_start, RP.time_finish, RP.time_finish-RP.time_start as duration
+      FROM report AS RP
+      JOIN guide AS GD
+        ON RP.guide_id = GD.id
+      JOIN guide_assign AS GA
+        ON RP.creator_id = GA.receiver_id
+      JOIN users AS US
+        ON GA.creator_id = US.id
+      WHERE RP.id = $1
+    `,
+      [id]
     ),
   get_report_result: (report_id) =>
     poo.query(

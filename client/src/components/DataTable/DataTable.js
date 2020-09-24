@@ -14,12 +14,18 @@ class DataTable extends Component {
   }
 
   componentDidMount() {
-    if (!this.props.current_user.data.is_system_admin) this.setState({ selectedRow: 0 })
+    if (
+      this.props.history.location.pathname === '/company/list' &&
+      !this.props.current_user.data.is_system_admin
+    )
+      this.setState({ selectedRow: 0 });
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.data.length !== this.props.data.length) this.onRowSelect(null);
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) this.onRowSelect(null);
+    if (prevProps.data.length !== this.props.data.length)
+      this.onRowSelect(null);
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id)
+      this.onRowSelect(null);
   }
 
   onRowSelect(index) {
@@ -28,14 +34,22 @@ class DataTable extends Component {
 
   handleRowStyle(rowData) {
     return {
-      backgroundColor: (rowData && rowData.tableData.id === this.state.selectedRow) ? '#e6f7ff' : '#ffffff',
-      borderLeft: (rowData && rowData.tableData.id === this.state.selectedRow) ? '0.3em solid #1890ff' : 'none',
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
     };
   }
 
   handleRowClick(e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
-      if (this.props.canDblClick) e.target.ondblclick = () => this.props.history.push(`/report/view/${data.guide_id}`);
+      if (this.props.canDblClick)
+        e.target.ondblclick = () =>
+          this.props.history.push(`/report/view/${data.guide_id}`);
       this.onRowSelect(data.tableData.id);
       this.props.onRowClick(data);
     }
@@ -48,7 +62,13 @@ class DataTable extends Component {
         columns={this.props.columns}
         data={this.props.data}
         isLoading={this.props.isLoading}
-        localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
+        localization={{
+          body: {
+            emptyDataSourceMessage: (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            ),
+          },
+        }}
         options={{
           debounceInterval: 500,
           draggable: false,
@@ -61,7 +81,7 @@ class DataTable extends Component {
           rowStyle: this.handleRowStyle,
           search: true,
           searchFieldAlignment: 'left',
-          showTitle: false
+          showTitle: false,
         }}
         onRowClick={this.handleRowClick}
         style={{ marginBottom: '1em', boxShadow: 'none' }}
@@ -73,8 +93,8 @@ class DataTable extends Component {
 function mapStateToProps({ current_user, filtered_company_id }) {
   return {
     current_user,
-    filtered_company_id
+    filtered_company_id,
   };
-};
+}
 
 export default withRouter(connect(mapStateToProps)(DataTable));

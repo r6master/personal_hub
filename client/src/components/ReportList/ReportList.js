@@ -2,37 +2,46 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Result, Row } from 'antd';
 import DataTable from '../DataTable';
-import GuideDetailCard from '../GuideDetailCard';
-import { fetchGuideData, fetchReportList, resetGuideData } from '../../actions';
+import ReportDetailCard from '../ReportDetailCard';
+import {
+  fetchReportData,
+  fetchReportList,
+  resetReportData,
+  resetReportList,
+} from '../../actions';
 import styles from './ReportList.module.css';
 
 const columns = [
   {
-    title: 'Title',
+    title: 'TITLE',
     field: 'title',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 200,
+    },
   },
   {
-    title: 'Assigned From',
-    field: 'first_name',
-    searchable: false
+    title: 'DATE',
+    field: 'time_finish',
+    searchable: false,
   },
   {
-    title: 'Time Created',
-    field: 'time_start',
-    searchable: false
-  },
-  {
-    title: 'Duration',
+    title: 'DURATION',
     field: 'duration',
     render: ({ duration }) => {
       if (duration) {
         const key = Object.keys(duration)[0];
         const value = Object.values(duration)[0];
-        return <span>{value} {key}</span>;
+        return (
+          <span>
+            {value} {key}
+          </span>
+        );
       }
-    }
-  }
+    },
+  },
 ];
 
 class ReportList extends Component {
@@ -44,15 +53,18 @@ class ReportList extends Component {
 
   componentDidMount() {
     const { is_system_admin } = this.props.current_user.data;
-    is_system_admin ? this.props.fetchReportList(true) : this.props.fetchReportList();
+    is_system_admin
+      ? this.props.fetchReportList(true)
+      : this.props.fetchReportList();
   }
 
   componentWillUnmount() {
-    this.props.resetGuideData();
+    this.props.resetReportData();
+    this.props.resetReportList();
   }
 
-  handleRowClick({ guide_id }) {
-    this.props.fetchGuideData(guide_id);
+  handleRowClick({ report_id }) {
+    this.props.fetchReportData(report_id);
   }
 
   handleViewClick() {
@@ -60,7 +72,10 @@ class ReportList extends Component {
   }
 
   render() {
-    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(6)) {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(6)
+    ) {
       return (
         <Result
           status='warning'
@@ -85,7 +100,7 @@ class ReportList extends Component {
           </div>
         </Col>
         <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
-          <GuideDetailCard onViewClick={this.handleViewClick} />
+          <ReportDetailCard />
         </Col>
       </Row>
     );
@@ -96,8 +111,13 @@ function mapStateToProps({ current_user, guide, reports }) {
   return {
     current_user,
     guide,
-    reports
+    reports,
   };
-};
+}
 
-export default connect(mapStateToProps, { fetchGuideData, fetchReportList, resetGuideData })(ReportList);
+export default connect(mapStateToProps, {
+  fetchReportData,
+  fetchReportList,
+  resetReportData,
+  resetReportList,
+})(ReportList);

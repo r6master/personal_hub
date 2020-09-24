@@ -24,6 +24,15 @@ module.exports = (app) => {
     }
   });
 
+  app.get('/api/report', AUTHENTICATE, async (req, res) => {
+    try {
+      const data = await query.get_report_detail(req.query.id);
+      return res.status(200).send(data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.get('/api/report_result', AUTHENTICATE, async (req, res) => {
     try {
       const report_result = await query.get_report_result(req.query.report_id);
