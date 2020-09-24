@@ -7,7 +7,11 @@ import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
 import styles from './GuideDetailCard.module.css';
 
-const style = { height: '85%', overflowY: 'scroll', overflowWrap: 'break-word' };
+const style = {
+  height: '85%',
+  overflowY: 'scroll',
+  overflowWrap: 'break-word',
+};
 
 class GuideDetailCard extends Component {
   constructor(props) {
@@ -43,36 +47,30 @@ class GuideDetailCard extends Component {
         >
           View
         </Button>
-        {(this.props.current_user.data.is_system_admin
-          || this.props.current_user.data.id === this.props.guide.data.creator_id
-          || this.props.current_user.data.permissions.includes(5)
-          || this.props.current_user.data.permissions.includes(8))
-          && (
-            <>
-              <Divider type='vertical' />
-              <Button
-                block
-                icon='delete'
-                size='large'
-                type='danger'
-                onClick={this.handleDeleteModalShow}
-              >
-                Delete
-              </Button>
-            </>
-          )}
+        {(this.props.current_user.data.is_system_admin ||
+          this.props.current_user.data.id ===
+            this.props.guide.data.creator_id ||
+          this.props.current_user.data.permissions.includes(5) ||
+          this.props.current_user.data.permissions.includes(8)) && (
+          <>
+            <Divider type='vertical' />
+            <Button
+              block
+              icon='delete'
+              size='large'
+              type='danger'
+              onClick={this.handleDeleteModalShow}
+            >
+              Delete
+            </Button>
+          </>
+        )}
       </div>
     );
   }
 
   renderLoading() {
-    return (
-      <Loader
-        delay={1000}
-        height='100%'
-        tip=''
-      />
-    );
+    return <Loader delay={1000} height='100%' tip='' />;
   }
 
   renderDefaultMessage() {
@@ -86,7 +84,9 @@ class GuideDetailCard extends Component {
         <Typography>Description: {data.description || 'N/A'}</Typography>
         <Typography>Steps: {data.step_count || 0}</Typography>
         <Typography>Type: {data.type}</Typography>
-        <Typography>Creator: {data.first_name} {data.last_name}</Typography>
+        <Typography>
+          Creator: {data.first_name} {data.last_name}
+        </Typography>
         <Typography>Version: {data.version || 'N/A'}</Typography>
         <Typography>Time Created: {data.time_created}</Typography>
         <Typography>Time Updated: {data.updated || 'N/A'}</Typography>
@@ -99,14 +99,10 @@ class GuideDetailCard extends Component {
 
     return (
       <>
-        <Card
-          bodyStyle={style}
-          className={styles.DetailCard}
-          title='Detail'
-        >
+        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
           {is_fetching && this.renderLoading()}
-          {(!is_fetching && !data.id) && this.renderDefaultMessage()}
-          {(!is_fetching && data.id) && this.renderGuideDetail(data)}
+          {!is_fetching && !data.id && this.renderDefaultMessage()}
+          {!is_fetching && data.id && this.renderGuideDetail(data)}
           {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteGuideModal
@@ -122,8 +118,10 @@ class GuideDetailCard extends Component {
 function mapStateToProps({ current_user, guide }) {
   return {
     current_user,
-    guide
+    guide,
   };
-};
+}
 
-export default withRouter(connect(mapStateToProps, { resetGuideData })(GuideDetailCard));
+export default withRouter(
+  connect(mapStateToProps, { resetGuideData })(GuideDetailCard)
+);

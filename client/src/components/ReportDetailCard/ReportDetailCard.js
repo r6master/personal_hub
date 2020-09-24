@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { Card, Typography } from 'antd';
+import { Button, Card, Typography } from 'antd';
 import Loader from '../Loader';
 import styles from './ReportDetailCard.module.css';
 
@@ -15,10 +15,19 @@ const style = {
 };
 
 class ReportDetailCard extends Component {
+  constructor(props) {
+    super(props);
+    this.handleViewClick = this.handleViewClick.bind(this);
+  }
+
   componentDidUpdate(prevProps) {
     if (prevProps.report.data.report_id !== this.props.report.data.report_id) {
       this.setState({ selectedRow: null });
     }
+  }
+
+  handleViewClick() {
+    this.props.history.push(`/report/view/${this.props.report.data.guide_id}`);
   }
 
   renderLoading() {
@@ -42,6 +51,17 @@ class ReportDetailCard extends Component {
           Progress:{' '}
           {(parseInt(data.answered_task) / parseInt(data.total_task)) * 100}%
         </Typography>
+        <div className={styles.BtnsContainer}>
+          <Button
+            block
+            icon='eye'
+            size='large'
+            type='primary'
+            onClick={this.handleViewClick}
+          >
+            View
+          </Button>
+        </div>
       </>
     );
   }
