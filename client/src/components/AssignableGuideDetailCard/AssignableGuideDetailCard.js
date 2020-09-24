@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Card, Empty, Select, Typography, notification } from 'antd';
+import { Button, Card, Select, Typography, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
@@ -228,7 +228,7 @@ class AssignableGuideDetailCard extends Component {
       body: {
         emptyDataSourceMessage: !this.props.is_fetching_users &&
           this.props.assigned_guide_users.data.length === 0 && (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <span>There are no assigned users for this guide</span>
           ),
       },
       header: { actions: '' },

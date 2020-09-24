@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { Empty, Card, Typography } from 'antd';
+import { Card, Typography } from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import Loader from '../Loader';
@@ -92,7 +92,7 @@ class MyJobDetailCard extends Component {
       body: {
         emptyDataSourceMessage: !this.props.is_fetching_users &&
           this.props.my_job.data.time_finished.length === 0 && (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            <span>There are no reports for this job</span>
           ),
       },
       header: { actions: '' },

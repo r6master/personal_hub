@@ -41,15 +41,17 @@ const columns = [
   {
     title: 'LAST ASSIGNED',
     field: 'last_assign',
-    render: (data) => (
-      <div className={styles.LastAssignedContainer}>
-        <p>{data.last_assign}</p>
-        <Avatar className={styles.Avatar} size={24}>
-          {data.first_name[0].toUpperCase()}
-          {data.last_name[0].toUpperCase()}
-        </Avatar>
-      </div>
-    ),
+    render: (data) =>
+      data.first_name &&
+      data.last_name && (
+        <div className={styles.LastAssignedContainer}>
+          <p>{data.last_assign}</p>
+          <Avatar className={styles.Avatar} size={24}>
+            {data.first_name[0].toUpperCase()}
+            {data.last_name[0].toUpperCase()}
+          </Avatar>
+        </div>
+      ),
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',

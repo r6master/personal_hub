@@ -1481,24 +1481,7 @@ const query = {
     ),
   get_assignable_guides_list_for_admin: (page, limit) =>
     pool.query(`
-      SELECT GD.id AS guide_id, GD.title, GD.description, 
-      LATEST_SET.time_assign AS last_assign, LATEST_SET.receiver_id,
-      US.first_name, US.last_name
-      FROM guide AS GD
-      LEFT OUTER JOIN (
-        SELECT GA.guide_id, GA.receiver_id, GA.time_assign
-        FROM guide_assign AS GA
-        JOIN (
-          SELECT guide_id, max(time_assign) AS last_assigned
-          FROM guide_assign
-          GROUP BY guide_id
-        ) AS LATEST
-        ON GA.guide_id = LATEST.guide_id AND GA.time_assign = LATEST.last_assigned
-      ) AS LATEST_SET
-      ON GD.id = LATEST_SET.guide_id
-      JOIN users AS US
-      ON LATEST_SET.receiver_id = US.id
-      WHERE GD.type = 'REPORT'
+      SELECT * FROM get_report_list()
       ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `),
   get_assignable_guides_list_for_user: (id, page, limit) =>
@@ -1517,24 +1500,8 @@ const query = {
   get_assignable_guide_detail: (id) =>
     pool.query(
       `
-      SELECT GD.id AS guide_id, GD.title, GD.description, 
-      LATEST_SET.time_assign AS last_assign, LATEST_SET.receiver_id,
-      US.first_name, US.last_name
-      FROM guide AS GD
-      LEFT OUTER JOIN (
-        SELECT GA.guide_id, GA.receiver_id, GA.time_assign
-        FROM guide_assign AS GA
-        JOIN (
-          SELECT guide_id, max(time_assign) AS last_assigned
-          FROM guide_assign
-          GROUP BY guide_id
-        ) AS LATEST
-        ON GA.guide_id = LATEST.guide_id AND GA.time_assign = LATEST.last_assigned
-      ) AS LATEST_SET
-      ON GD.id = LATEST_SET.guide_id
-      JOIN users AS US
-      ON LATEST_SET.receiver_id = US.id
-      WHERE GD.id = $1
+      SELECT * FROM get_report_list()
+      WHERE guide_id = $1
     `,
       [id]
     ),
