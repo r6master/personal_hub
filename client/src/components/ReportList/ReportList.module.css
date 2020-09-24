@@ -2,12 +2,19 @@
   overflow-y: scroll;
 }
 
-.Row, .Col {
+.Row,
+.Col {
   height: 100%;
 }
 
 .TableContainer {
   height: 99%;
   background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+.Avatar {
+  background-color: #1890ff !important;
+  margin-left: 1em;
+  font-size: 0.7em !important;
 }

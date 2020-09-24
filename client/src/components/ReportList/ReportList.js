@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Col, Result, Row } from 'antd';
+import { Avatar, Col, Result, Row } from 'antd';
 import DataTable from '../DataTable';
 import ReportDetailCard from '../ReportDetailCard';
 import {
@@ -23,24 +23,37 @@ const columns = [
     },
   },
   {
-    title: 'DATE',
-    field: 'time_finish',
+    title: 'DESCRIPTION',
+    field: 'description',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 200,
+    },
     searchable: false,
   },
   {
-    title: 'DURATION',
-    field: 'duration',
-    render: ({ duration }) => {
-      if (duration) {
-        const key = Object.keys(duration)[0];
-        const value = Object.values(duration)[0];
-        return (
-          <span>
-            {value} {key}
-          </span>
-        );
-      }
-    },
+    title: 'DATE',
+    field: 'time_report',
+    searchable: false,
+  },
+  {
+    title: 'REPORT BY',
+    render: ({ first_name, last_name }) => (
+      <Avatar className={styles.Avatar} size={24}>
+        {first_name[0].toUpperCase()}
+        {last_name[0].toUpperCase()}
+      </Avatar>
+    ),
+    searchable: false,
+  },
+  {
+    title: 'COMPLETION',
+    render: ({ answered_task, total_task }) => (
+      <span>{(parseInt(answered_task) / parseInt(total_task)) * 100}%</span>
+    ),
+    searchable: false,
   },
 ];
 

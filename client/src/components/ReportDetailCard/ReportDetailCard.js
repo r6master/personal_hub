@@ -34,10 +34,14 @@ class ReportDetailCard extends Component {
       <>
         <Typography>Title: {data.title}</Typography>
         <Typography>
-          Assigner: {data.first_name} {data.last_name}
+          Assigned To: {data.first_name} {data.last_name}
         </Typography>
         <Typography>Report Date:</Typography>
-        <Typography>{data.time_finish}</Typography>
+        <Typography>{data.time_report}</Typography>
+        <Typography>
+          Progress:{' '}
+          {(parseInt(data.answered_task) / parseInt(data.total_task)) * 100}%
+        </Typography>
       </>
     );
   }
