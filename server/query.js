@@ -1477,7 +1477,7 @@ const query = {
     ),
   get_total_assignable_guides_count: () =>
     pool.query(
-      `SELECT count(*) as total_count FROM guide WHERE type = 'REPORT'`
+      `SELECT count(*) as total_count FROM guide WHERE type = 'CHECKLIST'`
     ),
   get_assignable_guides_list_for_admin: (page, limit) =>
     pool.query(`
@@ -1525,13 +1525,13 @@ const query = {
       ON GD.id = LATEST_SET.guide_id
       JOIN users AS US
       ON LATEST_SET.receiver_id = US.id
-      WHERE GD.type = 'REPORT' AND LOWER(GD.title) LIKE $1
+      WHERE GD.type = 'CHECKLIST' AND LOWER(GD.title) LIKE $1
   `,
       [search]
     ),
   get_total_assignable_guides_search_count: (title) =>
     pool.query(
-      `SELECT count(*) as total_count FROM guide AS GD WHERE type = 'REPORT' AND LOWER(GD.title) LIKE $1`,
+      `SELECT count(*) as total_count FROM guide AS GD WHERE type = 'CHECKLIST' AND LOWER(GD.title) LIKE $1`,
       [title]
     ),
   search_assignable_guides_for_user: (id, search) =>
