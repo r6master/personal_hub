@@ -10,7 +10,7 @@
 }
 
 .BasicMenuIcon {
-  font-size: 1.8em !important;
+  font-size: 2em !important;
 }
 
 .CloseOpenedMenuBtn {
@@ -29,7 +29,8 @@
   font-size: 2.5em !important;
 }
 
-.SubMenu, .Sidebar {
+.SubMenu,
+.Sidebar {
   box-shadow: 2px 0 5px -4px #202020;
   background: #f4f5f7 !important;
 }
@@ -50,7 +51,7 @@
 
 .BottomMenu {
   animation: fade-in 0.5s ease-in-out;
-  margin-bottom: 1.5em !important;
+  margin-bottom: 2em !important;
 }
 
 .UserAvatar {
@@ -87,10 +88,18 @@
 }
 
 @keyframes fade-in {
-  from { 
+  from {
     opacity: 0;
   }
   to {
     opacity: 1;
   }
+}
+
+.NotificationIcon {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  width: 100% !important;
+  height: 70px !important;
 }

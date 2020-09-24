@@ -2,9 +2,14 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { AiFillProfile, AiFillProject } from 'react-icons/ai';
-import { FaChartBar, FaRegBuilding, FaUser, FaUserFriends } from 'react-icons/fa';
+import {
+  FaChartBar,
+  FaRegBuilding,
+  FaUser,
+  FaUserFriends,
+} from 'react-icons/fa';
 import { FiPackage } from 'react-icons/fi';
-import { Avatar, Icon, Layout, Menu } from 'antd';
+import { Avatar, Badge, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import SubMenu from './SubMenu';
 import OpenedMenu from './OpenedMenu';
@@ -13,9 +18,8 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 const BASIC_MENU = [
-  { id: 1, title: 'Notifications', icon: 'notification' },
-  { id: 2, title: 'Modules', icon: 'appstore' },
-  { id: 3, title: 'Setting', icon: 'setting' }
+  { id: 1, title: 'Modules', icon: 'appstore' },
+  { id: 2, title: 'Setting', icon: 'setting' },
 ];
 
 class Sidebar extends Component {
@@ -24,9 +28,15 @@ class Sidebar extends Component {
   }
 
   handleUrlChange() {
-    this.props.selectModule(window.location.pathname, this.props.current_user.data.id);
-    this.props.history.listen(location => {
-      this.props.selectModule(location.pathname, this.props.current_user.data.id);
+    this.props.selectModule(
+      window.location.pathname,
+      this.props.current_user.data.id
+    );
+    this.props.history.listen((location) => {
+      this.props.selectModule(
+        location.pathname,
+        this.props.current_user.data.id
+      );
       this.props.openMenu('');
     });
   }
@@ -45,16 +55,30 @@ class Sidebar extends Component {
 
   renderBasicMenu() {
     return (
-      <Menu
-        className={styles.BasicMenu}
-        mode='inline'
-        theme='light'
-      >
+      <Menu className={styles.BasicMenu} mode='inline' theme='light'>
         <Menu.Item className={styles.ModuleIcon}>
           {this.renderModuleIcon()}
         </Menu.Item>
+        <Menu.Item
+          className={styles.NotificationIcon}
+          title='Notifications'
+          onClick={() => {
+            this.props.openMenu('Notifications');
+            this.props.toggleDimmer(true);
+          }}
+        >
+          <Badge count={5}>
+            <Icon className={styles.BasicMenuIcon} type='notification' />
+          </Badge>
+        </Menu.Item>
         {BASIC_MENU.map(({ icon, id, title }) => {
-          if (title === 'Setting' && !this.props.current_user.data.is_system_admin && !this.props.current_user.data.is_company_admin) return null;
+          if (
+            title === 'Setting' &&
+            !this.props.current_user.data.is_system_admin &&
+            !this.props.current_user.data.is_company_admin
+          ) {
+            return null;
+          }
           return (
             <Menu.Item
               className={styles.BottomMenu}
@@ -78,7 +102,8 @@ class Sidebar extends Component {
           }}
         >
           <Avatar className={styles.UserAvatar} size={32}>
-            {this.props.current_user.data.first_name.charAt(0)}{this.props.current_user.data.last_name.charAt(0)}
+            {this.props.current_user.data.first_name.charAt(0)}
+            {this.props.current_user.data.last_name.charAt(0)}
           </Avatar>
         </Menu.Item>
       </Menu>
@@ -108,8 +133,10 @@ function mapStateToProps({ current_user, opened_menu, selected_module }) {
   return {
     current_user,
     opened_menu,
-    selected_module
+    selected_module,
   };
-};
+}
 
-export default withRouter(connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(Sidebar));
+export default withRouter(
+  connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(Sidebar)
+);
