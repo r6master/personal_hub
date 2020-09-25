@@ -2,6 +2,7 @@ import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest, fetchToken } from '../utils/token';
 import { getBase64Async } from '../utils/getBase64Async';
+import { firebaseStore } from '../utils/firebase';
 
 export const fetchResourceList = ({ type, page, limit }) => async (
   dispatch
@@ -1188,4 +1189,24 @@ export const searchMyJob = (search) => async (dispatch) => {
       payload: err,
     });
   }
+};
+
+export const fetchNotificationsFromFirebase = (user_id) => async (dispatch) => {
+  await firebaseStore
+    .collection('user')
+    .doc(user_id.toString())
+    .collection('notification')
+    .onSnapshot((snap) => {
+      const data = [];
+      snap.forEach((doc) => {
+        data.push({ ...doc.data() });
+      });
+      dispatch({
+        type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
+        payload: {
+          data,
+          unreadCount: data.filter(({ read }) => !read).length,
+        },
+      });
+    });
 };

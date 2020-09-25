@@ -22,6 +22,7 @@ import permissionsReducer from './permissions_reducer';
 import modulesReducer from './modules_reducer';
 import myJobReducer from './my_job_reducer';
 import myJobsReducer from './my_jobs_reducer';
+import notificationsReducer from './notifications_reducer';
 import reportReducer from './report_reducer';
 import reportsReducer from './reports_reducer';
 import resourcesReducer from './resources_reducer';
@@ -59,6 +60,7 @@ const rootReducer = combineReducers({
   modules: modulesReducer,
   my_job: myJobReducer,
   my_jobs: myJobsReducer,
+  notifications: notificationsReducer,
   opened_menu: openedMenuReducer,
   permissions: permissionsReducer,
   report: reportReducer,

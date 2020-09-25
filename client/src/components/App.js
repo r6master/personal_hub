@@ -6,7 +6,11 @@ import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
-import { fetchCurrentUserData, fetchCompanyModules } from '../actions';
+import {
+  fetchCurrentUserData,
+  fetchCompanyModules,
+  fetchNotificationsFromFirebase,
+} from '../actions';
 
 const Analytics = lazy(() => import('./Analytics'));
 const AssignGuideList = lazy(() => import('./AssignGuideList'));
@@ -40,6 +44,9 @@ class App extends Component {
     await this.props.fetchCurrentUserData();
     await this.props.fetchCompanyModules(
       this.props.current_user.data.company_id
+    );
+    await this.props.fetchNotificationsFromFirebase(
+      this.props.current_user.data.id
     );
   }
 
@@ -210,4 +217,5 @@ function mapStateToProps({ current_user, selected_module }) {
 export default connect(mapStateToProps, {
   fetchCurrentUserData,
   fetchCompanyModules,
+  fetchNotificationsFromFirebase,
 })(App);

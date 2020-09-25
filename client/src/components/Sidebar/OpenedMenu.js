@@ -26,7 +26,13 @@ class OpenedMenu extends Component {
   renderNotificationsMenu() {
     return (
       <div className={styles.OpenedMenu}>
-        <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-around',
+            alignItems: 'center',
+          }}
+        >
           <span>Item 1</span>
           <Button icon='delete' shape='circle' size='small' type='danger' />
         </div>
@@ -36,7 +42,11 @@ class OpenedMenu extends Component {
 
   renderModulesMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
+      <Menu
+        className={styles.OpenedMenu}
+        selectedKeys={[this.props.selected_module]}
+        theme='light'
+      >
         <Menu.Item
           key='guide'
           onClick={() => this.onMenuItemClick('/guide/list')}
@@ -61,7 +71,11 @@ class OpenedMenu extends Component {
 
   renderSettingMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
+      <Menu
+        className={styles.OpenedMenu}
+        selectedKeys={[this.props.selected_module]}
+        theme='light'
+      >
         <Menu.Item
           key='company'
           onClick={() => this.onMenuItemClick('/company/list')}
@@ -92,15 +106,23 @@ class OpenedMenu extends Component {
 
   renderUserMenu() {
     return (
-      <Menu className={styles.OpenedMenu} selectedKeys={[this.props.selected_module]} theme='light'>
-        <Menu.Item key='profile' onClick={() => this.onMenuItemClick('/profile/info')}>
+      <Menu
+        className={styles.OpenedMenu}
+        selectedKeys={[this.props.selected_module]}
+        theme='light'
+      >
+        <Menu.Item
+          key='profile'
+          onClick={() => this.onMenuItemClick('/profile/info')}
+        >
           <span>Profile</span>
         </Menu.Item>
-        <Menu.Item onClick={async () => {
-          await axios.get('/api/logout');
-          localStorage.setItem('token', '');
-          window.location.href = '/';
-        }}
+        <Menu.Item
+          onClick={async () => {
+            await axios.get('/api/logout');
+            localStorage.setItem('token', '');
+            window.location.href = '/';
+          }}
         >
           <span>Logout</span>
         </Menu.Item>
@@ -130,8 +152,10 @@ function mapStateToProps({ current_user, opened_menu, selected_module }) {
   return {
     current_user,
     opened_menu,
-    selected_module
+    selected_module,
   };
-};
+}
 
-export default withRouter(connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(OpenedMenu));
+export default withRouter(
+  connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(OpenedMenu)
+);
