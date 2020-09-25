@@ -1200,21 +1200,23 @@ export const searchMyJob = (search) => async (dispatch) => {
 };
 
 export const fetchNotificationsFromFirebase = (user_id) => async (dispatch) => {
-  await firebaseStore
-    .collection('user')
-    .doc(user_id.toString())
-    .collection('notification')
-    .onSnapshot((snap) => {
-      const data = [];
-      snap.forEach((doc) => {
-        data.push({ ...doc.data(), id: doc.id });
+  if (user_id) {
+    await firebaseStore
+      .collection('user')
+      .doc(user_id.toString())
+      .collection('notification')
+      .onSnapshot((snap) => {
+        const data = [];
+        snap.forEach((doc) => {
+          data.push({ ...doc.data(), id: doc.id });
+        });
+        dispatch({
+          type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
+          payload: {
+            data,
+            unreadCount: data.filter(({ read }) => !read).length,
+          },
+        });
       });
-      dispatch({
-        type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
-        payload: {
-          data,
-          unreadCount: data.filter(({ read }) => !read).length,
-        },
-      });
-    });
+  }
 };
