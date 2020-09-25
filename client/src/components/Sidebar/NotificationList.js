@@ -61,7 +61,14 @@ class NotificationList extends Component {
           itemLayout='horizontal'
           dataSource={this.props.notifications?.data}
           locale={{ emptyText: 'You do not have any notifications' }}
-          renderItem={({ id, creator_name, read, sub_title, title }) => {
+          renderItem={({
+            id,
+            creator_name,
+            create_time,
+            read,
+            sub_title,
+            title,
+          }) => {
             const avatarName = `${creator_name
               .split(' ')[0][0]
               .toUpperCase()}${creator_name.split(' ')[1][0].toUpperCase()}`;
@@ -87,8 +94,8 @@ class NotificationList extends Component {
                       {avatarName}
                     </Avatar>
                   }
-                  title={title}
-                  description={sub_title}
+                  title={`${title} - ${sub_title}`}
+                  description={new Date(create_time).toISOString()}
                 />
               </List.Item>
             );

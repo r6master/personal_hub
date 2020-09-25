@@ -58,7 +58,6 @@ class MyJobTable extends Component {
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
-    this.tableRef = React.createRef();
     this.options = {
       debounceInterval: 500,
       draggable: false,
@@ -150,7 +149,6 @@ class MyJobTable extends Component {
         options={this.options}
         onRowClick={this.handleRowClick}
         style={tableStyles.table}
-        tableRef={this.tableRef}
       />
     );
   }

@@ -96,6 +96,12 @@ class AssignableGuideTable extends Component {
     if (prevProps.length !== this.props.length) {
       this.onRowSelect(null);
     }
+    if (!prevProps.is_guide_assigned && this.props.is_guide_assigned) {
+      this.tableRef.current.onQueryChange();
+    }
+    if (!prevProps.is_guide_removed && this.props.is_guide_removed) {
+      this.tableRef.current.onQueryChange();
+    }
   }
 
   componentWillUnmount() {
@@ -137,7 +143,7 @@ class AssignableGuideTable extends Component {
         limit: query.pageSize,
       });
     }
-    this.props.resetAssignableGuideData();
+    // this.props.resetAssignableGuideData();
     this.setState({ selectedRow: null });
     return {
       data: request.payload.results,
@@ -171,8 +177,10 @@ class AssignableGuideTable extends Component {
   }
 }
 
-function mapStateToProps({ assignable_guides }) {
+function mapStateToProps({ assignable_guides, assigned_guide_users }) {
   return {
+    is_guide_assigned: assigned_guide_users.is_guide_assigned,
+    is_guide_removed: assigned_guide_users.is_guide_removed,
     is_fetching: assignable_guides.is_fetching,
     length: assignable_guides.data.length,
   };

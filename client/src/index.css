@@ -31,10 +31,11 @@
   width: 0.3em;
 }
 
-.ant-input[disabled], 
+.ant-input[disabled],
 .ant-input-number-disabled,
 .ant-radio-wrapper-disabled span,
-.ant-select-disabled, .ant-select-selection__choice {
+.ant-select-disabled,
+.ant-select-selection__choice {
   color: #000000 !important;
 }
 
@@ -51,17 +52,36 @@
   width: 100%;
 }
 
-.ant-menu-inline-collapsed>.ant-menu-item,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-item,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-submenu>.ant-menu-submenu-title,
-.ant-menu-inline-collapsed>.ant-menu-submenu>.ant-menu-submenu-title {
+.ant-menu-inline-collapsed > .ant-menu-item,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-item,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title,
+.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
   padding: 0px 0px !important;
 }
 
-.ant-menu-inline-collapsed>.ant-menu-item .anticon,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-item .anticon,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-submenu>.ant-menu-submenu-title .anticon,
-.ant-menu-inline-collapsed>.ant-menu-submenu>.ant-menu-submenu-title .anticon {
+.ant-menu-inline-collapsed > .ant-menu-item .anticon,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-item
+  .anticon,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title
+  .anticon,
+.ant-menu-inline-collapsed
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title
+  .anticon {
   text-align: center;
   display: block;
 }
@@ -84,6 +104,14 @@
   height: 100%;
 }
 
-.ant-avatar>img {
+.ant-avatar > img {
   object-fit: contain;
+}
+
+.ant-list-item-meta-title {
+  font-size: 12px !important;
+}
+
+.ant-list-item-meta-description {
+  font-size: 10px !important;
 }

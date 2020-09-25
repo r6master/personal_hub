@@ -2,7 +2,10 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Icon, Modal, notification } from 'antd';
-import { removeAssignedGuideFromUser } from '../../actions';
+import {
+  removeAssignedGuideFromUser,
+  resetIsGuideRemoved,
+} from '../../actions';
 import { fetchToken } from '../../utils/token';
 
 class RemoveGuideUserModal extends Component {
@@ -22,12 +25,13 @@ class RemoveGuideUserModal extends Component {
       this.setState({ isDeleting: false });
       this.props.onClose();
       this.props.removeAssignedGuideFromUser(this.props.selectedUserData.id);
+      this.props.resetIsGuideRemoved();
       notification.success({
         message: 'Guide has been successfully removed from the user',
       });
     } catch (err) {
       this.setState({ isDeleting: false });
-      this.props.onCancel();
+      this.props.onClose();
       notification.error({ message: 'Guide could not be removed' });
     }
   }
@@ -67,6 +71,7 @@ class RemoveGuideUserModal extends Component {
   }
 }
 
-export default connect(null, { removeAssignedGuideFromUser })(
-  RemoveGuideUserModal
-);
+export default connect(null, {
+  removeAssignedGuideFromUser,
+  resetIsGuideRemoved,
+})(RemoveGuideUserModal);

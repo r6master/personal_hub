@@ -15,4 +15,3 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 export const firebaseStore = firebase.firestore();
-export const timestamp = firebase.firestore.FieldValue.serverTimestamp;

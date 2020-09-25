@@ -1121,6 +1121,10 @@ export const assignGuideToUser = (data) => ({
   payload: data,
 });
 
+export const resetIsGuideAssigned = () => ({
+  type: types.RESET_IS_GUIDE_ASSIGNED,
+});
+
 export const updateAssignedGuide = (data) => ({
   type: types.UPDATE_ASSIGNED_GUIDE,
   payload: data,
@@ -1129,6 +1133,10 @@ export const updateAssignedGuide = (data) => ({
 export const removeAssignedGuideFromUser = (id) => ({
   type: types.REMOVE_ASSIGNED_GUIDE_FROM_USER,
   payload: id,
+});
+
+export const resetIsGuideRemoved = () => ({
+  type: types.RESET_IS_GUIDE_REMOVED,
 });
 
 export const fetchMyJobList = ({ page, limit }) => async (dispatch) => {
