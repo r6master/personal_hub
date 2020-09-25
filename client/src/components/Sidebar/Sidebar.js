@@ -9,8 +9,9 @@ import {
   FaUserFriends,
 } from 'react-icons/fa';
 import { FiPackage } from 'react-icons/fi';
-import { Avatar, Badge, Icon, Layout, Menu } from 'antd';
+import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
+import NotificationIcon from './NotificationIcon';
 import SubMenu from './SubMenu';
 import OpenedMenu from './OpenedMenu';
 import styles from './Sidebar.module.css';
@@ -67,9 +68,7 @@ class Sidebar extends Component {
             this.props.toggleDimmer(true);
           }}
         >
-          <Badge count={5}>
-            <Icon className={styles.BasicMenuIcon} type='notification' />
-          </Badge>
+          <NotificationIcon iconStyle={styles.BasicMenuIcon} />
         </Menu.Item>
         {BASIC_MENU.map(({ icon, id, title }) => {
           if (
