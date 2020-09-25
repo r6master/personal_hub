@@ -2,8 +2,9 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import axios from 'axios';
-import { Avatar, Button, Divider, Icon, List, Menu } from 'antd';
+import { Divider, Icon, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
+import NotificationList from './NotificationList';
 import styles from './Sidebar.module.css';
 
 class OpenedMenu extends Component {
@@ -24,40 +25,9 @@ class OpenedMenu extends Component {
   }
 
   renderNotificationsMenu() {
-    console.log(this.props.notifications.data);
     return (
       <div className={styles.OpenedMenu}>
-        <List
-          itemLayout='horizontal'
-          dataSource={this.props.notifications?.data}
-          renderItem={({ creator_name, read, title }) => {
-            const avatarName = `${creator_name
-              .split(' ')[0][0]
-              .toUpperCase()}${creator_name.split(' ')[1][0].toUpperCase()}`;
-            return (
-              <List.Item
-                actions={[
-                  <Button icon='close' size='small' shape='circle' />,
-                  <Button
-                    size='small'
-                    shape='circle'
-                    type={read ? 'primary' : ''}
-                  />,
-                ]}
-                className={styles.NotificationContainer}
-              >
-                <List.Item.Meta
-                  avatar={
-                    <Avatar className={styles.NotificationAvatar}>
-                      {avatarName}
-                    </Avatar>
-                  }
-                  title={title}
-                />
-              </List.Item>
-            );
-          }}
-        />
+        <NotificationList />
       </div>
     );
   }
@@ -110,12 +80,6 @@ class OpenedMenu extends Component {
         >
           <span>Group</span>
         </Menu.Item>
-        {/* <Menu.Item
-          key='product'
-          onClick={() => this.onMenuItemClick('/product/list')}
-        >
-          <span>Product</span>
-        </Menu.Item> */}
         <Menu.Item
           key='user'
           onClick={() => this.onMenuItemClick('/user/list')}
@@ -154,7 +118,7 @@ class OpenedMenu extends Component {
 
   render() {
     return (
-      <>
+      <div className={styles.OpenedMenuContainer}>
         <div className={styles.OpenedMenuTitle}>
           <Icon
             className={styles.CloseOpenedMenuBtn}
@@ -162,17 +126,10 @@ class OpenedMenu extends Component {
             onClick={this.handleMenuClose}
           />
           {this.props.opened_menu}
-          {this.props.opened_menu === 'Notifications' && (
-            <div className={styles.NotificatationsInfoContainer}>
-              <p>Unread: {this.props.notifications.unreadCount}</p>
-              <Button size='small'>Clear all</Button>
-              <Button size='small'>Read all</Button>
-            </div>
-          )}
         </div>
         <Divider />
         {this[`render${this.props.opened_menu}Menu`]()}
-      </>
+      </div>
     );
   }
 }

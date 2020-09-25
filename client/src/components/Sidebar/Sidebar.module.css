@@ -115,3 +115,8 @@
 .NotificatationsInfoContainer {
   padding: 0.5em 1em;
 }
+
+.OpenedMenuContainer {
+  overflow-y: scroll;
+  height: 100%;
+}

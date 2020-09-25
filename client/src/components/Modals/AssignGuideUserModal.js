@@ -70,7 +70,7 @@ class AssignGuideUserModal extends Component {
           read_time: null,
           read: false,
           sub_title: '',
-          title: `${this.props.current_user.data.first_name} has assigned you a new job`,
+          title: `${this.props.current_user.data.first_name} has assigned you ${this.props.assignable_guide.data.title}`,
         });
     } catch (err) {
       notification.error({ message: 'Guide could not be assigned' });

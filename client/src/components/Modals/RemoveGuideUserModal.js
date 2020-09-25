@@ -39,7 +39,7 @@ class RemoveGuideUserModal extends Component {
       return (
         <Modal
           destroyOnClose
-          title='Remove Guide'
+          title='Remove Guide From User'
           okButtonProps={{
             icon: 'delete',
             type: 'danger',
