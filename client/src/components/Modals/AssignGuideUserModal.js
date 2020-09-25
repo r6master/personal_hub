@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Form, Input, Modal, Select, notification } from 'antd';
 import { assignGuideToUser } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
+import { firebaseStore, timestamp } from '../../utils/firebase';
 import styles from './Modals.module.css';
 
 const { Option } = Select;
@@ -58,8 +59,21 @@ class AssignGuideUserModal extends Component {
       notification.success({
         message: 'Guide has been successfully assigned to the user',
       });
+      await firebaseStore
+        .collection('user')
+        .doc(request.data.receiver_id.toString())
+        .collection('notification')
+        .add({
+          create_time: timestamp(),
+          creator_name: `${this.props.current_user.data.first_name} ${this.props.current_user.data.last_name}`,
+          is_expire: true,
+          read_time: null,
+          read: false,
+          sub_title: '',
+          title: `${this.props.current_user.data.first_name} has assigned you a new job`,
+        });
     } catch (err) {
-      notification.error({ message: 'User could not be added to the group' });
+      notification.error({ message: 'Guide could not be assigned' });
     }
     this.props.onClose();
     this.setState({ email: '', isSubmitting: false });

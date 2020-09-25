@@ -12,7 +12,7 @@ class NotificationIcon extends Component {
   componentDidMount() {
     firebaseStore
       .collection('user')
-      .doc('1') // change this to current user id
+      .doc(this.props.current_user.data.id.toString())
       .collection('notification')
       .onSnapshot((snap) => {
         const documents = [];
