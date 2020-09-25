@@ -1199,7 +1199,7 @@ export const fetchNotificationsFromFirebase = (user_id) => async (dispatch) => {
     .onSnapshot((snap) => {
       const data = [];
       snap.forEach((doc) => {
-        data.push({ ...doc.data() });
+        data.push({ ...doc.data(), id: doc.id });
       });
       dispatch({
         type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,

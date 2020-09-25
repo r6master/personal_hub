@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import axios from 'axios';
-import { Button, Divider, Icon, Menu } from 'antd';
+import { Avatar, Button, Divider, Icon, List, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import styles from './Sidebar.module.css';
 
@@ -24,18 +24,40 @@ class OpenedMenu extends Component {
   }
 
   renderNotificationsMenu() {
+    console.log(this.props.notifications.data);
     return (
       <div className={styles.OpenedMenu}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-around',
-            alignItems: 'center',
+        <List
+          itemLayout='horizontal'
+          dataSource={this.props.notifications?.data}
+          renderItem={({ creator_name, read, title }) => {
+            const avatarName = `${creator_name
+              .split(' ')[0][0]
+              .toUpperCase()}${creator_name.split(' ')[1][0].toUpperCase()}`;
+            return (
+              <List.Item
+                actions={[
+                  <Button icon='close' size='small' shape='circle' />,
+                  <Button
+                    size='small'
+                    shape='circle'
+                    type={read ? 'primary' : ''}
+                  />,
+                ]}
+                className={styles.NotificationContainer}
+              >
+                <List.Item.Meta
+                  avatar={
+                    <Avatar className={styles.NotificationAvatar}>
+                      {avatarName}
+                    </Avatar>
+                  }
+                  title={title}
+                />
+              </List.Item>
+            );
           }}
-        >
-          <span>Item 1</span>
-          <Button icon='delete' shape='circle' size='small' type='danger' />
-        </div>
+        />
       </div>
     );
   }
@@ -140,6 +162,13 @@ class OpenedMenu extends Component {
             onClick={this.handleMenuClose}
           />
           {this.props.opened_menu}
+          {this.props.opened_menu === 'Notifications' && (
+            <div className={styles.NotificatationsInfoContainer}>
+              <p>Unread: {this.props.notifications.unreadCount}</p>
+              <Button size='small'>Clear all</Button>
+              <Button size='small'>Read all</Button>
+            </div>
+          )}
         </div>
         <Divider />
         {this[`render${this.props.opened_menu}Menu`]()}
@@ -148,9 +177,15 @@ class OpenedMenu extends Component {
   }
 }
 
-function mapStateToProps({ current_user, opened_menu, selected_module }) {
+function mapStateToProps({
+  current_user,
+  notifications,
+  opened_menu,
+  selected_module,
+}) {
   return {
     current_user,
+    notifications,
     opened_menu,
     selected_module,
   };

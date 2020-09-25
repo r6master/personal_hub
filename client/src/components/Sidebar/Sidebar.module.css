@@ -103,3 +103,15 @@
   width: 100% !important;
   height: 70px !important;
 }
+
+.NotificationAvatar {
+  background-color: #1890ff !important;
+}
+
+.NotificationContainer {
+  padding: 1em !important;
+}
+
+.NotificatationsInfoContainer {
+  padding: 0.5em 1em;
+}
