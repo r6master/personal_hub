@@ -5,7 +5,7 @@ import { Badge, Icon } from 'antd';
 class NotificationIcon extends Component {
   render() {
     return (
-      <Badge count={this.props.notifications.unreadCount}>
+      <Badge count={this.props.unread_notifications}>
         <Icon className={this.props.iconStyle} type='notification' />
       </Badge>
     );
@@ -14,7 +14,7 @@ class NotificationIcon extends Component {
 
 const mapStateToProps = ({ notifications }) => {
   return {
-    notifications,
+    unread_notifications: notifications.unreadCount,
   };
 };
 

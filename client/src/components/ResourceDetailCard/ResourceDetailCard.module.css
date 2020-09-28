@@ -21,4 +21,5 @@
   left: 1em;
   right: 1em;
   display: flex;
+  flex-wrap: wrap;
 }

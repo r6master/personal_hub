@@ -7,16 +7,6 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 class SubMenu extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { isCollapsed: false };
-    this.handleCollapse = this.handleCollapse.bind(this);
-  }
-
-  handleCollapse() {
-    this.setState({ isCollapsed: !this.state.isCollapsed });
-  }
-
   guideMenu() {
     const {
       data: { is_company_admin, is_system_admin },
@@ -186,14 +176,7 @@ class SubMenu extends Component {
 
   render() {
     return (
-      <Sider
-        breakpoint='xl'
-        className={styles.SubMenu}
-        collapsed={this.state.isCollapsed}
-        collapsedWidth={0}
-        width={180}
-        onCollapse={this.handleCollapse}
-      >
+      <Sider className={styles.SubMenu} width={180}>
         {this[`${this.props.selected_module}Menu`] ? (
           this[`${this.props.selected_module}Menu`]()
         ) : (

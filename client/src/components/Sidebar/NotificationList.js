@@ -106,11 +106,10 @@ class NotificationList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, notifications, opened_menu }) {
+function mapStateToProps({ current_user, notifications }) {
   return {
     current_user,
     notifications,
-    opened_menu,
   };
 }
 

@@ -21,23 +21,26 @@ class AppLayout extends Component {
 
   render() {
     return (
-      <Layout className={styles.Layout}>
+      <Layout
+        className={`${styles.Layout} ${
+          this.props.current_user.data ? styles.LayoutWithSidebar : ''
+        }`}
+      >
         <div
           className={this.props.is_active ? styles.Dimmer : styles.DimmerHidden}
           onClick={this.handleDimmerClick}
         />
-        <Content className={styles.Content}>
-          {this.props.children}
-        </Content>
+        <Content className={styles.Content}>{this.props.children}</Content>
       </Layout>
     );
   }
 }
 
-function mapStateToProps({ dimmer: { is_active } }) {
+function mapStateToProps({ current_user, dimmer: { is_active } }) {
   return {
-    is_active
+    is_active,
+    current_user,
   };
-};
+}
 
 export default connect(mapStateToProps, { openMenu, toggleDimmer })(AppLayout);

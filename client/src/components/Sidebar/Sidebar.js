@@ -118,7 +118,12 @@ class Sidebar extends Component {
           collapsed={!this.props.opened_menu}
           collapsedWidth={80}
           theme='light'
-          width={260}
+          width={
+            this.props.opened_menu === 'Notifications' &&
+            this.props.unread_notifications > 0
+              ? 350
+              : 260
+          }
         >
           {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
         </Sider>
@@ -128,11 +133,17 @@ class Sidebar extends Component {
   }
 }
 
-function mapStateToProps({ current_user, opened_menu, selected_module }) {
+function mapStateToProps({
+  current_user,
+  opened_menu,
+  selected_module,
+  notifications,
+}) {
   return {
     current_user,
     opened_menu,
     selected_module,
+    unread_notifications: notifications.unreadCount,
   };
 }
 
