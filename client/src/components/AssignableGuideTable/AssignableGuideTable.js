@@ -113,8 +113,11 @@ class AssignableGuideTable extends Component {
     this.setState({ selectedRow: index });
   }
 
-  handleRowClick(_e, data) {
+  handleRowClick(e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
+      e.target.ondblclick = () => {
+        this.props.history.push(`/guide/view/${data.guide_id}`);
+      };
       this.onRowSelect(data.tableData.id);
       this.props.fetchAssignableGuideData(data.guide_id);
       this.props.fetchAssignedGuideUsers(data.guide_id);
