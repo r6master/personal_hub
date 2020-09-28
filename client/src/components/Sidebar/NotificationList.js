@@ -46,7 +46,7 @@ class NotificationList extends Component {
   render() {
     return (
       <>
-        {this.props.opened_menu === 'Notifications' && (
+        {this.props.notifications.unreadCount > 0 && (
           <div className={styles.NotificatationsInfoContainer}>
             <p>Unread: {this.props.notifications.unreadCount}</p>
             <Button size='small' onClick={this.handleClearAll}>
