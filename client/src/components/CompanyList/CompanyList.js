@@ -6,7 +6,11 @@ import withAdmin from '../../hocs/withAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanyDetailCard from '../CompanyDetailCard/CompanyDetailCard';
 import DataTable from '../DataTable';
-import { fetchCompanyData, fetchCompanyList } from '../../actions';
+import {
+  fetchCompanyData,
+  fetchCompanyList,
+  resetCompanyList,
+} from '../../actions';
 import styles from './CompanyList.module.css';
 
 const columns = [
@@ -116,6 +120,7 @@ class CompanyList extends Component {
                     ? this.props.companies.is_fetching
                     : this.props.company.is_fetching
                 }
+                onComponentUnmount={this.props.resetCompanyList}
                 onRowClick={this.handleRowClick}
               />
             </div>
@@ -145,8 +150,10 @@ function mapStateToProps({ company, companies, current_user }) {
 
 export default withAuth(
   withAdmin(
-    connect(mapStateToProps, { fetchCompanyData, fetchCompanyList })(
-      CompanyList
-    )
+    connect(mapStateToProps, {
+      fetchCompanyData,
+      fetchCompanyList,
+      resetCompanyList,
+    })(CompanyList)
   )
 );

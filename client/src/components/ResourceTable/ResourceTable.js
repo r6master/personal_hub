@@ -12,6 +12,7 @@ import {
   fetchResourceList,
   resetAddResource,
   resetResourceData,
+  resetResourceList,
   searchResource,
 } from '../../actions';
 
@@ -44,7 +45,7 @@ const TABPANE = [
   { tab: 'Etc', key: 'etc' },
 ];
 const components = {
-  OverlayLoading: (props) => <Loader {...props} delay={500} height='100%' />,
+  OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
 };
 
 class ResourceTable extends Component {
@@ -191,6 +192,10 @@ class ResourceTable extends Component {
     }
   }
 
+  componentWillUnmount() {
+    this.props.resetResourceList();
+  }
+
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }
@@ -335,7 +340,7 @@ class ResourceTable extends Component {
     };
   }
 
-  resourceFormRef = (formRef) => (this.formRef = formRef);
+  resourceFormRef = formRef => (this.formRef = formRef);
 
   render() {
     return (
@@ -367,8 +372,8 @@ class ResourceTable extends Component {
               toolbar: { searchPlaceholder: `Search ${this.state.tab}` },
             }}
             options={this.options}
-            onChangePage={(value) => this.handlePageChange(value)}
-            onChangeRowsPerPage={(value) => this.handleRowsPerPageChange(value)}
+            onChangePage={value => this.handlePageChange(value)}
+            onChangeRowsPerPage={value => this.handleRowsPerPageChange(value)}
             onRowClick={this.handleRowClick}
             style={styles.table}
             tableRef={this.tableRef}
@@ -414,5 +419,6 @@ export default connect(mapStateToProps, {
   fetchResourceList,
   resetAddResource,
   resetResourceData,
+  resetResourceList,
   searchResource,
 })(ResourceTable);

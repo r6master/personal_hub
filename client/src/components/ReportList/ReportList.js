@@ -80,7 +80,6 @@ class ReportList extends Component {
 
   componentWillUnmount() {
     this.props.resetReportData();
-    this.props.resetReportList();
   }
 
   handleRowClick({ report_id }) {
@@ -115,6 +114,7 @@ class ReportList extends Component {
               data={this.props.reports.data}
               height='75vh'
               isLoading={this.props.reports.is_fetching}
+              onComponentUnmount={this.props.resetReportList}
               onRowClick={this.handleRowClick}
             />
           </div>

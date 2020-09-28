@@ -8,6 +8,7 @@ import {
   fetchGuideData,
   fetchGuideList,
   resetGuideData,
+  resetGuideList,
   searchGuide,
 } from '../../actions';
 
@@ -52,7 +53,7 @@ const columns = [
   },
 ];
 const components = {
-  OverlayLoading: (props) => <Loader {...props} delay={500} height='100%' />,
+  OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
 };
 
 class GuideTable extends Component {
@@ -91,6 +92,10 @@ class GuideTable extends Component {
     if (!prevProps.is_deleted && this.props.is_deleted) {
       this.tableRef.current.onQueryChange();
     }
+  }
+
+  componentWillUnmount() {
+    this.props.resetGuideList();
   }
 
   onRowSelect(index) {
@@ -180,6 +185,7 @@ export default withRouter(
     fetchGuideData,
     fetchGuideList,
     resetGuideData,
+    resetGuideList,
     searchGuide,
   })(GuideTable)
 );

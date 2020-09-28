@@ -1,7 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Form, Select } from 'antd'
-import { fetchCompanyList, filterCompanyFromList, resetCompanyFilter } from '../../actions';
+import { Form, Select } from 'antd';
+import {
+  fetchCompanyList,
+  filterCompanyFromList,
+  resetCompanyFilter,
+  resetCompanyList,
+} from '../../actions';
 import styles from './CompanyFilter.module.css';
 
 const { Option } = Select;
@@ -21,7 +26,10 @@ class CompanyFilter extends Component {
   }
 
   componentWillUnmount() {
-    if (this.props.is_system_admin) this.props.resetCompanyFilter(this.props.companies.data[0].id);
+    if (this.props.is_system_admin) {
+      this.props.resetCompanyFilter(this.props.companies.data[0].id);
+      this.props.resetCompanyList();
+    }
   }
 
   handleSelectFilter(value, option) {
@@ -48,7 +56,11 @@ class CompanyFilter extends Component {
             placeholder='Select a company'
             onSelect={this.handleOnSelect}
           >
-            {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+            {this.props.companies.data.map(({ id, name }) => (
+              <Option key={name} value={id}>
+                {name}
+              </Option>
+            ))}
           </Select>
         </Form.Item>
       );
@@ -61,8 +73,13 @@ class CompanyFilter extends Component {
 function mapStateToProps({ companies, current_user }) {
   return {
     companies,
-    is_system_admin: current_user.data.is_system_admin
+    is_system_admin: current_user.data.is_system_admin,
   };
-};
+}
 
-export default connect(mapStateToProps, { fetchCompanyList, filterCompanyFromList, resetCompanyFilter })(CompanyFilter);
+export default connect(mapStateToProps, {
+  fetchCompanyList,
+  filterCompanyFromList,
+  resetCompanyFilter,
+  resetCompanyList,
+})(CompanyFilter);

@@ -8,6 +8,7 @@ import {
   fetchMyJobList,
   fetchMyJobData,
   resetMyJobData,
+  resetMyJobList,
   searchMyJob,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
@@ -89,6 +90,7 @@ class MyJobTable extends Component {
 
   componentWillUnmount() {
     this.props.resetMyJobData();
+    this.props.resetMyJobList();
   }
 
   onRowSelect(index) {
@@ -173,6 +175,7 @@ export default withRouter(
     fetchMyJobList,
     fetchMyJobData,
     resetMyJobData,
+    resetMyJobList,
     searchMyJob,
   })(MyJobTable)
 );

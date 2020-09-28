@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { Col, Result, Row } from 'antd';
 import GuideTable from '../GuideTable';
 import GuideDetailCard from '../GuideDetailCard';
-import { fetchGuideData, resetGuideData, resetGuideList } from '../../actions';
+import { fetchGuideData, resetGuideData } from '../../actions';
 import styles from './GuideList.module.css';
 
 class GuideList extends Component {
@@ -15,7 +15,6 @@ class GuideList extends Component {
 
   componentWillUnmount() {
     this.props.resetGuideData();
-    this.props.resetGuideList();
   }
 
   handleRowClick({ id }) {
@@ -65,5 +64,4 @@ function mapStateToProps({ current_user, guide }) {
 export default connect(mapStateToProps, {
   fetchGuideData,
   resetGuideData,
-  resetGuideList,
 })(GuideList);

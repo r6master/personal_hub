@@ -11,6 +11,7 @@ import {
   fetchCompanyRoles,
   fetchUserGroupRoles,
   removeUserFromGroup,
+  resetCompanyRoles,
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
@@ -71,6 +72,10 @@ class UserAssign extends Component {
     if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.props.fetchCompanyRoles(this.props.filtered_company_id);
     }
+  }
+
+  componentWillUnmount() {
+    this.props.resetCompanyRoles();
   }
 
   handleAddModalOpen() {
@@ -248,5 +253,6 @@ export default compose(
     fetchCompanyRoles,
     fetchUserGroupRoles,
     removeUserFromGroup,
+    resetCompanyRoles,
   })
 )(UserAssign);

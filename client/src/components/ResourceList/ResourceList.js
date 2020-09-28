@@ -33,21 +33,29 @@ class ResourceList extends Component {
   }
 
   renderActions() {
-    if (this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(15)) {
-      return [{
-        icon: 'add',
-        iconProps: { style: { color: '#1890ff' } },
-        tooltip: 'Add Resource',
-        isFreeAction: true,
-        onClick: this.onResourceModalOpen
-      }];
+    if (
+      this.props.current_user.data.is_system_admin ||
+      this.props.current_user.data.permissions.includes(15)
+    ) {
+      return [
+        {
+          icon: 'add',
+          iconProps: { style: { color: '#1890ff' } },
+          tooltip: 'Add Resource',
+          isFreeAction: true,
+          onClick: this.onResourceModalOpen,
+        },
+      ];
     } else {
       return null;
     }
   }
 
   render() {
-    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(14)) {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(14)
+    ) {
       return (
         <Result
           status='warning'
@@ -69,7 +77,14 @@ class ResourceList extends Component {
             onRowClick={this.handleRowClick}
           />
         </Col>
-        <Col className={`${styles.Col} ${styles.ResourceDetailCard}`} xl={8} lg={8} md={8} sm={12} xs={24}>
+        <Col
+          className={`${styles.Col} ${styles.ResourceDetailCard}`}
+          xl={8}
+          lg={8}
+          md={8}
+          sm={12}
+          xs={24}
+        >
           <ResourceDetailCard />
         </Col>
       </Row>
@@ -79,8 +94,11 @@ class ResourceList extends Component {
 
 function mapStateToProps({ current_user }) {
   return {
-    current_user
+    current_user,
   };
-};
+}
 
-export default connect(mapStateToProps, { fetchResourceData, resetResourceData })(ResourceList);
+export default connect(mapStateToProps, {
+  fetchResourceData,
+  resetResourceData,
+})(ResourceList);

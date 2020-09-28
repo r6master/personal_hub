@@ -6,12 +6,7 @@ import { Empty, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import CompanyFilter from '../CompanyFilter';
-import {
-  fetchCompanyRoles,
-  fetchUserGroupRoles,
-  fetchUsersList,
-  removeUser,
-} from '../../actions';
+import { fetchUsersList, removeUser, resetUsersList } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import withAuth from '../../hocs/withAuth';
@@ -76,6 +71,10 @@ class UserList extends Component {
       this.props.fetchUsersList(this.props.filtered_company_id);
       this.setState({ selectedRow: null });
     }
+  }
+
+  componentWillUnmount() {
+    this.props.resetUsersList();
   }
 
   handleModalOpen() {
@@ -271,9 +270,8 @@ export default compose(
   withAuth,
   withAdmin,
   connect(mapStateToProps, {
-    fetchCompanyRoles,
-    fetchUserGroupRoles,
     fetchUsersList,
     removeUser,
+    resetUsersList,
   })
 )(UserList);

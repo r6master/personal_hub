@@ -20,6 +20,10 @@ export const fetchResourceList = ({ type, page, limit }) => async dispatch => {
   }
 };
 
+export const resetResourceList = () => ({
+  type: types.RESET_RESOURCE_LIST,
+});
+
 export const fetchResourceData = id => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
   try {
@@ -106,6 +110,10 @@ export const fetchCompanyList = () => async dispatch => {
   }
 };
 
+export const resetCompanyList = () => ({
+  type: types.RESET_COMPANY_LIST,
+});
+
 export const fetchCompanyData = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
   try {
@@ -146,6 +154,10 @@ export const fetchUsersList = company_id => async dispatch => {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });
   }
 };
+
+export const resetUsersList = () => ({
+  type: types.RESET_USERS_LIST,
+});
 
 export const selectModule = (pathname, user_id) => {
   let menu = pathname.split('/')[1];
@@ -701,7 +713,7 @@ export const filterCompanyFromList = id => ({
 });
 
 export const resetCompanyFilter = id => ({
-  type: types.RESET_COMPANY_LIST,
+  type: types.RESET_COMPANY_FILTER,
   payload: id,
 });
 

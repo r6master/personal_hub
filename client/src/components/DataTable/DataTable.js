@@ -28,6 +28,10 @@ class DataTable extends Component {
       this.onRowSelect(null);
   }
 
+  componentWillUnmount() {
+    this.props.onComponentUnmount && this.props.onComponentUnmount();
+  }
+
   onRowSelect(index) {
     this.setState({ selectedRow: index });
   }

@@ -1,9 +1,14 @@
-import { FETCH_COMPANY_LIST_REQUEST, FETCH_COMPANY_LIST_SUCCESS, FETCH_COMPANY_LIST_FAIL } from '../actions/types';
+import {
+  FETCH_COMPANY_LIST_REQUEST,
+  FETCH_COMPANY_LIST_SUCCESS,
+  FETCH_COMPANY_LIST_FAIL,
+  RESET_COMPANY_LIST,
+} from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
   is_fetching: false,
-  error_msg: null
+  error_msg: null,
 };
 
 const companiesReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -11,22 +16,24 @@ const companiesReducer = (state = INITIAL_STATE, { type, payload }) => {
     case FETCH_COMPANY_LIST_REQUEST:
       return {
         ...state,
-        is_fetching: payload
+        is_fetching: payload,
       };
     case FETCH_COMPANY_LIST_SUCCESS:
       return {
         ...state,
         data: payload,
         is_fetching: false,
-        error_msg: null
+        error_msg: null,
       };
     case FETCH_COMPANY_LIST_FAIL:
       return {
         ...state,
         data: [],
         is_fetching: false,
-        error_msg: payload
+        error_msg: payload,
       };
+    case RESET_COMPANY_LIST:
+      return INITIAL_STATE;
     default:
       return state;
   }
