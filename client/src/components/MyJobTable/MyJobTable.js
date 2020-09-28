@@ -10,6 +10,7 @@ import {
   resetMyJobData,
   searchMyJob,
 } from '../../actions';
+import { getLocalTime } from '../../utils/getLocalTime';
 
 const tableStyles = {
   table: { marginBottom: '1em', boxShadow: 'none' },
@@ -40,6 +41,12 @@ const columns = [
     title: 'ASSIGNED',
     field: 'time_assign',
     searchable: false,
+    render: ({ time_assign }) => <span>{getLocalTime(time_assign)}</span>,
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+    },
   },
   {
     title: 'REPORTS',
@@ -47,7 +54,7 @@ const columns = [
   },
 ];
 const components = {
-  OverlayLoading: (props) => <Loader {...props} delay={500} height='100%' />,
+  OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
 };
 
 class MyJobTable extends Component {

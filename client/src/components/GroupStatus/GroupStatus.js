@@ -5,7 +5,7 @@ import axios from 'axios';
 import { Empty, Form, Select } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
-import requireAdmin from '../../utils/requireAdmin';
+import withAdmin from '../../hocs/withAdmin';
 import styles from './GroupStatus.module.css';
 import { authorizeRequest } from '../../utils/token';
 
@@ -17,19 +17,30 @@ class GroupStatus extends Component {
     this.state = {
       isFetching: false,
       selectedType: null,
-      selectedTypeData: []
+      selectedTypeData: [],
     };
     this.handleOnSelect = this.handleOnSelect.bind(this);
   }
 
   componentDidUpdate(prevProps) {
     const { selected_group_level_item } = this.props.group_level;
-    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) this.setState({ isFetching: false, selectedType: null, selectedTypeData: [] });
+    if (
+      prevProps.group_level.selected_group_level_item.id !==
+      selected_group_level_item.id
+    )
+      this.setState({
+        isFetching: false,
+        selectedType: null,
+        selectedTypeData: [],
+      });
   }
 
   async handleOnSelect(value) {
     this.setState({ isFetching: true, selectedType: value });
-    const request = await axios.get(`/api/${value}_group?group_id=${this.props.group_level.selected_group_level_item.id}`, authorizeRequest());
+    const request = await axios.get(
+      `/api/${value}_group?group_id=${this.props.group_level.selected_group_level_item.id}`,
+      authorizeRequest()
+    );
     this.setState({ isFetching: false, selectedTypeData: request.data });
   }
 
@@ -40,7 +51,7 @@ class GroupStatus extends Component {
         return [
           { title: 'TITLE', field: 'title' },
           { title: 'TYPE', field: 'type', searchable: false },
-          { title: 'CREATOR', field: 'creator', searchable: false }
+          { title: 'CREATOR', field: 'creator', searchable: false },
         ];
       } else {
         return [
@@ -56,7 +67,13 @@ class GroupStatus extends Component {
         columns={columns()}
         data={this.state.selectedTypeData}
         isLoading={this.state.isFetching}
-        localization={{ body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> } }}
+        localization={{
+          body: {
+            emptyDataSourceMessage: (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            ),
+          },
+        }}
         options={{
           debounceInterval: 500,
           draggable: false,
@@ -66,7 +83,7 @@ class GroupStatus extends Component {
           paginationType: 'normal',
           search: true,
           searchFieldAlignment: 'left',
-          showTitle: false
+          showTitle: false,
         }}
         style={{ marginBottom: '1em', boxShadow: 'none' }}
       />
@@ -84,7 +101,11 @@ class GroupStatus extends Component {
             <Select
               className={styles.Input}
               disabled={Object.entries(selected_group_level_item).length === 0}
-              value={this.state.selectedType ? this.state.selectedType : 'Select a type'}
+              value={
+                this.state.selectedType
+                  ? this.state.selectedType
+                  : 'Select a type'
+              }
               onSelect={this.handleOnSelect}
             >
               <Option value='guide'>GUIDE</Option>
@@ -104,7 +125,7 @@ function mapStateToProps({ current_user, company_group, group_level }) {
     current_user,
     group_level,
     is_fetching: company_group.is_fetching,
-  }
+  };
 }
 
-export default requireAdmin(connect(mapStateToProps)(GroupStatus));
+export default withAdmin(connect(mapStateToProps)(GroupStatus));

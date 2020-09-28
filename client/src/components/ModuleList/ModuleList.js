@@ -3,14 +3,18 @@ import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Icon, Table, notification } from 'antd';
 import CompanyFilter from '../CompanyFilter';
-import { changeCompanyModules, fetchCompanyModules, fetchModules } from '../../actions';
+import {
+  changeCompanyModules,
+  fetchCompanyModules,
+  fetchModules,
+} from '../../actions';
 import { authorizeRequest } from '../../utils/token';
-import requireAdmin from '../../utils/requireAdmin';
+import withAdmin from '../../hocs/withAdmin';
 import styles from './ModuleList.module.css';
 
 const COLUMNS = [
   { title: 'MODULES', dataIndex: 'name', key: 'name' },
-  { title: 'DESCRIPTIONS', dataIndex: 'description', key: 'description' }
+  { title: 'DESCRIPTIONS', dataIndex: 'description', key: 'description' },
 ];
 
 class ModuleList extends Component {
@@ -18,7 +22,7 @@ class ModuleList extends Component {
     super(props);
     this.state = {
       isChanged: false,
-      loading: false
+      loading: false,
     };
     this.handleSave = this.handleSave.bind(this);
   }
@@ -39,8 +43,10 @@ class ModuleList extends Component {
     try {
       const { company_id, is_system_admin } = this.props.current_user.data;
       const formData = {
-        company_id: is_system_admin ? this.props.filtered_company_id : company_id,
-        modules: this.props.company_modules.data
+        company_id: is_system_admin
+          ? this.props.filtered_company_id
+          : company_id,
+        modules: this.props.company_modules.data,
       };
       await axios.post('/api/company_module', formData, authorizeRequest());
       notification.success({ message: 'Modules have been saved successfully' });
@@ -54,19 +60,24 @@ class ModuleList extends Component {
     const { data } = this.props.company_modules;
     const rowSelection = {
       selectedRowKeys: data.map(({ id }) => id),
-      onChange: (_selectedRowKeys, selectedRows) => this.props.changeCompanyModules(selectedRows),
+      onChange: (_selectedRowKeys, selectedRows) =>
+        this.props.changeCompanyModules(selectedRows),
       onSelect: () => this.setState({ isChanged: true }),
-      onSelectAll: () => this.setState({ isChanged: true })
+      onSelectAll: () => this.setState({ isChanged: true }),
     };
 
     return (
       <Table
         className={styles.Table}
         columns={COLUMNS}
-        dataSource={this.props.modules.data.filter(({ name }) => name !== 'Setting')}
+        dataSource={this.props.modules.data.filter(
+          ({ name }) => name !== 'Setting'
+        )}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
-          spinning: this.props.company_modules.is_fetching || this.props.modules.is_fetching
+          spinning:
+            this.props.company_modules.is_fetching ||
+            this.props.modules.is_fetching,
         }}
         pagination={false}
         rowKey={({ id }) => id}
@@ -95,13 +106,24 @@ class ModuleList extends Component {
   }
 }
 
-function mapStateToProps({ company_modules, current_user, filtered_company_id, modules }) {
+function mapStateToProps({
+  company_modules,
+  current_user,
+  filtered_company_id,
+  modules,
+}) {
   return {
     company_modules,
     current_user,
     filtered_company_id,
-    modules
+    modules,
   };
-};
+}
 
-export default requireAdmin(connect(mapStateToProps, { changeCompanyModules, fetchCompanyModules, fetchModules })(ModuleList));
+export default withAdmin(
+  connect(mapStateToProps, {
+    changeCompanyModules,
+    fetchCompanyModules,
+    fetchModules,
+  })(ModuleList)
+);

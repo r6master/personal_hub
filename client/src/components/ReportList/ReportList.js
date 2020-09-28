@@ -9,6 +9,7 @@ import {
   resetReportData,
   resetReportList,
 } from '../../actions';
+import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './ReportList.module.css';
 
 const columns = [
@@ -37,6 +38,12 @@ const columns = [
     title: 'DATE',
     field: 'time_report',
     searchable: false,
+    render: ({ time_report }) => <span>{getLocalTime(time_report)}</span>,
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+    },
   },
   {
     title: 'REPORT BY',

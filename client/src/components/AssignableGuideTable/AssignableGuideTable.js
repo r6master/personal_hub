@@ -12,6 +12,7 @@ import {
   resetAssignableGuideData,
   searchAssignableGuide,
 } from '../../actions';
+import { getLocalTime } from '../../utils/getLocalTime';
 
 const tableStyles = {
   table: { marginBottom: '1em', boxShadow: 'none' },
@@ -41,14 +42,14 @@ const columns = [
   {
     title: 'LAST ASSIGNED',
     field: 'last_assign',
-    render: (data) =>
-      data.first_name &&
-      data.last_name && (
+    render: ({ first_name, last_name, last_assign }) =>
+      first_name &&
+      last_name && (
         <div className={styles.LastAssignedContainer}>
-          <p>{data.last_assign}</p>
+          <span>{getLocalTime(last_assign)}</span>
           <Avatar className={styles.Avatar} size={24}>
-            {data.first_name[0].toUpperCase()}
-            {data.last_name[0].toUpperCase()}
+            {first_name[0].toUpperCase()}
+            {last_name[0].toUpperCase()}
           </Avatar>
         </div>
       ),
@@ -64,7 +65,7 @@ const columns = [
   },
 ];
 const components = {
-  OverlayLoading: (props) => <Loader {...props} delay={500} height='100%' />,
+  OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
 };
 
 class AssignableGuideTable extends Component {

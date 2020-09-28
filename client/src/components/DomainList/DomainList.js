@@ -3,8 +3,13 @@ import { connect } from 'react-redux';
 import { Button, Form, Input, Modal, notification } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import Loader from '../Loader';
-import { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList } from '../../actions';
-import requireAdmin from '../../utils/requireAdmin';
+import {
+  addDomain,
+  deleteDomain,
+  fetchCompanyDomains,
+  resetDomainList,
+} from '../../actions';
+import withAdmin from '../../hocs/withAdmin';
 import styles from './DomainList.module.css';
 
 const cancelButtonProps = { icon: 'close' };
@@ -16,7 +21,7 @@ class DomainList extends Component {
       domain: null,
       id: null,
       isSubmitting: false,
-      visible: false
+      visible: false,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalOpen = this.handleModalOpen.bind(this);
@@ -53,10 +58,16 @@ class DomainList extends Component {
         try {
           const formData = {
             ...value,
-            company_id: is_system_admin ? this.props.filtered_company_id : company_id
+            company_id: is_system_admin
+              ? this.props.filtered_company_id
+              : company_id,
           };
           const request = await this.props.addDomain(formData);
-          if (request.payload.message) return notification.error({ message: 'Error', description: request.payload.message });
+          if (request.payload.message)
+            return notification.error({
+              message: 'Error',
+              description: request.payload.message,
+            });
           this.props.form.resetFields();
           notification.success({ message: 'Domain has been added' });
         } catch (err) {
@@ -71,7 +82,9 @@ class DomainList extends Component {
     this.setState({ isSubmitting: true });
     this.props.deleteDomain(this.state.id);
     this.handleModalClose();
-    notification.success({ message: `${this.state.domain} has been removed successfully` });
+    notification.success({
+      message: `${this.state.domain} has been removed successfully`,
+    });
     this.setState({ id: null, isSubmitting: false, domain: null });
   }
 
@@ -109,7 +122,7 @@ class DomainList extends Component {
         <CompanyFilter />
         <Form.Item label='Domain'>
           {this.props.form.getFieldDecorator('domain', {
-            rules: [{ required: true, message: 'Domain is required' }]
+            rules: [{ required: true, message: 'Domain is required' }],
           })(
             <Input
               autoComplete='off'
@@ -134,7 +147,11 @@ class DomainList extends Component {
           okText='Yes'
           onCancel={this.handleModalClose}
           onOk={this.handleModalOk}
-          okButtonProps={{ icon: 'delete', loading: this.state.isSubmitting, type: 'danger' }}
+          okButtonProps={{
+            icon: 'delete',
+            loading: this.state.isSubmitting,
+            type: 'danger',
+          }}
           cancelButtonProps={cancelButtonProps}
           visible={this.state.visible}
         >
@@ -147,13 +164,28 @@ class DomainList extends Component {
   }
 }
 
-function mapStateToProps({ company_domains, current_user, filtered_company_id }) {
+function mapStateToProps({
+  company_domains,
+  current_user,
+  filtered_company_id,
+}) {
   return {
     current_user,
     filtered_company_id,
-    data: current_user.data.is_system_admin ? company_domains.data.filter(({ company_id }) => company_id === filtered_company_id) : company_domains.data,
-    is_fetching: company_domains.is_fetching
+    data: current_user.data.is_system_admin
+      ? company_domains.data.filter(
+          ({ company_id }) => company_id === filtered_company_id
+        )
+      : company_domains.data,
+    is_fetching: company_domains.is_fetching,
   };
-};
+}
 
-export default requireAdmin(connect(mapStateToProps, { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList })(Form.create({ name: 'add-domain' })(DomainList)));
+export default withAdmin(
+  connect(mapStateToProps, {
+    addDomain,
+    deleteDomain,
+    fetchCompanyDomains,
+    resetDomainList,
+  })(Form.create({ name: 'add-domain' })(DomainList))
+);

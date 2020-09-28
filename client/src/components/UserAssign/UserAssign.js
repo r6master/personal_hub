@@ -7,10 +7,14 @@ import MaterialTable from 'material-table';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import AssignUserModal from '../Modals/AssignUserModal';
-import { fetchCompanyRoles, fetchUserGroupRoles, removeUserFromGroup } from '../../actions';
+import {
+  fetchCompanyRoles,
+  fetchUserGroupRoles,
+  removeUserFromGroup,
+} from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import requireAdmin from '../../utils/requireAdmin';
-import requireAuth from '../../utils/requireAuth';
+import withAdmin from '../../hocs/withAdmin';
+import withAuth from '../../hocs/withAuth';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
@@ -22,7 +26,7 @@ class UserAssign extends Component {
       isAddModalVisible: false,
       isDeleteModalVisible: false,
       isSubmitting: false,
-      userGroupToDelete: {}
+      userGroupToDelete: {},
     };
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
@@ -33,29 +37,34 @@ class UserAssign extends Component {
     this.columns = [
       {
         title: 'NAME',
-        field: 'name'
+        field: 'name',
       },
       {
         title: 'EMAIL',
         field: 'email',
-        searchable: false
+        searchable: false,
       },
       {
         title: 'ROLE',
         searchable: false,
-        render: this.renderRoleColumn
-      }
+        render: this.renderRoleColumn,
+      },
     ];
   }
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.filtered_company_id) this.props.fetchCompanyRoles(this.props.filtered_company_id);
+    if (is_system_admin && this.props.filtered_company_id)
+      this.props.fetchCompanyRoles(this.props.filtered_company_id);
     else this.props.fetchCompanyRoles(company_id);
   }
 
   componentDidUpdate(prevProps) {
-    if (this.props.selected_group_level_item.id && (prevProps.selected_group_level_item.id !== this.props.selected_group_level_item.id)) {
+    if (
+      this.props.selected_group_level_item.id &&
+      prevProps.selected_group_level_item.id !==
+        this.props.selected_group_level_item.id
+    ) {
       this.props.fetchUserGroupRoles(this.props.selected_group_level_item.id);
     }
 
@@ -79,13 +88,18 @@ class UserAssign extends Component {
   async handleDeleteModalOk() {
     try {
       this.setState({ isSubmitting: true });
-      await axios.delete('/api/user_group_role', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: this.state.userGroupToDelete.id } });
+      await axios.delete('/api/user_group_role', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id: this.state.userGroupToDelete.id },
+      });
       this.props.removeUserFromGroup(this.state.userGroupToDelete.id);
       this.setState({ isDeleteModalVisible: false, isSubmitting: false });
       notification.success({ message: 'User has been removed from the group' });
     } catch (err) {
       this.setState({ isSubmitting: false });
-      notification.error({ message: 'User could not be removed from the group' });
+      notification.error({
+        message: 'User could not be removed from the group',
+      });
     }
   }
 
@@ -102,15 +116,15 @@ class UserAssign extends Component {
         onClick: (_e, data) => {
           this.handleDeleteModalOpen();
           this.setState({ userGroupToDelete: data });
-        }
+        },
       },
       {
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
         tooltip: 'Add User',
         isFreeAction: true,
-        onClick: this.handleAddModalOpen
-      }
+        onClick: this.handleAddModalOpen,
+      },
     ];
   }
 
@@ -121,14 +135,24 @@ class UserAssign extends Component {
         defaultValue={role_name}
         onChange={async value => {
           try {
-            await axios.put('/api/user_group_role', { user_id, group_id, role_id: value }, authorizeRequest());
-            notification.success({ message: `Successfully changed ${name}'s role` });
+            await axios.put(
+              '/api/user_group_role',
+              { user_id, group_id, role_id: value },
+              authorizeRequest()
+            );
+            notification.success({
+              message: `Successfully changed ${name}'s role`,
+            });
           } catch (err) {
             notification.error({ message: 'User role could not be updated' });
           }
         }}
       >
-        {this.props.company_roles.data.map(({ id, name }) => <Option value={id} key={name}>{name}</Option>)}
+        {this.props.company_roles.data.map(({ id, name }) => (
+          <Option value={id} key={name}>
+            {name}
+          </Option>
+        ))}
       </Select>
     );
   }
@@ -145,8 +169,14 @@ class UserAssign extends Component {
               data={this.props.data}
               isLoading={this.props.is_fetching_user_group_role}
               localization={{
-                body: { emptyDataSourceMessage: !this.props.is_fetching_user_group_role && this.props.data.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-                header: { actions: '' }
+                body: {
+                  emptyDataSourceMessage: !this.props
+                    .is_fetching_user_group_role &&
+                    this.props.data.length === 0 && (
+                      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                    ),
+                },
+                header: { actions: '' },
               }}
               options={{
                 actionsColumnIndex: -1,
@@ -157,7 +187,7 @@ class UserAssign extends Component {
                 paginationType: 'normal',
                 search: true,
                 searchFieldAlignment: 'left',
-                showTitle: false
+                showTitle: false,
               }}
               style={{ marginBottom: '1em', boxShadow: 'none' }}
             />
@@ -166,7 +196,11 @@ class UserAssign extends Component {
         <Modal
           onOk={this.handleDeleteModalOk}
           onCancel={this.handleDeleteModalCancel}
-          okButtonProps={{ icon: 'delete', loading: this.state.isSubmitting, type: 'danger' }}
+          okButtonProps={{
+            icon: 'delete',
+            loading: this.state.isSubmitting,
+            type: 'danger',
+          }}
           okText='Yes'
           cancelText='No'
           cancelButtonProps={{ icon: 'close' }}
@@ -186,16 +220,33 @@ class UserAssign extends Component {
   }
 }
 
-function mapStateToProps({ company_roles, current_user, filtered_company_id, group_level, users, user_group_role }) {
+function mapStateToProps({
+  company_roles,
+  current_user,
+  filtered_company_id,
+  group_level,
+  users,
+  user_group_role,
+}) {
   return {
     company_roles,
     current_user,
     filtered_company_id,
-    data: user_group_role.data.filter(data => data.user_id !== current_user.data.id),
+    data: user_group_role.data.filter(
+      data => data.user_id !== current_user.data.id
+    ),
     is_fetching_user_group_role: user_group_role.is_fetching,
     is_fetching_users: users.is_fetching,
-    selected_group_level_item: group_level.selected_group_level_item
+    selected_group_level_item: group_level.selected_group_level_item,
   };
-};
+}
 
-export default compose(requireAuth, requireAdmin, connect(mapStateToProps, { fetchCompanyRoles, fetchUserGroupRoles, removeUserFromGroup }))(UserAssign);
+export default compose(
+  withAuth,
+  withAdmin,
+  connect(mapStateToProps, {
+    fetchCompanyRoles,
+    fetchUserGroupRoles,
+    removeUserFromGroup,
+  })
+)(UserAssign);

@@ -13,8 +13,8 @@ import {
   removeUser,
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
-import requireAdmin from '../../utils/requireAdmin';
-import requireAuth from '../../utils/requireAuth';
+import withAdmin from '../../hocs/withAdmin';
+import withAuth from '../../hocs/withAuth';
 import styles from './UserList.module.css';
 import InviteUserModal from '../Modals/InviteUserModal';
 
@@ -150,7 +150,7 @@ class UserList extends Component {
         isFreeAction: true,
         onClick: () => this.setState({ isAddModalVisible: true }),
       },
-      (rowData) => {
+      rowData => {
         if (rowData.tableData.id === this.state.selectedRow) {
           return {
             icon: 'more_vert',
@@ -160,7 +160,7 @@ class UserList extends Component {
           };
         }
       },
-      (rowData) => {
+      rowData => {
         if (rowData.tableData.id === this.state.selectedRow) {
           return {
             icon: 'delete',
@@ -263,13 +263,13 @@ function mapStateToProps({ current_user, filtered_company_id, users }) {
   return {
     filtered_company_id,
     is_fetching_users: users.is_fetching,
-    users: users.data.filter((user) => user.id !== current_user.data.id),
+    users: users.data.filter(user => user.id !== current_user.data.id),
   };
 }
 
 export default compose(
-  requireAuth,
-  requireAdmin,
+  withAuth,
+  withAdmin,
   connect(mapStateToProps, {
     fetchCompanyRoles,
     fetchUserGroupRoles,

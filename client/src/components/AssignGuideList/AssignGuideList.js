@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
-import requireAdmin from '../../utils/requireAdmin';
-import requireAuth from '../../utils/requireAuth';
+import withAdmin from '../../hocs/withAdmin';
+import withAuth from '../../hocs/withAuth';
 import {
   resetAssignableGuideList,
   resetAssignedGuideUsersData,
@@ -37,8 +37,8 @@ const mapStateToProps = ({ assignable_guides }) => {
   return { assignable_guides };
 };
 
-export default requireAuth(
-  requireAdmin(
+export default withAuth(
+  withAdmin(
     connect(mapStateToProps, {
       resetAssignableGuideList,
       resetAssignedGuideUsersData,

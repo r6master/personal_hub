@@ -3,7 +3,15 @@ import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Button, Checkbox, Empty, Form, Input, Modal, notification } from 'antd';
+import {
+  Button,
+  Checkbox,
+  Empty,
+  Form,
+  Input,
+  Modal,
+  notification,
+} from 'antd';
 import {
   addCompanyRole,
   addRolePermissions,
@@ -13,11 +21,11 @@ import {
   fetchPermissions,
   fetchRolePermissions,
   resetPermissions,
-  resetRolePermissions
+  resetRolePermissions,
 } from '../../actions';
 import CompanyFilter from '../CompanyFilter';
 import { authorizeRequest } from '../../utils/token';
-import requireAdmin from '../../utils/requireAdmin';
+import withAdmin from '../../hocs/withAdmin';
 import styles from './PermissionList.module.css';
 
 class PermissionList extends Component {
@@ -30,7 +38,7 @@ class PermissionList extends Component {
       isAddModalVisible: false,
       isDeleteModalVisible: false,
       deletingRoleId: null,
-      deletingRoleName: null
+      deletingRoleName: null,
     };
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
     this.handleAddModalClose = this.handleAddModalClose.bind(this);
@@ -63,7 +71,7 @@ class PermissionList extends Component {
       this.setState({ isChanged: false });
       this.props.fetchPermissions(this.props.filtered_company_id);
       this.props.fetchRolePermissions(this.props.filtered_company_id);
-    };
+    }
   }
 
   handleAddModalOpen() {
@@ -91,7 +99,9 @@ class PermissionList extends Component {
         try {
           const formData = {
             ...value,
-            company_id: is_system_admin ? this.props.filtered_company_id : company_id
+            company_id: is_system_admin
+              ? this.props.filtered_company_id
+              : company_id,
           };
           await this.props.addCompanyRole(formData);
           this.props.form.resetFields();
@@ -100,7 +110,11 @@ class PermissionList extends Component {
           notification.error({ message: 'Role could not be added' });
         }
 
-        this.setState({ isSubmitting: false, isAddModalVisible: false, isChanged: false });
+        this.setState({
+          isSubmitting: false,
+          isAddModalVisible: false,
+          isChanged: false,
+        });
       }
     });
   }
@@ -108,15 +122,23 @@ class PermissionList extends Component {
   handleModalOk() {
     this.props.deleteCompanyRole(this.state.deletingRoleId);
     this.handleDeleteModalClose();
-    notification.success({ message: `${this.state.deletingRoleName} has been removed successfully` });
+    notification.success({
+      message: `${this.state.deletingRoleName} has been removed successfully`,
+    });
     this.setState({ deletingRoleId: null, deletingRoleName: null });
   }
 
   async handlePermissionSave() {
     this.setState({ isSaving: true });
     try {
-      await axios.post('/api/role_permission', this.props.role_permissions.data, authorizeRequest());
-      notification.success({ message: 'Permissions have been saved successfully' });
+      await axios.post(
+        '/api/role_permission',
+        this.props.role_permissions.data,
+        authorizeRequest()
+      );
+      notification.success({
+        message: 'Permissions have been saved successfully',
+      });
     } catch (err) {
       return notification.error({ message: 'Permissions could not be saved' });
     }
@@ -124,22 +146,27 @@ class PermissionList extends Component {
   }
 
   renderActions() {
-    return [{
-      icon: 'delete',
-      iconProps: { color: 'error' },
-      tooltip: 'Delete Role',
-      onClick: (_e, { role_id, role_name }) => {
-        this.setState({ deletingRoleId: role_id, deletingRoleName: role_name });
-        this.handleDeleteModalOpen();
-      }
-    },
-    {
-      icon: 'add',
-      iconProps: { style: { color: '#1890ff' } },
-      tooltip: 'Add Role',
-      isFreeAction: true,
-      onClick: this.handleAddModalOpen
-    }];
+    return [
+      {
+        icon: 'delete',
+        iconProps: { color: 'error' },
+        tooltip: 'Delete Role',
+        onClick: (_e, { role_id, role_name }) => {
+          this.setState({
+            deletingRoleId: role_id,
+            deletingRoleName: role_name,
+          });
+          this.handleDeleteModalOpen();
+        },
+      },
+      {
+        icon: 'add',
+        iconProps: { style: { color: '#1890ff' } },
+        tooltip: 'Add Role',
+        isFreeAction: true,
+        onClick: this.handleAddModalOpen,
+      },
+    ];
   }
 
   renderPermissionTable() {
@@ -163,7 +190,7 @@ class PermissionList extends Component {
               this.props.changeRoleName(role_id, e.target.value);
             }}
           />
-        )
+        ),
       },
       ...this.props.permissions.data.map(({ id, name }) => ({
         title: name,
@@ -178,29 +205,41 @@ class PermissionList extends Component {
             value={id}
             onChange={e => {
               this.setState({ isChanged: true });
-              if (e.target.checked) this.props.addRolePermissions(role_id, e.target.value, name);
+              if (e.target.checked)
+                this.props.addRolePermissions(role_id, e.target.value, name);
               else this.props.deleteRolePermissions(role_id, e.target.value);
             }}
           />
-        )
+        ),
       })),
     ];
     return (
       <MaterialTable
         actions={this.renderActions()}
         columns={columns}
-        data={is_system_admin ? data.filter(({ company_id }) => company_id === this.props.filtered_company_id) : data}
+        data={
+          is_system_admin
+            ? data.filter(
+                ({ company_id }) =>
+                  company_id === this.props.filtered_company_id
+              )
+            : data
+        }
         isLoading={is_fetching || this.props.permissions.is_fetching}
         localization={{
-          body: { emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> },
-          header: { actions: '' }
+          body: {
+            emptyDataSourceMessage: (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            ),
+          },
+          header: { actions: '' },
         }}
         options={{
           draggable: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
           paging: false,
           search: false,
-          showTitle: false
+          showTitle: false,
         }}
         style={{ boxShadow: 'none' }}
       />
@@ -235,7 +274,7 @@ class PermissionList extends Component {
         >
           <Form.Item label='Role Name'>
             {this.props.form.getFieldDecorator('role', {
-              rules: [{ required: true, message: 'Role is required' }]
+              rules: [{ required: true, message: 'Role is required' }],
             })(
               <Input
                 autoFocus
@@ -264,27 +303,30 @@ class PermissionList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, filtered_company_id, permissions, role_permissions }) {
+function mapStateToProps({
+  current_user,
+  filtered_company_id,
+  permissions,
+  role_permissions,
+}) {
   return {
     current_user,
     filtered_company_id,
     permissions,
-    role_permissions
+    role_permissions,
   };
-};
+}
 
-export default requireAdmin(
-  connect(
-    mapStateToProps,
-    {
-      addCompanyRole,
-      addRolePermissions,
-      changeRoleName,
-      deleteCompanyRole,
-      deleteRolePermissions,
-      fetchPermissions,
-      fetchRolePermissions,
-      resetPermissions,
-      resetRolePermissions
-    }
-  )(Form.create({ name: 'add-role' })(PermissionList)));
+export default withAdmin(
+  connect(mapStateToProps, {
+    addCompanyRole,
+    addRolePermissions,
+    changeRoleName,
+    deleteCompanyRole,
+    deleteRolePermissions,
+    fetchPermissions,
+    fetchRolePermissions,
+    resetPermissions,
+    resetRolePermissions,
+  })(Form.create({ name: 'add-role' })(PermissionList))
+);

@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
-import requireAuth from '../../utils/requireAuth';
-import requireAdmin from '../../utils/requireAdmin';
+import withAuth from '../../hocs/withAuth';
+import withAdmin from '../../hocs/withAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanyDetailCard from '../CompanyDetailCard/CompanyDetailCard';
 import DataTable from '../DataTable';
@@ -13,26 +13,41 @@ const columns = [
   {
     title: 'NAME',
     field: 'name',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 200,
+    },
   },
   {
     title: 'DESCRIPTION',
     field: 'description',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 200,
+    },
   },
   {
     title: 'DOMAIN',
     render: ({ domain }) => {
       if (domain) {
-        if (domain.length > 1) return <span>{domain[0].name} + {domain.length - 1}</span>;
+        if (domain.length > 1)
+          return (
+            <span>
+              {domain[0].name} + {domain.length - 1}
+            </span>
+          );
         else return <span>{domain[0].name}</span>;
       }
-    }
+    },
   },
   {
     title: 'USERS',
-    field: 'users_count'
-  }
+    field: 'users_count',
+  },
 ];
 
 class CompanyList extends Component {
@@ -65,13 +80,15 @@ class CompanyList extends Component {
 
   renderActions() {
     if (this.props.current_user.data.is_system_admin) {
-      return [{
-        icon: 'add',
-        iconProps: { style: { color: '#1890ff' } },
-        tooltip: 'Add Company',
-        isFreeAction: true,
-        onClick: () => this.setState({ addModalVisible: true })
-      }];
+      return [
+        {
+          icon: 'add',
+          iconProps: { style: { color: '#1890ff' } },
+          tooltip: 'Add Company',
+          isFreeAction: true,
+          onClick: () => this.setState({ addModalVisible: true }),
+        },
+      ];
     } else {
       return null;
     }
@@ -88,9 +105,17 @@ class CompanyList extends Component {
               <DataTable
                 actions={this.renderActions()}
                 columns={columns}
-                data={is_system_admin ? this.props.companies.data : [this.props.company.data]}
+                data={
+                  is_system_admin
+                    ? this.props.companies.data
+                    : [this.props.company.data]
+                }
                 height='70vh'
-                isLoading={is_system_admin ? this.props.companies.is_fetching : this.props.company.is_fetching}
+                isLoading={
+                  is_system_admin
+                    ? this.props.companies.is_fetching
+                    : this.props.company.is_fetching
+                }
                 onRowClick={this.handleRowClick}
               />
             </div>
@@ -114,8 +139,14 @@ function mapStateToProps({ company, companies, current_user }) {
   return {
     company,
     companies,
-    current_user
+    current_user,
   };
-};
+}
 
-export default requireAuth(requireAdmin(connect(mapStateToProps, { fetchCompanyData, fetchCompanyList })(CompanyList)));
+export default withAuth(
+  withAdmin(
+    connect(mapStateToProps, { fetchCompanyData, fetchCompanyList })(
+      CompanyList
+    )
+  )
+);

@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Route, withRouter } from 'react-router-dom';
 import { Result } from 'antd';
-import requireAuth from '../../utils/requireAuth';
+import withAuth from '../../hocs/withAuth';
 
 class PrivateRouteWithModule extends Component {
   render() {
@@ -10,7 +10,13 @@ class PrivateRouteWithModule extends Component {
     const { data, is_fetching } = this.props.company_modules;
 
     if (is_fetching === null) return null;
-    if (is_fetching === false && !this.props.current_user.data.is_system_admin && !data.find(({ name }) => name.toLowerCase() === this.props.selected_module)) {
+    if (
+      is_fetching === false &&
+      !this.props.current_user.data.is_system_admin &&
+      !data.find(
+        ({ name }) => name.toLowerCase() === this.props.selected_module
+      )
+    ) {
       return (
         <Result
           status='warning'
@@ -34,8 +40,10 @@ function mapStateToProps({ company_modules, current_user, selected_module }) {
   return {
     company_modules,
     current_user,
-    selected_module
+    selected_module,
   };
-};
+}
 
-export default withRouter(requireAuth(connect(mapStateToProps)(PrivateRouteWithModule)));
+export default withRouter(
+  withAuth(connect(mapStateToProps)(PrivateRouteWithModule))
+);

@@ -5,7 +5,7 @@ import { Button, Form, Input, notification } from 'antd';
 import CompanyFilter from '../CompanyFilter';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import { setGroupLevelItem } from '../../actions';
-import requireAdmin from '../../utils/requireAdmin';
+import withAdmin from '../../hocs/withAdmin';
 import { authorizeRequest } from '../../utils/token';
 import styles from './GroupInfo.module.css';
 
@@ -16,7 +16,7 @@ class GroupInfo extends Component {
     super(props);
     this.state = {
       isModifying: false,
-      isSubmitting: false
+      isSubmitting: false,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModify = this.handleModify.bind(this);
@@ -24,10 +24,13 @@ class GroupInfo extends Component {
 
   componentDidUpdate(prevProps) {
     const { selected_group_level_item } = this.props.group_level;
-    if (prevProps.group_level.selected_group_level_item.id !== selected_group_level_item.id) {
+    if (
+      prevProps.group_level.selected_group_level_item.id !==
+      selected_group_level_item.id
+    ) {
       this.props.form.setFieldsValue({
         name: selected_group_level_item.name,
-        description: selected_group_level_item.description
+        description: selected_group_level_item.description,
       });
     }
   }
@@ -43,9 +46,13 @@ class GroupInfo extends Component {
           await axios.put('/api/group_level', formData, authorizeRequest());
           this.props.setGroupLevelItem({ ...formData, level });
           this.setState({ [`selectedGroupLevel${level}Item`]: formData });
-          notification.success({ message: 'Level information has been updated' });
+          notification.success({
+            message: 'Level information has been updated',
+          });
         } catch (err) {
-          notification.error({ message: 'Level information could not be updated' });
+          notification.error({
+            message: 'Level information could not be updated',
+          });
         }
         this.setState({ isModifying: false, isSubmitting: false });
       }
@@ -65,25 +72,32 @@ class GroupInfo extends Component {
         <GroupLevelDropdownWrapper height='78%'>
           <Form onSubmit={this.handleFormSubmit}>
             <Form.Item required label='Name'>
-              {getFieldDecorator('name',
-                {
-                  rules: [{ required: true, message: 'Please enter the level name' }],
-                  initialValue: selected_group_level_item.name
-                })(
-                  <Input
-                    autoComplete='off'
-                    className={styles.Input}
-                    disabled={Object.entries(selected_group_level_item).length === 0}
-                    onChange={this.handleModify}
-                  />
-                )}
+              {getFieldDecorator('name', {
+                rules: [
+                  { required: true, message: 'Please enter the level name' },
+                ],
+                initialValue: selected_group_level_item.name,
+              })(
+                <Input
+                  autoComplete='off'
+                  className={styles.Input}
+                  disabled={
+                    Object.entries(selected_group_level_item).length === 0
+                  }
+                  onChange={this.handleModify}
+                />
+              )}
             </Form.Item>
             <Form.Item label='Description'>
-              {getFieldDecorator('description', { initialValue: selected_group_level_item.description })(
+              {getFieldDecorator('description', {
+                initialValue: selected_group_level_item.description,
+              })(
                 <TextArea
                   autoComplete='off'
                   className={styles.Input}
-                  disabled={Object.entries(selected_group_level_item).length === 0}
+                  disabled={
+                    Object.entries(selected_group_level_item).length === 0
+                  }
                   onChange={this.handleModify}
                 />
               )}
@@ -108,7 +122,11 @@ function mapStateToProps({ current_user, company_group, group_level }) {
     current_user,
     group_level,
     is_fetching: company_group.is_fetching,
-  }
+  };
 }
 
-export default requireAdmin(connect(mapStateToProps, { setGroupLevelItem })(Form.create({ name: 'group-info' })(GroupInfo)));
+export default withAdmin(
+  connect(mapStateToProps, { setGroupLevelItem })(
+    Form.create({ name: 'group-info' })(GroupInfo)
+  )
+);

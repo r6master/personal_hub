@@ -1,9 +1,9 @@
 const passport = require('passport');
 const query = require('../query');
-const requireAuth = passport.authenticate('jwt', { session: false });
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/group_level', requireAuth, async (req, res) => {
+  app.get('/api/group_level', AUTHENTICATE, async (req, res) => {
     let data;
     const { level } = req.query;
     const parentId = req.query[`g${level - 1}_id`];
@@ -29,7 +29,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/group_level', requireAuth, async (req, res) => {
+  app.post('/api/group_level', AUTHENTICATE, async (req, res) => {
     const { group_company_id, level, parent_id, name, description } = req.body;
 
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
@@ -37,14 +37,20 @@ module.exports = app => {
     }
 
     try {
-      const data = await query.create_group(name, description, parent_id, level, group_company_id);
+      const data = await query.create_group(
+        name,
+        description,
+        parent_id,
+        level,
+        group_company_id
+      );
       return res.status(201).send(data.rows[0]);
     } catch (err) {
       return res.status(400).send(err);
     }
   });
 
-  app.put('/api/group_level', requireAuth, async (req, res) => {
+  app.put('/api/group_level', AUTHENTICATE, async (req, res) => {
     const { id, name, description } = req.body;
 
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
@@ -53,46 +59,56 @@ module.exports = app => {
 
     try {
       await query.update_group_level(id, name, description);
-      return res.status(201).send({ message: 'Group info has been successfully updated' });
+      return res
+        .status(201)
+        .send({ message: 'Group info has been successfully updated' });
     } catch (err) {
       return res.status(400).send(err);
     }
   });
 
-  app.delete('/api/group_level', requireAuth, async (req, res) => {
+  app.delete('/api/group_level', AUTHENTICATE, async (req, res) => {
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
     }
 
     try {
       await query.delete_group_level(req.body.id);
-      return res.status(201).send({ message: 'Group item has been deleted successfully' });
+      return res
+        .status(201)
+        .send({ message: 'Group item has been deleted successfully' });
     } catch (err) {
       return res.status(400).send(err);
     }
   });
 
-  app.get('/api/guide_group', requireAuth, async (req, res) => {
+  app.get('/api/guide_group', AUTHENTICATE, async (req, res) => {
     try {
-      const request = await query.get_guide_group_by_group_id(req.query.group_id);
+      const request = await query.get_guide_group_by_group_id(
+        req.query.group_id
+      );
       return res.status(200).send(request.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
   });
 
-  app.get('/api/resource_group', requireAuth, async (req, res) => {
+  app.get('/api/resource_group', AUTHENTICATE, async (req, res) => {
     try {
-      const request = await query.get_resource_group_by_group_id(req.query.group_id);
+      const request = await query.get_resource_group_by_group_id(
+        req.query.group_id
+      );
       return res.status(200).send(request.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
   });
 
-  app.get('/api/user_group', requireAuth, async (req, res) => {
+  app.get('/api/user_group', AUTHENTICATE, async (req, res) => {
     try {
-      const request = await query.get_user_group_by_group_id(req.query.group_id);
+      const request = await query.get_user_group_by_group_id(
+        req.query.group_id
+      );
       return res.status(200).send(request.rows);
     } catch (err) {
       return res.status(400).send(err);
