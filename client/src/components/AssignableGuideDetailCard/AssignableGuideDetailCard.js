@@ -120,7 +120,7 @@ class AssignableGuideDetailCard extends Component {
   }
 
   toggleEdit() {
-    this.setState((prevState) => ({ isEditing: !prevState.isEditing }));
+    this.setState(prevState => ({ isEditing: !prevState.isEditing }));
   }
 
   renderLoading() {
@@ -133,7 +133,7 @@ class AssignableGuideDetailCard extends Component {
 
   renderActions() {
     return [
-      (rowData) => {
+      rowData => {
         if (rowData.tableData.id === this.state.selectedRow) {
           if (this.state.isEditing) {
             return {
@@ -180,7 +180,7 @@ class AssignableGuideDetailCard extends Component {
       {
         title: 'MULTIPLE REPORT',
         field: 'is_multiple_report',
-        render: (rowData) => {
+        render: rowData => {
           if (
             this.state.isEditing &&
             rowData.tableData.id === this.state.selectedRow
@@ -188,8 +188,8 @@ class AssignableGuideDetailCard extends Component {
             return (
               <Select
                 defaultValue={rowData.is_multiple_report.toString()}
-                onChange={(value) => {
-                  this.setState((prevState) => ({
+                onChange={value => {
+                  this.setState(prevState => ({
                     isEditing: !prevState.isEditing,
                   }));
                   this.handleSelectChange(value);
@@ -298,15 +298,19 @@ class AssignableGuideDetailCard extends Component {
             Remove
           </MenuItem>
         </Menu>
-        <AssignGuideUserModal
-          visible={this.state.assignModalVisible}
-          onClose={this.handleAssignModalClose}
-        />
-        <RemoveGuideUserModal
-          visible={this.state.removeModalVisible}
-          onClose={this.handleRemoveModalClose}
-          selectedUserData={this.state.selectedUserData}
-        />
+        {this.state.assignModalVisible && (
+          <AssignGuideUserModal
+            visible={this.state.assignModalVisible}
+            onClose={this.handleAssignModalClose}
+          />
+        )}
+        {this.state.removeModalVisible && (
+          <RemoveGuideUserModal
+            visible={this.state.removeModalVisible}
+            onClose={this.handleRemoveModalClose}
+            selectedUserData={this.state.selectedUserData}
+          />
+        )}
       </>
     );
   }

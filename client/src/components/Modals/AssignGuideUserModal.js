@@ -1,8 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Form, Input, Modal, Select, notification } from 'antd';
-import { assignGuideToUser, resetIsGuideAssigned } from '../../actions';
+import { Form, Modal, Select, notification } from 'antd';
+import {
+  assignGuideToUser,
+  fetchUsersList,
+  resetIsGuideAssigned,
+} from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import { firebaseStore } from '../../utils/firebase';
 import styles from './Modals.module.css';
@@ -20,6 +24,15 @@ class AssignGuideUserModal extends Component {
     this.handleSubmit = this.handleSubmit.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleSelectChange = this.handleSelectChange.bind(this);
+  }
+
+  componentDidMount() {
+    if (this.props.current_user.data.is_system_admin) {
+      this.props.fetchUsersList();
+    }
+    if (this.props.current_user.data.is_company_admin) {
+      this.props.fetchUsersList(this.props.current_user.data.company_id);
+    }
   }
 
   async handleSubmit() {
@@ -80,8 +93,8 @@ class AssignGuideUserModal extends Component {
     this.setState({ email: '', isSubmitting: false });
   }
 
-  handleInputChange(e) {
-    this.setState({ email: e.target.value });
+  handleInputChange(value) {
+    this.setState({ email: value });
   }
 
   handleSelectChange(value) {
@@ -107,13 +120,19 @@ class AssignGuideUserModal extends Component {
       >
         <Form>
           <Form.Item label='Email'>
-            <Input
+            <Select
+              showSearch
               autoFocus
               className={styles.AddUserInput}
               placeholder='Enter an email'
               onChange={this.handleInputChange}
-              value={this.state.email}
-            />
+            >
+              {this.props.users.data.map(({ id, email }) => (
+                <Option key={id} value={email}>
+                  {email}
+                </Option>
+              ))}
+            </Select>
           </Form.Item>
           <Form.Item label='Multiple Report?' colon={false}>
             <Select
@@ -131,14 +150,16 @@ class AssignGuideUserModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, assignable_guide }) {
+function mapStateToProps({ assignable_guide, current_user, users }) {
   return {
     assignable_guide,
     current_user,
+    users,
   };
 }
 
 export default connect(mapStateToProps, {
   assignGuideToUser,
+  fetchUsersList,
   resetIsGuideAssigned,
 })(AssignGuideUserModal);

@@ -4,9 +4,7 @@ import { authorizeRequest, fetchToken } from '../utils/token';
 import { getBase64Async } from '../utils/getBase64Async';
 import { firebaseStore } from '../utils/firebase';
 
-export const fetchResourceList = ({ type, page, limit }) => async (
-  dispatch
-) => {
+export const fetchResourceList = ({ type, page, limit }) => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -22,7 +20,7 @@ export const fetchResourceList = ({ type, page, limit }) => async (
   }
 };
 
-export const fetchResourceData = (id) => async (dispatch) => {
+export const fetchResourceData = id => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -36,7 +34,7 @@ export const fetchResourceData = (id) => async (dispatch) => {
   }
 };
 
-export const searchResource = (type, search) => async (dispatch) => {
+export const searchResource = (type, search) => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -62,7 +60,7 @@ export const resetAddResource = () => ({
   payload: false,
 });
 
-export const deleteResource = (id) => ({
+export const deleteResource = id => ({
   type: types.DELETE_RESOURCE,
   payload: id,
 });
@@ -86,7 +84,7 @@ export const resetResourceData = () => ({
   type: types.RESET_RESOURCE_DATA,
 });
 
-export const fetchCurrentUserData = () => async (dispatch) => {
+export const fetchCurrentUserData = () => async dispatch => {
   dispatch({ type: types.FETCH_CURRENT_USER_REQUEST, payload: true });
   try {
     const request = await axios.get('/api/current_user', authorizeRequest());
@@ -97,7 +95,7 @@ export const fetchCurrentUserData = () => async (dispatch) => {
   }
 };
 
-export const fetchCompanyList = () => async (dispatch) => {
+export const fetchCompanyList = () => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get('/api/companies', authorizeRequest());
@@ -108,7 +106,7 @@ export const fetchCompanyList = () => async (dispatch) => {
   }
 };
 
-export const fetchCompanyData = (id) => async (dispatch) => {
+export const fetchCompanyData = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -126,7 +124,7 @@ export const resetCompanyData = () => ({
   type: types.RESET_COMPANY_DATA,
 });
 
-export const fetchUserData = (id) => async (dispatch) => {
+export const fetchUserData = id => async dispatch => {
   dispatch({ type: types.FETCH_USER_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/user?id=${id}`, authorizeRequest());
@@ -136,7 +134,7 @@ export const fetchUserData = (id) => async (dispatch) => {
   }
 };
 
-export const fetchUsersList = (company_id) => async (dispatch) => {
+export const fetchUsersList = company_id => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -159,7 +157,7 @@ export const selectModule = (pathname, user_id) => {
 
   if (storedData.length === 0) storedData.push({ user_id, menu, pathname });
 
-  storedData.forEach((data) => {
+  storedData.forEach(data => {
     if (data.user_id === user_id) {
       data.menu = menu;
       data.pathname = pathname;
@@ -169,7 +167,7 @@ export const selectModule = (pathname, user_id) => {
   });
   const withoutDuplicates = storedData.filter(
     (data, index, arr) =>
-      arr.map((item) => item['user_id']).indexOf(data['user_id']) === index
+      arr.map(item => item['user_id']).indexOf(data['user_id']) === index
   );
 
   localStorage.setItem(
@@ -184,19 +182,19 @@ export const selectModule = (pathname, user_id) => {
   };
 };
 
-export const openMenu = (menu) => ({
+export const openMenu = menu => ({
   type: types.OPEN_MENU,
   payload: menu,
 });
 
-export const toggleDimmer = (value) => {
+export const toggleDimmer = value => {
   return {
     type: types.TOGGLE_DIMMER,
     payload: value,
   };
 };
 
-export const fetchCompanyGroup = (id) => async (dispatch) => {
+export const fetchCompanyGroup = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -213,7 +211,7 @@ export const fetchCompanyGroup = (id) => async (dispatch) => {
   }
 };
 
-export const fetchGroupLevelData = (level, id) => async (dispatch) => {
+export const fetchGroupLevelData = (level, id) => async dispatch => {
   dispatch({
     type: types.FETCH_GROUP_LEVEL_DATA_REQUEST,
     payload: { level, fetching: true },
@@ -243,7 +241,7 @@ export const fetchGroupLevelData = (level, id) => async (dispatch) => {
   }
 };
 
-export const setGroupLevelItem = (data) => ({
+export const setGroupLevelItem = data => ({
   type: types.SET_GROUP_LEVEL_ITEM,
   payload: data,
 });
@@ -252,12 +250,12 @@ export const resetSelectedGroupLevelItem = () => ({
   type: types.RESET_SELECTED_GROUP_LEVEL_ITEM,
 });
 
-export const resetLevelData = (level) => ({
+export const resetLevelData = level => ({
   type: types.RESET_LEVEL_DATA,
   payload: level,
 });
 
-export const fetchCompanyModules = (company_id) => async (dispatch) => {
+export const fetchCompanyModules = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_MODULES_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -273,7 +271,7 @@ export const fetchCompanyModules = (company_id) => async (dispatch) => {
   }
 };
 
-export const fetchModules = () => async (dispatch) => {
+export const fetchModules = () => async dispatch => {
   dispatch({ type: types.FETCH_MODULES_REQUEST, payload: true });
   try {
     const request = await axios.get('/api/modules', authorizeRequest());
@@ -283,7 +281,7 @@ export const fetchModules = () => async (dispatch) => {
   }
 };
 
-export const fetchGuideList = ({ page, limit }) => async (dispatch) => {
+export const fetchGuideList = ({ page, limit }) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -303,7 +301,7 @@ export const resetGuideList = () => ({
   type: types.RESET_GUIDE_LIST,
 });
 
-export const searchGuide = (search) => async (dispatch) => {
+export const searchGuide = search => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -319,7 +317,7 @@ export const searchGuide = (search) => async (dispatch) => {
   }
 };
 
-export const fetchGuideData = (id) => async (dispatch) => {
+export const fetchGuideData = id => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/guide?id=${id}`, authorizeRequest());
@@ -332,7 +330,7 @@ export const fetchGuideData = (id) => async (dispatch) => {
   }
 };
 
-export const deleteGuide = (id) => ({
+export const deleteGuide = id => ({
   type: types.DELETE_GUIDE,
   payload: id,
 });
@@ -362,7 +360,7 @@ export const changeWarningInput = (value, type) => ({
   },
 });
 
-export const addGuideAttach = (file) => async (dispatch) => {
+export const addGuideAttach = file => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
     type: types.ADD_GUIDE_ATTACH,
@@ -373,17 +371,17 @@ export const addGuideAttach = (file) => async (dispatch) => {
   });
 };
 
-export const deleteGuideAttach = (uid) => ({
+export const deleteGuideAttach = uid => ({
   type: types.DELETE_GUIDE_ATTACH,
   payload: uid,
 });
 
-export const addGuideAttachFromServer = (file) => ({
+export const addGuideAttachFromServer = file => ({
   type: types.ADD_GUIDE_ATTACH_FROM_SERVER,
   payload: file,
 });
 
-export const addWarningAttach = (file) => async (dispatch) => {
+export const addWarningAttach = file => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
     type: types.ADD_WARNING_ATTACH,
@@ -394,22 +392,22 @@ export const addWarningAttach = (file) => async (dispatch) => {
   });
 };
 
-export const deleteWarningAttach = (uid) => ({
+export const deleteWarningAttach = uid => ({
   type: types.DELETE_WARNING_ATTACH,
   payload: uid,
 });
 
-export const addWarningAttachFromServer = (file) => ({
+export const addWarningAttachFromServer = file => ({
   type: types.ADD_WARNING_ATTACH_FROM_SERVER,
   payload: file,
 });
 
-export const addStep = (index) => ({
+export const addStep = index => ({
   type: types.ADD_STEP,
   payload: index,
 });
 
-export const deleteStep = (index) => ({
+export const deleteStep = index => ({
   type: types.DELETE_STEP,
   payload: index,
 });
@@ -448,7 +446,7 @@ export const deleteAction = (stepSequence, taskSequence, index) => ({
   },
 });
 
-export const addStepAttach = (file, sequence) => async (dispatch) => {
+export const addStepAttach = (file, sequence) => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
     type: types.ADD_STEP_ATTACH,
@@ -460,7 +458,7 @@ export const addStepAttach = (file, sequence) => async (dispatch) => {
   });
 };
 
-export const deleteAllStepAttach = (sequence) => ({
+export const deleteAllStepAttach = sequence => ({
   type: types.DELETE_ALL_STEP_ATTACH,
   payload: sequence,
 });
@@ -506,9 +504,11 @@ export const changeStepInput = (type, value, sequence) => ({
   },
 });
 
-export const addTaskAttach = (file, taskSequence, stepSequence) => async (
-  dispatch
-) => {
+export const addTaskAttach = (
+  file,
+  taskSequence,
+  stepSequence
+) => async dispatch => {
   const preview = await getBase64Async(file);
   dispatch({
     type: types.ADD_TASK_ATTACH,
@@ -594,12 +594,12 @@ export const changeActionInput = (
   },
 });
 
-export const sortSteps = (data) => ({
+export const sortSteps = data => ({
   type: types.SORT_STEPS,
   payload: data,
 });
 
-export const fetchTools = () => async (dispatch) => {
+export const fetchTools = () => async dispatch => {
   dispatch({ type: types.FETCH_TOOLS_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get('/api/tools', authorizeRequest());
@@ -609,12 +609,12 @@ export const fetchTools = () => async (dispatch) => {
   }
 };
 
-export const selectTools = (data) => ({
+export const selectTools = data => ({
   type: types.SELECT_TOOLS,
   payload: data,
 });
 
-export const deleteTools = (index) => ({
+export const deleteTools = index => ({
   type: types.DELETE_TOOLS,
   payload: index,
 });
@@ -644,12 +644,12 @@ export const selectTask = (stepSequence, taskSequence, index) => ({
   },
 });
 
-export const selectToolbar = (type) => ({
+export const selectToolbar = type => ({
   type: types.SELECT_TOOLBAR,
   payload: type,
 });
 
-export const fetchReportList = (is_system_admin) => async (dispatch) => {
+export const fetchReportList = is_system_admin => async dispatch => {
   dispatch({ type: types.FETCH_REPORT_LIST_REQUEST, payload: true });
   if (is_system_admin) {
     try {
@@ -681,7 +681,7 @@ export const resetReportList = () => ({
   type: types.RESET_REPORT_LIST,
 });
 
-export const fetchReportData = (id) => async (dispatch) => {
+export const fetchReportData = id => async dispatch => {
   dispatch({ type: types.FETCH_REPORT_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/report?id=${id}`, authorizeRequest());
@@ -695,17 +695,17 @@ export const resetReportData = () => ({
   type: types.RESET_REPORT_DATA,
 });
 
-export const filterCompanyFromList = (id) => ({
+export const filterCompanyFromList = id => ({
   type: types.FILTER_COMPANY_FROM_LIST,
   payload: id,
 });
 
-export const resetCompanyFilter = (id) => ({
+export const resetCompanyFilter = id => ({
   type: types.RESET_COMPANY_LIST,
   payload: id,
 });
 
-export const fetchCompanyDomains = (company_id) => async (dispatch) => {
+export const fetchCompanyDomains = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DOMAINS_REQUEST, payload: true });
   if (company_id) {
     try {
@@ -736,7 +736,7 @@ export const fetchCompanyDomains = (company_id) => async (dispatch) => {
   }
 };
 
-export const addDomain = (formData) => async (dispatch) => {
+export const addDomain = formData => async dispatch => {
   try {
     const request = await axios.post(
       '/api/company_domain',
@@ -749,7 +749,7 @@ export const addDomain = (formData) => async (dispatch) => {
   }
 };
 
-export const deleteDomain = (id) => async (dispatch) => {
+export const deleteDomain = id => async dispatch => {
   try {
     await axios.delete('/api/company_domain', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
@@ -761,7 +761,7 @@ export const deleteDomain = (id) => async (dispatch) => {
   }
 };
 
-export const changeCompanyModules = (modules) => ({
+export const changeCompanyModules = modules => ({
   type: types.CHANGE_COMPANY_MODULES,
   payload: modules,
 });
@@ -774,7 +774,7 @@ export const resetCompanyModules = () => ({
   type: types.RESET_COMPANY_MODULES,
 });
 
-export const fetchUserGroupRoles = (group_id) => async (dispatch) => {
+export const fetchUserGroupRoles = group_id => async dispatch => {
   dispatch({ type: types.FETCH_USER_GROUP_ROLE_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -790,7 +790,7 @@ export const fetchUserGroupRoles = (group_id) => async (dispatch) => {
   }
 };
 
-export const fetchCompanyRoles = (company_id) => async (dispatch) => {
+export const fetchCompanyRoles = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_ROLES_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -806,7 +806,7 @@ export const fetchCompanyRoles = (company_id) => async (dispatch) => {
   }
 };
 
-export const addCompanyRole = (formData) => async (dispatch) => {
+export const addCompanyRole = formData => async dispatch => {
   try {
     const request = await axios.post(
       '/api/company_role',
@@ -819,7 +819,7 @@ export const addCompanyRole = (formData) => async (dispatch) => {
   }
 };
 
-export const deleteCompanyRole = (id) => async (dispatch) => {
+export const deleteCompanyRole = id => async dispatch => {
   try {
     await axios.delete('/api/company_role', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
@@ -835,7 +835,7 @@ export const resetCompanyRoles = () => ({
   type: types.RESET_COMPANY_ROLES,
 });
 
-export const fetchPermissions = (company_id) => async (dispatch) => {
+export const fetchPermissions = company_id => async dispatch => {
   dispatch({ type: types.FETCH_PERMISSIONS_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -852,7 +852,7 @@ export const resetPermissions = () => ({
   type: types.RESET_PERMISSIONS,
 });
 
-export const fetchRolePermissions = (company_id) => async (dispatch) => {
+export const fetchRolePermissions = company_id => async dispatch => {
   dispatch({ type: types.FETCH_ROLE_PERMISSIONS_REQUEST, payload: true });
   if (company_id) {
     try {
@@ -908,7 +908,7 @@ export const resetRolePermissions = () => ({
   type: types.RESET_ROLE_PERMISSIONS,
 });
 
-export const changeCompanyLogoUrl = (url) => ({
+export const changeCompanyLogoUrl = url => ({
   type: types.CHANGE_COMPANY_LOGO_URL,
   payload: url,
 });
@@ -917,7 +917,7 @@ export const deleteCompanyLogoUrl = () => ({
   type: types.DELETE_COMPANY_LOGO_URL,
 });
 
-export const changeUserProfileUrl = (url) => ({
+export const changeUserProfileUrl = url => ({
   type: types.CHANGE_USER_PROFILE_URL,
   payload: url,
 });
@@ -926,27 +926,27 @@ export const deleteUserProfileUrl = () => ({
   type: types.DELETE_USER_PROFILE_URL,
 });
 
-export const changeCompanyGroupLevel = (level) => ({
+export const changeCompanyGroupLevel = level => ({
   type: types.CHANGE_COMPANY_GROUP_LEVEL,
   payload: level,
 });
 
-export const removeUser = (id) => ({
+export const removeUser = id => ({
   type: types.REMOVE_USER,
   payload: id,
 });
 
-export const addUserToGroup = (data) => ({
+export const addUserToGroup = data => ({
   type: types.ADD_USER_TO_GROUP,
   payload: data,
 });
 
-export const removeUserFromGroup = (id) => ({
+export const removeUserFromGroup = id => ({
   type: types.REMOVE_USER_FROM_GROUP,
   payload: id,
 });
 
-export const fetchGuideGroup = (guide_id) => async (dispatch) => {
+export const fetchGuideGroup = guide_id => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_GROUP_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -959,7 +959,7 @@ export const fetchGuideGroup = (guide_id) => async (dispatch) => {
   }
 };
 
-export const changeGuideGroup = (data) => ({
+export const changeGuideGroup = data => ({
   type: types.CHANGE_GUIDE_GROUP,
   payload: data,
 });
@@ -968,7 +968,7 @@ export const resetGuideGroup = () => ({
   type: types.RESET_GUIDE_GROUP,
 });
 
-export const fetchResourceGroup = (resource_id) => async (dispatch) => {
+export const fetchResourceGroup = resource_id => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_GROUP_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -984,7 +984,7 @@ export const fetchResourceGroup = (resource_id) => async (dispatch) => {
   }
 };
 
-export const changeResourceGroup = (data) => ({
+export const changeResourceGroup = data => ({
   type: types.CHANGE_RESOURCE_GROUP,
   payload: data,
 });
@@ -1011,7 +1011,7 @@ export const cancelModifyGuide = () => ({
   payload: false,
 });
 
-export const setGuideMode = (type) => ({
+export const setGuideMode = type => ({
   type: types.SET_GUIDE_MODE,
   payload: type,
 });
@@ -1026,9 +1026,7 @@ export const deleteGroup = (id, level) => ({
   payload: { id, level },
 });
 
-export const fetchAssignableGuideList = ({ page, limit }) => async (
-  dispatch
-) => {
+export const fetchAssignableGuideList = ({ page, limit }) => async dispatch => {
   dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -1048,7 +1046,7 @@ export const resetAssignableGuideList = () => ({
   type: types.RESET_ASSIGNABLE_GUIDE_LIST,
 });
 
-export const fetchAssignableGuideData = (id) => async (dispatch) => {
+export const fetchAssignableGuideData = id => async dispatch => {
   dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -1067,7 +1065,7 @@ export const fetchAssignableGuideData = (id) => async (dispatch) => {
   }
 };
 
-export const searchAssignableGuide = (search) => async (dispatch) => {
+export const searchAssignableGuide = search => async dispatch => {
   dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -1090,7 +1088,7 @@ export const resetAssignableGuideData = () => ({
   type: types.RESET_ASSIGNABLE_GUIDE_DATA,
 });
 
-export const fetchAssignedGuideUsers = (guide_id) => async (dispatch) => {
+export const fetchAssignedGuideUsers = guide_id => async dispatch => {
   dispatch({
     type: types.FETCH_ASSIGNED_GUIDE_USERS_DATA_REQUEST,
     payload: true,
@@ -1116,7 +1114,7 @@ export const resetAssignedGuideUsersData = () => ({
   type: types.RESET_ASSIGNED_GUIDE_USERS_DATA,
 });
 
-export const assignGuideToUser = (data) => ({
+export const assignGuideToUser = data => ({
   type: types.ASSIGN_GUIDE_TO_USER,
   payload: data,
 });
@@ -1125,12 +1123,12 @@ export const resetIsGuideAssigned = () => ({
   type: types.RESET_IS_GUIDE_ASSIGNED,
 });
 
-export const updateAssignedGuide = (data) => ({
+export const updateAssignedGuide = data => ({
   type: types.UPDATE_ASSIGNED_GUIDE,
   payload: data,
 });
 
-export const removeAssignedGuideFromUser = (id) => ({
+export const removeAssignedGuideFromUser = id => ({
   type: types.REMOVE_ASSIGNED_GUIDE_FROM_USER,
   payload: id,
 });
@@ -1139,7 +1137,7 @@ export const resetIsGuideRemoved = () => ({
   type: types.RESET_IS_GUIDE_REMOVED,
 });
 
-export const fetchMyJobList = ({ page, limit }) => async (dispatch) => {
+export const fetchMyJobList = ({ page, limit }) => async dispatch => {
   dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -1159,7 +1157,7 @@ export const resetMyJobList = () => ({
   type: types.RESET_MY_JOB_LIST,
 });
 
-export const fetchMyJobData = (id) => async (dispatch) => {
+export const fetchMyJobData = id => async dispatch => {
   dispatch({ type: types.FETCH_MY_JOB_DATA_REQUEST, payload: true });
   try {
     const myJob = await axios.get(`/api/job?id=${id}`, authorizeRequest());
@@ -1180,7 +1178,7 @@ export const resetMyJobData = () => ({
   type: types.RESET_MY_JOB_DATA,
 });
 
-export const searchMyJob = (search) => async (dispatch) => {
+export const searchMyJob = search => async dispatch => {
   dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
@@ -1199,15 +1197,15 @@ export const searchMyJob = (search) => async (dispatch) => {
   }
 };
 
-export const fetchNotificationsFromFirebase = (user_id) => async (dispatch) => {
+export const fetchNotificationsFromFirebase = user_id => async dispatch => {
   if (user_id) {
     await firebaseStore
       .collection('user')
       .doc(user_id.toString())
       .collection('notification')
-      .onSnapshot((snap) => {
+      .onSnapshot(snap => {
         const data = [];
-        snap.forEach((doc) => {
+        snap.forEach(doc => {
           data.push({ ...doc.data(), id: doc.id });
         });
         dispatch({

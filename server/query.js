@@ -14,7 +14,7 @@ const query = {
       `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin FROM users WHERE ${key} = $1`,
       [value]
     ),
-  get_company_id_by_domain: (domain) =>
+  get_company_id_by_domain: domain =>
     pool.query(
       'SELECT company_id FROM company_domain WHERE domain = $1 LIMIT 1',
       [domain]
@@ -33,9 +33,9 @@ const query = {
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
   update_user_profile_url: (id, blob) =>
     pool.query('UPDATE users SET profile_url = $2 WHERE id = $1', [id, blob]),
-  delete_user_profile_url: (id) =>
+  delete_user_profile_url: id =>
     pool.query('UPDATE users SET profile_url = NULL WHERE id = $1', [id]),
-  remove_user_from_company: (id) =>
+  remove_user_from_company: id =>
     pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
   update_user_company_id: (company_id, id) =>
     pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [
@@ -57,7 +57,7 @@ const query = {
       'UPDATE user_group_role SET role_id = $1 WHERE user_id = $2 AND group_id = $3',
       [role_id, user_id, group_id]
     ),
-  remove_user_from_user_group_role: (id) =>
+  remove_user_from_user_group_role: id =>
     pool.query('DELETE FROM user_group_role WHERE id = $1', [id]),
   get_company_by_value: (key, value) =>
     pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
@@ -69,7 +69,7 @@ const query = {
     LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
     ORDER BY CP.id
   `),
-  get_company_info_by_id: (company_id) =>
+  get_company_info_by_id: company_id =>
     pool.query(
       `
     SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
@@ -80,7 +80,7 @@ const query = {
   `,
       [company_id]
     ),
-  get_company_info_by_domain: (domain) =>
+  get_company_info_by_domain: domain =>
     pool.query(
       `
     SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
@@ -91,7 +91,7 @@ const query = {
   `,
       [domain]
     ),
-  get_custom_scenario_auth: (id) =>
+  get_custom_scenario_auth: id =>
     pool.query(
       'SELECT scenario_id, user_id, role, email, first_name, last_name, profile_pic FROM custom_scenario_auth AS CS LEFT OUTER JOIN users AS USR ON USR.id = CS.user_id WHERE scenario_id = $1',
       [id]
@@ -111,7 +111,7 @@ const query = {
       'UPDATE custom_scenario_auth SET role = $3 WHERE scenario_id = $1 AND user_id = $2',
       [scenario_id, user_id, role]
     ),
-  get_scenario_auth: (id) =>
+  get_scenario_auth: id =>
     pool.query('SELECT * FROM scenario_auth WHERE scenario_id = $1', [id]),
   create_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) =>
     pool.query(
@@ -234,7 +234,7 @@ const query = {
   `,
       [company_id, user_id, resource_id]
     ),
-  get_resource_data_for_admin: (id) =>
+  get_resource_data_for_admin: id =>
     pool.query(
       `
     SELECT 
@@ -293,10 +293,8 @@ const query = {
       'INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)',
       [company_id, level, name]
     ),
-  delete_scenario: (id) =>
-    pool.query('DELETE FROM scenario WHERE id = $1', [id]),
-  delete_resource: (id) =>
-    pool.query('DELETE FROM resource WHERE id = $1', [id]),
+  delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
+  delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
   delete_scenario_resource: (type, id) =>
     pool.query(`DELETE FROM scenario_resource WHERE ${type} = $1`, [id]),
   modify_resource: ({ title, description, time_updated, privacy_level, id }) =>
@@ -304,27 +302,27 @@ const query = {
       'UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5',
       [title, description, time_updated, privacy_level, id]
     ),
-  delete_company_group: (company_id) =>
+  delete_company_group: company_id =>
     pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
-  get_company_group: (company_id) =>
+  get_company_group: company_id =>
     pool.query(
       'SELECT * FROM company_group WHERE company_id = $1 ORDER BY level ASC',
       [company_id]
     ),
-  get_group_level_1: (company_id) =>
+  get_group_level_1: company_id =>
     pool.query(
       'SELECT * FROM groups WHERE company_id = $1 AND level = 1 ORDER BY id ASC',
       [company_id]
     ),
-  get_group_level_2: (l1_id) =>
+  get_group_level_2: l1_id =>
     pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [
       l1_id,
     ]),
-  get_group_level_3: (l2_id) =>
+  get_group_level_3: l2_id =>
     pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [
       l2_id,
     ]),
-  get_group_level_4: (l3_id) =>
+  get_group_level_4: l3_id =>
     pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [
       l3_id,
     ]),
@@ -334,14 +332,14 @@ const query = {
       name,
       description,
     ]),
-  delete_group_level: (id) =>
+  delete_group_level: id =>
     pool.query('DELETE FROM groups WHERE id = $1 RETURNING *', [id]),
   create_group: (name, description, parent_id, level, company_id) =>
     pool.query(
       'INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [name, description, parent_id, level, company_id]
     ),
-  get_company_group_level_detail: (company_id) =>
+  get_company_group_level_detail: company_id =>
     pool.query(
       `
     SELECT COM.id AS company_id, COM.name AS company_name, G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4, G1.id AS l1_id, G2.id AS l2_id, G3.id AS l3_id, G4.id AS l4_id
@@ -360,10 +358,10 @@ const query = {
       [company_id]
     ),
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
-  delete_company: (id) => pool.query('DELETE FROM company WHERE id = $1', [id]),
+  delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id]),
   get_modules: () =>
     pool.query('SELECT id, name, description FROM module ORDER BY id'),
-  get_company_module: (company_id) =>
+  get_company_module: company_id =>
     pool.query(
       `
     SELECT 
@@ -381,7 +379,7 @@ const query = {
       'INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)',
       [company_id, module_id]
     ),
-  delete_company_module: (company_id) =>
+  delete_company_module: company_id =>
     pool.query('DELETE FROM company_module WHERE company_id = $1', [
       company_id,
     ]),
@@ -401,7 +399,7 @@ const query = {
       company_id,
       logo_url,
     ]),
-  delete_company_logo_url: (company_id) =>
+  delete_company_logo_url: company_id =>
     pool.query('UPDATE company SET logo_url = NULL WHERE id = $1', [
       company_id,
     ]),
@@ -509,12 +507,12 @@ const query = {
       'INSERT INTO warning_attach (warning_id, attached_resource_id, title) VALUES ($1, $2, $3)',
       [warning_id, attached_resource_id, title]
     ),
-  delete_guide: (id) => pool.query('DELETE FROM guide WHERE id = $1', [id]),
-  delete_guide_attach: (id) =>
+  delete_guide: id => pool.query('DELETE FROM guide WHERE id = $1', [id]),
+  delete_guide_attach: id =>
     pool.query('DELETE FROM guide_attach WHERE guide_id = $1', [id]),
-  delete_warning_attach: (id) =>
+  delete_warning_attach: id =>
     pool.query('DELETE FROM warning_attach WHERE warning_id = $1', [id]),
-  delete_step: (id) => pool.query('DELETE FROM step WHERE guide_id = $1', [id]),
+  delete_step: id => pool.query('DELETE FROM step WHERE guide_id = $1', [id]),
   modify_guide: ({
     type,
     title,
@@ -560,9 +558,9 @@ const query = {
       'INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)',
       [guide_id, tool_id, title]
     ),
-  delete_guide_tool: (guide_id) =>
+  delete_guide_tool: guide_id =>
     pool.query('DELETE FROM guide_tool WHERE guide_id = $1', [guide_id]),
-  get_user_group_and_role: (id) =>
+  get_user_group_and_role: id =>
     pool.query(
       `
     SELECT 
@@ -638,7 +636,7 @@ const query = {
   `,
       [company_id, id]
     ),
-  get_ar_guide_uuid: (guide_id) =>
+  get_ar_guide_uuid: guide_id =>
     pool.query(
       `
     SELECT 
@@ -650,7 +648,7 @@ const query = {
   `,
       [guide_id]
     ),
-  get_my_guides_list: (user_id) =>
+  get_my_guides_list: user_id =>
     pool.query(
       `
     SELECT 
@@ -683,7 +681,7 @@ const query = {
   `,
       [user_id]
     ),
-  get_favorite_guides_list: (user_id) =>
+  get_favorite_guides_list: user_id =>
     pool.query(
       `
     SELECT 
@@ -709,7 +707,7 @@ const query = {
   `,
       [user_id]
     ),
-  get_assigned_guides_list: (user_id) =>
+  get_assigned_guides_list: user_id =>
     pool.query(
       `
       SELECT 
@@ -758,7 +756,7 @@ const query = {
 `,
       [guide_id, user_id]
     ),
-  get_guide_attach: (guide_id) =>
+  get_guide_attach: guide_id =>
     pool.query(
       `
     SELECT 
@@ -774,12 +772,12 @@ const query = {
   `,
       [guide_id]
     ),
-  get_warning: (guide_id) =>
+  get_warning: guide_id =>
     pool.query(
       'SELECT guide_id, id, description FROM warning WHERE guide_id = $1',
       [guide_id]
     ),
-  get_warning_attach: (guide_id) =>
+  get_warning_attach: guide_id =>
     pool.query(
       `
     SELECT 
@@ -797,7 +795,7 @@ const query = {
   `,
       [guide_id]
     ),
-  get_guide_tool: (guide_id) =>
+  get_guide_tool: guide_id =>
     pool.query(
       `
     SELECT 
@@ -818,7 +816,7 @@ const query = {
   `,
       [guide_id]
     ),
-  get_steps_and_tasks: (guide_id) =>
+  get_steps_and_tasks: guide_id =>
     pool.query(
       `
     SELECT 
@@ -835,7 +833,7 @@ const query = {
   `,
       [guide_id]
     ),
-  get_step_attach: (step_id) =>
+  get_step_attach: step_id =>
     pool.query(
       `
     SELECT SA.id, SA.step_id, 
@@ -860,7 +858,7 @@ const query = {
   `,
       [step_id]
     ),
-  get_task_attach: (task_id) =>
+  get_task_attach: task_id =>
     pool.query(
       `
     SELECT TA.id, TA.task_id, 
@@ -885,7 +883,7 @@ const query = {
   `,
       [task_id]
     ),
-  get_task_action: (task_id) =>
+  get_task_action: task_id =>
     pool.query(
       `
     SELECT 
@@ -900,11 +898,11 @@ const query = {
       [task_id]
     ),
   get_reports_list: () => pool.query('SELECT * FROM get_reported_list()'),
-  get_reports_list_by_user: (user_id) =>
+  get_reports_list_by_user: user_id =>
     pool.query('SELECT * FROM get_reported_list_for_user($1)', [user_id]),
-  get_report_detail: (id) =>
+  get_report_detail: id =>
     pool.query('SELECT * FROM get_reported_list() WHERE report_id = $1', [id]),
-  get_report_result: (report_id) =>
+  get_report_result: report_id =>
     poo.query(
       `
     SELECT
@@ -958,7 +956,7 @@ const query = {
     ),
   get_company_domain_list: () =>
     pool.query('SELECT id, company_id, domain FROM company_domain ORDER BY id'),
-  get_company_domain_list_for_manager: (company_id) =>
+  get_company_domain_list_for_manager: company_id =>
     pool.query(
       'SELECT id, company_id, domain FROM company_domain WHERE company_id = $1 ORDER BY id',
       [company_id]
@@ -968,9 +966,9 @@ const query = {
       'INSERT INTO company_domain (company_id, domain) VALUES ($1, $2) RETURNING *',
       [company_id, domain]
     ),
-  delete_company_domain: (id) =>
+  delete_company_domain: id =>
     pool.query('DELETE FROM company_domain WHERE id = $1', [id]),
-  get_user_group_role_by_id: (id) =>
+  get_user_group_role_by_id: id =>
     pool.query(
       `
     SELECT 
@@ -987,7 +985,7 @@ const query = {
   `,
       [id]
     ),
-  get_user_group_roles_by_group_id: (group_id) =>
+  get_user_group_roles_by_group_id: group_id =>
     pool.query(
       `
     SELECT 
@@ -1004,12 +1002,12 @@ const query = {
   `,
       [group_id]
     ),
-  get_company_roles_by_company_id: (company_id) =>
+  get_company_roles_by_company_id: company_id =>
     pool.query(
       'SELECT id, name, is_default_role FROM role WHERE company_id = $1',
       [company_id]
     ),
-  get_company_roles_for_managers: (company_id) =>
+  get_company_roles_for_managers: company_id =>
     pool.query(
       'SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id',
       [company_id]
@@ -1019,11 +1017,10 @@ const query = {
       'INSERT INTO role (company_id, name, is_default_role) VALUES ($1, $2, $3) RETURNING *',
       [company_id, role, is_default_role]
     ),
-  delete_company_role: (id) =>
-    pool.query('DELETE FROM role WHERE id = $1', [id]),
-  delete_company_role_by_company_id: (company_id) =>
+  delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),
+  delete_company_role_by_company_id: company_id =>
     pool.query('DELETE FROM role WHERE company_id = $1', [company_id]),
-  get_company_feature_based_on_module: (company_id) =>
+  get_company_feature_based_on_module: company_id =>
     pool.query(
       `
     SELECT FT.id, FT.name 
@@ -1048,7 +1045,7 @@ const query = {
       ON PM.feature_id = FT.id  
     ORDER BY RL.id  
   `),
-  get_role_permissions_for_managers: (company_id) =>
+  get_role_permissions_for_managers: company_id =>
     pool.query(
       `
     SELECT 
@@ -1070,20 +1067,20 @@ const query = {
       'INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)',
       [company_id, feature_id, role_id]
     ),
-  delete_role_permission: (role_id) =>
+  delete_role_permission: role_id =>
     pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
-  delete_role_permission_by_company_id: (company_id) =>
+  delete_role_permission_by_company_id: company_id =>
     pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
   update_role_name: (id, name) =>
     pool.query('UPDATE role SET name = $2 WHERE id = $1', [id, name]),
-  check_if_verified_email: (email) =>
+  check_if_verified_email: email =>
     pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email, company_id) =>
     pool.query(
       'UPDATE users SET is_email_auth = TRUE, company_id = $2 WHERE email = $1',
       [email, company_id]
     ),
-  get_guide_group_by_group_id: (group_id) =>
+  get_guide_group_by_group_id: group_id =>
     pool.query(
       `
     SELECT GD.id, GD.title, GD.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
@@ -1096,7 +1093,7 @@ const query = {
   `,
       [group_id]
     ),
-  get_resource_group_by_group_id: (group_id) =>
+  get_resource_group_by_group_id: group_id =>
     pool.query(
       `
     SELECT RS.id, RS.title, RS.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
@@ -1109,7 +1106,7 @@ const query = {
   `,
       [group_id]
     ),
-  get_user_group_by_group_id: (group_id) =>
+  get_user_group_by_group_id: group_id =>
     pool.query(
       `
     SELECT US.id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role
@@ -1122,7 +1119,7 @@ const query = {
   `,
       [group_id]
     ),
-  get_user_list_by_company_id: (company_id) =>
+  get_user_list_by_company_id: company_id =>
     pool.query(
       `
     SELECT 
@@ -1132,12 +1129,18 @@ const query = {
   `,
       [company_id]
     ),
-  get_permissions_by_user_id: (user_id) =>
+  get_all_users_list: () =>
+    pool.query(`
+      SELECT 
+      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name
+      FROM users AS US
+    `),
+  get_permissions_by_user_id: user_id =>
     pool.query(
       'SELECT feature_id, FT.name FROM get_user_permission($1) LEFT JOIN feature AS FT ON feature_id = FT.id',
       [user_id]
     ),
-  get_guide_group_by_guide_id: (guide_id) =>
+  get_guide_group_by_guide_id: guide_id =>
     pool.query(
       `
     SELECT 
@@ -1160,19 +1163,19 @@ const query = {
       guide_id,
       group_id,
     ]),
-  delete_guide_group: (guide_id) =>
+  delete_guide_group: guide_id =>
     pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id]),
   get_attachable_guide: (privacy_level, company_id, group_id) =>
     pool.query(
       'SELECT DISTINCT id, * FROM get_attachable_guide_list($1, $2, $3)',
       [privacy_level, company_id, group_id]
     ),
-  get_steps_by_guide_id: (guide_id) =>
+  get_steps_by_guide_id: guide_id =>
     pool.query(
       'SELECT id, title, description, sequence FROM step WHERE guide_id = $1',
       [guide_id]
     ),
-  get_resource_group_by_resource_id: (resource_id) =>
+  get_resource_group_by_resource_id: resource_id =>
     pool.query(
       `
     SELECT 
@@ -1195,11 +1198,11 @@ const query = {
       'INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)',
       [resource_id, group_id]
     ),
-  delete_resource_group: (resource_id) =>
+  delete_resource_group: resource_id =>
     pool.query('DELETE FROM resource_group WHERE resource_id = $1', [
       resource_id,
     ]),
-  get_users_count_by_company_id: (company_id) =>
+  get_users_count_by_company_id: company_id =>
     pool.query(
       'SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1',
       [company_id]
@@ -1224,7 +1227,7 @@ const query = {
     WHERE GR1.level = 1
     ORDER BY GR1.company_id
   `),
-  get_all_groups_by_company_id: (company_id) =>
+  get_all_groups_by_company_id: company_id =>
     pool.query(
       `
     SELECT
@@ -1275,7 +1278,7 @@ const query = {
   `,
       [company_id, id]
     ),
-  get_total_resources_count: (type) =>
+  get_total_resources_count: type =>
     pool.query(
       `
     SELECT count (*) as total_count FROM resource AS RS
@@ -1383,12 +1386,12 @@ const query = {
   `,
       [company_id, id, type, title]
     ),
-  get_total_guides_search_count: (title) =>
+  get_total_guides_search_count: title =>
     pool.query(
       'SELECT count(*) as total_count FROM guide AS GD WHERE LOWER(GD.title) LIKE $1',
       [title]
     ),
-  search_all_guides: (title) =>
+  search_all_guides: title =>
     pool.query(
       `
     SELECT 
@@ -1492,12 +1495,12 @@ const query = {
       `,
       [id]
     ),
-  get_total_assignable_guides_count_for_user: (id) =>
+  get_total_assignable_guides_count_for_user: id =>
     pool.query(
       'SELECT count(*) as total_count FROM get_report_list_for_user($1)',
       [id]
     ),
-  get_assignable_guide_detail: (id) =>
+  get_assignable_guide_detail: id =>
     pool.query(
       `
       SELECT * FROM get_report_list()
@@ -1505,7 +1508,7 @@ const query = {
     `,
       [id]
     ),
-  search_all_assignable_guides: (search) =>
+  search_all_assignable_guides: search =>
     pool.query(
       `
       SELECT GD.id AS guide_id, GD.title, GD.description, 
@@ -1529,7 +1532,7 @@ const query = {
   `,
       [search]
     ),
-  get_total_assignable_guides_search_count: (title) =>
+  get_total_assignable_guides_search_count: title =>
     pool.query(
       `SELECT count(*) as total_count FROM guide AS GD WHERE type = 'CHECKLIST' AND LOWER(GD.title) LIKE $1`,
       [title]
@@ -1544,7 +1547,7 @@ const query = {
       'SELECT count(*) as total_count FROM get_report_list_for_user($1) WHERE LOWER(title) LIKE $2',
       [id, search]
     ),
-  get_assigned_guide_users: (guide_id) =>
+  get_assigned_guide_users: guide_id =>
     pool.query(
       `
       SELECT GA.id, GA.guide_id, GA.creator_id, GA.receiver_id, US.first_name, US.last_name, GA.is_multiple_report
@@ -1569,7 +1572,7 @@ const query = {
       'UPDATE guide_assign SET is_multiple_report = $2 WHERE id = $1 RETURNING *',
       [id, is_multiple_report]
     ),
-  remove_guide_from_user: (id) =>
+  remove_guide_from_user: id =>
     pool.query('DELETE FROM guide_assign WHERE id = $1', [id]),
   get_my_job_list: (id, page, limit) =>
     pool.query(
@@ -1587,7 +1590,7 @@ const query = {
   `,
       [id]
     ),
-  get_my_job_list_count: (id) =>
+  get_my_job_list_count: id =>
     pool.query(
       `
       SELECT count (*) as total_count
