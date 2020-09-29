@@ -19,7 +19,7 @@ import {
   deleteGroup,
   fetchCompanyGroup,
   fetchGroupLevelData,
-  resetLevelData,
+  resetGroupLevelData,
   resetSelectedGroupLevelItem,
   setGroupLevelItem,
 } from '../../actions';
@@ -144,18 +144,15 @@ class GroupSetup extends Component {
     });
 
     if (level === 1) {
-      this.props.resetLevelData(2);
-      this.props.resetLevelData(3);
-      this.props.resetLevelData(4);
+      this.props.resetGroupLevelData([2, 3, 4]);
     }
 
     if (level === 2) {
-      this.props.resetLevelData(3);
-      this.props.resetLevelData(4);
+      this.props.resetGroupLevelData([3, 4]);
     }
 
     if (level === 3) {
-      this.props.resetLevelData(4);
+      this.props.resetGroupLevelData([4]);
     }
 
     this.props.setGroupLevelItem({
@@ -166,9 +163,7 @@ class GroupSetup extends Component {
 
   handleDeleteSuccess(id, level) {
     if (level === 1) {
-      this.props.resetLevelData(2);
-      this.props.resetLevelData(3);
-      this.props.resetLevelData(4);
+      this.props.resetGroupLevelData([2, 3, 4]);
       this.setState({
         selectedGroupLevel1Item: null,
         selectedGroupLevel2Item: null,
@@ -178,8 +173,7 @@ class GroupSetup extends Component {
     }
 
     if (level === 2) {
-      this.props.resetLevelData(3);
-      this.props.resetLevelData(4);
+      this.props.resetGroupLevelData([3, 4]);
       this.setState({
         selectedGroupLevel2Item: null,
         selectedGroupLevel3Item: null,
@@ -188,7 +182,7 @@ class GroupSetup extends Component {
     }
 
     if (level === 3) {
-      this.props.resetLevelData(4);
+      this.props.resetGroupLevelData([4]);
       this.setState({
         selectedGroupLevel3Item: null,
         selectedGroupLevel4Item: null,
@@ -587,7 +581,7 @@ export default withAdmin(
     deleteGroup,
     fetchCompanyGroup,
     fetchGroupLevelData,
-    resetLevelData,
+    resetGroupLevelData,
     resetSelectedGroupLevelItem,
     setGroupLevelItem,
   })(Form.create({ name: 'company-group' })(GroupSetup))
