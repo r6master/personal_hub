@@ -24,9 +24,15 @@ class NotificationList extends Component {
   }
 
   async toggleReadStatus(id, read) {
-    await firebaseStore
-      .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
-      .update({ read: !read });
+    if (read) {
+      await firebaseStore
+        .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
+        .update({ read: !read, read_time: null });
+    } else {
+      await firebaseStore
+        .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
+        .update({ read: !read, read_time: Date.now() });
+    }
   }
 
   async handleReadAll() {
