@@ -40,7 +40,7 @@ class ReportDetailCard extends Component {
 
   renderReportDetail(data) {
     return (
-      <>
+      <React.Fragment>
         <Typography>Title: {data.title}</Typography>
         <Typography>
           Assigned To: {data.first_name} {data.last_name}
@@ -62,14 +62,14 @@ class ReportDetailCard extends Component {
             View
           </Button>
         </div>
-      </>
+      </React.Fragment>
     );
   }
 
   render() {
     const { data, is_fetching } = this.props.report;
     return (
-      <>
+      <React.Fragment>
         <Card
           bodyStyle={style.card}
           className={styles.DetailCard}
@@ -79,7 +79,7 @@ class ReportDetailCard extends Component {
           {!is_fetching && !data.report_id && this.renderDefaultMessage()}
           {!is_fetching && data.report_id && this.renderReportDetail(data)}
         </Card>
-      </>
+      </React.Fragment>
     );
   }
 }

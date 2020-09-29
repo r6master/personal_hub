@@ -169,10 +169,10 @@ class GroupLevelDropdownWrapper extends Component {
     }
 
     return (
-      <>
+      <React.Fragment>
         <div className={styles.DropdownContainer}>{this.renderDropdown()}</div>
         {selected_group_level_item.id && this.renderGroupLevelDetail()}
-      </>
+      </React.Fragment>
     );
   }
 }

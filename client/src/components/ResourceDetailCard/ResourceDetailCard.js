@@ -2,19 +2,38 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Breadcrumb, Card, Divider, Form, Input, Select, notification } from 'antd';
+import {
+  Button,
+  Breadcrumb,
+  Card,
+  Divider,
+  Form,
+  Input,
+  Select,
+  notification,
+} from 'antd';
 import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import { fetchResourceGroup, resetResourceData, resetResourceGroup, resetUpdateResource, updateResource } from '../../actions';
+import {
+  fetchResourceGroup,
+  resetResourceData,
+  resetResourceGroup,
+  resetUpdateResource,
+  updateResource,
+} from '../../actions';
 import styles from './ResourceDetailCard.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
 
-const style = { height: '85%', overflowY: 'scroll', overflowWrap: 'break-word' };
+const style = {
+  height: '85%',
+  overflowY: 'scroll',
+  overflowWrap: 'break-word',
+};
 
 class ResourceDetailCard extends Component {
   constructor(props) {
@@ -24,12 +43,14 @@ class ResourceDetailCard extends Component {
       isResourceGroupChanged: false,
       isModifying: false,
       isResourceGroupModalVisible: false,
-      selectedPrivacyLevel: null
+      selectedPrivacyLevel: null,
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
-    this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(this);
+    this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(
+      this
+    );
     this.onResourceGroupChange = this.onResourceGroupChange.bind(this);
     this.handleSelectChange = this.handleSelectChange.bind(this);
     this.handleModalView = this.handleModalView.bind(this);
@@ -37,8 +58,12 @@ class ResourceDetailCard extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.resource.data.id !== this.props.resource.data.id) {
-      this.props.resource.data.id && this.props.fetchResourceGroup(this.props.resource.data.id);
-      this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
+      this.props.resource.data.id &&
+        this.props.fetchResourceGroup(this.props.resource.data.id);
+      this.setState({
+        isModifying: false,
+        selectedPrivacyLevel: this.props.resource.data.privacy_level,
+      });
     }
   }
 
@@ -54,20 +79,29 @@ class ResourceDetailCard extends Component {
       const formData = {
         ...value,
         id,
-        time_updated: new Date().toUTCString()
+        time_updated: new Date().toUTCString(),
       };
 
       if (!err) {
         try {
           if (value.privacy_level === 3) {
             if (this.props.resource_group.data.length > 0) {
-              await axios.post('/api/resource_group_info', { resource_id: id, groups: this.props.resource_group.data }, authorizeRequest());
+              await axios.post(
+                '/api/resource_group_info',
+                { resource_id: id, groups: this.props.resource_group.data },
+                authorizeRequest()
+              );
             } else {
               this.setState({ isSubmitting: false });
-              return notification.warning({ message: 'You must select at least one group for this resource' });
+              return notification.warning({
+                message: 'You must select at least one group for this resource',
+              });
             }
           } else {
-            await axios.delete('/api/resource_group_info', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id } });
+            await axios.delete('/api/resource_group_info', {
+              headers: { Authorization: `Bearer ${fetchToken()}` },
+              data: { id },
+            });
           }
           await axios.put('/api/resource', formData, authorizeRequest());
           this.props.updateResource();
@@ -109,13 +143,7 @@ class ResourceDetailCard extends Component {
   }
 
   renderLoading() {
-    return (
-      <Loader
-        delay={1000}
-        height='100%'
-        tip=''
-      />
-    );
+    return <Loader delay={1000} height='100%' tip='' />;
   }
 
   renderDefaultMessage() {
@@ -126,14 +154,16 @@ class ResourceDetailCard extends Component {
     if (this.props.resource_group.data.length > 0) {
       return (
         <Form.Item label='Assigned Group'>
-          {this.props.resource_group.data.map(({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
-            <Breadcrumb key={group_id} separator='>'>
-              <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-              <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-              <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-              <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-            </Breadcrumb>
-          ))}
+          {this.props.resource_group.data.map(
+            ({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
+              <Breadcrumb key={group_id} separator='>'>
+                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
+                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
+                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
+                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
+              </Breadcrumb>
+            )
+          )}
         </Form.Item>
       );
     }
@@ -145,19 +175,17 @@ class ResourceDetailCard extends Component {
     const { getFieldDecorator } = this.props.form;
 
     return (
-      <>
+      <React.Fragment>
         {data.type !== 'pdf' && (
-          <Preview
-            type={data.type}
-            url={data.url}
-            width='15em'
-          />
+          <Preview type={data.type} url={data.url} width='15em' />
         )}
         <Form onSubmit={this.onFormSubmit}>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
               initialValue: data.title,
-              rules: [{ required: true, message: 'Resource title is required' }]
+              rules: [
+                { required: true, message: 'Resource title is required' },
+              ],
             })(
               <Input
                 autoComplete='off'
@@ -169,7 +197,7 @@ class ResourceDetailCard extends Component {
           </Form.Item>
           <Form.Item label='Description'>
             {getFieldDecorator('description', {
-              initialValue: data.description
+              initialValue: data.description,
             })(
               <TextArea
                 autoSize
@@ -182,16 +210,22 @@ class ResourceDetailCard extends Component {
           </Form.Item>
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
-              initialValue: data.privacy_level
+              initialValue: data.privacy_level,
             })(
               <Select
                 className={styles.Input}
                 disabled={!this.state.isModifying}
                 onChange={this.handleSelectChange}
               >
-                <Option key='PUBLIC' value={1}>PUBLIC</Option>
-                <Option key='COMPANY' value={2}>COMPANY</Option>
-                <Option key='GROUP' value={3}>GROUP</Option>
+                <Option key='PUBLIC' value={1}>
+                  PUBLIC
+                </Option>
+                <Option key='COMPANY' value={2}>
+                  COMPANY
+                </Option>
+                <Option key='GROUP' value={3}>
+                  GROUP
+                </Option>
               </Select>
             )}
             {this.state.selectedPrivacyLevel === 3 && (
@@ -207,68 +241,76 @@ class ResourceDetailCard extends Component {
           </Form.Item>
           {this.renderResourceGroupList()}
           <h1>Type: {data.type}</h1>
-          <h1>Creator: {data.first_name} {data.last_name}</h1>
+          <h1>
+            Creator: {data.first_name} {data.last_name}
+          </h1>
           <h1>Time Updated: {data.time_updated}</h1>
         </Form>
-      </>
+      </React.Fragment>
     );
   }
 
   renderBtns() {
     return (
       <div className={styles.ActionContainer}>
-        {this.state.isModifying
-          ? (
-            <Button
-              block
-              className={styles.SaveButton}
-              disabled={!this.props.form.isFieldsTouched() && !this.state.isResourceGroupChanged}
-              htmlType='submit'
-              icon='save'
-              loading={this.state.isSubmitting}
-              type='primary'
-              onClick={e => this.onFormSubmit(e)}
-            >
-              Save
-            </Button>
-          )
-          : (
-            <Button
-              block
-              icon='edit'
-              type='primary'
-              onClick={() => this.setState({ isModifying: true })}
-            >
-              Edit
-            </Button>
-          )}
-        {(this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(16)) && (
-          <>
+        {this.state.isModifying ? (
+          <Button
+            block
+            className={styles.SaveButton}
+            disabled={
+              !this.props.form.isFieldsTouched() &&
+              !this.state.isResourceGroupChanged
+            }
+            htmlType='submit'
+            icon='save'
+            loading={this.state.isSubmitting}
+            type='primary'
+            onClick={e => this.onFormSubmit(e)}
+          >
+            Save
+          </Button>
+        ) : (
+          <Button
+            block
+            icon='edit'
+            type='primary'
+            onClick={() => this.setState({ isModifying: true })}
+          >
+            Edit
+          </Button>
+        )}
+        {(this.props.current_user.data.is_system_admin ||
+          this.props.current_user.data.permissions.includes(16)) && (
+          <React.Fragment>
             <Divider type='vertical' />
-            {this.state.isModifying
-              ? (
-                <Button
-                  block
-                  icon='close'
-                  onClick={() => {
-                    this.setState({ isModifying: false, selectedPrivacyLevel: this.props.resource.data.privacy_level });
-                    this.props.form.resetFields();
-                  }}
-                >
-                  Cancel
-                </Button>
-              )
-              : (
-                <Button
-                  block
-                  icon='delete'
-                  type='danger'
-                  onClick={() => this.setState({ deleteContentModalVisible: true })}
-                >
-                  Delete
-                </Button>
-              )}
-          </>
+            {this.state.isModifying ? (
+              <Button
+                block
+                icon='close'
+                onClick={() => {
+                  this.setState({
+                    isModifying: false,
+                    selectedPrivacyLevel: this.props.resource.data
+                      .privacy_level,
+                  });
+                  this.props.form.resetFields();
+                }}
+              >
+                Cancel
+              </Button>
+            ) : (
+              <Button
+                block
+                icon='delete'
+                type='danger'
+                onClick={() =>
+                  this.setState({ deleteContentModalVisible: true })
+                }
+              >
+                Delete
+              </Button>
+            )}
+          </React.Fragment>
         )}
       </div>
     );
@@ -278,15 +320,15 @@ class ResourceDetailCard extends Component {
     const { data, is_fetching } = this.props.resource;
 
     return (
-      <>
-        <Card
-          bodyStyle={style}
-          className={styles.DetailCard}
-          title='Detail'
-        >
+      <React.Fragment>
+        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
           {is_fetching && this.renderLoading()}
-          {(!is_fetching && Object.entries(data).length === 0) && this.renderDefaultMessage()}
-          {(!is_fetching && Object.entries(data).length > 0) && this.renderResourceDetail(data)}
+          {!is_fetching &&
+            Object.entries(data).length === 0 &&
+            this.renderDefaultMessage()}
+          {!is_fetching &&
+            Object.entries(data).length > 0 &&
+            this.renderResourceDetail(data)}
           {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteContentModal
@@ -299,7 +341,7 @@ class ResourceDetailCard extends Component {
           onCancel={this.onResourceGroupModalCancel}
           onResourceGroupChange={this.onResourceGroupChange}
         />
-      </>
+      </React.Fragment>
     );
   }
 }
@@ -308,10 +350,16 @@ function mapStateToProps({ current_user, resource, resource_group }) {
   return {
     current_user,
     resource,
-    resource_group
+    resource_group,
   };
-};
+}
 
 export default withRouter(
-  connect(mapStateToProps, { fetchResourceGroup, resetResourceData, resetResourceGroup, resetUpdateResource, updateResource })
-    (Form.create({ name: 'modify-resource' })(ResourceDetailCard)));
+  connect(mapStateToProps, {
+    fetchResourceGroup,
+    resetResourceData,
+    resetResourceGroup,
+    resetUpdateResource,
+    updateResource,
+  })(Form.create({ name: 'modify-resource' })(ResourceDetailCard))
+);

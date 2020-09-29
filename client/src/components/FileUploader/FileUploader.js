@@ -18,7 +18,7 @@ class FileUploader extends Component {
       previewType: null,
       previewUrl: null,
       resourceListModalVisible: false,
-      selectedResources: []
+      selectedResources: [],
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
     this.onGuideListModalOpen = this.onGuideListModalOpen.bind(this);
@@ -53,12 +53,20 @@ class FileUploader extends Component {
   }
 
   handlePreview({ originFileObj, type }) {
-    this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl });
+    this.setState({
+      previewModalVisible: true,
+      previewType: type,
+      previewUrl: originFileObj.thumbUrl,
+    });
   }
 
   handleRowClick(data) {
-    if (this.state.selectedResources.find(({ id }) => id === data.id)) return notification.warning({ message: 'Resource is already selected' });
-    else this.setState({ selectedResources: [...this.state.selectedResources, data] });
+    if (this.state.selectedResources.find(({ id }) => id === data.id))
+      return notification.warning({ message: 'Resource is already selected' });
+    else
+      this.setState({
+        selectedResources: [...this.state.selectedResources, data],
+      });
   }
 
   handleGuideAttach(data) {
@@ -74,31 +82,41 @@ class FileUploader extends Component {
   renderAttach() {
     return (
       <div className={styles.AttachContainer}>
-        {this.state.selectedResources.map(({ id, name, thumbnail_url, title, type, url }) => (
-          <Attach
-            key={id}
-            thumbnail_url={thumbnail_url}
-            title={title || name}
-            type={type}
-            url={url}
-          >
-            <Icon
-              className={styles.AttachRemoveIcon}
-              type='close'
-              onClick={() => this.setState({ selectedResources: this.state.selectedResources.filter(resource => resource.id !== id) })}
-            />
-          </Attach>
-        ))}
+        {this.state.selectedResources.map(
+          ({ id, name, thumbnail_url, title, type, url }) => (
+            <Attach
+              key={id}
+              thumbnail_url={thumbnail_url}
+              title={title || name}
+              type={type}
+              url={url}
+            >
+              <Icon
+                className={styles.AttachRemoveIcon}
+                type='close'
+                onClick={() =>
+                  this.setState({
+                    selectedResources: this.state.selectedResources.filter(
+                      resource => resource.id !== id
+                    ),
+                  })
+                }
+              />
+            </Attach>
+          )
+        )}
       </div>
     );
   }
 
   render() {
     return (
-      <>
+      <React.Fragment>
         <Select
           className={styles.SelectInput}
-          disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+          disabled={
+            this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+          }
           placeholder='Add'
         >
           <Option value='1'>
@@ -116,8 +134,14 @@ class FileUploader extends Component {
               From Local
             </Upload>
           </Option>
-          <Option value='2' onClick={this.onResourceListModalOpen}>From Server</Option>
-          {this.props.className && <Option value='3' onClick={this.onGuideListModalOpen}>Attach Guide</Option>}
+          <Option value='2' onClick={this.onResourceListModalOpen}>
+            From Server
+          </Option>
+          {this.props.className && (
+            <Option value='3' onClick={this.onGuideListModalOpen}>
+              Attach Guide
+            </Option>
+          )}
         </Select>
         <AttachModal
           handleOnCancel={this.onPreviewModalCancel}
@@ -131,7 +155,10 @@ class FileUploader extends Component {
           onCancel={this.onResourceListModalCancel}
           onOk={this.handleModalOk}
           visible={this.state.resourceListModalVisible}
-          okButtonProps={{ disabled: !this.state.selectedResources.length > 0, icon: 'plus' }}
+          okButtonProps={{
+            disabled: !this.state.selectedResources.length > 0,
+            icon: 'plus',
+          }}
           cancelButtonProps={{ icon: 'close' }}
           okText='Add'
           cancelText='Close'
@@ -148,7 +175,7 @@ class FileUploader extends Component {
             onRowClick={this.handleGuideAttach}
           />
         )}
-      </>
+      </React.Fragment>
     );
   }
 }
@@ -156,7 +183,7 @@ class FileUploader extends Component {
 function mapStateToProps({ guide_mode, is_modifying }) {
   return {
     guide_mode,
-    is_modifying
+    is_modifying,
   };
 }
 

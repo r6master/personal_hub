@@ -344,7 +344,7 @@ class ResourceTable extends Component {
 
   render() {
     return (
-      <>
+      <React.Fragment>
         <Tabs
           activeKey={this.state.tab}
           animated={false}
@@ -392,7 +392,7 @@ class ResourceTable extends Component {
             wrappedComponentRef={this.resourceFormRef}
           />
         )}
-      </>
+      </React.Fragment>
     );
   }
 }

@@ -33,7 +33,7 @@ class Sidebar extends Component {
       window.location.pathname,
       this.props.current_user.data.id
     );
-    this.props.history.listen((location) => {
+    this.props.history.listen(location => {
       this.props.selectModule(
         location.pathname,
         this.props.current_user.data.id
@@ -120,7 +120,7 @@ class Sidebar extends Component {
           theme='light'
           width={
             this.props.opened_menu === 'Notifications' &&
-            this.props.unread_notifications > 0
+            this.props.notifications.data.length > 0
               ? 350
               : 260
           }
@@ -141,9 +141,9 @@ function mapStateToProps({
 }) {
   return {
     current_user,
+    notifications,
     opened_menu,
     selected_module,
-    unread_notifications: notifications.unreadCount,
   };
 }
 

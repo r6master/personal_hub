@@ -234,7 +234,7 @@ class AssignableGuideDetailCard extends Component {
       header: { actions: '' },
     };
     return (
-      <>
+      <React.Fragment>
         <Typography>Title: {data.title}</Typography>
         <Typography>
           Assigned Users:{' '}
@@ -256,14 +256,14 @@ class AssignableGuideDetailCard extends Component {
           style={style.table}
           onRowClick={this.handleRowClick}
         />
-      </>
+      </React.Fragment>
     );
   }
 
   render() {
     const { data, is_fetching } = this.props.assignable_guide;
     return (
-      <>
+      <React.Fragment>
         <Card
           bodyStyle={style.card}
           className={styles.DetailCard}
@@ -311,7 +311,7 @@ class AssignableGuideDetailCard extends Component {
             selectedUserData={this.state.selectedUserData}
           />
         )}
-      </>
+      </React.Fragment>
     );
   }
 }

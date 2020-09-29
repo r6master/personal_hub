@@ -102,7 +102,7 @@ class CompanyList extends Component {
     const { is_system_admin } = this.props.current_user.data;
 
     return (
-      <>
+      <React.Fragment>
         <Row className={styles.Row} gutter={14}>
           <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
             <div className={styles.TableContainer}>
@@ -135,7 +135,7 @@ class CompanyList extends Component {
           onSuccess={this.handleAddCompanySuccess}
           visible={this.state.addModalVisible}
         />
-      </>
+      </React.Fragment>
     );
   }
 }

@@ -52,7 +52,7 @@ class GuideDetailCard extends Component {
             this.props.guide.data.creator_id ||
           this.props.current_user.data.permissions.includes(5) ||
           this.props.current_user.data.permissions.includes(8)) && (
-          <>
+          <React.Fragment>
             <Divider type='vertical' />
             <Button
               block
@@ -63,7 +63,7 @@ class GuideDetailCard extends Component {
             >
               Delete
             </Button>
-          </>
+          </React.Fragment>
         )}
       </div>
     );
@@ -79,7 +79,7 @@ class GuideDetailCard extends Component {
 
   renderGuideDetail(data) {
     return (
-      <>
+      <React.Fragment>
         <Typography>Title: {data.title}</Typography>
         <Typography>Description: {data.description || 'N/A'}</Typography>
         <Typography>Steps: {data.step_count || 0}</Typography>
@@ -90,7 +90,7 @@ class GuideDetailCard extends Component {
         <Typography>Version: {data.version || 'N/A'}</Typography>
         <Typography>Time Created: {data.time_created}</Typography>
         <Typography>Time Updated: {data.updated || 'N/A'}</Typography>
-      </>
+      </React.Fragment>
     );
   }
 
@@ -98,7 +98,7 @@ class GuideDetailCard extends Component {
     const { data, is_fetching } = this.props.guide;
 
     return (
-      <>
+      <React.Fragment>
         <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
           {is_fetching && this.renderLoading()}
           {!is_fetching && !data.id && this.renderDefaultMessage()}
@@ -110,7 +110,7 @@ class GuideDetailCard extends Component {
           onOk={this.handleOnOk}
           onCancel={this.handleOnCancel}
         />
-      </>
+      </React.Fragment>
     );
   }
 }

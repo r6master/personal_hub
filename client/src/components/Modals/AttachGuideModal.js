@@ -11,17 +11,27 @@ const columns = [
   {
     title: 'Title',
     field: 'title',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 }
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 200,
+    },
   },
   {
     title: 'Description',
     field: 'description',
-    cellStyle: { textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: 200 },
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 200,
+    },
   },
   {
     title: 'Type',
-    field: 'type'
-  }
+    field: 'type',
+  },
 ];
 
 class AttachGuideModal extends Component {
@@ -32,7 +42,7 @@ class AttachGuideModal extends Component {
       isFetching: false,
       selectedGuide: null,
       selectedStepSequence: null,
-      steps: []
+      steps: [],
     };
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleModalOk = this.handleModalOk.bind(this);
@@ -40,24 +50,37 @@ class AttachGuideModal extends Component {
 
   async componentDidMount() {
     const { privacy_level } = this.props.guide.data;
-    const guide_groups = this.props.guide_group.data.map(({ group_id }) => group_id);
-    const company_id = this.props.guide.data.company_id ? this.props.guide.data.company_id : this.props.current_user.data.company_id;
+    const guide_groups = this.props.guide_group.data.map(
+      ({ group_id }) => group_id
+    );
+    const company_id = this.props.guide.data.company_id
+      ? this.props.guide.data.company_id
+      : this.props.current_user.data.company_id;
     const group_id = guide_groups.length > 0 ? guide_groups : null;
     this.setState({ isFetching: true });
-    const request = await axios.get(`/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id={${group_id}}`, authorizeRequest());
+    const request = await axios.get(
+      `/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id={${group_id}}`,
+      authorizeRequest()
+    );
     this.setState({ data: request.data, isFetching: false });
   }
 
   async handleRowClick(data) {
-    const request = await axios.get(`/api/steps?guide_id=${data.id}`, authorizeRequest());
+    const request = await axios.get(
+      `/api/steps?guide_id=${data.id}`,
+      authorizeRequest()
+    );
     this.setState({
       selectedGuide: data,
-      steps: request.data
+      steps: request.data,
     });
   }
 
   handleModalOk() {
-    this.props.onRowClick({ ...this.state.selectedGuide, step_index: this.state.selectedStepSequence });
+    this.props.onRowClick({
+      ...this.state.selectedGuide,
+      step_index: this.state.selectedStepSequence,
+    });
     this.props.onCancel();
   }
 
@@ -66,9 +89,15 @@ class AttachGuideModal extends Component {
       <Select
         className={styles.GroupInput}
         placeholder='Select a step'
-        onSelect={(_value, { props }) => this.setState({ selectedStepSequence: props.sequence })}
+        onSelect={(_value, { props }) =>
+          this.setState({ selectedStepSequence: props.sequence })
+        }
       >
-        {this.state.steps.map(({ id, sequence, title }) => <Option key={id} sequence={sequence}>{title}</Option>)}
+        {this.state.steps.map(({ id, sequence, title }) => (
+          <Option key={id} sequence={sequence}>
+            {title}
+          </Option>
+        ))}
       </Select>
     );
   }
@@ -90,10 +119,10 @@ class AttachGuideModal extends Component {
           onRowClick={this.handleRowClick}
         />
         {this.state.selectedGuide && (
-          <>
+          <React.Fragment>
             <h1>Selected Guide: {this.state.selectedGuide.title}</h1>
             {this.state.steps.length > 0 && this.renderSteps()}
-          </>
+          </React.Fragment>
         )}
       </Modal>
     );
@@ -104,8 +133,8 @@ function mapStateToProps({ current_user, guide, guide_group }) {
   return {
     current_user,
     guide,
-    guide_group
+    guide_group,
   };
-};
+}
 
 export default connect(mapStateToProps)(AttachGuideModal);

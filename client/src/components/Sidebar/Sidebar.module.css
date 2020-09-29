@@ -122,3 +122,11 @@
   overflow-y: scroll;
   height: 100%;
 }
+
+.NotificationTitle {
+  font-weight: bold;
+}
+
+.NotificationSubtitle {
+  font-weight: 300;
+}

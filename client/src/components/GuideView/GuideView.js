@@ -109,7 +109,7 @@ class GuideView extends Component {
               <div key={sequence}>
                 <p>Step {sequence}</p>
                 {taskSequence.length > 0 &&
-                  taskSequence.map((taskSequence) => (
+                  taskSequence.map(taskSequence => (
                     <p key={taskSequence}>
                       Step {sequence} Task {taskSequence}
                     </p>
@@ -132,7 +132,7 @@ class GuideView extends Component {
       type,
       warning_description,
       attaches: await Promise.all(
-        attaches.map(async (attach) =>
+        attaches.map(async attach =>
           attach.originFileObj
             ? {
                 company_id,
@@ -150,10 +150,10 @@ class GuideView extends Component {
       ),
       id: guide_id,
       steps: await Promise.all(
-        steps.map(async (step) => ({
+        steps.map(async step => ({
           ...step,
           attaches: await Promise.all(
-            step.attaches.map(async (attach) =>
+            step.attaches.map(async attach =>
               attach.originFileObj
                 ? {
                     company_id,
@@ -170,10 +170,10 @@ class GuideView extends Component {
             )
           ),
           tasks: await Promise.all(
-            step.tasks.map(async (task) => ({
+            step.tasks.map(async task => ({
               ...task,
               attaches: await Promise.all(
-                task.attaches.map(async (attach) =>
+                task.attaches.map(async attach =>
                   attach.originFileObj
                     ? {
                         company_id,
@@ -195,7 +195,7 @@ class GuideView extends Component {
       ),
       time_created: new Date().toUTCString(),
       warning_attach: await Promise.all(
-        warning_attach.map(async (attach) =>
+        warning_attach.map(async attach =>
           attach.originFileObj
             ? {
                 company_id,
@@ -317,7 +317,7 @@ class GuideView extends Component {
     }
 
     return (
-      <>
+      <React.Fragment>
         <div className={styles.GuideMenuContainer}>
           <Menu
             className={styles.GuideMenu}
@@ -338,7 +338,7 @@ class GuideView extends Component {
                 this.props.guide.data.creator_id) &&
             this.renderModifyBtn()}
           {this.props.is_modifying && (
-            <>
+            <React.Fragment>
               <Button
                 className={styles.SaveBtn}
                 icon='save'
@@ -351,7 +351,7 @@ class GuideView extends Component {
               <Button icon='close' onClick={this.handleModifyCancel}>
                 Cancel
               </Button>
-            </>
+            </React.Fragment>
           )}
         </div>
         <div
@@ -373,7 +373,7 @@ class GuideView extends Component {
             onSortEnd={this.onSortEnd}
           />
         </div>
-      </>
+      </React.Fragment>
     );
   }
 }

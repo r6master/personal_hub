@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Avatar, Button, Icon, List } from 'antd';
 import { firebaseStore } from '../../utils/firebase';
+import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './Sidebar.module.css';
 
 class NotificationList extends Component {
@@ -31,7 +32,7 @@ class NotificationList extends Component {
       .doc(this.props.current_user.data.id.toString())
       .collection('notification')
       .get();
-    return documents.forEach((doc) => doc.ref.update({ read: true }));
+    return documents.forEach(doc => doc.ref.update({ read: true }));
   }
 
   async handleClearAll() {
@@ -40,13 +41,13 @@ class NotificationList extends Component {
       .doc(this.props.current_user.data.id.toString())
       .collection('notification')
       .get();
-    return documents.forEach((doc) => doc.ref.delete());
+    return documents.forEach(doc => doc.ref.delete());
   }
 
   render() {
     return (
-      <>
-        {this.props.notifications.unreadCount > 0 && (
+      <React.Fragment>
+        {this.props.notifications.data.length > 0 && (
           <div className={styles.NotificatationsInfoContainer}>
             <p>Unread: {this.props.notifications.unreadCount}</p>
             <Button size='small' onClick={this.handleClearAll}>
@@ -94,14 +95,19 @@ class NotificationList extends Component {
                       {avatarName}
                     </Avatar>
                   }
-                  title={`${title} - ${sub_title}`}
-                  description={new Date(create_time).toISOString()}
+                  title={
+                    <React.Fragment>
+                      <p className={styles.NotificationTitle}>{title}</p>
+                      <p className={styles.NotificationSubtitle}>{sub_title}</p>
+                    </React.Fragment>
+                  }
+                  description={getLocalTime(create_time)}
                 />
               </List.Item>
             );
           }}
         />
-      </>
+      </React.Fragment>
     );
   }
 }

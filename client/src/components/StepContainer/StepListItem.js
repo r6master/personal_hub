@@ -86,7 +86,7 @@ class StepListItem extends Component {
   render() {
     return (
       <div className={styles.StepListItemContainer}>
-        <>
+        <React.Fragment>
           {this.props.length > 1 &&
             (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
               <div className={styles.DragIconContainer}>
@@ -122,7 +122,7 @@ class StepListItem extends Component {
               title={title}
             />
           ))}
-        </>
+        </React.Fragment>
         {this.props.selected_toolbar ===
           `list-step-${this.props.stepSequence}` &&
           (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&

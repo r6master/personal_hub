@@ -510,7 +510,7 @@ class GroupSetup extends Component {
             tip='Please wait while fetching company group data...'
           />
         ) : (
-          <>
+          <React.Fragment>
             <Form.Item label='Company Group Level'>
               <Select
                 className={styles.Input}
@@ -523,7 +523,7 @@ class GroupSetup extends Component {
                 <Option value={4}>4</Option>
               </Select>
             </Form.Item>
-            <>
+            <React.Fragment>
               <Form className={styles.FormContainer}>
                 {this.renderGroupLevelCard()}
               </Form>
@@ -542,7 +542,7 @@ class GroupSetup extends Component {
                 onDeleteSuccess={this.handleDeleteSuccess}
                 visible={deleteModalOpen}
               />
-            </>
+            </React.Fragment>
             <Button
               className={styles.SaveBtn}
               disabled={!isModifying}
@@ -553,7 +553,7 @@ class GroupSetup extends Component {
             >
               Save
             </Button>
-          </>
+          </React.Fragment>
         )}
       </div>
     );

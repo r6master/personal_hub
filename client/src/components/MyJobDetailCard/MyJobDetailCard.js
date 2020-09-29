@@ -99,18 +99,18 @@ class MyJobDetailCard extends Component {
     };
 
     return (
-      <>
+      <React.Fragment>
         <Typography>Title: {data.title}</Typography>
         <Typography>Reports:</Typography>
         <MaterialTable
           actions={[
-            (rowData) => {
+            rowData => {
               if (rowData.tableData.id === this.state.selectedRow) {
                 return {
                   icon: 'more_vert',
                   iconProps: { color: 'action' },
                   tooltip: 'More',
-                  onClick: (e) => this.handleMenuOpen(e),
+                  onClick: e => this.handleMenuOpen(e),
                 };
               }
             },
@@ -128,14 +128,14 @@ class MyJobDetailCard extends Component {
           style={style.table}
           onRowClick={this.handleRowClick}
         />
-      </>
+      </React.Fragment>
     );
   }
 
   render() {
     const { data, is_fetching } = this.props.my_job;
     return (
-      <>
+      <React.Fragment>
         <Card
           bodyStyle={style.card}
           className={styles.DetailCard}
@@ -162,7 +162,7 @@ class MyJobDetailCard extends Component {
             View report
           </MenuItem>
         </Menu>
-      </>
+      </React.Fragment>
     );
   }
 }

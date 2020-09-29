@@ -250,7 +250,7 @@ class CompanyDetailCard extends Component {
             </Button>
           )}
         {(this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(16)) && (
-          <>
+          <React.Fragment>
             <Divider type='vertical' />
             {this.state.isModifying
               ? (
@@ -272,7 +272,7 @@ class CompanyDetailCard extends Component {
                   Delete
                 </Button>
               )}
-          </>
+          </React.Fragment>
         )}
       </div>
     );
@@ -281,7 +281,7 @@ class CompanyDetailCard extends Component {
   render() {
     const { data, is_fetching } = this.props.company;
     return (
-      <>
+      <React.Fragment>
         <Card
           bodyStyle={style}
           className={styles.DetailCard}
@@ -297,7 +297,7 @@ class CompanyDetailCard extends Component {
           onOk={this.handleOnOk}
           visible={this.state.deleteModalVisible}
         />
-      </>
+      </React.Fragment>
     );
   }
 }

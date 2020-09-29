@@ -6,7 +6,7 @@ class ToolImage extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isVisible: false
+      isVisible: false,
     };
     this.handleOnCancel = this.handleOnCancel.bind(this);
     this.handleModalVisible = this.handleModalVisible.bind(this);
@@ -22,7 +22,7 @@ class ToolImage extends Component {
 
   render() {
     return (
-      <>
+      <React.Fragment>
         <img
           alt='tools'
           className={styles.ToolImg}
@@ -34,7 +34,7 @@ class ToolImage extends Component {
           isVisible={this.state.isVisible}
           url={this.props.url}
         />
-      </>
+      </React.Fragment>
     );
   }
 }
