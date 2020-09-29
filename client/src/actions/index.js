@@ -1215,6 +1215,7 @@ export const fetchNotificationsFromFirebase = user_id => async dispatch => {
       .collection('user')
       .doc(user_id.toString())
       .collection('notification')
+      .orderBy('create_time', 'desc')
       .onSnapshot(snap => {
         const data = [];
         snap.forEach(doc => {
