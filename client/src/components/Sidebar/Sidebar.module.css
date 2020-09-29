@@ -19,7 +19,7 @@
 
 .SidebarContainer {
   display: flex;
-  z-index: 9999;
+  z-index: 1000;
   position: fixed;
   height: 100%;
 }

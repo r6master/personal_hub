@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
-import { Avatar, Empty } from 'antd';
+import { Avatar, Empty, Tooltip } from 'antd';
 import Loader from '../Loader';
 import styles from './AssignableGuideTable.module.css';
 import {
@@ -42,17 +42,26 @@ const columns = [
   {
     title: 'LAST ASSIGNED',
     field: 'last_assign',
-    render: ({ first_name, last_name, last_assign }) =>
-      first_name &&
-      last_name && (
-        <div className={styles.LastAssignedContainer}>
-          <span>{getLocalTime(last_assign)}</span>
-          <Avatar className={styles.Avatar} size={24}>
-            {first_name[0].toUpperCase()}
-            {last_name[0].toUpperCase()}
-          </Avatar>
-        </div>
-      ),
+    render: ({ first_name, last_name, last_assign }) => {
+      const { daysAgo, fullDate } = getLocalTime(last_assign);
+      if ((first_name, last_name)) {
+        return (
+          <div className={styles.LastAssignedContainer}>
+            {daysAgo ? (
+              <Tooltip title={fullDate} placement='right'>
+                <span>{daysAgo}</span>
+              </Tooltip>
+            ) : (
+              <span>{fullDate}</span>
+            )}
+            <Avatar className={styles.Avatar} size={24}>
+              {first_name[0].toUpperCase()}
+              {last_name[0].toUpperCase()}
+            </Avatar>
+          </div>
+        );
+      }
+    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
@@ -147,7 +156,7 @@ class AssignableGuideTable extends Component {
         limit: query.pageSize,
       });
     }
-    // this.props.resetAssignableGuideData();
+    // this.props.resetAssignableGuideData(); <-- revert back if needed later
     this.setState({ selectedRow: null });
     return {
       data: request.payload.results,

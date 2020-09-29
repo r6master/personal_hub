@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
-import { Empty } from 'antd';
+import { Empty, Tooltip } from 'antd';
 import Loader from '../Loader';
 import {
   fetchMyJobList,
@@ -42,7 +42,18 @@ const columns = [
     title: 'ASSIGNED',
     field: 'time_assign',
     searchable: false,
-    render: ({ time_assign }) => <span>{getLocalTime(time_assign)}</span>,
+    render: ({ time_assign }) => {
+      const { daysAgo, fullDate } = getLocalTime(time_assign);
+      if (daysAgo) {
+        return (
+          <Tooltip title={fullDate} placement='right'>
+            <span>{daysAgo}</span>
+          </Tooltip>
+        );
+      } else {
+        return <span>{fullDate}</span>;
+      }
+    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',

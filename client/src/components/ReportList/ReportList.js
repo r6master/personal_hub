@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Col, Result, Row } from 'antd';
+import { Avatar, Col, Result, Row, Tooltip } from 'antd';
 import DataTable from '../DataTable';
 import ReportDetailCard from '../ReportDetailCard';
 import {
@@ -38,7 +38,18 @@ const columns = [
     title: 'DATE',
     field: 'time_report',
     searchable: false,
-    render: ({ time_report }) => <span>{getLocalTime(time_report)}</span>,
+    render: ({ time_report }) => {
+      const { daysAgo, fullDate } = getLocalTime(time_report);
+      if (daysAgo) {
+        return (
+          <Tooltip title={fullDate} placement='right'>
+            <span>{daysAgo}</span>
+          </Tooltip>
+        );
+      } else {
+        return <span>{fullDate}</span>;
+      }
+    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
