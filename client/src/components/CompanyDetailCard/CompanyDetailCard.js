@@ -2,17 +2,36 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Avatar, Button, Card, Divider, Form, Input, Popconfirm, Upload, notification } from 'antd';
+import {
+  Avatar,
+  Button,
+  Card,
+  Form,
+  Input,
+  Popconfirm,
+  Upload,
+  notification,
+} from 'antd';
 import Loader from '../Loader';
 import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { changeCompanyLogoUrl, deleteCompanyLogoUrl, fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../actions';
+import {
+  changeCompanyLogoUrl,
+  deleteCompanyLogoUrl,
+  fetchCompanyData,
+  fetchCompanyList,
+  resetCompanyData,
+} from '../../actions';
 import styles from './CompanyDetailCard.module.css';
 
 const { TextArea } = Input;
 
-const style = { height: '85%', overflowY: 'scroll', overflowWrap: 'break-word' };
+const style = {
+  height: '85%',
+  overflowY: 'scroll',
+  overflowWrap: 'break-word',
+};
 
 class CompanyDetailCard extends Component {
   constructor(props) {
@@ -37,8 +56,10 @@ class CompanyDetailCard extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.company.data.id !== this.props.company.data.id) this.setState({ attach: [], isModifying: false });
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) this.props.resetCompanyData();
+    if (prevProps.company.data.id !== this.props.company.data.id)
+      this.setState({ attach: [], isModifying: false });
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id)
+      this.props.resetCompanyData();
   }
 
   componentWillUnmount() {
@@ -50,9 +71,15 @@ class CompanyDetailCard extends Component {
     const file = fileList.slice(-1);
     try {
       const blob = await getBase64Async(file[0].originFileObj);
-      const request = await axios.put('/api/company_logo', { id, blob, logo_url, name: file[0].name, type: file[0].type }, authorizeRequest());
+      const request = await axios.put(
+        '/api/company_logo',
+        { id, blob, logo_url, name: file[0].name, type: file[0].type },
+        authorizeRequest()
+      );
       await this.props.changeCompanyLogoUrl(request.data);
-      notification.success({ message: 'Company logo has been successfully updated' });
+      notification.success({
+        message: 'Company logo has been successfully updated',
+      });
     } catch (error) {
       notification.error({ message: 'Company logo could not be updated' });
     }
@@ -70,7 +97,7 @@ class CompanyDetailCard extends Component {
         const formData = {
           ...value,
           name,
-          company_id: id
+          company_id: id,
         };
 
         try {
@@ -119,9 +146,14 @@ class CompanyDetailCard extends Component {
   async handlePopconfirm() {
     const { data } = this.props.company;
     try {
-      await axios.delete('/api/company_logo', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
+      await axios.delete('/api/company_logo', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id: data.id, logo_url: data.logo_url },
+      });
       await this.props.deleteCompanyLogoUrl();
-      notification.success({ message: 'Company logo has been successfully removed' });
+      notification.success({
+        message: 'Company logo has been successfully removed',
+      });
     } catch (err) {
       notification.error({ message: 'Company logo could not be removed' });
     }
@@ -129,13 +161,7 @@ class CompanyDetailCard extends Component {
   }
 
   renderLoading() {
-    return (
-      <Loader
-        delay={1000}
-        height='100%'
-        tip=''
-      />
-    );
+    return <Loader delay={1000} height='100%' tip='' />;
   }
 
   renderDefaultMessage() {
@@ -158,7 +184,9 @@ class CompanyDetailCard extends Component {
           />
           {this.state.isModifying && (
             <div
-              className={`${this.state.isHovering ? styles.Dimmer : styles.Hidden}`}
+              className={`${
+                this.state.isHovering ? styles.Dimmer : styles.Hidden
+              }`}
               onMouseEnter={this.handleMouseEnter}
               onMouseLeave={this.handleMouseLeave}
             >
@@ -183,11 +211,7 @@ class CompanyDetailCard extends Component {
                   okText='Yes'
                   cancelText='No'
                 >
-                  <Button
-                    icon='delete'
-                    shape='circle'
-                    type='danger'
-                  />
+                  <Button icon='delete' shape='circle' type='danger' />
                 </Popconfirm>
               </div>
             </div>
@@ -204,7 +228,7 @@ class CompanyDetailCard extends Component {
         </Form.Item>
         <Form.Item label='Description'>
           {getFieldDecorator('description', {
-            initialValue: data.description
+            initialValue: data.description,
           })(
             <TextArea
               autoSize
@@ -216,7 +240,15 @@ class CompanyDetailCard extends Component {
           )}
         </Form.Item>
         <Form.Item label='Domain'>
-          {data.domain.every(({ name }) => name) ? <ul>{data.domain.map(({ name }, index) => <li key={index}>{name}</li>)}</ul> : 'N/A'}
+          {data.domain.every(({ name }) => name) ? (
+            <ul>
+              {data.domain.map(({ name }, index) => (
+                <li key={index}>{name}</li>
+              ))}
+            </ul>
+          ) : (
+            'N/A'
+          )}
         </Form.Item>
       </Form>
     );
@@ -225,53 +257,52 @@ class CompanyDetailCard extends Component {
   renderBtns() {
     return (
       <div className={styles.BtnsContainer}>
-        {this.state.isModifying
-          ? (
-            <Button
-              block
-              disabled={!this.props.form.isFieldsTouched() && !this.state.isResourceGroupChanged}
-              htmlType='submit'
-              icon='save'
-              loading={this.state.isSubmitting}
-              type='primary'
-              onClick={this.handleFormSubmit}
-            >
-              Save
-            </Button>
-          )
-          : (
-            <Button
-              block
-              icon='edit'
-              type='primary'
-              onClick={this.handleEdit}
-            >
-              Edit
-            </Button>
-          )}
-        {(this.props.current_user.data.is_system_admin || this.props.current_user.data.permissions.includes(16)) && (
+        {this.state.isModifying ? (
+          <Button
+            className={styles.Button}
+            disabled={
+              !this.props.form.isFieldsTouched() &&
+              !this.state.isResourceGroupChanged
+            }
+            htmlType='submit'
+            icon='save'
+            loading={this.state.isSubmitting}
+            type='primary'
+            onClick={this.handleFormSubmit}
+          >
+            Save
+          </Button>
+        ) : (
+          <Button
+            className={styles.Button}
+            icon='edit'
+            type='primary'
+            onClick={this.handleEdit}
+          >
+            Edit
+          </Button>
+        )}
+        {(this.props.current_user.data.is_system_admin ||
+          this.props.current_user.data.permissions.includes(16)) && (
           <React.Fragment>
-            <Divider type='vertical' />
-            {this.state.isModifying
-              ? (
-                <Button
-                  block
-                  icon='close'
-                  onClick={this.handleEditCancel}
-                >
-                  Cancel
-                </Button>
-              )
-              : (
-                <Button
-                  block
-                  icon='delete'
-                  type='danger'
-                  onClick={this.handleDeleteModalView}
-                >
-                  Delete
-                </Button>
-              )}
+            {this.state.isModifying ? (
+              <Button
+                className={styles.Button}
+                icon='close'
+                onClick={this.handleEditCancel}
+              >
+                Cancel
+              </Button>
+            ) : (
+              <Button
+                className={styles.Button}
+                icon='delete'
+                type='danger'
+                onClick={this.handleDeleteModalView}
+              >
+                Delete
+              </Button>
+            )}
           </React.Fragment>
         )}
       </div>
@@ -282,14 +313,10 @@ class CompanyDetailCard extends Component {
     const { data, is_fetching } = this.props.company;
     return (
       <React.Fragment>
-        <Card
-          bodyStyle={style}
-          className={styles.DetailCard}
-          title='Detail'
-        >
+        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
           {is_fetching && this.renderLoading()}
-          {(!is_fetching && !data.id) && this.renderDefaultMessage()}
-          {(!is_fetching && data.id) && this.renderCompanyDetail()}
+          {!is_fetching && !data.id && this.renderDefaultMessage()}
+          {!is_fetching && data.id && this.renderCompanyDetail()}
           {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <DeleteCompanyModal
@@ -306,12 +333,16 @@ function mapStateToProps({ company, current_user, filtered_company_id }) {
   return {
     company,
     current_user,
-    filtered_company_id
+    filtered_company_id,
   };
-};
+}
 
 export default withRouter(
-  connect(
-    mapStateToProps,
-    { changeCompanyLogoUrl, deleteCompanyLogoUrl, fetchCompanyData, fetchCompanyList, resetCompanyData }
-  )(Form.create({ name: 'modify-company' })(CompanyDetailCard)));
+  connect(mapStateToProps, {
+    changeCompanyLogoUrl,
+    deleteCompanyLogoUrl,
+    fetchCompanyData,
+    fetchCompanyList,
+    resetCompanyData,
+  })(Form.create({ name: 'modify-company' })(CompanyDetailCard))
+);

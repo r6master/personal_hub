@@ -6,7 +6,6 @@ import {
   Button,
   Breadcrumb,
   Card,
-  Divider,
   Form,
   Input,
   Select,
@@ -269,8 +268,7 @@ class ResourceDetailCard extends Component {
       <div className={styles.ActionContainer}>
         {this.state.isModifying ? (
           <Button
-            block
-            className={styles.SaveButton}
+            className={styles.Button}
             disabled={
               !this.props.form.isFieldsTouched() &&
               !this.state.isResourceGroupChanged
@@ -285,7 +283,7 @@ class ResourceDetailCard extends Component {
           </Button>
         ) : (
           <Button
-            block
+            className={styles.Button}
             icon='edit'
             type='primary'
             onClick={() => this.setState({ isModifying: true })}
@@ -296,10 +294,9 @@ class ResourceDetailCard extends Component {
         {(this.props.current_user.data.is_system_admin ||
           this.props.current_user.data.permissions.includes(16)) && (
           <React.Fragment>
-            <Divider type='vertical' />
             {this.state.isModifying ? (
               <Button
-                block
+                className={styles.Button}
                 icon='close'
                 onClick={() => {
                   this.setState({
@@ -314,7 +311,7 @@ class ResourceDetailCard extends Component {
               </Button>
             ) : (
               <Button
-                block
+                className={styles.Button}
                 icon='delete'
                 type='danger'
                 onClick={() =>

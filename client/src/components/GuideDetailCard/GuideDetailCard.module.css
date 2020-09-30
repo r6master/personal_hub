@@ -9,5 +9,12 @@
   left: 1em;
   right: 1em;
   display: flex;
+  justify-content: space-evenly;
+  align-items: center;
   flex-wrap: wrap;
+}
+
+.Button {
+  width: 12rem;
+  margin: 0.5rem 0;
 }

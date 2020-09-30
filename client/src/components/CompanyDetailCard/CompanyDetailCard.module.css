@@ -23,6 +23,7 @@
   left: 1em;
   right: 1em;
   display: flex;
+  justify-content: space-evenly;
   flex-wrap: wrap;
 }
 
@@ -47,4 +48,9 @@
 
 .Hidden {
   display: none;
+}
+
+.Button {
+  width: 12rem;
+  margin: 0.5rem 0;
 }

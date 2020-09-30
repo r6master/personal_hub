@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Tooltip, Typography } from 'antd';
+import { Button, Card, Tooltip, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
@@ -40,7 +40,7 @@ class GuideDetailCard extends Component {
     return (
       <div className={styles.ActionContainer}>
         <Button
-          block
+          className={styles.Button}
           icon='eye'
           size='large'
           type='primary'
@@ -53,18 +53,15 @@ class GuideDetailCard extends Component {
             this.props.guide.data.creator_id ||
           this.props.current_user.data.permissions.includes(5) ||
           this.props.current_user.data.permissions.includes(8)) && (
-          <React.Fragment>
-            <Divider type='vertical' />
-            <Button
-              block
-              icon='delete'
-              size='large'
-              type='danger'
-              onClick={this.handleDeleteModalShow}
-            >
-              Delete
-            </Button>
-          </React.Fragment>
+          <Button
+            className={styles.Button}
+            icon='delete'
+            size='large'
+            type='danger'
+            onClick={this.handleDeleteModalShow}
+          >
+            Delete
+          </Button>
         )}
       </div>
     );

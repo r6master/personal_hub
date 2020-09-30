@@ -7,10 +7,6 @@
   width: 20em !important;
 }
 
-.SaveButton {
-  margin-right: 0.5em;
-}
-
 .GroupBtn {
   margin-left: 0.5em;
 }
@@ -21,5 +17,11 @@
   left: 1em;
   right: 1em;
   display: flex;
+  justify-content: space-evenly;
   flex-wrap: wrap;
+}
+
+.Button {
+  width: 12rem;
+  margin: 0.5rem 0;
 }
