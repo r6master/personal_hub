@@ -926,11 +926,11 @@ const query = {
     task_id,
     action_id,
     time_input,
-    result
+    report_result
   ) =>
     pool.query(
       'INSERT INTO report_result (report_id, step_id, task_id, action_id, time_input, result) VALUES ($1, $2, $3, $4, $5, $6)',
-      [report_id, step_id, task_id, action_id, time_input, result]
+      [report_id, step_id, task_id, action_id, time_input, report_result]
     ),
   create_favorite_guide: (guide_id, user_id) =>
     pool.query(

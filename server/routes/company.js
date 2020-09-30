@@ -16,17 +16,21 @@ module.exports = app => {
         } else {
           return acc.concat({
             ...curr,
-            domain: [{ company_id: curr.id, name: curr.domain }]
+            domain: [{ company_id: curr.id, name: curr.domain }],
           });
         }
       }, []);
-      const merged_company_with_users_count = await Promise.all(merged_company.map(async company => {
-        const users_count = await query.get_users_count_by_company_id(company.id);
-        return {
-          ...company,
-          users_count: users_count.rowCount
-        }
-      }));
+      const merged_company_with_users_count = await Promise.all(
+        merged_company.map(async company => {
+          const users_count = await query.get_users_count_by_company_id(
+            company.id
+          );
+          return {
+            ...company,
+            users_count: users_count.rowCount,
+          };
+        })
+      );
       return res.status(200).send(merged_company_with_users_count);
     } catch (err) {
       return res.status(400).send(err);
@@ -35,7 +39,9 @@ module.exports = app => {
 
   app.get('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const company_data = await query.get_company_info_by_domain(req.query.domain);
+      const company_data = await query.get_company_info_by_domain(
+        req.query.domain
+      );
       const merged_company = company_data.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ name }) => name === curr.name);
         if (duplicate) {
@@ -44,7 +50,7 @@ module.exports = app => {
         } else {
           return acc.concat({
             ...curr,
-            domain: [{ company_id: curr.id, name: curr.domain }]
+            domain: [{ company_id: curr.id, name: curr.domain }],
           });
         }
       }, []);
@@ -57,8 +63,12 @@ module.exports = app => {
 
   app.get('/api/company_by_id', AUTHENTICATE, async (req, res) => {
     try {
-      const company_data = await query.get_company_info_by_id(req.query.company_id);
-      const users_count = await query.get_users_count_by_company_id(req.query.company_id);
+      const company_data = await query.get_company_info_by_id(
+        req.query.company_id
+      );
+      const users_count = await query.get_users_count_by_company_id(
+        req.query.company_id
+      );
       const merged_company = company_data.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ name }) => name === curr.name);
         if (duplicate) {
@@ -68,7 +78,7 @@ module.exports = app => {
           return acc.concat({
             ...curr,
             domain: [{ company_id: curr.id, name: curr.domain }],
-            users_count: users_count.rowCount
+            users_count: users_count.rowCount,
           });
         }
       }, []);
@@ -82,25 +92,48 @@ module.exports = app => {
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
     try {
       let new_company;
-      const { blob, company_name, description, name, selected_role_company, type } = req.body;
-      const company = await query.get_company_by_value('name', company_name.toLowerCase());
+      const {
+        blob,
+        company_name,
+        description,
+        selected_role_company,
+      } = req.body;
+      const company = await query.get_company_by_value(
+        'name',
+        company_name.toLowerCase()
+      );
 
       if (company.rowCount > 0) {
-        return res.status(200).send({ message: 'Error: Company already exists' });
+        return res
+          .status(200)
+          .send({ message: 'Error: Company already exists' });
       }
 
       if (blob) {
-        const new_file = create_file(name, blob, type);
+        const new_file = create_file(blob);
         const { file_name, folder, uuid } = new_file;
         const url = `${folder}/${uuid}/${file_name}`;
-        new_company = await query.create_company(company_name, description, url);
+        new_company = await query.create_company(
+          company_name,
+          description,
+          url
+        );
       } else {
         new_company = await query.create_company(company_name, description);
       }
 
       if (selected_role_company) {
-        const company_roles = await query.get_company_roles_by_company_id(selected_role_company);
-        company_roles.rows.forEach(async ({ name, is_default_role }) => await query.create_company_role(new_company.rows[0].id, name, is_default_role));
+        const company_roles = await query.get_company_roles_by_company_id(
+          selected_role_company
+        );
+        company_roles.rows.forEach(
+          async ({ name, is_default_role }) =>
+            await query.create_company_role(
+              new_company.rows[0].id,
+              name,
+              is_default_role
+            )
+        );
       }
 
       await query.save_company_group(new_company.rows[0].id, 1, '');
@@ -115,7 +148,9 @@ module.exports = app => {
     try {
       const { company_id, description, name } = req.body;
       await query.update_company_info(company_id, name, description);
-      return res.status(200).send({ message: 'Company info has been modified' });
+      return res
+        .status(200)
+        .send({ message: 'Company info has been modified' });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -134,7 +169,9 @@ module.exports = app => {
       await query.delete_company(id);
       await query.delete_company_role_by_company_id(id);
       await query.delete_role_permission_by_company_id(id);
-      return res.status(201).send({ message: `Company ID: ${req.body.id} has been deleted` });
+      return res
+        .status(201)
+        .send({ message: `Company ID: ${req.body.id} has been deleted` });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -142,9 +179,9 @@ module.exports = app => {
 
   app.put('/api/company_logo', AUTHENTICATE, async (req, res) => {
     try {
-      const { id, blob, name, type, logo_url } = req.body;
+      const { id, blob, logo_url } = req.body;
 
-      const new_file = create_file(name, blob, type);
+      const new_file = create_file(blob);
       const { file_name, folder, uuid } = new_file;
       const new_logo_url = `${folder}/${uuid}/${file_name}`;
 
@@ -168,7 +205,9 @@ module.exports = app => {
       await query.delete_company_logo_url(id);
       fs.unlinkSync(`resource/${logo_url}`);
       fs.rmdirSync(`resource/${folder}`);
-      return res.status(201).send({ message: 'Company logo has been deleted ' });
+      return res
+        .status(201)
+        .send({ message: 'Company logo has been deleted ' });
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -1,5 +1,6 @@
 const passport = require('passport');
 const query = require('../query');
+const create_file = require('../utils/create_file');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -64,14 +65,31 @@ module.exports = app => {
         time_finish
       );
       results.forEach(
-        async ({ step_id, task_id, action_id, time_input, result }) => {
+        async ({
+          step_id,
+          task_id,
+          action_id,
+          time_input,
+          result,
+          image_data,
+        }) => {
+          let report_result;
+          if (image_data) {
+            const new_file = create_file(image_data);
+            const { file_name, folder, uuid } = new_file;
+            const url = `${folder}/${uuid}/${file_name}`;
+            report_result = url;
+          } else {
+            report_result = result;
+          }
+
           await query.create_report_result(
             new_report.rows[0].id,
             step_id,
             task_id,
             action_id,
             time_input,
-            result
+            report_result
           );
         }
       );

@@ -1,10 +1,11 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Divider, Typography } from 'antd';
+import { Button, Card, Divider, Tooltip, Typography } from 'antd';
 import Loader from '../Loader';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
+import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './GuideDetailCard.module.css';
 
 const style = {
@@ -78,6 +79,34 @@ class GuideDetailCard extends Component {
   }
 
   renderGuideDetail(data) {
+    const renderTime = type => {
+      if (type === 'created') {
+        const { daysAgo, fullDate } = getLocalTime(data.time_created);
+        if (daysAgo) {
+          return (
+            <Tooltip title={fullDate} placement='bottom'>
+              <Typography>Time Created: {daysAgo}</Typography>
+            </Tooltip>
+          );
+        } else {
+          return <Typography>Time Created: {fullDate}</Typography>;
+        }
+      } else {
+        const { daysAgo, fullDate } = getLocalTime(data.updated);
+        if (daysAgo === 'Invalid Date' || fullDate === 'Invalid Date') {
+          return <Typography>Time Updated: N/A</Typography>;
+        } else if (daysAgo) {
+          return (
+            <Tooltip title={fullDate} placement='bottom'>
+              <Typography>Time Updated: {daysAgo}</Typography>
+            </Tooltip>
+          );
+        } else {
+          return <Typography>Time Updated: {fullDate}</Typography>;
+        }
+      }
+    };
+
     return (
       <React.Fragment>
         <Typography>Title: {data.title}</Typography>
@@ -88,8 +117,8 @@ class GuideDetailCard extends Component {
           Creator: {data.first_name} {data.last_name}
         </Typography>
         <Typography>Version: {data.version || 'N/A'}</Typography>
-        <Typography>Time Created: {data.time_created}</Typography>
-        <Typography>Time Updated: {data.updated || 'N/A'}</Typography>
+        {renderTime('created')}
+        {renderTime('updated')}
       </React.Fragment>
     );
   }

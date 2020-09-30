@@ -5,7 +5,7 @@ const create_file = require('../utils/create_file');
 const create_resource = require('../utils/create_resource');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
-module.exports = (app) => {
+module.exports = app => {
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     const { page, type, limit } = req.query;
     const { company_id, id, is_system_admin } = req.user;
@@ -109,7 +109,6 @@ module.exports = (app) => {
     const {
       company_id,
       description,
-      name,
       privacy_level,
       time_updated,
       thumbnail_name,
@@ -119,7 +118,7 @@ module.exports = (app) => {
       blob,
     } = req.body;
     try {
-      const new_file = create_file(name, blob, type);
+      const new_file = create_file(blob);
       const { file_name, folder, uuid } = new_file;
       const data = {
         updator_id,

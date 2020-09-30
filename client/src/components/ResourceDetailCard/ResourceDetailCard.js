@@ -10,6 +10,7 @@ import {
   Form,
   Input,
   Select,
+  Tooltip,
   notification,
 } from 'antd';
 import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
@@ -17,6 +18,7 @@ import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
 import { authorizeRequest, fetchToken } from '../../utils/token';
+import { getLocalTime } from '../../utils/getLocalTime';
 import {
   fetchResourceGroup,
   resetResourceData,
@@ -173,6 +175,18 @@ class ResourceDetailCard extends Component {
 
   renderResourceDetail(data) {
     const { getFieldDecorator } = this.props.form;
+    const renderTimeUpdated = () => {
+      const { daysAgo, fullDate } = getLocalTime(data.time_updated);
+      if (daysAgo) {
+        return (
+          <Tooltip title={fullDate}>
+            <h1>Time Updated: {daysAgo}</h1>
+          </Tooltip>
+        );
+      } else {
+        return <h1>Time Updated: {fullDate}</h1>;
+      }
+    };
 
     return (
       <React.Fragment>
@@ -244,7 +258,7 @@ class ResourceDetailCard extends Component {
           <h1>
             Creator: {data.first_name} {data.last_name}
           </h1>
-          <h1>Time Updated: {data.time_updated}</h1>
+          {renderTimeUpdated()}
         </Form>
       </React.Fragment>
     );

@@ -120,7 +120,7 @@ class GuideCreate extends Component {
                 title: attach.title,
                 type: attach.type,
                 updator_id: id,
-                url: await getBase64Async(attach.originFileObj),
+                blob: await getBase64Async(attach.originFileObj),
               }
             : attach
         )
@@ -141,7 +141,7 @@ class GuideCreate extends Component {
                     title: attach.title,
                     type: attach.type,
                     updator_id: id,
-                    url: await getBase64Async(attach.originFileObj),
+                    blob: await getBase64Async(attach.originFileObj),
                   }
                 : attach
             )
@@ -161,7 +161,7 @@ class GuideCreate extends Component {
                         title: attach.title,
                         type: attach.type,
                         updator_id: id,
-                        url: await getBase64Async(attach.originFileObj),
+                        blob: await getBase64Async(attach.originFileObj),
                       }
                     : attach
                 )
@@ -183,7 +183,7 @@ class GuideCreate extends Component {
                 title: attach.title,
                 type: attach.type,
                 updator_id: id,
-                url: await getBase64Async(attach.originFileObj),
+                blob: await getBase64Async(attach.originFileObj),
               }
             : attach
         )

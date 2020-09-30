@@ -18,10 +18,12 @@ class AddResourceModal extends Component {
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
-      selectedPrivacyLevel: null
+      selectedPrivacyLevel: null,
     };
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-    this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(this);
+    this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(
+      this
+    );
     this.onFilePreview = this.onFilePreview.bind(this);
     this.handlePreviewClick = this.handlePreviewClick.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
@@ -50,7 +52,11 @@ class AddResourceModal extends Component {
   }
 
   handlePreviewClick({ originFileObj, type }) {
-    this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl })
+    this.setState({
+      previewModalVisible: true,
+      previewType: type,
+      previewUrl: originFileObj.thumbUrl,
+    });
   }
 
   handleUploadChange({ fileList }) {
@@ -66,7 +72,11 @@ class AddResourceModal extends Component {
         closable={false}
         title='Add Resource'
         visible={this.props.isVisible}
-        okButtonProps={{ icon: 'plus', disabled: !isFieldsTouched(), loading: this.props.isSubmitting }}
+        okButtonProps={{
+          icon: 'plus',
+          disabled: !isFieldsTouched(),
+          loading: this.props.isSubmitting,
+        }}
         okText='Add'
         cancelButtonProps={{ icon: 'close' }}
         onOk={this.props.onFormSubmit}
@@ -88,19 +98,23 @@ class AddResourceModal extends Component {
         <Form>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
-              rules: [{ required: true, message: 'Title is required' }]
+              rules: [{ required: true, message: 'Title is required' }],
             })(<Input autoComplete='off' className={styles.AddCompanyInput} />)}
           </Form.Item>
           <Form.Item label='Description'>
-            {getFieldDecorator('description')(<TextArea className={styles.AddCompanyInput} />)}
+            {getFieldDecorator('description')(
+              <TextArea className={styles.AddCompanyInput} />
+            )}
           </Form.Item>
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
-              initialValue: 2
+              initialValue: 2,
             })(
               <Select
                 className={styles.AddCompanyInput}
-                onChange={value => this.setState({ selectedPrivacyLevel: value })}
+                onChange={value =>
+                  this.setState({ selectedPrivacyLevel: value })
+                }
               >
                 <Option value={1}>PUBLIC</Option>
                 <Option value={2}>COMPANY</Option>
@@ -113,7 +127,9 @@ class AddResourceModal extends Component {
                 icon='more'
                 shape='circle'
                 size='small'
-                onClick={() => this.setState({ isResourceGroupModalVisible: true })}
+                onClick={() =>
+                  this.setState({ isResourceGroupModalVisible: true })
+                }
               />
             )}
           </Form.Item>
@@ -134,4 +150,6 @@ class AddResourceModal extends Component {
   }
 }
 
-export default connect(null, { resetResourceGroup })(Form.create({ name: 'add-resource' })(AddResourceModal));
+export default connect(null, { resetResourceGroup })(
+  Form.create({ name: 'add-resource' })(AddResourceModal)
+);

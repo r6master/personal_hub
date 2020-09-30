@@ -20,7 +20,7 @@ class AddCompanyModal extends Component {
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
-      selectedRoleCompany: null
+      selectedRoleCompany: null,
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
@@ -55,27 +55,34 @@ class AddCompanyModal extends Component {
         const { id, company_id } = this.props.current_user.data;
 
         if (this.state.attach[0]) {
-          const { name, originFileObj, type } = this.state.attach[0];
+          const { originFileObj } = this.state.attach[0];
           formData = {
             ...value,
             company_id,
-            name,
-            type,
             blob: await getBase64Async(originFileObj),
             privacy_level: 2,
             selected_role_company: this.state.selectedRoleCompany,
             time_updated: new Date().toUTCString(),
-            updator_id: id
+            updator_id: id,
           };
         } else {
-          formData = { ...value, selected_role_company: this.state.selectedRoleCompany };
+          formData = {
+            ...value,
+            selected_role_company: this.state.selectedRoleCompany,
+          };
         }
         try {
-          const request = await axios.post('/api/company', formData, authorizeRequest());
+          const request = await axios.post(
+            '/api/company',
+            formData,
+            authorizeRequest()
+          );
 
           if (request.data.message.includes('Error')) {
             this.setState({ isSubmitting: false });
-            return notification.warning({ message: 'Company with the same name already exists' });
+            return notification.warning({
+              message: 'Company with the same name already exists',
+            });
           }
 
           notification.success({ message: 'New company has been added' });
@@ -83,7 +90,10 @@ class AddCompanyModal extends Component {
           this.props.resetCompanyData();
           this.props.fetchCompanyList();
         } catch (err) {
-          notification.error({ message: 'Something went wrong!', description: 'Company could not be added' });
+          notification.error({
+            message: 'Something went wrong!',
+            description: 'Company could not be added',
+          });
           this.props.onCancel();
         }
 
@@ -98,7 +108,11 @@ class AddCompanyModal extends Component {
   }
 
   handlePreviewClick({ originFileObj, type }) {
-    this.setState({ previewModalVisible: true, previewType: type, previewUrl: originFileObj.thumbUrl });
+    this.setState({
+      previewModalVisible: true,
+      previewType: type,
+      previewUrl: originFileObj.thumbUrl,
+    });
   }
 
   handleUploadChange({ fileList }) {
@@ -125,7 +139,7 @@ class AddCompanyModal extends Component {
         okButtonProps={{
           icon: 'plus',
           disabled: !isFieldsTouched(),
-          loading: this.state.isSubmitting
+          loading: this.state.isSubmitting,
         }}
         okText='Add'
         onCancel={this.props.onCancel}
@@ -148,7 +162,7 @@ class AddCompanyModal extends Component {
         </Form.Item>
         <Form.Item label='Name'>
           {getFieldDecorator('company_name', {
-            rules: [{ required: true, message: 'Company name is required' }]
+            rules: [{ required: true, message: 'Company name is required' }],
           })(
             <Input
               autoComplete='off'
@@ -169,7 +183,7 @@ class AddCompanyModal extends Component {
         </Form.Item>
         <Form.Item label='Role'>
           {getFieldDecorator('role', {
-            initalValue: null
+            initalValue: null,
           })(
             <Select
               showArrow
@@ -181,7 +195,11 @@ class AddCompanyModal extends Component {
               onSelect={this.handleOnSelect}
             >
               <Option value={null}>None</Option>
-              {this.props.companies.data.map(({ id, name }) => <Option key={name} value={id}>{name}</Option>)}
+              {this.props.companies.data.map(({ id, name }) => (
+                <Option key={name} value={id}>
+                  {name}
+                </Option>
+              ))}
             </Select>
           )}
         </Form.Item>
@@ -199,8 +217,10 @@ class AddCompanyModal extends Component {
 function mapStateToProps({ companies, current_user }) {
   return {
     companies,
-    current_user
+    current_user,
   };
-};
+}
 
-export default connect(mapStateToProps, { fetchCompanyList, resetCompanyData })(Form.create({ name: 'modify-company' })(AddCompanyModal));
+export default connect(mapStateToProps, { fetchCompanyList, resetCompanyData })(
+  Form.create({ name: 'modify-company' })(AddCompanyModal)
+);

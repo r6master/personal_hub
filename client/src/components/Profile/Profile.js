@@ -1,10 +1,22 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Avatar, Button, Form, Input, Popconfirm, Upload, notification } from 'antd';
+import {
+  Avatar,
+  Button,
+  Form,
+  Input,
+  Popconfirm,
+  Upload,
+  notification,
+} from 'antd';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { changeUserProfileUrl, deleteUserProfileUrl, fetchCurrentUserData } from '../../actions';
+import {
+  changeUserProfileUrl,
+  deleteUserProfileUrl,
+  fetchCurrentUserData,
+} from '../../actions';
 import styles from './Profile.module.css';
 
 class Profile extends Component {
@@ -13,7 +25,7 @@ class Profile extends Component {
     this.state = {
       isChanged: false,
       isHovering: false,
-      isSubmitting: false
+      isSubmitting: false,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
@@ -31,11 +43,13 @@ class Profile extends Component {
         try {
           const formData = {
             ...value,
-            id: this.props.current_user.data.id
+            id: this.props.current_user.data.id,
           };
           await axios.put('/api/profile', formData, authorizeRequest());
           this.props.fetchCurrentUserData();
-          notification.success({ message: 'Information has been successfully updated' });
+          notification.success({
+            message: 'Information has been successfully updated',
+          });
         } catch (err) {
           notification.error({ message: 'Changes could not be saved' });
         }
@@ -48,9 +62,15 @@ class Profile extends Component {
     const { id, profile_url } = this.props.current_user.data;
     const file = fileList.slice(-1);
     const blob = await getBase64Async(file[0].originFileObj);
-    const request = await axios.put('/api/profile_pic', { id, blob, profile_url, name: file[0].name, type: file[0].type }, authorizeRequest());
+    const request = await axios.put(
+      '/api/profile_pic',
+      { id, blob, profile_url },
+      authorizeRequest()
+    );
     await this.props.changeUserProfileUrl(request.data);
-    return notification.success({ message: 'Profile picture has been updated' });
+    return notification.success({
+      message: 'Profile picture has been updated',
+    });
   }
 
   handleInputChange() {
@@ -59,9 +79,14 @@ class Profile extends Component {
 
   async handleProfileDelete() {
     const { id, profile_url } = this.props.current_user.data;
-    await axios.delete('/api/profile_pic', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id, profile_url } });
+    await axios.delete('/api/profile_pic', {
+      headers: { Authorization: `Bearer ${fetchToken()}` },
+      data: { id, profile_url },
+    });
     await this.props.deleteUserProfileUrl();
-    return notification.success({ message: 'Profile picture has been removed' });
+    return notification.success({
+      message: 'Profile picture has been removed',
+    });
   }
 
   handleMouseEnter() {
@@ -74,7 +99,14 @@ class Profile extends Component {
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    const { first_name, last_name, profile_url, email, title, telephone } = this.props.current_user.data;
+    const {
+      first_name,
+      last_name,
+      profile_url,
+      email,
+      title,
+      telephone,
+    } = this.props.current_user.data;
     return (
       <div className={styles.Container}>
         <div>
@@ -87,7 +119,9 @@ class Profile extends Component {
             src={`/${profile_url}`}
           />
           <div
-            className={`${this.state.isHovering ? styles.Dimmer : styles.Hidden}`}
+            className={`${
+              this.state.isHovering ? styles.Dimmer : styles.Hidden
+            }`}
             onMouseEnter={this.handleMouseEnter}
             onMouseLeave={this.handleMouseLeave}
           >
@@ -113,11 +147,7 @@ class Profile extends Component {
                   okText='Yes'
                   cancelText='No'
                 >
-                  <Button
-                    icon='delete'
-                    shape='circle'
-                    type='danger'
-                  />
+                  <Button icon='delete' shape='circle' type='danger' />
                 </Popconfirm>
               )}
             </div>
@@ -125,16 +155,12 @@ class Profile extends Component {
         </div>
         <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Email'>
-            <Input
-              className={styles.Input}
-              disabled
-              value={email}
-            />
+            <Input className={styles.Input} disabled value={email} />
           </Form.Item>
           <Form.Item required label='First Name'>
             {getFieldDecorator('first_name', {
               rules: [{ required: true, message: 'First name is required' }],
-              initialValue: first_name
+              initialValue: first_name,
             })(
               <Input
                 autoComplete='off'
@@ -146,7 +172,7 @@ class Profile extends Component {
           <Form.Item required label='Last Name'>
             {getFieldDecorator('last_name', {
               rules: [{ required: true, message: 'Last name is required' }],
-              initialValue: last_name
+              initialValue: last_name,
             })(
               <Input
                 autoComplete='off'
@@ -157,7 +183,7 @@ class Profile extends Component {
           </Form.Item>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
-              initialValue: title
+              initialValue: title,
             })(
               <Input
                 autoComplete='off'
@@ -168,7 +194,7 @@ class Profile extends Component {
           </Form.Item>
           <Form.Item label='Telephone'>
             {getFieldDecorator('telephone', {
-              initialValue: telephone
+              initialValue: telephone,
             })(
               <Input
                 autoComplete='off'
@@ -178,7 +204,9 @@ class Profile extends Component {
             )}
           </Form.Item>
           <Button
-            disabled={!isFieldsTouched() || !this.state['isChanged' || 'isSubmitting']}
+            disabled={
+              !isFieldsTouched() || !this.state['isChanged' || 'isSubmitting']
+            }
             htmlType='submit'
             icon='save'
             type='primary'
@@ -193,8 +221,12 @@ class Profile extends Component {
 
 function mapStateToProps({ current_user }) {
   return {
-    current_user
+    current_user,
   };
-};
+}
 
-export default connect(mapStateToProps, { changeUserProfileUrl, deleteUserProfileUrl, fetchCurrentUserData })(Form.create({ name: 'profile-edit' })(Profile));
+export default connect(mapStateToProps, {
+  changeUserProfileUrl,
+  deleteUserProfileUrl,
+  fetchCurrentUserData,
+})(Form.create({ name: 'profile-edit' })(Profile));

@@ -9,7 +9,9 @@ module.exports = app => {
     try {
       const { id, first_name, last_name, title, telephone } = req.body;
       await query.update_user_info(id, first_name, last_name, title, telephone);
-      return res.status(201).send({ message: 'User information has been updated' });
+      return res
+        .status(201)
+        .send({ message: 'User information has been updated' });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -17,14 +19,16 @@ module.exports = app => {
 
   app.put('/api/profile_pic', AUTHENTICATE, async (req, res) => {
     try {
-      const { id, blob, name, type, profile_url } = req.body;
+      const { id, blob, profile_url } = req.body;
 
-      const new_file = create_file(name, blob, type);
+      const new_file = create_file(blob);
       const { file_name, folder, uuid } = new_file;
       const new_profile_url = `${folder}/${uuid}/${file_name}`;
 
       if (profile_url) {
-        const folder = `${profile_url.split('/')[0]}/${profile_url.split('/')[1]}`;
+        const folder = `${profile_url.split('/')[0]}/${
+          profile_url.split('/')[1]
+        }`;
         fs.unlinkSync(`resource/${profile_url}`);
         fs.rmdirSync(`resource/${folder}`);
       }
@@ -39,11 +43,15 @@ module.exports = app => {
   app.delete('/api/profile_pic', AUTHENTICATE, async (req, res) => {
     try {
       const { id, profile_url } = req.body;
-      const folder = `${profile_url.split('/')[0]}/${profile_url.split('/')[1]}`;
+      const folder = `${profile_url.split('/')[0]}/${
+        profile_url.split('/')[1]
+      }`;
       await query.delete_user_profile_url(id);
       fs.unlinkSync(`resource/${profile_url}`);
       fs.rmdirSync(`resource/${folder}`);
-      return res.status(201).send({ message: 'User profile has been deleted ' });
+      return res
+        .status(201)
+        .send({ message: 'User profile has been deleted ' });
     } catch (err) {
       return res.status(400).send(err);
     }
