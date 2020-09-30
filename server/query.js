@@ -162,7 +162,7 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
@@ -179,7 +179,7 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
@@ -211,7 +211,7 @@ const query = {
       RS.id, RS.title, RS.description, RS.privacy_level,
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
@@ -241,7 +241,7 @@ const query = {
       RS.id, RS.title, RS.description, RS.privacy_level,
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
     FROM resource AS RS
     JOIN users AS US
       ON RS.updator_id = US.id

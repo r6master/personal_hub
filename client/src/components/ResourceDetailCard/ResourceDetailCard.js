@@ -266,32 +266,39 @@ class ResourceDetailCard extends Component {
   renderBtns() {
     return (
       <div className={styles.ActionContainer}>
-        {this.state.isModifying ? (
-          <Button
-            className={styles.Button}
-            disabled={
-              !this.props.form.isFieldsTouched() &&
-              !this.state.isResourceGroupChanged
-            }
-            htmlType='submit'
-            icon='save'
-            loading={this.state.isSubmitting}
-            type='primary'
-            onClick={e => this.onFormSubmit(e)}
-          >
-            Save
-          </Button>
-        ) : (
-          <Button
-            className={styles.Button}
-            icon='edit'
-            type='primary'
-            onClick={() => this.setState({ isModifying: true })}
-          >
-            Edit
-          </Button>
+        {(this.props.current_user.data.permissions.includes(16) ||
+          this.props.current_user.data.id ===
+            this.props.resource.data.creator_id) && (
+          <React.Fragment>
+            {this.state.isModifying ? (
+              <Button
+                className={styles.Button}
+                disabled={
+                  !this.props.form.isFieldsTouched() &&
+                  !this.state.isResourceGroupChanged
+                }
+                htmlType='submit'
+                icon='save'
+                loading={this.state.isSubmitting}
+                type='primary'
+                onClick={e => this.onFormSubmit(e)}
+              >
+                Save
+              </Button>
+            ) : (
+              <Button
+                className={styles.Button}
+                icon='edit'
+                type='primary'
+                onClick={() => this.setState({ isModifying: true })}
+              >
+                Edit
+              </Button>
+            )}
+          </React.Fragment>
         )}
         {(this.props.current_user.data.is_system_admin ||
+          this.props.current_user.data.is_company_admin ||
           this.props.current_user.data.permissions.includes(16)) && (
           <React.Fragment>
             {this.state.isModifying ? (
