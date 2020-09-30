@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
-import { Empty, Tooltip } from 'antd';
+import { Avatar, Empty, Tooltip } from 'antd';
 import Loader from '../Loader';
 import {
   fetchMyJobList,
@@ -12,6 +12,7 @@ import {
   searchMyJob,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
+import styles from './MyJobTable.module.css';
 
 const tableStyles = {
   table: { marginBottom: '1em', boxShadow: 'none' },
@@ -42,16 +43,24 @@ const columns = [
     title: 'ASSIGNED',
     field: 'time_assign',
     searchable: false,
-    render: ({ time_assign }) => {
+    render: ({ first_name, last_name, time_assign }) => {
       const { daysAgo, fullDate } = getLocalTime(time_assign);
-      if (daysAgo) {
+      if ((first_name, last_name)) {
         return (
-          <Tooltip title={fullDate} placement='right'>
-            <span>{daysAgo}</span>
-          </Tooltip>
+          <div className={styles.AssignedContainer}>
+            {daysAgo ? (
+              <Tooltip title={fullDate} placement='right'>
+                <span>{daysAgo}</span>
+              </Tooltip>
+            ) : (
+              <span>{fullDate}</span>
+            )}
+            <Avatar className={styles.Avatar} size={24}>
+              {first_name[0].toUpperCase()}
+              {last_name[0].toUpperCase()}
+            </Avatar>
+          </div>
         );
-      } else {
-        return <span>{fullDate}</span>;
       }
     },
     cellStyle: {
@@ -111,10 +120,10 @@ class MyJobTable extends Component {
   handleRowClick(e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
       e.target.ondblclick = () => {
-        this.props.history.push(`/report/view/${data.guide_id}`);
+        this.props.history.push(`/report/view/${data.id}`);
       };
       this.onRowSelect(data.tableData.id);
-      this.props.fetchMyJobData(data.guide_id);
+      this.props.fetchMyJobData(data.id);
     }
   }
 

@@ -710,19 +710,17 @@ const query = {
   get_assigned_guides_list: user_id =>
     pool.query(
       `
-      SELECT 
-      GA.guide_id, 
-      max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, max(US.first_name) AS first_name, max(US.last_name) AS last_name, max(GA.time_assign) AS time_assign, bool_or(GD.is_multiple_report) AS is_multiple_report, count(RP.id) AS count_report, max(RP.time_finish) AS time_last_report
+      SELECT
+      GD.id AS id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, max(US.first_name) AS first_name, max(US.last_name) AS last_name, count(RP.id)::INTEGER AS count_report
       FROM guide_assign AS GA
-      JOIN guide AS GD
-        ON GA.guide_id = GD.id
       JOIN users AS US
-        ON GD.creator_id = US.id
-      LEFT OUTER JOIN report AS RP
-        ON GA.guide_id = RP.guide_id AND GA.receiver_id = RP.creator_id
+      ON GA.creator_id = US.id
+      JOIN guide AS GD
+      ON GA.guide_id = GD.id
+      LEFT JOIN report AS RP
+      ON GD.id = RP.guide_id AND RP.creator_id = $1
       WHERE GA.receiver_id = $1
-      GROUP BY GA.guide_id
-      ORDER BY GA.guide_id
+      GROUP BY GD.id
     `,
       [user_id]
     ),
@@ -1578,8 +1576,10 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
+      GD.id AS id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, max(US.first_name) AS first_name, max(US.last_name) AS last_name, count(RP.id)::INTEGER AS count_report
       FROM guide_assign AS GA
+      JOIN users AS US
+      ON GA.creator_id = US.id
       JOIN guide AS GD
       ON GA.guide_id = GD.id
       LEFT JOIN report AS RP

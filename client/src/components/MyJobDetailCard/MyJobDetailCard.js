@@ -6,6 +6,7 @@ import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import Loader from '../Loader';
 import { updateAssignedGuide } from '../../actions';
+import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './MyJobDetailCard.module.css';
 
 const style = {
@@ -119,6 +120,9 @@ class MyJobDetailCard extends Component {
             {
               title: 'CREATED',
               field: 'time_finish',
+              render: ({ time_finish }) => (
+                <span>{getLocalTime(time_finish).fullDate}</span>
+              ),
             },
           ]}
           data={data.time_finished}
