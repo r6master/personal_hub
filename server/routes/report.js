@@ -75,7 +75,7 @@ module.exports = app => {
         }) => {
           let report_result;
           if (image_data) {
-            const new_file = create_file(image_data, true);
+            const new_file = create_file(image_data, true); // <--- 2nd parameter is to determine whether the file was created from report result
             const { file_name, folder, uuid } = new_file;
             const url = `${folder}/${uuid}/${file_name}`;
             report_result = url;
