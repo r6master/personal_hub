@@ -91,11 +91,17 @@ class ActionItem extends Component {
     );
   }
 
+  renderActionResult() {
+    return <p>Display result here</p>;
+  }
+
   render() {
     return (
       <div className={styles.ActionContainer}>
         {this.renderActionBtn()}
-        {this.renderActionInput()}
+        {this.props.result
+          ? this.renderActionResult()
+          : this.renderActionInput()}
         {(this.props.guide_mode === 'CREATE' ||
           (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
           <div className={styles.ActionBtns}>
