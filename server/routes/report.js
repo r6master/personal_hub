@@ -2,7 +2,7 @@ const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
-module.exports = (app) => {
+module.exports = app => {
   app.get('/api/reports', AUTHENTICATE, async (req, res) => {
     try {
       const reports_list = await query.get_reports_list(
@@ -54,7 +54,7 @@ module.exports = (app) => {
     }
   });
 
-  app.put('/api/report', AUTHENTICATE, async (req, res) => {
+  app.post('/api/report', AUTHENTICATE, async (req, res) => {
     const { guide_id, creator_id, time_start, time_finish, results } = req.body;
     try {
       const new_report = await query.create_report(

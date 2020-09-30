@@ -41,7 +41,9 @@ class NotificationList extends Component {
       .doc(this.props.current_user.data.id.toString())
       .collection('notification')
       .get();
-    return documents.forEach(doc => doc.ref.update({ read: true }));
+    return documents.forEach(doc =>
+      doc.ref.update({ read: true, read_time: Date.now() })
+    );
   }
 
   async handleClearAll() {
