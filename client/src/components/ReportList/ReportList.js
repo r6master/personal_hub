@@ -69,7 +69,9 @@ const columns = [
   {
     title: 'COMPLETION',
     render: ({ answered_task, total_task }) => (
-      <span>{(parseInt(answered_task) / parseInt(total_task)) * 100}%</span>
+      <span>
+        {Math.round((parseInt(answered_task) / parseInt(total_task)) * 100)}%
+      </span>
     ),
     searchable: false,
   },

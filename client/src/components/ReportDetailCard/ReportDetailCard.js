@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { Button, Card, Typography } from 'antd';
 import Loader from '../Loader';
+import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './ReportDetailCard.module.css';
 
 const style = {
@@ -46,10 +47,13 @@ class ReportDetailCard extends Component {
           Assigned To: {data.first_name} {data.last_name}
         </Typography>
         <Typography>Report Date:</Typography>
-        <Typography>{data.time_report}</Typography>
+        <Typography>{getLocalTime(data.time_report).fullDate}</Typography>
         <Typography>
           Progress:{' '}
-          {(parseInt(data.answered_task) / parseInt(data.total_task)) * 100}%
+          {Math.round(
+            (parseInt(data.answered_task) / parseInt(data.total_task)) * 100
+          )}
+          %
         </Typography>
         <div className={styles.BtnsContainer}>
           <Button
