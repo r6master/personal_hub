@@ -120,9 +120,8 @@ class GroupStatus extends Component {
   }
 }
 
-function mapStateToProps({ current_user, company_group, group_level }) {
+function mapStateToProps({ company_group, group_level }) {
   return {
-    current_user,
     group_level,
     is_fetching: company_group.is_fetching,
   };

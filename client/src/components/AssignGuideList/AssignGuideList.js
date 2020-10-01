@@ -33,13 +33,9 @@ class AssignGuideList extends Component {
   }
 }
 
-const mapStateToProps = ({ assignable_guides }) => {
-  return { assignable_guides };
-};
-
 export default withAuth(
   withAdmin(
-    connect(mapStateToProps, {
+    connect(null, {
       resetAssignableGuideList,
       resetAssignedGuideUsersData,
     })(AssignGuideList)

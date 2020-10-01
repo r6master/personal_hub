@@ -134,15 +134,9 @@ class OpenedMenu extends Component {
   }
 }
 
-function mapStateToProps({
-  current_user,
-  notifications,
-  opened_menu,
-  selected_module,
-}) {
+function mapStateToProps({ current_user, opened_menu, selected_module }) {
   return {
     current_user,
-    notifications,
     opened_menu,
     selected_module,
   };
