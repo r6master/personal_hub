@@ -23,6 +23,7 @@ class ModuleList extends Component {
     super(props);
     this.state = {
       isChanged: false,
+      isMounted: false,
       loading: false,
     };
     this.handleSave = this.handleSave.bind(this);
@@ -30,11 +31,19 @@ class ModuleList extends Component {
 
   componentDidMount() {
     this.props.fetchModules();
+    this.setState({ isMounted: true });
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps, prevState) {
     if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.setState({ isChanged: false });
+      this.props.fetchCompanyModules(this.props.filtered_company_id);
+    }
+    if (
+      this.props.filtered_company_id &&
+      !prevState.isMounted &&
+      this.state.isMounted
+    ) {
       this.props.fetchCompanyModules(this.props.filtered_company_id);
     }
   }
