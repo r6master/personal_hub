@@ -28,6 +28,25 @@ import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './PermissionList.module.css';
 
+const addModalOkButtonProps = { icon: 'plus' };
+const addModalCancelButtonProps = { icon: 'close' };
+const deleteOkButtonProps = { icon: 'delete', type: 'danger' };
+const deleteCancelButtonProps = { icon: 'close' };
+const tableStyle = { boxShadow: 'none' };
+const tableLocalization = {
+  body: {
+    emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />,
+  },
+  header: { actions: '' },
+};
+const tableOptions = {
+  draggable: false,
+  headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+  paging: false,
+  search: false,
+  showTitle: false,
+};
+
 class PermissionList extends Component {
   constructor(props) {
     super(props);
@@ -215,8 +234,23 @@ class PermissionList extends Component {
     ];
     return (
       <MaterialTable
-        actions={this.renderActions()}
-        columns={columns}
+        actions={this.props.permissions.data.length > 0 && this.renderActions()}
+        columns={
+          this.props.permissions.data.length > 0
+            ? columns
+            : [
+                {
+                  title: '',
+                  cellStyle: { textAlign: 'center' },
+                  render: () => (
+                    <span>
+                      There are no selected modules for this company. Please
+                      contact the system administrator
+                    </span>
+                  ),
+                },
+              ]
+        }
         data={
           is_system_admin
             ? data.filter(
@@ -226,23 +260,25 @@ class PermissionList extends Component {
             : data
         }
         isLoading={is_fetching || this.props.permissions.is_fetching}
-        localization={{
-          body: {
-            emptyDataSourceMessage: (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-            ),
-          },
-          header: { actions: '' },
-        }}
-        options={{
-          draggable: false,
-          headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-          paging: false,
-          search: false,
-          showTitle: false,
-        }}
-        style={{ boxShadow: 'none' }}
+        localization={tableLocalization}
+        options={tableOptions}
+        style={tableStyle}
       />
+    );
+  }
+
+  renderSaveButton() {
+    return (
+      <Button
+        className={styles.SaveBtn}
+        disabled={!this.state['isChanged' || 'isSaving']}
+        icon='save'
+        loading={this.state.isSaving}
+        type='primary'
+        onClick={this.handlePermissionSave}
+      >
+        Save
+      </Button>
     );
   }
 
@@ -251,22 +287,13 @@ class PermissionList extends Component {
       <div className={styles.Container}>
         <CompanyFilter />
         {this.renderPermissionTable()}
-        <Button
-          className={styles.SaveBtn}
-          disabled={!this.state['isChanged' || 'isSaving']}
-          icon='save'
-          loading={this.state.isSaving}
-          type='primary'
-          onClick={this.handlePermissionSave}
-        >
-          Save
-        </Button>
+        {this.props.permissions.data.length > 0 && this.renderSaveButton()}
         <Modal
           destroyOnClose
           title='Add Role'
           visible={this.state.isAddModalVisible}
-          okButtonProps={{ icon: 'plus' }}
-          cancelButtonProps={{ icon: 'close' }}
+          okButtonProps={addModalOkButtonProps}
+          cancelButtonProps={addModalCancelButtonProps}
           okText='Add'
           cancelText='Close'
           onCancel={this.handleAddModalClose}
@@ -290,8 +317,8 @@ class PermissionList extends Component {
           okText='Yes'
           onCancel={this.handleDeleteModalClose}
           onOk={this.handleModalOk}
-          okButtonProps={{ icon: 'delete', type: 'danger' }}
-          cancelButtonProps={{ icon: 'close' }}
+          okButtonProps={deleteOkButtonProps}
+          cancelButtonProps={deleteCancelButtonProps}
           visible={this.state.isDeleteModalVisible}
         >
           <p>The following role will be deleted:</p>

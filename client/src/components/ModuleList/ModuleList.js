@@ -7,6 +7,7 @@ import {
   changeCompanyModules,
   fetchCompanyModules,
   fetchModules,
+  resetCompanyModules,
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
@@ -36,6 +37,10 @@ class ModuleList extends Component {
       this.setState({ isChanged: false });
       this.props.fetchCompanyModules(this.props.filtered_company_id);
     }
+  }
+
+  componentWillUnmount() {
+    this.props.resetCompanyModules();
   }
 
   async handleSave() {
@@ -125,5 +130,6 @@ export default withAdmin(
     changeCompanyModules,
     fetchCompanyModules,
     fetchModules,
+    resetCompanyModules,
   })(ModuleList)
 );
