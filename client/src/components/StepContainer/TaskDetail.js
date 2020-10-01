@@ -215,21 +215,21 @@ class TaskDetail extends Component {
                 this.props.stepSequence
               )
             }
-            onServerAttach={(file) =>
+            onServerAttach={file =>
               this.props.addTaskAttachFromServer(
                 file,
                 this.props.taskSequence,
                 this.props.stepSequence
               )
             }
-            onGuideAttach={(guide) =>
+            onGuideAttach={guide =>
               this.props.addGuideToTask(
                 guide,
                 this.props.taskSequence,
                 this.props.stepSequence
               )
             }
-            onRemove={(file) =>
+            onRemove={file =>
               this.props.deleteTaskAttach(
                 file.uid,
                 this.props.taskSequence,
@@ -273,7 +273,7 @@ class TaskDetail extends Component {
         description: 'Add Task',
         disabled: false,
         url: '/icon/plus.png',
-        onClick: async (e) => {
+        onClick: async e => {
           e.stopPropagation();
           await this.props.addTask(
             this.props.stepSequence,
@@ -296,7 +296,7 @@ class TaskDetail extends Component {
         description: 'Remove Task',
         disabled: false,
         url: '/icon/minus.png',
-        onClick: async (e) => {
+        onClick: async e => {
           e.stopPropagation();
           await this.props.deleteTask(
             this.props.stepSequence,
@@ -310,7 +310,7 @@ class TaskDetail extends Component {
         description: 'Mandatory Task',
         disabled: this.props.isMandatory,
         url: '/icon/flag.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.changeTaskInput(
             'is_mandatory',
@@ -324,7 +324,7 @@ class TaskDetail extends Component {
         description: 'Add Attachment',
         disabled: this.props.hasAttachments || this.props.attaches.length > 0,
         url: '/icon/paper-clip.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.changeTaskInput(
             'has_attachments',
@@ -338,7 +338,7 @@ class TaskDetail extends Component {
         description: 'Add Radio',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/radio.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.addAction(
             this.props.stepSequence,
@@ -357,7 +357,7 @@ class TaskDetail extends Component {
         description: 'Add Checkbox',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/checkbox.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.addAction(
             this.props.stepSequence,
@@ -376,7 +376,7 @@ class TaskDetail extends Component {
         description: 'Add Text',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/text.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.addAction(
             this.props.stepSequence,
@@ -395,7 +395,7 @@ class TaskDetail extends Component {
         description: 'Add Number',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/number.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.addAction(
             this.props.stepSequence,
@@ -414,7 +414,7 @@ class TaskDetail extends Component {
         description: 'Add Photo',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/photo.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.addAction(
             this.props.stepSequence,
@@ -433,7 +433,7 @@ class TaskDetail extends Component {
         description: 'Add Video',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/video.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.addAction(
             this.props.stepSequence,
@@ -452,7 +452,7 @@ class TaskDetail extends Component {
         description: 'Add Barcode',
         disabled: this.props.taskType !== 'NONE',
         url: '/icon/barcode.png',
-        onClick: (e) => {
+        onClick: e => {
           e.stopPropagation();
           this.props.addAction(
             this.props.stepSequence,
