@@ -85,32 +85,31 @@ class App extends Component {
                 <Route
                   exact
                   path='/company/domain'
-                  render={(props) => <DomainList {...props} />}
+                  render={props => <DomainList {...props} />}
                 />
                 <Route
                   exact
                   path='/company/list'
-                  render={(props) => <CompanyList {...props} />}
+                  render={props => <CompanyList {...props} />}
                 />
                 <Route
                   exact
                   path='/company/module'
-                  render={(props) => <ModuleList {...props} />}
+                  render={props => <ModuleList {...props} />}
                 />
                 <Route
                   exact
                   path='/company/permission'
-                  render={(props) => <PermissionList {...props} />}
+                  render={props => <PermissionList {...props} />}
                 />
                 <Route
                   exact
                   path='/discourse/sso'
-                  render={(props) => <DiscourseSSO {...props} />}
+                  render={props => <DiscourseSSO {...props} />}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/guide/assign'
-                  render={(props) => <AssignGuideList {...props} />}
+                  component={AssignGuideList}
                 />
                 <PrivateRouteWithModule
                   path='/guide/create'
@@ -120,10 +119,9 @@ class App extends Component {
                   path='/guide/list'
                   component={GuideList}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/guide/my'
-                  render={(props) => <MyJobList {...props} />}
+                  component={MyJobList}
                 />
                 <PrivateRouteWithModule
                   path='/guide/view/:id'
@@ -132,27 +130,27 @@ class App extends Component {
                 <Route
                   exact
                   path='/group/info'
-                  render={(props) => <GroupInfo {...props} />}
+                  render={props => <GroupInfo {...props} />}
                 />
                 <Route
                   exact
                   path='/group/list'
-                  render={(props) => <GroupList {...props} />}
+                  render={props => <GroupList {...props} />}
                 />
                 <Route
                   exact
                   path='/group/status'
-                  render={(props) => <GroupStatus {...props} />}
+                  render={props => <GroupStatus {...props} />}
                 />
                 <Route
                   exact
                   path='/profile/info'
-                  render={(props) => <Profile {...props} />}
+                  render={props => <Profile {...props} />}
                 />
                 <Route
                   exact
                   path='/profile/security'
-                  render={(props) => <ProfileSecurity {...props} />}
+                  render={props => <ProfileSecurity {...props} />}
                 />
                 <PrivateRouteWithModule
                   path='/report/list'
@@ -169,27 +167,27 @@ class App extends Component {
                 <Route
                   exact
                   path='/no_auth_email'
-                  render={(props) => <NoAuthEmail {...props} />}
+                  render={props => <NoAuthEmail {...props} />}
                 />
                 <Route
                   exact
                   path='/user/assign'
-                  render={(props) => <UserAssign {...props} />}
+                  render={props => <UserAssign {...props} />}
                 />
                 <Route
                   exact
                   path='/user/list'
-                  render={(props) => <UserList {...props} />}
+                  render={props => <UserList {...props} />}
                 />
                 <Route
                   exact
                   path='/user/:id'
-                  render={(props) => <UserDetail {...props} />}
+                  render={props => <UserDetail {...props} />}
                 />
                 <Route
                   exact
                   path='*'
-                  render={(props) => (
+                  render={props => (
                     <Result
                       {...props}
                       status='error'

@@ -1,20 +1,42 @@
 import React from 'react';
-import { Col, Row } from 'antd';
+import { connect } from 'react-redux';
+import { Col, Row, Result } from 'antd';
 import MyJobTable from '../MyJobTable/MyJobTable';
 import MyJobDetailCard from '../MyJobDetailCard/MyJobDetailCard';
 import styles from './MyJobList.module.css';
 
-const MyJobList = () => (
-  <Row className={styles.Row} gutter={14}>
-    <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
-      <div className={styles.TableContainer}>
-        <MyJobTable />
-      </div>
-    </Col>
-    <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
-      <MyJobDetailCard />
-    </Col>
-  </Row>
-);
+const MyJobList = ({ current_user }) => {
+  if (
+    !current_user.data.is_system_admin &&
+    !current_user.data.permissions.includes(6)
+  ) {
+    return (
+      <Result
+        status='warning'
+        title='Access Denied'
+        subTitle='You do not have permission to view the job list'
+      />
+    );
+  }
 
-export default MyJobList;
+  return (
+    <Row className={styles.Row} gutter={14}>
+      <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
+        <div className={styles.TableContainer}>
+          <MyJobTable />
+        </div>
+      </Col>
+      <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
+        <MyJobDetailCard />
+      </Col>
+    </Row>
+  );
+};
+
+function mapStateToProps({ current_user }) {
+  return {
+    current_user,
+  };
+}
+
+export default connect(mapStateToProps)(MyJobList);

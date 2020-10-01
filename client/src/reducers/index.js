@@ -29,7 +29,7 @@ import resourcesReducer from './resources_reducer';
 import resourceReducer from './resource_reducer';
 import resourceGroupReducer from './resource_group_reducer';
 import rolePermissionsReducer from './role_permissions_reducer';
-import selectedModuleReducer from './selected_menu_reducer';
+import selectedModuleReducer from './selected_module_reducer';
 import selectedStepReducer from './selected_step_reducer';
 import selectedTaskReducer from './selected_task_reducer';
 import selectedToolbarReducer from './selected_toolbar_reducer';

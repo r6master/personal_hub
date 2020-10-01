@@ -161,7 +161,7 @@ export const resetUsersList = () => ({
 
 export const selectModule = (pathname, user_id) => {
   let menu = pathname.split('/')[1];
-
+  if (pathname === '/guide/my' || pathname === '/guide/assign') menu = 'report';
   if (menu === 'no_auth_email') menu = '';
 
   const storedData =

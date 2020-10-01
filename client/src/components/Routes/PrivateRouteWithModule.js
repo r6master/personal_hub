@@ -27,11 +27,7 @@ class PrivateRouteWithModule extends Component {
     }
 
     return (
-      <Route
-        exact
-        path={path}
-        render={routeProps => <Component {...routeProps} />}
-      />
+      <Route exact path={path} render={props => <Component {...props} />} />
     );
   }
 }
