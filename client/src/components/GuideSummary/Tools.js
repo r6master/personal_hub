@@ -1,7 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Card, Form, Icon, Input, Select } from 'antd';
-import { changeToolsInput, deleteTools, fetchTools, selectTools } from '../../actions';
+import {
+  changeToolsInput,
+  deleteTools,
+  fetchTools,
+  selectTools,
+} from '../../actions';
 import ToolImage from '../ToolImage';
 import styles from './GuideSummary.module.css';
 
@@ -28,7 +33,7 @@ class Tools extends Component {
       id: value,
       title: option.key,
       type: option.props.tooltype,
-      url: option.props.url
+      url: option.props.url,
     });
   }
 
@@ -37,7 +42,7 @@ class Tools extends Component {
       id: null,
       title: '',
       type: 'etc',
-      url: 'image/etc/etc.png'
+      url: 'image/etc/etc.png',
     });
   }
 
@@ -45,12 +50,7 @@ class Tools extends Component {
     return this.props.tools.data.map(({ id, title, tools, url }) => (
       <OptGroup key={id} label={title}>
         {tools.map(({ id, title, type }) => (
-          <Option
-            key={title}
-            tooltype={type}
-            url={url}
-            value={id}
-          >
+          <Option key={title} tooltype={type} url={url} value={id}>
             {title}
           </Option>
         ))}
@@ -66,11 +66,14 @@ class Tools extends Component {
           <ToolImage url={url} tools={tools.length} />
           <Input
             className={styles.SelectedToolsInput}
-            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+            disabled={
+              this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+            }
             onChange={e => this.props.changeToolsInput(index, e.target.value)}
             value={title}
           />
-          {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
+          {(this.props.guide_mode === 'CREATE' ||
+            (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
             <Button
               ghost
               className={styles.CustomToolRemoveBtn}
@@ -88,13 +91,23 @@ class Tools extends Component {
 
   render() {
     return (
-      <Card className={styles.ToolsCard} size='small' title={<div><Icon type='tool' /> Tools</div>}>
+      <Card
+        className={styles.ToolsCard}
+        size='small'
+        title={
+          <div>
+            <Icon type='tool' /> Tools
+          </div>
+        }
+      >
         <Form.Item>
           <div className={styles.ToolInputContainer}>
             <Select
               showSearch
               className={styles.Input}
-              disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+              disabled={
+                this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+              }
               filterOption={this.handleSelectFilter}
               notFoundContent={null}
               placeholder='Search for a tool'
@@ -103,7 +116,9 @@ class Tools extends Component {
             >
               {this.renderTools()}
             </Select>
-            {(this.props.guide_mode === 'CREATE' || (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
+            {(this.props.guide_mode === 'CREATE' ||
+              (this.props.guide_mode === 'VIEW' &&
+                this.props.is_modifying)) && (
               <Button
                 ghost
                 className={styles.AddToolsBtn}
@@ -116,7 +131,8 @@ class Tools extends Component {
             )}
           </div>
           <div className={styles.SelectedToolsContainer}>
-            {this.props.guide_tools && this.renderGuideTools(this.props.guide_tools)}
+            {this.props.guide_tools &&
+              this.renderGuideTools(this.props.guide_tools)}
           </div>
         </Form.Item>
       </Card>
@@ -129,8 +145,13 @@ function mapStateToProps({ guide, guide_mode, is_modifying, tools }) {
     guide_mode,
     is_modifying,
     tools,
-    guide_tools: guide.data.tools
+    guide_tools: guide.data.tools,
   };
 }
 
-export default connect(mapStateToProps, { changeToolsInput, deleteTools, fetchTools, selectTools })(Tools);
+export default connect(mapStateToProps, {
+  changeToolsInput,
+  deleteTools,
+  fetchTools,
+  selectTools,
+})(Tools);

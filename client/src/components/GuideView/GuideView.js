@@ -45,13 +45,24 @@ class GuideView extends Component {
   async componentDidMount() {
     this.props.setGuideMode('VIEW');
     this.setState({ isFetching: true });
-    const currentGuide = await this.props.fetchGuideData(
-      this.props.match.params.id
-    );
-    await this.props.fetchGuideGroup(this.props.match.params.id);
-    if (currentGuide.payload.id)
+    let currentGuide;
+    if (this.props.isReport) {
+      currentGuide = await this.props.fetchGuideData(
+        this.props.match.params.guide_id,
+        this.props.match.params.id
+      );
+    } else {
+      currentGuide = await this.props.fetchGuideData(
+        this.props.match.params.id
+      );
+      await this.props.fetchGuideGroup(this.props.match.params.id);
+    }
+
+    if (currentGuide.payload.id) {
       this.setState({ guideNotFound: false, isFetching: false });
-    else this.setState({ guideNotFound: true, isFetching: false });
+    } else {
+      this.setState({ guideNotFound: true, isFetching: false });
+    }
   }
 
   componentWillUnmount() {
@@ -302,7 +313,9 @@ class GuideView extends Component {
         <Result
           status='error'
           title='Access Denied'
-          subTitle='You do not have access to this guide. Please go back to the list'
+          subTitle={`You do not have access to this ${
+            this.props.isReport ? 'report' : 'guide'
+          }. Please go back to the list`}
           extra={
             <Button
               type='primary'

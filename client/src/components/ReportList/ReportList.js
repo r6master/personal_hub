@@ -81,7 +81,6 @@ class ReportList extends Component {
   constructor(props) {
     super(props);
     this.handleRowClick = this.handleRowClick.bind(this);
-    this.handleViewClick = this.handleViewClick.bind(this);
   }
 
   componentDidMount() {
@@ -97,10 +96,6 @@ class ReportList extends Component {
 
   handleRowClick({ report_id }) {
     this.props.fetchReportData(report_id);
-  }
-
-  handleViewClick() {
-    this.props.history.push(`/report/view/${this.props.guide.data.id}`);
   }
 
   render() {

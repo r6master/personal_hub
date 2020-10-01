@@ -27,8 +27,108 @@ module.exports = app => {
 
   app.get('/api/report', AUTHENTICATE, async (req, res) => {
     try {
-      const data = await query.get_report_detail(req.query.id);
-      return res.status(200).send(data.rows[0]);
+      const report_detail = await query.get_report_detail(req.query.id);
+      const { guide_id } = report_detail.rows[0];
+      const guide_detail = await query.get_guide_detail(guide_id, req.user.id);
+      const guide_attaches = await query.get_guide_attach(guide_id);
+      const warning = await query.get_warning(guide_id);
+      const warning_attaches = await query.get_warning_attach(guide_id);
+      const tools = await query.get_guide_tool(guide_id);
+      const steps_and_tasks = await query.get_steps_and_tasks(guide_id);
+
+      const merged_steps = steps_and_tasks.rows.reduce((acc, curr) => {
+        const duplicate = acc.find(({ id }) => id === curr.step_id);
+        if (duplicate) {
+          duplicate.tasks.push({
+            description: curr.task_description,
+            id: curr.task_id,
+            is_mandatory: curr.is_mandatory,
+            sequence: curr.task_sequence,
+            title: curr.task_title,
+            type: curr.task_type,
+          });
+          return acc;
+        } else {
+          return acc.concat({
+            description: curr.step_description,
+            expected_time: curr.expected_time,
+            id: curr.step_id,
+            sequence: curr.step_sequence,
+            title: curr.step_title,
+            tasks: curr.task_sequence
+              ? [
+                  {
+                    description: curr.task_description,
+                    id: curr.task_id,
+                    is_mandatory: curr.is_mandatory,
+                    sequence: curr.task_sequence,
+                    title: curr.task_title,
+                    type: curr.task_type || 'NONE',
+                  },
+                ]
+              : [],
+          });
+        }
+      }, []);
+
+      const data = {
+        ...guide_detail.rows[0],
+        ...report_detail.rows[0],
+        attaches: guide_attaches.rows.map(attach => ({
+          ...attach,
+          uid: attach.resource_id,
+        })),
+        steps: await Promise.all(
+          merged_steps.map(async step => {
+            const step_attaches = await query.get_step_attach(step.id);
+            return {
+              ...step,
+              attaches: step_attaches.rows.map(attach => ({
+                ...attach,
+                type: attach.type,
+                uid: attach.resource_id || attach.guide_id,
+                url: attach.guide_id ? '/icon/model.png' : attach.url,
+              })),
+              tasks: await Promise.all(
+                step.tasks.map(async task => {
+                  const task_actions = await query.get_task_action_for_report(
+                    req.query.id
+                  );
+                  const task_attaches = await query.get_task_attach(task.id);
+                  return {
+                    ...task,
+                    actions: task_actions.rows,
+                    attaches: task_attaches.rows.map(attach => ({
+                      ...attach,
+                      type: attach.type,
+                      uid: attach.resource_id || attach.guide_id,
+                      url: attach.guide_id ? '/icon/model.png' : attach.url,
+                    })),
+                  };
+                })
+              ),
+            };
+          })
+        ),
+        tools: tools.rows.map(
+          ({ tool_id, guide_id, title, tool_type, url }) => ({
+            guide_id,
+            title,
+            id: tool_id,
+            type: tool_type ? tool_type : 'Etc',
+            url: tool_id ? url : 'image/etc/etc.png',
+          })
+        ),
+        warning: {
+          ...warning.rows[0],
+          attaches: warning_attaches.rows.map(attach => ({
+            ...attach,
+            uid: attach.resource_id,
+          })),
+        },
+      };
+
+      return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);
     }

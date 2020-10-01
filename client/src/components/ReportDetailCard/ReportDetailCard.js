@@ -28,7 +28,9 @@ class ReportDetailCard extends Component {
   }
 
   handleViewClick() {
-    this.props.history.push(`/report/view/${this.props.report.data.guide_id}`);
+    this.props.history.push(
+      `/report/view/id=${this.props.report.data.report_id}&guide_id=${this.props.report.data.guide_id}`
+    );
   }
 
   renderLoading() {
@@ -46,8 +48,9 @@ class ReportDetailCard extends Component {
         <Typography>
           Assigned To: {data.first_name} {data.last_name}
         </Typography>
-        <Typography>Report Date:</Typography>
-        <Typography>{getLocalTime(data.time_report).fullDate}</Typography>
+        <Typography>
+          Report Date: {getLocalTime(data.time_report).fullDate}
+        </Typography>
         <Typography>
           Progress:{' '}
           {Math.round(

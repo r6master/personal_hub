@@ -3,7 +3,12 @@ import { connect } from 'react-redux';
 import { Card, Form, Input, Icon, Row } from 'antd';
 import FileUploader from '../FileUploader';
 import Attach from '../Attach';
-import { addGuideAttach, addGuideAttachFromServer, changeGuideInput, deleteGuideAttach } from '../../actions';
+import {
+  addGuideAttach,
+  addGuideAttachFromServer,
+  changeGuideInput,
+  deleteGuideAttach,
+} from '../../actions';
 import styles from './GuideSummary.module.css';
 
 const { TextArea } = Input;
@@ -59,7 +64,7 @@ class Summary extends Component {
         <Form.Item className={styles.FormItem} label='Estimated Time'>
           {time || 0} min
         </Form.Item>
-      )
+      );
     }
 
     if (this.props.guide_mode === 'VIEW' && time > 0) {
@@ -75,11 +80,21 @@ class Summary extends Component {
 
   render() {
     return (
-      <Card className={styles.SummaryCard} size='small' title={<div><Icon type='project' /> Summary</div>}>
+      <Card
+        className={styles.SummaryCard}
+        size='small'
+        title={
+          <div>
+            <Icon type='project' /> Summary
+          </div>
+        }
+      >
         <Form.Item label='Title' required>
           <Input
             className={styles.Input}
-            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+            disabled={
+              this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+            }
             name='title'
             onChange={this.handleGuideInputChange}
             value={this.props.title}
@@ -89,7 +104,9 @@ class Summary extends Component {
           <TextArea
             autoSize
             className={styles.Input}
-            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+            disabled={
+              this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+            }
             name='description'
             onChange={this.handleGuideInputChange}
             value={this.props.description}
@@ -104,7 +121,10 @@ class Summary extends Component {
             onRemove={this.handleAttachRemove}
           />
           <Row className={styles.AttachRow} type='flex'>
-            {this.renderAttaches(this.props.attaches, this.props.deleteGuideAttach)}
+            {this.renderAttaches(
+              this.props.attaches,
+              this.props.deleteGuideAttach
+            )}
           </Row>
         </Form.Item>
       </Card>
@@ -118,9 +138,17 @@ function mapStateToProps({ guide, guide_mode, is_modifying }) {
     is_modifying,
     attaches: guide.data.attaches,
     description: guide.data.description,
-    guide_time: guide.data.steps.reduce((acc, curr) => acc + curr.expected_time, 0),
-    title: guide.data.title
+    guide_time: guide.data.steps.reduce(
+      (acc, curr) => acc + curr.expected_time,
+      0
+    ),
+    title: guide.data.title,
   };
 }
 
-export default connect(mapStateToProps, { addGuideAttach, addGuideAttachFromServer, changeGuideInput, deleteGuideAttach })(Summary);
+export default connect(mapStateToProps, {
+  addGuideAttach,
+  addGuideAttachFromServer,
+  changeGuideInput,
+  deleteGuideAttach,
+})(Summary);

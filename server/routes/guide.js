@@ -3,7 +3,7 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_attach = require('../utils/create_attach');
 
-module.exports = (app) => {
+module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { company_id, id, is_system_admin } = req.user;
     const { page, limit } = req.query;
@@ -90,29 +90,31 @@ module.exports = (app) => {
 
       const data = {
         ...guide_detail.rows[0],
-        attaches: guide_attaches.rows.map((attach) => ({
+        attaches: guide_attaches.rows.map(attach => ({
           ...attach,
           uid: attach.resource_id,
         })),
         steps: await Promise.all(
-          merged_steps.map(async (step) => {
+          merged_steps.map(async step => {
             const step_attaches = await query.get_step_attach(step.id);
             return {
               ...step,
-              attaches: step_attaches.rows.map((attach) => ({
+              attaches: step_attaches.rows.map(attach => ({
                 ...attach,
                 type: attach.type,
                 uid: attach.resource_id || attach.guide_id,
                 url: attach.guide_id ? '/icon/model.png' : attach.url,
               })),
               tasks: await Promise.all(
-                step.tasks.map(async (task) => {
-                  const task_actions = await query.get_task_action(task.id);
+                step.tasks.map(async task => {
+                  const task_actions = await query.get_task_action_for_checklist(
+                    task.id
+                  );
                   const task_attaches = await query.get_task_attach(task.id);
                   return {
                     ...task,
                     actions: task_actions.rows,
-                    attaches: task_attaches.rows.map((attach) => ({
+                    attaches: task_attaches.rows.map(attach => ({
                       ...attach,
                       type: attach.type,
                       uid: attach.resource_id || attach.guide_id,
@@ -135,7 +137,7 @@ module.exports = (app) => {
         ),
         warning: {
           ...warning.rows[0],
-          attaches: warning_attaches.rows.map((attach) => ({
+          attaches: warning_attaches.rows.map(attach => ({
             ...attach,
             uid: attach.resource_id,
           })),

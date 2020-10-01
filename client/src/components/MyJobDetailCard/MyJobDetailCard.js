@@ -158,7 +158,7 @@ class MyJobDetailCard extends Component {
           <MenuItem
             onClick={() => {
               this.props.history.push(
-                `/report/view/${this.props.my_job.data.guide_id}`
+                `/report/view/id=${this.props.my_job.data.report_id}&guide_id=${this.props.my_job.data.guide_id}`
               );
               this.handleMenuClose();
             }}

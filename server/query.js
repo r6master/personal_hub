@@ -881,7 +881,7 @@ const query = {
   `,
       [task_id]
     ),
-  get_task_action: task_id =>
+  get_task_action_for_report: report_id =>
     pool.query(
       `
     SELECT 
@@ -890,6 +890,17 @@ const query = {
     FROM task_action AS TA
     LEFT OUTER JOIN report_result AS RR
       ON RR.action_id = TA.id
+    WHERE RR.report_id = $1
+    ORDER BY sequence
+  `,
+      [report_id]
+    ),
+  get_task_action_for_checklist: task_id =>
+    pool.query(
+      `
+    SELECT 
+      TA.id, TA.task_id, TA.title, TA.description, TA.sequence
+    FROM task_action AS TA
     WHERE TA.task_id = $1
     ORDER BY sequence
   `,
@@ -1576,7 +1587,7 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, max(US.first_name) AS first_name, max(US.last_name) AS last_name, count(RP.id)::INTEGER AS count_report
+      GD.id AS id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, max(US.first_name) AS first_name, max(US.last_name) AS last_name, count(RP.id)::INTEGER AS count_report, max(RP.id) AS report_id
       FROM guide_assign AS GA
       JOIN users AS US
       ON GA.creator_id = US.id
@@ -1607,7 +1618,7 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
+      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report, max(RP.id) AS report_id
       FROM guide_assign AS GA
       JOIN guide AS GD
       ON GA.guide_id = GD.id

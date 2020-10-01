@@ -3,7 +3,12 @@ import { connect } from 'react-redux';
 import { Card, Form, Icon, Input, Row } from 'antd';
 import FileUploader from '../FileUploader';
 import Attach from '../Attach';
-import { addWarningAttach, addWarningAttachFromServer, changeWarningInput, deleteWarningAttach } from '../../actions';
+import {
+  addWarningAttach,
+  addWarningAttachFromServer,
+  changeWarningInput,
+  deleteWarningAttach,
+} from '../../actions';
 import styles from './GuideSummary.module.css';
 
 const { TextArea } = Input;
@@ -55,12 +60,22 @@ class Warning extends Component {
 
   render() {
     return (
-      <Card className={styles.WarningCard} size='small' title={<div><Icon className={styles.WarningIcon} type='warning' /> Warning</div>}>
+      <Card
+        className={styles.WarningCard}
+        size='small'
+        title={
+          <div>
+            <Icon className={styles.WarningIcon} type='warning' /> Warning
+          </div>
+        }
+      >
         <Form.Item label='Description'>
           <TextArea
             autoSize
             className={styles.Input}
-            disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
+            disabled={
+              this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+            }
             name='description'
             onChange={this.handleWarningInputChange}
             value={this.props.warning && this.props.warning.description}
@@ -74,7 +89,10 @@ class Warning extends Component {
             onRemove={this.handleAttachRemove}
           />
           <Row className={styles.AttachRow} type='flex'>
-            {this.renderAttaches(this.props.warning.attaches, this.props.deleteWarningAttach)}
+            {this.renderAttaches(
+              this.props.warning.attaches,
+              this.props.deleteWarningAttach
+            )}
           </Row>
         </Form.Item>
       </Card>
@@ -86,8 +104,13 @@ function mapStateToProps({ guide, guide_mode, is_modifying }) {
   return {
     guide_mode,
     is_modifying,
-    warning: guide.data.warning
+    warning: guide.data.warning,
   };
 }
 
-export default connect(mapStateToProps, { addWarningAttach, addWarningAttachFromServer, changeWarningInput, deleteWarningAttach })(Warning);
+export default connect(mapStateToProps, {
+  addWarningAttach,
+  addWarningAttachFromServer,
+  changeWarningInput,
+  deleteWarningAttach,
+})(Warning);

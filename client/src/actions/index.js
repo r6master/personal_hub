@@ -329,10 +329,21 @@ export const searchGuide = search => async dispatch => {
   }
 };
 
-export const fetchGuideData = id => async dispatch => {
+export const fetchGuideData = (guide_id, report_id) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_DATA_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/guide?id=${id}`, authorizeRequest());
+    let request;
+    if (report_id) {
+      request = await axios.get(
+        `/api/report?id=${report_id}&guide_id=${guide_id}`,
+        authorizeRequest()
+      );
+    } else {
+      request = await axios.get(
+        `/api/guide?id=${guide_id}`,
+        authorizeRequest()
+      );
+    }
     return dispatch({
       type: types.FETCH_GUIDE_DATA_SUCCESS,
       payload: request.data,

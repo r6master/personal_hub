@@ -157,7 +157,7 @@ class App extends Component {
                   component={ReportList}
                 />
                 <PrivateRouteWithModule
-                  path='/report/view/:id'
+                  path='/report/view/id=:id&guide_id=:guide_id'
                   component={ReportView}
                 />
                 <PrivateRouteWithModule
