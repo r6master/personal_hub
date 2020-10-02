@@ -52,7 +52,7 @@ class AssignGuideUserModal extends Component {
 
     try {
       const formData = {
-        guide_id: this.props.assignable_guide.data.guide_id,
+        guide_id: this.props.assignable_guide.data.id,
         email: this.state.email,
         is_multiple_report: this.state.isMultipleReport,
         creator_id: this.props.current_user.data.id,
