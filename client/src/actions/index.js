@@ -711,7 +711,10 @@ export const fetchReportData = id => async dispatch => {
   dispatch({ type: types.FETCH_REPORT_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/report?id=${id}`, authorizeRequest());
-    dispatch({ type: types.FETCH_REPORT_DATA_SUCCESS, payload: request.data });
+    dispatch({
+      type: types.FETCH_REPORT_DATA_SUCCESS,
+      payload: request.data.report,
+    });
   } catch (err) {
     dispatch({ type: types.FETCH_REPORT_DATA_FAIL, payload: err });
   }

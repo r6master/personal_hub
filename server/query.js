@@ -881,7 +881,7 @@ const query = {
   `,
       [task_id]
     ),
-  get_task_action_for_report: task_id =>
+  get_task_action_for_report: (task_id, report_id) =>
     pool.query(
       `
     SELECT 
@@ -889,11 +889,11 @@ const query = {
       RR.result, RR.report_id
     FROM task_action AS TA
     LEFT OUTER JOIN report_result AS RR
-      ON RR.action_id = TA.id
+      ON RR.action_id = TA.id AND RR.report_id = $2
     WHERE TA.task_id = $1
     ORDER BY sequence
   `,
-      [task_id]
+      [task_id, report_id]
     ),
   get_task_action_for_checklist: task_id =>
     pool.query(
@@ -1661,7 +1661,7 @@ const query = {
     ),
   get_report_time_finished: (user_id, guide_id) =>
     pool.query(
-      'SELECT time_finish FROM report WHERE creator_id = $1 AND guide_id = $2',
+      'SELECT id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2',
       [user_id, guide_id]
     ),
   find_user_from_guide_assign: (guide_id, user_id) =>

@@ -23,6 +23,7 @@ class MyJobDetailCard extends Component {
     super(props);
     this.state = {
       anchorEl: null,
+      selectedReportId: null,
       selectedRow: null,
     };
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
@@ -37,8 +38,11 @@ class MyJobDetailCard extends Component {
     }
   }
 
-  handleMenuOpen(e) {
-    this.setState({ anchorEl: e.currentTarget });
+  handleMenuOpen(e, data) {
+    this.setState({
+      anchorEl: e.currentTarget,
+      selectedReportId: data.report_id,
+    });
   }
 
   handleMenuClose() {
@@ -111,7 +115,7 @@ class MyJobDetailCard extends Component {
                   icon: 'more_vert',
                   iconProps: { color: 'action' },
                   tooltip: 'More',
-                  onClick: e => this.handleMenuOpen(e),
+                  onClick: (e, data) => this.handleMenuOpen(e, data),
                 };
               }
             },
@@ -158,7 +162,7 @@ class MyJobDetailCard extends Component {
           <MenuItem
             onClick={() => {
               this.props.history.push(
-                `/report/view/id=${this.props.my_job.data.report_id}&guide_id=${this.props.my_job.data.guide_id}`
+                `/report/view/id=${this.state.selectedReportId}&guide_id=${this.props.my_job.data.guide_id}`
               );
               this.handleMenuClose();
             }}

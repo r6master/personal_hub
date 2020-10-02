@@ -185,7 +185,7 @@ class TaskDetail extends Component {
         <Checkbox
           disabled
           checked={result === 'true'}
-          value={result ? result : ''}
+          value={result || ''}
           className={styles.ActionCheckbox}
         />
         <ActionItem

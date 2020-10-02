@@ -88,7 +88,8 @@ module.exports = app => {
               tasks: await Promise.all(
                 step.tasks.map(async task => {
                   const task_actions = await query.get_task_action_for_report(
-                    task.id
+                    task.id,
+                    id
                   );
                   const task_attaches = await query.get_task_attach(task.id);
                   return {
