@@ -264,14 +264,22 @@ class ResourceDetailCard extends Component {
   }
 
   renderBtns() {
+    const {
+      is_system_admin,
+      is_company_admin,
+      permissions,
+      id,
+    } = this.props.current_user.data;
     return (
       <div className={styles.ActionContainer}>
-        {(this.props.current_user.data.permissions.includes(16) ||
-          this.props.current_user.data.id ===
-            this.props.resource.data.creator_id) && (
+        {(is_system_admin ||
+          is_company_admin ||
+          permissions.includes(16) ||
+          id === this.props.resource.data.creator_id) && (
           <React.Fragment>
             {this.state.isModifying ? (
               <Button
+                block
                 className={styles.Button}
                 disabled={
                   !this.props.form.isFieldsTouched() &&
@@ -287,6 +295,7 @@ class ResourceDetailCard extends Component {
               </Button>
             ) : (
               <Button
+                block
                 className={styles.Button}
                 icon='edit'
                 type='primary'
@@ -297,12 +306,11 @@ class ResourceDetailCard extends Component {
             )}
           </React.Fragment>
         )}
-        {(this.props.current_user.data.is_system_admin ||
-          this.props.current_user.data.is_company_admin ||
-          this.props.current_user.data.permissions.includes(16)) && (
+        {(is_system_admin || is_company_admin || permissions.includes(16)) && (
           <React.Fragment>
             {this.state.isModifying ? (
               <Button
+                block
                 className={styles.Button}
                 icon='close'
                 onClick={() => {
@@ -318,6 +326,7 @@ class ResourceDetailCard extends Component {
               </Button>
             ) : (
               <Button
+                block
                 className={styles.Button}
                 icon='delete'
                 type='danger'

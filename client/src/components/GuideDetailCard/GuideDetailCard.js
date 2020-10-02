@@ -40,6 +40,7 @@ class GuideDetailCard extends Component {
     return (
       <div className={styles.ActionContainer}>
         <Button
+          block
           className={styles.Button}
           icon='eye'
           size='large'
@@ -54,6 +55,7 @@ class GuideDetailCard extends Component {
           this.props.current_user.data.permissions.includes(5) ||
           this.props.current_user.data.permissions.includes(8)) && (
           <Button
+            block
             className={styles.Button}
             icon='delete'
             size='large'

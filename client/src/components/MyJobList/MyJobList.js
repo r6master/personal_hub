@@ -21,12 +21,12 @@ const MyJobList = ({ current_user }) => {
 
   return (
     <Row className={styles.Row} gutter={14}>
-      <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
+      <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
         <div className={styles.TableContainer}>
           <MyJobTable />
         </div>
       </Col>
-      <Col className={styles.Col} xl={8} lg={8} md={8} sm={12} xs={24}>
+      <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
         <MyJobDetailCard />
       </Col>
     </Row>

@@ -176,7 +176,7 @@ class SubMenu extends Component {
 
   render() {
     return (
-      <Sider className={styles.SubMenu} width={180}>
+      <Sider className={styles.SubMenu} width={140}>
         {this[`${this.props.selected_module}Menu`] ? (
           this[`${this.props.selected_module}Menu`]()
         ) : (

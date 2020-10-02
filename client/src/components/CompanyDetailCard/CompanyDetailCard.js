@@ -259,6 +259,7 @@ class CompanyDetailCard extends Component {
       <div className={styles.BtnsContainer}>
         {this.state.isModifying ? (
           <Button
+            block
             className={styles.Button}
             disabled={
               !this.props.form.isFieldsTouched() &&
@@ -274,6 +275,7 @@ class CompanyDetailCard extends Component {
           </Button>
         ) : (
           <Button
+            block
             className={styles.Button}
             icon='edit'
             type='primary'
@@ -287,6 +289,7 @@ class CompanyDetailCard extends Component {
           <React.Fragment>
             {this.state.isModifying ? (
               <Button
+                block
                 className={styles.Button}
                 icon='close'
                 onClick={this.handleEditCancel}
@@ -295,6 +298,7 @@ class CompanyDetailCard extends Component {
               </Button>
             ) : (
               <Button
+                block
                 className={styles.Button}
                 icon='delete'
                 type='danger'

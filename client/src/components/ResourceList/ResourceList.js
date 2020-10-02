@@ -67,7 +67,7 @@ class ResourceList extends Component {
 
     return (
       <Row className={styles.Row} gutter={14}>
-        <Col className={styles.Col} xl={16} lg={16} md={16} sm={12} xs={24}>
+        <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
           <ResourceTable
             actions={this.renderActions()}
             height='65vh'
@@ -79,9 +79,9 @@ class ResourceList extends Component {
         </Col>
         <Col
           className={`${styles.Col} ${styles.ResourceDetailCard}`}
-          xl={8}
-          lg={8}
-          md={8}
+          xl={6}
+          lg={6}
+          md={6}
           sm={12}
           xs={24}
         >

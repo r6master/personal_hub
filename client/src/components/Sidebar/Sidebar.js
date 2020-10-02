@@ -122,7 +122,7 @@ class Sidebar extends Component {
             this.props.opened_menu === 'Notifications' &&
             this.props.notifications.data.length > 0
               ? 350
-              : 260
+              : 220
           }
         >
           {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
