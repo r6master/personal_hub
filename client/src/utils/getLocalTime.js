@@ -14,9 +14,8 @@ export const getLocalTime = date => {
   const newDate = new Date(
     utcDate.getTime() + utcDate.getTimezoneOffset() * 60 * 1000
   );
-  const offset = utcDate.getTimezoneOffset() / 60;
   const hours = utcDate.getHours();
-  newDate.setHours(hours - offset);
+  newDate.setHours(hours);
   const fullDate = newDate.toLocaleString();
 
   if (diffDays === 0) {

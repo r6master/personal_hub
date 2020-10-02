@@ -57,8 +57,17 @@ class GuideView extends Component {
       );
       await this.props.fetchGuideGroup(this.props.match.params.id);
     }
-
-    if (currentGuide.payload.id) {
+    const { creator_id, id, guide_id } = currentGuide.payload;
+    const {
+      is_system_admin,
+      is_company_admin,
+      id: user_id,
+    } = this.props.current_user.data;
+    if (
+      is_system_admin ||
+      is_company_admin ||
+      (id === guide_id && creator_id === user_id)
+    ) {
       this.setState({ guideNotFound: false, isFetching: false });
     } else {
       this.setState({ guideNotFound: true, isFetching: false });
@@ -290,7 +299,11 @@ class GuideView extends Component {
   }
 
   handleBackToList() {
-    this.props.history.push('/guide/list');
+    if (this.props.isReport) {
+      this.props.history.push('/report/list');
+    } else {
+      this.props.history.push('/guide/list');
+    }
   }
 
   render() {
@@ -312,10 +325,12 @@ class GuideView extends Component {
       return (
         <Result
           status='error'
-          title='Access Denied'
-          subTitle={`You do not have access to this ${
-            this.props.isReport ? 'report' : 'guide'
-          }. Please go back to the list`}
+          title={this.props.isReport ? 'Report Not Found' : 'Guide Not Found'}
+          subTitle={
+            this.props.isReport
+              ? 'The requested report is not found or you do not have access to this report. Please check the report id and/or guide id'
+              : 'The requested guide is not found or you do not have access to this guide. Please check the guide id'
+          }
           extra={
             <Button
               type='primary'

@@ -45,8 +45,7 @@ class AssignableGuideDetailCard extends Component {
 
   componentDidUpdate(prevProps, prevState) {
     if (
-      prevProps.assignable_guide.data.guide_id !==
-      this.props.assignable_guide.data.guide_id
+      prevProps.assignable_guide.data.id !== this.props.assignable_guide.data.id
     ) {
       this.setState({ selectedRow: null });
     }
@@ -270,10 +269,8 @@ class AssignableGuideDetailCard extends Component {
           title='Detail'
         >
           {is_fetching && this.renderLoading()}
-          {!is_fetching && !data.guide_id && this.renderDefaultMessage()}
-          {!is_fetching &&
-            data.guide_id &&
-            this.renderAssignableGuideDetail(data)}
+          {!is_fetching && !data.id && this.renderDefaultMessage()}
+          {!is_fetching && data.id && this.renderAssignableGuideDetail(data)}
         </Card>
         <Menu
           keepMounted

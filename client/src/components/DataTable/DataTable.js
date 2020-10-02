@@ -54,7 +54,7 @@ class DataTable extends Component {
       if (this.props.canDblClick) {
         e.target.ondblclick = () =>
           this.props.history.push(
-            `/report/view/id=${data.report_id}&guide_id=${data.guide_id}`
+            `/report/view/id=${data.report_id}&guide_id=${data.id}`
           );
       }
       this.onRowSelect(data.tableData.id);

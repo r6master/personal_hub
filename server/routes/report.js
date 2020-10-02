@@ -4,12 +4,9 @@ const create_file = require('../utils/create_file');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/reports', AUTHENTICATE, async (req, res) => {
+  app.get('/api/reports', AUTHENTICATE, async (_req, res) => {
     try {
-      const reports_list = await query.get_reports_list(
-        req.query.guide_id,
-        req.user.id
-      );
+      const reports_list = await query.get_reports_list();
       return res.status(200).send(reports_list.rows);
     } catch (err) {
       return res.status(400).send(err);
@@ -27,8 +24,8 @@ module.exports = app => {
 
   app.get('/api/report', AUTHENTICATE, async (req, res) => {
     try {
-      const report_detail = await query.get_report_detail(req.query.id);
-      const { guide_id } = report_detail.rows[0];
+      const { id, guide_id } = req.query;
+      const report_detail = await query.get_report_detail(id);
       const guide_detail = await query.get_guide_detail(guide_id, req.user.id);
       const guide_attaches = await query.get_guide_attach(guide_id);
       const warning = await query.get_warning(guide_id);

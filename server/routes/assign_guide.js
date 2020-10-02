@@ -2,7 +2,7 @@ const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
-module.exports = (app) => {
+module.exports = app => {
   app.get('/api/assignable_guides', AUTHENTICATE, async (req, res) => {
     try {
       let data;

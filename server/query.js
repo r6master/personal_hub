@@ -906,11 +906,11 @@ const query = {
   `,
       [task_id]
     ),
-  get_reports_list: () => pool.query('SELECT * FROM get_reported_list()'),
+  get_reports_list: () => pool.query('SELECT * FROM get_report_list()'),
   get_reports_list_by_user: user_id =>
-    pool.query('SELECT * FROM get_reported_list_for_user($1)', [user_id]),
+    pool.query('SELECT * FROM get_report_list_for_user($1)', [user_id]),
   get_report_detail: id =>
-    pool.query('SELECT * FROM get_reported_list() WHERE report_id = $1', [id]),
+    pool.query('SELECT * FROM get_report_list() WHERE report_id = $1', [id]),
   get_report_result: report_id =>
     poo.query(
       `
@@ -1488,32 +1488,30 @@ const query = {
       [user_id, group_id]
     ),
   get_total_assignable_guides_count: () =>
-    pool.query(
-      `SELECT count(*) as total_count FROM guide WHERE type = 'CHECKLIST'`
-    ),
+    pool.query('SELECT count(*) as total_count FROM get_checklist()'),
   get_assignable_guides_list_for_admin: (page, limit) =>
     pool.query(`
-      SELECT * FROM get_report_list()
+      SELECT * FROM get_checklist()
       ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `),
   get_assignable_guides_list_for_user: (id, page, limit) =>
     pool.query(
       `
-      SELECT * FROM get_report_list_for_user($1) 
+      SELECT * FROM get_checklist_for_user($1) 
       ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
       `,
       [id]
     ),
   get_total_assignable_guides_count_for_user: id =>
     pool.query(
-      'SELECT count(*) as total_count FROM get_report_list_for_user($1)',
+      'SELECT count(*) as total_count FROM get_checklist_for_user($1)',
       [id]
     ),
   get_assignable_guide_detail: id =>
     pool.query(
       `
-      SELECT * FROM get_report_list()
-      WHERE guide_id = $1
+      SELECT * FROM get_checklist()
+      WHERE id = $1
     `,
       [id]
     ),
@@ -1548,12 +1546,12 @@ const query = {
     ),
   search_assignable_guides_for_user: (id, search) =>
     pool.query(
-      'SELECT * FROM get_report_list_for_user($1) WHERE LOWER(title) LIKE $2',
+      'SELECT * FROM get_checklist_for_user($1) WHERE LOWER(title) LIKE $2',
       [id, search]
     ),
   get_total_assignable_guides_search_count_for_user: (id, search) =>
     pool.query(
-      'SELECT count(*) as total_count FROM get_report_list_for_user($1) WHERE LOWER(title) LIKE $2',
+      'SELECT count(*) as total_count FROM get_checklist_for_user($1) WHERE LOWER(title) LIKE $2',
       [id, search]
     ),
   get_assigned_guide_users: guide_id =>
@@ -1587,7 +1585,7 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, max(US.first_name) AS first_name, max(US.last_name) AS last_name, count(RP.id)::INTEGER AS count_report, bool_or(GA.is_multiple_report)::BOOL AS is_multiple_report
+      GD.id AS id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, max(US.first_name) AS first_name, max(US.last_name) AS last_name, count(RP.id)::INTEGER AS count_report, max(RP.id) AS report_id, bool_or(GA.is_multiple_report)::BOOL AS is_multiple_report
       FROM guide_assign AS GA
       JOIN users AS US
       ON GA.creator_id = US.id
@@ -1618,7 +1616,7 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report, max(RP.id) AS report_id
+      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report, max(RP.id) AS report_id, bool_or(GA.is_multiple_report)::BOOL AS is_multiple_report
       FROM guide_assign AS GA
       JOIN guide AS GD
       ON GA.guide_id = GD.id

@@ -29,7 +29,7 @@ class ReportDetailCard extends Component {
 
   handleViewClick() {
     this.props.history.push(
-      `/report/view/id=${this.props.report.data.report_id}&guide_id=${this.props.report.data.guide_id}`
+      `/report/view/id=${this.props.report.data.report_id}&guide_id=${this.props.report.data.id}`
     );
   }
 
