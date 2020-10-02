@@ -881,7 +881,7 @@ const query = {
   `,
       [task_id]
     ),
-  get_task_action_for_report: report_id =>
+  get_task_action_for_report: task_id =>
     pool.query(
       `
     SELECT 
@@ -890,10 +890,10 @@ const query = {
     FROM task_action AS TA
     LEFT OUTER JOIN report_result AS RR
       ON RR.action_id = TA.id
-    WHERE RR.report_id = $1
+    WHERE TA.task_id = $1
     ORDER BY sequence
   `,
-      [report_id]
+      [task_id]
     ),
   get_task_action_for_checklist: task_id =>
     pool.query(
@@ -910,7 +910,10 @@ const query = {
   get_reports_list_by_user: user_id =>
     pool.query('SELECT * FROM get_report_list_for_user($1)', [user_id]),
   get_report_detail: id =>
-    pool.query('SELECT * FROM get_report_list() WHERE report_id = $1', [id]),
+    pool.query(
+      'SELECT *, RL.id AS guide_id FROM get_report_list() AS RL WHERE report_id = $1',
+      [id]
+    ),
   get_report_result: report_id =>
     poo.query(
       `

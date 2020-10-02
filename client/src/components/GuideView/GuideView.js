@@ -57,7 +57,7 @@ class GuideView extends Component {
       );
       await this.props.fetchGuideGroup(this.props.match.params.id);
     }
-    const { creator_id, id, guide_id } = currentGuide.payload;
+    const { reporter_id, id, guide_id } = currentGuide.payload;
     const {
       is_system_admin,
       is_company_admin,
@@ -66,7 +66,7 @@ class GuideView extends Component {
     if (
       is_system_admin ||
       is_company_admin ||
-      (id === guide_id && creator_id === user_id)
+      (id === guide_id && reporter_id === user_id)
     ) {
       this.setState({ guideNotFound: false, isFetching: false });
     } else {

@@ -163,7 +163,7 @@ class TaskDetail extends Component {
   renderRadioActionItem() {
     return this.props.actions.map(({ result, sequence, title }, index) => (
       <div className={styles.RadioContainer} key={sequence}>
-        <Radio disabled checked={result === 'true'} value={result} />
+        <Radio disabled checked={result === 'true'} value={result || ''} />
         <ActionItem
           actionIndex={index}
           actionSequence={sequence}
@@ -185,6 +185,7 @@ class TaskDetail extends Component {
         <Checkbox
           disabled
           checked={result === 'true'}
+          value={result ? result : ''}
           className={styles.ActionCheckbox}
         />
         <ActionItem
