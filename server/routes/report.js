@@ -68,9 +68,8 @@ module.exports = app => {
         }
       }, []);
 
-      const data = {
+      const guide_data = {
         ...guide_detail.rows[0],
-        ...report_detail.rows[0],
         attaches: guide_attaches.rows.map(attach => ({
           ...attach,
           uid: attach.resource_id,
@@ -125,7 +124,9 @@ module.exports = app => {
         },
       };
 
-      return res.status(200).send(data);
+      return res
+        .status(200)
+        .send({ guide: guide_data, report: report_detail.rows[0] });
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -92,6 +92,7 @@ class ActionItem extends Component {
   }
 
   renderActionResult() {
+    // TODO: ADD MORE LOGIC FOR EACH TASK TYPES
     if (this.props.taskType === 'PHOTO') {
       return (
         <img alt='action-result' width={100} src={`/${this.props.result}`} />

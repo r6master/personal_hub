@@ -333,20 +333,23 @@ export const fetchGuideData = (guide_id, report_id) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_DATA_REQUEST, payload: true });
   try {
     let request;
+    let payload;
     if (report_id) {
       request = await axios.get(
         `/api/report?id=${report_id}&guide_id=${guide_id}`,
         authorizeRequest()
       );
+      payload = { ...request.data.guide, ...request.data.report };
     } else {
       request = await axios.get(
         `/api/guide?id=${guide_id}`,
         authorizeRequest()
       );
+      payload = request.data;
     }
     return dispatch({
       type: types.FETCH_GUIDE_DATA_SUCCESS,
-      payload: request.data,
+      payload,
     });
   } catch (err) {
     return dispatch({ type: types.FETCH_GUIDE_DATA_FAIL, payload: err });
