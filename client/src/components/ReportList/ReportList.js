@@ -16,21 +16,37 @@ const columns = [
   {
     title: 'TITLE',
     field: 'title',
+    headerStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 450,
+      maxWidth: 450,
+    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      maxWidth: 200,
+      minWidth: 450,
+      maxWidth: 450,
     },
   },
   {
     title: 'DESCRIPTION',
     field: 'description',
+    headerStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 100,
+      maxWidth: 100,
+    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      maxWidth: 200,
+      minWidth: 100,
+      maxWidth: 100,
     },
     searchable: false,
   },
@@ -64,10 +80,42 @@ const columns = [
         {last_name[0].toUpperCase()}
       </Avatar>
     ),
+    headerStyle: {
+      textAlign: 'center',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 100,
+      maxWidth: 100,
+    },
+    cellStyle: {
+      textAlign: 'center',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 100,
+      maxWidth: 100,
+    },
     searchable: false,
   },
   {
     title: 'COMPLETION',
+    headerStyle: {
+      textAlign: 'center',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 100,
+      maxWidth: 100,
+    },
+    cellStyle: {
+      textAlign: 'center',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 100,
+      maxWidth: 100,
+    },
     render: ({ answered_task, total_task }) => (
       <span>
         {Math.round((parseInt(answered_task) / parseInt(total_task)) * 100)}%

@@ -21,21 +21,37 @@ const columns = [
   {
     title: 'TITLE',
     field: 'title',
+    headerStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 450,
+      maxWidth: 450,
+    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      maxWidth: 180,
+      minWidth: 450,
+      maxWidth: 450,
     },
   },
   {
     title: 'DESCRIPTION',
     field: 'description',
+    headerStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 100,
+      maxWidth: 100,
+    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      maxWidth: 180,
+      minWidth: 100,
+      maxWidth: 100,
     },
     searchable: false,
   },
@@ -72,6 +88,23 @@ const columns = [
   {
     title: 'REPORTS',
     field: 'count_report',
+    headerStyle: {
+      textAlign: 'center',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 50,
+      maxWidth: 50,
+    },
+    cellStyle: {
+      textAlign: 'center',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 50,
+      maxWidth: 50,
+    },
+    searchable: false,
   },
 ];
 const components = {
