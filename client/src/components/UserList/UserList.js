@@ -33,15 +33,26 @@ class UserList extends Component {
       email: '',
       isAddModalVisible: false,
       isDeleteModalVisible: false,
+      isResetPasswordModalVisible: false,
       isDeleting: false,
+      isSending: false,
       isSubmitting: false,
       selectedUserData: {},
       selectedRow: null,
     };
-    this.handleModalOpen = this.handleModalOpen.bind(this);
+    this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
     this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
     this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
+    this.handleResetPasswordModalOpen = this.handleResetPasswordModalOpen.bind(
+      this
+    );
+    this.handleResetPasswordModalCancel = this.handleResetPasswordModalCancel.bind(
+      this
+    );
+    this.handleResetPasswordModalOk = this.handleResetPasswordModalOk.bind(
+      this
+    );
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
@@ -76,8 +87,12 @@ class UserList extends Component {
     this.props.resetUsersList();
   }
 
-  handleModalOpen() {
+  handleDeleteModalOpen() {
     this.setState({ isDeleteModalVisible: true });
+  }
+
+  handleResetPasswordModalOpen() {
+    this.setState({ isResetPasswordModalVisible: true });
   }
 
   async handleDeleteModalOk() {
@@ -100,12 +115,34 @@ class UserList extends Component {
     this.setState({ isDeleting: false });
   }
 
+  async handleResetPasswordModalOk() {
+    this.setState({ isSending: true });
+    const { email, name } = this.state.selectedUserData;
+    const first_name = name.split(' ')[0];
+
+    await axios.post('/api/reset_password', {
+      email,
+      first_name,
+    });
+
+    this.setState({ isSending: false });
+    this.handleResetPasswordModalCancel();
+
+    return notification.success({
+      message: 'Password reset email has been sent',
+    });
+  }
+
   handleDeleteModalCancel() {
     this.setState({ isDeleteModalVisible: false });
   }
 
   handleAddModalCancel() {
     this.setState({ isAddModalVisible: false });
+  }
+
+  handleResetPasswordModalCancel() {
+    this.setState({ isResetPasswordModalVisible: false });
   }
 
   handleInputChange(e) {
@@ -210,6 +247,22 @@ class UserList extends Component {
           <h1>{this.state.selectedUserData.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
+        <Modal
+          title='Reset Password'
+          onOk={this.handleResetPasswordModalOk}
+          onCancel={this.handleResetPasswordModalCancel}
+          okButtonProps={{
+            icon: 'mail',
+            loading: this.state.isSending,
+          }}
+          okText='Yes'
+          cancelText='No'
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isResetPasswordModalVisible}
+        >
+          <p>Do you want to send password reset email to the following user?</p>
+          <h1>{this.state.selectedUserData.name}</h1>
+        </Modal>
         <InviteUserModal
           visible={this.state.isAddModalVisible}
           onCancel={this.handleAddModalCancel}
@@ -232,7 +285,7 @@ class UserList extends Component {
           </MenuItem>
           <MenuItem
             onClick={() => {
-              console.log(this.state.selectedUserData);
+              this.handleResetPasswordModalOpen();
               this.handleMenuClose();
             }}
           >
@@ -241,7 +294,7 @@ class UserList extends Component {
           <MenuItem
             className={styles.WarningText}
             onClick={() => {
-              this.handleModalOpen();
+              this.handleDeleteModalOpen();
               this.handleMenuClose();
             }}
           >

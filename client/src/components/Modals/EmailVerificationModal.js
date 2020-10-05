@@ -12,16 +12,21 @@ class EmailVerificationModal extends Component {
   async handleClick() {
     this.setState({ isSubmitting: true });
     try {
-      await axios.post('/api/request_verification', { email: this.props.unVerifiedEmail, first_name: this.props.unVerifiedUser });
+      await axios.post('/api/request_verification', {
+        email: this.props.unVerifiedEmail,
+        first_name: this.props.unVerifiedUser,
+      });
       this.props.onCancel();
       this.setState({ isSubmitting: false });
-      return notification.info({
+      return notification.success({
         message: 'Verification email has been sent to your email',
-        description: 'Please check your inbox and/or spam folder'
+        description: 'Please check your inbox and/or spam folder',
       });
     } catch (err) {
       this.setState({ isSubmitting: false });
-      return notification.error({ message: 'Verification email could not be sent' });
+      return notification.error({
+        message: 'Verification email could not be sent',
+      });
     }
   }
 
@@ -38,7 +43,10 @@ class EmailVerificationModal extends Component {
         visible={this.props.isVisible}
       >
         <h3>Please verify your email to complete the signup process</h3>
-        <p>Verification email has been sent to <b>{this.props.unVerifiedEmail}</b></p>
+        <p>
+          Verification email has been sent to{' '}
+          <b>{this.props.unVerifiedEmail}</b>
+        </p>
         <p>Please check your inbox and/or spam folder</p>
       </Modal>
     );

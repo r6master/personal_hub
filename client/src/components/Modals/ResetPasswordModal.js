@@ -40,7 +40,7 @@ class ResetPasswordModal extends Component {
 
         this.props.handleOnCancel();
         this.setState({ isSubmitting: false });
-        return notification.info({
+        return notification.success({
           message: 'Password reset email has been sent to your email',
           description: 'Please check your inbox and/or spam folder',
         });
