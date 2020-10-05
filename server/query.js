@@ -1588,7 +1588,7 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, max(US.first_name) AS first_name, max(US.last_name) AS last_name, count(RP.id)::INTEGER AS count_report, max(RP.id) AS report_id, bool_or(GA.is_multiple_report)::BOOL AS is_multiple_report
+      GD.id AS id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id)::integer AS count_report, bool_or(GA.is_multiple_report) AS is_multiple_report, max(US.first_name) AS first_name, max(US.last_name) AS last_name
       FROM guide_assign AS GA
       JOIN users AS US
       ON GA.creator_id = US.id
