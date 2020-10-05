@@ -37,7 +37,6 @@ class UserList extends Component {
       isSubmitting: false,
       selectedUserData: {},
       selectedRow: null,
-      userToDelete: {},
     };
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
@@ -86,9 +85,9 @@ class UserList extends Component {
     try {
       await axios.delete('/api/user', {
         headers: { Authorization: `Bearer ${fetchToken()}` },
-        data: { id: this.state.userToDelete.id },
+        data: { id: this.state.selectedUserData.id },
       });
-      this.props.removeUser(this.state.userToDelete.id);
+      this.props.removeUser(this.state.selectedUserData.id);
       this.setState({ isDeleteModalVisible: false });
       notification.success({
         message: 'User has been removed from the company',
@@ -159,19 +158,6 @@ class UserList extends Component {
           };
         }
       },
-      rowData => {
-        if (rowData.tableData.id === this.state.selectedRow) {
-          return {
-            icon: 'delete',
-            iconProps: { color: 'error' },
-            tooltip: 'Remove User',
-            onClick: (_e, data) => {
-              this.handleModalOpen();
-              this.setState({ userToDelete: data });
-            },
-          };
-        }
-      },
     ];
   }
 
@@ -221,7 +207,7 @@ class UserList extends Component {
           visible={this.state.isDeleteModalVisible}
         >
           <p>The following user will be removed from the company:</p>
-          <h1>{this.state.userToDelete.name}</h1>
+          <h1>{this.state.selectedUserData.name}</h1>
           <p>Are you sure you want to remove this user from the company?</p>
         </Modal>
         <InviteUserModal
@@ -251,6 +237,14 @@ class UserList extends Component {
             }}
           >
             Reset password
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              this.handleModalOpen();
+              this.handleMenuClose();
+            }}
+          >
+            Remove user
           </MenuItem>
         </Menu>
       </div>
