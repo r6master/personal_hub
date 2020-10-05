@@ -239,6 +239,7 @@ class UserList extends Component {
             Reset password
           </MenuItem>
           <MenuItem
+            className={styles.WarningText}
             onClick={() => {
               this.handleModalOpen();
               this.handleMenuClose();
