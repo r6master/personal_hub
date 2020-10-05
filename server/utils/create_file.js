@@ -6,11 +6,11 @@ module.exports = (blob, is_report_result) => {
   const uuid = uuidv4();
 
   if (is_report_result) {
-    if (!fs.existsSync(`./resource/image/${uuid}`)) {
-      fs.mkdirSync(`./resource/image/${uuid}`, { recursive: true });
+    if (!fs.existsSync(`./report/image/${uuid}`)) {
+      fs.mkdirSync(`./report/image/${uuid}`, { recursive: true });
     }
 
-    fs.writeFileSync(`./resource/image/${uuid}/${uuid}.jpg`, blob, 'base64');
+    fs.writeFileSync(`./report/image/${uuid}/${uuid}.jpg`, blob, 'base64');
 
     return {
       uuid,
