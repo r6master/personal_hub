@@ -1,5 +1,6 @@
 import React from 'react';
 import { Icon } from 'antd';
+import ReactAudioPlayer from 'react-audio-player';
 import PDFViewer from 'pdf-viewer-reactjs';
 
 const style = { height: '12em', objectFit: 'contain' };
@@ -7,9 +8,9 @@ const style = { height: '12em', objectFit: 'contain' };
 const handleImageError = e => {
   e.target.onerror = null;
   e.target.src = '/icon/image.png';
-}
+};
 
-const AttachModal = ({ type, url, width }) => {
+const Preview = ({ type, url, width }) => {
   const src = url.includes('data:') ? url : `/${url}`;
   if (type.includes('image')) {
     return (
@@ -24,15 +25,8 @@ const AttachModal = ({ type, url, width }) => {
 
   if (type.includes('video')) {
     return (
-      <video
-        controls
-        autoPlay={false}
-        style={{ width }}
-      >
-        <source
-          src={src}
-          type='video/mp4'
-        />
+      <video controls autoPlay={false} style={{ width }}>
+        <source src={src} type='video/mp4' />
       </video>
     );
   }
@@ -41,7 +35,15 @@ const AttachModal = ({ type, url, width }) => {
     return <PDFViewer document={{ url: src }} />;
   }
 
-  return <h1><Icon type='warning' /> Preview is not supported for this file</h1>;
+  if (type.includes('audio')) {
+    return <ReactAudioPlayer controls src={src} />;
+  }
+
+  return (
+    <h1>
+      <Icon type='warning' /> Preview is not supported for this file
+    </h1>
+  );
 };
 
-export default AttachModal;
+export default Preview;
