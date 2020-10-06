@@ -1661,7 +1661,7 @@ const query = {
     ),
   get_report_time_finished: (user_id, guide_id) =>
     pool.query(
-      'SELECT id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC',
+      'SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC',
       [user_id, guide_id]
     ),
   find_user_from_guide_assign: (guide_id, user_id) =>
