@@ -183,10 +183,9 @@ class ReportList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, reports }) {
+function mapStateToProps({ current_user, reports }) {
   return {
     current_user,
-    guide,
     reports,
   };
 }

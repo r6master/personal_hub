@@ -26,12 +26,18 @@ module.exports = app => {
     try {
       const { id, guide_id } = req.query;
       const report_detail = await query.get_report_detail(id);
+      const report_result = await query.get_report_result(id);
       const guide_detail = await query.get_guide_detail(guide_id, req.user.id);
       const guide_attaches = await query.get_guide_attach(guide_id);
       const warning = await query.get_warning(guide_id);
       const warning_attaches = await query.get_warning_attach(guide_id);
       const tools = await query.get_guide_tool(guide_id);
       const steps_and_tasks = await query.get_steps_and_tasks(guide_id);
+
+      const report_data = {
+        ...report_detail.rows[0],
+        results: report_result.rows,
+      };
 
       const merged_steps = steps_and_tasks.rows.reduce((acc, curr) => {
         const duplicate = acc.find(({ id }) => id === curr.step_id);
@@ -87,14 +93,21 @@ module.exports = app => {
               })),
               tasks: await Promise.all(
                 step.tasks.map(async task => {
-                  const task_actions = await query.get_task_action_for_report(
-                    task.id,
-                    id
+                  const task_actions = await query.get_task_action_for_checklist(
+                    task.id
                   );
                   const task_attaches = await query.get_task_attach(task.id);
                   return {
                     ...task,
-                    actions: task_actions.rows,
+                    actions: task_actions.rows.map(action => {
+                      const action_result = report_result.rows.find(
+                        ({ action_id }) => action_id === action.id
+                      );
+                      return {
+                        ...action,
+                        result: action_result?.result,
+                      };
+                    }),
                     attaches: task_attaches.rows.map(attach => ({
                       ...attach,
                       type: attach.type,
@@ -125,18 +138,7 @@ module.exports = app => {
         },
       };
 
-      return res
-        .status(200)
-        .send({ guide: guide_data, report: report_detail.rows[0] });
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/report_result', AUTHENTICATE, async (req, res) => {
-    try {
-      const report_result = await query.get_report_result(req.query.report_id);
-      return res.status(200).send(report_result.rows);
+      return res.status(200).send({ guide: guide_data, report: report_data });
     } catch (err) {
       return res.status(400).send(err);
     }

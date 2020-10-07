@@ -909,13 +909,21 @@ const query = {
   get_reports_list: () => pool.query('SELECT * FROM get_report_list()'),
   get_reports_list_by_user: user_id =>
     pool.query('SELECT * FROM get_report_list_for_user($1)', [user_id]),
-  get_report_detail: id =>
+  get_report_detail: report_id =>
     pool.query(
-      'SELECT *, RL.id AS guide_id FROM get_report_list() AS RL WHERE report_id = $1',
-      [id]
+      `
+      SELECT 
+      RP.id AS report_id, RP.guide_id, RP.time_start, RP.time_finish, 
+      RP.creator_id, US.first_name, US.last_name
+      FROM report AS RP
+      JOIN users AS US
+      ON RP.creator_id = US.id
+      WHERE RP.id = $1
+  `,
+      [report_id]
     ),
   get_report_result: report_id =>
-    poo.query(
+    pool.query(
       `
     SELECT
       RR.step_id, RR.task_id, RR.action_id, RR.time_input, RR.result

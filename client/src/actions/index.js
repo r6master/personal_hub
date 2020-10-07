@@ -707,17 +707,15 @@ export const resetReportList = () => ({
   type: types.RESET_REPORT_LIST,
 });
 
-export const fetchReportData = id => async dispatch => {
-  dispatch({ type: types.FETCH_REPORT_DATA_REQUEST, payload: true });
-  try {
-    const request = await axios.get(`/api/report?id=${id}`, authorizeRequest());
-    dispatch({
-      type: types.FETCH_REPORT_DATA_SUCCESS,
-      payload: request.data.report,
-    });
-  } catch (err) {
-    dispatch({ type: types.FETCH_REPORT_DATA_FAIL, payload: err });
-  }
+export const fetchReportData = id => (dispatch, getState) => {
+  const state = getState();
+  dispatch({
+    type: types.FETCH_REPORT_DATA_SUCCESS,
+    payload: {
+      reports: state.reports.data,
+      id,
+    },
+  });
 };
 
 export const resetReportData = () => ({

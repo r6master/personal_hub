@@ -22,7 +22,7 @@ function reportReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         is_fetching: false,
-        data: payload,
+        data: payload.reports.find(({ report_id }) => report_id === payload.id),
         error_msg: null,
       };
     case FETCH_REPORT_DATA_FAIL:
