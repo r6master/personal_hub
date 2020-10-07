@@ -139,7 +139,7 @@ class Profile extends Component {
                   type='primary'
                 />
               </Upload>
-              {profile_url && (
+              {profile_url && this.state.isHovering && (
                 <Popconfirm
                   placement='right'
                   title='Are you sure you want to remove your profile picture?'
