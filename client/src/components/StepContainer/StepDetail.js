@@ -161,20 +161,19 @@ class StepDetail extends Component {
     return (
       <Form.Item label='Expected Time (min)'>
         <InputNumber
-          className={styles.Input}
           disabled={
             this.props.guide_mode === 'VIEW' && !this.props.is_modifying
           }
           min={0}
           max={1000}
-          onChange={(value) =>
+          onChange={value =>
             this.props.changeStepInput(
               'expected_time',
               value,
               this.props.selected_step.sequence
             )
           }
-          onFocus={(e) => e.target.select()}
+          onFocus={e => e.target.select()}
           value={this.props.step.expected_time}
         />
         {(this.props.guide_mode === 'CREATE' ||
@@ -213,19 +212,19 @@ class StepDetail extends Component {
             onLocalAttach={({ file }) =>
               this.props.addStepAttach(file, this.props.selected_step.sequence)
             }
-            onServerAttach={(file) =>
+            onServerAttach={file =>
               this.props.addStepAttachFromServer(
                 file,
                 this.props.selected_step.sequence
               )
             }
-            onGuideAttach={(guide) =>
+            onGuideAttach={guide =>
               this.props.addGuideToStep(
                 guide,
                 this.props.selected_step.sequence
               )
             }
-            onRemove={(file) =>
+            onRemove={file =>
               this.props.deleteStepAttach(
                 file.uid,
                 this.props.selected_step.sequence
@@ -351,7 +350,6 @@ class StepDetail extends Component {
           >
             <Form.Item label='Title' required>
               <Input
-                className={styles.Input}
                 disabled={
                   this.props.guide_mode === 'VIEW' && !this.props.is_modifying
                 }
@@ -363,7 +361,6 @@ class StepDetail extends Component {
             <Form.Item label='Description'>
               <TextArea
                 autoSize
-                className={styles.Input}
                 disabled={
                   this.props.guide_mode === 'VIEW' && !this.props.is_modifying
                 }

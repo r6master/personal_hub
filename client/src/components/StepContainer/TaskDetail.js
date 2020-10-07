@@ -502,7 +502,6 @@ class TaskDetail extends Component {
           <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
             <Input
-              className={styles.Input}
               disabled={
                 this.props.guide_mode === 'VIEW' && !this.props.is_modifying
               }
@@ -514,7 +513,6 @@ class TaskDetail extends Component {
           <Form.Item label='Description'>
             <TextArea
               autoSize
-              className={styles.Input}
               disabled={
                 this.props.guide_mode === 'VIEW' && !this.props.is_modifying
               }
@@ -545,7 +543,14 @@ class TaskDetail extends Component {
             </Form.Item>
           )}
           {this.props.actions.length > 0 && (
-            <Form.Item className={styles.UploadForm} label='Actions'>
+            <Form.Item
+              className={`${
+                this.props.taskType === 'PHOTO' && this.props.isReport
+                  ? ''
+                  : styles.UploadForm
+              }`}
+              label='Actions'
+            >
               {this.props.taskType === 'RADIO'
                 ? this.renderRadioActionItem()
                 : this.props.taskType === 'CHECK'

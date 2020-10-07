@@ -49,7 +49,7 @@ class ActionItem extends Component {
 
   renderActionBtn() {
     if (
-      this.props.isReport ||
+      (this.props.isReport && this.props.result) ||
       this.props.taskType === 'CHECK' ||
       this.props.taskType === 'RADIO'
     ) {
@@ -99,7 +99,11 @@ class ActionItem extends Component {
     // TODO: ADD MORE LOGIC FOR EACH TASK TYPES
     if (this.props.taskType === 'PHOTO') {
       return (
-        <img alt='action-result' width={100} src={`/${this.props.result}`} />
+        <img
+          alt='action-result'
+          className={styles.ActionsResultImg}
+          src={`/${this.props.result}`}
+        />
       );
     }
     return <p>{this.props.result}</p>;
