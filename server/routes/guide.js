@@ -274,25 +274,14 @@ module.exports = app => {
                 is_mandatory
               );
               create_attach(attaches, 'task', new_task.rows[0].id);
-              actions.forEach(
-                async ({ description, report_id, result, sequence, title }) => {
-                  const new_action = await query.create_task_action(
-                    new_task.rows[0].id,
-                    title,
-                    description,
-                    sequence
-                  );
-                  report_id &&
-                    (await query.create_report_result(
-                      report_id,
-                      new_step.rows[0].id,
-                      new_task.rows[0].id,
-                      new_action.rows[0].id,
-                      new Date().toUTCString(),
-                      result
-                    ));
-                }
-              );
+              actions.forEach(async ({ description, sequence, title }) => {
+                await query.create_task_action(
+                  new_task.rows[0].id,
+                  title,
+                  description,
+                  sequence
+                );
+              });
             }
           );
         }

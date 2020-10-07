@@ -339,7 +339,29 @@ export const fetchGuideData = (guide_id, report_id) => async dispatch => {
         `/api/report?id=${report_id}&guide_id=${guide_id}`,
         authorizeRequest()
       );
-      payload = { ...request.data.guide, ...request.data.report };
+      const {
+        guide,
+        report: { results },
+      } = request.data;
+      const reportData = {
+        ...guide,
+        steps: guide.steps.map(step => ({
+          ...step,
+          tasks: step.tasks.map(task => ({
+            ...task,
+            actions: task.actions.map(action => {
+              const action_result = results.find(
+                ({ action_id }) => action_id === action.id
+              );
+              return {
+                ...action,
+                result: action_result ? action_result.result : null,
+              };
+            }),
+          })),
+        })),
+      };
+      payload = reportData;
     } else {
       request = await axios.get(
         `/api/guide?id=${guide_id}`,

@@ -99,15 +99,7 @@ module.exports = app => {
                   const task_attaches = await query.get_task_attach(task.id);
                   return {
                     ...task,
-                    actions: task_actions.rows.map(action => {
-                      const action_result = report_result.rows.find(
-                        ({ action_id }) => action_id === action.id
-                      );
-                      return {
-                        ...action,
-                        result: action_result?.result,
-                      };
-                    }),
+                    actions: task_actions.rows,
                     attaches: task_attaches.rows.map(attach => ({
                       ...attach,
                       type: attach.type,
