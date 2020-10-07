@@ -397,6 +397,7 @@ class GuideView extends Component {
           <StepContainer
             useDragHandle
             distance={2}
+            isReport={this.props.isReport}
             lockAxis='y'
             onSortEnd={this.onSortEnd}
           />

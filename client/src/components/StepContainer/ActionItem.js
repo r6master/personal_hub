@@ -48,7 +48,11 @@ class ActionItem extends Component {
   }
 
   renderActionBtn() {
-    if (this.props.taskType === 'CHECK' || this.props.taskType === 'RADIO') {
+    if (
+      this.props.isReport ||
+      this.props.taskType === 'CHECK' ||
+      this.props.taskType === 'RADIO'
+    ) {
       return null;
     }
 
