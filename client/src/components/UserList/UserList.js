@@ -53,7 +53,6 @@ class UserList extends Component {
     this.handleResetPasswordModalOk = this.handleResetPasswordModalOk.bind(
       this
     );
-    this.handleInputChange = this.handleInputChange.bind(this);
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
@@ -143,10 +142,6 @@ class UserList extends Component {
 
   handleResetPasswordModalCancel() {
     this.setState({ isResetPasswordModalVisible: false });
-  }
-
-  handleInputChange(e) {
-    this.setState({ email: e.target.value });
   }
 
   handleMenuOpen(e, data) {

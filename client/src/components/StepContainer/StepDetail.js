@@ -36,8 +36,6 @@ class StepDetail extends Component {
     this.onSetPreviewModalVisibility = this.onSetPreviewModalVisibility.bind(
       this
     );
-    this.onSetPreviewType = this.onSetPreviewType.bind(this);
-    this.onSetPreviewUrl = this.onSetPreviewUrl.bind(this);
     this.handleDetailClick = this.handleDetailClick.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
     this.stepRef = createRef();
@@ -68,14 +66,6 @@ class StepDetail extends Component {
 
   onSetPreviewModalVisibility(value) {
     this.setState({ previewModalVisible: value });
-  }
-
-  onSetPreviewType(type) {
-    this.setState({ previewType: type });
-  }
-
-  onSetPreviewUrl(url) {
-    this.setState({ previewUrl: url });
   }
 
   handleDetailClick() {
