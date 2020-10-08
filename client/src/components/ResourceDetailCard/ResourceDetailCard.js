@@ -202,7 +202,6 @@ class ResourceDetailCard extends Component {
             })(
               <Input
                 autoComplete='off'
-                className={styles.Input}
                 disabled={!this.state.isModifying}
                 type='text'
               />
@@ -215,42 +214,42 @@ class ResourceDetailCard extends Component {
               <TextArea
                 autoSize
                 autoComplete='off'
-                className={styles.Input}
                 disabled={!this.state.isModifying}
                 type='text'
               />
             )}
           </Form.Item>
           <Form.Item label='Privacy Level'>
-            {getFieldDecorator('privacy_level', {
-              initialValue: data.privacy_level,
-            })(
-              <Select
-                className={styles.Input}
-                disabled={!this.state.isModifying}
-                onChange={this.handleSelectChange}
-              >
-                <Option key='PUBLIC' value={1}>
-                  PUBLIC
-                </Option>
-                <Option key='COMPANY' value={2}>
-                  COMPANY
-                </Option>
-                <Option key='GROUP' value={3}>
-                  GROUP
-                </Option>
-              </Select>
-            )}
-            {this.state.selectedPrivacyLevel === 3 && (
-              <Button
-                className={styles.GroupBtn}
-                disabled={!this.state.isModifying}
-                icon='more'
-                shape='circle'
-                size='small'
-                onClick={this.handleModalView}
-              />
-            )}
+            <div className={styles.PrivacyLevelInput}>
+              {getFieldDecorator('privacy_level', {
+                initialValue: data.privacy_level,
+              })(
+                <Select
+                  disabled={!this.state.isModifying}
+                  onChange={this.handleSelectChange}
+                >
+                  <Option key='PUBLIC' value={1}>
+                    PUBLIC
+                  </Option>
+                  <Option key='COMPANY' value={2}>
+                    COMPANY
+                  </Option>
+                  <Option key='GROUP' value={3}>
+                    GROUP
+                  </Option>
+                </Select>
+              )}
+              {this.state.selectedPrivacyLevel === 3 && (
+                <Button
+                  className={styles.GroupBtn}
+                  disabled={!this.state.isModifying}
+                  icon='more'
+                  shape='circle'
+                  size='small'
+                  onClick={this.handleModalView}
+                />
+              )}
+            </div>
           </Form.Item>
           {this.renderResourceGroupList()}
           <h1>Type: {data.type}</h1>

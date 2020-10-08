@@ -3,8 +3,9 @@
   height: 100%;
 }
 
-.Input {
-  width: 20em !important;
+.PrivacyLevelInput {
+  display: flex;
+  align-items: center;
 }
 
 .GroupBtn {

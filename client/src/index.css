@@ -115,3 +115,7 @@
 .ant-list-item-meta-description {
   font-size: 10px !important;
 }
+
+.react-audio-player {
+  width: 100%;
+}
