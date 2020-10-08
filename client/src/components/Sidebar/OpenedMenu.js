@@ -5,6 +5,7 @@ import axios from 'axios';
 import { Divider, Icon, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import NotificationList from './NotificationList';
+import { firebaseStore } from '../../utils/firebase';
 import styles from './Sidebar.module.css';
 
 class OpenedMenu extends Component {
@@ -106,6 +107,9 @@ class OpenedMenu extends Component {
         <Menu.Item
           onClick={async () => {
             await axios.get('/api/logout');
+            await firebaseStore
+              .doc(`/user/${this.props.current_user.data.id}`)
+              .update({ is_online: false });
             localStorage.setItem('token', '');
             window.location.href = '/';
           }}

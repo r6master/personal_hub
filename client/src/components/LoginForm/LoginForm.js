@@ -18,7 +18,7 @@ class LoginForm extends Component {
       isModalVisible: false,
       isSubmitting: false,
       unVerifiedEmail: null,
-      unVerifiedUser: null
+      unVerifiedUser: null,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
@@ -38,7 +38,7 @@ class LoginForm extends Component {
         const formData = {
           ...value,
           email: email.toLowerCase().trim(),
-          password: password.trim()
+          password: password.trim(),
         };
 
         try {
@@ -53,7 +53,7 @@ class LoginForm extends Component {
               isModalVisible: true,
               isSubmitting: false,
               unVerifiedUser: data.first_name,
-              unVerifiedEmail: data.email
+              unVerifiedEmail: data.email,
             });
           }
         } catch (err) {
@@ -87,10 +87,12 @@ class LoginForm extends Component {
         hasFeedback
         help={this.state[`${name}Error`] || getFieldError(name)}
         key={name}
-        validateStatus={this.state[`${name}Error`] || getFieldError(name) ? 'error' : ''}
+        validateStatus={
+          this.state[`${name}Error`] || getFieldError(name) ? 'error' : ''
+        }
       >
         {getFieldDecorator(name, {
-          rules: [{ required: true, message: `${placeholder} is required` }]
+          rules: [{ required: true, message: `${placeholder} is required` }],
         })(
           <Input
             autoComplete='off'
