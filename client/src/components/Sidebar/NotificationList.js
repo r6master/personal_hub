@@ -55,10 +55,10 @@ class NotificationList extends Component {
     return documents.forEach(doc => doc.ref.delete());
   }
 
-  renderListItem({ id, creator_name, create_time, read, sub_title, title }) {
-    const avatarName = `${creator_name
+  renderListItem({ id, sender_name, create_time, read, description, title }) {
+    const avatarName = `${sender_name
       .split(' ')[0][0]
-      .toUpperCase()}${creator_name.split(' ')[1][0].toUpperCase()}`;
+      .toUpperCase()}${sender_name.split(' ')[1][0].toUpperCase()}`;
     const renderTime = () => {
       const { daysAgo, fullDate } = getLocalTime(create_time);
       if (daysAgo) {
@@ -95,7 +95,7 @@ class NotificationList extends Component {
           title={
             <React.Fragment>
               <p className={styles.NotificationTitle}>{title}</p>
-              <p className={styles.NotificationSubtitle}>{sub_title}</p>
+              <p className={styles.NotificationSubtitle}>{description}</p>
             </React.Fragment>
           }
           description={renderTime()}

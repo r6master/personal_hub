@@ -79,11 +79,13 @@ class AssignGuideUserModal extends Component {
         .collection('notification')
         .add({
           create_time: Date.now(),
-          creator_name: `${this.props.current_user.data.first_name} ${this.props.current_user.data.last_name}`,
-          is_expire: true,
+          sender_name: `${this.props.current_user.data.first_name} ${this.props.current_user.data.last_name}`,
+          sender_id: this.props.current_user.data.id,
+          source_type: 'JOB',
+          source_id: '',
           read_time: null,
           read: false,
-          sub_title: `${this.props.assignable_guide.data.title}`,
+          description: `${this.props.assignable_guide.data.title}`,
           title: 'You have a new job',
         });
     } catch (err) {
