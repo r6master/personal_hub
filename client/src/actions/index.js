@@ -341,10 +341,12 @@ export const fetchGuideData = (guide_id, report_id) => async dispatch => {
       );
       const {
         guide,
-        report: { results },
+        report: { creator_id, results, guide_id: report_guide_id },
       } = request.data;
       const reportData = {
         ...guide,
+        creator_id,
+        guide_id: report_guide_id,
         steps: guide.steps.map(step => ({
           ...step,
           tasks: step.tasks.map(task => ({
