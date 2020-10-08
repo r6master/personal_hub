@@ -73,21 +73,21 @@ class AssignGuideUserModal extends Component {
         message: 'Guide has been successfully assigned to the user',
       });
       this.props.resetIsGuideAssigned();
-      await firebaseStore
+      const newUserRef = firebaseStore
         .collection('user')
-        .doc(request.data.receiver_id.toString())
-        .collection('notification')
-        .add({
-          create_time: Date.now(),
-          sender_name: `${this.props.current_user.data.first_name} ${this.props.current_user.data.last_name}`,
-          sender_id: this.props.current_user.data.id,
-          source_type: 'JOB',
-          source_id: '',
-          read_time: null,
-          read: false,
-          description: `${this.props.assignable_guide.data.title}`,
-          title: 'You have a new job',
-        });
+        .doc(request.data.receiver_id.toString());
+      await newUserRef.set({ is_online: false });
+      await newUserRef.collection('notification').add({
+        create_time: Date.now(),
+        sender_name: `${this.props.current_user.data.first_name} ${this.props.current_user.data.last_name}`,
+        sender_id: this.props.current_user.data.id,
+        source_type: 'JOB',
+        source_id: '',
+        read_time: null,
+        read: false,
+        description: `${this.props.assignable_guide.data.title}`,
+        title: 'You have a new job',
+      });
     } catch (err) {
       notification.error({ message: 'Guide could not be assigned' });
     }
