@@ -6,7 +6,6 @@ import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
-import { firebaseStore } from '../utils/firebase';
 import {
   fetchCurrentUserData,
   fetchCompanyModules,
@@ -49,12 +48,6 @@ class App extends Component {
     await this.props.fetchNotificationsFromFirebase(
       this.props.current_user.data.id
     );
-
-    if (this.props.current_user.data) {
-      await firebaseStore
-        .doc(`/user/${this.props.current_user.data.id}`)
-        .set({ is_online: true });
-    }
   }
 
   render() {
