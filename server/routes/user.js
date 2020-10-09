@@ -7,7 +7,7 @@ module.exports = app => {
   app.get('/api/users', AUTHENTICATE, async (req, res) => {
     try {
       let users;
-      if (req.query.company_id !== 'undefined' || !req.query.company_id) {
+      if (req.query.company_id) {
         users = await query.get_user_list_by_company_id(req.query.company_id);
       } else {
         users = await query.get_all_users_list();
