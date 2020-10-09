@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Empty, Modal, notification } from 'antd';
+import { Avatar, Empty, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import CompanyFilter from '../CompanyFilter';
@@ -17,6 +17,32 @@ const columns = [
   {
     title: 'NAME',
     field: 'name',
+    render: ({ name, profile_url }) => {
+      if (profile_url) {
+        return (
+          <React.Fragment>
+            <Avatar
+              className={styles.UserAvatar}
+              src={`/${profile_url}`}
+              size={30}
+            />
+            <span>{name}</span>
+          </React.Fragment>
+        );
+      } else {
+        const firstName = name.split(' ')[0];
+        const lastName = name.split(' ')[1];
+        return (
+          <React.Fragment>
+            <Avatar className={styles.UserAvatar} size={30}>
+              {firstName[0].toUpperCase()}
+              {lastName[0].toUpperCase()}
+            </Avatar>
+            <span>{name}</span>
+          </React.Fragment>
+        );
+      }
+    },
   },
   {
     title: 'EMAIL',

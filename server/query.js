@@ -1143,7 +1143,7 @@ const query = {
     pool.query(
       `
     SELECT 
-    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name
+    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url
     FROM users AS US
     WHERE company_id = $1	
   `,
@@ -1152,7 +1152,7 @@ const query = {
   get_all_users_list: () =>
     pool.query(`
       SELECT 
-      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name
+      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url
       FROM users AS US
     `),
   get_permissions_by_user_id: user_id =>

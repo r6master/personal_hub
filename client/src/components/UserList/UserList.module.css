@@ -10,3 +10,9 @@
 .WarningText {
   color: red !important;
 }
+
+.UserAvatar {
+  background-color: #1890ff !important;
+  margin-right: 1rem;
+  font-size: 0.7rem !important;
+}
