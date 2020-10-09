@@ -1,23 +1,28 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import AvatarEditor from 'react-avatar-edit';
 import axios from 'axios';
 import {
   Avatar,
   Button,
   Form,
   Input,
+  Modal,
   Popconfirm,
-  Upload,
   notification,
 } from 'antd';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import { getBase64Async } from '../../utils/getBase64Async';
 import {
   changeUserProfileUrl,
   deleteUserProfileUrl,
   fetchCurrentUserData,
 } from '../../actions';
 import styles from './Profile.module.css';
+
+const cancelButtonProps = { icon: 'close', type: 'danger' };
+const okButtonProps = { icon: 'save' };
+const hiddenOkButtonProps = { style: { display: 'none' } };
+const borderStyle = { border: '0.15rem dashed #1890ff', textAlign: 'center' };
 
 class Profile extends Component {
   constructor(props) {
@@ -26,16 +31,25 @@ class Profile extends Component {
       isChanged: false,
       isHovering: false,
       isSubmitting: false,
+      isCropModalOpen: false,
+      preview: null,
+      src: null,
     };
-    this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.handleUploadChange = this.handleUploadChange.bind(this);
-    this.handleInputChange = this.handleInputChange.bind(this);
-    this.handleProfileDelete = this.handleProfileDelete.bind(this);
-    this.handleMouseEnter = this.handleMouseEnter.bind(this);
-    this.handleMouseLeave = this.handleMouseLeave.bind(this);
+    this.onFormSubmit = this.onFormSubmit.bind(this);
+    this.onImageUpload = this.onImageUpload.bind(this);
+    this.onImageDelete = this.onImageDelete.bind(this);
+    this.onInputChange = this.onInputChange.bind(this);
+    this.onMouseEnter = this.onMouseEnter.bind(this);
+    this.onMouseLeave = this.onMouseLeave.bind(this);
+    this.onBeforeFileLoad = this.onBeforeFileLoad.bind(this);
+    this.onCrop = this.onCrop.bind(this);
+    this.onEditorClose = this.onEditorClose.bind(this);
+    this.onModalOpen = this.onModalOpen.bind(this);
+    this.onModalClose = this.onModalClose.bind(this);
+    this.onModalOk = this.onModalOk.bind(this);
   }
 
-  handleFormSubmit(e) {
+  onFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
@@ -58,10 +72,8 @@ class Profile extends Component {
     });
   }
 
-  async handleUploadChange({ fileList }) {
+  async onImageUpload(blob) {
     const { id, profile_url } = this.props.current_user.data;
-    const file = fileList.slice(-1);
-    const blob = await getBase64Async(file[0].originFileObj);
     const request = await axios.put(
       '/api/profile_pic',
       { id, blob, profile_url },
@@ -69,15 +81,11 @@ class Profile extends Component {
     );
     await this.props.changeUserProfileUrl(request.data);
     return notification.success({
-      message: 'Profile picture has been updated',
+      message: 'Profile picture has been uploaded',
     });
   }
 
-  handleInputChange() {
-    this.setState({ isChanged: true });
-  }
-
-  async handleProfileDelete() {
+  async onImageDelete() {
     const { id, profile_url } = this.props.current_user.data;
     await axios.delete('/api/profile_pic', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
@@ -89,12 +97,57 @@ class Profile extends Component {
     });
   }
 
-  handleMouseEnter() {
+  onInputChange() {
+    this.setState({ isChanged: true });
+  }
+
+  onMouseEnter() {
     this.setState({ isHovering: true });
   }
 
-  handleMouseLeave() {
+  onMouseLeave() {
     this.setState({ isHovering: false });
+  }
+
+  onModalOpen() {
+    this.setState({ isCropModalOpen: true });
+  }
+
+  onModalClose() {
+    this.setState({ isCropModalOpen: false });
+  }
+
+  onEditorClose() {
+    this.setState({ preview: null });
+  }
+
+  onCrop(preview) {
+    this.setState({ preview });
+  }
+
+  onModalOk() {
+    this.onImageUpload(this.state.preview);
+    this.onModalClose();
+  }
+
+  onBeforeFileLoad(e) {
+    const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
+    if (fileSizeInMb > 2) {
+      notification.error({
+        message: 'Image cannot be selected',
+        description: 'Image size must be smaller than 2MB',
+      });
+      e.target.value = '';
+    }
+  }
+
+  renderPreview() {
+    return (
+      <React.Fragment>
+        <h3>Preview:</h3>
+        <img src={this.state.preview} alt='Preview' width={180} height={180} />
+      </React.Fragment>
+    );
   }
 
   render() {
@@ -113,8 +166,8 @@ class Profile extends Component {
           <Avatar
             className={styles.UserAvatar}
             icon='user'
-            onMouseEnter={this.handleMouseEnter}
-            onMouseLeave={this.handleMouseLeave}
+            onMouseEnter={this.onMouseEnter}
+            onMouseLeave={this.onMouseLeave}
             size={180}
             src={`/${profile_url}`}
           />
@@ -122,28 +175,21 @@ class Profile extends Component {
             className={`${
               this.state.isHovering ? styles.Dimmer : styles.Hidden
             }`}
-            onMouseEnter={this.handleMouseEnter}
-            onMouseLeave={this.handleMouseLeave}
+            onMouseEnter={this.onMouseEnter}
+            onMouseLeave={this.onMouseLeave}
           >
             <div className={styles.UploadButtonContainer}>
-              <Upload
-                action='/api/profile_pic'
-                beforeUpload={() => false}
-                onChange={this.handleUploadChange}
-                showUploadList={false}
-              >
-                <Button
-                  className={styles.UploadButton}
-                  icon='camera'
-                  shape='circle'
-                  type='primary'
-                />
-              </Upload>
+              <Button
+                icon='camera'
+                shape='circle'
+                type='primary'
+                onClick={this.onModalOpen}
+              />
               {profile_url && this.state.isHovering && (
                 <Popconfirm
                   placement='right'
                   title='Are you sure you want to remove your profile picture?'
-                  onConfirm={this.handleProfileDelete}
+                  onConfirm={this.onImageDelete}
                   okText='Yes'
                   cancelText='No'
                 >
@@ -153,7 +199,7 @@ class Profile extends Component {
             </div>
           </div>
         </div>
-        <Form onSubmit={this.handleFormSubmit}>
+        <Form onSubmit={this.onFormSubmit}>
           <Form.Item label='Email'>
             <Input className={styles.Input} disabled value={email} />
           </Form.Item>
@@ -165,7 +211,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.handleInputChange}
+                onChange={this.onInputChange}
               />
             )}
           </Form.Item>
@@ -177,7 +223,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.handleInputChange}
+                onChange={this.onInputChange}
               />
             )}
           </Form.Item>
@@ -188,7 +234,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.handleInputChange}
+                onChange={this.onInputChange}
               />
             )}
           </Form.Item>
@@ -199,7 +245,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.handleInputChange}
+                onChange={this.onInputChange}
               />
             )}
           </Form.Item>
@@ -214,6 +260,32 @@ class Profile extends Component {
             Save
           </Button>
         </Form>
+        <Modal
+          closable={false}
+          title='Upload Profile Picture'
+          visible={this.state.isCropModalOpen}
+          onCancel={this.onModalClose}
+          okText='Upload'
+          cancelText={this.state.preview ? 'Cancel' : 'Close'}
+          onOk={this.onModalOk}
+          okButtonProps={
+            this.state.preview ? okButtonProps : hiddenOkButtonProps
+          }
+          cancelButtonProps={cancelButtonProps}
+        >
+          <AvatarEditor
+            borderStyle={borderStyle}
+            width={460}
+            height={300}
+            imageWidth={460}
+            label='Choose an image'
+            onCrop={this.onCrop}
+            onClose={this.onEditorClose}
+            onBeforeFileLoad={this.onBeforeFileLoad}
+            src={this.state.src}
+          />
+          {this.state.preview && this.renderPreview()}
+        </Modal>
       </div>
     );
   }
