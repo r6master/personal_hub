@@ -145,7 +145,7 @@ class Profile extends Component {
     return (
       <React.Fragment>
         <h3>Preview:</h3>
-        <img src={this.state.preview} alt='Preview' width={180} height={180} />
+        <img src={this.state.preview} alt='Preview' width={200} height={200} />
       </React.Fragment>
     );
   }
@@ -168,7 +168,7 @@ class Profile extends Component {
             icon='user'
             onMouseEnter={this.onMouseEnter}
             onMouseLeave={this.onMouseLeave}
-            size={180}
+            size={200}
             src={`/${profile_url}`}
           />
           <div
