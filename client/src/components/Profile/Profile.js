@@ -114,7 +114,7 @@ class Profile extends Component {
   }
 
   onModalClose() {
-    this.setState({ isCropModalOpen: false });
+    this.setState({ isCropModalOpen: false, preview: null, src: null });
   }
 
   onEditorClose() {
@@ -261,17 +261,19 @@ class Profile extends Component {
           </Button>
         </Form>
         <Modal
+          centered
+          destroyOnClose
           closable={false}
-          title='Upload Profile Picture'
-          visible={this.state.isCropModalOpen}
+          cancelText={this.state.preview ? 'Cancel' : 'Close'}
+          cancelButtonProps={cancelButtonProps}
           onCancel={this.onModalClose}
           okText='Upload'
-          cancelText={this.state.preview ? 'Cancel' : 'Close'}
           onOk={this.onModalOk}
           okButtonProps={
             this.state.preview ? okButtonProps : hiddenOkButtonProps
           }
-          cancelButtonProps={cancelButtonProps}
+          title='Upload Profile Picture'
+          visible={this.state.isCropModalOpen}
         >
           <AvatarEditor
             borderStyle={borderStyle}
