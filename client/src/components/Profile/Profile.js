@@ -152,29 +152,27 @@ class Profile extends Component {
         message: 'Password fields cannot be empty',
         description: 'Please check your password and try again',
       });
-    }
-
-    if (password !== repeatPassword) {
+    } else if (password !== repeatPassword) {
       return notification.error({
         message: 'Your password does not match',
         description: 'Please check your password and try again',
       });
-    }
-
-    const request = await axios.delete('/api/profile', {
-      headers: { Authorization: `Bearer ${fetchToken()}` },
-      data: { id, password },
-    });
-
-    if (request.data.error) {
-      return notification.error({
-        message: request.data.message,
-        description: 'Please check your password and try again',
-      });
     } else {
-      await axios.get('/api/logout');
-      localStorage.setItem('token', '');
-      window.location.href = '/';
+      const request = await axios.delete('/api/profile', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id, password },
+      });
+
+      if (request.data.error) {
+        return notification.error({
+          message: request.data.message,
+          description: 'Please check your password and try again',
+        });
+      } else {
+        await axios.get('/api/logout');
+        localStorage.setItem('token', '');
+        window.location.href = '/';
+      }
     }
   }
 
