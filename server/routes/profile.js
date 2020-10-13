@@ -1,5 +1,6 @@
 const passport = require('passport');
 const fs = require('fs');
+const bcrypt = require('bcryptjs');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const query = require('../query');
 const create_file = require('../utils/create_file');
@@ -52,6 +53,28 @@ module.exports = app => {
       return res
         .status(201)
         .send({ message: 'User profile has been deleted ' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/profile', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id, password } = req.body;
+      const user = await query.get_user_by_value('id', id);
+      const match = await bcrypt.compare(password, user.rows[0].password);
+
+      if (match) {
+        await query.delete_user(id);
+        return res.status(200).send({
+          message: 'User account has been deleted',
+        });
+      } else {
+        return res.status(200).send({
+          message: 'The provided password is incorrect',
+          error: 'Incorrect password',
+        });
+      }
     } catch (err) {
       return res.status(400).send(err);
     }

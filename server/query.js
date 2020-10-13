@@ -24,6 +24,7 @@ const query = {
       'INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *',
       [email, password, first_name, last_name]
     ),
+  delete_user: id => pool.query('DELETE FROM users WHERE id = $1', [id]),
   update_user_info: (id, first_name, last_name, title, telephone) =>
     pool.query(
       'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5 WHERE id = $1',

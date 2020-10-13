@@ -19,9 +19,11 @@ import {
 } from '../../actions';
 import styles from './Profile.module.css';
 
-const cancelButtonProps = { icon: 'close', type: 'danger' };
-const okButtonProps = { icon: 'save' };
-const hiddenOkButtonProps = { style: { display: 'none' } };
+const profileCancelButtonProps = { icon: 'close', type: 'danger' };
+const profileOkButtonProps = { icon: 'save' };
+const profileHiddenOkButtonProps = { style: { display: 'none' } };
+const deleteCancelButtonProps = { icon: 'close' };
+const deleteOkButtonProps = { icon: 'delete', type: 'danger' };
 const borderStyle = { border: '0.15rem dashed #1890ff', textAlign: 'center' };
 
 class Profile extends Component {
@@ -32,7 +34,10 @@ class Profile extends Component {
       isHovering: false,
       isSubmitting: false,
       isCropModalOpen: false,
+      isDeleteModalOpen: false,
       preview: null,
+      password: null,
+      repeatPassword: null,
       src: null,
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
@@ -44,9 +49,14 @@ class Profile extends Component {
     this.onBeforeFileLoad = this.onBeforeFileLoad.bind(this);
     this.onCrop = this.onCrop.bind(this);
     this.onEditorClose = this.onEditorClose.bind(this);
-    this.onModalOpen = this.onModalOpen.bind(this);
-    this.onModalClose = this.onModalClose.bind(this);
-    this.onModalOk = this.onModalOk.bind(this);
+    this.onProfileModalOpen = this.onProfileModalOpen.bind(this);
+    this.onProfileModalClose = this.onProfileModalClose.bind(this);
+    this.onProfileModalOk = this.onProfileModalOk.bind(this);
+    this.onDeleteModalOpen = this.onDeleteModalOpen.bind(this);
+    this.onDeleteModalClose = this.onDeleteModalClose.bind(this);
+    this.onDeleteModalOk = this.onDeleteModalOk.bind(this);
+    this.onPasswordChange = this.onPasswordChange.bind(this);
+    this.onRepeatPasswordChange = this.onRepeatPasswordChange.bind(this);
   }
 
   onFormSubmit(e) {
@@ -109,12 +119,63 @@ class Profile extends Component {
     this.setState({ isHovering: false });
   }
 
-  onModalOpen() {
+  onProfileModalOpen() {
     this.setState({ isCropModalOpen: true });
   }
 
-  onModalClose() {
+  onProfileModalClose() {
     this.setState({ isCropModalOpen: false, preview: null, src: null });
+  }
+
+  onDeleteModalOpen() {
+    this.setState({ isDeleteModalOpen: true });
+  }
+
+  onDeleteModalClose() {
+    this.setState({ isDeleteModalOpen: false });
+  }
+
+  onPasswordChange({ target }) {
+    this.setState({ password: target.value });
+  }
+
+  onRepeatPasswordChange({ target }) {
+    this.setState({ repeatPassword: target.value });
+  }
+
+  async onDeleteModalOk() {
+    const { password, repeatPassword } = this.state;
+    const { id } = this.props.current_user.data;
+
+    if (!password || !repeatPassword) {
+      return notification.error({
+        message: 'Password fields cannot be empty',
+        description: 'Please check your password and try again',
+      });
+    }
+
+    if (password !== repeatPassword) {
+      return notification.error({
+        message: 'Your password does not match',
+        description: 'Please check your password and try again',
+      });
+    }
+
+    const request = await axios.delete('/api/profile', {
+      headers: { Authorization: `Bearer ${fetchToken()}` },
+      data: { id, password },
+    });
+
+    if (request.data.error) {
+      return notification.error({
+        message: request.data.message,
+        description: 'Please check your password and try again',
+      });
+    } else {
+      await axios.get('/api/logout');
+      localStorage.setItem('token', '');
+      window.location.href = '/';
+    }
   }
 
   onEditorClose() {
@@ -125,9 +186,9 @@ class Profile extends Component {
     this.setState({ preview });
   }
 
-  onModalOk() {
+  onProfileModalOk() {
     this.onImageUpload(this.state.preview);
-    this.onModalClose();
+    this.onProfileModalClose();
   }
 
   onBeforeFileLoad(e) {
@@ -183,7 +244,7 @@ class Profile extends Component {
                 icon='camera'
                 shape='circle'
                 type='primary'
-                onClick={this.onModalOpen}
+                onClick={this.onProfileModalOpen}
               />
               {profile_url && this.state.isHovering && (
                 <Popconfirm
@@ -259,18 +320,28 @@ class Profile extends Component {
           >
             Save
           </Button>
+          <Button
+            className={styles.DeleteBtn}
+            icon='delete'
+            type='danger'
+            onClick={this.onDeleteModalOpen}
+          >
+            Delete My Account
+          </Button>
         </Form>
         <Modal
           centered
           destroyOnClose
           closable={false}
           cancelText={this.state.preview ? 'Cancel' : 'Close'}
-          cancelButtonProps={cancelButtonProps}
-          onCancel={this.onModalClose}
+          cancelButtonProps={profileCancelButtonProps}
+          onCancel={this.onProfileModalClose}
           okText='Upload'
-          onOk={this.onModalOk}
+          onOk={this.onProfileModalOk}
           okButtonProps={
-            this.state.preview ? okButtonProps : hiddenOkButtonProps
+            this.state.preview
+              ? profileOkButtonProps
+              : profileHiddenOkButtonProps
           }
           title='Upload Profile Picture'
           visible={this.state.isCropModalOpen}
@@ -287,6 +358,39 @@ class Profile extends Component {
             src={this.state.src}
           />
           {this.state.preview && this.renderPreview()}
+        </Modal>
+        <Modal
+          destroyOnClose
+          closable={false}
+          cancelText='No'
+          cancelButtonProps={deleteCancelButtonProps}
+          onCancel={this.onDeleteModalClose}
+          okText='Yes'
+          okButtonProps={deleteOkButtonProps}
+          onOk={this.onDeleteModalOk}
+          title='Delete Account'
+          visible={this.state.isDeleteModalOpen}
+        >
+          <h3>Are you sure you want to delete your account?</h3>
+          <p className={styles.WarningText}>
+            This is a one-way action and is irreversible
+          </p>
+          <Form.Item label='Password' required>
+            <Input
+              autoComplete='off'
+              className={styles.Input}
+              onChange={this.onPasswordChange}
+              type='password'
+            />
+          </Form.Item>
+          <Form.Item label='Repeat Password' required>
+            <Input
+              autoComplete='off'
+              className={styles.Input}
+              onChange={this.onRepeatPasswordChange}
+              type='password'
+            />
+          </Form.Item>
         </Modal>
       </div>
     );
