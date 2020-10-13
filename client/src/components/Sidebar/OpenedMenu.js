@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import axios from 'axios';
 import { Divider, Icon, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import NotificationList from './NotificationList';
@@ -90,27 +89,17 @@ class OpenedMenu extends Component {
     );
   }
 
-  renderUserMenu() {
+  renderProfileMenu() {
     return (
       <Menu
         className={styles.OpenedMenu}
         selectedKeys={[this.props.selected_module]}
-        theme='light'
       >
         <Menu.Item
           key='profile'
           onClick={() => this.onMenuItemClick('/profile/info')}
         >
           <span>Profile</span>
-        </Menu.Item>
-        <Menu.Item
-          onClick={async () => {
-            await axios.get('/api/logout');
-            localStorage.setItem('token', '');
-            window.location.href = '/';
-          }}
-        >
-          <span>Logout</span>
         </Menu.Item>
       </Menu>
     );

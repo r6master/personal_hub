@@ -96,7 +96,7 @@ class Sidebar extends Component {
           className={styles.UserMenu}
           title='Profile'
           onClick={() => {
-            this.props.openMenu('User');
+            this.props.openMenu('Profile');
             this.props.toggleDimmer(true);
           }}
         >

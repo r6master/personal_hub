@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link, Redirect, withRouter } from 'react-router-dom';
+import axios from 'axios';
 import { Layout, Menu } from 'antd';
 import styles from './Sidebar.module.css';
 
@@ -169,6 +170,15 @@ class SubMenu extends Component {
         </Menu.Item>
         <Menu.Item key='/profile/security'>
           <Link to='/profile/security'>Security</Link>
+        </Menu.Item>
+        <Menu.Item
+          onClick={async () => {
+            await axios.get('/api/logout');
+            localStorage.setItem('token', '');
+            window.location.href = '/';
+          }}
+        >
+          <span>Logout</span>
         </Menu.Item>
       </Menu>
     );
