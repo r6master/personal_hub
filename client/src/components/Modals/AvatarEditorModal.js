@@ -1,0 +1,96 @@
+import React, { Component } from 'react';
+import AvatarEditor from 'react-avatar-edit';
+import { Modal, notification } from 'antd';
+
+const profileCancelButtonProps = { icon: 'close', type: 'danger' };
+const profileOkButtonProps = { icon: 'save' };
+const profileHiddenOkButtonProps = { style: { display: 'none' } };
+const borderStyle = { border: '0.15rem dashed #1890ff', textAlign: 'center' };
+
+class AvatarEditorModal extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      preview: null,
+      src: null,
+    };
+    this.onBeforeFileLoad = this.onBeforeFileLoad.bind(this);
+    this.onCrop = this.onCrop.bind(this);
+    this.onEditorClose = this.onEditorClose.bind(this);
+    this.onCancel = this.onCancel.bind(this);
+    this.onOk = this.onOk.bind(this);
+  }
+
+  onCancel() {
+    this.props.onCancel();
+    this.setState({ preview: null });
+  }
+
+  onEditorClose() {
+    this.setState({ preview: null });
+  }
+
+  onCrop(preview) {
+    this.setState({ preview });
+  }
+
+  onBeforeFileLoad(e) {
+    const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
+    if (fileSizeInMb > 2) {
+      notification.error({
+        message: 'Image cannot be selected',
+        description: 'Image size must be smaller than 2MB',
+      });
+      e.target.value = '';
+    }
+  }
+
+  onOk() {
+    this.props.onOk(this.state.preview);
+    this.setState({ preview: null });
+  }
+
+  renderPreview() {
+    return (
+      <React.Fragment>
+        <h3>Preview:</h3>
+        <img src={this.state.preview} alt='Preview' width={200} height={200} />
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    return (
+      <Modal
+        centered
+        destroyOnClose
+        closable={false}
+        cancelText={this.state.preview ? 'Cancel' : 'Close'}
+        cancelButtonProps={profileCancelButtonProps}
+        onCancel={this.onCancel}
+        okText='Upload'
+        onOk={this.onOk}
+        okButtonProps={
+          this.state.preview ? profileOkButtonProps : profileHiddenOkButtonProps
+        }
+        title='Upload Image'
+        visible={this.props.visible}
+      >
+        <AvatarEditor
+          borderStyle={borderStyle}
+          width={460}
+          height={300}
+          imageWidth={460}
+          label='Choose an image'
+          onCrop={this.onCrop}
+          onClose={this.onEditorClose}
+          onBeforeFileLoad={this.onBeforeFileLoad}
+          src={this.state.src}
+        />
+        {this.state.preview && this.renderPreview()}
+      </Modal>
+    );
+  }
+}
+
+export default AvatarEditorModal;

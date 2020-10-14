@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import AvatarEditor from 'react-avatar-edit';
 import axios from 'axios';
 import {
   Avatar,
@@ -18,28 +17,23 @@ import {
   deleteUserProfileUrl,
   fetchCurrentUserData,
 } from '../../actions';
+import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import styles from './Profile.module.css';
 
-const profileCancelButtonProps = { icon: 'close', type: 'danger' };
-const profileOkButtonProps = { icon: 'save' };
-const profileHiddenOkButtonProps = { style: { display: 'none' } };
 const deleteCancelButtonProps = { icon: 'close' };
 const deleteOkButtonProps = { icon: 'delete', type: 'danger' };
-const borderStyle = { border: '0.15rem dashed #1890ff', textAlign: 'center' };
 
 class Profile extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isAvatarEditorModalVisible: false,
       isChanged: false,
       isHovering: false,
       isSubmitting: false,
-      isCropModalOpen: false,
       isDeleteModalOpen: false,
-      preview: null,
       password: null,
       repeatPassword: null,
-      src: null,
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.onImageUpload = this.onImageUpload.bind(this);
@@ -47,9 +41,6 @@ class Profile extends Component {
     this.onInputChange = this.onInputChange.bind(this);
     this.onMouseEnter = this.onMouseEnter.bind(this);
     this.onMouseLeave = this.onMouseLeave.bind(this);
-    this.onBeforeFileLoad = this.onBeforeFileLoad.bind(this);
-    this.onCrop = this.onCrop.bind(this);
-    this.onEditorClose = this.onEditorClose.bind(this);
     this.onProfileModalOpen = this.onProfileModalOpen.bind(this);
     this.onProfileModalClose = this.onProfileModalClose.bind(this);
     this.onProfileModalOk = this.onProfileModalOk.bind(this);
@@ -85,15 +76,21 @@ class Profile extends Component {
 
   async onImageUpload(blob) {
     const { id, profile_url } = this.props.current_user.data;
-    const request = await axios.put(
-      '/api/profile_pic',
-      { id, blob, profile_url },
-      authorizeRequest()
-    );
-    await this.props.changeUserProfileUrl(request.data);
-    return notification.success({
-      message: 'Profile picture has been uploaded',
-    });
+    try {
+      const request = await axios.put(
+        '/api/profile_pic',
+        { id, blob, profile_url },
+        authorizeRequest()
+      );
+      await this.props.changeUserProfileUrl(request.data);
+      return notification.success({
+        message: 'Profile picture has been uploaded',
+      });
+    } catch (err) {
+      return notification.error({
+        message: 'Profile picture could not be uploaded',
+      });
+    }
   }
 
   async onImageDelete() {
@@ -121,11 +118,11 @@ class Profile extends Component {
   }
 
   onProfileModalOpen() {
-    this.setState({ isCropModalOpen: true });
+    this.setState({ isAvatarEditorModalVisible: true });
   }
 
   onProfileModalClose() {
-    this.setState({ isCropModalOpen: false, preview: null, src: null });
+    this.setState({ isAvatarEditorModalVisible: false });
   }
 
   onDeleteModalOpen() {
@@ -177,37 +174,9 @@ class Profile extends Component {
     }
   }
 
-  onEditorClose() {
-    this.setState({ preview: null });
-  }
-
-  onCrop(preview) {
-    this.setState({ preview });
-  }
-
-  onProfileModalOk() {
-    this.onImageUpload(this.state.preview);
+  onProfileModalOk(blob) {
+    this.onImageUpload(blob);
     this.onProfileModalClose();
-  }
-
-  onBeforeFileLoad(e) {
-    const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
-    if (fileSizeInMb > 2) {
-      notification.error({
-        message: 'Image cannot be selected',
-        description: 'Image size must be smaller than 2MB',
-      });
-      e.target.value = '';
-    }
-  }
-
-  renderPreview() {
-    return (
-      <React.Fragment>
-        <h3>Preview:</h3>
-        <img src={this.state.preview} alt='Preview' width={200} height={200} />
-      </React.Fragment>
-    );
   }
 
   render() {
@@ -328,36 +297,11 @@ class Profile extends Component {
             Delete My Account
           </Button>
         </Form>
-        <Modal
-          centered
-          destroyOnClose
-          closable={false}
-          cancelText={this.state.preview ? 'Cancel' : 'Close'}
-          cancelButtonProps={profileCancelButtonProps}
+        <AvatarEditorModal
           onCancel={this.onProfileModalClose}
-          okText='Upload'
           onOk={this.onProfileModalOk}
-          okButtonProps={
-            this.state.preview
-              ? profileOkButtonProps
-              : profileHiddenOkButtonProps
-          }
-          title='Upload Profile Picture'
-          visible={this.state.isCropModalOpen}
-        >
-          <AvatarEditor
-            borderStyle={borderStyle}
-            width={460}
-            height={300}
-            imageWidth={460}
-            label='Choose an image'
-            onCrop={this.onCrop}
-            onClose={this.onEditorClose}
-            onBeforeFileLoad={this.onBeforeFileLoad}
-            src={this.state.src}
-          />
-          {this.state.preview && this.renderPreview()}
-        </Modal>
+          visible={this.state.isAvatarEditorModalVisible}
+        />
         <Modal
           destroyOnClose
           closable={false}
