@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { Avatar, Empty, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import { fetchUsersList, removeUser, resetUsersList } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
@@ -220,7 +220,7 @@ class UserList extends Component {
   render() {
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={this.props.is_fetching_users} />
+        <CompanyFilterDropdown fetching={this.props.is_fetching_users} />
         <MaterialTable
           actions={this.renderActions()}
           columns={columns}

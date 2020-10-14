@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
 import axios from 'axios';
 import { Empty, Form, Select } from 'antd';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './GroupStatus.module.css';
@@ -95,7 +95,7 @@ class GroupStatus extends Component {
     const { selected_group_level_item } = this.props.group_level;
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={this.props.is_fetching} />
+        <CompanyFilterDropdown fetching={this.props.is_fetching} />
         <GroupLevelDropdownWrapper>
           <Form.Item label='Type'>
             <Select

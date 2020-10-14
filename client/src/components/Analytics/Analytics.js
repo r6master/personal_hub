@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Result } from 'antd';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilter from '../CompanyFilterDropdown';
 
 class Analytics extends Component {
   render() {

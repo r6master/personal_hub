@@ -7,11 +7,11 @@ import {
   resetCompanyFilter,
   resetCompanyList,
 } from '../../actions';
-import styles from './CompanyFilter.module.css';
+import styles from './CompanyFilterDropdown.module.css';
 
 const { Option } = Select;
 
-class CompanyFilter extends Component {
+class CompanyFilterDropdown extends Component {
   constructor(props) {
     super(props);
     this.onFilterSelect = this.onFilterSelect.bind(this);
@@ -82,4 +82,4 @@ export default connect(mapStateToProps, {
   filterCompanyFromList,
   resetCompanyFilter,
   resetCompanyList,
-})(CompanyFilter);
+})(CompanyFilterDropdown);

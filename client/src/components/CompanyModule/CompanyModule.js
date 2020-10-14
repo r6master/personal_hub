@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Icon, Table, notification } from 'antd';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import {
   changeCompanyModules,
   fetchCompanyModules,
@@ -104,7 +104,7 @@ class CompanyModule extends Component {
   render() {
     return (
       <div className={styles.ModuleContainer}>
-        <CompanyFilter />
+        <CompanyFilterDropdown />
         {this.renderModulesTable()}
         <Button
           disabled={!this.state['isChanged' || 'loading']}

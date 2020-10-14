@@ -27,7 +27,7 @@ import withAdmin from '../../hocs/withAdmin';
 import { authorizeRequest } from '../../utils/token';
 import AddGroupModal from '../Modals/AddGroupModal';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import styles from './GroupList.module.css';
 
@@ -502,7 +502,7 @@ class GroupSetup extends Component {
     const { is_fetching } = this.props.company_group;
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={is_fetching || isFetchingGroupData} />
+        <CompanyFilterDropdown fetching={is_fetching || isFetchingGroupData} />
         {is_fetching || isFetchingGroupData ? (
           <Loader
             height='100%'

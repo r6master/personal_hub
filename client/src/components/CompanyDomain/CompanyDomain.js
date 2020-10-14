@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, Input, Modal, notification } from 'antd';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
   addDomain,
@@ -121,7 +121,7 @@ class CompanyDomain extends Component {
   render() {
     return (
       <div className={styles.Container}>
-        <CompanyFilter />
+        <CompanyFilterDropdown />
         <Form.Item label='Domain'>
           {this.props.form.getFieldDecorator('domain', {
             rules: [{ required: true, message: 'Domain is required' }],

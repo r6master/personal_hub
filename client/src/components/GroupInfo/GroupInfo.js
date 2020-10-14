@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { Button, Form, Input, notification } from 'antd';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import { setGroupLevelItem } from '../../actions';
 import withAdmin from '../../hocs/withAdmin';
@@ -68,7 +68,7 @@ class GroupInfo extends Component {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={this.props.is_fetching} />
+        <CompanyFilterDropdown fetching={this.props.is_fetching} />
         <GroupLevelDropdownWrapper height='78%'>
           <Form onSubmit={this.handleFormSubmit}>
             <Form.Item required label='Name'>

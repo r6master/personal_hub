@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Empty, Select, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
 import AssignUserModal from '../Modals/AssignUserModal';
 import {
@@ -163,7 +163,7 @@ class UserAssign extends Component {
   render() {
     return (
       <div className={styles.Container}>
-        <CompanyFilter fetching={this.props.is_fetching_users} />
+        <CompanyFilterDropdown fetching={this.props.is_fetching_users} />
         <GroupLevelDropdownWrapper>
           {this.props.selected_group_level_item.id && (
             <MaterialTable

@@ -23,7 +23,7 @@ import {
   resetPermissions,
   resetRolePermissions,
 } from '../../actions';
-import CompanyFilter from '../CompanyFilter';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyPermission.module.css';
@@ -285,7 +285,7 @@ class CompanyPermission extends Component {
   render() {
     return (
       <div className={styles.Container}>
-        <CompanyFilter />
+        <CompanyFilterDropdown />
         {this.renderPermissionTable()}
         {this.props.permissions.data.length > 0 && this.renderSaveButton()}
         <Modal
