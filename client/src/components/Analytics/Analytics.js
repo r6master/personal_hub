@@ -12,6 +12,12 @@ import {
 } from 'recharts';
 import { DateRange } from 'react-date-range';
 import { Button, Modal, Result } from 'antd';
+import {
+  fetchDailyProgress,
+  fetchDailyReports,
+  resetDailyProgress,
+  resetDailyReports,
+} from '../../actions';
 import CompanyFilter from '../CompanyFilterDropdown';
 import styles from './Analytics.module.css';
 
@@ -80,6 +86,34 @@ class Analytics extends Component {
     this.onOk = this.onOk.bind(this);
   }
 
+  componentDidMount() {
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin && this.props.filtered_company_id) {
+      this.props.fetchDailyProgress(this.props.filtered_company_id);
+      this.props.fetchDailyReports(this.props.filtered_company_id);
+    } else {
+      this.props.fetchDailyProgress(company_id);
+      this.props.fetchDailyReports(company_id);
+    }
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
+      const data = {
+        company_id: this.props.filtered_company_id,
+        start_date: this.state.ranges.startDate.toISOString(),
+        end_date: this.state.ranges.endDate.toISOString(),
+      };
+      this.props.fetchDailyProgress(data);
+      this.props.fetchDailyReports(data);
+    }
+  }
+
+  componentWillUnmount() {
+    this.props.resetDailyProgress();
+    this.props.resetDailyReports();
+  }
+
   onChange(item) {
     this.setState({ ranges: item.selection });
   }
@@ -93,10 +127,31 @@ class Analytics extends Component {
   }
 
   onOk() {
-    console.log(this.state.ranges);
+    const { startDate, endDate } = this.state.ranges;
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    const data = {
+      company_id:
+        is_system_admin && this.props.filtered_company_id
+          ? this.props.filtered_company_id
+          : company_id,
+      start_date: startDate.toISOString(),
+      end_date: endDate.toISOString(),
+    };
+
+    if (is_system_admin && this.props.filtered_company_id) {
+      this.props.fetchDailyProgress(data);
+      this.props.fetchDailyReports(data);
+    } else {
+      this.props.fetchDailyProgress(data);
+      this.props.fetchDailyReports(data);
+    }
+
+    this.onClose();
   }
 
   render() {
+    console.log('REPORTS: ', this.props.daily_reports);
+    console.log('PROGRESS: ', this.props.daily_progress);
     if (
       !this.props.current_user.data.is_system_admin &&
       !this.props.current_user.data.permissions.includes(9)
@@ -155,10 +210,23 @@ class Analytics extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({
+  current_user,
+  daily_progress,
+  daily_reports,
+  filtered_company_id,
+}) {
   return {
     current_user,
+    daily_progress,
+    daily_reports,
+    filtered_company_id,
   };
 }
 
-export default connect(mapStateToProps)(Analytics);
+export default connect(mapStateToProps, {
+  fetchDailyProgress,
+  fetchDailyReports,
+  resetDailyProgress,
+  resetDailyReports,
+})(Analytics);

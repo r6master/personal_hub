@@ -1678,6 +1678,46 @@ const query = {
       'SELECT id FROM guide_assign WHERE guide_id = $1 AND receiver_id = $2',
       [guide_id, user_id]
     ),
+  get_daily_report: (company_id, from, to) =>
+    pool.query(
+      `
+      SELECT date_string, count(id)
+      FROM
+      (
+        SELECT
+          to_char(date_trunc('day', RP.time_finish), 'YYYY-MM-DD') AS date_string,
+          RP.id
+        FROM report AS RP
+        JOIN guide AS GD
+        ON RP.guide_id = GD.id
+        WHERE GD.company_id = $1
+          AND RP.time_finish >= $2
+          AND RP.time_finish <= $3
+      ) AS INNER_TABLE
+      GROUP BY date_string
+      `,
+      [company_id, from, to]
+    ),
+  get_daily_progress: (company_id, from, to) =>
+    pool.query(
+      `
+      SELECT date_string, sum(total_task) AS total_task, sum(answered_task) AS answered_task
+      FROM
+      (
+        SELECT 
+          to_char(date_trunc('day', RP.time_finish), 'YYYY-MM-DD') AS date_string,
+          RP.total_task, RP.answered_task
+        FROM get_report_progress() AS RP
+        JOIN guide AS GD
+          ON RP.guide_id = GD.id
+          WHERE GD.company_id = $1
+            AND RP.time_finish >= $2
+            AND RP.time_finish <= $3
+      ) AS INNER_TABLE
+      GROUP BY date_string
+      `,
+      [company_id, from, to]
+    ),
 };
 
 module.exports = query;

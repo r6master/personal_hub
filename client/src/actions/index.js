@@ -95,6 +95,7 @@ export const fetchCurrentUserData = () => async dispatch => {
     const { data } = request;
     dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: data });
   } catch (err) {
+    console.log(err.response);
     dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: err });
   }
 };
@@ -1270,3 +1271,51 @@ export const fetchNotificationsFromFirebase = user_id => async dispatch => {
       });
   }
 };
+
+export const fetchDailyReports = ({
+  company_id,
+  start_date,
+  end_date,
+}) => async dispatch => {
+  dispatch({ type: types.FETCH_DAILY_REPORTS_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/daily_report?company_id=${company_id}&start_date=${start_date}&end_date=${end_date}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_DAILY_REPORTS_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_DAILY_REPORTS_FAIL, payload: err });
+  }
+};
+
+export const resetDailyReports = () => ({
+  type: types.RESET_DAILY_REPORTS,
+});
+
+export const fetchDailyProgress = ({
+  company_id,
+  start_date,
+  end_date,
+}) => async dispatch => {
+  dispatch({ type: types.FETCH_DAILY_PROGRESS_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/daily_progress?company_id=${company_id}&start_date=${start_date}&end_date=${end_date}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_DAILY_PROGRESS_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_DAILY_PROGRESS_FAIL, payload: err });
+  }
+};
+
+export const resetDailyProgress = () => ({
+  type: types.RESET_DAILY_PROGRESS,
+});

@@ -193,4 +193,33 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/daily_report', AUTHENTICATE, async (req, res) => {
+    try {
+      const { company_id, start_date, end_date } = req.query;
+      const data = await query.get_daily_report(
+        company_id,
+        start_date,
+        end_date
+      );
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/daily_progress', AUTHENTICATE, async (req, res) => {
+    try {
+      const { company_id, start_date, end_date } = req.query;
+      const data = await query.get_daily_progress(
+        company_id,
+        start_date,
+        end_date
+      );
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      console.log(err);
+      return res.status(400).send(err);
+    }
+  });
 };

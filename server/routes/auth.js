@@ -4,53 +4,52 @@ const jwt = require('jsonwebtoken');
 const query = require('../query');
 
 module.exports = app => {
-  app.post('/api/login', passport.authenticate('local', {
-    session: false
-  }), (req, res) => {
-    if (!req.user.rows) {
-      return res.status(200).send(req.user);
+  app.post(
+    '/api/login',
+    passport.authenticate('local', {
+      session: false,
+    }),
+    (req, res) => {
+      if (!req.user.rows) {
+        return res.status(200).send(req.user);
+      }
+
+      const { id, email, first_name, last_name } = req.user.rows[0];
+
+      // Issue token after login
+      jwt.sign(
+        {
+          id,
+          email,
+          first_name,
+          last_name,
+        },
+        'supersecretkey',
+        {
+          expiresIn: '8h',
+        },
+        async (err, token) => {
+          if (err) {
+            return res.status(400).send(err);
+          }
+
+          try {
+            return res.status(200).send({
+              ...req.user.rows[0],
+              token,
+              iat: new Date().getTime(),
+              message: '',
+            });
+          } catch (err) {
+            return res.status(400).send(err);
+          }
+        }
+      );
     }
-
-    const {
-      id,
-      email,
-      first_name,
-      last_name
-    } = req.user.rows[0];
-
-    // Issue token after login
-    jwt.sign({
-      id,
-      email,
-      first_name,
-      last_name
-    }, 'supersecretkey', {
-      expiresIn: '8h'
-    }, async (err, token) => {
-      if (err) {
-        return res.status(400).send(err);
-      }
-
-      try {
-        return res.status(200).send({
-          ...req.user.rows[0],
-          token,
-          iat: new Date().getTime(),
-          message: ''
-        });
-      } catch (err) {
-        return res.status(400).send(err);
-      }
-    });
-  });
+  );
 
   app.post('/api/signup', async (req, res, next) => {
-    const {
-      email,
-      password,
-      first_name,
-      last_name
-    } = req.body;
+    const { email, password, first_name, last_name } = req.body;
 
     try {
       // Check if email is already in use
@@ -63,38 +62,46 @@ module.exports = app => {
             return next(err);
           }
 
-          const new_user = await query.create_user(email, hash, first_name, last_name);
-          const {
-            id
-          } = new_user.rows[0];
-
-          // Issue token after signup
-          jwt.sign({
-            id,
+          const new_user = await query.create_user(
             email,
+            hash,
             first_name,
             last_name
-          }, 'supersecretkey', {
-            expiresIn: '8h'
-          }, async (err, token) => {
-            if (err) {
-              return res.status(400).send(err);
-            } else {
-              return res.status(201).send({
-                id,
-                token,
-                iat: new Date().getTime(),
-                message: 'New user has been created'
-              });
+          );
+          const { id } = new_user.rows[0];
+
+          // Issue token after signup
+          jwt.sign(
+            {
+              id,
+              email,
+              first_name,
+              last_name,
+            },
+            'supersecretkey',
+            {
+              expiresIn: '8h',
+            },
+            async (err, token) => {
+              if (err) {
+                return res.status(400).send(err);
+              } else {
+                return res.status(201).send({
+                  id,
+                  token,
+                  iat: new Date().getTime(),
+                  message: 'New user has been created',
+                });
+              }
             }
-          });
+          );
         });
       } else {
         // Send error if email is already in use
         const err = {
           token: null,
           iat: null,
-          message: 'Email is already in use'
+          message: 'Email is already in use',
         };
         return next(err);
       }
@@ -106,11 +113,15 @@ module.exports = app => {
   app.get('/api/logout', (req, res) => {
     req.logout();
     res.status(200).send({
-      message: 'You have successfully logged out'
+      message: 'You have successfully logged out',
     });
   });
 
-  app.get('/api/current_user', passport.authenticate('jwt', {
-    session: false
-  }), (req, res) => res.status(200).send(req.user));
-}
+  app.get(
+    '/api/current_user',
+    passport.authenticate('jwt', {
+      session: false,
+    }),
+    (req, res) => res.status(200).send(req.user)
+  );
+};

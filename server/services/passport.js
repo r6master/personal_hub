@@ -31,14 +31,16 @@ passport.use(
 
         let group_roles;
 
-        if (req.user.is_system_admin)
+        if (req.user.is_system_admin) {
           group_roles = await query.get_all_groups();
-        else if (req.user.is_company_admin)
+        } else if (req.user.is_company_admin) {
           group_roles = await query.get_all_groups_by_company_id(
             req.user.company_id
           );
-        else group_roles = await query.get_user_group_and_role(req.user.id);
-
+        } else {
+          group_roles = await query.get_user_group_and_role(req.user.id);
+        }
+        console.log('LINE 43: ', req.user);
         const user_permissions = await query.get_permissions_by_user_id(
           req.user.id
         );
