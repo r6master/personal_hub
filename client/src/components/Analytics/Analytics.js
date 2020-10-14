@@ -10,9 +10,13 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
-import { Result } from 'antd';
+import { DateRange } from 'react-date-range';
+import { Button, Modal, Result } from 'antd';
 import CompanyFilter from '../CompanyFilterDropdown';
 import styles from './Analytics.module.css';
+
+const cancelButtonProps = { icon: 'close' };
+const okButtonProps = { icon: 'check' };
 
 const data = [
   {
@@ -60,6 +64,38 @@ const data = [
 ];
 
 class Analytics extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isVisible: false,
+      ranges: {
+        startDate: new Date(),
+        endDate: new Date(),
+        key: 'selection',
+      },
+    };
+    this.onChange = this.onChange.bind(this);
+    this.onClose = this.onClose.bind(this);
+    this.onOpen = this.onOpen.bind(this);
+    this.onOk = this.onOk.bind(this);
+  }
+
+  onChange(item) {
+    this.setState({ ranges: item.selection });
+  }
+
+  onClose() {
+    this.setState({ isVisible: false });
+  }
+
+  onOpen() {
+    this.setState({ isVisible: true });
+  }
+
+  onOk() {
+    console.log(this.state.ranges);
+  }
+
   render() {
     if (
       !this.props.current_user.data.is_system_admin &&
@@ -75,7 +111,7 @@ class Analytics extends Component {
     }
 
     return (
-      <div>
+      <React.Fragment>
         <CompanyFilter />
         <div className={styles.LineChartContainer}>
           <ResponsiveContainer>
@@ -95,7 +131,26 @@ class Analytics extends Component {
             </LineChart>
           </ResponsiveContainer>
         </div>
-      </div>
+        <Button
+          className={styles.CalendarBtn}
+          icon='calendar'
+          shape='circle'
+          size='large'
+          onClick={this.onOpen}
+        />
+        <Modal
+          cancelText='Close'
+          okText='Select'
+          cancelButtonProps={cancelButtonProps}
+          okButtonProps={okButtonProps}
+          closable={false}
+          visible={this.state.isVisible}
+          onCancel={this.onClose}
+          onOk={this.onOk}
+        >
+          <DateRange ranges={[this.state.ranges]} onChange={this.onChange} />
+        </Modal>
+      </React.Fragment>
     );
   }
 }

@@ -119,3 +119,8 @@
 .react-audio-player {
   width: 100%;
 }
+
+.rdrDateRangeWrapper,
+.rdrMonth {
+  width: 100%;
+}
