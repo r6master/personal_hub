@@ -52,8 +52,8 @@ class CompanyDomain extends Component {
   handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
+      this.setState({ isSubmitting: true });
       if (!err) {
-        this.setState({ isSubmitting: true });
         const { company_id, is_system_admin } = this.props.current_user.data;
         try {
           const formData = {
@@ -63,18 +63,20 @@ class CompanyDomain extends Component {
               : company_id,
           };
           const request = await this.props.addDomain(formData);
-          if (request.payload.message)
-            return notification.error({
-              message: 'Error',
+          if (request.payload.message) {
+            notification.error({
+              message: 'Domain could not be added',
               description: request.payload.message,
             });
-          this.props.form.resetFields();
-          notification.success({ message: 'Domain has been added' });
+          } else {
+            this.props.form.resetFields();
+            notification.success({ message: 'Domain has been added' });
+          }
         } catch (err) {
           notification.error({ message: 'Domain could not be added' });
         }
-        this.setState({ isSubmitting: false });
       }
+      this.setState({ isSubmitting: false });
     });
   }
 
@@ -83,7 +85,7 @@ class CompanyDomain extends Component {
     this.props.deleteDomain(this.state.id);
     this.handleModalClose();
     notification.success({
-      message: `${this.state.domain} has been removed successfully`,
+      message: `The domain ${this.state.domain} has been removed successfully`,
     });
     this.setState({ id: null, isSubmitting: false, domain: null });
   }
