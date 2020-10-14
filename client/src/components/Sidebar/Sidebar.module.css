@@ -56,9 +56,13 @@
   margin-bottom: 2em !important;
 }
 
+.UserAvatarWithSrc,
+.UserAvatar {
+  font-size: 1em !important;
+}
+
 .UserAvatar {
   background-color: #1890ff !important;
-  font-size: 1em !important;
 }
 
 .UserMenu {

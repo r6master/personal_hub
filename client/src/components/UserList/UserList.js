@@ -20,7 +20,7 @@ const columns = [
         return (
           <React.Fragment>
             <Avatar
-              className={styles.UserAvatar}
+              className={styles.UserAvatarWithSrc}
               src={`/${profile_url}`}
               size={30}
             />
