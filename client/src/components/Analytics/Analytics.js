@@ -1,7 +1,63 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from 'recharts';
 import { Result } from 'antd';
 import CompanyFilter from '../CompanyFilterDropdown';
+import styles from './Analytics.module.css';
+
+const data = [
+  {
+    name: 'Page A',
+    uv: 4000,
+    pv: 2400,
+    amt: 2400,
+  },
+  {
+    name: 'Page B',
+    uv: 3000,
+    pv: 1398,
+    amt: 2210,
+  },
+  {
+    name: 'Page C',
+    uv: 2000,
+    pv: 9800,
+    amt: 2290,
+  },
+  {
+    name: 'Page D',
+    uv: 2780,
+    pv: 3908,
+    amt: 2000,
+  },
+  {
+    name: 'Page E',
+    uv: 1890,
+    pv: 4800,
+    amt: 2181,
+  },
+  {
+    name: 'Page F',
+    uv: 2390,
+    pv: 3800,
+    amt: 2500,
+  },
+  {
+    name: 'Page G',
+    uv: 3490,
+    pv: 4300,
+    amt: 2100,
+  },
+];
 
 class Analytics extends Component {
   render() {
@@ -21,7 +77,24 @@ class Analytics extends Component {
     return (
       <div>
         <CompanyFilter />
-        <h1>Analytics Coming Soon</h1>
+        <div className={styles.LineChartContainer}>
+          <ResponsiveContainer>
+            <LineChart data={data} margin={{ right: 30, left: 30 }}>
+              <CartesianGrid strokeDasharray='3 3' />
+              <XAxis dataKey='name' />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Line type='monotone' dataKey='pv' stroke='#1890ff' />
+              <Line
+                type='monotone'
+                dataKey='uv'
+                stroke='#202020'
+                strokeDasharray='5 5'
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     );
   }
