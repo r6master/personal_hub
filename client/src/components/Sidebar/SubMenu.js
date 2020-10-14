@@ -92,7 +92,7 @@ class SubMenu extends Component {
         theme='light'
       >
         <Menu.Item key='/analytics/summary'>
-          <Link to='/analytics/summary'>Summary</Link>
+          <Link to='/analytics/summary'>Job Summary</Link>
         </Menu.Item>
       </Menu>
     );

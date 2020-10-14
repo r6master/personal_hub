@@ -1,10 +1,14 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Result } from 'antd';
+import CompanyFilter from '../CompanyFilter';
 
 class Analytics extends Component {
   render() {
-    if (!this.props.current_user.data.is_system_admin && !this.props.current_user.data.permissions.includes(9)) {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(9)
+    ) {
       return (
         <Result
           status='warning'
@@ -16,6 +20,7 @@ class Analytics extends Component {
 
     return (
       <div>
+        <CompanyFilter />
         <h1>Analytics Coming Soon</h1>
       </div>
     );
@@ -24,8 +29,8 @@ class Analytics extends Component {
 
 function mapStateToProps({ current_user }) {
   return {
-    current_user
+    current_user,
   };
-};
+}
 
 export default connect(mapStateToProps)(Analytics);

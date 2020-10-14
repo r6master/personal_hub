@@ -14,8 +14,8 @@ const { Option } = Select;
 class CompanyFilter extends Component {
   constructor(props) {
     super(props);
-    this.handleSelectFilter = this.handleSelectFilter.bind(this);
-    this.handleOnSelect = this.handleOnSelect.bind(this);
+    this.onFilterSelect = this.onFilterSelect.bind(this);
+    this.onSelect = this.onSelect.bind(this);
   }
 
   async componentDidMount() {
@@ -32,41 +32,41 @@ class CompanyFilter extends Component {
     }
   }
 
-  handleSelectFilter(value, option) {
+  onFilterSelect(value, option) {
     return option.key.toLowerCase().includes(value);
   }
 
-  handleOnSelect(id) {
+  onSelect(id) {
     this.props.filterCompanyFromList(id);
   }
 
-  render() {
-    if (this.props.is_system_admin) {
-      return (
-        <Form.Item label='Company'>
-          <Select
-            showSearch
-            showArrow
-            className={styles.SelectInput}
-            disabled={this.props.fetching}
-            defaultValue={1}
-            filterOption={this.handleSelectFilter}
-            loading={this.props.fetching}
-            notFoundContent={null}
-            placeholder='Select a company'
-            onSelect={this.handleOnSelect}
-          >
-            {this.props.companies.data.map(({ id, name }) => (
-              <Option key={name} value={id}>
-                {name}
-              </Option>
-            ))}
-          </Select>
-        </Form.Item>
-      );
-    }
+  renderDropdown() {
+    return (
+      <Form.Item label='Company'>
+        <Select
+          showSearch
+          showArrow
+          className={styles.SelectInput}
+          disabled={this.props.fetching}
+          defaultValue={1}
+          filterOption={this.onFilterSelect}
+          loading={this.props.fetching}
+          notFoundContent={null}
+          placeholder='Select a company'
+          onSelect={this.onSelect}
+        >
+          {this.props.companies.data.map(({ id, name }) => (
+            <Option key={name} value={id}>
+              {name}
+            </Option>
+          ))}
+        </Select>
+      </Form.Item>
+    );
+  }
 
-    return null;
+  render() {
+    return this.props.is_system_admin ? this.renderDropdown() : null;
   }
 }
 
