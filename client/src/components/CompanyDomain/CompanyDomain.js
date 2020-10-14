@@ -21,7 +21,7 @@ class CompanyDomain extends Component {
       domain: null,
       id: null,
       isSubmitting: false,
-      visible: false,
+      isVisible: false,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalOpen = this.handleModalOpen.bind(this);
@@ -42,11 +42,11 @@ class CompanyDomain extends Component {
   }
 
   handleModalOpen() {
-    this.setState({ visible: true });
+    this.setState({ isVisible: true });
   }
 
   handleModalClose() {
-    this.setState({ visible: false });
+    this.setState({ isVisible: false });
   }
 
   handleFormSubmit(e) {
@@ -80,14 +80,14 @@ class CompanyDomain extends Component {
     });
   }
 
-  handleModalOk() {
+  async handleModalOk() {
     this.setState({ isSubmitting: true });
-    this.props.deleteDomain(this.state.id);
+    await this.props.deleteDomain(this.state.id);
+    this.setState({ id: null, isSubmitting: false, domain: null });
     this.handleModalClose();
     notification.success({
       message: `The domain ${this.state.domain} has been removed successfully`,
     });
-    this.setState({ id: null, isSubmitting: false, domain: null });
   }
 
   renderLoader() {
@@ -155,7 +155,7 @@ class CompanyDomain extends Component {
             type: 'danger',
           }}
           cancelButtonProps={cancelButtonProps}
-          visible={this.state.visible}
+          visible={this.state.isVisible}
         >
           <p>The following domain will be deleted:</p>
           <h1>{this.state.domain}</h1>
