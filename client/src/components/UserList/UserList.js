@@ -1,6 +1,5 @@
 import axios from 'axios';
 import React, { Component } from 'react';
-import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Avatar, Empty, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
@@ -9,7 +8,6 @@ import CompanyFilter from '../CompanyFilter';
 import { fetchUsersList, removeUser, resetUsersList } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
-import withAuth from '../../hocs/withAuth';
 import styles from './UserList.module.css';
 import InviteUserModal from '../Modals/InviteUserModal';
 
@@ -335,12 +333,10 @@ function mapStateToProps({ current_user, filtered_company_id, users }) {
   };
 }
 
-export default compose(
-  withAuth,
-  withAdmin,
+export default withAdmin(
   connect(mapStateToProps, {
     fetchUsersList,
     removeUser,
     resetUsersList,
-  })
-)(UserList);
+  })(UserList)
+);

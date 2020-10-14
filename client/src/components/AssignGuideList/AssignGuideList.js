@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
 import withAdmin from '../../hocs/withAdmin';
-import withAuth from '../../hocs/withAuth';
 import {
   resetAssignableGuideList,
   resetAssignedGuideUsersData,
@@ -33,11 +32,9 @@ class AssignGuideList extends Component {
   }
 }
 
-export default withAuth(
-  withAdmin(
-    connect(null, {
-      resetAssignableGuideList,
-      resetAssignedGuideUsersData,
-    })(AssignGuideList)
-  )
+export default withAdmin(
+  connect(null, {
+    resetAssignableGuideList,
+    resetAssignedGuideUsersData,
+  })(AssignGuideList)
 );

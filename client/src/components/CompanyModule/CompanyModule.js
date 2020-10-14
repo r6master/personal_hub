@@ -11,14 +11,14 @@ import {
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
-import styles from './ModuleList.module.css';
+import styles from './CompanyModule.module.css';
 
 const COLUMNS = [
   { title: 'MODULES', dataIndex: 'name', key: 'name' },
   { title: 'DESCRIPTIONS', dataIndex: 'description', key: 'description' },
 ];
 
-class ModuleList extends Component {
+class CompanyModule extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -140,5 +140,5 @@ export default withAdmin(
     fetchCompanyModules,
     fetchModules,
     resetCompanyModules,
-  })(ModuleList)
+  })(CompanyModule)
 );

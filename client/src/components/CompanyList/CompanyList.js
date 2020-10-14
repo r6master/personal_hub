@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Row } from 'antd';
-import withAuth from '../../hocs/withAuth';
 import withAdmin from '../../hocs/withAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanyDetailCard from '../CompanyDetailCard/CompanyDetailCard';
@@ -148,12 +147,10 @@ function mapStateToProps({ company, companies, current_user }) {
   };
 }
 
-export default withAuth(
-  withAdmin(
-    connect(mapStateToProps, {
-      fetchCompanyData,
-      fetchCompanyList,
-      resetCompanyList,
-    })(CompanyList)
-  )
+export default withAdmin(
+  connect(mapStateToProps, {
+    fetchCompanyData,
+    fetchCompanyList,
+    resetCompanyList,
+  })(CompanyList)
 );

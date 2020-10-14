@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import {
@@ -14,7 +13,6 @@ import {
 } from 'antd';
 import Loader from '../Loader';
 import withAdmin from '../../hocs/withAdmin';
-import withAuth from '../../hocs/withAuth';
 import { fetchUserData } from '../../actions';
 import styles from './UserDetail.module.css';
 
@@ -125,8 +123,6 @@ function mapStateToProps({ current_user, user }) {
   };
 }
 
-export default compose(
-  withAuth,
-  withAdmin,
-  connect(mapStateToProps, { fetchUserData })
-)(UserDetail);
+export default withAdmin(
+  connect(mapStateToProps, { fetchUserData })(UserDetail)
+);

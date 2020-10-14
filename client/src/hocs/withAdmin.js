@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Result } from 'antd';
+import withAuth from './withAuth';
 
 export default ChildComponent => {
   class ComposedComponent extends Component {
@@ -33,5 +34,5 @@ export default ChildComponent => {
     return { current_user };
   };
 
-  return connect(mapStateToProps)(ComposedComponent);
-}
+  return withAuth(connect(mapStateToProps)(ComposedComponent));
+};

@@ -10,11 +10,11 @@ import {
   resetDomainList,
 } from '../../actions';
 import withAdmin from '../../hocs/withAdmin';
-import styles from './DomainList.module.css';
+import styles from './CompanyDomain.module.css';
 
 const cancelButtonProps = { icon: 'close' };
 
-class DomainList extends Component {
+class CompanyDomain extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -187,5 +187,5 @@ export default withAdmin(
     deleteDomain,
     fetchCompanyDomains,
     resetDomainList,
-  })(Form.create({ name: 'add-domain' })(DomainList))
+  })(Form.create({ name: 'add-domain' })(CompanyDomain))
 );

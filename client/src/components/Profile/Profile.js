@@ -12,6 +12,7 @@ import {
   notification,
 } from 'antd';
 import { authorizeRequest, fetchToken } from '../../utils/token';
+import withAuth from '../../hocs/withAuth';
 import {
   changeUserProfileUrl,
   deleteUserProfileUrl,
@@ -401,8 +402,10 @@ function mapStateToProps({ current_user }) {
   };
 }
 
-export default connect(mapStateToProps, {
-  changeUserProfileUrl,
-  deleteUserProfileUrl,
-  fetchCurrentUserData,
-})(Form.create({ name: 'profile-edit' })(Profile));
+export default withAuth(
+  connect(mapStateToProps, {
+    changeUserProfileUrl,
+    deleteUserProfileUrl,
+    fetchCurrentUserData,
+  })(Form.create({ name: 'profile-edit' })(Profile))
+);

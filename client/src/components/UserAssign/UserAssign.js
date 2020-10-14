@@ -1,6 +1,5 @@
 import axios from 'axios';
 import React, { Component } from 'react';
-import { compose } from 'redux';
 import { connect } from 'react-redux';
 import { Empty, Select, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
@@ -15,7 +14,6 @@ import {
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
-import withAuth from '../../hocs/withAuth';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
@@ -246,13 +244,11 @@ function mapStateToProps({
   };
 }
 
-export default compose(
-  withAuth,
-  withAdmin,
+export default withAdmin(
   connect(mapStateToProps, {
     fetchCompanyRoles,
     fetchUserGroupRoles,
     removeUserFromGroup,
     resetCompanyRoles,
-  })
-)(UserAssign);
+  })(UserAssign)
+);

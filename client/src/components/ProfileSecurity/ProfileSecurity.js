@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { Button, Form, Input, notification } from 'antd';
 import { authorizeRequest } from '../../utils/token';
+import withAuth from '../../hocs/withAuth';
 import styles from './ProfileSecurity.module.css';
 
 class ProfileSecurity extends Component {
@@ -9,7 +10,7 @@ class ProfileSecurity extends Component {
     super(props);
     this.state = {
       isIncorrect: false,
-      isSubmitting: false
+      isSubmitting: false,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handlePasswordValidation = this.handlePasswordValidation.bind(this);
@@ -22,8 +23,13 @@ class ProfileSecurity extends Component {
       if (!err) {
         this.setState({ isSubmitting: true });
         try {
-          const request = await axios.put('/api/update_password', value, authorizeRequest());
-          if (request.data.message.includes('Error')) return this.setState({ isIncorrect: true });
+          const request = await axios.put(
+            '/api/update_password',
+            value,
+            authorizeRequest()
+          );
+          if (request.data.message.includes('Error'))
+            return this.setState({ isIncorrect: true });
           notification.success({ message: 'Password successfully updated' });
           this.props.form.resetFields();
         } catch (err) {
@@ -68,7 +74,14 @@ class ProfileSecurity extends Component {
           </Form.Item>
           <Form.Item label='New Password'>
             {getFieldDecorator('new_password', {
-              rules: [{ required: true, message: 'Password must be at least 6 characters in length', min: 6, whitespace: true }]
+              rules: [
+                {
+                  required: true,
+                  message: 'Password must be at least 6 characters in length',
+                  min: 6,
+                  whitespace: true,
+                },
+              ],
             })(
               <Input
                 autoComplete='off'
@@ -79,7 +92,7 @@ class ProfileSecurity extends Component {
           </Form.Item>
           <Form.Item required label='Repeat New Password'>
             {getFieldDecorator('new_password_repeat', {
-              rules: [{ validator: this.handlePasswordValidation }]
+              rules: [{ validator: this.handlePasswordValidation }],
             })(
               <Input
                 autoComplete='off'
@@ -102,4 +115,6 @@ class ProfileSecurity extends Component {
   }
 }
 
-export default Form.create({ name: 'modify-password' })(ProfileSecurity);
+export default withAuth(
+  Form.create({ name: 'modify-password' })(ProfileSecurity)
+);

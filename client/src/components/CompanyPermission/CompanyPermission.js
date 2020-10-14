@@ -26,7 +26,7 @@ import {
 import CompanyFilter from '../CompanyFilter';
 import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
-import styles from './PermissionList.module.css';
+import styles from './CompanyPermission.module.css';
 
 const addModalOkButtonProps = { icon: 'plus' };
 const addModalCancelButtonProps = { icon: 'close' };
@@ -47,7 +47,7 @@ const tableOptions = {
   showTitle: false,
 };
 
-class PermissionList extends Component {
+class CompanyPermission extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -355,5 +355,5 @@ export default withAdmin(
     fetchRolePermissions,
     resetPermissions,
     resetRolePermissions,
-  })(Form.create({ name: 'add-role' })(PermissionList))
+  })(Form.create({ name: 'add-role' })(CompanyPermission))
 );

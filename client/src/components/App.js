@@ -14,9 +14,11 @@ import {
 
 const Analytics = lazy(() => import('./Analytics'));
 const AssignGuideList = lazy(() => import('./AssignGuideList'));
+const CompanyDomain = lazy(() => import('./CompanyDomain'));
 const CompanyList = lazy(() => import('./CompanyList'));
+const CompanyModule = lazy(() => import('./CompanyModule'));
+const CompanyPermission = lazy(() => import('./CompanyPermission'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
-const DomainList = lazy(() => import('./DomainList'));
 const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupList = lazy(() => import('./GroupList'));
 const GroupStatus = lazy(() => import('./GroupStatus'));
@@ -24,10 +26,8 @@ const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
-const ModuleList = lazy(() => import('./ModuleList'));
 const MyJobList = lazy(() => import('./MyJobList'));
 const NoAuthEmail = lazy(() => import('./NoAuthEmail'));
-const PermissionList = lazy(() => import('./PermissionList'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
 const ReportList = lazy(() => import('./ReportList'));
@@ -85,7 +85,7 @@ class App extends Component {
                 <Route
                   exact
                   path='/company/domain'
-                  render={props => <DomainList {...props} />}
+                  render={props => <CompanyDomain {...props} />}
                 />
                 <Route
                   exact
@@ -95,12 +95,12 @@ class App extends Component {
                 <Route
                   exact
                   path='/company/module'
-                  render={props => <ModuleList {...props} />}
+                  render={props => <CompanyModule {...props} />}
                 />
                 <Route
                   exact
                   path='/company/permission'
-                  render={props => <PermissionList {...props} />}
+                  render={props => <CompanyPermission {...props} />}
                 />
                 <Route
                   exact
