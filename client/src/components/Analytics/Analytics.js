@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { DateRange } from 'react-date-range';
+import { startOfWeek, endOfWeek } from 'date-fns';
 import { Button, Modal, Result } from 'antd';
 import {
   fetchDailyProgress,
@@ -75,8 +76,8 @@ class Analytics extends Component {
     this.state = {
       isVisible: false,
       ranges: {
-        startDate: new Date(),
-        endDate: new Date(),
+        startDate: startOfWeek(new Date()),
+        endDate: endOfWeek(new Date()),
         key: 'selection',
       },
     };
@@ -88,21 +89,32 @@ class Analytics extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
+    const data = {
+      company_id:
+        is_system_admin && this.props.filtered_company_id
+          ? this.props.filtered_company_id
+          : company_id,
+      start_date: this.state.ranges.startDate.toLocaleDateString(),
+      end_date: this.state.ranges.endDate.toLocaleDateString(),
+    };
     if (is_system_admin && this.props.filtered_company_id) {
-      this.props.fetchDailyProgress(this.props.filtered_company_id);
-      this.props.fetchDailyReports(this.props.filtered_company_id);
+      this.props.fetchDailyProgress(data);
+      this.props.fetchDailyReports(data);
     } else {
-      this.props.fetchDailyProgress(company_id);
-      this.props.fetchDailyReports(company_id);
+      this.props.fetchDailyProgress(data);
+      this.props.fetchDailyReports(data);
     }
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
+    if (
+      prevProps.filtered_company_id &&
+      prevProps.filtered_company_id !== this.props.filtered_company_id
+    ) {
       const data = {
         company_id: this.props.filtered_company_id,
-        start_date: this.state.ranges.startDate.toISOString(),
-        end_date: this.state.ranges.endDate.toISOString(),
+        start_date: this.state.ranges.startDate.toLocaleDateString(),
+        end_date: this.state.ranges.endDate.toLocaleDateString(),
       };
       this.props.fetchDailyProgress(data);
       this.props.fetchDailyReports(data);
@@ -127,15 +139,14 @@ class Analytics extends Component {
   }
 
   onOk() {
-    const { startDate, endDate } = this.state.ranges;
     const { company_id, is_system_admin } = this.props.current_user.data;
     const data = {
       company_id:
         is_system_admin && this.props.filtered_company_id
           ? this.props.filtered_company_id
           : company_id,
-      start_date: startDate.toISOString(),
-      end_date: endDate.toISOString(),
+      start_date: this.state.ranges.startDate.toLocaleDateString(),
+      end_date: this.state.ranges.endDate.toLocaleDateString(),
     };
 
     if (is_system_admin && this.props.filtered_company_id) {
@@ -150,8 +161,6 @@ class Analytics extends Component {
   }
 
   render() {
-    console.log('REPORTS: ', this.props.daily_reports);
-    console.log('PROGRESS: ', this.props.daily_progress);
     if (
       !this.props.current_user.data.is_system_admin &&
       !this.props.current_user.data.permissions.includes(
@@ -172,7 +181,14 @@ class Analytics extends Component {
         <CompanyFilter />
         <div className={styles.LineChartContainer}>
           <ResponsiveContainer>
-            <LineChart data={data} margin={{ right: 30, left: 30 }}>
+            <LineChart
+              data={data}
+              margin={
+                this.props.current_user.data.is_system_admin
+                  ? { right: 30, left: 30 }
+                  : { top: 30, right: 80, left: 30, bottom: 30 }
+              }
+            >
               <CartesianGrid strokeDasharray='3 3' />
               <XAxis dataKey='name' />
               <YAxis />
