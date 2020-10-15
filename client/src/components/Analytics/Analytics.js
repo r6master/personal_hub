@@ -25,51 +25,6 @@ import styles from './Analytics.module.css';
 const cancelButtonProps = { icon: 'close' };
 const okButtonProps = { icon: 'check' };
 
-const data = [
-  {
-    name: 'Page A',
-    uv: 4000,
-    pv: 2400,
-    amt: 2400,
-  },
-  {
-    name: 'Page B',
-    uv: 3000,
-    pv: 1398,
-    amt: 2210,
-  },
-  {
-    name: 'Page C',
-    uv: 2000,
-    pv: 9800,
-    amt: 2290,
-  },
-  {
-    name: 'Page D',
-    uv: 2780,
-    pv: 3908,
-    amt: 2000,
-  },
-  {
-    name: 'Page E',
-    uv: 1890,
-    pv: 4800,
-    amt: 2181,
-  },
-  {
-    name: 'Page F',
-    uv: 2390,
-    pv: 3800,
-    amt: 2500,
-  },
-  {
-    name: 'Page G',
-    uv: 3490,
-    pv: 4300,
-    amt: 2100,
-  },
-];
-
 class Analytics extends Component {
   constructor(props) {
     super(props);
@@ -152,6 +107,58 @@ class Analytics extends Component {
     this.onClose();
   }
 
+  renderLineCharts() {
+    const lineCharts = [
+      {
+        title: 'Daily report status',
+        data: this.props.daily_reports.data,
+        lineDataKey: 'count',
+        xAxisDataKey: 'date_string',
+      },
+      {
+        title: 'Daily progress',
+        data: this.props.daily_progress.data,
+        lineDataKey: 'answered_task',
+        xAxisDataKey: 'date_string',
+      },
+    ];
+    return lineCharts.map(
+      ({ title, data, lineDataKey, xAxisDataKey }, index) => (
+        <div className={styles.LineChartContainer} key={index}>
+          <p>{title}</p>
+          <ResponsiveContainer>
+            <LineChart
+              data={data}
+              margin={
+                this.props.current_user.data.is_system_admin
+                  ? { right: 50, left: 30 }
+                  : { top: 30, right: 50, left: 30, bottom: 30 }
+              }
+            >
+              <CartesianGrid strokeDasharray='3 3' />
+              <XAxis dataKey={xAxisDataKey} />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Line
+                type='monotone'
+                dataKey={lineDataKey}
+                stroke='#1890ff'
+                name='This Week'
+              />
+              {/* <Line
+            type='monotone'
+            dataKey='uv'
+            stroke='#202020'
+            strokeDasharray='5 5'
+          /> */}
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )
+    );
+  }
+
   render() {
     if (
       !this.props.current_user.data.is_system_admin &&
@@ -171,31 +178,7 @@ class Analytics extends Component {
     return (
       <React.Fragment>
         <CompanyFilter />
-        <div className={styles.LineChartContainer}>
-          <ResponsiveContainer>
-            <LineChart
-              data={data}
-              margin={
-                this.props.current_user.data.is_system_admin
-                  ? { right: 30, left: 30 }
-                  : { top: 30, right: 80, left: 30, bottom: 30 }
-              }
-            >
-              <CartesianGrid strokeDasharray='3 3' />
-              <XAxis dataKey='name' />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line type='monotone' dataKey='pv' stroke='#1890ff' />
-              <Line
-                type='monotone'
-                dataKey='uv'
-                stroke='#202020'
-                strokeDasharray='5 5'
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        {this.renderLineCharts()}
         <Button
           className={styles.CalendarBtn}
           icon='calendar'
