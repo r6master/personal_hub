@@ -40,7 +40,6 @@ passport.use(
         } else {
           group_roles = await query.get_user_group_and_role(req.user.id);
         }
-        console.log('LINE 43: ', req.user);
         const user_permissions = await query.get_permissions_by_user_id(
           req.user.id
         );

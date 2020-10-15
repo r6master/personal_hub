@@ -95,7 +95,6 @@ export const fetchCurrentUserData = () => async dispatch => {
     const { data } = request;
     dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: data });
   } catch (err) {
-    console.log(err.response);
     dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: err });
   }
 };

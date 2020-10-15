@@ -14,7 +14,6 @@ module.exports = app => {
       );
       return res.status(200).send(company_modules.rows);
     } catch (err) {
-      console.log(err);
       return res.status(400).send(err);
     }
   });
@@ -27,11 +26,9 @@ module.exports = app => {
       modules.forEach(
         async ({ id }) => await query.create_company_module(company_id, id)
       );
-      return res
-        .status(201)
-        .send({
-          message: `Company ${company_id}'s modules changed successfully`,
-        });
+      return res.status(201).send({
+        message: `Company ${company_id}'s modules changed successfully`,
+      });
     } catch (err) {
       return res.status(400).send(err);
     }

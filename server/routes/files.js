@@ -14,7 +14,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage }).array('files');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
-module.exports = (app) => {
+module.exports = app => {
   app.get('/api/files', AUTHENTICATE, async (req, res) => {
     const { type_id } = req.query;
 
@@ -51,13 +51,13 @@ module.exports = (app) => {
         const scenario_data = req.user.is_admin
           ? await query.get_all_scenario_list()
           : await query.get_accessible_scenario_per_user(req.user.id);
-        const data = scenario_data.rows.find((scenario) => scenario.id === id);
+        const data = scenario_data.rows.find(scenario => scenario.id === id);
         return res.status(200).send(data);
       }
 
       if (type === 'resource') {
         const resource_data = await query.get_all_resource_list();
-        const data = resource_data.rows.find((resource) => resource.id === id);
+        const data = resource_data.rows.find(resource => resource.id === id);
         return res.status(200).send(data);
       }
     } catch (err) {
@@ -68,14 +68,13 @@ module.exports = (app) => {
   app.post('/api/files', AUTHENTICATE, (req, res) => {
     const { file_type_id } = req.query;
 
-    upload(req, res, async (err) => {
+    upload(req, res, async err => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
         return res
           .status(400)
           .send('Multer error has occured while trying to upload');
       } else if (err) {
-        console.log(err);
         return res
           .status(400)
           .send('Unknown error has occurred while trying to upload');
@@ -141,7 +140,7 @@ module.exports = (app) => {
             }
 
             // Push data to scenario_resource_promise array to invoke the query function later
-            resources.forEach((resource_id) => {
+            resources.forEach(resource_id => {
               scenario_resource_promise.push({
                 scenario_id: id,
                 resource_id,
@@ -178,7 +177,7 @@ module.exports = (app) => {
           const new_path = `${dir}/${originalname}`;
 
           // Move the file to the created folder
-          mv(path, new_path, (err) => {
+          mv(path, new_path, err => {
             if (err) {
               fs.unlinkSync(path);
               return res.status(400).send(err);
@@ -328,9 +327,7 @@ module.exports = (app) => {
           .send('No file(s) to download inside this folder');
       }
 
-      const path = `${folder}/${
-        file.filter((file) => file.includes('.zip'))[0]
-      }`;
+      const path = `${folder}/${file.filter(file => file.includes('.zip'))[0]}`;
 
       return res.status(200).download(path);
     } catch (err) {
