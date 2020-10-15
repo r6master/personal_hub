@@ -74,6 +74,7 @@ class Analytics extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      companyId: null,
       isVisible: false,
       ranges: {
         startDate: startOfWeek(new Date()),
@@ -89,21 +90,23 @@ class Analytics extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    const data = {
-      company_id:
-        is_system_admin && this.props.filtered_company_id
-          ? this.props.filtered_company_id
-          : company_id,
-      start_date: this.state.ranges.startDate.toLocaleDateString(),
-      end_date: this.state.ranges.endDate.toLocaleDateString(),
-    };
-    if (is_system_admin && this.props.filtered_company_id) {
-      this.props.fetchDailyProgress(data);
-      this.props.fetchDailyReports(data);
-    } else {
-      this.props.fetchDailyProgress(data);
-      this.props.fetchDailyReports(data);
-    }
+    this.setState(
+      {
+        companyId:
+          is_system_admin && this.props.filtered_company_id
+            ? this.props.filtered_company_id
+            : company_id,
+      },
+      () => {
+        const data = {
+          company_id: this.state.companyId,
+          start_date: this.state.ranges.startDate.toLocaleDateString(),
+          end_date: this.state.ranges.endDate.toLocaleDateString(),
+        };
+        this.props.fetchDailyProgress(data);
+        this.props.fetchDailyReports(data);
+      }
+    );
   }
 
   componentDidUpdate(prevProps) {
@@ -139,24 +142,13 @@ class Analytics extends Component {
   }
 
   onOk() {
-    const { company_id, is_system_admin } = this.props.current_user.data;
     const data = {
-      company_id:
-        is_system_admin && this.props.filtered_company_id
-          ? this.props.filtered_company_id
-          : company_id,
+      company_id: this.state.companyId,
       start_date: this.state.ranges.startDate.toLocaleDateString(),
       end_date: this.state.ranges.endDate.toLocaleDateString(),
     };
-
-    if (is_system_admin && this.props.filtered_company_id) {
-      this.props.fetchDailyProgress(data);
-      this.props.fetchDailyReports(data);
-    } else {
-      this.props.fetchDailyProgress(data);
-      this.props.fetchDailyReports(data);
-    }
-
+    this.props.fetchDailyProgress(data);
+    this.props.fetchDailyReports(data);
     this.onClose();
   }
 
