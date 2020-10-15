@@ -42,7 +42,7 @@ const INITIAL_STATE = {
   data: {
     attaches: [],
     description: '',
-    privacy_level: 2,
+    privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
     report_type: null,
     steps: [
       {

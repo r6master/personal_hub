@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { connect } from 'react-redux';
-import { Button, Icon, Table, notification } from 'antd';
+import { Button, Icon, Result, Table, notification } from 'antd';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import {
   changeCompanyModules,
@@ -30,6 +30,8 @@ class CompanyModule extends Component {
   }
 
   componentDidMount() {
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (!is_system_admin) this.props.fetchCompanyModules(company_id);
     this.props.fetchModules();
     this.setState({ isMounted: true });
   }
@@ -102,6 +104,15 @@ class CompanyModule extends Component {
   }
 
   render() {
+    if (!this.props.current_user.data.is_system_admin) {
+      return (
+        <Result
+          status='warning'
+          subTitle='You do not have permission to view this page'
+          title='Access Denied'
+        />
+      );
+    }
     return (
       <div className={styles.ModuleContainer}>
         <CompanyFilterDropdown />

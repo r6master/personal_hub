@@ -3,15 +3,7 @@ import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import MaterialTable from 'material-table';
 import axios from 'axios';
-import {
-  Button,
-  Checkbox,
-  Empty,
-  Form,
-  Input,
-  Modal,
-  notification,
-} from 'antd';
+import { Button, Checkbox, Form, Input, Modal, notification } from 'antd';
 import {
   addCompanyRole,
   addRolePermissions,
@@ -33,12 +25,6 @@ const addModalCancelButtonProps = { icon: 'close' };
 const deleteOkButtonProps = { icon: 'delete', type: 'danger' };
 const deleteCancelButtonProps = { icon: 'close' };
 const tableStyle = { boxShadow: 'none' };
-const tableLocalization = {
-  body: {
-    emptyDataSourceMessage: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />,
-  },
-  header: { actions: '' },
-};
 const tableOptions = {
   draggable: false,
   headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
@@ -70,9 +56,9 @@ class CompanyPermission extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.filtered_company_id) {
-      this.props.fetchPermissions(this.props.filtered_company_id);
-      this.props.fetchRolePermissions(this.props.filtered_company_id);
+    if (is_system_admin && this.props.companies.data[0]) {
+      this.props.fetchPermissions(this.props.companies.data[0].id);
+      this.props.fetchRolePermissions(this.props.companies.data[0].id);
     }
     if (!is_system_admin && company_id) {
       this.props.fetchPermissions(company_id);
@@ -191,6 +177,29 @@ class CompanyPermission extends Component {
   renderPermissionTable() {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
+    const getEmptyDataSourceMessage = () => {
+      if (!is_fetching && this.props.permissions.data.length === 0) {
+        return (
+          <span>
+            There are no selected modules for this company. Please select at
+            least one modules to view available permissions
+          </span>
+        );
+      }
+
+      if (!is_fetching && data.length === 0) {
+        return (
+          <span>
+            There are no roles for this company. Please create at least one role
+            to give permissions
+          </span>
+        );
+      }
+    };
+    const tableLocalization = {
+      body: { emptyDataSourceMessage: getEmptyDataSourceMessage() },
+      header: { actions: '' },
+    };
     const columns = [
       {
         title: 'ROLE',
@@ -238,18 +247,7 @@ class CompanyPermission extends Component {
         columns={
           this.props.permissions.data.length > 0
             ? columns
-            : [
-                {
-                  title: '',
-                  cellStyle: { textAlign: 'center' },
-                  render: () => (
-                    <span>
-                      There are no selected modules for this company. Please
-                      contact the system administrator
-                    </span>
-                  ),
-                },
-              ]
+            : [{ title: '', cellStyle: { textAlign: 'center' } }]
         }
         data={
           is_system_admin
@@ -331,12 +329,14 @@ class CompanyPermission extends Component {
 }
 
 function mapStateToProps({
+  companies,
   current_user,
   filtered_company_id,
   permissions,
   role_permissions,
 }) {
   return {
+    companies,
     current_user,
     filtered_company_id,
     permissions,

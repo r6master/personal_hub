@@ -35,7 +35,9 @@ class ResourceList extends Component {
   renderActions() {
     if (
       this.props.current_user.data.is_system_admin ||
-      this.props.current_user.data.permissions.includes(15)
+      this.props.current_user.data.permissions.includes(
+        '4adb9c1b-ae45-4d1b-b172-6d2d75ffbaf5'
+      )
     ) {
       return [
         {
@@ -54,7 +56,9 @@ class ResourceList extends Component {
   render() {
     if (
       !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(14)
+      !this.props.current_user.data.permissions.includes(
+        'd30370b5-29c0-4fdb-871a-8e26dd66d5cb'
+      )
     ) {
       return (
         <Result

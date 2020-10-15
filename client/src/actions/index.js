@@ -144,11 +144,16 @@ export const fetchUserData = id => async dispatch => {
 
 export const fetchUsersList = company_id => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
+  let request;
   try {
-    const request = await axios.get(
-      `/api/users?company_id=${company_id}`,
-      authorizeRequest()
-    );
+    if (company_id) {
+      request = await axios.get(
+        `/api/users?company_id=${company_id}`,
+        authorizeRequest()
+      );
+    } else {
+      request = await axios.get('/api/users', authorizeRequest());
+    }
     dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: err });

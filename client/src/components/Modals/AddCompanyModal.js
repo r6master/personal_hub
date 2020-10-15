@@ -60,7 +60,7 @@ class AddCompanyModal extends Component {
             ...value,
             company_id,
             blob: await getBase64Async(originFileObj),
-            privacy_level: 2,
+            privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
             selected_role_company: this.state.selectedRoleCompany,
             time_updated: new Date().toUTCString(),
             updator_id: id,

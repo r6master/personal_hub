@@ -108,7 +108,7 @@ class AddResourceModal extends Component {
           </Form.Item>
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
-              initialValue: 2,
+              initialValue: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
             })(
               <Select
                 className={styles.AddCompanyInput}
@@ -116,9 +116,15 @@ class AddResourceModal extends Component {
                   this.setState({ selectedPrivacyLevel: value })
                 }
               >
-                <Option value={1}>PUBLIC</Option>
-                <Option value={2}>COMPANY</Option>
-                <Option value={3}>GROUP</Option>
+                <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>
+                  PUBLIC
+                </Option>
+                <Option value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'>
+                  COMPANY
+                </Option>
+                <Option value='224f542f-5389-4417-be6d-75c5b09e0ff5'>
+                  GROUP
+                </Option>
               </Select>
             )}
             {this.state.selectedPrivacyLevel === 3 && (

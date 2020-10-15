@@ -106,11 +106,15 @@ class Settings extends Component {
             onChange={this.handleGuidePrivacyLevelChange}
             value={this.props.privacy_level}
           >
-            <Option value={1}>PUBLIC</Option>
-            <Option value={2}>COMPANY</Option>
-            <Option value={3}>GROUP</Option>
+            <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>PUBLIC</Option>
+            <Option value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'>
+              COMPANY
+            </Option>
+            <Option value='224f542f-5389-4417-be6d-75c5b09e0ff5'>GROUP</Option>
           </Select>
-          {(this.state.isGroupBtnVisible || this.props.privacy_level === 3) && (
+          {(this.state.isGroupBtnVisible ||
+            this.props.privacy_level ===
+              '224f542f-5389-4417-be6d-75c5b09e0ff5') && (
             <Button
               className={styles.GroupBtn}
               disabled={

@@ -2,7 +2,7 @@ const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
-module.exports = (app) => {
+module.exports = app => {
   app.get('/api/jobs', AUTHENTICATE, async (req, res) => {
     try {
       const { page, limit } = req.query;

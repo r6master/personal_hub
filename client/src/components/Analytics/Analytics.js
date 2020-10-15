@@ -154,7 +154,9 @@ class Analytics extends Component {
     console.log('PROGRESS: ', this.props.daily_progress);
     if (
       !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(9)
+      !this.props.current_user.data.permissions.includes(
+        'c7760268-3396-48d4-8229-f876e3b46da0'
+      )
     ) {
       return (
         <Result

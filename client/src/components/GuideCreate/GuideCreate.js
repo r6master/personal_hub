@@ -115,7 +115,7 @@ class GuideCreate extends Component {
                 company_id,
                 description: '',
                 is_new_local_attach: true,
-                privacy_level: 2,
+                privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                 time_updated: new Date().toUTCString(),
                 title: attach.title,
                 type: attach.type,
@@ -136,7 +136,7 @@ class GuideCreate extends Component {
                     company_id,
                     description: '',
                     is_new_local_attach: true,
-                    privacy_level: 2,
+                    privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                     time_updated: new Date().toUTCString(),
                     title: attach.title,
                     type: attach.type,
@@ -156,7 +156,7 @@ class GuideCreate extends Component {
                         company_id,
                         description: '',
                         is_new_local_attach: true,
-                        privacy_level: 2,
+                        privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                         time_updated: new Date().toUTCString(),
                         title: attach.title,
                         type: attach.type,
@@ -178,7 +178,7 @@ class GuideCreate extends Component {
                 company_id,
                 description: '',
                 is_new_local_attach: true,
-                privacy_level: 2,
+                privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                 time_updated: new Date().toUTCString(),
                 title: attach.title,
                 type: attach.type,
@@ -191,7 +191,10 @@ class GuideCreate extends Component {
     };
 
     try {
-      if (this.props.guide.data.privacy_level === 3) {
+      if (
+        this.props.guide.data.privacy_level ===
+        '224f542f-5389-4417-be6d-75c5b09e0ff5'
+      ) {
         if (this.props.guide_group.data.length > 0) {
           const request = await axios.post(
             '/api/guide',
@@ -244,7 +247,9 @@ class GuideCreate extends Component {
   render() {
     if (
       !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(4)
+      !this.props.current_user.data.permissions.includes(
+        '8eec2964-58a3-4c18-92b9-69b9494a5db5'
+      )
     ) {
       return (
         <Result

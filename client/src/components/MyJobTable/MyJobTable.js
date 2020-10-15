@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
-import { Avatar, Empty, notification, Tooltip } from 'antd';
+import { Avatar, Empty, Tooltip } from 'antd';
 import Loader from '../Loader';
 import {
   fetchMyJobList,
@@ -150,19 +150,20 @@ class MyJobTable extends Component {
     this.setState({ selectedRow: index });
   }
 
-  handleRowClick(e, data) {
+  handleRowClick(_e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
-      e.target.ondblclick = () => {
-        if (data.report_id) {
-          this.props.history.push(
-            `/report/view/id=${data.report_id}&guide_id=${data.id}`
-          );
-        } else {
-          return notification.error({
-            message: 'There are no reports for this job',
-          });
-        }
-      };
+      // REVERT IF NECESSARY
+      // e.target.ondblclick = () => {
+      //   if (data.report_id) {
+      //     this.props.history.push(
+      //       `/report/view/id=${data.report_id}&guide_id=${data.id}`
+      //     );
+      //   } else {
+      //     return notification.error({
+      //       message: 'There are no reports for this job',
+      //     });
+      //   }
+      // };
       this.onRowSelect(data.tableData.id);
       this.props.fetchMyJobData(data.id);
     }

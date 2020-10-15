@@ -243,7 +243,7 @@ class ResourceTable extends Component {
         };
         try {
           let request;
-          if (value.privacy_level === 3) {
+          if (value.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
             if (this.props.resource_group.data.length > 0) {
               request = await axios.post(
                 '/api/resource',
@@ -330,7 +330,7 @@ class ResourceTable extends Component {
         limit: this.state.pageSize,
       });
     }
-    this.props.resetResourceData();
+    // this.props.resetResourceData(); -- revert back if necessary
     this.setState({ selectedRow: null });
     return {
       data: request.payload.results,

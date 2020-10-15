@@ -20,8 +20,8 @@ const transporter = nodemailer.createTransport({
     clientId: keys.client_id,
     clientSecret: keys.client_secret,
     refreshToken: keys.refresh_token,
-    accessToken
-  }
+    accessToken,
+  },
 });
 
 module.exports = transporter;

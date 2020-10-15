@@ -85,7 +85,7 @@ class ResourceDetailCard extends Component {
 
       if (!err) {
         try {
-          if (value.privacy_level === 3) {
+          if (value.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
             if (this.props.resource_group.data.length > 0) {
               await axios.post(
                 '/api/resource_group_info',
@@ -228,13 +228,22 @@ class ResourceDetailCard extends Component {
                   disabled={!this.state.isModifying}
                   onChange={this.handleSelectChange}
                 >
-                  <Option key='PUBLIC' value={1}>
+                  <Option
+                    key='PUBLIC'
+                    value='1f2e980f-c997-47f8-b018-435ab980e5d8'
+                  >
                     PUBLIC
                   </Option>
-                  <Option key='COMPANY' value={2}>
+                  <Option
+                    key='COMPANY'
+                    value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                  >
                     COMPANY
                   </Option>
-                  <Option key='GROUP' value={3}>
+                  <Option
+                    key='GROUP'
+                    value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+                  >
                     GROUP
                   </Option>
                 </Select>
@@ -273,7 +282,7 @@ class ResourceDetailCard extends Component {
       <div className={styles.ActionContainer}>
         {(is_system_admin ||
           is_company_admin ||
-          permissions.includes(16) ||
+          permissions.includes('88be7a95-d7f0-4d0c-a1c8-2b4c30504f22') ||
           id === this.props.resource.data.creator_id) && (
           <React.Fragment>
             {this.state.isModifying ? (
@@ -305,7 +314,9 @@ class ResourceDetailCard extends Component {
             )}
           </React.Fragment>
         )}
-        {(is_system_admin || is_company_admin || permissions.includes(16)) && (
+        {(is_system_admin ||
+          is_company_admin ||
+          permissions.includes('88be7a95-d7f0-4d0c-a1c8-2b4c30504f22')) && (
           <React.Fragment>
             {this.state.isModifying ? (
               <Button

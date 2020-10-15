@@ -48,12 +48,12 @@ class CompanyFilterDropdown extends Component {
           showArrow
           className={styles.SelectInput}
           disabled={this.props.fetching}
-          defaultValue={1}
           filterOption={this.onFilterSelect}
           loading={this.props.fetching}
           notFoundContent={null}
           placeholder='Select a company'
           onSelect={this.onSelect}
+          value={this.props.filtered_company_id}
         >
           {this.props.companies.data.map(({ id, name }) => (
             <Option key={name} value={id}>
@@ -70,9 +70,10 @@ class CompanyFilterDropdown extends Component {
   }
 }
 
-function mapStateToProps({ companies, current_user }) {
+function mapStateToProps({ companies, current_user, filtered_company_id }) {
   return {
     companies,
+    filtered_company_id,
     is_system_admin: current_user.data.is_system_admin,
   };
 }

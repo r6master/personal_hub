@@ -293,7 +293,9 @@ class CompanyDetailCard extends Component {
           </Button>
         )}
         {(this.props.current_user.data.is_system_admin ||
-          this.props.current_user.data.permissions.includes(16)) && (
+          this.props.current_user.data.permissions.includes(
+            '88be7a95-d7f0-4d0c-a1c8-2b4c30504f22'
+          )) && (
           <React.Fragment>
             {this.state.isModifying ? (
               <Button

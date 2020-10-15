@@ -57,17 +57,10 @@ class GuideView extends Component {
       );
       await this.props.fetchGuideGroup(this.props.match.params.id);
     }
-    const { creator_id, id, guide_id } = currentGuide.payload;
-    const {
-      is_system_admin,
-      is_company_admin,
-      id: user_id,
-    } = this.props.current_user.data;
-    if (
-      is_system_admin ||
-      is_company_admin ||
-      (id === guide_id && creator_id === user_id)
-    ) {
+    const { id, guide_id } = currentGuide.payload;
+    const currentGuideId = guide_id || this.props.match.params.id;
+    const { is_system_admin, is_company_admin } = this.props.current_user.data;
+    if (is_system_admin || is_company_admin || id === currentGuideId) {
       this.setState({ guideNotFound: false, isFetching: false });
     } else {
       this.setState({ guideNotFound: true, isFetching: false });
@@ -158,7 +151,7 @@ class GuideView extends Component {
                 company_id,
                 description: '',
                 is_new_local_attach: true,
-                privacy_level: 2,
+                privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                 time_updated: new Date().toUTCString(),
                 title: attach.title,
                 type: attach.type,
@@ -179,7 +172,7 @@ class GuideView extends Component {
                     company_id,
                     description: '',
                     is_new_local_attach: true,
-                    privacy_level: 2,
+                    privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                     time_updated: new Date().toUTCString(),
                     title: attach.title,
                     type: attach.type,
@@ -199,7 +192,7 @@ class GuideView extends Component {
                         company_id,
                         description: '',
                         is_new_local_attach: true,
-                        privacy_level: 2,
+                        privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                         time_updated: new Date().toUTCString(),
                         title: attach.title,
                         type: attach.type,
@@ -221,7 +214,7 @@ class GuideView extends Component {
                 company_id,
                 description: '',
                 is_new_local_attach: true,
-                privacy_level: 2,
+                privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                 time_updated: new Date().toUTCString(),
                 title: attach.title,
                 type: attach.type,
@@ -235,7 +228,7 @@ class GuideView extends Component {
     };
 
     try {
-      if (privacy_level === 3) {
+      if (privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
         if (this.props.guide_group.data.length > 0) {
           await axios.post(
             '/api/guide_group_info',
@@ -320,7 +313,8 @@ class GuideView extends Component {
 
     if (
       this.state.guideNotFound ||
-      (!is_system_admin && !permissions.includes(3))
+      (!is_system_admin &&
+        !permissions.includes('027dd4ab-bd91-4375-8587-3ed1854cadfb'))
     ) {
       return (
         <Result

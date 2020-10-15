@@ -8,7 +8,6 @@ import {
   Icon,
   Input,
   Tooltip,
-  Result,
   Form,
   Select,
   notification,
@@ -358,19 +357,9 @@ class GroupSetup extends Component {
 
   renderGroupLevelCard() {
     const {
-      company_group: { data, is_fetching },
+      company_group: { data },
       form: { getFieldDecorator },
     } = this.props;
-
-    if (!is_fetching && data.length === 0) {
-      return (
-        <Result
-          className={styles.NoGroupResult}
-          status='warning'
-          title='Company group has not been set up. Please contact the system administrator.'
-        />
-      );
-    }
 
     return data.map(({ level, name }, index) => (
       <div key={index} className={styles.CardContainer}>

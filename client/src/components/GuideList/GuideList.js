@@ -28,7 +28,9 @@ class GuideList extends Component {
   render() {
     if (
       !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(3)
+      !this.props.current_user.data.permissions.includes(
+        '027dd4ab-bd91-4375-8587-3ed1854cadfb'
+      )
     ) {
       return (
         <Result

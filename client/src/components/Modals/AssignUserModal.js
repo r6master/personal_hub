@@ -11,7 +11,7 @@ class AssignUserModal extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      email: ''
+      email: '',
     };
     this.handleAddUser = this.handleAddUser.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -27,22 +27,32 @@ class AssignUserModal extends Component {
 
     if (!isValidEmail) {
       this.setState({ isSubmitting: false });
-      return notification.warning({ message: 'Please enter a valid email address' });
+      return notification.warning({
+        message: 'Please enter a valid email address',
+      });
     }
 
     try {
       const formData = {
         email: this.state.email,
         group_id: this.props.group_level.selected_group_level_item.id,
-        role_id: this.props.company_roles.data.find(({ is_default_role }) => is_default_role).id
+        role_id: this.props.company_roles.data.find(
+          ({ is_default_role }) => is_default_role
+        ).id,
       };
-      const request = await axios.post('/api/user_group_role', formData, authorizeRequest());
+      const request = await axios.post(
+        '/api/user_group_role',
+        formData,
+        authorizeRequest()
+      );
       if (request.data.message) {
         this.setState({ isSubmitting: false });
         return notification.warning({ message: request.data.message });
       }
       this.props.addUserToGroup(request.data);
-      notification.success({ message: 'User has been successfully added to the group' });
+      notification.success({
+        message: 'User has been successfully added to the group',
+      });
     } catch (err) {
       notification.error({ message: 'User could not be added to the group' });
     }
@@ -90,8 +100,8 @@ class AssignUserModal extends Component {
 function mapStateToProps({ company_roles, group_level }) {
   return {
     company_roles,
-    group_level
-  }
+    group_level,
+  };
 }
 
 export default connect(mapStateToProps, { addUserToGroup })(AssignUserModal);

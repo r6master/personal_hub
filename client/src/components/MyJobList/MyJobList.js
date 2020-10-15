@@ -8,7 +8,9 @@ import styles from './MyJobList.module.css';
 const MyJobList = ({ current_user }) => {
   if (
     !current_user.data.is_system_admin &&
-    !current_user.data.permissions.includes(6)
+    !current_user.data.permissions.includes(
+      '25a600b8-f2b2-450d-ab59-a3a27bf0c133'
+    )
   ) {
     return (
       <Result

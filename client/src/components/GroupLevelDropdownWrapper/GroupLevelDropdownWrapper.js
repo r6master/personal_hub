@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Breadcrumb, Form, Select } from 'antd';
+import { Breadcrumb, Form, Result, Select } from 'antd';
 import Loader from '../Loader';
 import {
   fetchCompanyGroup,
@@ -156,7 +156,7 @@ class GroupLevelDropdownWrapper extends Component {
   }
 
   render() {
-    const { is_fetching } = this.props.company_group;
+    const { data, is_fetching } = this.props.company_group;
     const { selected_group_level_item } = this.props.group_level;
     if (is_fetching) {
       return (
@@ -164,6 +164,16 @@ class GroupLevelDropdownWrapper extends Component {
           height='90vh'
           delay={1000}
           tip='Please wait while fetching the data...'
+        />
+      );
+    }
+
+    if (!is_fetching && data.length === 0) {
+      return (
+        <Result
+          className={styles.NoGroupResult}
+          status='warning'
+          title='Company group has not been set up. Please create at least one group for this company.'
         />
       );
     }

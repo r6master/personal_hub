@@ -184,9 +184,9 @@ const query = {
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND RS.company_id = $1)
-      OR (RS.privacy_level = 3 AND 
+    WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
+      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
             RS.id IN (
               SELECT
                 distinct(resource_id)
@@ -216,9 +216,9 @@ const query = {
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND RS.company_id = $1)
-      OR (RS.privacy_level = 3 AND 
+    WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
+      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
             RS.id IN (
               SELECT
                 distinct(resource_id)
@@ -616,9 +616,9 @@ const query = {
     LEFT OUTER JOIN guide_history AS GH2
       ON GD.id = GH2.guide_id
       AND GH.time_updated < GH2.time_updated
-    WHERE (GD.privacy_level = 1
-      OR (GD.privacy_level = 2 AND GD.company_id = $1)
-      OR (GD.privacy_level = 3 AND 
+    WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
+      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
         GD.id IN (
           SELECT
             distinct(guide_id)
@@ -744,9 +744,9 @@ const query = {
     LEFT OUTER JOIN guide_history AS GH2
       ON GD.id = GH.guide_id AND GH.time_updated < GH2.time_updated
     LEFT OUTER JOIN (
-      SELECT max(guide_id) AS guide_id, count(id) AS step_count, sum(expected_time) AS guide_time
+      SELECT guide_id, count(id) AS step_count, sum(expected_time) AS guide_time
       FROM step
-      WHERE guide_id = $1--$1
+      WHERE guide_id = $1
       GROUP BY guide_id
     ) AS ST
       ON GD.id = ST.guide_id
@@ -1280,9 +1280,9 @@ const query = {
     JOIN users AS US ON GD.creator_id = US.id
     LEFT OUTER JOIN guide_history AS GH	 ON GD.id = GH.guide_id
     LEFT OUTER JOIN guide_history AS GH2 ON GD.id = GH2.guide_id AND GH.time_updated < GH2.time_updated
-    WHERE (GD.privacy_level = 1
-      OR (GD.privacy_level = 2 AND GD.company_id = $1)
-      OR (GD.privacy_level = 3 AND 
+    WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
+      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
         GD.id IN (
           SELECT
             distinct(guide_id)
@@ -1314,9 +1314,9 @@ const query = {
     SELECT count (*) as total_count FROM resource AS RS
     JOIN users AS US
       ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND RS.company_id = $1)
-      OR (RS.privacy_level = 3 AND 
+    WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
+      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
             RS.id IN (
               SELECT
                 distinct(resource_id)
@@ -1358,9 +1358,9 @@ const query = {
     pool.query(
       `
     SELECT count (*) AS total_count FROM resource AS RS
-    WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND RS.company_id = $1)
-      OR (RS.privacy_level = 3 AND 
+    WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
+      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
         RS.id IN (
           SELECT
             distinct(resource_id)
@@ -1388,9 +1388,9 @@ const query = {
     FROM resource AS RS
     JOIN users AS US
       ON RS.updator_id = US.id
-    WHERE (RS.privacy_level = 1
-      OR (RS.privacy_level = 2 AND RS.company_id = $1)
-      OR (RS.privacy_level = 3 AND 
+      WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
+      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
         RS.id IN (
           SELECT
             distinct(resource_id)
@@ -1436,9 +1436,9 @@ const query = {
     pool.query(
       `
     SELECT count(*) AS total_count FROM guide AS GD
-    WHERE (GD.privacy_level = 1
-      OR (GD.privacy_level = 2 AND GD.company_id = $1)
-      OR (GD.privacy_level = 3 AND 
+    WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
+      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
         GD.id IN (
           SELECT
             distinct(guide_id)
@@ -1469,9 +1469,9 @@ const query = {
     LEFT OUTER JOIN guide_history AS GH2
       ON GD.id = GH2.guide_id
       AND GH.time_updated < GH2.time_updated
-    WHERE (GD.privacy_level = 1
-      OR (GD.privacy_level = 2 AND GD.company_id = $1)
-      OR (GD.privacy_level = 3 AND 
+      WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
+      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
         GD.id IN (
           SELECT
             distinct(guide_id)
@@ -1628,14 +1628,14 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report, max(RP.id) AS report_id, bool_or(GA.is_multiple_report)::BOOL AS is_multiple_report
+      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report, RP.id AS report_id, bool_or(GA.is_multiple_report)::BOOL AS is_multiple_report
       FROM guide_assign AS GA
       JOIN guide AS GD
       ON GA.guide_id = GD.id
       LEFT JOIN report AS RP
       ON GD.id = RP.guide_id AND RP.creator_id = $1
       WHERE GA.receiver_id = $1 AND GD.id = $2
-      GROUP BY GD.id
+      GROUP BY GD.id, RP.id
     `,
       [id, guide_id]
     ),
