@@ -10,9 +10,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
-import { DateRange } from 'react-date-range';
 import { addDays, startOfWeek, endOfWeek } from 'date-fns';
-import { Button, Modal, Result } from 'antd';
+import { DatePicker, Result } from 'antd';
 import {
   fetchDailyProgress,
   fetchDailyReports,
@@ -23,8 +22,7 @@ import CompanyFilter from '../CompanyFilterDropdown';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './Analytics.module.css';
 
-const cancelButtonProps = { icon: 'close' };
-const okButtonProps = { icon: 'check' };
+const { WeekPicker } = DatePicker;
 
 class Analytics extends Component {
   constructor(props) {
@@ -32,16 +30,10 @@ class Analytics extends Component {
     this.state = {
       companyId: null,
       isVisible: false,
-      ranges: {
-        startDate: startOfWeek(new Date()),
-        endDate: endOfWeek(new Date()),
-        key: 'selection',
-      },
+      thisWeekStartDate: startOfWeek(new Date()),
+      thisWeekEndDate: endOfWeek(new Date()),
     };
     this.onChange = this.onChange.bind(this);
-    this.onClose = this.onClose.bind(this);
-    this.onOpen = this.onOpen.bind(this);
-    this.onOk = this.onOk.bind(this);
   }
 
   componentDidMount() {
@@ -56,13 +48,13 @@ class Analytics extends Component {
       () => {
         const data = {
           company_id: this.state.companyId,
-          tw_start_date: this.state.ranges.startDate.toLocaleDateString(),
-          tw_end_date: this.state.ranges.endDate.toLocaleDateString(),
+          tw_start_date: this.state.thisWeekStartDate.toLocaleDateString(),
+          tw_end_date: this.state.thisWeekEndDate.toLocaleDateString(),
           lw_start_date: startOfWeek(
-            addDays(this.state.ranges.startDate, -7)
+            addDays(this.state.thisWeekStartDate, -7)
           ).toLocaleDateString(),
           lw_end_date: endOfWeek(
-            addDays(this.state.ranges.endDate, -7)
+            addDays(this.state.thisWeekEndDate, -7)
           ).toLocaleDateString(),
         };
         this.props.fetchDailyProgress(data);
@@ -76,19 +68,21 @@ class Analytics extends Component {
       prevProps.filtered_company_id &&
       prevProps.filtered_company_id !== this.props.filtered_company_id
     ) {
-      const data = {
-        company_id: this.props.filtered_company_id,
-        tw_start_date: this.state.ranges.startDate.toLocaleDateString(),
-        tw_end_date: this.state.ranges.endDate.toLocaleDateString(),
-        lw_start_date: startOfWeek(
-          addDays(this.state.ranges.startDate, -7)
-        ).toLocaleDateString(),
-        lw_end_date: endOfWeek(
-          addDays(this.state.ranges.endDate, -7)
-        ).toLocaleDateString(),
-      };
-      this.props.fetchDailyProgress(data);
-      this.props.fetchDailyReports(data);
+      this.setState({ companyId: this.props.filtered_company_id }, () => {
+        const data = {
+          company_id: this.state.companyId,
+          tw_start_date: this.state.thisWeekStartDate.toLocaleDateString(),
+          tw_end_date: this.state.thisWeekEndDate.toLocaleDateString(),
+          lw_start_date: startOfWeek(
+            addDays(this.state.thisWeekStartDate, -7)
+          ).toLocaleDateString(),
+          lw_end_date: endOfWeek(
+            addDays(this.state.thisWeekEndDate, -7)
+          ).toLocaleDateString(),
+        };
+        this.props.fetchDailyProgress(data);
+        this.props.fetchDailyReports(data);
+      });
     }
   }
 
@@ -97,33 +91,21 @@ class Analytics extends Component {
     this.props.resetDailyReports();
   }
 
-  onChange(item) {
-    this.setState({ ranges: item.selection });
-  }
-
-  onClose() {
-    this.setState({ isVisible: false });
-  }
-
-  onOpen() {
-    this.setState({ isVisible: true });
-  }
-
-  onOk() {
+  onChange(dateString) {
+    const thisWeekStartDate = startOfWeek(new Date(dateString));
+    const thisWeekEndDate = endOfWeek(new Date(dateString));
+    const lastWeekStartDate = startOfWeek(addDays(thisWeekStartDate, -7));
+    const lastWeekEndDate = endOfWeek(addDays(thisWeekEndDate, -7));
+    this.setState({ thisWeekStartDate, thisWeekEndDate });
     const data = {
       company_id: this.state.companyId,
-      tw_start_date: this.state.ranges.startDate.toLocaleDateString(),
-      tw_end_date: this.state.ranges.endDate.toLocaleDateString(),
-      lw_start_date: startOfWeek(
-        addDays(this.state.ranges.startDate, -7)
-      ).toLocaleDateString(),
-      lw_end_date: endOfWeek(
-        addDays(this.state.ranges.endDate, -7)
-      ).toLocaleDateString(),
+      tw_start_date: thisWeekStartDate.toLocaleDateString(),
+      tw_end_date: thisWeekEndDate.toLocaleDateString(),
+      lw_start_date: lastWeekStartDate.toLocaleDateString(),
+      lw_end_date: lastWeekEndDate.toLocaleDateString(),
     };
     this.props.fetchDailyProgress(data);
     this.props.fetchDailyReports(data);
-    this.onClose();
   }
 
   renderLineCharts() {
@@ -204,25 +186,18 @@ class Analytics extends Component {
       <React.Fragment>
         <CompanyFilter />
         {this.renderLineCharts()}
-        <Button
-          className={styles.CalendarBtn}
-          icon='calendar'
-          shape='circle'
-          size='large'
-          onClick={this.onOpen}
-        />
-        <Modal
-          cancelText='Close'
-          okText='Select'
-          cancelButtonProps={cancelButtonProps}
-          okButtonProps={okButtonProps}
-          closable={false}
-          visible={this.state.isVisible}
-          onCancel={this.onClose}
-          onOk={this.onOk}
-        >
-          <DateRange ranges={[this.state.ranges]} onChange={this.onChange} />
-        </Modal>
+        <div className={styles.CalendarContainer}>
+          <span>
+            {this.state.thisWeekStartDate.toLocaleDateString()} ~{' '}
+            {this.state.thisWeekEndDate.toLocaleDateString()}
+          </span>
+          <WeekPicker
+            allowClear={false}
+            className={styles.Calendar}
+            format='L'
+            onChange={(_date, dateString) => this.onChange(dateString)}
+          />
+        </div>
       </React.Fragment>
     );
   }

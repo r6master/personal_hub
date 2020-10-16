@@ -4,8 +4,14 @@
   margin-top: 2rem;
 }
 
-.CalendarBtn {
+.CalendarContainer {
   position: absolute;
   top: 1rem;
   right: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.Calendar {
+  margin-left: 1rem;
 }
