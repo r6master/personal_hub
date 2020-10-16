@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
-import { Avatar, Empty, Tooltip } from 'antd';
+import { Avatar, Empty } from 'antd';
 import Loader from '../Loader';
 import {
   fetchMyJobList,
@@ -60,17 +60,11 @@ const columns = [
     field: 'time_assign',
     searchable: false,
     render: ({ first_name, last_name, time_assign }) => {
-      const { daysAgo, fullDate } = getLocalTime(time_assign);
+      const { fullDate } = getLocalTime(time_assign);
       if ((first_name, last_name)) {
         return (
           <div className={styles.AssignedContainer}>
-            {daysAgo ? (
-              <Tooltip title={fullDate} placement='right'>
-                <span>{daysAgo}</span>
-              </Tooltip>
-            ) : (
-              <span>{fullDate}</span>
-            )}
+            <span>{fullDate}</span>
             <Avatar className={styles.Avatar} size={24}>
               {first_name[0].toUpperCase()}
               {last_name[0].toUpperCase()}

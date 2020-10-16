@@ -38,7 +38,7 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
     case DELETE_GUIDE:
       return {
         ...state,
-        data: state.data.filter((guide) => guide.id !== payload),
+        data: state.data.filter(guide => guide.id !== payload),
         is_deleted: true,
       };
     case RESET_DELETE_GUIDE:

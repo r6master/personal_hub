@@ -37,6 +37,7 @@ import {
   DELETE_TOOLS,
   CHANGE_TOOLS_INPUT,
 } from '../actions/types';
+import { getLocalTime } from '../utils/getLocalTime';
 
 const INITIAL_STATE = {
   data: {
@@ -79,12 +80,25 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         is_fetching: payload,
       };
     case FETCH_GUIDE_DATA_SUCCESS:
+      let time_updated_full_date;
+      const { fullDate: time_created_full_date } = getLocalTime(
+        payload.time_created
+      );
+      if (payload.time_updated) {
+        time_updated_full_date = getLocalTime(payload.time_updated).fullDate;
+      } else {
+        time_updated_full_date = 'N/A';
+      }
       return {
         ...state,
         is_fetching: false,
         is_modifying_guide: false,
         is_modifying_steps: false,
-        data: payload,
+        data: {
+          ...payload,
+          time_created: time_created_full_date,
+          time_updated: time_updated_full_date,
+        },
         error_msg: '',
       };
     case FETCH_GUIDE_DATA_FAIL:
