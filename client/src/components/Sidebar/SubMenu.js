@@ -94,6 +94,12 @@ class SubMenu extends Component {
         <Menu.Item key='/analytics/summary'>
           <Link to='/analytics/summary'>Job Summary</Link>
         </Menu.Item>
+        <Menu.Item key='/analytics/abnormal'>
+          <Link to='/analytics/abnormal'>Abnormal Report</Link>
+        </Menu.Item>
+        <Menu.Item key='/analytics/learn'>
+          <Link to='/analytics/learn'>Learn Report</Link>
+        </Menu.Item>
       </Menu>
     );
   }

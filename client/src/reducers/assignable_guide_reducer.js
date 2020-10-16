@@ -11,7 +11,7 @@ const INITIAL_STATE = {
   error_msg: null,
 };
 
-function resourceReducer(state = INITIAL_STATE, { type, payload }) {
+function assignableGuideReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
     case FETCH_ASSIGNABLE_GUIDE_DATA_REQUEST:
       return {
@@ -39,4 +39,4 @@ function resourceReducer(state = INITIAL_STATE, { type, payload }) {
   }
 }
 
-export default resourceReducer;
+export default assignableGuideReducer;

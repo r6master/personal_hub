@@ -48,6 +48,7 @@ const columns = [
     searchable: false,
   },
 ];
+const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 
 class UserList extends Component {
   constructor(props) {
@@ -247,7 +248,7 @@ class UserList extends Component {
             searchFieldAlignment: 'left',
             showTitle: false,
           }}
-          style={{ marginBottom: '1em', boxShadow: 'none' }}
+          style={tableStyle}
           onRowClick={this.handleRowClick}
         />
         <Modal

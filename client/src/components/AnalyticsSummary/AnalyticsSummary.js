@@ -20,11 +20,11 @@ import {
 } from '../../actions';
 import CompanyFilter from '../CompanyFilterDropdown';
 import withAdmin from '../../hocs/withAdmin';
-import styles from './Analytics.module.css';
+import styles from './AnalyticsSummary.module.css';
 
 const { WeekPicker } = DatePicker;
 
-class Analytics extends Component {
+class AnalyticsSummary extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -224,5 +224,5 @@ export default withAdmin(
     fetchDailyReports,
     resetDailyProgress,
     resetDailyReports,
-  })(Analytics)
+  })(AnalyticsSummary)
 );

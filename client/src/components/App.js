@@ -12,7 +12,8 @@ import {
   fetchNotificationsFromFirebase,
 } from '../actions';
 
-const Analytics = lazy(() => import('./Analytics'));
+const AnalyticsAbnormal = lazy(() => import('./AnalyticsAbnormal'));
+const AnalyticsSummary = lazy(() => import('./AnalyticsSummary'));
 const AssignGuideList = lazy(() => import('./AssignGuideList'));
 const CompanyDomain = lazy(() => import('./CompanyDomain'));
 const CompanyList = lazy(() => import('./CompanyList'));
@@ -79,8 +80,12 @@ class App extends Component {
                   }}
                 />
                 <PrivateRouteWithModule
+                  path='/analytics/abnormal'
+                  component={AnalyticsAbnormal}
+                />
+                <PrivateRouteWithModule
                   path='/analytics/summary'
-                  component={Analytics}
+                  component={AnalyticsSummary}
                 />
                 <Route
                   exact

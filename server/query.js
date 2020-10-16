@@ -1718,6 +1718,23 @@ const query = {
       `,
       [company_id, from, to]
     ),
+  get_abnormal_reports: company_id =>
+    pool.query(
+      `
+    SELECT
+    RP.id AS report_id, GD.id, GD.title, GD.description, RP.time_finish, US.first_name, US.last_name, AI.prediction
+    FROM report_prediction AS AI
+    JOIN report AS RP
+    ON AI.report_id = RP.id
+    JOIN users AS US
+    ON RP.creator_id = US.id
+    JOIN guide AS GD
+    ON RP.guide_id = GD.id
+    WHERE AI.prediction > 0.5
+      AND GD.company_id = $1
+`,
+      [company_id]
+    ),
 };
 
 module.exports = query;

@@ -1,4 +1,6 @@
 import { combineReducers } from 'redux';
+import abnormalReportReducer from './abnormal_report_reducer';
+import abnormalReportsReducer from './abnormal_reports_reducer';
 import assignableGuideReducer from './assignable_guide_reducer';
 import assignableGuidesReducer from './assignable_guides_reducer';
 import assignedGuideUsersReducer from './assigned_guide_users_reducer';
@@ -41,6 +43,8 @@ import userGroupRoleReducer from './user_group_role_reducer';
 import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
+  abnormal_report: abnormalReportReducer,
+  abnormal_reports: abnormalReportsReducer,
   assignable_guide: assignableGuideReducer,
   assignable_guides: assignableGuidesReducer,
   assigned_guide_users: assignedGuideUsersReducer,

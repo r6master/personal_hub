@@ -1317,3 +1317,32 @@ export const fetchDailyProgress = formData => async dispatch => {
 export const resetDailyProgress = () => ({
   type: types.RESET_DAILY_PROGRESS,
 });
+
+export const fetchAbnormalReports = company_id => async dispatch => {
+  dispatch({ type: types.FETCH_ABNORMAL_REPORTS_LIST_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/abnormal_reports?company_id=${company_id}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_ABNORMAL_REPORTS_LIST_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_ABNORMAL_REPORTS_LIST_FAIL, payload: err });
+  }
+};
+
+export const resetAbnormalReports = () => ({
+  type: types.RESET_ABNORMAL_REPORTS_LIST,
+});
+
+export const fetchAbnormalReport = data => ({
+  type: types.FETCH_ABNORMAL_REPORT,
+  payload: data,
+});
+
+export const resetAbnormalReport = () => ({
+  type: types.RESET_ABNORMAL_REPORT,
+});

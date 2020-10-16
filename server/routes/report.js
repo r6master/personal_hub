@@ -215,4 +215,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/abnormal_reports', AUTHENTICATE, async (req, res) => {
+    try {
+      const data = await query.get_abnormal_reports(req.query.company_id);
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
