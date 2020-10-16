@@ -183,7 +183,7 @@ class AnalyticsSummary extends Component {
     }
 
     return (
-      <React.Fragment>
+      <div className={styles.Container}>
         <CompanyFilter />
         {this.renderLineCharts()}
         <div className={styles.CalendarContainer}>
@@ -199,7 +199,7 @@ class AnalyticsSummary extends Component {
             onChange={(_date, dateString) => this.onChange(dateString)}
           />
         </div>
-      </React.Fragment>
+      </div>
     );
   }
 }
