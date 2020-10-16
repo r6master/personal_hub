@@ -1276,15 +1276,12 @@ export const fetchNotificationsFromFirebase = user_id => async dispatch => {
   }
 };
 
-export const fetchDailyReports = ({
-  company_id,
-  start_date,
-  end_date,
-}) => async dispatch => {
+export const fetchDailyReports = formData => async dispatch => {
   dispatch({ type: types.FETCH_DAILY_REPORTS_REQUEST, payload: true });
   try {
-    const request = await axios.get(
-      `/api/daily_report?company_id=${company_id}&start_date=${start_date}&end_date=${end_date}`,
+    const request = await axios.post(
+      '/api/daily_report',
+      formData,
       authorizeRequest()
     );
     dispatch({
@@ -1300,15 +1297,12 @@ export const resetDailyReports = () => ({
   type: types.RESET_DAILY_REPORTS,
 });
 
-export const fetchDailyProgress = ({
-  company_id,
-  start_date,
-  end_date,
-}) => async dispatch => {
+export const fetchDailyProgress = formData => async dispatch => {
   dispatch({ type: types.FETCH_DAILY_PROGRESS_REQUEST, payload: true });
   try {
-    const request = await axios.get(
-      `/api/daily_progress?company_id=${company_id}&start_date=${start_date}&end_date=${end_date}`,
+    const request = await axios.post(
+      '/api/daily_progress',
+      formData,
       authorizeRequest()
     );
     dispatch({

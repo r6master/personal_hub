@@ -1,6 +1,7 @@
 const passport = require('passport');
 const query = require('../query');
 const create_file = require('../utils/create_file');
+const get_analytics_data = require('../utils/get_analytics_data');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -194,29 +195,22 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/daily_report', AUTHENTICATE, async (req, res) => {
+  app.post('/api/daily_report', AUTHENTICATE, async (req, res) => {
     try {
-      const { company_id, start_date, end_date } = req.query;
-      const data = await query.get_daily_report(
-        company_id,
-        start_date,
-        end_date
-      );
-      return res.status(200).send(data.rows);
+      const data = await get_analytics_data({ ...req.body, type: 'count' });
+      return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);
     }
   });
 
-  app.get('/api/daily_progress', AUTHENTICATE, async (req, res) => {
+  app.post('/api/daily_progress', AUTHENTICATE, async (req, res) => {
     try {
-      const { company_id, start_date, end_date } = req.query;
-      const data = await query.get_daily_progress(
-        company_id,
-        start_date,
-        end_date
-      );
-      return res.status(200).send(data.rows);
+      const data = await get_analytics_data({
+        ...req.body,
+        type: 'answered_task',
+      });
+      return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);
     }

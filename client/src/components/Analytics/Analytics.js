@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { DateRange } from 'react-date-range';
-import { startOfWeek, endOfWeek } from 'date-fns';
+import { addDays, startOfWeek, endOfWeek } from 'date-fns';
 import { Button, Modal, Result } from 'antd';
 import {
   fetchDailyProgress,
@@ -20,6 +20,7 @@ import {
   resetDailyReports,
 } from '../../actions';
 import CompanyFilter from '../CompanyFilterDropdown';
+import withAdmin from '../../hocs/withAdmin';
 import styles from './Analytics.module.css';
 
 const cancelButtonProps = { icon: 'close' };
@@ -55,8 +56,14 @@ class Analytics extends Component {
       () => {
         const data = {
           company_id: this.state.companyId,
-          start_date: this.state.ranges.startDate.toLocaleDateString(),
-          end_date: this.state.ranges.endDate.toLocaleDateString(),
+          tw_start_date: this.state.ranges.startDate.toLocaleDateString(),
+          tw_end_date: this.state.ranges.endDate.toLocaleDateString(),
+          lw_start_date: startOfWeek(
+            addDays(this.state.ranges.startDate, -7)
+          ).toLocaleDateString(),
+          lw_end_date: endOfWeek(
+            addDays(this.state.ranges.endDate, -7)
+          ).toLocaleDateString(),
         };
         this.props.fetchDailyProgress(data);
         this.props.fetchDailyReports(data);
@@ -71,8 +78,14 @@ class Analytics extends Component {
     ) {
       const data = {
         company_id: this.props.filtered_company_id,
-        start_date: this.state.ranges.startDate.toLocaleDateString(),
-        end_date: this.state.ranges.endDate.toLocaleDateString(),
+        tw_start_date: this.state.ranges.startDate.toLocaleDateString(),
+        tw_end_date: this.state.ranges.endDate.toLocaleDateString(),
+        lw_start_date: startOfWeek(
+          addDays(this.state.ranges.startDate, -7)
+        ).toLocaleDateString(),
+        lw_end_date: endOfWeek(
+          addDays(this.state.ranges.endDate, -7)
+        ).toLocaleDateString(),
       };
       this.props.fetchDailyProgress(data);
       this.props.fetchDailyReports(data);
@@ -99,8 +112,14 @@ class Analytics extends Component {
   onOk() {
     const data = {
       company_id: this.state.companyId,
-      start_date: this.state.ranges.startDate.toLocaleDateString(),
-      end_date: this.state.ranges.endDate.toLocaleDateString(),
+      tw_start_date: this.state.ranges.startDate.toLocaleDateString(),
+      tw_end_date: this.state.ranges.endDate.toLocaleDateString(),
+      lw_start_date: startOfWeek(
+        addDays(this.state.ranges.startDate, -7)
+      ).toLocaleDateString(),
+      lw_end_date: endOfWeek(
+        addDays(this.state.ranges.endDate, -7)
+      ).toLocaleDateString(),
     };
     this.props.fetchDailyProgress(data);
     this.props.fetchDailyReports(data);
@@ -112,18 +131,23 @@ class Analytics extends Component {
       {
         title: 'Daily report status',
         data: this.props.daily_reports.data,
-        lineDataKey: 'count',
-        xAxisDataKey: 'date_string',
+        thisWeekLineDataKey: 'tw_count',
+        lastWeekLineDataKey: 'lw_count',
+        xAxisDataKey: 'tw_date_string',
       },
       {
         title: 'Daily progress',
         data: this.props.daily_progress.data,
-        lineDataKey: 'answered_task',
-        xAxisDataKey: 'date_string',
+        thisWeekLineDataKey: 'tw_answered_task',
+        lastWeekLineDataKey: 'lw_answered_task',
+        xAxisDataKey: 'tw_date_string',
       },
     ];
     return lineCharts.map(
-      ({ title, data, lineDataKey, xAxisDataKey }, index) => (
+      (
+        { title, data, thisWeekLineDataKey, lastWeekLineDataKey, xAxisDataKey },
+        index
+      ) => (
         <div className={styles.LineChartContainer} key={index}>
           <p>{title}</p>
           <ResponsiveContainer>
@@ -142,16 +166,17 @@ class Analytics extends Component {
               <Legend />
               <Line
                 type='monotone'
-                dataKey={lineDataKey}
+                dataKey={thisWeekLineDataKey}
                 stroke='#1890ff'
                 name='This Week'
               />
-              {/* <Line
-            type='monotone'
-            dataKey='uv'
-            stroke='#202020'
-            strokeDasharray='5 5'
-          /> */}
+              <Line
+                type='monotone'
+                dataKey={lastWeekLineDataKey}
+                stroke='#202020'
+                strokeDasharray='5 5'
+                name='Last Week'
+              />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -217,9 +242,11 @@ function mapStateToProps({
   };
 }
 
-export default connect(mapStateToProps, {
-  fetchDailyProgress,
-  fetchDailyReports,
-  resetDailyProgress,
-  resetDailyReports,
-})(Analytics);
+export default withAdmin(
+  connect(mapStateToProps, {
+    fetchDailyProgress,
+    fetchDailyReports,
+    resetDailyProgress,
+    resetDailyReports,
+  })(Analytics)
+);
