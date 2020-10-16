@@ -1,13 +1,13 @@
 module.exports = ({ start_date, end_date, type }) => {
-  const addDays = (date, days = 1) => {
+  const addDays = date => {
     const result = new Date(date);
-    result.setDate(result.getDate() + days);
+    result.setDate(result.getDate() + 1);
     return result;
   };
 
   const dateRange = (start, end, range = []) => {
     if (start > end) return range;
-    const next = addDays(start, 1);
+    const next = addDays(start);
     return dateRange(next, end, [...range, start]);
   };
 
