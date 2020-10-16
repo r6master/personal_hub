@@ -195,6 +195,7 @@ class Analytics extends Component {
             allowClear={false}
             className={styles.Calendar}
             format='L'
+            placeholder={new Date().toLocaleDateString()}
             onChange={(_date, dateString) => this.onChange(dateString)}
           />
         </div>
