@@ -161,24 +161,27 @@ class AnalyticsAbnormal extends Component {
     }
 
     return (
-      <div className={styles.Container}>
+      <React.Fragment>
         <CompanyFilterDropdown />
-        <Row gutter={14}>
-          <Col xl={18} lg={18} md={18} sm={12} xs={24}>
-            <DataTable
-              canDblClick
-              columns={columns}
-              data={this.props.abnormal_reports.data}
-              isLoading={this.props.abnormal_reports.is_fetching}
-              onComponentUnmount={this.props.resetAbnormalReports}
-              onRowClick={this.onRowClick}
-            />
+        <Row className={styles.Row} gutter={14}>
+          <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
+            <div className={styles.TableContainer}>
+              <DataTable
+                canDblClick
+                columns={columns}
+                height='65vh'
+                data={this.props.abnormal_reports.data}
+                isLoading={this.props.abnormal_reports.is_fetching}
+                onComponentUnmount={this.props.resetAbnormalReports}
+                onRowClick={this.onRowClick}
+              />
+            </div>
           </Col>
-          <Col xl={6} lg={6} md={6} sm={12} xs={24}>
+          <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
             <DetailCard />
           </Col>
         </Row>
-      </div>
+      </React.Fragment>
     );
   }
 }
