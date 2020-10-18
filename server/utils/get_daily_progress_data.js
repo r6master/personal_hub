@@ -24,12 +24,10 @@ module.exports = async ({
   const thisWeekRange = get_date_range({
     start_date: new Date(tw_start_date),
     end_date: new Date(tw_end_date),
-    type: 'answered_task',
   });
   const lastWeekRange = get_date_range({
     start_date: new Date(lw_start_date),
     end_date: new Date(lw_end_date),
-    type: 'answered_task',
   });
 
   // Merge thisWeekRange & thisWeekData.rows array by date_string
