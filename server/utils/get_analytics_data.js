@@ -1,3 +1,4 @@
+const { androidpublisher_v2 } = require('googleapis');
 const query = require('../query');
 const get_date_range = require('./get_date_range');
 
@@ -49,20 +50,31 @@ module.exports = async ({
     type,
   });
 
-  // Merge thisWeekRange & thisWeekData.rows array
-  const thisWeekResult = thisWeekRange.map((item, i) => ({
-    tw_date_string: item.date_string,
-    [`tw_${type}`]: thisWeekData.rows[i] ? thisWeekData.rows[i][type] : '0',
-    day_of_week: i + 1,
-  }));
-  const lastWeekResult = lastWeekRange.map((item, i) => ({
-    lw_date_string: item.date_string,
-    [`lw_${type}`]: lastWeekData.rows[i] ? lastWeekData.rows[i][type] : '0',
-    day_of_week: i + 1,
-  }));
+  // Merge thisWeekRange & thisWeekData.rows array by date_string
+  const thisWeekResult = thisWeekRange.map((x, i) => {
+    const duplicate_date = thisWeekData.rows.find(
+      y => y.date_string === x.date_string
+    );
+    return {
+      tw_date_string: x.date_string,
+      [`tw_${type}`]: duplicate_date ? duplicate_date[type] : '0',
+      day_of_week: i + 1,
+    };
+  });
+  const lastWeekResult = lastWeekRange.map((x, i) => {
+    const duplicate_date = lastWeekData.rows.find(
+      y => y.date_string === x.date_string
+    );
+    return {
+      lw_date_string: x.date_string,
+      [`lw_${type}`]: duplicate_date ? duplicate_date[type] : '0',
+      day_of_week: i + 1,
+    };
+  });
 
-  // Merge thisWeekResult & lastWeekResult array
-  return thisWeekResult.map((item, i) =>
-    Object.assign({}, item, lastWeekResult[i])
-  );
+  // Merge thisWeekResult & lastWeekResult array by days_of_week
+  return thisWeekResult.map(x => ({
+    ...x,
+    ...lastWeekResult.find(y => y.day_of_week === x.day_of_week),
+  }));
 };
