@@ -116,6 +116,7 @@ class AnalyticsSummary extends Component {
         thisWeekLineDataKey: 'tw_count',
         lastWeekLineDataKey: 'lw_count',
         xAxisDataKey: 'tw_date_string',
+        isPercentage: false,
       },
       {
         title: 'Daily progress',
@@ -123,11 +124,19 @@ class AnalyticsSummary extends Component {
         thisWeekLineDataKey: 'tw_answered_task',
         lastWeekLineDataKey: 'lw_answered_task',
         xAxisDataKey: 'tw_date_string',
+        isPercentage: true,
       },
     ];
     return lineCharts.map(
       (
-        { title, data, thisWeekLineDataKey, lastWeekLineDataKey, xAxisDataKey },
+        {
+          title,
+          data,
+          thisWeekLineDataKey,
+          lastWeekLineDataKey,
+          isPercentage,
+          xAxisDataKey,
+        },
         index
       ) => (
         <div className={styles.LineChartContainer} key={index}>
@@ -150,14 +159,14 @@ class AnalyticsSummary extends Component {
                 type='monotone'
                 dataKey={thisWeekLineDataKey}
                 stroke='#1890ff'
-                name='This Week'
+                name={isPercentage ? 'This Week (%)' : 'This Week'}
               />
               <Line
                 type='monotone'
                 dataKey={lastWeekLineDataKey}
                 stroke='#202020'
                 strokeDasharray='5 5'
-                name='Last Week'
+                name={isPercentage ? 'Last Week (%)' : 'Last Week'}
               />
             </LineChart>
           </ResponsiveContainer>

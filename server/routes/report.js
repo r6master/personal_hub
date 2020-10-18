@@ -2,6 +2,8 @@ const passport = require('passport');
 const query = require('../query');
 const create_file = require('../utils/create_file');
 const get_analytics_data = require('../utils/get_analytics_data');
+const get_daily_report_data = require('../utils/get_daily_report_data');
+const get_daily_progress_data = require('../utils/get_daily_progress_data');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -197,7 +199,7 @@ module.exports = app => {
 
   app.post('/api/daily_report', AUTHENTICATE, async (req, res) => {
     try {
-      const data = await get_analytics_data({ ...req.body, type: 'count' });
+      const data = await get_daily_report_data({ ...req.body });
       return res.status(200).send(data);
     } catch (err) {
       return res.status(400).send(err);
@@ -206,13 +208,9 @@ module.exports = app => {
 
   app.post('/api/daily_progress', AUTHENTICATE, async (req, res) => {
     try {
-      const data = await get_analytics_data({
-        ...req.body,
-        type: 'answered_task',
-      });
+      const data = await get_daily_progress_data({ ...req.body });
       return res.status(200).send(data);
     } catch (err) {
-      console.log(err);
       return res.status(400).send(err);
     }
   });

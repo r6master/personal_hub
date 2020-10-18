@@ -13,8 +13,16 @@ module.exports = ({ start_date, end_date, type }) => {
 
   const range = dateRange(new Date(start_date), new Date(end_date));
 
-  return range.map(date => ({
-    date_string: date.toISOString().slice(0, 10),
-    [type]: '0',
-  }));
+  if (type === 'count') {
+    return range.map(date => ({
+      date_string: date.toISOString().slice(0, 10),
+      count: '0',
+    }));
+  } else {
+    return range.map(date => ({
+      date_string: date.toISOString().slice(0, 10),
+      total_task: '0',
+      answered_task: '0',
+    }));
+  }
 };
