@@ -122,7 +122,21 @@ class FileUploader extends Component {
           <Option value='1'>
             <Upload
               multiple
-              action='/api/guide'
+              accept={[
+                '.png',
+                '.jpg',
+                '.jpeg',
+                '.mp3',
+                '.wav',
+                '.ogg',
+                '.mp4',
+                '.avi',
+                '.mov',
+                '.wmv',
+                '.pdf',
+                '.txt',
+              ]}
+              action='/api/file'
               beforeUpload={() => false}
               className={this.props.className}
               listType='picture'
