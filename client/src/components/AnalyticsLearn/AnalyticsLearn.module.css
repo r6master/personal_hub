@@ -10,3 +10,12 @@
 .WarningText {
   color: red !important;
 }
+
+.CSVFileNameContainer {
+  margin-top: 1rem;
+  display: flex;
+}
+
+.DeleteBtn {
+  margin-left: 0.5rem;
+}

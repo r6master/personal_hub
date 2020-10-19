@@ -80,7 +80,9 @@ class AnalyticsLearn extends Component {
       selectedRow: null,
       isUploadModalVisible: false,
       isResetDataModalVisible: false,
-      learnData: null,
+      isParsingCSV: false,
+      csvData: null,
+      csvFileName: null,
     };
     this.onUploadChange = this.onUploadChange.bind(this);
     this.onMenuOpen = this.onMenuOpen.bind(this);
@@ -93,6 +95,7 @@ class AnalyticsLearn extends Component {
     this.onUploadOk = this.onUploadOk.bind(this);
     this.onResetModalClose = this.onResetModalClose.bind(this);
     this.onResetOk = this.onResetOk.bind(this);
+    this.onDeleteClick = this.onDeleteClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
   }
   componentDidMount() {
@@ -133,13 +136,17 @@ class AnalyticsLearn extends Component {
   }
 
   onUploadModalClose() {
-    this.setState({ isUploadModalVisible: false });
+    this.setState({
+      isUploadModalVisible: false,
+      csvData: null,
+      csvFileName: null,
+    });
   }
 
   async onUploadOk() {
     const formData = {
       guide_id: this.state.selectedGuideData.id,
-      data: this.state.learnData,
+      data: this.state.csvData,
     };
     const request = await axios.post(
       '/api/learn',
@@ -190,7 +197,9 @@ class AnalyticsLearn extends Component {
   }
 
   onUploadChange({ fileList }) {
-    Papa.parse(fileList[0].originFileObj, {
+    const file = fileList.slice(-1);
+    this.setState({ isParsingCSV: true });
+    Papa.parse(file[0].originFileObj, {
       header: true,
       error: () =>
         notification.error({
@@ -199,13 +208,14 @@ class AnalyticsLearn extends Component {
         }),
       complete: result => {
         const data = result.data.map(({ learn_value }) => learn_value);
-        this.setState({ learnData: data });
-        notification.success({
-          message: 'CSV file has been successfully parsed',
-          description: 'Click Ok to send the data to the AI server',
-        });
+        this.setState({ csvData: data });
       },
     });
+    this.setState({ isParsingCSV: false, csvFileName: file[0].name });
+  }
+
+  onDeleteClick() {
+    this.setState({ csvFileName: null, csvData: null });
   }
 
   async onTemplateDownload() {
@@ -309,6 +319,22 @@ class AnalyticsLearn extends Component {
     };
   }
 
+  renderCSVFileName() {
+    return (
+      <div className={styles.CSVFileNameContainer}>
+        <p>{this.state.csvFileName}</p>
+        <Button
+          className={styles.DeleteBtn}
+          icon='close'
+          shape='circle'
+          type='danger'
+          size='small'
+          onClick={this.onDeleteClick}
+        />
+      </div>
+    );
+  }
+
   render() {
     if (
       !this.props.current_user.data.is_system_admin &&
@@ -363,7 +389,8 @@ class AnalyticsLearn extends Component {
           visible={this.state.isUploadModalVisible}
           okButtonProps={{
             icon: 'check',
-            disabled: this.state.learnData ? false : true,
+            disabled: this.state.csvData ? false : true,
+            loading: this.state.isParsingCSV ? true : false,
           }}
           cancelButtonProps={{ icon: 'close' }}
           okText='Ok'
@@ -382,6 +409,7 @@ class AnalyticsLearn extends Component {
               <Icon type='upload' /> Upload CSV
             </Button>
           </Upload>
+          {this.state.csvFileName && this.renderCSVFileName()}
         </Modal>
         <Modal
           destroyOnClose
