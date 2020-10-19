@@ -22,6 +22,7 @@ app.use(express.static('resource'));
 app.use('/api/login', apiLimiter);
 
 // Import api routes
+require('./server/routes/ai_reports')(app);
 require('./server/routes/assign_guide')(app);
 require('./server/routes/auth')(app);
 require('./server/routes/company')(app);

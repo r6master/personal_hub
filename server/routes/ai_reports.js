@@ -1,0 +1,39 @@
+const passport = require('passport');
+const query = require('../query');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+
+module.exports = app => {
+  app.get('/api/ai_learn_reports', AUTHENTICATE, async (req, res) => {
+    try {
+      const data = await query.get_ai_learn_reports(req.query.company_id);
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/download_ai_template', AUTHENTICATE, async (req, res) => {
+    try {
+      const data = await query.download_ai_template(req.query.guide_id);
+
+      if (data.rowCount === 0) {
+        return res.status(200).send({
+          message: 'This AI template is empty and cannot be downloaded',
+        });
+      }
+
+      const replacer = (_key, value) => (value === null ? '' : value);
+      const header = Object.keys(data.rows[0]);
+      let csv = data.rows.map(row =>
+        header
+          .map(fieldName => JSON.stringify(row[fieldName], replacer))
+          .join(',')
+      );
+      csv.unshift(header.join(','));
+      csv = csv.join('\r\n');
+      return res.status(200).send(csv);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+};
