@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../utils/token';
-import { Col, Result, Row, Empty, notification } from 'antd';
+import { Result, Empty, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
@@ -243,24 +243,18 @@ class AnalyticsLearn extends Component {
     }
 
     return (
-      <React.Fragment>
+      <div className={styles.Container}>
         <CompanyFilterDropdown />
-        <Row className={styles.Row}>
-          <Col className={styles.Col} xl={24} lg={24} md={24} sm={24} xs={24}>
-            <div className={styles.TableContainer}>
-              <MaterialTable
-                actions={this.renderActions()}
-                columns={columns}
-                data={this.props.ai_learn_reports.data}
-                isLoading={this.props.ai_learn_reports.is_fetching}
-                localization={this.getTableLocalization()}
-                options={this.getTableOptions()}
-                style={tableStyle}
-                onRowClick={this.onRowClick}
-              />
-            </div>
-          </Col>
-        </Row>
+        <MaterialTable
+          actions={this.renderActions()}
+          columns={columns}
+          data={this.props.ai_learn_reports.data}
+          isLoading={this.props.ai_learn_reports.is_fetching}
+          localization={this.getTableLocalization()}
+          options={this.getTableOptions()}
+          style={tableStyle}
+          onRowClick={this.onRowClick}
+        />
         <Menu
           keepMounted
           anchorEl={this.state.anchorEl}
@@ -278,7 +272,7 @@ class AnalyticsLearn extends Component {
             Init learn data
           </MenuItem>
         </Menu>
-      </React.Fragment>
+      </div>
     );
   }
 }
