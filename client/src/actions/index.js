@@ -1347,22 +1347,22 @@ export const resetAbnormalReport = () => ({
   type: types.RESET_ABNORMAL_REPORT,
 });
 
-export const fetchLearnReports = company_id => async dispatch => {
-  dispatch({ type: types.FETCH_LEARN_REPORTS_REQUEST, payload: true });
+export const fetchAiLearnReports = company_id => async dispatch => {
+  dispatch({ type: types.FETCH_AI_LEARN_REPORTS_REQUEST, payload: true });
   try {
     const request = await axios.get(
       `/api/learn_reports?company_id=${company_id}`,
       authorizeRequest()
     );
     dispatch({
-      type: types.FETCH_LEARN_REPORTS_SUCCESS,
+      type: types.FETCH_AI_LEARN_REPORTS_SUCCESS,
       payload: request.data,
     });
   } catch (err) {
-    dispatch({ type: types.FETCH_LEARN_REPORTS_FAIL, payload: err });
+    dispatch({ type: types.FETCH_AI_LEARN_REPORTS_FAIL, payload: err });
   }
 };
 
-export const resetLearnReports = () => ({
-  type: types.RESET_LEARN_REPORTS,
+export const resetAiLearnReports = () => ({
+  type: types.RESET_AI_LEARN_REPORTS,
 });

@@ -5,7 +5,7 @@ import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import withAdmin from '../../hocs/withAdmin';
-import { fetchLearnReports, resetLearnReports } from '../../actions';
+import { fetchAiLearnReports, resetAiLearnReports } from '../../actions';
 import styles from './AnalyticsLearn.module.css';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
@@ -80,9 +80,9 @@ class AnalyticsLearn extends Component {
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (is_system_admin && this.props.filtered_company_id) {
-      this.props.fetchLearnReports(this.props.filtered_company_id);
+      this.props.fetchAiLearnReports(this.props.filtered_company_id);
     } else {
-      this.props.fetchLearnReports(company_id);
+      this.props.fetchAiLearnReports(company_id);
     }
   }
 
@@ -91,12 +91,12 @@ class AnalyticsLearn extends Component {
       prevProps.filtered_company_id &&
       prevProps.filtered_company_id !== this.props.filtered_company_id
     ) {
-      this.props.fetchLearnReports(this.props.filtered_company_id);
+      this.props.fetchAiLearnReports(this.props.filtered_company_id);
     }
   }
 
   componentWillUnmount() {
-    this.props.resetLearnReports();
+    this.props.resetAiLearnReports();
   }
 
   onMenuOpen(e, data) {
@@ -165,8 +165,8 @@ class AnalyticsLearn extends Component {
   getTableLocalization() {
     return {
       body: {
-        emptyDataSourceMessage: !this.props.learn_reports.is_fetching &&
-          this.props.learn_reports.data.length === 0 && (
+        emptyDataSourceMessage: !this.props.ai_learn_reports.is_fetching &&
+          this.props.ai_learn_reports.data.length === 0 && (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
           ),
       },
@@ -199,8 +199,8 @@ class AnalyticsLearn extends Component {
               <MaterialTable
                 actions={this.renderActions()}
                 columns={columns}
-                data={this.props.learn_reports.data}
-                isLoading={this.props.learn_reports.is_fetching}
+                data={this.props.ai_learn_reports.data}
+                isLoading={this.props.ai_learn_reports.is_fetching}
                 localization={this.getTableLocalization()}
                 options={this.getTableOptions()}
                 style={tableStyle}
@@ -243,16 +243,20 @@ class AnalyticsLearn extends Component {
   }
 }
 
-function mapStateToProps({ current_user, filtered_company_id, learn_reports }) {
+function mapStateToProps({
+  ai_learn_reports,
+  current_user,
+  filtered_company_id,
+}) {
   return {
+    ai_learn_reports,
     current_user,
     filtered_company_id,
-    learn_reports,
   };
 }
 
 export default withAdmin(
-  connect(mapStateToProps, { fetchLearnReports, resetLearnReports })(
+  connect(mapStateToProps, { fetchAiLearnReports, resetAiLearnReports })(
     AnalyticsLearn
   )
 );

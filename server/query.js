@@ -1735,7 +1735,7 @@ const query = {
     `,
       [company_id]
     ),
-  get_learn_reports: company_id =>
+  get_ai_learn_reports: company_id =>
     pool.query(
       `
       SELECT GD.id, GD.title, GD.description, AI.count FROM guide_ai_learn AS AI

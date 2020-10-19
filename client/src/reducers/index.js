@@ -21,7 +21,7 @@ import guidesReducer from './guides_reducer';
 import guideModeReducer from './guide_mode_reducer';
 import guideGroupReducer from './guide_group_reducer';
 import isModifyingReducer from './is_modifying_reducer';
-import learnReportsReducer from './learn_reports_reducer';
+import aiLearnReportsReducer from './ai_learn_reports_reducer';
 import modulesReducer from './modules_reducer';
 import myJobReducer from './my_job_reducer';
 import myJobsReducer from './my_jobs_reducer';
@@ -46,6 +46,7 @@ import usersReducer from './users_reducer';
 const rootReducer = combineReducers({
   abnormal_report: abnormalReportReducer,
   abnormal_reports: abnormalReportsReducer,
+  ai_learn_reports: aiLearnReportsReducer,
   assignable_guide: assignableGuideReducer,
   assignable_guides: assignableGuidesReducer,
   assigned_guide_users: assignedGuideUsersReducer,
@@ -66,7 +67,6 @@ const rootReducer = combineReducers({
   guide_group: guideGroupReducer,
   guide_mode: guideModeReducer,
   is_modifying: isModifyingReducer,
-  learn_reports: learnReportsReducer,
   modules: modulesReducer,
   my_job: myJobReducer,
   my_jobs: myJobsReducer,
