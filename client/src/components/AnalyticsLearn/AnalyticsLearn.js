@@ -133,7 +133,7 @@ class AnalyticsLearn extends Component {
     );
 
     if (request.data.message) {
-      return notification.error({
+      notification.error({
         message: 'Cannot download template',
         description: 'This AI template is empty and cannot be downloaded',
       });
