@@ -237,11 +237,9 @@ module.exports = app => {
       const data = await query.download_ai_template(req.query.guide_id);
 
       if (data.rowCount === 0) {
-        return res
-          .status(200)
-          .send({
-            message: 'This AI template is empty and cannot be downloaded',
-          });
+        return res.status(200).send({
+          message: 'This AI template is empty and cannot be downloaded',
+        });
       }
 
       const replacer = (_key, value) => (value === null ? '' : value);
@@ -255,7 +253,6 @@ module.exports = app => {
       csv = csv.join('\r\n');
       return res.status(200).send(csv);
     } catch (err) {
-      console.log(err);
       return res.status(400).send(err);
     }
   });
