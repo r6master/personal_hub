@@ -36,4 +36,14 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.post('/api/learn', AUTHENTICATE, (req, res) => {
+    const { guide_id, data } = req.body;
+    return res.status(201).send({ guide_id, data });
+  });
+
+  app.post('/api/init', AUTHENTICATE, (req, res) => {
+    const { guide_id } = req.body;
+    return res.status(201).send({ guide_id });
+  });
 };

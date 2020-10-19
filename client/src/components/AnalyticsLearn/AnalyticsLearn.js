@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
+import Papa from 'papaparse';
 import { authorizeRequest } from '../../utils/token';
-import { Result, Empty, notification } from 'antd';
+import { Button, Result, Empty, Icon, Modal, Upload, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
@@ -77,13 +78,21 @@ class AnalyticsLearn extends Component {
       anchorEl: null,
       selectedGuideData: null,
       selectedRow: null,
+      isUploadModalVisible: false,
+      isResetDataModalVisible: false,
+      learnData: null,
     };
+    this.onUploadChange = this.onUploadChange.bind(this);
     this.onMenuOpen = this.onMenuOpen.bind(this);
     this.onMenuClose = this.onMenuClose.bind(this);
     this.onRowClick = this.onRowClick.bind(this);
     this.onLearnData = this.onLearnData.bind(this);
     this.onTemplateDownload = this.onTemplateDownload.bind(this);
-    this.onInitLearnData = this.onInitLearnData.bind(this);
+    this.onResetLearnData = this.onResetLearnData.bind(this);
+    this.onUploadModalClose = this.onUploadModalClose.bind(this);
+    this.onUploadOk = this.onUploadOk.bind(this);
+    this.onResetModalClose = this.onResetModalClose.bind(this);
+    this.onResetOk = this.onResetOk.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
   }
   componentDidMount() {
@@ -101,6 +110,7 @@ class AnalyticsLearn extends Component {
       prevProps.filtered_company_id !== this.props.filtered_company_id
     ) {
       this.props.fetchAiLearnReports(this.props.filtered_company_id);
+      this.setState({ selectedRow: null });
     }
   }
 
@@ -122,8 +132,80 @@ class AnalyticsLearn extends Component {
     }
   }
 
+  onUploadModalClose() {
+    this.setState({ isUploadModalVisible: false });
+  }
+
+  async onUploadOk() {
+    const formData = {
+      guide_id: this.state.selectedGuideData.id,
+      data: this.state.learnData,
+    };
+    const request = await axios.post(
+      '/api/learn',
+      formData,
+      authorizeRequest()
+    );
+    if (request.status === 201) {
+      notification.success({
+        message: 'AI Data has been successfully sent',
+      });
+    } else {
+      notification.error({
+        message: 'AI data could not be sent',
+        description:
+          'There was an error while trying to send the AI data to the server',
+      });
+    }
+    this.onUploadModalClose();
+  }
+
+  onResetModalClose() {
+    this.setState({ isResetDataModalVisible: false });
+  }
+
+  async onResetOk() {
+    const request = await axios.post(
+      '/api/init',
+      { guide_id: this.state.selectedGuideData.id },
+      authorizeRequest()
+    );
+    if (request.status === 201) {
+      notification.success({
+        message: 'Reset data request has been succssfully sent',
+      });
+    } else {
+      notification.error({
+        message: 'Reset data request could not be sent',
+        description:
+          'There was an error while trying to send the init data request to the server',
+      });
+    }
+    this.onResetModalClose();
+  }
+
   onLearnData() {
+    this.setState({ isUploadModalVisible: true });
     this.onMenuClose();
+  }
+
+  onUploadChange({ fileList }) {
+    Papa.parse(fileList[0].originFileObj, {
+      header: true,
+      error: () =>
+        notification.error({
+          message: 'CSV file could not be parsed',
+          description: 'There was an error while parsing the CSV file',
+        }),
+      complete: result => {
+        const data = result.data.map(({ learn_value }) => learn_value);
+        this.setState({ learnData: data });
+        notification.success({
+          message: 'CSV file has been successfully parsed',
+          description: 'Click Ok to send the data to the AI server',
+        });
+      },
+    });
   }
 
   async onTemplateDownload() {
@@ -161,7 +243,8 @@ class AnalyticsLearn extends Component {
     this.onMenuClose();
   }
 
-  onInitLearnData() {
+  onResetLearnData() {
+    this.setState({ isResetDataModalVisible: true });
     this.onMenuClose();
   }
 
@@ -267,11 +350,56 @@ class AnalyticsLearn extends Component {
           </MenuItem>
           <MenuItem
             className={styles.WarningText}
-            onClick={this.onInitLearnData}
+            onClick={this.onResetLearnData}
           >
-            Init learn data
+            Reset learn data
           </MenuItem>
         </Menu>
+        <Modal
+          destroyOnClose
+          title='Learn AI Data'
+          onCancel={this.onUploadModalClose}
+          onOk={this.onUploadOk}
+          visible={this.state.isUploadModalVisible}
+          okButtonProps={{
+            icon: 'check',
+            disabled: this.state.learnData ? false : true,
+          }}
+          cancelButtonProps={{ icon: 'close' }}
+          okText='Ok'
+          cancelText='Close'
+        >
+          <Upload
+            accept='.csv'
+            action='/api/learn'
+            beforeUpload={() => false}
+            className={this.props.className}
+            onChange={this.onUploadChange}
+            onRemove={this.props.onRemove}
+            showUploadList={false}
+          >
+            <Button>
+              <Icon type='upload' /> Upload CSV
+            </Button>
+          </Upload>
+        </Modal>
+        <Modal
+          destroyOnClose
+          title='Reset AI Data'
+          onCancel={this.onResetModalClose}
+          onOk={this.onResetOk}
+          visible={this.state.isResetDataModalVisible}
+          okButtonProps={{
+            icon: 'check',
+            type: 'danger',
+          }}
+          cancelButtonProps={{ icon: 'close' }}
+          okText='Yes'
+          cancelText='No'
+        >
+          <h3>Are you sure you want to reset AI data?</h3>
+          <p>This action is a one-way action and is irreversible</p>
+        </Modal>
       </div>
     );
   }

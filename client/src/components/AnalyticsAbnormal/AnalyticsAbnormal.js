@@ -131,6 +131,7 @@ class AnalyticsAbnormal extends Component {
       prevProps.filtered_company_id &&
       prevProps.filtered_company_id !== this.props.filtered_company_id
     ) {
+      this.props.resetAbnormalReport();
       this.props.fetchAbnormalReports(this.props.filtered_company_id);
     }
   }

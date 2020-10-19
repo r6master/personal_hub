@@ -11,6 +11,7 @@
     "firebase": "^7.21.1",
     "http-proxy-middleware": "^0.19.1",
     "material-table": "^1.57.2",
+    "papaparse": "^5.3.0",
     "pdf-viewer-reactjs": "^2.0.6",
     "react": "^16.13.1",
     "react-audio-player": "^0.13.0",
