@@ -13,6 +13,7 @@ import {
 } from '../actions';
 
 const AnalyticsAbnormal = lazy(() => import('./AnalyticsAbnormal'));
+const AnalyticsLearn = lazy(() => import('./AnalyticsLearn'));
 const AnalyticsSummary = lazy(() => import('./AnalyticsSummary'));
 const AssignGuideList = lazy(() => import('./AssignGuideList'));
 const CompanyDomain = lazy(() => import('./CompanyDomain'));
@@ -82,6 +83,10 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/analytics/abnormal'
                   component={AnalyticsAbnormal}
+                />
+                <PrivateRouteWithModule
+                  path='/analytics/learn'
+                  component={AnalyticsLearn}
                 />
                 <PrivateRouteWithModule
                   path='/analytics/summary'

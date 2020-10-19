@@ -58,7 +58,7 @@ class DataTable extends Component {
           );
       }
       this.onRowSelect(data.tableData.id);
-      this.props.onRowClick(data);
+      this.props.onRowClick && this.props.onRowClick(data);
     }
   }
 

@@ -21,12 +21,13 @@ import guidesReducer from './guides_reducer';
 import guideModeReducer from './guide_mode_reducer';
 import guideGroupReducer from './guide_group_reducer';
 import isModifyingReducer from './is_modifying_reducer';
-import openedMenuReducer from './opened_menu_reducer';
-import permissionsReducer from './permissions_reducer';
+import learnReportsReducer from './learn_reports_reducer';
 import modulesReducer from './modules_reducer';
 import myJobReducer from './my_job_reducer';
 import myJobsReducer from './my_jobs_reducer';
 import notificationsReducer from './notifications_reducer';
+import openedMenuReducer from './opened_menu_reducer';
+import permissionsReducer from './permissions_reducer';
 import reportReducer from './report_reducer';
 import reportsReducer from './reports_reducer';
 import resourcesReducer from './resources_reducer';
@@ -65,6 +66,7 @@ const rootReducer = combineReducers({
   guide_group: guideGroupReducer,
   guide_mode: guideModeReducer,
   is_modifying: isModifyingReducer,
+  learn_reports: learnReportsReducer,
   modules: modulesReducer,
   my_job: myJobReducer,
   my_jobs: myJobsReducer,

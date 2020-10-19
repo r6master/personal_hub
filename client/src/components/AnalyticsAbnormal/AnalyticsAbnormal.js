@@ -169,7 +169,6 @@ class AnalyticsAbnormal extends Component {
               <DataTable
                 canDblClick
                 columns={columns}
-                height='65vh'
                 data={this.props.abnormal_reports.data}
                 isLoading={this.props.abnormal_reports.is_fetching}
                 onComponentUnmount={this.props.resetAbnormalReports}

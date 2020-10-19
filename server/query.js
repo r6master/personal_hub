@@ -1731,8 +1731,17 @@ const query = {
     JOIN guide AS GD
     ON RP.guide_id = GD.id
     WHERE AI.prediction > 0.5
-      AND GD.company_id = $1
-`,
+    AND GD.company_id = $1
+    `,
+      [company_id]
+    ),
+  get_learn_reports: company_id =>
+    pool.query(
+      `
+      SELECT GD.id, GD.title, GD.description, AI.count FROM guide_ai_learn AS AI
+      JOIN guide AS GD ON AI.guide_id = GD.id
+      WHERE GD.company_id = $1
+      `,
       [company_id]
     ),
 };

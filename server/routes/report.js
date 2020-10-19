@@ -222,4 +222,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/learn_reports', AUTHENTICATE, async (req, res) => {
+    try {
+      const data = await query.get_learn_reports(req.query.company_id);
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
