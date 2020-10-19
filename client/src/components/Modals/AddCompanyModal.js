@@ -149,7 +149,7 @@ class AddCompanyModal extends Component {
       >
         <Form.Item label='Logo'>
           <Upload
-            accept={['.png', '.jpg', '.jpeg']}
+            accept='.png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf,.txt'
             action='/api/company'
             beforeUpload={() => false}
             fileList={this.state.attach}

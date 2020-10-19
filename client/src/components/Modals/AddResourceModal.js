@@ -84,20 +84,7 @@ class AddResourceModal extends Component {
       >
         <Form.Item label='Attachment'>
           <Upload
-            accept={[
-              '.png',
-              '.jpg',
-              '.jpeg',
-              '.mp3',
-              '.wav',
-              '.ogg',
-              '.mp4',
-              '.avi',
-              '.mov',
-              '.wmv',
-              '.pdf',
-              '.txt',
-            ]}
+            accept='.png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf,.txt'
             action='/api/file'
             beforeUpload={() => false}
             fileList={this.props.attach}

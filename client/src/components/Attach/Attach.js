@@ -24,6 +24,7 @@ class Attach extends Component {
         if (fileType.includes('pdf')) return 'pdf';
         if (fileType.includes('GUIDE')) return 'model';
         if (fileType.includes('video')) return 'video';
+        if (fileType.includes('audio')) return 'audio';
         return 'etc';
       };
       this.setState({ src, type: getFileType(this.props.type) });
@@ -51,7 +52,7 @@ class Attach extends Component {
     }
 
     return (
-      <img {...props} alt='attachment' src={`/icon/${this.props.type}.png`} />
+      <img {...props} alt='attachment' src={`/icon/${this.state.type}.png`} />
     );
   }
 
