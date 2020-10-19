@@ -71,104 +71,6 @@ class ResourceTable extends Component {
     this.handlePageChange = this.handlePageChange.bind(this);
     this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
     this.tableRef = React.createRef();
-    this.columns = [
-      {
-        title: '',
-        field: 'url',
-        render: ({ thumbnail_url, type, url }) => {
-          if (type === 'image') {
-            if (thumbnail_url) {
-              return (
-                <div style={styles.imageContainer}>
-                  <img
-                    alt='thumbnail'
-                    src={`/${thumbnail_url}`}
-                    onError={this.handleImageError}
-                    style={styles.image}
-                  />
-                </div>
-              );
-            } else {
-              return (
-                <div style={styles.imageContainer}>
-                  <img
-                    alt='thumbnail'
-                    src={`/${url}`}
-                    onError={this.handleImageError}
-                    style={styles.image}
-                  />
-                </div>
-              );
-            }
-          }
-
-          if (thumbnail_url) {
-            return <Avatar src={`/${thumbnail_url}`} />;
-          }
-
-          return (
-            <div style={styles.imageContainer}>
-              <img
-                alt='thumbnail'
-                src={`/icon/${type}.png`}
-                style={styles.image}
-              />
-            </div>
-          );
-        },
-      },
-      {
-        title: 'TITLE',
-        field: 'title',
-        cellStyle: {
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          maxWidth: 100,
-        },
-      },
-      {
-        title: 'DESCRIPTION',
-        field: 'description',
-        cellStyle: {
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          maxWidth: 100,
-        },
-        searchable: false,
-      },
-      {
-        title: 'CREATOR',
-        field: 'first_name',
-        cellStyle: {
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          maxWidth: 100,
-        },
-        searchable: false,
-      },
-      {
-        title: 'TYPE',
-        field: 'type',
-        searchable: false,
-      },
-    ];
-    this.options = {
-      debounceInterval: 500,
-      draggable: false,
-      headerStyle: styles.header,
-      maxBodyHeight: this.props.height ? this.props.height : '60vh',
-      minBodyHeight: this.props.height ? this.props.height : '60vh',
-      pageSize: this.state.pageSize,
-      pageSizeOptions: [5, 10, 25],
-      paginationType: 'normal',
-      rowStyle: this.handleRowStyle,
-      search: true,
-      searchFieldAlignment: 'left',
-      showTitle: false,
-    };
   }
 
   async componentDidUpdate(prevProps, prevState) {
@@ -340,6 +242,122 @@ class ResourceTable extends Component {
     };
   }
 
+  getTableColumns() {
+    return [
+      {
+        title: '',
+        field: 'url',
+        render: ({ thumbnail_url, type, url }) => {
+          if (type === 'image') {
+            if (thumbnail_url) {
+              return (
+                <div style={styles.imageContainer}>
+                  <img
+                    alt='thumbnail'
+                    src={`/${thumbnail_url}`}
+                    onError={this.handleImageError}
+                    style={styles.image}
+                  />
+                </div>
+              );
+            } else {
+              return (
+                <div style={styles.imageContainer}>
+                  <img
+                    alt='thumbnail'
+                    src={`/${url}`}
+                    onError={this.handleImageError}
+                    style={styles.image}
+                  />
+                </div>
+              );
+            }
+          }
+
+          if (thumbnail_url) {
+            return <Avatar src={`/${thumbnail_url}`} />;
+          }
+
+          return (
+            <div style={styles.imageContainer}>
+              <img
+                alt='thumbnail'
+                src={`/icon/${type}.png`}
+                style={styles.image}
+              />
+            </div>
+          );
+        },
+      },
+      {
+        title: 'TITLE',
+        field: 'title',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 100,
+        },
+      },
+      {
+        title: 'DESCRIPTION',
+        field: 'description',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 100,
+        },
+        searchable: false,
+      },
+      {
+        title: 'CREATOR',
+        field: 'first_name',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 100,
+        },
+        searchable: false,
+      },
+      {
+        title: 'TYPE',
+        field: 'type',
+        searchable: false,
+      },
+    ];
+  }
+
+  getTableOptions() {
+    return {
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: styles.header,
+      maxBodyHeight: this.props.height ? this.props.height : '60vh',
+      minBodyHeight: this.props.height ? this.props.height : '60vh',
+      pageSize: this.state.pageSize,
+      pageSizeOptions: [5, 10, 25],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
+  getTableLocalization() {
+    return {
+      body: {
+        emptyDataSourceMessage: !this.props.is_fetching &&
+          this.props.length === 0 && (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          ),
+      },
+      toolbar: { searchPlaceholder: `Search ${this.state.tab}` },
+    };
+  }
+
   resourceFormRef = formRef => (this.formRef = formRef);
 
   render() {
@@ -358,20 +376,12 @@ class ResourceTable extends Component {
         <div style={styles.container}>
           <MaterialTable
             actions={this.props.actions}
-            columns={this.columns}
+            columns={this.getTableColumns()}
             components={components}
             data={this.handleTableDataFetch}
             isLoading={this.props.is_fetching}
-            localization={{
-              body: {
-                emptyDataSourceMessage: !this.props.is_fetching &&
-                  this.props.length === 0 && (
-                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-                  ),
-              },
-              toolbar: { searchPlaceholder: `Search ${this.state.tab}` },
-            }}
-            options={this.options}
+            localization={this.getTableLocalization()}
+            options={this.getTableOptions()}
             onChangePage={value => this.handlePageChange(value)}
             onChangeRowsPerPage={value => this.handleRowsPerPageChange(value)}
             onRowClick={this.handleRowClick}

@@ -82,15 +82,6 @@ class UserList extends Component {
     this.handleMenuClose = this.handleMenuClose.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
-    this.localization = {
-      body: {
-        emptyDataSourceMessage: !this.props.is_fetching_users &&
-          this.props.users.length === 0 && (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-          ),
-      },
-      header: { actions: '' },
-    };
   }
 
   componentDidMount() {
@@ -198,6 +189,39 @@ class UserList extends Component {
     }
   }
 
+  getTableOptions() {
+    return {
+      actionsColumnIndex: -1,
+      draggable: false,
+      debounceInterval: 500,
+      headerStyle: {
+        backgroundColor: '#1890ff',
+        color: '#ffffff',
+        maxWidth: 120,
+        minWidth: 120,
+      },
+      pageSize: 10,
+      pageSizeOptions: [],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
+  getTableLocalization() {
+    return {
+      body: {
+        emptyDataSourceMessage: !this.props.is_fetching_users &&
+          this.props.users.length === 0 && (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          ),
+      },
+      header: { actions: '' },
+    };
+  }
+
   renderActions() {
     return [
       {
@@ -229,25 +253,8 @@ class UserList extends Component {
           columns={columns}
           data={this.props.users}
           isLoading={this.props.is_fetching_users}
-          localization={this.localization}
-          options={{
-            actionsColumnIndex: -1,
-            draggable: false,
-            debounceInterval: 500,
-            headerStyle: {
-              backgroundColor: '#1890ff',
-              color: '#ffffff',
-              maxWidth: 120,
-              minWidth: 120,
-            },
-            pageSize: 10,
-            pageSizeOptions: [],
-            paginationType: 'normal',
-            rowStyle: this.handleRowStyle,
-            search: true,
-            searchFieldAlignment: 'left',
-            showTitle: false,
-          }}
+          localization={this.getTableLocalization()}
+          options={this.getTableOptions()}
           style={tableStyle}
           onRowClick={this.handleRowClick}
         />

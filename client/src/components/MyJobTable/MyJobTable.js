@@ -113,20 +113,6 @@ class MyJobTable extends Component {
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
-    this.options = {
-      debounceInterval: 500,
-      draggable: false,
-      headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-      maxBodyHeight: '70vh',
-      minBodyHeight: '70vh',
-      pageSize: 10,
-      pageSizeOptions: [5, 10, 25],
-      paginationType: 'normal',
-      rowStyle: this.handleRowStyle,
-      search: true,
-      searchFieldAlignment: 'left',
-      showTitle: false,
-    };
   }
 
   componentDidUpdate(prevProps) {
@@ -196,6 +182,23 @@ class MyJobTable extends Component {
     };
   }
 
+  getTableOptions() {
+    return {
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+      maxBodyHeight: '70vh',
+      minBodyHeight: '70vh',
+      pageSize: 10,
+      pageSizeOptions: [5, 10, 25],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
   render() {
     return (
       <MaterialTable
@@ -211,7 +214,7 @@ class MyJobTable extends Component {
               ),
           },
         }}
-        options={this.options}
+        options={this.getTableOptions()}
         onRowClick={this.handleRowClick}
         style={tableStyles.table}
       />

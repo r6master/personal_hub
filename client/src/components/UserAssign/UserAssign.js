@@ -33,22 +33,6 @@ class UserAssign extends Component {
     this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
     this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
     this.renderRoleColumn = this.renderRoleColumn.bind(this);
-    this.columns = [
-      {
-        title: 'NAME',
-        field: 'name',
-      },
-      {
-        title: 'EMAIL',
-        field: 'email',
-        searchable: false,
-      },
-      {
-        title: 'ROLE',
-        searchable: false,
-        render: this.renderRoleColumn,
-      },
-    ];
   }
 
   componentDidMount() {
@@ -160,6 +144,25 @@ class UserAssign extends Component {
     );
   }
 
+  getTableColumns() {
+    return [
+      {
+        title: 'NAME',
+        field: 'name',
+      },
+      {
+        title: 'EMAIL',
+        field: 'email',
+        searchable: false,
+      },
+      {
+        title: 'ROLE',
+        searchable: false,
+        render: this.renderRoleColumn,
+      },
+    ];
+  }
+
   render() {
     return (
       <div className={styles.Container}>
@@ -168,7 +171,7 @@ class UserAssign extends Component {
           {this.props.selected_group_level_item.id && (
             <MaterialTable
               actions={this.renderActions()}
-              columns={this.columns}
+              columns={this.getTableColumns()}
               data={this.props.data}
               isLoading={this.props.is_fetching_user_group_role}
               localization={{

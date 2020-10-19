@@ -8,3 +8,7 @@
 .Col {
   height: 90%;
 }
+
+.WarningText {
+  color: red !important;
+}

@@ -96,20 +96,6 @@ class AssignableGuideTable extends Component {
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
     this.tableRef = React.createRef();
-    this.options = {
-      debounceInterval: 500,
-      draggable: false,
-      headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-      maxBodyHeight: '70vh',
-      minBodyHeight: '70vh',
-      pageSize: 10,
-      pageSizeOptions: [5, 10, 25],
-      paginationType: 'normal',
-      rowStyle: this.handleRowStyle,
-      search: true,
-      searchFieldAlignment: 'left',
-      showTitle: false,
-    };
   }
 
   componentDidUpdate(prevProps) {
@@ -176,6 +162,23 @@ class AssignableGuideTable extends Component {
     };
   }
 
+  getTableOptions() {
+    return {
+      debounceInterval: 500,
+      draggable: false,
+      headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+      maxBodyHeight: '70vh',
+      minBodyHeight: '70vh',
+      pageSize: 10,
+      pageSizeOptions: [5, 10, 25],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
   render() {
     return (
       <MaterialTable
@@ -191,7 +194,7 @@ class AssignableGuideTable extends Component {
               ),
           },
         }}
-        options={this.options}
+        options={this.getTableOptions()}
         onRowClick={this.handleRowClick}
         style={tableStyles.table}
         tableRef={this.tableRef}
