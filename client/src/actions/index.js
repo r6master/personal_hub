@@ -1351,7 +1351,7 @@ export const fetchAiLearnReports = company_id => async dispatch => {
   dispatch({ type: types.FETCH_AI_LEARN_REPORTS_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/learn_reports?company_id=${company_id}`,
+      `/api/ai_learn_reports?company_id=${company_id}`,
       authorizeRequest()
     );
     dispatch({
