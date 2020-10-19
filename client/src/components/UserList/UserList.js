@@ -82,6 +82,9 @@ class UserList extends Component {
     this.handleMenuClose = this.handleMenuClose.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.onUserDetail = this.onUserDetail.bind(this);
+    this.onResetPassword = this.onResetPassword.bind(this);
+    this.onRemoveUser = this.onRemoveUser.bind(this);
   }
 
   componentDidMount() {
@@ -187,6 +190,21 @@ class UserList extends Component {
     if (this.state.selectedRow !== data.tableData.id) {
       this.setState({ selectedRow: data.tableData.id });
     }
+  }
+
+  onUserDetail() {
+    this.handleMenuClose();
+    this.props.history.push(`/user/${this.state.selectedUserData.id}`);
+  }
+
+  onResetPassword() {
+    this.handleResetPasswordModalOpen();
+    this.handleMenuClose();
+  }
+
+  onRemoveUser() {
+    this.handleDeleteModalOpen();
+    this.handleMenuClose();
   }
 
   getTableOptions() {
@@ -302,31 +320,9 @@ class UserList extends Component {
           open={Boolean(this.state.anchorEl)}
           onClose={this.handleMenuClose}
         >
-          <MenuItem
-            onClick={() => {
-              this.handleMenuClose();
-              this.props.history.push(
-                `/user/${this.state.selectedUserData.id}`
-              );
-            }}
-          >
-            Detail
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              this.handleResetPasswordModalOpen();
-              this.handleMenuClose();
-            }}
-          >
-            Reset password
-          </MenuItem>
-          <MenuItem
-            className={styles.WarningText}
-            onClick={() => {
-              this.handleDeleteModalOpen();
-              this.handleMenuClose();
-            }}
-          >
+          <MenuItem onClick={this.onUserDetail}>Detail</MenuItem>
+          <MenuItem onClick={this.onResetPassword}>Reset password</MenuItem>
+          <MenuItem className={styles.WarningText} onClick={this.onRemoveUser}>
             Remove user
           </MenuItem>
         </Menu>

@@ -1744,6 +1744,23 @@ const query = {
       `,
       [company_id]
     ),
+  download_ai_template: guide_id =>
+    pool.query(
+      `
+    SELECT TK.step_id, TK.id AS task_id, TK.type, TK.title, TK.is_analytics, AC.id AS action_id, AC.title AS action_header, null AS learn_value
+    FROM task_action AS AC
+    JOIN task AS TK
+    ON AC.task_id = TK.id
+    JOIN step AS ST
+    ON TK.step_id = ST.id
+    JOIN guide AS GD
+    ON ST.guide_id = GD.id
+    WHERE GD.id = $1
+      AND TK.type IN ('RADIO', 'CHECK', 'NUMBER') AND TK.is_analytics = true
+    ORDER BY ST.sequence, TK.sequence, AC.sequence
+    `,
+      [guide_id]
+    ),
 };
 
 module.exports = query;

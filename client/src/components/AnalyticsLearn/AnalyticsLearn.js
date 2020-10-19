@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Col, Result, Row, Empty } from 'antd';
+import axios from 'axios';
+import { authorizeRequest } from '../../utils/token';
+import { Col, Result, Row, Empty, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
@@ -71,10 +73,17 @@ const columns = [
 class AnalyticsLearn extends Component {
   constructor(props) {
     super(props);
-    this.state = { anchorEl: null, selectedRow: null };
+    this.state = {
+      anchorEl: null,
+      selectedGuideData: null,
+      selectedRow: null,
+    };
     this.onMenuOpen = this.onMenuOpen.bind(this);
     this.onMenuClose = this.onMenuClose.bind(this);
     this.onRowClick = this.onRowClick.bind(this);
+    this.onLearnData = this.onLearnData.bind(this);
+    this.onTemplateDownload = this.onTemplateDownload.bind(this);
+    this.onInitLearnData = this.onInitLearnData.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
   }
   componentDidMount() {
@@ -100,7 +109,7 @@ class AnalyticsLearn extends Component {
   }
 
   onMenuOpen(e, data) {
-    this.setState({ anchorEl: e.currentTarget, selectedUserData: data });
+    this.setState({ anchorEl: e.currentTarget, selectedGuideData: data });
   }
 
   onMenuClose() {
@@ -111,6 +120,49 @@ class AnalyticsLearn extends Component {
     if (this.state.selectedRow !== data.tableData.id) {
       this.setState({ selectedRow: data.tableData.id });
     }
+  }
+
+  onLearnData() {
+    this.onMenuClose();
+  }
+
+  async onTemplateDownload() {
+    const request = await axios.get(
+      `/api/download_ai_template?guide_id=${this.state.selectedGuideData.id}`,
+      authorizeRequest()
+    );
+
+    if (request.data.message) {
+      return notification.error({
+        message: 'Cannot download template',
+        description: 'This AI template is empty and cannot be downloaded',
+      });
+    } else {
+      const exportedFilenmae = `${this.state.selectedGuideData.id}.csv`;
+      const blob = new Blob([request.data], {
+        type: 'text/csv;charset=utf-8;',
+      });
+      if (navigator.msSaveBlob) {
+        navigator.msSaveBlob(blob, exportedFilenmae);
+      } else {
+        const link = document.createElement('a');
+        if (link.download !== undefined) {
+          const url = URL.createObjectURL(blob);
+          link.setAttribute('href', url);
+          link.setAttribute('download', exportedFilenmae);
+          link.style.visibility = 'hidden';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+      }
+    }
+
+    this.onMenuClose();
+  }
+
+  onInitLearnData() {
+    this.onMenuClose();
   }
 
   handleRowStyle(rowData) {
@@ -215,25 +267,13 @@ class AnalyticsLearn extends Component {
           open={Boolean(this.state.anchorEl)}
           onClose={this.onMenuClose}
         >
-          <MenuItem
-            onClick={() => {
-              this.onMenuClose();
-            }}
-          >
-            Learn data
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              this.onMenuClose();
-            }}
-          >
+          <MenuItem onClick={this.onLearnData}>Learn data</MenuItem>
+          <MenuItem onClick={this.onTemplateDownload}>
             Download template
           </MenuItem>
           <MenuItem
             className={styles.WarningText}
-            onClick={() => {
-              this.onMenuClose();
-            }}
+            onClick={this.onInitLearnData}
           >
             Init learn data
           </MenuItem>
