@@ -118,6 +118,7 @@ class AnalyticsAbnormal extends Component {
   }
 
   componentDidMount() {
+    console.log('CDM: ', this.props.filtered_company_id);
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (is_system_admin) {
       if (this.props.filtered_company_id) {
@@ -145,6 +146,7 @@ class AnalyticsAbnormal extends Component {
   }
 
   render() {
+    console.log('RENDER: ', this.props.filtered_company_id);
     if (
       !this.props.current_user.data.is_system_admin &&
       !this.props.current_user.data.permissions.includes(
@@ -162,7 +164,7 @@ class AnalyticsAbnormal extends Component {
 
     return (
       <div className={styles.Container}>
-        <CompanyFilterDropdown onComponentMount={this.onComponentMount} />
+        <CompanyFilterDropdown />
         <Row gutter={14}>
           <Col xl={18} lg={18} md={18} sm={12} xs={24}>
             <DataTable
