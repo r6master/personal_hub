@@ -110,10 +110,7 @@ class AnalyticsLearn extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (
-      prevProps.filtered_company_id &&
-      prevProps.filtered_company_id !== this.props.filtered_company_id
-    ) {
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.props.fetchAiLearnReports(this.props.filtered_company_id);
       this.setState({ selectedRow: null });
     }

@@ -89,7 +89,10 @@ class UserList extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (!is_system_admin) {
+    console.log(this.props.filtered_company_id);
+    if (is_system_admin) {
+      this.props.fetchUsersList(this.props.filtered_company_id);
+    } else {
       this.props.fetchUsersList(company_id);
     }
   }

@@ -22,7 +22,6 @@ class CompanyFilterDropdown extends Component {
     if (this.props.is_system_admin) {
       await this.props.fetchCompanyList();
       this.props.filterCompanyFromList(this.props.companies.data[0].id);
-      console.log(this.props.filtered_company_id);
     }
   }
 

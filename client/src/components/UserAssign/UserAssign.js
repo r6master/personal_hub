@@ -37,7 +37,11 @@ class UserAssign extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (!is_system_admin) {
+    if (is_system_admin) {
+      if (this.props.filtered_company_id) {
+        this.props.fetchCompanyRoles(this.props.filtered_company_id);
+      }
+    } else {
       this.props.fetchCompanyRoles(company_id);
     }
   }
