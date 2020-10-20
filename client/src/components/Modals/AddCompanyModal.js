@@ -1,11 +1,10 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Modal, Input, Select, Upload, notification } from 'antd';
+import AvatarEditor from 'react-avatar-edit';
+import { Form, Modal, Input, Select, notification } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
-import { getBase64Async } from '../../utils/getBase64Async';
-import AttachModal from './AttachModal';
 import styles from './Modals.module.css';
 
 const { TextArea } = Input;
@@ -15,35 +14,23 @@ class AddCompanyModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      attach: [],
       isSubmitting: false,
-      previewModalVisible: false,
-      previewType: null,
-      previewUrl: null,
+      preview: null,
       selectedRoleCompany: null,
+      src: null,
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
-    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-    this.onFilePreview = this.onFilePreview.bind(this);
-    this.handleModalOk = this.handleModalOk.bind(this);
-    this.handlePreviewClick = this.handlePreviewClick.bind(this);
-    this.handleUploadChange = this.handleUploadChange.bind(this);
-    this.handleOnSelect = this.handleOnSelect.bind(this);
-    this.handleSelectFilter = this.handleSelectFilter.bind(this);
+    this.onBeforeFileLoad = this.onBeforeFileLoad.bind(this);
+    this.onCrop = this.onCrop.bind(this);
+    this.onEditorClose = this.onEditorClose.bind(this);
+    this.onOk = this.onOk.bind(this);
+    this.onSelect = this.onSelect.bind(this);
+    this.onFilterSelect = this.onFilterSelect.bind(this);
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.visible && !this.props.visible) this.setState({ attach: [] });
-  }
-
-  async onFilePreview(file) {
-    const preview = await getBase64Async(file);
-    file.thumbUrl = preview;
-    return preview;
-  }
-
-  onPreviewModalCancel() {
-    this.setState({ previewModalVisible: false });
+    if (prevProps.visible && !this.props.visible)
+      this.setState({ preview: null });
   }
 
   onFormSubmit(e) {
@@ -52,18 +39,11 @@ class AddCompanyModal extends Component {
       if (!err) {
         this.setState({ isSubmitting: true });
         let formData;
-        const { id, company_id } = this.props.current_user.data;
-
-        if (this.state.attach[0]) {
-          const { originFileObj } = this.state.attach[0];
+        if (this.state.preview) {
           formData = {
             ...value,
-            company_id,
-            blob: await getBase64Async(originFileObj),
-            privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
+            blob: this.state.preview,
             selected_role_company: this.state.selectedRoleCompany,
-            time_updated: new Date().toUTCString(),
-            updator_id: id,
           };
         } else {
           formData = {
@@ -102,37 +82,52 @@ class AddCompanyModal extends Component {
     });
   }
 
-  async handleModalOk(e) {
+  onEditorClose() {
+    this.setState({ preview: null });
+  }
+
+  onCrop(preview) {
+    this.setState({ preview });
+  }
+
+  onBeforeFileLoad(e) {
+    const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
+    if (fileSizeInMb > 2) {
+      notification.error({
+        message: 'Image cannot be selected',
+        description: 'Image size must be smaller than 2MB',
+      });
+      e.target.value = '';
+    }
+  }
+
+  async onOk(e) {
     await this.onFormSubmit(e);
     this.props.onOk();
   }
 
-  handlePreviewClick({ originFileObj, type }) {
-    this.setState({
-      previewModalVisible: true,
-      previewType: type,
-      previewUrl: originFileObj.thumbUrl,
-    });
-  }
-
-  handleUploadChange({ fileList }) {
-    const attach = fileList.slice(-1);
-    this.setState({ attach });
-  }
-
-  handleOnSelect(id) {
+  onSelect(id) {
     this.setState({ selectedRoleCompany: id });
   }
 
-  handleSelectFilter(value, option) {
+  onFilterSelect(value, option) {
     return option.key.toLowerCase().includes(value);
+  }
+
+  renderPreview() {
+    return (
+      <React.Fragment>
+        <h3>Preview:</h3>
+        <img src={this.state.preview} alt='Preview' width={200} height={200} />
+      </React.Fragment>
+    );
   }
 
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
-
     return (
       <Modal
+        centered
         destroyOnClose
         title='Add Company'
         visible={this.props.visible}
@@ -144,23 +139,21 @@ class AddCompanyModal extends Component {
         okText='Add'
         onCancel={this.props.onCancel}
         cancelButtonProps={{ icon: 'close' }}
-        onOk={this.handleModalOk}
-        width='40rem'
+        onOk={this.onOk}
       >
         <Form.Item label='Logo'>
-          <Upload
-            accept='.png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf,.txt'
-            action='/api/company'
-            beforeUpload={() => false}
-            fileList={this.state.attach}
-            listType='picture'
-            onChange={this.handleUploadChange}
-            onPreview={this.handlePreviewClick}
-            previewFile={this.onFilePreview}
-          >
-            <Button icon='upload'>Upload</Button>
-          </Upload>
+          <AvatarEditor
+            width={460}
+            height={300}
+            imageWidth={460}
+            label='Choose an image'
+            onCrop={this.onCrop}
+            onClose={this.onEditorClose}
+            onBeforeFileLoad={this.onBeforeFileLoad}
+            src={this.state.src}
+          />
         </Form.Item>
+        {this.state.preview && this.renderPreview()}
         <Form.Item label='Name'>
           {getFieldDecorator('company_name', {
             rules: [{ required: true, message: 'Company name is required' }],
@@ -182,7 +175,7 @@ class AddCompanyModal extends Component {
             />
           )}
         </Form.Item>
-        <Form.Item label='Role'>
+        <Form.Item label='Copy role from'>
           {getFieldDecorator('role', {
             initalValue: null,
           })(
@@ -190,10 +183,10 @@ class AddCompanyModal extends Component {
               showArrow
               showSearch
               className={styles.AddCompanyInput}
-              filterOption={this.handleSelectFilter}
+              filterOption={this.onFilterSelect}
               notFoundContent={null}
-              placeholder='Copy from'
-              onSelect={this.handleOnSelect}
+              placeholder='None'
+              onSelect={this.onSelect}
             >
               <Option value={null}>None</Option>
               {this.props.companies.data.map(({ id, name }) => (
@@ -204,12 +197,6 @@ class AddCompanyModal extends Component {
             </Select>
           )}
         </Form.Item>
-        <AttachModal
-          handleOnCancel={this.onPreviewModalCancel}
-          isVisible={this.state.previewModalVisible}
-          type={this.state.previewType}
-          url={this.state.previewUrl}
-        />
       </Modal>
     );
   }

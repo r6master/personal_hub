@@ -106,7 +106,7 @@ module.exports = app => {
       if (company.rowCount > 0) {
         return res
           .status(200)
-          .send({ message: 'Error: Company already exists' });
+          .send({ message: 'Error: Company with that name already exists' });
       }
 
       if (blob) {

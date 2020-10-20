@@ -178,7 +178,10 @@ class CompanyPermission extends Component {
     const { data, is_fetching } = this.props.role_permissions;
     const { is_system_admin } = this.props.current_user.data;
     const getEmptyDataSourceMessage = () => {
-      if (!is_fetching && this.props.permissions.data.length === 0) {
+      if (
+        !this.props.permissions.is_fetching &&
+        this.props.permissions.data.length === 0
+      ) {
         return (
           <span>
             There are no selected modules for this company. Please select at
