@@ -75,16 +75,16 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+      minWidth: 120,
+      maxWidth: 120,
     },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+      minWidth: 120,
+      maxWidth: 120,
     },
     searchable: false,
   },
@@ -95,16 +95,16 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+      minWidth: 120,
+      maxWidth: 120,
     },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+      minWidth: 120,
+      maxWidth: 120,
     },
     searchable: false,
     render: ({ prediction }) => <span>{prediction * 100}%</span>,
@@ -162,26 +162,25 @@ class AnalyticsAbnormal extends Component {
     }
 
     return (
-      <React.Fragment>
+      <div className={styles.Container}>
         <CompanyFilterDropdown />
-        <Row className={styles.Row} gutter={14}>
-          <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
-            <div className={styles.TableContainer}>
-              <DataTable
-                canDblClick
-                columns={columns}
-                data={this.props.abnormal_reports.data}
-                isLoading={this.props.abnormal_reports.is_fetching}
-                onComponentUnmount={this.props.resetAbnormalReports}
-                onRowClick={this.onRowClick}
-              />
-            </div>
+        <Row gutter={14}>
+          <Col xl={18} lg={18} md={18} sm={12} xs={24}>
+            <DataTable
+              canDblClick
+              columns={columns}
+              data={this.props.abnormal_reports.data}
+              height='62vh'
+              isLoading={this.props.abnormal_reports.is_fetching}
+              onComponentUnmount={this.props.resetAbnormalReports}
+              onRowClick={this.onRowClick}
+            />
           </Col>
-          <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
+          <Col xl={6} lg={6} md={6} sm={12} xs={24}>
             <DetailCard />
           </Col>
         </Row>
-      </React.Fragment>
+      </div>
     );
   }
 }
