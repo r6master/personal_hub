@@ -119,18 +119,17 @@ class AnalyticsAbnormal extends Component {
 
   componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.filtered_company_id) {
-      this.props.fetchAbnormalReports(this.props.filtered_company_id);
+    if (is_system_admin) {
+      if (this.props.filtered_company_id) {
+        this.props.fetchAbnormalReports(this.props.filtered_company_id);
+      }
     } else {
       this.props.fetchAbnormalReports(company_id);
     }
   }
 
   componentDidUpdate(prevProps) {
-    if (
-      prevProps.filtered_company_id &&
-      prevProps.filtered_company_id !== this.props.filtered_company_id
-    ) {
+    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
       this.props.resetAbnormalReport();
       this.props.fetchAbnormalReports(this.props.filtered_company_id);
     }
@@ -163,7 +162,7 @@ class AnalyticsAbnormal extends Component {
 
     return (
       <div className={styles.Container}>
-        <CompanyFilterDropdown />
+        <CompanyFilterDropdown onComponentMount={this.onComponentMount} />
         <Row gutter={14}>
           <Col xl={18} lg={18} md={18} sm={12} xs={24}>
             <DataTable

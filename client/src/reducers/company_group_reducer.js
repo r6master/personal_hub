@@ -6,7 +6,7 @@ import {
 } from '../actions/types';
 
 const INITIAL_STATE = {
-  is_fetching: false,
+  is_fetching: null,
   data: [],
   error: null,
   company_id: null,

@@ -7,8 +7,8 @@ import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import {
-  fetchCurrentUserData,
   fetchCompanyModules,
+  fetchCurrentUserData,
   fetchNotificationsFromFirebase,
 } from '../actions';
 
@@ -223,7 +223,7 @@ function mapStateToProps({ current_user, selected_module }) {
 }
 
 export default connect(mapStateToProps, {
-  fetchCurrentUserData,
   fetchCompanyModules,
+  fetchCurrentUserData,
   fetchNotificationsFromFirebase,
 })(App);

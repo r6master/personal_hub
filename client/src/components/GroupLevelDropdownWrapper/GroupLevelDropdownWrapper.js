@@ -27,9 +27,10 @@ class GroupLevelDropdownWrapper extends Component {
 
   componentDidMount() {
     this.props.resetSelectedGroupLevelItem();
-    if (this.props.is_system_admin && this.props.filtered_company_id) {
-      this.props.resetCompanyFilter(this.props.filtered_company_id);
-      this.fetchGroupData(this.props.filtered_company_id);
+    if (this.props.is_system_admin) {
+      if (this.props.filtered_company_id) {
+        this.fetchGroupData(this.props.filtered_company_id);
+      }
     } else {
       this.fetchGroupData(this.props.company_id);
     }
@@ -168,7 +169,7 @@ class GroupLevelDropdownWrapper extends Component {
       );
     }
 
-    if (!is_fetching && data.length === 0) {
+    if (is_fetching === false && data.length === 0) {
       return (
         <Result
           className={styles.NoGroupResult}
