@@ -184,8 +184,8 @@ class CompanyPermission extends Component {
       ) {
         return (
           <span>
-            There are no selected modules for this company. Please select at
-            least one modules to view available permissions
+            There are no selected modules for this company. Please contact the
+            system administrator
           </span>
         );
       }
@@ -197,6 +197,19 @@ class CompanyPermission extends Component {
             to give permissions
           </span>
         );
+      }
+    };
+    const getTableData = () => {
+      if (this.props.permissions.data.length === 0) {
+        return this.props.permissions.data;
+      }
+
+      if (is_system_admin) {
+        return data.filter(
+          ({ company_id }) => company_id === this.props.filtered_company_id
+        );
+      } else {
+        return data;
       }
     };
     const tableLocalization = {
@@ -252,14 +265,7 @@ class CompanyPermission extends Component {
             ? columns
             : [{ title: '', cellStyle: { textAlign: 'center' } }]
         }
-        data={
-          is_system_admin
-            ? data.filter(
-                ({ company_id }) =>
-                  company_id === this.props.filtered_company_id
-              )
-            : data
-        }
+        data={getTableData()}
         isLoading={is_fetching || this.props.permissions.is_fetching}
         localization={tableLocalization}
         options={tableOptions}
@@ -288,7 +294,9 @@ class CompanyPermission extends Component {
       <div className={styles.Container}>
         <CompanyFilterDropdown />
         {this.renderPermissionTable()}
-        {this.props.permissions.data.length > 0 && this.renderSaveButton()}
+        {this.props.permissions.data.length > 0 &&
+          this.props.role_permissions.data.length > 0 &&
+          this.renderSaveButton()}
         <Modal
           destroyOnClose
           title='Add Role'
