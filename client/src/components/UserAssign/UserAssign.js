@@ -5,7 +5,7 @@ import { Empty, Select, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
+import GroupLevelDropdown from '../GroupLevelDropdown';
 import AssignUserModal from '../Modals/AssignUserModal';
 import {
   fetchCompanyList,
@@ -221,7 +221,7 @@ class UserAssign extends Component {
           fetching={this.props.is_fetching_users}
           onSelect={this.handleCompanyFilterDropdownSelect}
         />
-        <GroupLevelDropdownWrapper
+        <GroupLevelDropdown
           companyGroup={this.props.company_group}
           groupLevel={this.props.group_level}
           onSelect={this.handleGroupDropdownSelect}
@@ -232,10 +232,9 @@ class UserAssign extends Component {
           selectedGroupLevel2Item={this.state.selectedGroupLevel2Item}
           selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
           selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
-        >
-          {this.props.group_level.selected_group_level_item.id &&
-            this.renderTable()}
-        </GroupLevelDropdownWrapper>
+        />
+        {this.props.group_level.selected_group_level_item.id &&
+          this.renderTable()}
         <Modal
           onOk={this.handleDeleteModalOk}
           onCancel={this.handleDeleteModalCancel}

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { Button, Form, Input, notification } from 'antd';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
+import GroupLevelDropdown from '../GroupLevelDropdown';
 import {
   fetchCompanyList,
   fetchCompanyGroup,
@@ -151,9 +151,49 @@ class GroupInfo extends Component {
     return <Loader delay={1000} height='100%' tip='' />;
   }
 
-  renderContent() {
+  renderForm() {
     const { selected_group_level_item } = this.props.group_level;
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
+    return (
+      <Form onSubmit={this.handleFormSubmit}>
+        <Form.Item required label='Name'>
+          {getFieldDecorator('name', {
+            rules: [{ required: true, message: 'Please enter the level name' }],
+            initialValue: selected_group_level_item.name,
+          })(
+            <Input
+              autoComplete='off'
+              className={styles.Input}
+              disabled={Object.entries(selected_group_level_item).length === 0}
+              onChange={this.handleModify}
+            />
+          )}
+        </Form.Item>
+        <Form.Item label='Description'>
+          {getFieldDecorator('description', {
+            initialValue: selected_group_level_item.description,
+          })(
+            <TextArea
+              autoComplete='off'
+              className={styles.Input}
+              disabled={Object.entries(selected_group_level_item).length === 0}
+              onChange={this.handleModify}
+            />
+          )}
+        </Form.Item>
+        <Button
+          disabled={!isFieldsTouched() || !this.state.isModifying}
+          htmlType='submit'
+          icon={this.state.isSubmitting ? 'loading' : 'save'}
+          type='primary'
+        >
+          Save
+        </Button>
+      </Form>
+    );
+  }
+
+  renderContent() {
     return (
       <React.Fragment>
         <CompanyFilterDropdown
@@ -161,10 +201,9 @@ class GroupInfo extends Component {
           fetching={this.props.company_group.is_fetching}
           onSelect={this.handleCompanyFilterDropdownSelect}
         />
-        <GroupLevelDropdownWrapper
+        <GroupLevelDropdown
           companyGroup={this.props.company_group}
           groupLevel={this.props.group_level}
-          height='78%'
           onSelect={this.handleGroupDropdownSelect}
           selectedGroupLevelItem={
             this.props.group_level.selected_group_level_item
@@ -173,49 +212,9 @@ class GroupInfo extends Component {
           selectedGroupLevel2Item={this.state.selectedGroupLevel2Item}
           selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
           selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
-        >
-          <Form onSubmit={this.handleFormSubmit}>
-            <Form.Item required label='Name'>
-              {getFieldDecorator('name', {
-                rules: [
-                  { required: true, message: 'Please enter the level name' },
-                ],
-                initialValue: selected_group_level_item.name,
-              })(
-                <Input
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={
-                    Object.entries(selected_group_level_item).length === 0
-                  }
-                  onChange={this.handleModify}
-                />
-              )}
-            </Form.Item>
-            <Form.Item label='Description'>
-              {getFieldDecorator('description', {
-                initialValue: selected_group_level_item.description,
-              })(
-                <TextArea
-                  autoComplete='off'
-                  className={styles.Input}
-                  disabled={
-                    Object.entries(selected_group_level_item).length === 0
-                  }
-                  onChange={this.handleModify}
-                />
-              )}
-            </Form.Item>
-            <Button
-              disabled={!isFieldsTouched() || !this.state.isModifying}
-              htmlType='submit'
-              icon={this.state.isSubmitting ? 'loading' : 'save'}
-              type='primary'
-            >
-              Save
-            </Button>
-          </Form>
-        </GroupLevelDropdownWrapper>
+        />
+        {this.props.group_level.selected_group_level_item.id &&
+          this.renderForm()}
       </React.Fragment>
     );
   }

@@ -5,7 +5,7 @@ import axios from 'axios';
 import { Empty, Form, Select } from 'antd';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import GroupLevelDropdownWrapper from '../GroupLevelDropdownWrapper';
+import GroupLevelDropdown from '../GroupLevelDropdown';
 import {
   fetchCompanyList,
   fetchCompanyGroup,
@@ -179,9 +179,27 @@ class GroupStatus extends Component {
     return <Loader delay={1000} height='100%' tip='' />;
   }
 
-  renderContent() {
-    const { selectedType } = this.state;
+  renderFormItem() {
     const { selected_group_level_item } = this.props.group_level;
+    return (
+      <Form.Item label='Type'>
+        <Select
+          className={styles.Input}
+          disabled={Object.entries(selected_group_level_item).length === 0}
+          value={
+            this.state.selectedType ? this.state.selectedType : 'Select a type'
+          }
+          onSelect={this.handleOnSelect}
+        >
+          <Option value='guide'>GUIDE</Option>
+          <Option value='resource'>RESOURCE</Option>
+          <Option value='user'>USER</Option>
+        </Select>
+      </Form.Item>
+    );
+  }
+
+  renderContent() {
     return (
       <React.Fragment>
         <CompanyFilterDropdown
@@ -189,7 +207,7 @@ class GroupStatus extends Component {
           fetching={this.props.company_group.is_fetching}
           onSelect={this.handleCompanyFilterDropdownSelect}
         />
-        <GroupLevelDropdownWrapper
+        <GroupLevelDropdown
           companyGroup={this.props.company_group}
           groupLevel={this.props.group_level}
           onSelect={this.handleGroupDropdownSelect}
@@ -200,25 +218,10 @@ class GroupStatus extends Component {
           selectedGroupLevel2Item={this.state.selectedGroupLevel2Item}
           selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
           selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
-        >
-          <Form.Item label='Type'>
-            <Select
-              className={styles.Input}
-              disabled={Object.entries(selected_group_level_item).length === 0}
-              value={
-                this.state.selectedType
-                  ? this.state.selectedType
-                  : 'Select a type'
-              }
-              onSelect={this.handleOnSelect}
-            >
-              <Option value='guide'>GUIDE</Option>
-              <Option value='resource'>RESOURCE</Option>
-              <Option value='user'>USER</Option>
-            </Select>
-          </Form.Item>
-          {selectedType && this.renderSelectedTypeData()}
-        </GroupLevelDropdownWrapper>
+        />
+        {this.props.group_level.selected_group_level_item.id &&
+          this.renderFormItem()}
+        {this.state.selectedType && this.renderSelectedTypeData()}
       </React.Fragment>
     );
   }

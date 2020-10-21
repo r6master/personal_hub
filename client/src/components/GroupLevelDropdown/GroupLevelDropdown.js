@@ -1,10 +1,10 @@
 import React, { Component } from 'react';
 import { Breadcrumb, Form, Select } from 'antd';
-import styles from './GroupLevelDropdownWrapper.module.css';
+import styles from './GroupLevelDropdown.module.css';
 
 const { Option } = Select;
 
-class GroupLevelDropdownWrapper extends Component {
+class GroupLevelDropdown extends Component {
   onSelectChange(id, level, item) {
     if (this.props.onSelect) {
       return this.props.onSelect(id, level, item);
@@ -51,19 +51,15 @@ class GroupLevelDropdownWrapper extends Component {
       selectedGroupLevel3Item,
       selectedGroupLevel4Item,
     } = this.props;
-    const style = { height: this.props.height };
     return (
-      <div style={style}>
-        <Form.Item label='Group Info'>
-          <Breadcrumb separator='>'>
-            <Breadcrumb.Item>{selectedGroupLevel1Item?.name}</Breadcrumb.Item>
-            <Breadcrumb.Item>{selectedGroupLevel2Item?.name}</Breadcrumb.Item>
-            <Breadcrumb.Item>{selectedGroupLevel3Item?.name}</Breadcrumb.Item>
-            <Breadcrumb.Item>{selectedGroupLevel4Item?.name}</Breadcrumb.Item>
-          </Breadcrumb>
-        </Form.Item>
-        {this.props.children}
-      </div>
+      <Form.Item label='Group Info'>
+        <Breadcrumb separator='>'>
+          <Breadcrumb.Item>{selectedGroupLevel1Item?.name}</Breadcrumb.Item>
+          <Breadcrumb.Item>{selectedGroupLevel2Item?.name}</Breadcrumb.Item>
+          <Breadcrumb.Item>{selectedGroupLevel3Item?.name}</Breadcrumb.Item>
+          <Breadcrumb.Item>{selectedGroupLevel4Item?.name}</Breadcrumb.Item>
+        </Breadcrumb>
+      </Form.Item>
     );
   }
 
@@ -77,4 +73,4 @@ class GroupLevelDropdownWrapper extends Component {
   }
 }
 
-export default GroupLevelDropdownWrapper;
+export default GroupLevelDropdown;
