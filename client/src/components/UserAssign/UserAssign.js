@@ -349,7 +349,6 @@ class UserAssign extends Component {
                 { user_id, group_id, role_id: value },
                 authorizeRequest()
               );
-              console.log(this.props.data);
               this.props.changeUserRole(user_id, group_id, option.key);
               notification.success({
                 message: `Successfully changed ${name}'s role`,
