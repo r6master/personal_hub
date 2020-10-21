@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Link } from 'react-router-dom';
 import {
   Avatar,
   Breadcrumb,
@@ -17,8 +16,17 @@ import { fetchUserData } from '../../actions';
 import styles from './UserDetail.module.css';
 
 class UserDetail extends Component {
+  constructor(props) {
+    super(props);
+    this.handleClick = this.handleClick.bind(this);
+  }
+
   componentDidMount() {
     this.props.fetchUserData(this.props.match.params.id);
+  }
+
+  handleClick() {
+    this.props.history.goBack();
   }
 
   renderGroupRole({ group_roles }) {
@@ -71,9 +79,14 @@ class UserDetail extends Component {
     return (
       <div className={styles.Container}>
         <div className={styles.TopContainer}>
-          <Link className={styles.Link} to='/user/list'>
-            <Button ghost icon='arrow-left' shape='circle' type='primary' />
-          </Link>
+          <Button
+            ghost
+            className={styles.BackBtn}
+            icon='arrow-left'
+            shape='circle'
+            type='primary'
+            onClick={this.handleClick}
+          />
           <h3>{data.first_name}'s Detail</h3>
         </div>
         <Avatar

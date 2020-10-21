@@ -2,12 +2,14 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Empty, Select, Modal, notification } from 'antd';
+import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import GroupLevelDropdown from '../GroupLevelDropdown';
 import AssignUserModal from '../Modals/AssignUserModal';
 import {
+  changeUserRole,
   fetchCompanyList,
   fetchCompanyGroup,
   fetchCompanyRoles,
@@ -29,6 +31,7 @@ class UserAssign extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      anchorEl: null,
       isAddModalVisible: false,
       isDeleteModalVisible: false,
       isSubmitting: false,
@@ -37,7 +40,8 @@ class UserAssign extends Component {
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
       selectedGroupLevel4Item: null,
-      userGroupToDelete: {},
+      selectedRow: null,
+      selectedUserData: {},
     };
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
@@ -48,6 +52,12 @@ class UserAssign extends Component {
       this
     );
     this.handleGroupDropdownSelect = this.handleGroupDropdownSelect.bind(this);
+    this.handleMenuOpen = this.handleMenuOpen.bind(this);
+    this.handleMenuClose = this.handleMenuClose.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleUserDetail = this.handleUserDetail.bind(this);
+    this.handleRemoveUser = this.handleRemoveUser.bind(this);
     this.renderRoleColumn = this.renderRoleColumn.bind(this);
   }
 
@@ -84,11 +94,17 @@ class UserAssign extends Component {
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
       selectedGroupLevel4Item: null,
+      selectedRow: null,
+      selectedUserData: {},
     });
   }
 
   handleGroupDropdownSelect(id, level, item) {
-    this.setState({ [`selectedGroupLevel${level}Item`]: item });
+    this.setState({
+      [`selectedGroupLevel${level}Item`]: item,
+      selectedRow: null,
+      selectedUserData: {},
+    });
     this.props.setGroupLevelItem({ ...item });
     this.props.fetchUserGroupRoles(id);
     if (level === 1) {
@@ -139,10 +155,15 @@ class UserAssign extends Component {
       this.setState({ isSubmitting: true });
       await axios.delete('/api/user_group_role', {
         headers: { Authorization: `Bearer ${fetchToken()}` },
-        data: { id: this.state.userGroupToDelete.id },
+        data: { id: this.state.selectedUserData.id },
       });
-      this.props.removeUserFromGroup(this.state.userGroupToDelete.id);
-      this.setState({ isDeleteModalVisible: false, isSubmitting: false });
+      this.props.removeUserFromGroup(this.state.selectedUserData.id);
+      this.setState({
+        isDeleteModalVisible: false,
+        isSubmitting: false,
+        selectedRow: null,
+        selectedUserData: {},
+      });
       notification.success({ message: 'User has been removed from the group' });
     } catch (err) {
       this.setState({ isSubmitting: false });
@@ -156,23 +177,61 @@ class UserAssign extends Component {
     this.setState({ isDeleteModalVisible: false });
   }
 
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
+    };
+  }
+
+  handleRowClick(_e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      this.setState({ selectedRow: data.tableData.id });
+    }
+  }
+
+  handleMenuOpen(e, data) {
+    this.setState({ anchorEl: e.currentTarget, selectedUserData: data });
+  }
+
+  handleMenuClose() {
+    this.setState({ anchorEl: null });
+  }
+
+  handleUserDetail() {
+    this.handleMenuClose();
+    this.props.history.push(`/user/${this.state.selectedUserData.user_id}`);
+  }
+
+  handleRemoveUser() {
+    this.handleMenuClose();
+    this.handleDeleteModalOpen();
+  }
+
   renderActions() {
     return [
-      {
-        icon: 'delete',
-        iconProps: { color: 'error' },
-        tooltip: 'Remove User',
-        onClick: (_e, data) => {
-          this.handleDeleteModalOpen();
-          this.setState({ userGroupToDelete: data });
-        },
-      },
       {
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
         tooltip: 'Add User',
         isFreeAction: true,
         onClick: this.handleAddModalOpen,
+      },
+      rowData => {
+        if (rowData.tableData.id === this.state.selectedRow) {
+          return {
+            icon: 'more_vert',
+            iconProps: { color: 'action' },
+            tooltip: 'More',
+            onClick: (e, data) => this.handleMenuOpen(e, data),
+          };
+        }
       },
     ];
   }
@@ -204,10 +263,12 @@ class UserAssign extends Component {
           pageSize: 10,
           pageSizeOptions: [],
           paginationType: 'normal',
+          rowStyle: this.handleRowStyle,
           search: true,
           searchFieldAlignment: 'left',
           showTitle: false,
         }}
+        onRowClick={this.handleRowClick}
         style={{ marginBottom: '1em', boxShadow: 'none' }}
       />
     );
@@ -250,44 +311,64 @@ class UserAssign extends Component {
           visible={this.state.isDeleteModalVisible}
         >
           <p>The following user will be removed from the group:</p>
-          <h1>{this.state.userGroupToDelete.name}</h1>
+          <h1>{this.state.selectedUserData.name}</h1>
           <p>Are you sure you want to remove this user from the group?</p>
         </Modal>
         <AssignUserModal
           visible={this.state.isAddModalVisible}
           onCancel={this.handleAddModalCancel}
         />
+        <Menu
+          keepMounted
+          anchorEl={this.state.anchorEl}
+          open={Boolean(this.state.anchorEl)}
+          onClose={this.handleMenuClose}
+        >
+          <MenuItem onClick={this.handleUserDetail}>Detail</MenuItem>
+          <MenuItem
+            className={styles.WarningText}
+            onClick={this.handleRemoveUser}
+          >
+            Remove user
+          </MenuItem>
+        </Menu>
       </React.Fragment>
     );
   }
 
-  renderRoleColumn({ group_id, name, role_name, user_id }) {
-    return (
-      <Select
-        className={styles.Input}
-        defaultValue={role_name}
-        onChange={async value => {
-          try {
-            await axios.put(
-              '/api/user_group_role',
-              { user_id, group_id, role_id: value },
-              authorizeRequest()
-            );
-            notification.success({
-              message: `Successfully changed ${name}'s role`,
-            });
-          } catch (err) {
-            notification.error({ message: 'User role could not be updated' });
-          }
-        }}
-      >
-        {this.props.company_roles.data.map(({ id, name }) => (
-          <Option value={id} key={name}>
-            {name}
-          </Option>
-        ))}
-      </Select>
-    );
+  renderRoleColumn({ group_id, name, role_name, user_id, tableData }) {
+    if (tableData.id === this.state.selectedRow) {
+      return (
+        <Select
+          className={styles.Input}
+          defaultValue={role_name}
+          onChange={async (value, option) => {
+            try {
+              await axios.put(
+                '/api/user_group_role',
+                { user_id, group_id, role_id: value },
+                authorizeRequest()
+              );
+              console.log(this.props.data);
+              this.props.changeUserRole(user_id, group_id, option.key);
+              notification.success({
+                message: `Successfully changed ${name}'s role`,
+              });
+            } catch (err) {
+              notification.error({ message: 'User role could not be updated' });
+            }
+          }}
+        >
+          {this.props.company_roles.data.map(({ id, name }) => (
+            <Option value={id} key={name}>
+              {name}
+            </Option>
+          ))}
+        </Select>
+      );
+    } else {
+      return <span>{role_name}</span>;
+    }
   }
 
   getTableColumns() {
@@ -346,6 +427,7 @@ function mapStateToProps({
 
 export default withAdmin(
   connect(mapStateToProps, {
+    changeUserRole,
     fetchCompanyList,
     fetchCompanyGroup,
     fetchCompanyRoles,

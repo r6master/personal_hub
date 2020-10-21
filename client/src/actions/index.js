@@ -989,6 +989,11 @@ export const removeUserFromGroup = id => ({
   payload: id,
 });
 
+export const changeUserRole = (user_id, group_id, role_name) => ({
+  type: types.CHANGE_USER_ROLE,
+  payload: { user_id, group_id, role_name },
+});
+
 export const fetchGuideGroup = guide_id => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_GROUP_REQUEST, payload: true });
   try {
