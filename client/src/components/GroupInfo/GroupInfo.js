@@ -67,6 +67,10 @@ class GroupInfo extends Component {
     }
   }
 
+  componentWillUnmount() {
+    this.props.resetSelectedGroupLevelItem();
+  }
+
   handleCompanyFilterDropdownSelect(id) {
     this.props.resetGroupLevelData([1, 2, 3, 4]);
     this.props.resetSelectedGroupLevelItem();

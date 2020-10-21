@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
-import { Breadcrumb, Form, Result, Select } from 'antd';
-import Loader from '../Loader';
+import { Breadcrumb, Form, Select } from 'antd';
 import styles from './GroupLevelDropdownWrapper.module.css';
 
 const { Option } = Select;
@@ -15,9 +14,9 @@ class GroupLevelDropdownWrapper extends Component {
   renderDropdown() {
     return this.props.companyGroup.data.map(({ level, name }) => (
       <div className={styles.Dropdown} key={level}>
-        <h1>
+        <h3>
           Level {level} {name}
-        </h1>
+        </h3>
         <Select
           className={styles.Input}
           value={
@@ -69,27 +68,6 @@ class GroupLevelDropdownWrapper extends Component {
   }
 
   render() {
-    const { data, is_fetching } = this.props.companyGroup;
-    if (is_fetching) {
-      return (
-        <Loader
-          height='90vh'
-          delay={1000}
-          tip='Please wait while fetching the data...'
-        />
-      );
-    }
-
-    if (is_fetching === false && data.length === 0) {
-      return (
-        <Result
-          className={styles.NoGroupResult}
-          status='warning'
-          title='Company group has not been set up. Please create at least one group for this company.'
-        />
-      );
-    }
-
     return (
       <React.Fragment>
         <div className={styles.DropdownContainer}>{this.renderDropdown()}</div>

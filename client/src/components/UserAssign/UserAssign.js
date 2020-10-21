@@ -67,22 +67,9 @@ class UserAssign extends Component {
     }
   }
 
-  // componentDidUpdate(prevProps) {
-  //   if (
-  //     this.props.selected_group_level_item.id &&
-  //     prevProps.selected_group_level_item.id !==
-  //       this.props.selected_group_level_item.id
-  //   ) {
-  //     this.props.fetchUserGroupRoles(this.props.selected_group_level_item.id);
-  //   }
-
-  //   if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-  //     this.props.fetchCompanyRoles(this.props.filtered_company_id);
-  //   }
-  // }
-
   componentWillUnmount() {
     this.props.resetCompanyRoles();
+    this.props.resetSelectedGroupLevelItem();
   }
 
   handleCompanyFilterDropdownSelect(id) {

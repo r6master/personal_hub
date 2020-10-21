@@ -88,6 +88,10 @@ class GroupSetup extends Component {
     }
   }
 
+  componentWillUnmount() {
+    this.props.resetSelectedGroupLevelItem();
+  }
+
   handleSelect(id) {
     this.fetchGroupData(id);
     this.setState({
@@ -506,6 +510,8 @@ class GroupSetup extends Component {
         <Form.Item label='Company Group Level'>
           <Select
             className={styles.Input}
+            disabled={this.props.company_group.is_fetching}
+            loading={this.props.company_group.is_fetching}
             value={this.props.company_group.data.length}
             onSelect={this.handleOnSelect}
           >
