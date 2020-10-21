@@ -6,9 +6,14 @@ import { authorizeRequest } from '../../utils/token';
 import { Button, Result, Empty, Icon, Modal, Upload, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
+import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import withAdmin from '../../hocs/withAdmin';
-import { fetchAiLearnReports, resetAiLearnReports } from '../../actions';
+import {
+  fetchCompanyList,
+  fetchAiLearnReports,
+  resetAiLearnReports,
+} from '../../actions';
 import styles from './AnalyticsLearn.module.css';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
@@ -84,6 +89,8 @@ class AnalyticsLearn extends Component {
       csvData: null,
       csvFileName: null,
     };
+    this.handleSelect = this.handleSelect.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
     this.onUploadChange = this.onUploadChange.bind(this);
     this.onMenuOpen = this.onMenuOpen.bind(this);
     this.onMenuClose = this.onMenuClose.bind(this);
@@ -96,28 +103,40 @@ class AnalyticsLearn extends Component {
     this.onResetModalClose = this.onResetModalClose.bind(this);
     this.onResetOk = this.onResetOk.bind(this);
     this.onDeleteClick = this.onDeleteClick.bind(this);
-    this.handleRowStyle = this.handleRowStyle.bind(this);
   }
-  componentDidMount() {
+
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (is_system_admin) {
-      if (this.props.filtered_company_id) {
-        this.props.fetchAiLearnReports(this.props.filtered_company_id);
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.props.fetchAiLearnReports(request[0].id);
       }
     } else {
       this.props.fetchAiLearnReports(company_id);
     }
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.props.fetchAiLearnReports(this.props.filtered_company_id);
-      this.setState({ selectedRow: null });
-    }
-  }
-
   componentWillUnmount() {
     this.props.resetAiLearnReports();
+  }
+
+  handleSelect(id) {
+    this.props.fetchAiLearnReports(id);
+    this.setState({ selectedRow: null });
+  }
+
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
+    };
   }
 
   onMenuOpen(e, data) {
@@ -257,19 +276,6 @@ class AnalyticsLearn extends Component {
     this.onMenuClose();
   }
 
-  handleRowStyle(rowData) {
-    return {
-      backgroundColor:
-        rowData && rowData.tableData.id === this.state.selectedRow
-          ? '#e6f7ff'
-          : '#ffffff',
-      borderLeft:
-        rowData && rowData.tableData.id === this.state.selectedRow
-          ? '0.3em solid #1890ff'
-          : 'none',
-    };
-  }
-
   renderActions() {
     return [
       rowData => {
@@ -334,25 +340,27 @@ class AnalyticsLearn extends Component {
     );
   }
 
-  render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        'c7760268-3396-48d4-8229-f876e3b46da0'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to view the analytics summary'
-        />
-      );
-    }
-
+  renderResult() {
     return (
-      <div className={styles.Container}>
-        <CompanyFilterDropdown />
+      <Result
+        status='warning'
+        title='Access Denied'
+        subTitle='You do not have permission to view the analytics summary'
+      />
+    );
+  }
+
+  renderLoader() {
+    return <Loader delay={1000} height='100%' tip='' />;
+  }
+
+  renderContent() {
+    return (
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          onSelect={this.handleSelect}
+        />
         <MaterialTable
           actions={this.renderActions()}
           columns={columns}
@@ -427,25 +435,43 @@ class AnalyticsLearn extends Component {
           <h3>Are you sure you want to reset AI data?</h3>
           <p>This action is a one-way action and is irreversible</p>
         </Modal>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(
+        'c7760268-3396-48d4-8229-f876e3b46da0'
+      )
+    ) {
+      return this.renderResult();
+    }
+
+    return (
+      <div className={styles.Container}>
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
 }
 
-function mapStateToProps({
-  ai_learn_reports,
-  current_user,
-  filtered_company_id,
-}) {
+function mapStateToProps({ ai_learn_reports, companies, current_user }) {
   return {
     ai_learn_reports,
+    companies,
     current_user,
-    filtered_company_id,
   };
 }
 
 export default withAdmin(
-  connect(mapStateToProps, { fetchAiLearnReports, resetAiLearnReports })(
-    AnalyticsLearn
-  )
+  connect(mapStateToProps, {
+    fetchCompanyList,
+    fetchAiLearnReports,
+    resetAiLearnReports,
+  })(AnalyticsLearn)
 );

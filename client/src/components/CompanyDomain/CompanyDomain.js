@@ -7,6 +7,7 @@ import {
   addDomain,
   deleteDomain,
   fetchCompanyDomains,
+  fetchCompanyList,
   resetDomainList,
 } from '../../actions';
 import withAdmin from '../../hocs/withAdmin';
@@ -22,23 +23,35 @@ class CompanyDomain extends Component {
       id: null,
       isSubmitting: false,
       isVisible: false,
+      selectedCompanyId: null,
     };
+    this.handleSelect = this.handleSelect.bind(this);
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
     this.handleModalOk = this.handleModalOk.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (company_id) {
-      if (is_system_admin) this.props.fetchCompanyDomains();
-      else this.props.fetchCompanyDomains(company_id);
+      if (is_system_admin) {
+        const request = await this.props.fetchCompanyList();
+        if (request.length > 0) {
+          this.props.fetchCompanyDomains(request[0].id);
+          this.setState({ selectedCompanyId: request[0].id });
+        }
+      } else this.props.fetchCompanyDomains(company_id);
     }
   }
 
   componentWillUnmount() {
     this.props.resetDomainList();
+  }
+
+  handleSelect(id) {
+    this.props.fetchCompanyDomains(id);
+    this.setState({ selectedCompanyId: id });
   }
 
   handleModalOpen() {
@@ -59,7 +72,7 @@ class CompanyDomain extends Component {
           const formData = {
             ...value,
             company_id: is_system_admin
-              ? this.props.filtered_company_id
+              ? this.state.selectedCompanyId
               : company_id,
           };
           const request = await this.props.addDomain(formData);
@@ -91,13 +104,7 @@ class CompanyDomain extends Component {
   }
 
   renderLoader() {
-    return (
-      <Loader
-        delay={1000}
-        height='60vh'
-        tip='Please wait while fetching domain list...'
-      />
-    );
+    return <Loader delay={1000} height='100%' tip='' />;
   }
 
   renderDomainList(data) {
@@ -118,10 +125,13 @@ class CompanyDomain extends Component {
     ));
   }
 
-  render() {
+  renderContent() {
     return (
-      <div className={styles.Container}>
-        <CompanyFilterDropdown />
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          onSelect={this.handleSelect}
+        />
         <Form.Item label='Domain'>
           {this.props.form.getFieldDecorator('domain', {
             rules: [{ required: true, message: 'Domain is required' }],
@@ -142,8 +152,7 @@ class CompanyDomain extends Component {
             onClick={this.handleFormSubmit}
           />
         </Form.Item>
-        {this.props.is_fetching && this.renderLoader()}
-        {!this.props.is_fetching && this.renderDomainList(this.props.data)}
+        {this.renderDomainList(this.props.data)}
         <Modal
           title='Delete Domain'
           okText='Yes'
@@ -161,25 +170,27 @@ class CompanyDomain extends Component {
           <h1>{this.state.domain}</h1>
           <p>Are you sure you want to delete this domain?</p>
         </Modal>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    return (
+      <div className={styles.Container}>
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
 }
 
-function mapStateToProps({
-  company_domains,
-  current_user,
-  filtered_company_id,
-}) {
+function mapStateToProps({ companies, company_domains, current_user }) {
   return {
+    companies,
     current_user,
-    filtered_company_id,
-    data: current_user.data.is_system_admin
-      ? company_domains.data.filter(
-          ({ company_id }) => company_id === filtered_company_id
-        )
-      : company_domains.data,
-    is_fetching: company_domains.is_fetching,
+    data: company_domains.data,
   };
 }
 
@@ -188,6 +199,7 @@ export default withAdmin(
     addDomain,
     deleteDomain,
     fetchCompanyDomains,
+    fetchCompanyList,
     resetDomainList,
   })(Form.create({ name: 'add-domain' })(CompanyDomain))
 );

@@ -4,11 +4,13 @@ import { Avatar, Col, Result, Row } from 'antd';
 import {
   fetchAbnormalReport,
   fetchAbnormalReports,
+  fetchCompanyList,
   resetAbnormalReport,
   resetAbnormalReports,
 } from '../../actions';
 import withAdmin from '../../hocs/withAdmin';
 import DataTable from '../DataTable';
+import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import DetailCard from './DetailCard';
 import styles from './AnalyticsAbnormal.module.css';
@@ -114,24 +116,19 @@ const columns = [
 class AnalyticsAbnormal extends Component {
   constructor(props) {
     super(props);
+    this.handleSelect = this.handleSelect.bind(this);
     this.onRowClick = this.onRowClick.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (is_system_admin) {
-      if (this.props.filtered_company_id) {
-        this.props.fetchAbnormalReports(this.props.filtered_company_id);
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        await this.props.fetchAbnormalReports(request[0].id);
       }
     } else {
       this.props.fetchAbnormalReports(company_id);
-    }
-  }
-
-  componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.props.resetAbnormalReport();
-      this.props.fetchAbnormalReports(this.props.filtered_company_id);
     }
   }
 
@@ -140,29 +137,35 @@ class AnalyticsAbnormal extends Component {
     this.props.resetAbnormalReports();
   }
 
+  handleSelect(id) {
+    this.props.fetchAbnormalReports(id);
+  }
+
   onRowClick(data) {
     this.props.fetchAbnormalReport(data);
   }
 
-  render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        'c7760268-3396-48d4-8229-f876e3b46da0'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to view the abnormal analytics'
-        />
-      );
-    }
-
+  renderResult() {
     return (
-      <div className={styles.Container}>
-        <CompanyFilterDropdown />
+      <Result
+        status='warning'
+        title='Access Denied'
+        subTitle='You do not have permission to view the abnormal analytics'
+      />
+    );
+  }
+
+  renderLoader() {
+    return <Loader delay={1000} height='100%' tip='' />;
+  }
+
+  renderContent() {
+    return (
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          onSelect={this.handleSelect}
+        />
         <Row gutter={14}>
           <Col xl={18} lg={18} md={18} sm={12} xs={24}>
             <DataTable
@@ -179,20 +182,36 @@ class AnalyticsAbnormal extends Component {
             <DetailCard />
           </Col>
         </Row>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(
+        'c7760268-3396-48d4-8229-f876e3b46da0'
+      )
+    ) {
+      return this.renderResult();
+    }
+
+    return (
+      <div className={styles.Container}>
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
 }
 
-function mapStateToProps({
-  abnormal_reports,
-  current_user,
-  filtered_company_id,
-}) {
+function mapStateToProps({ abnormal_reports, companies, current_user }) {
   return {
     abnormal_reports,
+    companies,
     current_user,
-    filtered_company_id,
   };
 }
 
@@ -201,6 +220,7 @@ export default withAdmin(
     fetchAbnormalReport,
     fetchAbnormalReports,
     resetAbnormalReport,
+    fetchCompanyList,
     resetAbnormalReports,
   })(AnalyticsAbnormal)
 );

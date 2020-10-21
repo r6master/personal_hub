@@ -10,11 +10,13 @@ import {
   changeRoleName,
   deleteCompanyRole,
   deleteRolePermissions,
+  fetchCompanyList,
   fetchPermissions,
   fetchRolePermissions,
   resetPermissions,
   resetRolePermissions,
 } from '../../actions';
+import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
@@ -44,6 +46,7 @@ class CompanyPermission extends Component {
       isDeleteModalVisible: false,
       deletingRoleId: null,
       deletingRoleName: null,
+      selectedCompanyId: null,
     };
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
     this.handleAddModalClose = this.handleAddModalClose.bind(this);
@@ -52,15 +55,19 @@ class CompanyPermission extends Component {
     this.handleAddRoleFormSubmit = this.handleAddRoleFormSubmit.bind(this);
     this.handlePermissionSave = this.handlePermissionSave.bind(this);
     this.handleModalOk = this.handleModalOk.bind(this);
+    this.handleSelect = this.handleSelect.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (is_system_admin && this.props.companies.data[0]) {
-      this.props.fetchPermissions(this.props.companies.data[0].id);
-      this.props.fetchRolePermissions(this.props.companies.data[0].id);
-    }
-    if (!is_system_admin && company_id) {
+    if (is_system_admin) {
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.props.fetchPermissions(request[0].id);
+        this.props.fetchRolePermissions(request[0].id);
+        this.setState({ selectedCompanyId: request[0].id });
+      }
+    } else {
       this.props.fetchPermissions(company_id);
       this.props.fetchRolePermissions(company_id);
     }
@@ -71,12 +78,10 @@ class CompanyPermission extends Component {
     this.props.resetRolePermissions();
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.setState({ isChanged: false });
-      this.props.fetchPermissions(this.props.filtered_company_id);
-      this.props.fetchRolePermissions(this.props.filtered_company_id);
-    }
+  handleSelect(id) {
+    this.setState({ isChanged: false, selectedCompanyId: id });
+    this.props.fetchPermissions(id);
+    this.props.fetchRolePermissions(id);
   }
 
   handleAddModalOpen() {
@@ -105,7 +110,7 @@ class CompanyPermission extends Component {
           const formData = {
             ...value,
             company_id: is_system_admin
-              ? this.props.filtered_company_id
+              ? this.state.selectedCompanyId
               : company_id,
           };
           await this.props.addCompanyRole(formData);
@@ -206,7 +211,7 @@ class CompanyPermission extends Component {
 
       if (is_system_admin) {
         return data.filter(
-          ({ company_id }) => company_id === this.props.filtered_company_id
+          ({ company_id }) => company_id === this.state.selectedCompanyId
         );
       } else {
         return data;
@@ -289,10 +294,17 @@ class CompanyPermission extends Component {
     );
   }
 
-  render() {
+  renderLoader() {
+    return <Loader delay={1000} height='100%' tip='' />;
+  }
+
+  renderContent() {
     return (
-      <div className={styles.Container}>
-        <CompanyFilterDropdown />
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          onSelect={this.handleSelect}
+        />
         {this.renderPermissionTable()}
         {this.props.permissions.data.length > 0 &&
           this.props.role_permissions.data.length > 0 &&
@@ -334,6 +346,17 @@ class CompanyPermission extends Component {
           <h1>{this.state.deletingRoleName}</h1>
           <p>Are you sure you want to delete this role?</p>
         </Modal>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    return (
+      <div className={styles.Container}>
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
@@ -342,14 +365,12 @@ class CompanyPermission extends Component {
 function mapStateToProps({
   companies,
   current_user,
-  filtered_company_id,
   permissions,
   role_permissions,
 }) {
   return {
     companies,
     current_user,
-    filtered_company_id,
     permissions,
     role_permissions,
   };
@@ -362,6 +383,7 @@ export default withAdmin(
     changeRoleName,
     deleteCompanyRole,
     deleteRolePermissions,
+    fetchCompanyList,
     fetchPermissions,
     fetchRolePermissions,
     resetPermissions,

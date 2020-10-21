@@ -17,6 +17,7 @@ import {
   changeCompanyGroupLevel,
   deleteGroup,
   fetchCompanyGroup,
+  fetchCompanyList,
   fetchGroupLevelData,
   resetGroupLevelData,
   resetSelectedGroupLevelItem,
@@ -59,14 +60,16 @@ class GroupSetup extends Component {
     this.handleOnSelect = this.handleOnSelect.bind(this);
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
     this.handleDeleteModalClose = this.handleDeleteModalClose.bind(this);
+    this.handleSelect = this.handleSelect.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (is_system_admin) {
-      if (this.props.filtered_company_id) {
-        this.fetchGroupData(this.props.filtered_company_id);
-        this.setState({ selectedCompanyId: this.props.filtered_company_id });
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.fetchGroupData(request[0].id);
+        this.setState({ selectedCompanyId: request[0].id });
       }
     } else {
       this.fetchGroupData(company_id);
@@ -83,15 +86,15 @@ class GroupSetup extends Component {
         ...this.props.group_level.level_1_data[0],
       });
     }
+  }
 
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.fetchGroupData(this.props.filtered_company_id);
-      this.setState({
-        companyGroupLevel: this.props.company_group.data.length,
-        isModifying: false,
-        selectedCompanyId: this.props.filtered_company_id,
-      });
-    }
+  handleSelect(id) {
+    this.fetchGroupData(id);
+    this.setState({
+      companyGroupLevel: this.props.company_group.data.length,
+      isModifying: false,
+      selectedCompanyId: id,
+    });
   }
 
   async fetchGroupData(company_id) {
@@ -282,12 +285,12 @@ class GroupSetup extends Component {
             level: data[0],
             name: data[1],
             company_id: is_system_admin
-              ? this.props.filtered_company_id
+              ? this.state.selectedCompanyId
               : company_id,
           }));
           const formData = {
             company_id: is_system_admin
-              ? this.props.filtered_company_id
+              ? this.state.selectedCompanyId
               : company_id,
             data: groupData,
           };
@@ -314,10 +317,9 @@ class GroupSetup extends Component {
           current_user: {
             data: { company_id, is_system_admin },
           },
-          filtered_company_id,
         } = this.props;
         const group_company_id = is_system_admin
-          ? filtered_company_id
+          ? this.state.selectedCompanyId
           : company_id;
         try {
           const request = await axios.post(
@@ -478,7 +480,11 @@ class GroupSetup extends Component {
     return null;
   }
 
-  render() {
+  renderLoader() {
+    return <Loader height='100%' delay={500} tip='' />;
+  }
+
+  renderContent() {
     const {
       addModalOpen,
       currentlyOpenLevel,
@@ -490,74 +496,80 @@ class GroupSetup extends Component {
     const parentLevel = this.state[
       `selectedGroupLevel${currentlyOpenLevel - 1}Item`
     ];
-    const { is_fetching } = this.props.company_group;
+    return (
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          fetching={this.props.company_group.is_fetching || isFetchingGroupData}
+          onSelect={this.handleSelect}
+        />
+        <Form.Item label='Company Group Level'>
+          <Select
+            className={styles.Input}
+            value={this.props.company_group.data.length}
+            onSelect={this.handleOnSelect}
+          >
+            <Option value={1}>1</Option>
+            <Option value={2}>2</Option>
+            <Option value={3}>3</Option>
+            <Option value={4}>4</Option>
+          </Select>
+        </Form.Item>
+        <React.Fragment>
+          <Form className={styles.FormContainer}>
+            {this.renderGroupLevelCard()}
+          </Form>
+          <AddGroupModal
+            isSubmitting={this.state.isSubmitting}
+            level={currentlyOpenLevel}
+            parentLevel={parentLevel}
+            onOk={this.handleGroupItemAdd}
+            onCancel={this.handleAddModalOpen}
+            visible={addModalOpen}
+            wrappedComponentRef={this.groupItemFormRef}
+          />
+          <DeleteGroupModal
+            onOk={this.handleDeleteModalClose}
+            onCancel={this.handleDeleteModalClose}
+            onDeleteSuccess={this.handleDeleteSuccess}
+            visible={deleteModalOpen}
+          />
+        </React.Fragment>
+        <Button
+          className={styles.SaveBtn}
+          disabled={!isModifying}
+          htmlType='submit'
+          icon={isSubmitting ? 'loading' : 'save'}
+          type='primary'
+          onClick={this.handleFormSubmit}
+        >
+          Save
+        </Button>
+      </React.Fragment>
+    );
+  }
+
+  render() {
     return (
       <div className={styles.Container}>
-        <CompanyFilterDropdown fetching={is_fetching || isFetchingGroupData} />
-        {is_fetching || isFetchingGroupData ? (
-          <Loader
-            height='100%'
-            delay={500}
-            tip='Please wait while fetching company group data...'
-          />
-        ) : (
-          <React.Fragment>
-            <Form.Item label='Company Group Level'>
-              <Select
-                className={styles.Input}
-                value={this.props.company_group.data.length}
-                onSelect={this.handleOnSelect}
-              >
-                <Option value={1}>1</Option>
-                <Option value={2}>2</Option>
-                <Option value={3}>3</Option>
-                <Option value={4}>4</Option>
-              </Select>
-            </Form.Item>
-            <React.Fragment>
-              <Form className={styles.FormContainer}>
-                {this.renderGroupLevelCard()}
-              </Form>
-              <AddGroupModal
-                isSubmitting={this.state.isSubmitting}
-                level={currentlyOpenLevel}
-                parentLevel={parentLevel}
-                onOk={this.handleGroupItemAdd}
-                onCancel={this.handleAddModalOpen}
-                visible={addModalOpen}
-                wrappedComponentRef={this.groupItemFormRef}
-              />
-              <DeleteGroupModal
-                onOk={this.handleDeleteModalClose}
-                onCancel={this.handleDeleteModalClose}
-                onDeleteSuccess={this.handleDeleteSuccess}
-                visible={deleteModalOpen}
-              />
-            </React.Fragment>
-            <Button
-              className={styles.SaveBtn}
-              disabled={!isModifying}
-              htmlType='submit'
-              icon={isSubmitting ? 'loading' : 'save'}
-              type='primary'
-              onClick={this.handleFormSubmit}
-            >
-              Save
-            </Button>
-          </React.Fragment>
-        )}
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
 }
 
 function mapStateToProps({
+  companies,
   current_user,
   company_group,
   filtered_company_id,
   group_level,
 }) {
   return {
+    companies,
     current_user,
     company_group,
     filtered_company_id,
@@ -571,6 +583,7 @@ export default withAdmin(
     changeCompanyGroupLevel,
     deleteGroup,
     fetchCompanyGroup,
+    fetchCompanyList,
     fetchGroupLevelData,
     resetGroupLevelData,
     resetSelectedGroupLevelItem,

@@ -104,9 +104,10 @@ export const fetchCompanyList = () => async dispatch => {
   try {
     const request = await axios.get('/api/companies', authorizeRequest());
     const { data } = request;
-    return dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
+    dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: data });
+    return data;
   } catch (err) {
-    return dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
+    dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: err });
   }
 };
 
@@ -763,32 +764,18 @@ export const resetCompanyFilter = id => ({
 
 export const fetchCompanyDomains = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DOMAINS_REQUEST, payload: true });
-  if (company_id) {
-    try {
-      const request = await axios.get(
-        `/api/company_domain?company_id=${company_id}`,
-        authorizeRequest()
-      );
-      dispatch({
-        type: types.FETCH_COMPANY_DOMAINS_SUCCESS,
-        payload: request.data,
-      });
-    } catch (err) {
-      dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: err });
-    }
-  } else {
-    try {
-      const request = await axios.get(
-        '/api/company_domains',
-        authorizeRequest()
-      );
-      dispatch({
-        type: types.FETCH_COMPANY_DOMAINS_SUCCESS,
-        payload: request.data,
-      });
-    } catch (err) {
-      dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: err });
-    }
+  try {
+    const request = await axios.get(
+      `/api/company_domain?company_id=${company_id}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_COMPANY_DOMAINS_SUCCESS,
+      payload: request.data,
+    });
+    return request.data;
+  } catch (err) {
+    dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: err });
   }
 };
 

@@ -2,9 +2,11 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Icon, Result, Table, notification } from 'antd';
+import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import {
   changeCompanyModules,
+  fetchCompanyList,
   fetchCompanyModules,
   fetchModules,
   resetCompanyModules,
@@ -25,43 +27,41 @@ class CompanyModule extends Component {
       isChanged: false,
       isMounted: false,
       loading: false,
+      selectedCompanyId: null,
     };
     this.handleSave = this.handleSave.bind(this);
+    this.handleSelect = this.handleSelect.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (!is_system_admin) this.props.fetchCompanyModules(company_id);
+    if (is_system_admin) {
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.props.fetchCompanyModules(request[0].id);
+        this.setState({ selectedCompanyId: request[0].id });
+      }
+    } else {
+      this.props.fetchCompanyModules(company_id);
+    }
     this.props.fetchModules();
     this.setState({ isMounted: true });
-  }
-
-  componentDidUpdate(prevProps, prevState) {
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.setState({ isChanged: false });
-      this.props.fetchCompanyModules(this.props.filtered_company_id);
-    }
-    if (
-      this.props.filtered_company_id &&
-      !prevState.isMounted &&
-      this.state.isMounted
-    ) {
-      this.props.fetchCompanyModules(this.props.filtered_company_id);
-    }
   }
 
   componentWillUnmount() {
     this.props.resetCompanyModules();
   }
 
+  handleSelect(id) {
+    this.setState({ isChanged: false, selectedCompanyId: id });
+    this.props.fetchCompanyModules(id);
+  }
+
   async handleSave() {
     this.setState({ loading: true });
     try {
-      const { company_id, is_system_admin } = this.props.current_user.data;
       const formData = {
-        company_id: is_system_admin
-          ? this.props.filtered_company_id
-          : company_id,
+        company_id: this.state.selectedCompanyId,
         modules: this.props.company_modules.data,
       };
       await axios.post('/api/company_module', formData, authorizeRequest());
@@ -103,19 +103,27 @@ class CompanyModule extends Component {
     );
   }
 
-  render() {
-    if (!this.props.current_user.data.is_system_admin) {
-      return (
-        <Result
-          status='warning'
-          subTitle='You do not have permission to view this page'
-          title='Access Denied'
-        />
-      );
-    }
+  renderResult() {
     return (
-      <div className={styles.ModuleContainer}>
-        <CompanyFilterDropdown />
+      <Result
+        status='warning'
+        subTitle='You do not have permission to view this page'
+        title='Access Denied'
+      />
+    );
+  }
+
+  renderLoader() {
+    return <Loader delay={1000} height='100%' tip='' />;
+  }
+
+  renderContent() {
+    return (
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          onSelect={this.handleSelect}
+        />
         {this.renderModulesTable()}
         <Button
           disabled={!this.state['isChanged' || 'loading']}
@@ -126,21 +134,36 @@ class CompanyModule extends Component {
         >
           Save
         </Button>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    if (!this.props.current_user.data.is_system_admin) {
+      return this.renderResult();
+    }
+
+    return (
+      <div className={styles.ModuleContainer}>
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
 }
 
 function mapStateToProps({
+  companies,
   company_modules,
   current_user,
-  filtered_company_id,
   modules,
 }) {
   return {
+    companies,
     company_modules,
     current_user,
-    filtered_company_id,
     modules,
   };
 }
@@ -148,6 +171,7 @@ function mapStateToProps({
 export default withAdmin(
   connect(mapStateToProps, {
     changeCompanyModules,
+    fetchCompanyList,
     fetchCompanyModules,
     fetchModules,
     resetCompanyModules,

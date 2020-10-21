@@ -4,8 +4,14 @@ import { connect } from 'react-redux';
 import { Avatar, Empty, Modal, notification } from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
+import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import { fetchUsersList, removeUser, resetUsersList } from '../../actions';
+import {
+  fetchCompanyList,
+  fetchUsersList,
+  removeUser,
+  resetUsersList,
+} from '../../actions';
 import { fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './UserList.module.css';
@@ -82,30 +88,31 @@ class UserList extends Component {
     this.handleMenuClose = this.handleMenuClose.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleSelect = this.handleSelect.bind(this);
     this.onUserDetail = this.onUserDetail.bind(this);
     this.onResetPassword = this.onResetPassword.bind(this);
     this.onRemoveUser = this.onRemoveUser.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    console.log(this.props.filtered_company_id);
     if (is_system_admin) {
-      this.props.fetchUsersList(this.props.filtered_company_id);
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.props.fetchUsersList(request[0].id);
+      }
     } else {
       this.props.fetchUsersList(company_id);
     }
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.props.fetchUsersList(this.props.filtered_company_id);
-      this.setState({ selectedRow: null });
-    }
-  }
-
   componentWillUnmount() {
     this.props.resetUsersList();
+  }
+
+  handleSelect(id) {
+    this.props.fetchUsersList(id);
+    this.setState({ selectedRow: null });
   }
 
   handleDeleteModalOpen() {
@@ -263,10 +270,18 @@ class UserList extends Component {
     ];
   }
 
-  render() {
+  renderLoader() {
+    return <Loader delay={1000} height='100%' tip='' />;
+  }
+
+  renderContent() {
     return (
-      <div className={styles.Container}>
-        <CompanyFilterDropdown fetching={this.props.is_fetching_users} />
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          fetching={this.props.is_fetching_users}
+          onSelect={this.handleSelect}
+        />
         <MaterialTable
           actions={this.renderActions()}
           columns={columns}
@@ -327,14 +342,26 @@ class UserList extends Component {
             Remove user
           </MenuItem>
         </Menu>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    return (
+      <div className={styles.Container}>
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
 }
 
-function mapStateToProps({ current_user, filtered_company_id, users }) {
+function mapStateToProps({ companies, current_user, users }) {
   return {
-    filtered_company_id,
+    companies,
+    current_user,
     is_fetching_users: users.is_fetching,
     users: users.data.filter(user => user.id !== current_user.data.id),
   };
@@ -342,6 +369,7 @@ function mapStateToProps({ current_user, filtered_company_id, users }) {
 
 export default withAdmin(
   connect(mapStateToProps, {
+    fetchCompanyList,
     fetchUsersList,
     removeUser,
     resetUsersList,

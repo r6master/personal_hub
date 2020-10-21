@@ -13,11 +13,13 @@ import {
 import { addDays, startOfWeek, endOfWeek } from 'date-fns';
 import { DatePicker, Result } from 'antd';
 import {
+  fetchCompanyList,
   fetchDailyProgress,
   fetchDailyReports,
   resetDailyProgress,
   resetDailyReports,
 } from '../../actions';
+import Loader from '../Loader';
 import CompanyFilter from '../CompanyFilterDropdown';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './AnalyticsSummary.module.css';
@@ -33,42 +35,33 @@ class AnalyticsSummary extends Component {
       thisWeekStartDate: startOfWeek(new Date()),
       thisWeekEndDate: endOfWeek(new Date()),
     };
+    this.handleSelect = this.handleSelect.bind(this);
     this.onChange = this.onChange.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    this.setState(
-      {
-        companyId:
-          is_system_admin && this.props.filtered_company_id
-            ? this.props.filtered_company_id
-            : company_id,
-      },
-      () => {
-        const data = {
-          company_id: this.state.companyId,
-          tw_start_date: this.state.thisWeekStartDate.toLocaleDateString(),
-          tw_end_date: this.state.thisWeekEndDate.toLocaleDateString(),
-          lw_start_date: startOfWeek(
-            addDays(this.state.thisWeekStartDate, -7)
-          ).toLocaleDateString(),
-          lw_end_date: endOfWeek(
-            addDays(this.state.thisWeekEndDate, -7)
-          ).toLocaleDateString(),
-        };
-        this.props.fetchDailyProgress(data);
-        this.props.fetchDailyReports(data);
+    if (is_system_admin) {
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.setState({ companyId: this.props.companies.data[0].id }, () => {
+          const data = {
+            company_id: this.state.companyId,
+            tw_start_date: this.state.thisWeekStartDate.toLocaleDateString(),
+            tw_end_date: this.state.thisWeekEndDate.toLocaleDateString(),
+            lw_start_date: startOfWeek(
+              addDays(this.state.thisWeekStartDate, -7)
+            ).toLocaleDateString(),
+            lw_end_date: endOfWeek(
+              addDays(this.state.thisWeekEndDate, -7)
+            ).toLocaleDateString(),
+          };
+          this.props.fetchDailyProgress(data);
+          this.props.fetchDailyReports(data);
+        });
       }
-    );
-  }
-
-  componentDidUpdate(prevProps) {
-    if (
-      prevProps.filtered_company_id &&
-      prevProps.filtered_company_id !== this.props.filtered_company_id
-    ) {
-      this.setState({ companyId: this.props.filtered_company_id }, () => {
+    } else {
+      this.setState({ companyId: company_id }, () => {
         const data = {
           company_id: this.state.companyId,
           tw_start_date: this.state.thisWeekStartDate.toLocaleDateString(),
@@ -89,6 +82,25 @@ class AnalyticsSummary extends Component {
   componentWillUnmount() {
     this.props.resetDailyProgress();
     this.props.resetDailyReports();
+  }
+
+  handleSelect(id) {
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    this.setState({ companyId: is_system_admin ? id : company_id }, () => {
+      const data = {
+        company_id: this.state.companyId,
+        tw_start_date: this.state.thisWeekStartDate.toLocaleDateString(),
+        tw_end_date: this.state.thisWeekEndDate.toLocaleDateString(),
+        lw_start_date: startOfWeek(
+          addDays(this.state.thisWeekStartDate, -7)
+        ).toLocaleDateString(),
+        lw_end_date: endOfWeek(
+          addDays(this.state.thisWeekEndDate, -7)
+        ).toLocaleDateString(),
+      };
+      this.props.fetchDailyProgress(data);
+      this.props.fetchDailyReports(data);
+    });
   }
 
   onChange(dateString) {
@@ -175,25 +187,27 @@ class AnalyticsSummary extends Component {
     );
   }
 
-  render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        'c7760268-3396-48d4-8229-f876e3b46da0'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to view the analytics summary'
-        />
-      );
-    }
-
+  renderResult() {
     return (
-      <div className={styles.Container}>
-        <CompanyFilter />
+      <Result
+        status='warning'
+        title='Access Denied'
+        subTitle='You do not have permission to view the analytics summary'
+      />
+    );
+  }
+
+  renderLoader() {
+    return <Loader delay={1000} height='100%' tip='' />;
+  }
+
+  renderContent() {
+    return (
+      <React.Fragment>
+        <CompanyFilter
+          companyList={this.props.companies.data}
+          onSelect={this.handleSelect}
+        />
         {this.renderLineCharts()}
         <div className={styles.CalendarContainer}>
           <span>
@@ -208,27 +222,48 @@ class AnalyticsSummary extends Component {
             onChange={(_date, dateString) => this.onChange(dateString)}
           />
         </div>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.permissions.includes(
+        'c7760268-3396-48d4-8229-f876e3b46da0'
+      )
+    ) {
+      return this.renderResult();
+    }
+
+    return (
+      <div className={styles.Container}>
+        {this.props.current_user.data.is_system_admin &&
+        !this.props.companies.data.length
+          ? this.renderLoader()
+          : this.renderContent()}
       </div>
     );
   }
 }
 
 function mapStateToProps({
+  companies,
   current_user,
   daily_progress,
   daily_reports,
-  filtered_company_id,
 }) {
   return {
+    companies,
     current_user,
     daily_progress,
     daily_reports,
-    filtered_company_id,
   };
 }
 
 export default withAdmin(
   connect(mapStateToProps, {
+    fetchCompanyList,
     fetchDailyProgress,
     fetchDailyReports,
     resetDailyProgress,

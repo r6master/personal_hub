@@ -1,12 +1,7 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { Form, Select } from 'antd';
-import {
-  fetchCompanyList,
-  filterCompanyFromList,
-  resetCompanyFilter,
-  resetCompanyList,
-} from '../../actions';
 import styles from './CompanyFilterDropdown.module.css';
 
 const { Option } = Select;
@@ -18,26 +13,14 @@ class CompanyFilterDropdown extends Component {
     this.onSelect = this.onSelect.bind(this);
   }
 
-  async componentDidMount() {
-    if (this.props.is_system_admin) {
-      await this.props.fetchCompanyList();
-      this.props.filterCompanyFromList(this.props.companies.data[0].id);
-    }
-  }
-
-  componentWillUnmount() {
-    if (this.props.is_system_admin) {
-      this.props.resetCompanyFilter(this.props.companies.data[0].id);
-      this.props.resetCompanyList();
-    }
-  }
-
   onFilterSelect(value, option) {
     return option.key.toLowerCase().includes(value);
   }
 
   onSelect(id) {
-    this.props.filterCompanyFromList(id);
+    if (this.props.onSelect) {
+      return this.props.onSelect(id);
+    }
   }
 
   renderDropdown() {
@@ -47,15 +30,15 @@ class CompanyFilterDropdown extends Component {
           showSearch
           showArrow
           className={styles.SelectInput}
+          defaultValue={this.props.companyList[0].name}
           disabled={this.props.fetching}
           filterOption={this.onFilterSelect}
           loading={this.props.fetching}
           notFoundContent={null}
           placeholder='Select a company'
           onSelect={this.onSelect}
-          value={this.props.filtered_company_id}
         >
-          {this.props.companies.data.map(({ id, name }) => (
+          {this.props.companyList.map(({ id, name }) => (
             <Option key={name} value={id}>
               {name}
             </Option>
@@ -70,17 +53,20 @@ class CompanyFilterDropdown extends Component {
   }
 }
 
-function mapStateToProps({ companies, current_user, filtered_company_id }) {
+function mapStateToProps({ current_user }) {
   return {
-    companies,
-    filtered_company_id,
     is_system_admin: current_user.data.is_system_admin,
   };
 }
 
-export default connect(mapStateToProps, {
-  fetchCompanyList,
-  filterCompanyFromList,
-  resetCompanyFilter,
-  resetCompanyList,
-})(CompanyFilterDropdown);
+CompanyFilterDropdown.defaultProps = {
+  companyList: [],
+  onSelect: () => console.error('Missing onSelect method'),
+};
+
+CompanyFilterDropdown.propTypes = {
+  companyList: PropTypes.array.isRequired,
+  onSelect: PropTypes.func.isRequired,
+};
+
+export default connect(mapStateToProps, null)(CompanyFilterDropdown);
