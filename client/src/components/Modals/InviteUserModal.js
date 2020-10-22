@@ -44,13 +44,14 @@ class AssignUserModal extends Component {
         formData,
         authorizeRequest()
       );
-      if (request.data.message.includes('Error')) {
+      if (request.data.status === 'error') {
         this.setState({ isSubmitting: false });
         return notification.warning({ message: request.data.message });
+      } else {
+        notification.success({
+          message: 'Invitation email has been sent successfully',
+        });
       }
-      notification.success({
-        message: 'Invitation email has been sent successfully',
-      });
     } catch (err) {
       notification.error({
         message: 'Invitation could not be sent due to an unexpected error',

@@ -1,13 +1,14 @@
 const jwt = require('jsonwebtoken');
-const sendmail = require('sendmail')();
+// const sendmail = require('sendmail')();
 const transporter = require('../utils/email_transporter');
 const query = require('../query');
 
 module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
     const { token } = req.query;
-    if (!token)
+    if (!token) {
       return res.status(200).send({ message: 'Error: No token was given' });
+    }
     try {
       jwt.verify(token, 'supersecretkey', async (err, decoded) => {
         if (err) {
@@ -26,36 +27,20 @@ module.exports = app => {
         const { email, first_name } = decoded;
         const is_verified = await query.check_if_verified_email(email);
 
-        if (is_verified.rows[0].is_email_auth)
+        if (is_verified.rows[0].is_email_auth) {
           return res.status(200).send(`
-          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
-            <div>
-              <img src='/intellian-logo.png' alt='logo' />
+            <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
+              <div>
+                <img src='/intellian-logo.png' alt='logo' />
+              </div>
+              <div>
+                <p>Your email has already been verified.</p>
+              </div>
             </div>
-            <div>
-              <p>Your email has already been verified.</p>
-            </div>
-          </div>
-      `);
+          `);
+        }
 
-        const company_data = await query.get_company_id_by_domain(
-          email.split('@')[1]
-        );
-
-        if (company_data.rowCount === 0)
-          return res.status(200).send(`
-          <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
-            <div>
-              <img src='/intellian-logo.png' alt='logo' />
-            </div>
-            <div>
-              <p>A company with your domain is not found</p>
-              <p>Please contact the system administrator</p>
-            </div>
-          </div>
-        `);
-
-        await query.verify_user_email(email, company_data.rows[0].company_id);
+        await query.verify_user_email(email);
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
@@ -97,7 +82,7 @@ module.exports = app => {
             <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
               <a href='http://localhost:5000/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
             </button>
-            <p>If you didn't ask for verification, please ignore this email.</p>
+            <p>If you didn't ask for verification, you can discard this email.</p>
             <p>Thank you,</p>
             <p>Your Intellian team</p>
           `,

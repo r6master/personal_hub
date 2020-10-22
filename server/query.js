@@ -1096,11 +1096,10 @@ const query = {
     pool.query('UPDATE role SET name = $2 WHERE id = $1', [id, name]),
   check_if_verified_email: email =>
     pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
-  verify_user_email: (email, company_id) =>
-    pool.query(
-      'UPDATE users SET is_email_auth = TRUE, company_id = $2 WHERE email = $1',
-      [email, company_id]
-    ),
+  verify_user_email: email =>
+    pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [
+      email,
+    ]),
   get_guide_group_by_group_id: group_id =>
     pool.query(
       `
