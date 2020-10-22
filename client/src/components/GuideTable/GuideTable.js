@@ -13,6 +13,13 @@ import {
 } from '../../actions';
 
 const styles = { table: { marginBottom: '1em', boxShadow: 'none' } };
+const columnStyle = {
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  minWidth: 100,
+  maxWidth: 100,
+};
 const columns = [
   {
     title: 'TITLE',
@@ -35,57 +42,37 @@ const columns = [
   {
     title: 'DESCRIPTION',
     field: 'description',
-    headerStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
+    headerStyle: columnStyle,
+    cellStyle: columnStyle,
     searchable: false,
   },
   {
     title: 'CREATOR',
     field: 'first_name',
-    headerStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
+    headerStyle: columnStyle,
+    cellStyle: columnStyle,
     searchable: false,
   },
   {
     title: 'TYPE',
     field: 'type',
-    headerStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+    headerStyle: columnStyle,
+    cellStyle: columnStyle,
+    searchable: false,
+  },
+  {
+    title: 'PRIVACY LEVEL',
+    field: 'privacy_level',
+    headerStyle: columnStyle,
+    cellStyle: columnStyle,
+    render: ({ privacy_level }) => {
+      if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
+        return <span>PUBLIC</span>;
+      } else if (privacy_level === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') {
+        return <span>COMPANY</span>;
+      } else {
+        return <span>GROUP</span>;
+      }
     },
     searchable: false,
   },

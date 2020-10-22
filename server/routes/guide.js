@@ -5,37 +5,17 @@ const create_attach = require('../utils/create_attach');
 
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
-    const { company_id, id, is_system_admin } = req.user;
+    const { id } = req.user;
     const { page, limit } = req.query;
     try {
-      if (is_system_admin) {
-        const total_count = await query.get_total_guides_count();
-        const guides = await query.get_all_guides_list(page, limit);
-        return res.status(200).send({
-          page,
-          limit,
-          results: guides.rows,
-          total_count: total_count.rows[0].total_count,
-        });
-      } else {
-        const total_count = await query.get_guide_count(company_id, id);
-        const guides_list = await query.get_guides_list(
-          company_id,
-          id,
-          page,
-          limit
-        );
-        const merged_guide = guides_list.rows.reduce((acc, curr) => {
-          const removed = acc.filter(({ id }) => id !== curr.id);
-          return [...removed, curr];
-        }, []);
-        return res.status(200).send({
-          page,
-          limit,
-          results: merged_guide,
-          total_count: total_count.rows[0].total_count,
-        });
-      }
+      const total_count = await query.get_guides_count(id);
+      const guides_list = await query.get_guides_list(id);
+      return res.status(200).send({
+        page,
+        limit,
+        results: guides_list.rows,
+        total_count: total_count.rows[0].total_count,
+      });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -333,25 +313,17 @@ module.exports = app => {
 
   app.get('/api/guide_search', AUTHENTICATE, async (req, res) => {
     try {
-      let guide;
-      let total_count;
       const { keyword } = req.query;
-      const { company_id, id, is_system_admin } = req.user;
+      const { id } = req.user;
       const search_keyword = `%${keyword.toLowerCase()}%`;
-      if (is_system_admin) {
-        total_count = await query.get_total_guides_search_count(search_keyword);
-        guide = await query.search_all_guides(search_keyword);
-      } else {
-        total_count = await query.get_guide_search_count(
-          company_id,
-          id,
-          search_keyword
-        );
-        guide = await query.search_guide(company_id, id, search_keyword);
-      }
+      const total_count = await query.get_guides_search_count(
+        id,
+        search_keyword
+      );
+      const guides_list = await query.search_guides_list(id, search_keyword);
       return res.status(200).send({
         page: 0,
-        results: guide.rows,
+        results: guides_list.rows,
         total_count: total_count.rows[0].total_count,
       });
     } catch (err) {

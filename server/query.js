@@ -585,57 +585,18 @@ const query = {
   `,
       [id]
     ),
-  get_all_guides_list: (page, limit) =>
-    pool.query(`
-    SELECT 
-      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
-      GH.version, GH.time_updated, GD.thumbnail_url
-    FROM guide AS GD
-    JOIN users AS US
-      ON GD.creator_id = US.id
-    LEFT OUTER JOIN guide_history AS GH	
-      ON GD.id = GH.guide_id
-    LEFT OUTER JOIN guide_history AS GH2
-      ON GD.id = GH2.guide_id
-      AND GH.time_updated < GH2.time_updated
-      AND GH2.id IS NULL
-    ORDER BY GD.id
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
-  `),
-  get_guides_list: (company_id, id, page, limit) =>
+  get_guides_count: user_id =>
+    pool.query(
+      'SELECT count(*) AS total_count FROM get_accessible_guide_list($1)',
+      [user_id]
+    ),
+  get_guides_list: (user_id, page, limit) =>
     pool.query(
       `
-    SELECT 
-      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
-      GH.version, GH.time_updated, GD.thumbnail_url
-    FROM guide AS GD
-    JOIN users AS US
-      ON GD.creator_id = US.id
-    LEFT OUTER JOIN guide_history AS GH	
-      ON GD.id = GH.guide_id
-    LEFT OUTER JOIN guide_history AS GH2
-      ON GD.id = GH2.guide_id
-      AND GH.time_updated < GH2.time_updated
-    WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
-      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
-        GD.id IN (
-          SELECT
-            distinct(guide_id)
-          FROM guide_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
-            )
-          )
-        )
-      )
-      AND GH2.id IS NULL
-    ORDER BY GD.id
+    SELECT * FROM get_accessible_guide_list($1)
     ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `,
-      [company_id, id]
+      [user_id]
     ),
   get_ar_guide_uuid: guide_id =>
     pool.query(
@@ -1270,34 +1231,6 @@ const query = {
   `,
       [company_id]
     ),
-  get_total_guides_count: () =>
-    pool.query('SELECT count(*) as total_count FROM guide'),
-  get_guide_count: (company_id, id) =>
-    pool.query(
-      `
-    SELECT  count(*) as total_count FROM guide AS GD
-    JOIN users AS US ON GD.creator_id = US.id
-    LEFT OUTER JOIN guide_history AS GH	 ON GD.id = GH.guide_id
-    LEFT OUTER JOIN guide_history AS GH2 ON GD.id = GH2.guide_id AND GH.time_updated < GH2.time_updated
-    WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
-      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
-        GD.id IN (
-          SELECT
-            distinct(guide_id)
-          FROM guide_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
-            )
-          )
-        )
-      )
-      AND GH2.id IS NULL
-  `,
-      [company_id, id]
-    ),
   get_total_resources_count: type =>
     pool.query(
       `
@@ -1406,87 +1339,15 @@ const query = {
   `,
       [company_id, id, type, title]
     ),
-  get_total_guides_search_count: title =>
+  get_guides_search_count: (user_id, title) =>
     pool.query(
-      'SELECT count(*) as total_count FROM guide AS GD WHERE LOWER(GD.title) LIKE $1',
-      [title]
+      'SELECT count(*) FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2',
+      [user_id, title]
     ),
-  search_all_guides: title =>
+  search_guides_list: (user_id, title) =>
     pool.query(
-      `
-    SELECT 
-      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
-      GH.version, GH.time_updated, GD.thumbnail_url
-    FROM guide AS GD
-    JOIN users AS US
-      ON GD.creator_id = US.id
-    LEFT OUTER JOIN guide_history AS GH	
-      ON GD.id = GH.guide_id
-    LEFT OUTER JOIN guide_history AS GH2
-      ON GD.id = GH2.guide_id
-      AND GH.time_updated < GH2.time_updated
-      AND GH2.id IS NULL
-      WHERE LOWER(GD.title) LIKE $1
-    ORDER BY GD.id                
-  `,
-      [title]
-    ),
-  get_guide_search_count: (company_id, id, title) =>
-    pool.query(
-      `
-    SELECT count(*) AS total_count FROM guide AS GD
-    WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
-      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
-        GD.id IN (
-          SELECT
-            distinct(guide_id)
-          FROM guide_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
-            )
-          )
-        )
-      )
-      AND LOWER(GD.title) LIKE $3
-  `,
-      [company_id, id, title]
-    ),
-  search_guide: (company_id, id, title) =>
-    pool.query(
-      `
-    SELECT 
-      GD.id, GD.type, GD.title, GD.description, US.first_name, US.last_name, GD.time_created,
-      GH.version, GH.time_updated, GD.thumbnail_url
-    FROM guide AS GD
-    JOIN users AS US
-      ON GD.creator_id = US.id
-    LEFT OUTER JOIN guide_history AS GH	
-      ON GD.id = GH.guide_id
-    LEFT OUTER JOIN guide_history AS GH2
-      ON GD.id = GH2.guide_id
-      AND GH.time_updated < GH2.time_updated
-      WHERE (GD.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (GD.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND GD.company_id = $1)
-      OR (GD.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
-        GD.id IN (
-          SELECT
-            distinct(guide_id)
-          FROM guide_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
-            )
-          )
-        )
-      )
-      AND GH2.id IS NULL AND LOWER(GD.title) LIKE $3
-    ORDER BY GD.id
-  `,
-      [company_id, id, title]
+      'SELECT * FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2',
+      [user_id, title]
     ),
   accept_company_invitation: (company_id, email) =>
     pool.query('UPDATE users SET company_id = $1 WHERE email = $2', [

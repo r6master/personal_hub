@@ -80,6 +80,16 @@ class GuideDetailCard extends Component {
     return <p>Select a row for detail</p>;
   }
 
+  getPrivacyLevel(privacy_level) {
+    if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
+      return <span>PUBLIC</span>;
+    } else if (privacy_level === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') {
+      return <span>COMPANY</span>;
+    } else {
+      return <span>GROUP</span>;
+    }
+  }
+
   renderGuideDetail(data) {
     return (
       <React.Fragment>
@@ -87,6 +97,9 @@ class GuideDetailCard extends Component {
         <Typography>Description: {data.description || 'N/A'}</Typography>
         <Typography>Steps: {data.step_count || 0}</Typography>
         <Typography>Type: {data.type}</Typography>
+        <Typography>
+          Privacy Level: {this.getPrivacyLevel(data.privacy_level)}
+        </Typography>
         <Typography>
           Creator: {data.first_name} {data.last_name}
         </Typography>
