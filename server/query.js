@@ -585,17 +585,21 @@ const query = {
   `,
       [id]
     ),
-  get_guides_count: user_id =>
-    pool.query(
-      'SELECT count(*) AS total_count FROM get_accessible_guide_list($1)',
-      [user_id]
-    ),
-  get_guides_list: (user_id, page, limit) =>
+  get_guides_count: (user_id, type) =>
     pool.query(
       `
-    SELECT * FROM get_accessible_guide_list($1)
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
-  `,
+      SELECT count(*) AS total_count FROM get_accessible_guide_list($1) 
+      ${type === 'null' ? '' : `WHERE type = '${type}'`}
+      `,
+      [user_id]
+    ),
+  get_guides_list: (user_id, type, page, limit) =>
+    pool.query(
+      `
+      SELECT * FROM get_accessible_guide_list($1)
+      ${type === 'null' ? '' : `WHERE type = '${type}'`}
+      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+      `,
       [user_id]
     ),
   get_ar_guide_uuid: guide_id =>
@@ -1339,14 +1343,19 @@ const query = {
   `,
       [company_id, id, type, title]
     ),
-  get_guides_search_count: (user_id, title) =>
+  get_guides_search_count: (user_id, title, type) =>
     pool.query(
-      'SELECT count(*) FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2',
+      `
+      SELECT count(*) AS total_count FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2
+      ${type === 'null' ? '' : `AND type = '${type}'`}
+      `,
       [user_id, title]
     ),
-  search_guides_list: (user_id, title) =>
+  search_guides_list: (user_id, title, type) =>
     pool.query(
-      'SELECT * FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2',
+      `SELECT * FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2
+      ${type === 'null' ? '' : `AND type = '${type}'`}
+      `,
       [user_id, title]
     ),
   accept_company_invitation: (company_id, email) =>

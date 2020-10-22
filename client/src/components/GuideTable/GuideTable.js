@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
-import { Empty } from 'antd';
+import { Empty, Select } from 'antd';
 import Loader from '../Loader';
 import {
   fetchGuideData,
@@ -11,8 +11,13 @@ import {
   resetGuideList,
   searchGuide,
 } from '../../actions';
+import styles from './GuideTable.module.css';
 
-const styles = { table: { marginBottom: '1em', boxShadow: 'none' } };
+const { Option } = Select;
+const tableStyle = {
+  marginBottom: '1em',
+  boxShadow: 'none',
+};
 const columnStyle = {
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -84,11 +89,12 @@ const components = {
 class GuideTable extends Component {
   constructor(props) {
     super(props);
-    this.state = { selectedRow: null };
+    this.state = { selectedRow: null, selectedGuideType: null };
     this.onRowSelect = this.onRowSelect.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.handleSelect = this.handleSelect.bind(this);
     this.tableRef = React.createRef();
   }
 
@@ -140,11 +146,15 @@ class GuideTable extends Component {
   async handleTableDataFetch(query) {
     let request;
     if (query.search) {
-      request = await this.props.searchGuide(query.search);
+      request = await this.props.searchGuide({
+        keyword: query.search,
+        type: this.state.selectedGuideType,
+      });
     } else {
       request = await this.props.fetchGuideList({
         page: query.page,
         limit: query.pageSize,
+        type: this.state.selectedGuideType,
       });
     }
     this.props.resetGuideData();
@@ -155,6 +165,11 @@ class GuideTable extends Component {
       limit: parseInt(request.payload.limit),
       totalCount: parseInt(request.payload.total_count),
     };
+  }
+
+  handleSelect(type) {
+    this.setState({ selectedGuideType: type });
+    this.tableRef.current.onQueryChange();
   }
 
   getTableOptions() {
@@ -177,24 +192,37 @@ class GuideTable extends Component {
 
   render() {
     return (
-      <MaterialTable
-        columns={columns}
-        components={components}
-        data={this.handleTableDataFetch}
-        isLoading={this.props.is_fetching}
-        localization={{
-          body: {
-            emptyDataSourceMessage: !this.props.is_fetching &&
-              this.props.length === 0 && (
-                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-              ),
-          },
-        }}
-        options={this.getTableOptions()}
-        onRowClick={this.handleRowClick}
-        style={styles.table}
-        tableRef={this.tableRef}
-      />
+      <React.Fragment>
+        <Select
+          showArrow
+          className={styles.SelectInput}
+          defaultValue='ALL'
+          onSelect={this.handleSelect}
+        >
+          <Option value={null}>ALL</Option>
+          <Option value='AR'>AR</Option>
+          <Option value='PROCEDURE'>PROCEDURE</Option>
+          <Option value='CHECKLIST'>CHECKLIST</Option>
+        </Select>
+        <MaterialTable
+          columns={columns}
+          components={components}
+          data={this.handleTableDataFetch}
+          isLoading={this.props.is_fetching}
+          localization={{
+            body: {
+              emptyDataSourceMessage: !this.props.is_fetching &&
+                this.props.length === 0 && (
+                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ),
+            },
+          }}
+          options={this.getTableOptions()}
+          onRowClick={this.handleRowClick}
+          style={tableStyle}
+          tableRef={this.tableRef}
+        />
+      </React.Fragment>
     );
   }
 }

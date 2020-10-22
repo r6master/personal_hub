@@ -6,10 +6,10 @@ const create_attach = require('../utils/create_attach');
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
-    const { page, limit } = req.query;
+    const { type, page, limit } = req.query;
     try {
-      const total_count = await query.get_guides_count(id);
-      const guides_list = await query.get_guides_list(id);
+      const total_count = await query.get_guides_count(id, type);
+      const guides_list = await query.get_guides_list(id, type);
       return res.status(200).send({
         page,
         limit,
@@ -313,14 +313,19 @@ module.exports = app => {
 
   app.get('/api/guide_search', AUTHENTICATE, async (req, res) => {
     try {
-      const { keyword } = req.query;
+      const { type, keyword } = req.query;
       const { id } = req.user;
       const search_keyword = `%${keyword.toLowerCase()}%`;
       const total_count = await query.get_guides_search_count(
         id,
-        search_keyword
+        search_keyword,
+        type
       );
-      const guides_list = await query.search_guides_list(id, search_keyword);
+      const guides_list = await query.search_guides_list(
+        id,
+        search_keyword,
+        type
+      );
       return res.status(200).send({
         page: 0,
         results: guides_list.rows,

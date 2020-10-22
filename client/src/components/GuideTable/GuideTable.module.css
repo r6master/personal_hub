@@ -1,0 +1,7 @@
+.SelectInput {
+  width: 10rem;
+  position: absolute;
+  z-index: 1;
+  right: 2rem;
+  top: 1rem;
+}

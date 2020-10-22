@@ -299,11 +299,11 @@ export const fetchModules = () => async dispatch => {
   }
 };
 
-export const fetchGuideList = ({ page, limit }) => async dispatch => {
+export const fetchGuideList = ({ type, page, limit }) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/guides?page=${page}&limit=${limit}`,
+      `/api/guides?type=${type}&page=${page}&limit=${limit}`,
       authorizeRequest()
     );
     return dispatch({
@@ -319,11 +319,11 @@ export const resetGuideList = () => ({
   type: types.RESET_GUIDE_LIST,
 });
 
-export const searchGuide = keyword => async dispatch => {
+export const searchGuide = ({ keyword, type }) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/guide_search?keyword=${keyword}`,
+      `/api/guide_search?type=${type}&keyword=${keyword}`,
       authorizeRequest()
     );
     return dispatch({
