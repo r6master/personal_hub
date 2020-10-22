@@ -11,7 +11,7 @@ class AssignUserModal extends Component {
     super(props);
     this.state = {
       isSubmitting: false,
-      email: ''
+      email: '',
     };
     this.handleInviteUser = this.handleInviteUser.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
@@ -27,22 +27,34 @@ class AssignUserModal extends Component {
 
     if (!isValidEmail) {
       this.setState({ isSubmitting: false });
-      return notification.warning({ message: 'Please enter a valid email address' });
+      return notification.warning({
+        message: 'Please enter a valid email address',
+      });
     }
 
     try {
       const formData = {
         email: this.state.email,
-        company_id: this.props.current_user.data.is_system_admin ? this.props.filtered_company_id : this.props.current_user.data.company_id
+        company_id: this.props.current_user.data.is_system_admin
+          ? this.props.selectedCompanyId
+          : this.props.current_user.data.company_id,
       };
-      const request = await axios.post('/api/company_invitation', formData, authorizeRequest());
+      const request = await axios.post(
+        '/api/company_invitation',
+        formData,
+        authorizeRequest()
+      );
       if (request.data.message.includes('Error')) {
         this.setState({ isSubmitting: false });
         return notification.warning({ message: request.data.message });
       }
-      notification.success({ message: 'Invitation email has been sent successfully' });
+      notification.success({
+        message: 'Invitation email has been sent successfully',
+      });
     } catch (err) {
-      notification.error({ message: 'Invitation could not be sent due to an unexpected error' });
+      notification.error({
+        message: 'Invitation could not be sent due to an unexpected error',
+      });
     }
     this.setState({ isSubmitting: false, email: '' });
     this.props.onCancel();
@@ -89,8 +101,8 @@ class AssignUserModal extends Component {
 function mapStateToProps({ current_user, filtered_company_id }) {
   return {
     current_user,
-    filtered_company_id
-  }
+    filtered_company_id,
+  };
 }
 
 export default connect(mapStateToProps, { addUserToGroup })(AssignUserModal);

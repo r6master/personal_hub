@@ -68,6 +68,7 @@ class UserList extends Component {
       isDeleting: false,
       isSending: false,
       isSubmitting: false,
+      selectedCompanyId: null,
       selectedUserData: {},
       selectedRow: null,
     };
@@ -112,7 +113,7 @@ class UserList extends Component {
 
   handleSelect(id) {
     this.props.fetchUsersList(id);
-    this.setState({ selectedRow: null });
+    this.setState({ selectedRow: null, selectedCompanyId: id });
   }
 
   handleDeleteModalOpen() {
@@ -327,8 +328,9 @@ class UserList extends Component {
           <h1>{this.state.selectedUserData.name}</h1>
         </Modal>
         <InviteUserModal
-          visible={this.state.isAddModalVisible}
           onCancel={this.handleAddModalCancel}
+          selectedCompanyId={this.state.selectedCompanyId}
+          visible={this.state.isAddModalVisible}
         />
         <Menu
           keepMounted

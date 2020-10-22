@@ -335,19 +335,19 @@ module.exports = app => {
     try {
       let guide;
       let total_count;
-      const { search } = req.query;
+      const { keyword } = req.query;
       const { company_id, id, is_system_admin } = req.user;
-      const search_query = `%${search.toLowerCase()}%`;
+      const search_keyword = `%${keyword.toLowerCase()}%`;
       if (is_system_admin) {
-        total_count = await query.get_total_guides_search_count(search_query);
-        guide = await query.search_all_guides(search_query);
+        total_count = await query.get_total_guides_search_count(search_keyword);
+        guide = await query.search_all_guides(search_keyword);
       } else {
         total_count = await query.get_guide_search_count(
           company_id,
           id,
-          search_query
+          search_keyword
         );
-        guide = await query.search_guide(company_id, id, search_query);
+        guide = await query.search_guide(company_id, id, search_keyword);
       }
       return res.status(200).send({
         page: 0,

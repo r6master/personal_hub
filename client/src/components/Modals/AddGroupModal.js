@@ -27,13 +27,13 @@ class AddGroupModal extends Component {
           <Form>
             <Form.Item>
               {getFieldDecorator('item_name', {
-                rules: [{ required: true, message: 'Level name is required' }]
+                rules: [{ required: true, message: 'Item name is required' }],
               })(
                 <Input
                   autoFocus
                   autoComplete='off'
                   className={styles.GroupInput}
-                  placeholder='Enter a level name'
+                  placeholder='Enter an item name'
                 />
               )}
             </Form.Item>

@@ -319,11 +319,11 @@ export const resetGuideList = () => ({
   type: types.RESET_GUIDE_LIST,
 });
 
-export const searchGuide = search => async dispatch => {
+export const searchGuide = keyword => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/guide_search?search=${search}`,
+      `/api/guide_search?keyword=${keyword}`,
       authorizeRequest()
     );
     return dispatch({
