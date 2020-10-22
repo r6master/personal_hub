@@ -16,13 +16,13 @@ const query = {
     ),
   get_company_id_by_domain: domain =>
     pool.query(
-      'SELECT company_id FROM company_domain WHERE domain = $1 LIMIT 1',
+      'SELECT company_id FROM company_domain WHERE UPPER(domain) = UPPER($1) LIMIT 1',
       [domain]
     ),
-  create_user: (email, password, first_name, last_name) =>
+  create_user: (email, password, first_name, last_name, company_id) =>
     pool.query(
-      'INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *',
-      [email, password, first_name, last_name]
+      'INSERT INTO users (email, password, first_name, last_name, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [email, password, first_name, last_name, company_id]
     ),
   delete_user: id => pool.query('DELETE FROM users WHERE id = $1', [id]),
   update_user_info: (id, first_name, last_name, title, telephone) =>

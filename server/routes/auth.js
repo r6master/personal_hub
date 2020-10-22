@@ -62,12 +62,27 @@ module.exports = app => {
             return next(err);
           }
 
-          const new_user = await query.create_user(
-            email,
-            hash,
-            first_name,
-            last_name
-          );
+          let new_user;
+          const domain = email.split('@')[1];
+          const company_id = await query.get_company_id_by_domain(domain);
+
+          if (company_id.rowCount === 0) {
+            new_user = await query.create_user(
+              email,
+              hash,
+              first_name,
+              last_name
+            );
+          } else {
+            new_user = await query.create_user(
+              email,
+              hash,
+              first_name,
+              last_name,
+              company_id.rows[0].company_id
+            );
+          }
+
           const { id } = new_user.rows[0];
 
           // Issue token after signup

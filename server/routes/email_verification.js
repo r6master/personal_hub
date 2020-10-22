@@ -6,7 +6,8 @@ const query = require('../query');
 module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
     const { token } = req.query;
-    if (!token) return res.status(200).send({ message: 'Error: No token was given' });
+    if (!token)
+      return res.status(200).send({ message: 'Error: No token was given' });
     try {
       jwt.verify(token, 'supersecretkey', async (err, decoded) => {
         if (err) {
@@ -19,13 +20,14 @@ module.exports = app => {
                 <p>The link has expired.</p>
               </div>
             </div>
-          `)
+          `);
         }
 
         const { email, first_name } = decoded;
         const is_verified = await query.check_if_verified_email(email);
 
-        if (is_verified.rows[0].is_email_auth) return res.status(200).send(`
+        if (is_verified.rows[0].is_email_auth)
+          return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
               <img src='/intellian-logo.png' alt='logo' />
@@ -36,9 +38,12 @@ module.exports = app => {
           </div>
       `);
 
-        const company_data = await query.get_company_id_by_domain(email.split('@')[1]);
+        const company_data = await query.get_company_id_by_domain(
+          email.split('@')[1]
+        );
 
-        if (company_data.rowCount === 0) return res.status(200).send(`
+        if (company_data.rowCount === 0)
+          return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
               <img src='/intellian-logo.png' alt='logo' />
@@ -74,14 +79,18 @@ module.exports = app => {
   app.post('/api/request_verification', async (req, res) => {
     const { email, first_name } = req.body;
 
-    jwt.sign({ email, first_name }, 'supersecretkey', { expiresIn: '1h' }, async (err, token) => {
-      if (err) return res.status(400).send(err);
-      try {
-        const mail_options = {
-          from: 'noreply@zinnotech.com',
-          to: email,
-          subject: 'Please verify your email for Intellian',
-          html: `
+    jwt.sign(
+      { email, first_name },
+      'supersecretkey',
+      { expiresIn: '1h' },
+      async (err, token) => {
+        if (err) return res.status(400).send(err);
+        try {
+          const mail_options = {
+            from: 'noreply@zinnotech.com',
+            to: email,
+            subject: 'Please verify your email for Intellian',
+            html: `
             <p>Hello, ${first_name}</p>
             <p>We've received a request to verify your email account.</p>
             <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
@@ -91,13 +100,16 @@ module.exports = app => {
             <p>If you didn't ask for verification, please ignore this email.</p>
             <p>Thank you,</p>
             <p>Your Intellian team</p>
-          `
-        };
-        await transporter.sendMail(mail_options);
-        return res.status(200).send({ message: 'Verification email successfully sent' });
-      } catch (err) {
-        return res.status(400).send(err);
+          `,
+          };
+          await transporter.sendMail(mail_options);
+          return res
+            .status(200)
+            .send({ message: 'Verification email successfully sent' });
+        } catch (err) {
+          return res.status(400).send(err);
+        }
       }
-    });
+    );
   });
 };
