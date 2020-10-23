@@ -49,6 +49,7 @@ const columns = [
     title: 'PRIVACY LEVEL',
     field: 'privacy_level',
     headerStyle: { ...columnStyle, minWidth: 150, maxWidth: 150 },
+    searchable: false,
     render: ({ privacy_level }) => {
       if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
         return <span>PUBLIC</span>;
@@ -58,7 +59,6 @@ const columns = [
         return <span>GROUP</span>;
       }
     },
-    searchable: false,
   },
   {
     title: 'TYPE',
