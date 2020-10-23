@@ -29,26 +29,13 @@ const columns = [
   {
     title: 'TITLE',
     field: 'title',
-    headerStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 450,
-      maxWidth: 450,
-    },
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 450,
-      maxWidth: 450,
-    },
+    headerStyle: { ...columnStyle, minWidth: 450, maxWidth: 450 },
+    cellStyle: { ...columnStyle, minWidth: 450, maxWidth: 450 },
   },
   {
     title: 'DESCRIPTION',
     field: 'description',
-    headerStyle: columnStyle,
-    cellStyle: columnStyle,
+    cellStyle: { ...columnStyle, minWidth: 150, maxWidth: 150 },
     searchable: false,
   },
   {
@@ -62,14 +49,12 @@ const columns = [
     title: 'TYPE',
     field: 'type',
     headerStyle: columnStyle,
-    cellStyle: columnStyle,
     searchable: false,
   },
   {
     title: 'PRIVACY LEVEL',
     field: 'privacy_level',
-    headerStyle: columnStyle,
-    cellStyle: columnStyle,
+    headerStyle: { ...columnStyle, minWidth: 150, maxWidth: 150 },
     render: ({ privacy_level }) => {
       if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
         return <span>PUBLIC</span>;
