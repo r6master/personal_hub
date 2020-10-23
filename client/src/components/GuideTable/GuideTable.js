@@ -46,12 +46,6 @@ const columns = [
     searchable: false,
   },
   {
-    title: 'TYPE',
-    field: 'type',
-    headerStyle: columnStyle,
-    searchable: false,
-  },
-  {
     title: 'PRIVACY LEVEL',
     field: 'privacy_level',
     headerStyle: { ...columnStyle, minWidth: 150, maxWidth: 150 },
@@ -64,6 +58,12 @@ const columns = [
         return <span>GROUP</span>;
       }
     },
+    searchable: false,
+  },
+  {
+    title: 'TYPE',
+    field: 'type',
+    headerStyle: columnStyle,
     searchable: false,
   },
 ];
