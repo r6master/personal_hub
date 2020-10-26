@@ -43,19 +43,19 @@ class CompanyDetailCard extends Component {
       isModifying: false,
       isSubmitting: false,
     };
-    this.onSubmit = this.onSubmit.bind(this);
-    this.onDeleteModalOk = this.onDeleteModalOk.bind(this);
-    this.onDeleteModalCancel = this.onDeleteModalCancel.bind(this);
-    this.onDeleteModalOpen = this.onDeleteModalOpen.bind(this);
-    this.onImageUpload = this.onImageUpload.bind(this);
-    this.onEdit = this.onEdit.bind(this);
-    this.onEditCancel = this.onEditCancel.bind(this);
-    this.onMouseEnter = this.onMouseEnter.bind(this);
-    this.onMouseLeave = this.onMouseLeave.bind(this);
-    this.onConfirm = this.onConfirm.bind(this);
-    this.onLogoModalOpen = this.onLogoModalOpen.bind(this);
-    this.onLogoModalClose = this.onLogoModalClose.bind(this);
-    this.onLogoModalOk = this.onLogoModalOk.bind(this);
+    this.handleSubmit = this.handleSubmit.bind(this);
+    this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
+    this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
+    this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
+    this.handleImageUpload = this.handleImageUpload.bind(this);
+    this.handleEdit = this.handleEdit.bind(this);
+    this.handleEditCancel = this.handleEditCancel.bind(this);
+    this.handleMouseEnter = this.handleMouseEnter.bind(this);
+    this.handleMouseLeave = this.handleMouseLeave.bind(this);
+    this.handleRemoveLogoConfirm = this.handleRemoveLogoConfirm.bind(this);
+    this.handleLogoModalOpen = this.handleLogoModalOpen.bind(this);
+    this.handleLogoModalClose = this.handleLogoModalClose.bind(this);
+    this.handleLogoModalOk = this.handleLogoModalOk.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -69,7 +69,7 @@ class CompanyDetailCard extends Component {
     this.props.resetCompanyData();
   }
 
-  async onImageUpload(blob) {
+  async handleImageUpload(blob) {
     const { id, logo_url } = this.props.company.data;
     try {
       const request = await axios.put(
@@ -88,7 +88,7 @@ class CompanyDetailCard extends Component {
     this.setState({ isModifying: false });
   }
 
-  onSubmit(e) {
+  handleSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
@@ -115,36 +115,36 @@ class CompanyDetailCard extends Component {
     });
   }
 
-  onDeleteModalOk() {
+  handleDeleteModalOk() {
     this.setState({ isDeleteModalVisible: false });
   }
 
-  onDeleteModalCancel() {
+  handleDeleteModalCancel() {
     this.setState({ isDeleteModalVisible: false });
   }
 
-  onEdit() {
+  handleEdit() {
     this.setState({ isModifying: true });
   }
 
-  onEditCancel() {
+  handleEditCancel() {
     this.setState({ isModifying: false });
     this.props.form.resetFields();
   }
 
-  onDeleteModalOpen() {
+  handleDeleteModalOpen() {
     this.setState({ isDeleteModalVisible: true });
   }
 
-  onMouseEnter() {
+  handleMouseEnter() {
     this.setState({ isHovering: true });
   }
 
-  onMouseLeave() {
+  handleMouseLeave() {
     this.setState({ isHovering: false });
   }
 
-  async onConfirm() {
+  async handleRemoveLogoConfirm() {
     const { data } = this.props.company;
     try {
       await axios.delete('/api/company_logo', {
@@ -161,17 +161,17 @@ class CompanyDetailCard extends Component {
     this.setState({ isModifying: false });
   }
 
-  onLogoModalOpen() {
+  handleLogoModalOpen() {
     this.setState({ isAvatarEditorModalVisible: true });
   }
 
-  onLogoModalClose() {
+  handleLogoModalClose() {
     this.setState({ isAvatarEditorModalVisible: false });
   }
 
-  onLogoModalOk(blob) {
-    this.onImageUpload(blob);
-    this.onLogoModalClose();
+  handleLogoModalOk(blob) {
+    this.handleImageUpload(blob);
+    this.handleLogoModalClose();
   }
 
   renderLoading() {
@@ -186,13 +186,13 @@ class CompanyDetailCard extends Component {
     const { data } = this.props.company;
     const { getFieldDecorator } = this.props.form;
     return (
-      <Form onSubmit={this.onSubmit}>
+      <Form onSubmit={this.handleSubmit}>
         <div className={styles.LogoContainer}>
           <Avatar
             className={styles.CompanyLogo}
             icon='picture'
-            onMouseEnter={this.onMouseEnter}
-            onMouseLeave={this.onMouseLeave}
+            onMouseEnter={this.handleMouseEnter}
+            onMouseLeave={this.handleMouseLeave}
             size={180}
             src={`/${data.logo_url}`}
           />
@@ -201,8 +201,8 @@ class CompanyDetailCard extends Component {
               className={`${
                 this.state.isHovering ? styles.Dimmer : styles.Hidden
               }`}
-              onMouseEnter={this.onMouseEnter}
-              onMouseLeave={this.onMouseLeave}
+              onMouseEnter={this.handleMouseEnter}
+              onMouseLeave={this.handleMouseLeave}
             >
               <div className={styles.UploadBtnContainer}>
                 <Button
@@ -210,12 +210,12 @@ class CompanyDetailCard extends Component {
                   icon='camera'
                   shape='circle'
                   type='primary'
-                  onClick={this.onLogoModalOpen}
+                  onClick={this.handleLogoModalOpen}
                 />
                 <Popconfirm
                   placement='top'
                   title={`Are you sure you want to remove your company's logo?`}
-                  onConfirm={this.onConfirm}
+                  onConfirm={this.handleRemoveLogoConfirm}
                   okText='Yes'
                   cancelText='No'
                 >
@@ -277,7 +277,7 @@ class CompanyDetailCard extends Component {
             icon='save'
             loading={this.state.isSubmitting}
             type='primary'
-            onClick={this.onSubmit}
+            onClick={this.handleSubmit}
           >
             Save
           </Button>
@@ -287,7 +287,7 @@ class CompanyDetailCard extends Component {
             className={styles.Button}
             icon='edit'
             type='primary'
-            onClick={this.onEdit}
+            onClick={this.handleEdit}
           >
             Edit
           </Button>
@@ -302,7 +302,7 @@ class CompanyDetailCard extends Component {
                 block
                 className={styles.Button}
                 icon='close'
-                onClick={this.onEditCancel}
+                onClick={this.handleEditCancel}
               >
                 Cancel
               </Button>
@@ -312,7 +312,7 @@ class CompanyDetailCard extends Component {
                 className={styles.Button}
                 icon='delete'
                 type='danger'
-                onClick={this.onDeleteModalOpen}
+                onClick={this.handleDeleteModalOpen}
               >
                 Delete
               </Button>
@@ -334,13 +334,13 @@ class CompanyDetailCard extends Component {
           {!is_fetching && data.id && this.renderBtns()}
         </Card>
         <AvatarEditorModal
-          onCancel={this.onLogoModalClose}
-          onOk={this.onLogoModalOk}
+          onCancel={this.handleLogoModalClose}
+          onOk={this.handleLogoModalOk}
           visible={this.state.isAvatarEditorModalVisible}
         />
         <DeleteCompanyModal
-          onCancel={this.onDeleteModalCancel}
-          onOk={this.onDeleteModalOk}
+          onCancel={this.handleDeleteModalCancel}
+          onOk={this.handleDeleteModalOk}
           visible={this.state.isDeleteModalVisible}
         />
       </React.Fragment>
