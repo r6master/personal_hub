@@ -36,7 +36,6 @@ class CompanyDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      attach: [],
       isAvatarEditorModalVisible: false,
       isDeleteModalVisible: false,
       isHovering: false,
@@ -59,10 +58,9 @@ class CompanyDetailCard extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.company.data.id !== this.props.company.data.id)
-      this.setState({ attach: [], isModifying: false });
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id)
-      this.props.resetCompanyData();
+    if (prevProps.company.data.id !== this.props.company.data.id) {
+      this.setState({ isModifying: false });
+    }
   }
 
   componentWillUnmount() {
