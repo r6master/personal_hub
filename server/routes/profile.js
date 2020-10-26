@@ -8,25 +8,37 @@ const create_file = require('../utils/create_file');
 module.exports = app => {
   app.put('/api/profile', AUTHENTICATE, async (req, res) => {
     try {
-      const { id, first_name, last_name, title, telephone } = req.body;
-      await query.update_user_info(id, first_name, last_name, title, telephone);
-      return res
-        .status(201)
-        .send({ message: 'User information has been updated' });
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
+      let new_profile_url;
+      const {
+        blob,
+        profile_url,
+        id,
+        is_avatar_changed,
+        first_name,
+        last_name,
+        title,
+        telephone,
+      } = req.body;
 
-  app.put('/api/profile_pic', AUTHENTICATE, async (req, res) => {
-    try {
-      const { id, blob, profile_url } = req.body;
+      // create new file if profile picture is updated
+      if (is_avatar_changed && blob) {
+        const new_file = create_file(blob);
+        const { file_name, folder, uuid } = new_file;
+        new_profile_url = `${folder}/${uuid}/${file_name}`;
+      }
 
-      const new_file = create_file(blob);
-      const { file_name, folder, uuid } = new_file;
-      const new_profile_url = `${folder}/${uuid}/${file_name}`;
+      // set profile_url to null if profile picture is deleted
+      if (is_avatar_changed && !blob) {
+        new_profile_url = null;
+      }
 
-      if (profile_url) {
+      // do nothing if no change
+      if (!is_avatar_changed && !blob) {
+        new_profile_url = profile_url;
+      }
+
+      // delete original profile picture image if logo is changed
+      if (is_avatar_changed && profile_url) {
         const folder = `${profile_url.split('/')[0]}/${
           profile_url.split('/')[1]
         }`;
@@ -34,25 +46,17 @@ module.exports = app => {
         fs.rmdirSync(`resource/${folder}`);
       }
 
-      await query.update_user_profile_url(id, new_profile_url);
-      return res.status(201).send(new_profile_url);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.delete('/api/profile_pic', AUTHENTICATE, async (req, res) => {
-    try {
-      const { id, profile_url } = req.body;
-      const folder = `${profile_url.split('/')[0]}/${
-        profile_url.split('/')[1]
-      }`;
-      await query.delete_user_profile_url(id);
-      fs.unlinkSync(`resource/${profile_url}`);
-      fs.rmdirSync(`resource/${folder}`);
+      await query.update_user_info(
+        id,
+        first_name,
+        last_name,
+        title,
+        telephone,
+        new_profile_url
+      );
       return res
         .status(201)
-        .send({ message: 'User profile has been deleted ' });
+        .send({ message: 'User information has been updated' });
     } catch (err) {
       return res.status(400).send(err);
     }

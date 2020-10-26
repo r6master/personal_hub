@@ -10,13 +10,9 @@ import {
   Popconfirm,
   notification,
 } from 'antd';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { authorizeRequest } from '../../utils/token';
 import withAuth from '../../hocs/withAuth';
-import {
-  changeUserProfileUrl,
-  deleteUserProfileUrl,
-  fetchCurrentUserData,
-} from '../../actions';
+import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import styles from './Profile.module.css';
 
@@ -27,18 +23,18 @@ class Profile extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      blob: null,
+      isAvatarChanged: false,
       isAvatarEditorModalVisible: false,
-      isChanged: false,
       isHovering: false,
       isSubmitting: false,
       isDeleteModalOpen: false,
       password: null,
+      profileUrl: null,
       repeatPassword: null,
     };
-    this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.handleImageUpload = this.handleImageUpload.bind(this);
+    this.handleSubmit = this.handleSubmit.bind(this);
     this.handleImageDelete = this.handleImageDelete.bind(this);
-    this.handleInputChange = this.handleInputChange.bind(this);
     this.handleMouseEnter = this.handleMouseEnter.bind(this);
     this.handleMouseLeave = this.handleMouseLeave.bind(this);
     this.handleProfileModalOpen = this.handleProfileModalOpen.bind(this);
@@ -53,62 +49,48 @@ class Profile extends Component {
     );
   }
 
-  handleFormSubmit(e) {
+  componentDidMount() {
+    if (this.props.current_user.data.profile_url) {
+      this.setState({
+        profileUrl: `/${this.props.current_user.data.profile_url}`,
+      });
+    } else {
+      this.setState({ profileUrl: null });
+    }
+  }
+
+  handleSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
+        const { id, profile_url } = this.props.current_user.data;
         try {
           const formData = {
             ...value,
-            id: this.props.current_user.data.id,
+            id,
+            profile_url,
+            blob: this.state.blob,
+            is_avatar_changed: this.state.isAvatarChanged,
           };
           await axios.put('/api/profile', formData, authorizeRequest());
-          this.props.fetchCurrentUserData();
+          await this.props.fetchCurrentUserData();
           notification.success({
-            message: 'Information has been successfully updated',
+            message: 'Your profile has been successfully updated',
           });
         } catch (err) {
-          notification.error({ message: 'Changes could not be saved' });
+          notification.error({
+            message: 'Changes could not be saved due to an unexpected error',
+          });
         }
-        this.setState({ isChanged: false, isSubmitting: false });
+        this.props.form.resetFields();
+        this.setState({ isAvatarChanged: false, isSubmitting: false });
       }
     });
   }
 
-  async handleImageUpload(blob) {
-    const { id, profile_url } = this.props.current_user.data;
-    try {
-      const request = await axios.put(
-        '/api/profile_pic',
-        { id, blob, profile_url },
-        authorizeRequest()
-      );
-      await this.props.changeUserProfileUrl(request.data);
-      return notification.success({
-        message: 'Profile picture has been uploaded',
-      });
-    } catch (err) {
-      return notification.error({
-        message: 'Profile picture could not be uploaded',
-      });
-    }
-  }
-
-  async handleImageDelete() {
-    const { id, profile_url } = this.props.current_user.data;
-    await axios.delete('/api/profile_pic', {
-      headers: { Authorization: `Bearer ${fetchToken()}` },
-      data: { id, profile_url },
-    });
-    await this.props.deleteUserProfileUrl();
-    return notification.success({
-      message: 'Profile picture has been removed',
-    });
-  }
-
-  handleInputChange() {
-    this.setState({ isChanged: true });
+  handleImageDelete() {
+    this.setState({ blob: null, isAvatarChanged: true, profileUrl: null });
   }
 
   handleMouseEnter() {
@@ -143,41 +125,12 @@ class Profile extends Component {
     this.setState({ repeatPassword: target.value });
   }
 
-  async handleDeleteModalOk() {
-    const { password, repeatPassword } = this.state;
-    const { id } = this.props.current_user.data;
-
-    if (!password || !repeatPassword) {
-      return notification.error({
-        message: 'Password fields cannot be empty',
-        description: 'Please check your password and try again',
-      });
-    } else if (password !== repeatPassword) {
-      return notification.error({
-        message: 'Your password does not match',
-        description: 'Please check your password and try again',
-      });
-    } else {
-      const request = await axios.delete('/api/profile', {
-        headers: { Authorization: `Bearer ${fetchToken()}` },
-        data: { id, password },
-      });
-
-      if (request.data.error) {
-        return notification.error({
-          message: request.data.message,
-          description: 'Please check your password and try again',
-        });
-      } else {
-        await axios.get('/api/logout');
-        localStorage.setItem('token', '');
-        window.location.href = '/';
-      }
-    }
+  handleDeleteModalOk() {
+    this.setState({ blob: null, isAvatarChanged: true, profileUrl: null });
   }
 
   handleProfileModalOk(blob) {
-    this.handleImageUpload(blob);
+    this.setState({ blob, isAvatarChanged: true, profileUrl: blob });
     this.handleProfileModalClose();
   }
 
@@ -200,7 +153,7 @@ class Profile extends Component {
             onMouseEnter={this.handleMouseEnter}
             onMouseLeave={this.handleMouseLeave}
             size={200}
-            src={`/${profile_url}`}
+            src={this.state.profileUrl}
           />
           <div
             className={`${
@@ -230,7 +183,7 @@ class Profile extends Component {
             </div>
           </div>
         </div>
-        <Form onSubmit={this.handleFormSubmit}>
+        <Form onSubmit={this.handleSubmit}>
           <Form.Item label='Email'>
             <Input className={styles.Input} disabled value={email} />
           </Form.Item>
@@ -238,52 +191,26 @@ class Profile extends Component {
             {getFieldDecorator('first_name', {
               rules: [{ required: true, message: 'First name is required' }],
               initialValue: first_name,
-            })(
-              <Input
-                autoComplete='off'
-                className={styles.Input}
-                onChange={this.handleInputChange}
-              />
-            )}
+            })(<Input autoComplete='off' className={styles.Input} />)}
           </Form.Item>
           <Form.Item required label='Last Name'>
             {getFieldDecorator('last_name', {
               rules: [{ required: true, message: 'Last name is required' }],
               initialValue: last_name,
-            })(
-              <Input
-                autoComplete='off'
-                className={styles.Input}
-                onChange={this.handleInputChange}
-              />
-            )}
+            })(<Input autoComplete='off' className={styles.Input} />)}
           </Form.Item>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
               initialValue: title,
-            })(
-              <Input
-                autoComplete='off'
-                className={styles.Input}
-                onChange={this.handleInputChange}
-              />
-            )}
+            })(<Input autoComplete='off' className={styles.Input} />)}
           </Form.Item>
           <Form.Item label='Telephone'>
             {getFieldDecorator('telephone', {
               initialValue: telephone,
-            })(
-              <Input
-                autoComplete='off'
-                className={styles.Input}
-                onChange={this.handleInputChange}
-              />
-            )}
+            })(<Input autoComplete='off' className={styles.Input} />)}
           </Form.Item>
           <Button
-            disabled={
-              !isFieldsTouched() || !this.state['isChanged' || 'isSubmitting']
-            }
+            disabled={!isFieldsTouched() && !this.state.isAvatarChanged}
             htmlType='submit'
             icon='save'
             type='primary'
@@ -350,8 +277,6 @@ function mapStateToProps({ current_user }) {
 
 export default withAuth(
   connect(mapStateToProps, {
-    changeUserProfileUrl,
-    deleteUserProfileUrl,
     fetchCurrentUserData,
   })(Form.create({ name: 'profile-edit' })(Profile))
 );

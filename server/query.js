@@ -25,17 +25,20 @@ const query = {
       [email, password, first_name, last_name, company_id]
     ),
   delete_user: id => pool.query('DELETE FROM users WHERE id = $1', [id]),
-  update_user_info: (id, first_name, last_name, title, telephone) =>
+  update_user_info: (
+    id,
+    first_name,
+    last_name,
+    title,
+    telephone,
+    profile_url
+  ) =>
     pool.query(
-      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5 WHERE id = $1',
-      [id, first_name, last_name, title, telephone]
+      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6 WHERE id = $1',
+      [id, first_name, last_name, title, telephone, profile_url]
     ),
   update_user_password: (password, id) =>
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
-  update_user_profile_url: (id, blob) =>
-    pool.query('UPDATE users SET profile_url = $2 WHERE id = $1', [id, blob]),
-  delete_user_profile_url: id =>
-    pool.query('UPDATE users SET profile_url = NULL WHERE id = $1', [id]),
   remove_user_from_company: id =>
     pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
   update_user_company_id: (company_id, id) =>

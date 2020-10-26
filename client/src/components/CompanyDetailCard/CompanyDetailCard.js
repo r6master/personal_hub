@@ -210,7 +210,7 @@ class CompanyDetailCard extends Component {
                 {this.state.logoUrl && this.state.isHovering && (
                   <Popconfirm
                     placement='top'
-                    title={`Are you sure you want to remove your company's logo?`}
+                    title='Are you sure you want to remove this logo?'
                     onConfirm={this.handleRemoveLogoConfirm}
                     okText='Yes'
                     cancelText='No'

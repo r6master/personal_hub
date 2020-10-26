@@ -146,7 +146,6 @@ module.exports = app => {
       );
       return res.status(200).send({
         id: company_id,
-        logo_url: new_logo_url,
         message: 'Company info has been modified',
       });
     } catch (err) {
