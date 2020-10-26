@@ -35,23 +35,25 @@ class Profile extends Component {
       password: null,
       repeatPassword: null,
     };
-    this.onFormSubmit = this.onFormSubmit.bind(this);
-    this.onImageUpload = this.onImageUpload.bind(this);
-    this.onImageDelete = this.onImageDelete.bind(this);
-    this.onInputChange = this.onInputChange.bind(this);
-    this.onMouseEnter = this.onMouseEnter.bind(this);
-    this.onMouseLeave = this.onMouseLeave.bind(this);
-    this.onProfileModalOpen = this.onProfileModalOpen.bind(this);
-    this.onProfileModalClose = this.onProfileModalClose.bind(this);
-    this.onProfileModalOk = this.onProfileModalOk.bind(this);
-    this.onDeleteModalOpen = this.onDeleteModalOpen.bind(this);
-    this.onDeleteModalClose = this.onDeleteModalClose.bind(this);
-    this.onDeleteModalOk = this.onDeleteModalOk.bind(this);
-    this.onPasswordChange = this.onPasswordChange.bind(this);
-    this.onRepeatPasswordChange = this.onRepeatPasswordChange.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleImageUpload = this.handleImageUpload.bind(this);
+    this.handleImageDelete = this.handleImageDelete.bind(this);
+    this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleMouseEnter = this.handleMouseEnter.bind(this);
+    this.handleMouseLeave = this.handleMouseLeave.bind(this);
+    this.handleProfileModalOpen = this.handleProfileModalOpen.bind(this);
+    this.handleProfileModalClose = this.handleProfileModalClose.bind(this);
+    this.handleProfileModalOk = this.handleProfileModalOk.bind(this);
+    this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
+    this.handldeDeleteModalClose = this.handldeDeleteModalClose.bind(this);
+    this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
+    this.handlePasswordChange = this.handlePasswordChange.bind(this);
+    this.handleRepeatPasswordChange = this.handleRepeatPasswordChange.bind(
+      this
+    );
   }
 
-  onFormSubmit(e) {
+  handleFormSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
@@ -74,7 +76,7 @@ class Profile extends Component {
     });
   }
 
-  async onImageUpload(blob) {
+  async handleImageUpload(blob) {
     const { id, profile_url } = this.props.current_user.data;
     try {
       const request = await axios.put(
@@ -93,7 +95,7 @@ class Profile extends Component {
     }
   }
 
-  async onImageDelete() {
+  async handleImageDelete() {
     const { id, profile_url } = this.props.current_user.data;
     await axios.delete('/api/profile_pic', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
@@ -105,43 +107,43 @@ class Profile extends Component {
     });
   }
 
-  onInputChange() {
+  handleInputChange() {
     this.setState({ isChanged: true });
   }
 
-  onMouseEnter() {
+  handleMouseEnter() {
     this.setState({ isHovering: true });
   }
 
-  onMouseLeave() {
+  handleMouseLeave() {
     this.setState({ isHovering: false });
   }
 
-  onProfileModalOpen() {
+  handleProfileModalOpen() {
     this.setState({ isAvatarEditorModalVisible: true });
   }
 
-  onProfileModalClose() {
+  handleProfileModalClose() {
     this.setState({ isAvatarEditorModalVisible: false });
   }
 
-  onDeleteModalOpen() {
+  handleDeleteModalOpen() {
     this.setState({ isDeleteModalOpen: true });
   }
 
-  onDeleteModalClose() {
+  handldeDeleteModalClose() {
     this.setState({ isDeleteModalOpen: false });
   }
 
-  onPasswordChange({ target }) {
+  handlePasswordChange({ target }) {
     this.setState({ password: target.value });
   }
 
-  onRepeatPasswordChange({ target }) {
+  handleRepeatPasswordChange({ target }) {
     this.setState({ repeatPassword: target.value });
   }
 
-  async onDeleteModalOk() {
+  async handleDeleteModalOk() {
     const { password, repeatPassword } = this.state;
     const { id } = this.props.current_user.data;
 
@@ -174,9 +176,9 @@ class Profile extends Component {
     }
   }
 
-  onProfileModalOk(blob) {
-    this.onImageUpload(blob);
-    this.onProfileModalClose();
+  handleProfileModalOk(blob) {
+    this.handleImageUpload(blob);
+    this.handleProfileModalClose();
   }
 
   render() {
@@ -195,8 +197,8 @@ class Profile extends Component {
           <Avatar
             className={styles.UserAvatar}
             icon='user'
-            onMouseEnter={this.onMouseEnter}
-            onMouseLeave={this.onMouseLeave}
+            onMouseEnter={this.handleMouseEnter}
+            onMouseLeave={this.handleMouseLeave}
             size={200}
             src={`/${profile_url}`}
           />
@@ -204,21 +206,21 @@ class Profile extends Component {
             className={`${
               this.state.isHovering ? styles.Dimmer : styles.Hidden
             }`}
-            onMouseEnter={this.onMouseEnter}
-            onMouseLeave={this.onMouseLeave}
+            onMouseEnter={this.handleMouseEnter}
+            onMouseLeave={this.handleMouseLeave}
           >
             <div className={styles.UploadButtonContainer}>
               <Button
                 icon='camera'
                 shape='circle'
                 type='primary'
-                onClick={this.onProfileModalOpen}
+                onClick={this.handleProfileModalOpen}
               />
               {profile_url && this.state.isHovering && (
                 <Popconfirm
                   placement='right'
                   title='Are you sure you want to remove your profile picture?'
-                  onConfirm={this.onImageDelete}
+                  onConfirm={this.handleImageDelete}
                   okText='Yes'
                   cancelText='No'
                 >
@@ -228,7 +230,7 @@ class Profile extends Component {
             </div>
           </div>
         </div>
-        <Form onSubmit={this.onFormSubmit}>
+        <Form onSubmit={this.handleFormSubmit}>
           <Form.Item label='Email'>
             <Input className={styles.Input} disabled value={email} />
           </Form.Item>
@@ -240,7 +242,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.onInputChange}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>
@@ -252,7 +254,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.onInputChange}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>
@@ -263,7 +265,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.onInputChange}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>
@@ -274,7 +276,7 @@ class Profile extends Component {
               <Input
                 autoComplete='off'
                 className={styles.Input}
-                onChange={this.onInputChange}
+                onChange={this.handleInputChange}
               />
             )}
           </Form.Item>
@@ -292,14 +294,14 @@ class Profile extends Component {
             className={styles.DeleteBtn}
             icon='delete'
             type='danger'
-            onClick={this.onDeleteModalOpen}
+            onClick={this.handleDeleteModalOpen}
           >
             Delete My Account
           </Button>
         </Form>
         <AvatarEditorModal
-          onCancel={this.onProfileModalClose}
-          onOk={this.onProfileModalOk}
+          onCancel={this.handleProfileModalClose}
+          onOk={this.handleProfileModalOk}
           visible={this.state.isAvatarEditorModalVisible}
         />
         <Modal
@@ -307,10 +309,10 @@ class Profile extends Component {
           closable={false}
           cancelText='No'
           cancelButtonProps={deleteCancelButtonProps}
-          onCancel={this.onDeleteModalClose}
+          onCancel={this.handldeDeleteModalClose}
           okText='Yes'
           okButtonProps={deleteOkButtonProps}
-          onOk={this.onDeleteModalOk}
+          onOk={this.handleDeleteModalOk}
           title='Delete Account'
           visible={this.state.isDeleteModalOpen}
         >
@@ -322,7 +324,7 @@ class Profile extends Component {
             <Input
               autoComplete='off'
               className={styles.Input}
-              onChange={this.onPasswordChange}
+              onChange={this.handlePasswordChange}
               type='password'
             />
           </Form.Item>
@@ -330,7 +332,7 @@ class Profile extends Component {
             <Input
               autoComplete='off'
               className={styles.Input}
-              onChange={this.onRepeatPasswordChange}
+              onChange={this.handleRepeatPasswordChange}
               type='password'
             />
           </Form.Item>

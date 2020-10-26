@@ -207,7 +207,7 @@ class CompanyDetailCard extends Component {
                   type='primary'
                   onClick={this.handleLogoModalOpen}
                 />
-                {this.state.logoUrl && (
+                {this.state.logoUrl && this.state.isHovering && (
                   <Popconfirm
                     placement='top'
                     title={`Are you sure you want to remove your company's logo?`}
