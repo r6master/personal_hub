@@ -99,10 +99,9 @@ class AssignUserModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, filtered_company_id }) {
+function mapStateToProps({ current_user }) {
   return {
     current_user,
-    filtered_company_id,
   };
 }
 

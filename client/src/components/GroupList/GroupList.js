@@ -571,14 +571,12 @@ function mapStateToProps({
   companies,
   current_user,
   company_group,
-  filtered_company_id,
   group_level,
 }) {
   return {
     companies,
     current_user,
     company_group,
-    filtered_company_id,
     group_level,
   };
 }

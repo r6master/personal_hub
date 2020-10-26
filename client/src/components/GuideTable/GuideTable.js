@@ -87,9 +87,6 @@ class GuideTable extends Component {
     if (prevProps.length !== this.props.length) {
       this.onRowSelect(null);
     }
-    if (prevProps.filtered_company_id !== this.props.filtered_company_id) {
-      this.onRowSelect(null);
-    }
     if (!prevProps.is_deleted && this.props.is_deleted) {
       this.tableRef.current.onQueryChange();
     }
@@ -212,9 +209,8 @@ class GuideTable extends Component {
   }
 }
 
-function mapStateToProps({ filtered_company_id, guides }) {
+function mapStateToProps({ guides }) {
   return {
-    filtered_company_id,
     is_deleted: guides.is_deleted,
     is_fetching: guides.is_fetching,
     length: guides.data.length,

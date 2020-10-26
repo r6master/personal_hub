@@ -14,7 +14,6 @@ import companyDomainsReducer from './company_domains_reducer';
 import dailyProgressReducer from './daily_progress_reducer';
 import dailyReportsReducer from './daily_reports_reducer';
 import dimmerReducer from './dimmer_reducer';
-import filteredCompanyReducer from './filtered_company_reducer';
 import groupLevelReducer from './group_level_reducer';
 import guideReducer from './guide_reducer';
 import guidesReducer from './guides_reducer';
@@ -60,7 +59,6 @@ const rootReducer = combineReducers({
   daily_progress: dailyProgressReducer,
   daily_reports: dailyReportsReducer,
   dimmer: dimmerReducer,
-  filtered_company_id: filteredCompanyReducer,
   group_level: groupLevelReducer,
   guide: guideReducer,
   guides: guidesReducer,
