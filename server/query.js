@@ -369,21 +369,11 @@ const query = {
       'INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3) RETURNING *',
       [name, description, logo_url]
     ),
-  update_company_info: (company_id, name, description) =>
-    pool.query('UPDATE company SET name = $2, description = $3 WHERE id = $1', [
-      company_id,
-      name,
-      description,
-    ]),
-  update_company_logo_url: (company_id, logo_url) =>
-    pool.query('UPDATE company SET logo_url = $2 WHERE id = $1', [
-      company_id,
-      logo_url,
-    ]),
-  delete_company_logo_url: company_id =>
-    pool.query('UPDATE company SET logo_url = NULL WHERE id = $1', [
-      company_id,
-    ]),
+  update_company_info: (company_id, name, description, logo_url) =>
+    pool.query(
+      'UPDATE company SET name = $2, description = $3, logo_url = $4 WHERE id = $1',
+      [company_id, name, description, logo_url]
+    ),
   create_guide: ({
     type,
     title,

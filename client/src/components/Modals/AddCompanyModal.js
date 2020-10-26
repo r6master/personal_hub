@@ -155,7 +155,7 @@ class AddCompanyModal extends Component {
         </Form.Item>
         {this.state.preview && this.renderPreview()}
         <Form.Item label='Name'>
-          {getFieldDecorator('company_name', {
+          {getFieldDecorator('name', {
             rules: [{ required: true, message: 'Company name is required' }],
           })(
             <Input

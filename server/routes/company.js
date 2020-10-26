@@ -59,15 +59,10 @@ module.exports = app => {
   app.post('/api/company', AUTHENTICATE, async (req, res) => {
     try {
       let new_company;
-      const {
-        blob,
-        company_name,
-        description,
-        selected_role_company,
-      } = req.body;
+      const { blob, name, description, selected_role_company } = req.body;
       const company = await query.get_company_by_value(
         'name',
-        company_name.toLowerCase()
+        name.toLowerCase()
       );
 
       if (company.rowCount > 0) {
@@ -80,13 +75,9 @@ module.exports = app => {
         const new_file = create_file(blob);
         const { file_name, folder, uuid } = new_file;
         const url = `${folder}/${uuid}/${file_name}`;
-        new_company = await query.create_company(
-          company_name,
-          description,
-          url
-        );
+        new_company = await query.create_company(name, description, url);
       } else {
-        new_company = await query.create_company(company_name, description);
+        new_company = await query.create_company(name, description);
       }
 
       if (selected_role_company) {
@@ -113,11 +104,51 @@ module.exports = app => {
 
   app.put('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const { company_id, description, name } = req.body;
-      await query.update_company_info(company_id, name, description);
-      return res
-        .status(200)
-        .send({ message: 'Company info has been modified' });
+      let new_logo_url;
+      const {
+        blob,
+        company_id,
+        description,
+        is_logo_changed,
+        logo_url,
+        name,
+      } = req.body;
+
+      // create new file if company logo is updated
+      if (is_logo_changed && blob) {
+        const new_file = create_file(blob);
+        const { file_name, folder, uuid } = new_file;
+        new_logo_url = `${folder}/${uuid}/${file_name}`;
+      }
+
+      // set logo_url to null if company logo is deleted
+      if (is_logo_changed && !blob) {
+        new_logo_url = null;
+      }
+
+      // do nothing if no change
+      if (!is_logo_changed && !blob) {
+        new_logo_url = logo_url;
+      }
+
+      // delete original company logo image if logo is changed
+      if (is_logo_changed && logo_url) {
+        const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
+        fs.unlinkSync(`resource/${logo_url}`);
+        fs.rmdirSync(`resource/${folder}`);
+      }
+
+      await query.update_company_info(
+        company_id,
+        name,
+        description,
+        new_logo_url
+      );
+      return res.status(200).send({
+        id: company_id,
+        logo_url: new_logo_url,
+        message: 'Company info has been modified',
+      });
     } catch (err) {
       return res.status(400).send(err);
     }
@@ -139,42 +170,6 @@ module.exports = app => {
       return res
         .status(201)
         .send({ message: `Company ID: ${req.body.id} has been deleted` });
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.put('/api/company_logo', AUTHENTICATE, async (req, res) => {
-    try {
-      const { id, blob, logo_url } = req.body;
-
-      const new_file = create_file(blob);
-      const { file_name, folder, uuid } = new_file;
-      const new_logo_url = `${folder}/${uuid}/${file_name}`;
-
-      if (logo_url) {
-        const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
-        fs.unlinkSync(`resource/${logo_url}`);
-        fs.rmdirSync(`resource/${folder}`);
-      }
-
-      await query.update_company_logo_url(id, new_logo_url);
-      return res.status(201).send(new_logo_url);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.delete('/api/company_logo', AUTHENTICATE, async (req, res) => {
-    try {
-      const { id, logo_url } = req.body;
-      const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
-      await query.delete_company_logo_url(id);
-      fs.unlinkSync(`resource/${logo_url}`);
-      fs.rmdirSync(`resource/${folder}`);
-      return res
-        .status(201)
-        .send({ message: 'Company logo has been deleted ' });
     } catch (err) {
       return res.status(400).send(err);
     }

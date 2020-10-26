@@ -14,10 +14,8 @@ import {
 import Loader from '../Loader';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import DeleteCompanyModal from '../Modals/DeleteCompanyModal';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { authorizeRequest } from '../../utils/token';
 import {
-  changeCompanyLogoUrl,
-  deleteCompanyLogoUrl,
   fetchCompanyData,
   fetchCompanyList,
   resetCompanyData,
@@ -36,17 +34,19 @@ class CompanyDetailCard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      isAvatarEditorModalVisible: false,
+      blob: null,
+      isLogoEditorModalOpen: false,
       isDeleteModalVisible: false,
       isHovering: false,
+      isLogoChanged: false,
       isModifying: false,
       isSubmitting: false,
+      logoUrl: null,
     };
     this.handleSubmit = this.handleSubmit.bind(this);
     this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
     this.handleDeleteModalCancel = this.handleDeleteModalCancel.bind(this);
     this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
-    this.handleImageUpload = this.handleImageUpload.bind(this);
     this.handleEdit = this.handleEdit.bind(this);
     this.handleEditCancel = this.handleEditCancel.bind(this);
     this.handleMouseEnter = this.handleMouseEnter.bind(this);
@@ -59,7 +59,19 @@ class CompanyDetailCard extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.company.data.id !== this.props.company.data.id) {
-      this.setState({ isModifying: false });
+      this.setState({
+        blob: null,
+        isLogoChanged: false,
+        isModifying: false,
+        logoUrl: null,
+      });
+    }
+    if (prevProps.company.data.logo_url !== this.props.company.data.logo_url) {
+      if (this.props.company.data.logo_url) {
+        this.setState({ logoUrl: `/${this.props.company.data.logo_url}` });
+      } else {
+        this.setState({ logoUrl: null });
+      }
     }
   }
 
@@ -67,48 +79,40 @@ class CompanyDetailCard extends Component {
     this.props.resetCompanyData();
   }
 
-  async handleImageUpload(blob) {
-    const { id, logo_url } = this.props.company.data;
-    try {
-      const request = await axios.put(
-        '/api/company_logo',
-        { id, blob, logo_url },
-        authorizeRequest()
-      );
-      await this.props.changeCompanyLogoUrl(request.data);
-      notification.success({
-        message: 'Company logo has been successfully updated',
-      });
-    } catch (error) {
-      notification.error({ message: 'Company logo could not be updated' });
-    }
-
-    this.setState({ isModifying: false });
-  }
-
   handleSubmit(e) {
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
         this.setState({ isSubmitting: true });
-        const { id, name } = this.props.company.data;
-        const { company_id, is_system_admin } = this.props.current_user.data;
+        const { id, logo_url, name } = this.props.company.data;
+        const { is_system_admin } = this.props.current_user.data;
         const formData = {
-          ...value,
+          logo_url,
           name,
+          blob: this.state.blob,
           company_id: id,
+          description: value.description,
+          is_logo_changed: this.state.isLogoChanged,
         };
 
         try {
-          await axios.put('/api/company', formData, authorizeRequest());
-          if (is_system_admin) this.props.fetchCompanyList();
-          else this.props.fetchCompanyData(company_id);
+          const request = await axios.put(
+            '/api/company',
+            formData,
+            authorizeRequest()
+          );
+          if (is_system_admin) await this.props.fetchCompanyList();
+          await this.props.fetchCompanyData(request.data.id);
           notification.success({ message: 'Company info has been modified' });
         } catch (error) {
           notification.error({ message: 'Company info could not be modified' });
         }
-
-        this.setState({ isModifying: false, isSubmitting: false });
+        this.setState({
+          blob: null,
+          isLogoChanged: false,
+          isModifying: false,
+          isSubmitting: false,
+        });
       }
     });
   }
@@ -126,7 +130,13 @@ class CompanyDetailCard extends Component {
   }
 
   handleEditCancel() {
-    this.setState({ isModifying: false });
+    const { logo_url } = this.props.company.data;
+    if (logo_url) {
+      this.setState({ logoUrl: `/${logo_url}` });
+    } else {
+      this.setState({ logoUrl: null });
+    }
+    this.setState({ blob: null, isModifying: false });
     this.props.form.resetFields();
   }
 
@@ -142,33 +152,20 @@ class CompanyDetailCard extends Component {
     this.setState({ isHovering: false });
   }
 
-  async handleRemoveLogoConfirm() {
-    const { data } = this.props.company;
-    try {
-      await axios.delete('/api/company_logo', {
-        headers: { Authorization: `Bearer ${fetchToken()}` },
-        data: { id: data.id, logo_url: data.logo_url },
-      });
-      await this.props.deleteCompanyLogoUrl();
-      notification.success({
-        message: 'Company logo has been successfully removed',
-      });
-    } catch (err) {
-      notification.error({ message: 'Company logo could not be removed' });
-    }
-    this.setState({ isModifying: false });
+  handleRemoveLogoConfirm() {
+    this.setState({ blob: null, isLogoChanged: true, logoUrl: null });
   }
 
   handleLogoModalOpen() {
-    this.setState({ isAvatarEditorModalVisible: true });
+    this.setState({ isLogoEditorModalOpen: true });
   }
 
   handleLogoModalClose() {
-    this.setState({ isAvatarEditorModalVisible: false });
+    this.setState({ isLogoEditorModalOpen: false });
   }
 
   handleLogoModalOk(blob) {
-    this.handleImageUpload(blob);
+    this.setState({ blob, isLogoChanged: true, logoUrl: blob });
     this.handleLogoModalClose();
   }
 
@@ -192,7 +189,7 @@ class CompanyDetailCard extends Component {
             onMouseEnter={this.handleMouseEnter}
             onMouseLeave={this.handleMouseLeave}
             size={180}
-            src={`/${data.logo_url}`}
+            src={this.state.logoUrl}
           />
           {this.state.isModifying && (
             <div
@@ -210,15 +207,17 @@ class CompanyDetailCard extends Component {
                   type='primary'
                   onClick={this.handleLogoModalOpen}
                 />
-                <Popconfirm
-                  placement='top'
-                  title={`Are you sure you want to remove your company's logo?`}
-                  onConfirm={this.handleRemoveLogoConfirm}
-                  okText='Yes'
-                  cancelText='No'
-                >
-                  <Button icon='delete' shape='circle' type='danger' />
-                </Popconfirm>
+                {this.state.logoUrl && (
+                  <Popconfirm
+                    placement='top'
+                    title={`Are you sure you want to remove your company's logo?`}
+                    onConfirm={this.handleRemoveLogoConfirm}
+                    okText='Yes'
+                    cancelText='No'
+                  >
+                    <Button icon='delete' shape='circle' type='danger' />
+                  </Popconfirm>
+                )}
               </div>
             </div>
           )}
@@ -268,8 +267,7 @@ class CompanyDetailCard extends Component {
             block
             className={styles.Button}
             disabled={
-              !this.props.form.isFieldsTouched() &&
-              !this.state.isResourceGroupChanged
+              !this.props.form.isFieldsTouched() && !this.state.isLogoChanged
             }
             htmlType='submit'
             icon='save'
@@ -305,15 +303,17 @@ class CompanyDetailCard extends Component {
                 Cancel
               </Button>
             ) : (
-              <Button
-                block
-                className={styles.Button}
-                icon='delete'
-                type='danger'
-                onClick={this.handleDeleteModalOpen}
-              >
-                Delete
-              </Button>
+              this.props.current_user.data.is_system_admin && (
+                <Button
+                  block
+                  className={styles.Button}
+                  icon='delete'
+                  type='danger'
+                  onClick={this.handleDeleteModalOpen}
+                >
+                  Delete
+                </Button>
+              )
             )}
           </React.Fragment>
         )}
@@ -334,7 +334,7 @@ class CompanyDetailCard extends Component {
         <AvatarEditorModal
           onCancel={this.handleLogoModalClose}
           onOk={this.handleLogoModalOk}
-          visible={this.state.isAvatarEditorModalVisible}
+          visible={this.state.isLogoEditorModalOpen}
         />
         <DeleteCompanyModal
           onCancel={this.handleDeleteModalCancel}
@@ -346,18 +346,15 @@ class CompanyDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ company, current_user, filtered_company_id }) {
+function mapStateToProps({ company, current_user }) {
   return {
     company,
     current_user,
-    filtered_company_id,
   };
 }
 
 export default withRouter(
   connect(mapStateToProps, {
-    changeCompanyLogoUrl,
-    deleteCompanyLogoUrl,
     fetchCompanyData,
     fetchCompanyList,
     resetCompanyData,
