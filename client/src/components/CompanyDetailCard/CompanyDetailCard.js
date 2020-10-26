@@ -248,7 +248,7 @@ class CompanyDetailCard extends Component {
           )}
         </Form.Item>
         <Form.Item label='Domain'>
-          {data.domain.every(({ name }) => name) ? (
+          {data.domain.length > 0 ? (
             <ul>
               {data.domain.map(({ name }, index) => (
                 <li key={index}>{name}</li>

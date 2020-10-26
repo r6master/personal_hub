@@ -10,7 +10,7 @@ module.exports = app => {
     }
 
     try {
-      const domain = await query.get_company_domain_list_for_manager(
+      const domain = await query.get_company_domain_by_company_id(
         req.query.company_id
       );
       return res.status(200).send(domain.rows);

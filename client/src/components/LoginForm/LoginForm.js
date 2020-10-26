@@ -45,16 +45,16 @@ class LoginForm extends Component {
           const request = await axios.post('/api/login', formData);
           const { data } = request;
 
-          if (data.is_email_auth) {
-            localStorage.setItem('token', data.token);
-            window.location.href = '/';
-          } else {
+          if (data.message) {
             this.setState({
               isModalVisible: true,
               isSubmitting: false,
               unVerifiedUser: data.first_name,
               unVerifiedEmail: data.email,
             });
+          } else {
+            localStorage.setItem('token', data.token);
+            window.location.href = '/';
           }
         } catch (err) {
           const errorMsg = err.response.data;

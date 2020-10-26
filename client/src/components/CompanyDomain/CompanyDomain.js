@@ -34,15 +34,13 @@ class CompanyDomain extends Component {
 
   async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-    if (company_id) {
-      if (is_system_admin) {
-        const request = await this.props.fetchCompanyList();
-        if (request.length > 0) {
-          this.props.fetchCompanyDomains(request[0].id);
-          this.setState({ selectedCompanyId: request[0].id });
-        }
-      } else this.props.fetchCompanyDomains(company_id);
-    }
+    if (is_system_admin) {
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.props.fetchCompanyDomains(request[0].id);
+        this.setState({ selectedCompanyId: request[0].id });
+      }
+    } else this.props.fetchCompanyDomains(company_id);
   }
 
   componentWillUnmount() {

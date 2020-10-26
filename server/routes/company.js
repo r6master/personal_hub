@@ -39,51 +39,18 @@ module.exports = app => {
 
   app.get('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const company_data = await query.get_company_info_by_domain(
-        req.query.domain
-      );
-      const merged_company = company_data.rows.reduce((acc, curr) => {
-        const duplicate = acc.find(({ name }) => name === curr.name);
-        if (duplicate) {
-          duplicate.domain.push({ company_id: curr.id, name: curr.domain });
-          return acc;
-        } else {
-          return acc.concat({
-            ...curr,
-            domain: [{ company_id: curr.id, name: curr.domain }],
-          });
-        }
-      }, []);
-
-      return res.status(200).send(merged_company[0]);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/company_by_id', AUTHENTICATE, async (req, res) => {
-    try {
-      const company_data = await query.get_company_info_by_id(
+      const company_data = await query.get_company_info(req.query.company_id);
+      const company_domain = await query.get_company_domain_by_company_id(
         req.query.company_id
       );
-      const users_count = await query.get_users_count_by_company_id(
-        req.query.company_id
-      );
-      const merged_company = company_data.rows.reduce((acc, curr) => {
-        const duplicate = acc.find(({ name }) => name === curr.name);
-        if (duplicate) {
-          duplicate.domain.push({ company_id: curr.id, name: curr.domain });
-          return acc;
-        } else {
-          return acc.concat({
-            ...curr,
-            domain: [{ company_id: curr.id, name: curr.domain }],
-            users_count: users_count.rowCount,
-          });
-        }
-      }, []);
-
-      return res.status(200).send(merged_company[0]);
+      const merged_data = {
+        ...company_data.rows[0],
+        domain: company_domain.rows.map(({ id, domain }) => ({
+          id,
+          name: domain,
+        })),
+      };
+      return res.status(200).send(merged_data);
     } catch (err) {
       return res.status(400).send(err);
     }

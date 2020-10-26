@@ -16,6 +16,12 @@ module.exports = app => {
 
       const { id, email, first_name, last_name } = req.user.rows[0];
 
+      if (!req.user.rows[0].is_email_auth) {
+        return res.status(200).send({
+          message: 'Email is not verified',
+        });
+      }
+
       // Issue token after login
       jwt.sign(
         {

@@ -70,28 +70,8 @@ const query = {
     LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
     ORDER BY CP.id
   `),
-  get_company_info_by_id: company_id =>
-    pool.query(
-      `
-    SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
-    CD.domain
-    FROM company AS CP
-    LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
-    WHERE CP.id = $1
-  `,
-      [company_id]
-    ),
-  get_company_info_by_domain: domain =>
-    pool.query(
-      `
-    SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
-    CD.domain
-    FROM company AS CP
-    LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
-    WHERE CD.domain = $1
-  `,
-      [domain]
-    ),
+  get_company_info: company_id =>
+    pool.query('SELECT * FROM get_company_info($1)', [company_id]),
   get_custom_scenario_auth: id =>
     pool.query(
       'SELECT scenario_id, user_id, role, email, first_name, last_name, profile_pic FROM custom_scenario_auth AS CS LEFT OUTER JOIN users AS USR ON USR.id = CS.user_id WHERE scenario_id = $1',
@@ -942,7 +922,7 @@ const query = {
     ),
   get_company_domain_list: () =>
     pool.query('SELECT id, company_id, domain FROM company_domain ORDER BY id'),
-  get_company_domain_list_for_manager: company_id =>
+  get_company_domain_by_company_id: company_id =>
     pool.query(
       'SELECT id, company_id, domain FROM company_domain WHERE company_id = $1 ORDER BY id',
       [company_id]

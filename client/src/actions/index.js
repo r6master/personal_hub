@@ -115,11 +115,11 @@ export const resetCompanyList = () => ({
   type: types.RESET_COMPANY_LIST,
 });
 
-export const fetchCompanyData = id => async dispatch => {
+export const fetchCompanyData = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/company_by_id?company_id=${id}`,
+      `/api/company?company_id=${company_id}`,
       authorizeRequest()
     );
     const { data } = request;
