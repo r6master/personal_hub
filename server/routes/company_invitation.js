@@ -93,7 +93,7 @@ module.exports = app => {
           </button>
           <p>If you were not expecting an inivitation from ${company_name}, you can discard this email.</p>
           <p>Thank you,</p>
-          <p>Your Intellian team.</p>
+          <p>Your ZinnoHub team.</p>
         `,
       };
       await transporter.sendMail(mail_options);

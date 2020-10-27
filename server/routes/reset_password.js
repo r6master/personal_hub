@@ -99,9 +99,8 @@ module.exports = app => {
           const mail_options = {
             from: 'noreply@zinnotech.com',
             to: email,
-            subject: 'Reset your password for Intellian',
+            subject: 'Reset your password for ZinnoHub',
             html: `
-            <p>Hello,</p>
             <p>We've received a request to reset your password.</p>
             <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
             <a href='http://localhost:5000/api/reset_password?token=${token}' style='text-decoration: none;'>
@@ -109,7 +108,7 @@ module.exports = app => {
             </a>
             <p>If you didn't ask to reset your password, you can discard this email.</p>
             <p>Thank you,</p>
-            <p>Your Intellian team.</p>
+            <p>Your ZinnoHub team.</p>
           `,
           };
           await transporter.sendMail(mail_options);

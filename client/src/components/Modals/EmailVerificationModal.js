@@ -14,7 +14,6 @@ class EmailVerificationModal extends Component {
     try {
       await axios.post('/api/request_verification', {
         email: this.props.unVerifiedEmail,
-        first_name: this.props.unVerifiedUser,
       });
       this.props.onCancel();
       this.setState({ isSubmitting: false });
@@ -25,7 +24,8 @@ class EmailVerificationModal extends Component {
     } catch (err) {
       this.setState({ isSubmitting: false });
       return notification.error({
-        message: 'Verification email could not be sent',
+        message:
+          'Verification email could not be sent due to an unexpected error',
       });
     }
   }

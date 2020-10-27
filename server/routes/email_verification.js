@@ -62,10 +62,10 @@ module.exports = app => {
   });
 
   app.post('/api/request_verification', async (req, res) => {
-    const { email, first_name } = req.body;
+    const { email } = req.body;
 
     jwt.sign(
-      { email, first_name },
+      { email },
       'supersecretkey',
       { expiresIn: '1h' },
       async (err, token) => {
@@ -74,9 +74,8 @@ module.exports = app => {
           const mail_options = {
             from: 'noreply@zinnotech.com',
             to: email,
-            subject: 'Please verify your email for Intellian',
+            subject: 'Please verify your email for ZinnoHub',
             html: `
-            <p>Hello, ${first_name}</p>
             <p>We've received a request to verify your email account.</p>
             <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
             <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
@@ -84,7 +83,7 @@ module.exports = app => {
             </button>
             <p>If you didn't ask for verification, you can discard this email.</p>
             <p>Thank you,</p>
-            <p>Your Intellian team</p>
+            <p>Your ZinnoHub team</p>
           `,
           };
           await transporter.sendMail(mail_options);

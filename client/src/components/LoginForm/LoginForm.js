@@ -18,7 +18,6 @@ class LoginForm extends Component {
       isModalVisible: false,
       isSubmitting: false,
       unVerifiedEmail: null,
-      unVerifiedUser: null,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
@@ -36,7 +35,6 @@ class LoginForm extends Component {
         this.setState({ isSubmitting: true });
         const { email, password } = value;
         const formData = {
-          ...value,
           email: email.toLowerCase().trim(),
           password: password.trim(),
         };
@@ -44,13 +42,12 @@ class LoginForm extends Component {
         try {
           const request = await axios.post('/api/login', formData);
           const { data } = request;
-
+          console.log(data);
           if (data.message) {
             this.setState({
               isModalVisible: true,
               isSubmitting: false,
-              unVerifiedUser: data.first_name,
-              unVerifiedEmail: data.email,
+              unVerifiedEmail: email,
             });
           } else {
             localStorage.setItem('token', data.token);
@@ -126,7 +123,6 @@ class LoginForm extends Component {
         </Form.Item>
         <EmailVerificationModal
           isVisible={this.state.isModalVisible}
-          unVerifiedUser={this.state.unVerifiedUser}
           unVerifiedEmail={this.state.unVerifiedEmail}
           onCancel={this.handleModalClose}
         />
