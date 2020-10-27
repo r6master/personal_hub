@@ -375,6 +375,9 @@ class UserAssign extends Component {
       {
         title: 'NAME',
         field: 'name',
+        cellStyle: {
+          height: '65px',
+        },
       },
       {
         title: 'EMAIL',
