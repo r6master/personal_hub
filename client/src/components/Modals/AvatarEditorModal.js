@@ -3,7 +3,7 @@ import AvatarEditor from 'react-avatar-edit';
 import { Modal, notification } from 'antd';
 
 const profileCancelButtonProps = { icon: 'close', type: 'danger' };
-const profileOkButtonProps = { icon: 'save' };
+const profileOkButtonProps = { icon: 'check' };
 const profileHiddenOkButtonProps = { style: { display: 'none' } };
 const borderStyle = { border: '0.15rem dashed #1890ff', textAlign: 'center' };
 
@@ -68,12 +68,12 @@ class AvatarEditorModal extends Component {
         cancelText={this.state.preview ? 'Cancel' : 'Close'}
         cancelButtonProps={profileCancelButtonProps}
         onCancel={this.onCancel}
-        okText='Upload'
+        okText='Select'
         onOk={this.onOk}
         okButtonProps={
           this.state.preview ? profileOkButtonProps : profileHiddenOkButtonProps
         }
-        title='Upload Image'
+        title='Select & Crop Image'
         visible={this.props.visible}
       >
         <AvatarEditor
@@ -81,7 +81,7 @@ class AvatarEditorModal extends Component {
           width={460}
           height={300}
           imageWidth={460}
-          label='Choose an image'
+          label='Click to select an image'
           onCrop={this.onCrop}
           onClose={this.onEditorClose}
           onBeforeFileLoad={this.onBeforeFileLoad}

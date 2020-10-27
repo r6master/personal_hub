@@ -59,7 +59,7 @@ class App extends Component {
           {this.props.current_user.data &&
             this.props.current_user.data.is_email_auth && <Sidebar />}
           <AppLayout>
-            <Suspense fallback={<Loader height='90vh' delay={500} />}>
+            <Suspense fallback={<Loader height='100%' delay={500} />}>
               <Switch>
                 <Route
                   exact
@@ -155,7 +155,13 @@ class App extends Component {
                 <Route
                   exact
                   path='/profile/info'
-                  render={props => <Profile {...props} />}
+                  render={props => {
+                    if (this.props.current_user.data) {
+                      return <Profile {...props} />;
+                    } else {
+                      return <Loader height='100%' delay={1000} />;
+                    }
+                  }}
                 />
                 <Route
                   exact
