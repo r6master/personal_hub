@@ -66,12 +66,18 @@ class App extends Component {
                   path='/'
                   render={() => {
                     if (this.props.current_user.data) {
-                      if (!this.props.selected_module)
+                      if (!this.props.selected_module) {
                         return <Redirect to='/guide/list' />;
-                      if (this.props.selected_module === 'analytics')
+                      }
+                      if (this.props.selected_module === 'analytics') {
                         return <Redirect to='/analytics/summary' />;
-                      if (this.props.selected_module === 'profile')
+                      }
+                      if (this.props.selected_module === 'profile') {
                         return <Redirect to='/profile/info' />;
+                      }
+                      if (this.props.selected_module === 'resource') {
+                        return <Redirect to='/resource/list' />;
+                      }
                       return (
                         <Redirect to={`/${this.props.selected_module}/list`} />
                       );
