@@ -75,9 +75,6 @@ class App extends Component {
                       if (this.props.selected_module === 'profile') {
                         return <Redirect to='/profile/info' />;
                       }
-                      if (this.props.selected_module === 'resource') {
-                        return <Redirect to='/resource/list' />;
-                      }
                       return (
                         <Redirect to={`/${this.props.selected_module}/list`} />
                       );
