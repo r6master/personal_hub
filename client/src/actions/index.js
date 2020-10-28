@@ -38,7 +38,7 @@ export const fetchResourceData = id => async dispatch => {
   }
 };
 
-export const searchResource = (type, search) => async dispatch => {
+export const searchResource = ({ type, search }) => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(

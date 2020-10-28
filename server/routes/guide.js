@@ -9,7 +9,7 @@ module.exports = app => {
     const { type, page, limit } = req.query;
     try {
       const total_count = await query.get_guides_count(id, type);
-      const guides_list = await query.get_guides_list(id, type);
+      const guides_list = await query.get_guides_list(id, type, page, limit);
       return res.status(200).send({
         page,
         limit,

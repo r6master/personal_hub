@@ -210,7 +210,10 @@ class ResourceTable extends Component {
   async handleTableDataFetch({ search }) {
     let request;
     if (search) {
-      request = await this.props.searchResource(this.state.tab, search);
+      request = await this.props.searchResource({
+        type: this.state.tab,
+        search,
+      });
     } else {
       request = await this.props.fetchResourceList({
         type: this.state.tab,
@@ -285,6 +288,7 @@ class ResourceTable extends Component {
       pageSizeOptions: [5, 10, 25],
       paginationType: 'normal',
       rowStyle: this.handleRowStyle,
+      selectedRow: null,
       search: true,
       searchFieldAlignment: 'left',
       showTitle: false,
@@ -294,10 +298,9 @@ class ResourceTable extends Component {
   getTableLocalization() {
     return {
       body: {
-        emptyDataSourceMessage: !this.props.is_fetching &&
-          this.props.length === 0 && (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-          ),
+        emptyDataSourceMessage: this.props.length === 0 && (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        ),
       },
       toolbar: { searchPlaceholder: `Search ${this.state.tab}` },
     };
@@ -382,7 +385,6 @@ class ResourceTable extends Component {
             columns={this.getTableColumns()}
             components={this.getTableComponents()}
             data={this.handleTableDataFetch}
-            isLoading={this.props.is_fetching}
             localization={this.getTableLocalization()}
             options={this.getTableOptions()}
             onChangePage={value => this.handlePageChange(value)}
