@@ -1,0 +1,23 @@
+.Container {
+  height: 100%;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+.Image {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.ImageContainer {
+  width: 100%;
+  height: 8rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.Column {
+  margin: 1rem 0;
+}

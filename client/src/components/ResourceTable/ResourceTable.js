@@ -15,32 +15,13 @@ import {
   resetResourceList,
   searchResource,
 } from '../../actions';
+import styles from './ResourceTable.module.css';
 
-const { TabPane } = Tabs;
-const styles = {
+const tableStyles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' },
-  container: {
-    height: '100%',
-    backgroundColor: '#ffffff',
-    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)',
-  },
-  image: {
-    width: '60px',
-    height: '60px',
-    objectFit: 'contain',
-  },
-  imageContainer: {
-    width: '100%',
-    height: '8rem',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  column: {
-    margin: '1rem 0',
-  },
 };
+const { TabPane } = Tabs;
 const TABPANE = [
   { tab: 'Model', key: 'model' },
   { tab: 'Video', key: 'video' },
@@ -80,6 +61,9 @@ class ResourceTable extends Component {
       this.onRowSelect(null);
     }
     if (prevState.page !== this.state.page) {
+      this.tableRef.current.onQueryChange();
+    }
+    if (prevState.pageSize !== this.state.pageSize) {
       this.tableRef.current.onQueryChange();
     }
     if (prevState.tab !== this.state.tab) {
@@ -236,7 +220,6 @@ class ResourceTable extends Component {
     }
     // this.props.resetResourceData(); -- revert back if necessary
     this.setState({ selectedRow: null });
-    console.log(request);
     return {
       data: request.payload.results,
       page: parseInt(request.payload.page),
@@ -295,7 +278,7 @@ class ResourceTable extends Component {
     return {
       debounceInterval: 500,
       draggable: false,
-      headerStyle: styles.header,
+      headerStyle: tableStyles.header,
       maxBodyHeight: this.props.height ? this.props.height : '60vh',
       minBodyHeight: this.props.height ? this.props.height : '60vh',
       pageSize: this.state.pageSize,
@@ -357,17 +340,17 @@ class ResourceTable extends Component {
         };
 
         return (
-          <Col span={6} key={id} style={styles.column}>
+          <Col span={6} key={id} className={styles.Column}>
             <Card
               hoverable
               onClick={() => this.props.onRowClick(id)}
               cover={
-                <div style={styles.imageContainer}>
+                <div className={styles.ImageContainer}>
                   <img
                     alt='thumbnail'
                     onError={this.handleImageError}
                     src={getImageSrc()}
-                    style={styles.image}
+                    className={styles.Image}
                   />
                 </div>
               }
@@ -393,7 +376,7 @@ class ResourceTable extends Component {
             <TabPane tab={tab} key={key} />
           ))}
         </Tabs>
-        <div style={styles.container}>
+        <div className={styles.Container}>
           <MaterialTable
             actions={this.props.actions}
             columns={this.getTableColumns()}
@@ -405,7 +388,7 @@ class ResourceTable extends Component {
             onChangePage={value => this.handlePageChange(value)}
             onChangeRowsPerPage={value => this.handleRowsPerPageChange(value)}
             onRowClick={this.handleRowClick}
-            style={styles.table}
+            style={tableStyles.table}
             tableRef={this.tableRef}
           />
         </div>
