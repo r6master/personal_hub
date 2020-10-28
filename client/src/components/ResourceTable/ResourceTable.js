@@ -1,9 +1,10 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable from 'material-table';
-import { Avatar, Empty, Tabs, notification } from 'antd';
+import { Empty, Tabs, notification } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
+import ResourceCardView from '../ResourceCardView';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
@@ -26,14 +27,20 @@ const styles = {
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)',
   },
   image: {
-    width: 40,
-    height: 40,
-    borderRadius: '50%',
+    width: '60px',
+    height: '60px',
+    // borderRadius: '50%',
     objectFit: 'contain',
   },
   imageContainer: {
-    width: 40,
-    height: 40,
+    width: '100%',
+    height: '8rem',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  column: {
+    margin: '1rem 0',
   },
 };
 const TABPANE = [
@@ -81,15 +88,23 @@ class ResourceTable extends Component {
       this.tableRef.current.onQueryChange();
     }
     if (prevState.tab !== this.state.tab) {
+      if (this.props.viewMode === 'table') {
+        this.tableRef.current.onQueryChange();
+      } else {
+        this.props.fetchResourceList({
+          type: this.state.tab,
+          page: this.state.page,
+          limit: this.state.pageSize,
+        });
+      }
+    }
+    if (!prevProps.resources.is_added && this.props.resources.is_added) {
       this.tableRef.current.onQueryChange();
     }
-    if (!prevProps.is_added && this.props.is_added) {
+    if (!prevProps.resources.is_deleted && this.props.resources.is_deleted) {
       this.tableRef.current.onQueryChange();
     }
-    if (!prevProps.is_deleted && this.props.is_deleted) {
-      this.tableRef.current.onQueryChange();
-    }
-    if (!prevProps.is_updated && this.props.is_updated) {
+    if (!prevProps.resources.is_updated && this.props.resources.is_updated) {
       this.tableRef.current.onQueryChange();
     }
   }
@@ -204,7 +219,7 @@ class ResourceTable extends Component {
   handleRowClick(_e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
       this.onRowSelect(data.tableData.id);
-      this.props.onRowClick(data);
+      this.props.onRowClick(data.id);
     }
   }
 
@@ -244,51 +259,51 @@ class ResourceTable extends Component {
 
   getTableColumns() {
     return [
-      {
-        title: '',
-        field: 'url',
-        render: ({ thumbnail_url, type, url }) => {
-          if (type === 'image') {
-            if (thumbnail_url) {
-              return (
-                <div style={styles.imageContainer}>
-                  <img
-                    alt='thumbnail'
-                    src={`/${thumbnail_url}`}
-                    onError={this.handleImageError}
-                    style={styles.image}
-                  />
-                </div>
-              );
-            } else {
-              return (
-                <div style={styles.imageContainer}>
-                  <img
-                    alt='thumbnail'
-                    src={`/${url}`}
-                    onError={this.handleImageError}
-                    style={styles.image}
-                  />
-                </div>
-              );
-            }
-          }
+      // {
+      //   title: '',
+      //   field: 'url',
+      //   render: ({ thumbnail_url, type, url }) => {
+      //     if (type === 'image') {
+      //       if (thumbnail_url) {
+      //         return (
+      //           <div style={styles.imageContainer}>
+      //             <img
+      //               alt='thumbnail'
+      //               src={`/${thumbnail_url}`}
+      //               onError={this.handleImageError}
+      //               style={styles.image}
+      //             />
+      //           </div>
+      //         );
+      //       } else {
+      //         return (
+      //           <div style={styles.imageContainer}>
+      //             <img
+      //               alt='thumbnail'
+      //               src={`/${url}`}
+      //               onError={this.handleImageError}
+      //               style={styles.image}
+      //             />
+      //           </div>
+      //         );
+      //       }
+      //     }
 
-          if (thumbnail_url) {
-            return <Avatar src={`/${thumbnail_url}`} />;
-          }
+      //     if (thumbnail_url) {
+      //       return <Avatar src={`/${thumbnail_url}`} />;
+      //     }
 
-          return (
-            <div style={styles.imageContainer}>
-              <img
-                alt='thumbnail'
-                src={`/icon/${type}.png`}
-                style={styles.image}
-              />
-            </div>
-          );
-        },
-      },
+      //     return (
+      //       <div style={styles.imageContainer}>
+      //         <img
+      //           alt='thumbnail'
+      //           src={`/icon/${type}.png`}
+      //           style={styles.image}
+      //         />
+      //       </div>
+      //     );
+      //   },
+      // },
       {
         title: 'TITLE',
         field: 'title',
@@ -360,6 +375,25 @@ class ResourceTable extends Component {
 
   resourceFormRef = formRef => (this.formRef = formRef);
 
+  renderTable() {
+    return (
+      <MaterialTable
+        actions={this.props.actions}
+        columns={this.getTableColumns()}
+        components={components}
+        data={this.handleTableDataFetch}
+        isLoading={this.props.is_fetching}
+        localization={this.getTableLocalization()}
+        options={this.getTableOptions()}
+        onChangePage={value => this.handlePageChange(value)}
+        onChangeRowsPerPage={value => this.handleRowsPerPageChange(value)}
+        onRowClick={this.handleRowClick}
+        style={styles.table}
+        tableRef={this.tableRef}
+      />
+    );
+  }
+
   render() {
     return (
       <React.Fragment>
@@ -374,20 +408,11 @@ class ResourceTable extends Component {
           ))}
         </Tabs>
         <div style={styles.container}>
-          <MaterialTable
-            actions={this.props.actions}
-            columns={this.getTableColumns()}
-            components={components}
-            data={this.handleTableDataFetch}
-            isLoading={this.props.is_fetching}
-            localization={this.getTableLocalization()}
-            options={this.getTableOptions()}
-            onChangePage={value => this.handlePageChange(value)}
-            onChangeRowsPerPage={value => this.handleRowsPerPageChange(value)}
-            onRowClick={this.handleRowClick}
-            style={styles.table}
-            tableRef={this.tableRef}
-          />
+          {this.props.viewMode === 'table' ? (
+            this.renderTable()
+          ) : (
+            <ResourceCardView />
+          )}
         </div>
         {this.props.isVisible && (
           <AddResourceModal
@@ -416,10 +441,7 @@ const mapStateToProps = ({
   return {
     current_user,
     resource_group,
-    is_added: resources.is_added,
-    is_deleted: resources.is_deleted,
-    is_fetching: resources.is_fetching,
-    is_updated: resources.is_updated,
+    resources,
     length: Object.entries(resource.data).length,
   };
 };

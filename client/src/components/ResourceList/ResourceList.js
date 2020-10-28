@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Col, Result, Row } from 'antd';
+import { Button, Col, Result, Row } from 'antd';
 import ResourceTable from '../ResourceTable';
 import ResourceDetailCard from '../ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
@@ -9,10 +9,11 @@ import styles from './ResourceList.module.css';
 class ResourceList extends Component {
   constructor(props) {
     super(props);
-    this.state = { isVisible: false };
-    this.onResourceModalOpen = this.onResourceModalOpen.bind(this);
-    this.onResourceModalClose = this.onResourceModalClose.bind(this);
+    this.state = { isVisible: false, viewMode: 'table' };
+    this.handleResourceModalOpen = this.handleResourceModalOpen.bind(this);
+    this.handleResourceModalClose = this.handleResourceModalClose.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleViewModeClick = this.handleViewModeClick.bind(this);
     this.renderActions = this.renderActions.bind(this);
   }
 
@@ -20,16 +21,30 @@ class ResourceList extends Component {
     this.props.resetResourceData();
   }
 
-  onResourceModalOpen() {
+  handleResourceModalOpen() {
     this.setState({ isVisible: true });
   }
 
-  onResourceModalClose() {
+  handleResourceModalClose() {
     this.setState({ isVisible: false });
   }
 
-  handleRowClick({ id }) {
+  handleRowClick(id) {
     this.props.fetchResourceData(id);
+  }
+
+  handleViewModeClick() {
+    this.setState(prevState => {
+      if (prevState.viewMode === 'table') {
+        return {
+          viewMode: 'unordered-list',
+        };
+      } else {
+        return {
+          viewMode: 'table',
+        };
+      }
+    });
   }
 
   renderActions() {
@@ -70,28 +85,38 @@ class ResourceList extends Component {
     }
 
     return (
-      <Row className={styles.Row} gutter={14}>
-        <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
-          <ResourceTable
-            actions={this.renderActions()}
-            height='65vh'
-            isVisible={this.state.isVisible}
-            onResourceModalOpen={this.onResourceModalOpen}
-            onResourceModalClose={this.onResourceModalClose}
-            onRowClick={this.handleRowClick}
-          />
-        </Col>
-        <Col
-          className={`${styles.Col} ${styles.ResourceDetailCard}`}
-          xl={6}
-          lg={6}
-          md={6}
-          sm={12}
-          xs={24}
-        >
-          <ResourceDetailCard />
-        </Col>
-      </Row>
+      <React.Fragment>
+        <Button
+          className={styles.ViewModeBtn}
+          shape='circle'
+          size='large'
+          icon={this.state.viewMode === 'table' ? 'unordered-list' : 'table'}
+          onClick={this.handleViewModeClick}
+        />
+        <Row className={styles.Row} gutter={14}>
+          <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
+            <ResourceTable
+              actions={this.renderActions()}
+              height='65vh'
+              isVisible={this.state.isVisible}
+              onResourceModalOpen={this.handleResourceModalOpen}
+              onResourceModalClose={this.handleResourceModalClose}
+              onRowClick={this.handleRowClick}
+              viewMode={this.state.viewMode}
+            />
+          </Col>
+          <Col
+            className={`${styles.Col} ${styles.ResourceDetailCard}`}
+            xl={6}
+            lg={6}
+            md={6}
+            sm={12}
+            xs={24}
+          >
+            <ResourceDetailCard />
+          </Col>
+        </Row>
+      </React.Fragment>
     );
   }
 }
