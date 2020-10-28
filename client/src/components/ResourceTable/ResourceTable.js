@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import MaterialTable from 'material-table';
+import MaterialTable, { MTableBody } from 'material-table';
 import { Card, Empty, Tabs, notification, Col } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
@@ -40,7 +40,7 @@ class ResourceTable extends Component {
       page: 0,
       pageSize: 10,
       selectedRow: null,
-      tab: 'model',
+      selectedResourceType: 'model',
     };
     this.onAttachChange = this.onAttachChange.bind(this);
     this.onAttachReset = this.onAttachReset.bind(this);
@@ -60,13 +60,13 @@ class ResourceTable extends Component {
     if (prevProps.length > 0 && this.props.length === 0) {
       this.onRowSelect(null);
     }
-    if (prevState.page !== this.state.page) {
-      this.tableRef.current.onQueryChange();
-    }
-    if (prevState.pageSize !== this.state.pageSize) {
-      this.tableRef.current.onQueryChange();
-    }
-    if (prevState.tab !== this.state.tab) {
+    // if (prevState.page !== this.state.page) {
+    //   this.tableRef.current.onQueryChange();
+    // }
+    // if (prevState.pageSize !== this.state.pageSize) {
+    //   this.tableRef.current.onQueryChange();
+    // }
+    if (prevState.selectedResourceType !== this.state.selectedResourceType) {
       this.tableRef.current.onQueryChange();
     }
     if (!prevProps.resources.is_added && this.props.resources.is_added) {
@@ -89,7 +89,7 @@ class ResourceTable extends Component {
   }
 
   onTabChange(type) {
-    this.setState({ tab: type, page: 0 });
+    this.setState({ selectedResourceType: type, page: 0 });
     this.onRowSelect(null);
   }
 
@@ -211,12 +211,12 @@ class ResourceTable extends Component {
     let request;
     if (search) {
       request = await this.props.searchResource({
-        type: this.state.tab,
-        search,
+        type: this.state.selectedResourceType,
+        keyword: search,
       });
     } else {
       request = await this.props.fetchResourceList({
-        type: this.state.tab,
+        type: this.state.selectedResourceType,
         page: this.state.page,
         limit: this.state.pageSize,
       });
@@ -302,25 +302,23 @@ class ResourceTable extends Component {
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ),
       },
-      toolbar: { searchPlaceholder: `Search ${this.state.tab}` },
+      toolbar: {
+        searchPlaceholder: `Search ${this.state.selectedResourceType}`,
+      },
     };
   }
 
   getTableComponents() {
-    if (this.props.viewMode === 'table') {
-      return {
-        OverlayLoading: props => (
-          <Loader {...props} delay={500} height='100%' />
-        ),
-      };
-    } else {
-      return {
-        OverlayLoading: props => (
-          <Loader {...props} delay={500} height='100%' />
-        ),
-        Body: () => this.renderCard(),
-      };
-    }
+    return {
+      OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
+      Body: props => {
+        if (this.props.viewMode === 'table') {
+          return <MTableBody {...props} />;
+        } else {
+          return this.renderCard();
+        }
+      },
+    };
   }
 
   resourceFormRef = formRef => (this.formRef = formRef);
@@ -370,7 +368,7 @@ class ResourceTable extends Component {
     return (
       <React.Fragment>
         <Tabs
-          activeKey={this.state.tab}
+          activeKey={this.state.selectedResourceType}
           animated={false}
           type='card'
           onChange={this.onTabChange}

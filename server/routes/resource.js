@@ -149,9 +149,9 @@ module.exports = app => {
     try {
       let resource;
       let total_count;
-      const { type, search } = req.query;
+      const { type, keyword } = req.query;
       const { company_id, id, is_system_admin } = req.user;
-      const search_query = `%${search.toLowerCase()}%`;
+      const search_query = `%${keyword.toLowerCase()}%`;
       if (is_system_admin) {
         total_count = await query.get_total_resources_search_count(
           type,
