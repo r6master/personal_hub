@@ -60,12 +60,12 @@ class ResourceTable extends Component {
     if (prevProps.length > 0 && this.props.length === 0) {
       this.onRowSelect(null);
     }
-    // if (prevState.page !== this.state.page) {
-    //   this.tableRef.current.onQueryChange();
-    // }
-    // if (prevState.pageSize !== this.state.pageSize) {
-    //   this.tableRef.current.onQueryChange();
-    // }
+    if (prevState.page !== this.state.page) {
+      this.tableRef.current.onQueryChange();
+    }
+    if (prevState.pageSize !== this.state.pageSize) {
+      this.tableRef.current.onQueryChange();
+    }
     if (prevState.selectedResourceType !== this.state.selectedResourceType) {
       this.tableRef.current.onQueryChange();
     }
@@ -232,7 +232,7 @@ class ResourceTable extends Component {
   }
 
   getTableColumns() {
-    if (this.props.viewMode === 'table') {
+    if (this.props.viewMode === 'unordered-list') {
       return [
         {
           title: 'TITLE',
@@ -312,7 +312,7 @@ class ResourceTable extends Component {
     return {
       OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
       Body: props => {
-        if (this.props.viewMode === 'table') {
+        if (this.props.viewMode === 'unordered-list') {
           return <MTableBody {...props} />;
         } else {
           return this.renderCard();

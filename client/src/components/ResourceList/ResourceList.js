@@ -9,7 +9,7 @@ import styles from './ResourceList.module.css';
 class ResourceList extends Component {
   constructor(props) {
     super(props);
-    this.state = { isVisible: false, viewMode: 'table' };
+    this.state = { isVisible: false, viewMode: 'unordered-list' };
     this.handleResourceModalOpen = this.handleResourceModalOpen.bind(this);
     this.handleResourceModalClose = this.handleResourceModalClose.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
@@ -35,13 +35,13 @@ class ResourceList extends Component {
 
   handleViewModeClick() {
     this.setState(prevState => {
-      if (prevState.viewMode === 'table') {
+      if (prevState.viewMode === 'unordered-list') {
         return {
-          viewMode: 'unordered-list',
+          viewMode: 'table',
         };
       } else {
         return {
-          viewMode: 'table',
+          viewMode: 'unordered-list',
         };
       }
     });
@@ -90,7 +90,11 @@ class ResourceList extends Component {
           className={styles.ViewModeBtn}
           shape='circle'
           size='large'
-          icon={this.state.viewMode === 'table' ? 'unordered-list' : 'table'}
+          icon={
+            this.state.viewMode === 'unordered-list'
+              ? 'table'
+              : 'unordered-list'
+          }
           onClick={this.handleViewModeClick}
         />
         <Row className={styles.Row} gutter={14}>
