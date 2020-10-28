@@ -60,7 +60,7 @@ class ResourceList extends Component {
           iconProps: { style: { color: '#1890ff' } },
           tooltip: 'Add Resource',
           isFreeAction: true,
-          onClick: this.onResourceModalOpen,
+          onClick: this.handleResourceModalOpen,
         },
       ];
     } else {

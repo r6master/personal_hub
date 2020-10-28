@@ -179,7 +179,7 @@ class ResourceDetailCard extends Component {
     };
 
     return (
-      <React.Fragment>
+      <div>
         {data.type !== 'pdf' && (
           <Preview type={data.type} url={data.url} width='15em' />
         )}
@@ -258,7 +258,7 @@ class ResourceDetailCard extends Component {
           </h1>
           {renderTimeUpdated()}
         </Form>
-      </React.Fragment>
+      </div>
     );
   }
 
@@ -270,7 +270,7 @@ class ResourceDetailCard extends Component {
       id,
     } = this.props.current_user.data;
     return (
-      <div className={styles.ActionContainer}>
+      <div>
         {(is_system_admin ||
           is_company_admin ||
           permissions.includes('88be7a95-d7f0-4d0c-a1c8-2b4c30504f22') ||
@@ -279,6 +279,7 @@ class ResourceDetailCard extends Component {
             {this.state.isModifying ? (
               <Button
                 block
+                size='large'
                 className={styles.Button}
                 disabled={
                   !this.props.form.isFieldsTouched() &&
@@ -295,6 +296,7 @@ class ResourceDetailCard extends Component {
             ) : (
               <Button
                 block
+                size='large'
                 className={styles.Button}
                 icon='edit'
                 type='primary'
@@ -312,6 +314,7 @@ class ResourceDetailCard extends Component {
             {this.state.isModifying ? (
               <Button
                 block
+                size='large'
                 className={styles.Button}
                 icon='close'
                 onClick={() => {
@@ -328,6 +331,7 @@ class ResourceDetailCard extends Component {
             ) : (
               <Button
                 block
+                size='large'
                 className={styles.Button}
                 icon='delete'
                 type='danger'
@@ -354,10 +358,12 @@ class ResourceDetailCard extends Component {
           {!is_fetching &&
             Object.entries(data).length === 0 &&
             this.renderDefaultMessage()}
-          {!is_fetching &&
-            Object.entries(data).length > 0 &&
-            this.renderResourceDetail(data)}
-          {!is_fetching && data.id && this.renderBtns()}
+          <div className={styles.DetailContainer}>
+            {!is_fetching &&
+              Object.entries(data).length > 0 &&
+              this.renderResourceDetail(data)}
+            {!is_fetching && data.id && this.renderBtns()}
+          </div>
         </Card>
         <DeleteContentModal
           visible={this.state.deleteContentModalVisible}

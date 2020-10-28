@@ -37,7 +37,7 @@ class GuideDetailCard extends Component {
 
   renderBtns() {
     return (
-      <div className={styles.ActionContainer}>
+      <div>
         <Button
           block
           className={styles.Button}
@@ -92,7 +92,7 @@ class GuideDetailCard extends Component {
 
   renderGuideDetail(data) {
     return (
-      <React.Fragment>
+      <div>
         <Typography>Title: {data.title}</Typography>
         <Typography>Description: {data.description || 'N/A'}</Typography>
         <Typography>Steps: {data.step_count || 0}</Typography>
@@ -106,7 +106,7 @@ class GuideDetailCard extends Component {
         <Typography>Version: {data.version || 'N/A'}</Typography>
         <Typography>Time Created: {data.time_created}</Typography>
         <Typography>Time Updated: {data.time_updated}</Typography>
-      </React.Fragment>
+      </div>
     );
   }
 
@@ -117,8 +117,10 @@ class GuideDetailCard extends Component {
         <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
           {is_fetching && this.renderLoading()}
           {!is_fetching && !data.id && this.renderDefaultMessage()}
-          {!is_fetching && data.id && this.renderGuideDetail(data)}
-          {!is_fetching && data.id && this.renderBtns()}
+          <div className={styles.DetailContainer}>
+            {!is_fetching && data.id && this.renderGuideDetail(data)}
+            {!is_fetching && data.id && this.renderBtns()}
+          </div>
         </Card>
         <DeleteGuideModal
           visible={this.state.deleteGuideModalVisible}
