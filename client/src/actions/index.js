@@ -11,12 +11,13 @@ export const fetchResourceList = ({ type, page, limit }) => async dispatch => {
       `/api/resources?type=${type}&page=${page}&limit=${limit}`,
       authorizeRequest()
     );
-    return dispatch({
+    dispatch({
       type: types.FETCH_RESOURCE_LIST_SUCCESS,
       payload: request.data,
     });
+    return request.data;
   } catch (err) {
-    return dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
+    dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
   }
 };
 

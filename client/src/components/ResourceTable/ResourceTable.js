@@ -224,10 +224,10 @@ class ResourceTable extends Component {
     // this.props.resetResourceData(); -- revert back if necessary
     this.setState({ selectedRow: null });
     return {
-      data: request.payload.results,
-      page: parseInt(request.payload.page),
-      limit: parseInt(request.payload.limit),
-      totalCount: parseInt(request.payload.total_count),
+      data: request.results,
+      page: parseInt(request.page),
+      limit: parseInt(request.limit),
+      totalCount: parseInt(request.total_count),
     };
   }
 
