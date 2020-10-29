@@ -142,15 +142,16 @@ class GuideTable extends Component {
     this.props.resetGuideData();
     this.setState({ selectedRow: null });
     return {
-      data: request.payload.results,
-      page: parseInt(request.payload.page),
-      limit: parseInt(request.payload.limit),
-      totalCount: parseInt(request.payload.total_count),
+      data: request.results,
+      page: parseInt(request.page),
+      limit: parseInt(request.limit),
+      totalCount: parseInt(request.total_count),
     };
   }
 
   handleSelect(type) {
     this.setState({ selectedGuideType: type });
+    this.tableRef.current.state.query.page = 0;
     this.tableRef.current.onQueryChange();
   }
 

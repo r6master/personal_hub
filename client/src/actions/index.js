@@ -308,12 +308,13 @@ export const fetchGuideList = ({ type, page, limit }) => async dispatch => {
       `/api/guides?type=${type}&page=${page}&limit=${limit}`,
       authorizeRequest()
     );
-    return dispatch({
+    dispatch({
       type: types.FETCH_GUIDE_LIST_SUCCESS,
       payload: request.data,
     });
+    return request.data;
   } catch (err) {
-    return dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
+    dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
   }
 };
 
@@ -328,12 +329,13 @@ export const searchGuide = ({ keyword, type }) => async dispatch => {
       `/api/guide_search?type=${type}&keyword=${keyword}`,
       authorizeRequest()
     );
-    return dispatch({
+    dispatch({
       type: types.FETCH_GUIDE_LIST_SUCCESS,
       payload: request.data,
     });
+    return request.data;
   } catch (err) {
-    return dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
+    dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
   }
 };
 

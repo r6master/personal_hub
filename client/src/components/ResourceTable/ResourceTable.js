@@ -98,9 +98,6 @@ class ResourceTable extends Component {
     if (prevProps.length > 0 && this.props.length === 0) {
       this.handleRowSelect(null);
     }
-    if (prevState.selectedResourceType !== this.state.selectedResourceType) {
-      this.tableRef.current.onQueryChange();
-    }
     if (!prevProps.resources.is_added && this.props.resources.is_added) {
       this.tableRef.current.onQueryChange();
     }
@@ -121,9 +118,10 @@ class ResourceTable extends Component {
   }
 
   handleTabChange(type) {
-    this.tableRef.current.state.query.page = 0;
     this.setState({ selectedResourceType: type });
     this.handleRowSelect(null);
+    this.tableRef.current.state.query.page = 0;
+    this.tableRef.current.onQueryChange();
   }
 
   handleAttachChange(attach) {
