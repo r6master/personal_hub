@@ -7,6 +7,7 @@ const AttachModal = props => {
 
   return (
     <Modal
+      destroyOnClose
       footer={null}
       onCancel={props.handleOnCancel}
       onOk={props.handleOnCancel}

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input, Upload, Modal, Select } from 'antd';
+import { Button, Form, Input, Upload, Modal, Select, InputNumber } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
 import { resetResourceGroup } from '../../actions';
@@ -14,17 +14,19 @@ class AddResourceModal extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isFileSelected: false,
       isResourceGroupModalVisible: false,
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
+      selectedFileName: '',
       selectedPrivacyLevel: null,
     };
-    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-    this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(
+    this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
+    this.handleResourceGroupModalCancel = this.handleResourceGroupModalCancel.bind(
       this
     );
-    this.onFilePreview = this.onFilePreview.bind(this);
+    this.handleFilePreview = this.handleFilePreview.bind(this);
     this.handlePreviewClick = this.handlePreviewClick.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
   }
@@ -35,7 +37,7 @@ class AddResourceModal extends Component {
     this.setState({ previewFile: null, previewType: null });
   }
 
-  async onFilePreview(file) {
+  async handleFilePreview(file) {
     const preview = await getBase64Async(file);
     file.thumbUrl = preview;
     if (file.type.includes('video')) return '/icon/video.png';
@@ -43,11 +45,11 @@ class AddResourceModal extends Component {
     return preview;
   }
 
-  onPreviewModalCancel() {
+  handlePreviewModalCancel() {
     this.setState({ previewModalVisible: false });
   }
 
-  onResourceGroupModalCancel() {
+  handleResourceGroupModalCancel() {
     this.setState({ isResourceGroupModalVisible: false });
   }
 
@@ -61,7 +63,26 @@ class AddResourceModal extends Component {
 
   handleUploadChange({ fileList }) {
     const attach = fileList.slice(-1);
+    const { name } = attach[0];
+    this.setState({ isFileSelected: true, selectedFileName: name });
     this.props.onAttachChange(attach);
+  }
+
+  getAcceptedFileTypes() {
+    switch (this.props.resourceType) {
+      case 'model':
+        return '.zip';
+      case 'video':
+        return '.avi, .mp4, .mov';
+      case 'audio':
+        return '.wav, .mp3';
+      case 'image':
+        return '.png, .jpg';
+      case 'pdf':
+        return '.pdf';
+      default:
+        return '.zip';
+    }
   }
 
   render() {
@@ -74,7 +95,7 @@ class AddResourceModal extends Component {
         visible={this.props.isVisible}
         okButtonProps={{
           icon: 'plus',
-          disabled: !isFieldsTouched(),
+          disabled: !isFieldsTouched() && !this.state.isFileSelected,
           loading: this.props.isSubmitting,
         }}
         okText='Add'
@@ -82,23 +103,24 @@ class AddResourceModal extends Component {
         onOk={this.props.onFormSubmit}
         onCancel={this.props.onResourceModalClose}
       >
-        <Form.Item label='Attachment'>
+        <Form.Item>
           <Upload
-            accept='.png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf,.txt'
+            accept={this.getAcceptedFileTypes()}
             action='/api/file'
             beforeUpload={() => false}
             fileList={this.props.attach}
             listType='picture'
             onChange={this.handleUploadChange}
             onPreview={this.handlePreviewClick}
-            previewFile={this.onFilePreview}
+            previewFile={this.handleFilePreview}
           >
-            <Button icon='upload'>Upload</Button>
+            <Button icon='upload'>Select a file</Button>
           </Upload>
         </Form.Item>
         <Form>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
+              initialValue: this.state.selectedFileName,
               rules: [{ required: true, message: 'Title is required' }],
             })(<Input autoComplete='off' className={styles.AddCompanyInput} />)}
           </Form.Item>
@@ -128,7 +150,8 @@ class AddResourceModal extends Component {
                 </Option>
               </Select>
             )}
-            {this.state.selectedPrivacyLevel === 3 && (
+            {this.state.selectedPrivacyLevel ===
+              '224f542f-5389-4417-be6d-75c5b09e0ff5' && (
               <Button
                 className={styles.GroupBtn}
                 icon='more'
@@ -140,9 +163,14 @@ class AddResourceModal extends Component {
               />
             )}
           </Form.Item>
+          <Form.Item label='Version'>
+            {getFieldDecorator('version')(
+              <InputNumber className={styles.AddCompanyInput} step={0.1} />
+            )}
+          </Form.Item>
         </Form>
         <AttachModal
-          handleOnCancel={this.onPreviewModalCancel}
+          handleOnCancel={this.handlePreviewModalCancel}
           isVisible={this.state.previewModalVisible}
           type={this.state.previewType}
           url={this.state.previewUrl}
@@ -150,7 +178,7 @@ class AddResourceModal extends Component {
         <AssignResourceGroupModal
           isAddingResource={true}
           visible={this.state.isResourceGroupModalVisible}
-          onCancel={this.onResourceGroupModalCancel}
+          onCancel={this.handleResourceGroupModalCancel}
         />
       </Modal>
     );

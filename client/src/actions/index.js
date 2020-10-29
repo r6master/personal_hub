@@ -56,16 +56,6 @@ export const searchResource = ({ type, keyword }) => async dispatch => {
   }
 };
 
-export const addResource = () => ({
-  type: types.ADD_RESOURCE,
-  payload: true,
-});
-
-export const resetAddResource = () => ({
-  type: types.RESET_ADD_RESOURCE,
-  payload: false,
-});
-
 export const deleteResource = id => ({
   type: types.DELETE_RESOURCE,
   payload: id,

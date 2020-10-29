@@ -134,10 +134,9 @@ module.exports = app => {
         thumbnail_name,
       };
       const new_resource_data = await create_resource(data);
-      const { id, type: file_type } = new_resource_data.rows[0];
+      const { id } = new_resource_data.rows[0];
       return res.status(201).send({
         id,
-        file_type,
         message: 'Resource has been added successfully',
       });
     } catch (err) {

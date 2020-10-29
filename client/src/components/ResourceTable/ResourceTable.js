@@ -8,9 +8,7 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
 import {
-  addResource,
   fetchResourceList,
-  resetAddResource,
   resetResourceData,
   resetResourceList,
   searchResource,
@@ -94,7 +92,7 @@ class ResourceTable extends Component {
     this.tableRef = React.createRef();
   }
 
-  async componentDidUpdate(prevProps, prevState) {
+  async componentDidUpdate(prevProps) {
     if (prevProps.length > 0 && this.props.length === 0) {
       this.handleRowSelect(null);
     }
@@ -141,13 +139,13 @@ class ResourceTable extends Component {
         if (this.state.attach.length === 0) {
           this.setState({ isSubmitting: false });
           return notification.warning({
-            message: 'You must attach at least one file',
+            message: 'At least one file must be selected',
           });
         }
 
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level } = value;
-        const { name, originFileObj, type } = this.state.attach[0];
+        const { name, originFileObj } = this.state.attach[0];
 
         const formData = {
           company_id,
@@ -155,9 +153,9 @@ class ResourceTable extends Component {
           name,
           privacy_level,
           title,
-          type,
           blob: await getBase64Async(originFileObj),
           time_updated: new Date().toUTCString(),
+          type: this.state.selectedResourceType,
           updator_id: id,
         };
         try {
@@ -190,11 +188,9 @@ class ResourceTable extends Component {
               authorizeRequest()
             );
           }
+          this.tableRef.current.onQueryChange();
           this.props.onResourceModalClose();
-          this.props.addResource();
-          this.handleTabChange(request.data.file_type);
           notification.success({ message: 'Resource has been added' });
-          this.props.resetAddResource();
         } catch (err) {
           notification.error({ message: 'Resource could not be added' });
           this.props.onResourceModalClose();
@@ -385,6 +381,7 @@ class ResourceTable extends Component {
             onFormSubmit={this.handleFormSubmit}
             onResourceModalOpen={this.props.onResourceModalOpen}
             onResourceModalClose={this.props.onResourceModalClose}
+            resourceType={this.state.selectedResourceType}
             wrappedComponentRef={this.resourceFormRef}
           />
         )}
@@ -408,9 +405,7 @@ const mapStateToProps = ({
 };
 
 export default connect(mapStateToProps, {
-  addResource,
   fetchResourceList,
-  resetAddResource,
   resetResourceData,
   resetResourceList,
   searchResource,

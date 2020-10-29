@@ -2,8 +2,6 @@ import {
   FETCH_RESOURCE_LIST_REQUEST,
   FETCH_RESOURCE_LIST_SUCCESS,
   FETCH_RESOURCE_LIST_FAIL,
-  ADD_RESOURCE,
-  RESET_ADD_RESOURCE,
   DELETE_RESOURCE,
   RESET_DELETE_RESOURCE,
   UPDATE_RESOURCE,
@@ -40,16 +38,6 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
         data: [],
         is_fetching: false,
         error_msg: payload,
-      };
-    case ADD_RESOURCE:
-      return {
-        ...state,
-        is_added: payload,
-      };
-    case RESET_ADD_RESOURCE:
-      return {
-        ...state,
-        is_added: payload,
       };
     case UPDATE_RESOURCE:
       return {
