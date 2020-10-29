@@ -46,12 +46,13 @@ export const searchResource = ({ type, keyword }) => async dispatch => {
       `/api/resource_search?type=${type}&keyword=${keyword}`,
       authorizeRequest()
     );
-    return dispatch({
+    dispatch({
       type: types.FETCH_RESOURCE_LIST_SUCCESS,
       payload: request.data,
     });
+    return request.data;
   } catch (err) {
-    return dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
+    dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
   }
 };
 
