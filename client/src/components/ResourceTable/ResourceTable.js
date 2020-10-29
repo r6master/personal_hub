@@ -20,6 +20,7 @@ import styles from './ResourceTable.module.css';
 const tableStyles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' },
+  hiddenHeader: { display: 'none ' },
 };
 const { TabPane } = Tabs;
 const TABPANE = [
@@ -30,6 +31,45 @@ const TABPANE = [
   { tab: 'PDF', key: 'pdf' },
   { tab: 'Etc', key: 'etc' },
 ];
+const COLUMNS = [
+  {
+    title: 'TITLE',
+    field: 'title',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 100,
+    },
+  },
+  {
+    title: 'DESCRIPTION',
+    field: 'description',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 100,
+    },
+    searchable: false,
+  },
+  {
+    title: 'CREATOR',
+    field: 'first_name',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 100,
+    },
+    searchable: false,
+  },
+  {
+    title: 'TYPE',
+    field: 'type',
+    searchable: false,
+  },
+];
 
 class ResourceTable extends Component {
   constructor(props) {
@@ -37,7 +77,6 @@ class ResourceTable extends Component {
     this.state = {
       attach: [],
       isSubmitting: false,
-      page: 0,
       pageSize: 10,
       selectedRow: null,
       selectedResourceType: 'model',
@@ -51,7 +90,6 @@ class ResourceTable extends Component {
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
-    this.handlePageChange = this.handlePageChange.bind(this);
     this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
     this.tableRef = React.createRef();
   }
@@ -59,12 +97,6 @@ class ResourceTable extends Component {
   async componentDidUpdate(prevProps, prevState) {
     if (prevProps.length > 0 && this.props.length === 0) {
       this.handleRowSelect(null);
-    }
-    if (prevState.page !== this.state.page) {
-      this.tableRef.current.onQueryChange();
-    }
-    if (prevState.pageSize !== this.state.pageSize) {
-      this.tableRef.current.onQueryChange();
     }
     if (prevState.selectedResourceType !== this.state.selectedResourceType) {
       this.tableRef.current.onQueryChange();
@@ -89,7 +121,8 @@ class ResourceTable extends Component {
   }
 
   handleTabChange(type) {
-    this.setState({ selectedResourceType: type, page: 0 });
+    this.tableRef.current.state.query.page = 0;
+    this.setState({ selectedResourceType: type });
     this.handleRowSelect(null);
   }
 
@@ -194,10 +227,6 @@ class ResourceTable extends Component {
     }
   }
 
-  handlePageChange(value) {
-    this.setState({ page: value });
-  }
-
   handleRowsPerPageChange(value) {
     this.setState({ pageSize: value });
   }
@@ -207,18 +236,18 @@ class ResourceTable extends Component {
     e.target.src = '/icon/image.png';
   }
 
-  async handleTableDataFetch({ search }) {
+  async handleTableDataFetch(query) {
     let request;
-    if (search) {
+    if (query.search) {
       request = await this.props.searchResource({
         type: this.state.selectedResourceType,
-        keyword: search,
+        keyword: query.search,
       });
     } else {
       request = await this.props.fetchResourceList({
         type: this.state.selectedResourceType,
-        page: this.state.page,
-        limit: this.state.pageSize,
+        page: query.page,
+        limit: query.pageSize,
       });
     }
     // this.props.resetResourceData(); -- revert back if necessary
@@ -231,57 +260,14 @@ class ResourceTable extends Component {
     };
   }
 
-  getTableColumns() {
-    if (this.props.viewMode === 'unordered-list') {
-      return [
-        {
-          title: 'TITLE',
-          field: 'title',
-          cellStyle: {
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            maxWidth: 100,
-          },
-        },
-        {
-          title: 'DESCRIPTION',
-          field: 'description',
-          cellStyle: {
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            maxWidth: 100,
-          },
-          searchable: false,
-        },
-        {
-          title: 'CREATOR',
-          field: 'first_name',
-          cellStyle: {
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            maxWidth: 100,
-          },
-          searchable: false,
-        },
-        {
-          title: 'TYPE',
-          field: 'type',
-          searchable: false,
-        },
-      ];
-    } else {
-      return [];
-    }
-  }
-
   getTableOptions() {
     return {
       debounceInterval: 500,
       draggable: false,
-      headerStyle: tableStyles.header,
+      headerStyle:
+        this.props.viewMode === 'unordered-list'
+          ? tableStyles.header
+          : tableStyles.hiddenHeader,
       maxBodyHeight: this.props.height ? this.props.height : '60vh',
       minBodyHeight: this.props.height ? this.props.height : '60vh',
       pageSize: this.state.pageSize,
@@ -380,12 +366,11 @@ class ResourceTable extends Component {
         <div className={styles.Container}>
           <MaterialTable
             actions={this.props.actions}
-            columns={this.getTableColumns()}
+            columns={COLUMNS}
             components={this.getTableComponents()}
             data={this.handleTableDataFetch}
             localization={this.getTableLocalization()}
             options={this.getTableOptions()}
-            onChangePage={this.handlePageChange}
             onChangeRowsPerPage={this.handleRowsPerPageChange}
             onRowClick={this.handleRowClick}
             style={tableStyles.table}
