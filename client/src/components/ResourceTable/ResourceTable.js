@@ -42,11 +42,11 @@ class ResourceTable extends Component {
       selectedRow: null,
       selectedResourceType: 'model',
     };
-    this.onAttachChange = this.onAttachChange.bind(this);
-    this.onAttachReset = this.onAttachReset.bind(this);
-    this.onFormSubmit = this.onFormSubmit.bind(this);
-    this.onRowSelect = this.onRowSelect.bind(this);
-    this.onTabChange = this.onTabChange.bind(this);
+    this.handleAttachChange = this.handleAttachChange.bind(this);
+    this.handleAttachReset = this.handleAttachReset.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleRowSelect = this.handleRowSelect.bind(this);
+    this.handleTabChange = this.handleTabChange.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
@@ -58,7 +58,7 @@ class ResourceTable extends Component {
 
   async componentDidUpdate(prevProps, prevState) {
     if (prevProps.length > 0 && this.props.length === 0) {
-      this.onRowSelect(null);
+      this.handleRowSelect(null);
     }
     if (prevState.page !== this.state.page) {
       this.tableRef.current.onQueryChange();
@@ -84,24 +84,24 @@ class ResourceTable extends Component {
     this.props.resetResourceList();
   }
 
-  onRowSelect(index) {
+  handleRowSelect(index) {
     this.setState({ selectedRow: index });
   }
 
-  onTabChange(type) {
+  handleTabChange(type) {
     this.setState({ selectedResourceType: type, page: 0 });
-    this.onRowSelect(null);
+    this.handleRowSelect(null);
   }
 
-  onAttachChange(attach) {
+  handleAttachChange(attach) {
     this.setState({ attach });
   }
 
-  onAttachReset() {
+  handleAttachReset() {
     this.setState({ attach: [] });
   }
 
-  onFormSubmit() {
+  handleFormSubmit() {
     const { form } = this.formRef.props;
     form.validateFields(async (err, value) => {
       if (!err) {
@@ -161,7 +161,7 @@ class ResourceTable extends Component {
           }
           this.props.onResourceModalClose();
           this.props.addResource();
-          this.onTabChange(request.data.file_type);
+          this.handleTabChange(request.data.file_type);
           notification.success({ message: 'Resource has been added' });
           this.props.resetAddResource();
         } catch (err) {
@@ -189,7 +189,7 @@ class ResourceTable extends Component {
 
   handleRowClick(_e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
-      this.onRowSelect(data.tableData.id);
+      this.handleRowSelect(data.tableData.id);
       this.props.onRowClick(data.id);
     }
   }
@@ -371,7 +371,7 @@ class ResourceTable extends Component {
           activeKey={this.state.selectedResourceType}
           animated={false}
           type='card'
-          onChange={this.onTabChange}
+          onChange={this.handleTabChange}
         >
           {TABPANE.map(({ tab, key }) => (
             <TabPane tab={tab} key={key} />
@@ -385,8 +385,8 @@ class ResourceTable extends Component {
             data={this.handleTableDataFetch}
             localization={this.getTableLocalization()}
             options={this.getTableOptions()}
-            onChangePage={value => this.handlePageChange(value)}
-            onChangeRowsPerPage={value => this.handleRowsPerPageChange(value)}
+            onChangePage={this.handlePageChange}
+            onChangeRowsPerPage={this.handleRowsPerPageChange}
             onRowClick={this.handleRowClick}
             style={tableStyles.table}
             tableRef={this.tableRef}
@@ -397,9 +397,9 @@ class ResourceTable extends Component {
             attach={this.state.attach}
             isSubmitting={this.state.isSubmitting}
             isVisible={this.props.isVisible}
-            onAttachChange={this.onAttachChange}
-            onAttachReset={this.onAttachReset}
-            onFormSubmit={this.onFormSubmit}
+            onAttachChange={this.handleAttachChange}
+            onAttachReset={this.handleAttachReset}
+            onFormSubmit={this.handleFormSubmit}
             onResourceModalOpen={this.props.onResourceModalOpen}
             onResourceModalClose={this.props.onResourceModalClose}
             wrappedComponentRef={this.resourceFormRef}
