@@ -14,27 +14,27 @@ class AvatarEditorModal extends Component {
       preview: null,
       src: null,
     };
-    this.onBeforeFileLoad = this.onBeforeFileLoad.bind(this);
-    this.onCrop = this.onCrop.bind(this);
-    this.onEditorClose = this.onEditorClose.bind(this);
-    this.onCancel = this.onCancel.bind(this);
-    this.onOk = this.onOk.bind(this);
+    this.handleBeforeFileLoad = this.handleBeforeFileLoad.bind(this);
+    this.handleCrop = this.handleCrop.bind(this);
+    this.handleEditorClose = this.handleEditorClose.bind(this);
+    this.handleCancel = this.handleCancel.bind(this);
+    this.handleOk = this.handleOk.bind(this);
   }
 
-  onCancel() {
+  handleCancel() {
     this.props.onCancel();
     this.setState({ preview: null });
   }
 
-  onEditorClose() {
+  handleEditorClose() {
     this.setState({ preview: null });
   }
 
-  onCrop(preview) {
+  handleCrop(preview) {
     this.setState({ preview });
   }
 
-  onBeforeFileLoad(e) {
+  handleBeforeFileLoad(e) {
     const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
     if (fileSizeInMb > 2) {
       notification.error({
@@ -45,7 +45,7 @@ class AvatarEditorModal extends Component {
     }
   }
 
-  onOk() {
+  handleOk() {
     this.props.onOk(this.state.preview);
     this.setState({ preview: null });
   }
@@ -67,9 +67,9 @@ class AvatarEditorModal extends Component {
         closable={false}
         cancelText={this.state.preview ? 'Cancel' : 'Close'}
         cancelButtonProps={profileCancelButtonProps}
-        onCancel={this.onCancel}
+        onCancel={this.handleCancel}
         okText='Select'
-        onOk={this.onOk}
+        onOk={this.handleOk}
         okButtonProps={
           this.state.preview ? profileOkButtonProps : profileHiddenOkButtonProps
         }
@@ -82,9 +82,9 @@ class AvatarEditorModal extends Component {
           height={300}
           imageWidth={460}
           label='Click to select an image'
-          onCrop={this.onCrop}
-          onClose={this.onEditorClose}
-          onBeforeFileLoad={this.onBeforeFileLoad}
+          onCrop={this.handleCrop}
+          onClose={this.handleEditorClose}
+          onBeforeFileLoad={this.handleBeforeFileLoad}
           src={this.state.src}
         />
         {this.state.preview && this.renderPreview()}

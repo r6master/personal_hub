@@ -429,7 +429,7 @@ const query = {
     thumbnail_name,
   }) =>
     pool.query(
-      'INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,$11) RETURNING *',
+      'INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *',
       [
         updator_id,
         time_updated,

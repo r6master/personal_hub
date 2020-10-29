@@ -2,6 +2,7 @@ const passport = require('passport');
 const fs = require('fs');
 const query = require('../query');
 const create_file = require('../utils/create_file');
+const create_thumbnail = require('../utils/create_thumbnail');
 const create_resource = require('../utils/create_resource');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
@@ -95,7 +96,7 @@ module.exports = app => {
     } else {
       try {
         fs.unlinkSync(file);
-        fs.rmdirSync(`./resource/${type}/${folder}`);
+        fs.rmdirSync(`./resource/${type}/${folder}`, { recursive: true });
         return res
           .status(200)
           .send({ message: `Resource ${id} has been successfully deleted` });
@@ -111,15 +112,24 @@ module.exports = app => {
       description,
       privacy_level,
       time_updated,
-      thumbnail_name,
+      thumbnail_file,
       title,
       type,
       updator_id,
       blob,
     } = req.body;
     try {
+      let thumbnail_name;
       const new_file = create_file(blob);
       const { file_name, folder, uuid } = new_file;
+
+      if (thumbnail_file) {
+        const new_thumbnail = create_thumbnail(thumbnail_file, folder, uuid);
+        const { file_name } = new_thumbnail;
+        thumbnail_name = file_name;
+      } else {
+        thumbnail_name = null;
+      }
       const data = {
         updator_id,
         time_updated,

@@ -42,7 +42,6 @@ class LoginForm extends Component {
         try {
           const request = await axios.post('/api/login', formData);
           const { data } = request;
-          console.log(data);
           if (data.message) {
             this.setState({
               isModalVisible: true,

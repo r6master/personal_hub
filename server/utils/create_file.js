@@ -21,10 +21,11 @@ module.exports = (blob, is_report_result) => {
   } else {
     const file_type = blob.split(';base64')[0].split(':')[1];
     const file_extension = file_type.split('/')[1];
+    const file_name = `${uuid}.${file_extension}`;
     const folder = get_file_type(file_type);
     const base64_data = blob.split(';base64,').pop();
     const dir = `./resource/${folder}`;
-    const new_filename = `${uuid}/${uuid}.${file_extension}`;
+    const new_filename = `${uuid}/${file_name}`;
     const new_path = `${dir}/${new_filename}`;
 
     if (!fs.existsSync(`${dir}/${uuid}`)) {
@@ -36,7 +37,7 @@ module.exports = (blob, is_report_result) => {
     return {
       folder,
       uuid,
-      file_name: `${uuid}.${file_extension}`,
+      file_name,
     };
   }
 };

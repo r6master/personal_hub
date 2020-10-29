@@ -78,12 +78,15 @@ class ResourceTable extends Component {
       pageSize: 10,
       selectedRow: null,
       selectedResourceType: 'model',
+      thumbnailFile: null,
     };
     this.handleAttachChange = this.handleAttachChange.bind(this);
     this.handleAttachReset = this.handleAttachReset.bind(this);
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleRowSelect = this.handleRowSelect.bind(this);
     this.handleTabChange = this.handleTabChange.bind(this);
+    this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
+    this.handleThumbnailReset = this.handleThumbnailReset.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
@@ -130,6 +133,14 @@ class ResourceTable extends Component {
     this.setState({ attach: [] });
   }
 
+  handleThumbnailChange(blob) {
+    this.setState({ thumbnailFile: blob });
+  }
+
+  handleThumbnailReset() {
+    this.setState({ thumbnailFile: null });
+  }
+
   handleFormSubmit() {
     const { form } = this.formRef.props;
     form.validateFields(async (err, value) => {
@@ -154,6 +165,7 @@ class ResourceTable extends Component {
           privacy_level,
           title,
           blob: await getBase64Async(originFileObj),
+          thumbnail_file: this.state.thumbnailFile,
           time_updated: new Date().toUTCString(),
           type: this.state.selectedResourceType,
           updator_id: id,
@@ -381,6 +393,8 @@ class ResourceTable extends Component {
             onFormSubmit={this.handleFormSubmit}
             onResourceModalOpen={this.props.onResourceModalOpen}
             onResourceModalClose={this.props.onResourceModalClose}
+            onThumbnailChange={this.handleThumbnailChange}
+            onThumbnailReset={this.handleThumbnailReset}
             resourceType={this.state.selectedResourceType}
             wrappedComponentRef={this.resourceFormRef}
           />

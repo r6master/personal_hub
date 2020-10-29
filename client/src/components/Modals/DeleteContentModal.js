@@ -17,11 +17,16 @@ class DeleteContentModal extends Component {
     const { data } = this.props.resource;
     try {
       this.setState({ isDeleting: true });
-      await axios.delete('/api/resource', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, url: data.url } });
+      await axios.delete('/api/resource', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id: data.id, url: data.url },
+      });
       this.setState({ isDeleting: false });
       this.props.onOk();
       this.props.deleteResource(data.id);
-      notification.success({ message: 'Resource has been deleted successfully' });
+      notification.success({
+        message: 'Resource has been deleted successfully',
+      });
       this.props.resetDeleteResource();
     } catch (err) {
       this.setState({ isDeleting: false });
@@ -31,8 +36,11 @@ class DeleteContentModal extends Component {
   }
 
   render() {
-    const { resource: { data }, visible, onCancel } = this.props;
-
+    const {
+      resource: { data },
+      visible,
+      onCancel,
+    } = this.props;
     if (data) {
       return (
         <Modal
@@ -41,17 +49,17 @@ class DeleteContentModal extends Component {
           closable={false}
           visible={visible}
           okText='Yes'
-          okButtonProps={{ icon: 'delete', loading: this.state.isDeleting, type: 'danger' }}
+          okButtonProps={{
+            icon: 'delete',
+            loading: this.state.isDeleting,
+            type: 'danger',
+          }}
           cancelButtonProps={{ icon: 'close' }}
           onOk={this.handleModalOk}
           onCancel={onCancel}
         >
           {data.type !== 'pdf' && (
-            <Preview
-              type={data.type}
-              url={data.url}
-              width='20em'
-            />
+            <Preview type={data.type} url={data.url} width='20em' />
           )}
           <p>The following resource will be deleted:</p>
           <h1>{data.title}</h1>
@@ -66,8 +74,11 @@ class DeleteContentModal extends Component {
 
 function mapStateToProps({ resource }) {
   return {
-    resource
+    resource,
   };
 }
 
-export default connect(mapStateToProps, { deleteResource, resetDeleteResource })(DeleteContentModal);
+export default connect(mapStateToProps, {
+  deleteResource,
+  resetDeleteResource,
+})(DeleteContentModal);

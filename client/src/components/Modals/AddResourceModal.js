@@ -1,6 +1,16 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input, Upload, Modal, Select, InputNumber } from 'antd';
+import AvatarEditor from 'react-avatar-edit';
+import {
+  Button,
+  Form,
+  Input,
+  Upload,
+  Modal,
+  Select,
+  InputNumber,
+  notification,
+} from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
 import { resetResourceGroup } from '../../actions';
@@ -21,6 +31,8 @@ class AddResourceModal extends Component {
       previewUrl: null,
       selectedFileName: '',
       selectedPrivacyLevel: null,
+      thumbnailPreview: null,
+      thumbnailSrc: null,
     };
     this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
     this.handleResourceGroupModalCancel = this.handleResourceGroupModalCancel.bind(
@@ -29,6 +41,9 @@ class AddResourceModal extends Component {
     this.handleFilePreview = this.handleFilePreview.bind(this);
     this.handlePreviewClick = this.handlePreviewClick.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
+    this.handleBeforeFileLoad = this.handleBeforeFileLoad.bind(this);
+    this.handleCrop = this.handleCrop.bind(this);
+    this.handleEditorClose = this.handleEditorClose.bind(this);
   }
 
   componentWillUnmount() {
@@ -66,6 +81,41 @@ class AddResourceModal extends Component {
     const { name } = attach[0];
     this.setState({ isFileSelected: true, selectedFileName: name });
     this.props.onAttachChange(attach);
+  }
+
+  handleEditorClose() {
+    this.setState({ thumbnailPreview: null });
+    this.props.onThumbnailReset();
+  }
+
+  handleCrop(preview) {
+    this.setState({ thumbnailPreview: preview });
+    this.props.onThumbnailChange(preview);
+  }
+
+  handleBeforeFileLoad(e) {
+    const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
+    if (fileSizeInMb > 2) {
+      notification.error({
+        message: 'Image cannot be selected',
+        description: 'Image size must be smaller than 2MB',
+      });
+      e.target.value = '';
+    }
+  }
+
+  renderThumbnailPreview() {
+    return (
+      <React.Fragment>
+        <h3>Thumbnail preview:</h3>
+        <img
+          src={this.state.thumbnailPreview}
+          alt='Preview'
+          width={100}
+          height={100}
+        />
+      </React.Fragment>
+    );
   }
 
   getAcceptedFileTypes() {
@@ -169,6 +219,21 @@ class AddResourceModal extends Component {
             )}
           </Form.Item>
         </Form>
+        {this.props.resourceType !== 'image' && (
+          <React.Fragment>
+            <AvatarEditor
+              width={360}
+              height={220}
+              imageWidth={360}
+              label='Click to select a thumbnail'
+              onCrop={this.handleCrop}
+              onClose={this.handleEditorClose}
+              onBeforeFileLoad={this.handleBeforeFileLoad}
+              src={this.state.thumbnailSrc}
+            />
+            {this.state.thumbnailPreview && this.renderThumbnailPreview()}
+          </React.Fragment>
+        )}
         <AttachModal
           handleOnCancel={this.handlePreviewModalCancel}
           isVisible={this.state.previewModalVisible}
