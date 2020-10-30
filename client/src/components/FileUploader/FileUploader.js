@@ -165,7 +165,11 @@ class FileUploader extends Component {
           cancelText='Close'
           width='60%'
         >
-          <ResourceTable height='40vh' onRowClick={this.handleRowClick} />
+          <ResourceTable
+            height='40vh'
+            viewMode='unordered-list'
+            onRowClick={this.handleRowClick}
+          />
           {this.renderAttach()}
         </Modal>
         {this.state.guideListModalVisible && (

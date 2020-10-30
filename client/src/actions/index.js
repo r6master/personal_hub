@@ -371,12 +371,13 @@ export const fetchGuideData = (guide_id, report_id) => async dispatch => {
       );
       payload = request.data;
     }
-    return dispatch({
+    dispatch({
       type: types.FETCH_GUIDE_DATA_SUCCESS,
       payload,
     });
+    return payload;
   } catch (err) {
-    return dispatch({ type: types.FETCH_GUIDE_DATA_FAIL, payload: err });
+    dispatch({ type: types.FETCH_GUIDE_DATA_FAIL, payload: err });
   }
 };
 
@@ -1351,4 +1352,9 @@ export const fetchAiLearnReports = company_id => async dispatch => {
 
 export const resetAiLearnReports = () => ({
   type: types.RESET_AI_LEARN_REPORTS,
+});
+
+export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
+  type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
+  payload: privacy_level_id,
 });

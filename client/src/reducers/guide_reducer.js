@@ -36,6 +36,7 @@ import {
   SELECT_TOOLS,
   DELETE_TOOLS,
   CHANGE_TOOLS_INPUT,
+  SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
 } from '../actions/types';
 import { getLocalTime } from '../utils/getLocalTime';
 
@@ -43,7 +44,7 @@ const INITIAL_STATE = {
   data: {
     attaches: [],
     description: '',
-    privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
+    privacy_level: '',
     report_type: null,
     steps: [
       {
@@ -811,6 +812,14 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
           ),
         },
         is_modifying_guide: true,
+      };
+    case SET_DEFAULT_GUIDE_PRIVACY_LEVEL:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          privacy_level: payload,
+        },
       };
     default:
       return state;

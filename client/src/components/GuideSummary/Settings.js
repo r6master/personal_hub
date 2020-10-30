@@ -39,7 +39,7 @@ class Settings extends Component {
   }
 
   handleGuidePrivacyLevelChange(value) {
-    if (value === 3) {
+    if (value === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
       this.setState({ isGroupBtnVisible: true });
       this.props.guide_mode === 'VIEW' &&
         this.props.fetchGuideGroup(this.props.guide_id);
@@ -107,10 +107,18 @@ class Settings extends Component {
             value={this.props.privacy_level}
           >
             <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>PUBLIC</Option>
-            <Option value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'>
+            <Option
+              disabled={this.props.current_user.data.company_id ? false : true}
+              value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+            >
               COMPANY
             </Option>
-            <Option value='224f542f-5389-4417-be6d-75c5b09e0ff5'>GROUP</Option>
+            <Option
+              disabled={this.props.current_user.data.company_id ? false : true}
+              value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+            >
+              GROUP
+            </Option>
           </Select>
           {(this.state.isGroupBtnVisible ||
             this.props.privacy_level ===
@@ -137,8 +145,15 @@ class Settings extends Component {
   }
 }
 
-function mapStateToProps({ guide, guide_group, guide_mode, is_modifying }) {
+function mapStateToProps({
+  current_user,
+  guide,
+  guide_group,
+  guide_mode,
+  is_modifying,
+}) {
   return {
+    current_user,
     guide_group,
     guide_mode,
     is_modifying,

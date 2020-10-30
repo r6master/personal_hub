@@ -113,9 +113,9 @@ class GuideCreate extends Component {
           attach.originFileObj
             ? {
                 company_id,
+                privacy_level,
                 description: '',
                 is_new_local_attach: true,
-                privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                 time_updated: new Date().toUTCString(),
                 title: attach.title,
                 type: attach.type,
@@ -134,9 +134,9 @@ class GuideCreate extends Component {
               attach.originFileObj
                 ? {
                     company_id,
+                    privacy_level,
                     description: '',
                     is_new_local_attach: true,
-                    privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                     time_updated: new Date().toUTCString(),
                     title: attach.title,
                     type: attach.type,
@@ -154,9 +154,9 @@ class GuideCreate extends Component {
                   attach.originFileObj
                     ? {
                         company_id,
+                        privacy_level,
                         description: '',
                         is_new_local_attach: true,
-                        privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                         time_updated: new Date().toUTCString(),
                         title: attach.title,
                         type: attach.type,
@@ -176,9 +176,9 @@ class GuideCreate extends Component {
           attach.originFileObj
             ? {
                 company_id,
+                privacy_level,
                 description: '',
                 is_new_local_attach: true,
-                privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
                 time_updated: new Date().toUTCString(),
                 title: attach.title,
                 type: attach.type,

@@ -181,7 +181,9 @@ class AddResourceModal extends Component {
           </Form.Item>
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
-              initialValue: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
+              initialValue: this.props.current_user.data.compmany_id
+                ? 'b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                : '1f2e980f-c997-47f8-b018-435ab980e5d8',
             })(
               <Select
                 className={styles.AddCompanyInput}
@@ -192,10 +194,20 @@ class AddResourceModal extends Component {
                 <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>
                   PUBLIC
                 </Option>
-                <Option value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'>
+                <Option
+                  disabled={
+                    this.props.current_user.data.compmany_id ? false : true
+                  }
+                  value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                >
                   COMPANY
                 </Option>
-                <Option value='224f542f-5389-4417-be6d-75c5b09e0ff5'>
+                <Option
+                  disabled={
+                    this.props.current_user.data.compmany_id ? false : true
+                  }
+                  value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+                >
                   GROUP
                 </Option>
               </Select>
@@ -250,6 +262,12 @@ class AddResourceModal extends Component {
   }
 }
 
-export default connect(null, { resetResourceGroup })(
+function mapStateToProps({ current_user }) {
+  return {
+    current_user,
+  };
+}
+
+export default connect(mapStateToProps, { resetResourceGroup })(
   Form.create({ name: 'add-resource' })(AddResourceModal)
 );

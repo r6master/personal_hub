@@ -10,6 +10,7 @@ import {
   fetchCompanyModules,
   fetchCurrentUserData,
   fetchNotificationsFromFirebase,
+  setDefaultGuidePrivacyLevel,
 } from '../actions';
 
 const AnalyticsAbnormal = lazy(() => import('./AnalyticsAbnormal'));
@@ -50,6 +51,15 @@ class App extends Component {
     await this.props.fetchNotificationsFromFirebase(
       this.props.current_user.data.id
     );
+    if (this.props.current_user.data.company_id) {
+      this.props.setDefaultGuidePrivacyLevel(
+        'b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+      );
+    } else {
+      this.props.setDefaultGuidePrivacyLevel(
+        '1f2e980f-c997-47f8-b018-435ab980e5d8'
+      );
+    }
   }
 
   render() {
@@ -235,4 +245,5 @@ export default connect(mapStateToProps, {
   fetchCompanyModules,
   fetchCurrentUserData,
   fetchNotificationsFromFirebase,
+  setDefaultGuidePrivacyLevel,
 })(App);
