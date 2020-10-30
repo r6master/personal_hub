@@ -45,19 +45,17 @@ class GuideView extends Component {
   async componentDidMount() {
     this.props.setGuideMode('VIEW');
     this.setState({ isFetching: true });
-    let currentGuide;
+    let request;
     if (this.props.isReport) {
-      currentGuide = await this.props.fetchGuideData(
+      request = await this.props.fetchGuideData(
         this.props.match.params.guide_id,
         this.props.match.params.id
       );
     } else {
-      currentGuide = await this.props.fetchGuideData(
-        this.props.match.params.id
-      );
+      request = await this.props.fetchGuideData(this.props.match.params.id);
       await this.props.fetchGuideGroup(this.props.match.params.id);
     }
-    const { id, guide_id } = currentGuide.payload;
+    const { id, guide_id } = request;
     const currentGuideId = guide_id || this.props.match.params.id;
     const { is_system_admin, is_company_admin } = this.props.current_user.data;
     if (is_system_admin || is_company_admin || id === currentGuideId) {

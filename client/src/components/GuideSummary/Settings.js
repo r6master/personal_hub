@@ -6,6 +6,7 @@ import {
   changeGuideInput,
   fetchGuideGroup,
   resetGuideGroup,
+  setDefaultGuidePrivacyLevel,
 } from '../../actions';
 import styles from './GuideSummary.module.css';
 
@@ -24,6 +25,13 @@ class Settings extends Component {
     this.handleGuidePrivacyLevelChange = this.handleGuidePrivacyLevelChange.bind(
       this
     );
+  }
+
+  componentDidMount() {
+    let privacyLevelId = this.props.current_user.data.company_id
+      ? 'b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+      : '1f2e980f-c997-47f8-b018-435ab980e5d8';
+    this.props.setDefaultGuidePrivacyLevel(privacyLevelId);
   }
 
   onGuideGroupModalOpen() {
@@ -73,6 +81,7 @@ class Settings extends Component {
   }
 
   render() {
+    console.log(this.props.privacy_level);
     return (
       <Card
         className={styles.SettingsCard}
@@ -102,6 +111,7 @@ class Settings extends Component {
             disabled={
               this.props.guide_mode === 'VIEW' && !this.props.is_modifying
             }
+            loading
             notFoundContent={null}
             onChange={this.handleGuidePrivacyLevelChange}
             value={this.props.privacy_level}
@@ -167,4 +177,5 @@ export default connect(mapStateToProps, {
   changeGuideInput,
   fetchGuideGroup,
   resetGuideGroup,
+  setDefaultGuidePrivacyLevel,
 })(Settings);

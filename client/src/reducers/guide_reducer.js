@@ -169,9 +169,10 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
           ...state.data,
           attaches: [
             ...state.data.attaches,
-            ...payload.map(({ id, title, type, url }) => ({
+            ...payload.map(({ id, title, type, thumbnail_url, url }) => ({
               title,
               type,
+              thumbnail_url,
               url,
               resource_id: id,
               uid: id,
@@ -223,9 +224,10 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
             ...state.data.warning,
             attaches: [
               ...state.data.warning.attaches,
-              ...payload.map(({ id, title, type, url }) => ({
+              ...payload.map(({ id, title, type, thumbnail_url, url }) => ({
                 title,
                 type,
+                thumbnail_url,
                 url,
                 resource_id: id,
                 uid: id,
@@ -467,14 +469,17 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                   ...step,
                   attaches: [
                     ...step.attaches,
-                    ...payload.file.map(({ id, title, type, url }) => ({
-                      title,
-                      type,
-                      url,
-                      guide_id: null,
-                      resource_id: id,
-                      uid: id,
-                    })),
+                    ...payload.file.map(
+                      ({ id, title, type, thumbnail_url, url }) => ({
+                        title,
+                        type,
+                        thumbnail_url,
+                        url,
+                        guide_id: null,
+                        resource_id: id,
+                        uid: id,
+                      })
+                    ),
                   ],
                 }
               : step
@@ -639,14 +644,17 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                           ...task,
                           attaches: [
                             ...task.attaches,
-                            ...payload.file.map(({ id, title, type, url }) => ({
-                              title,
-                              type,
-                              url,
-                              guide_id: null,
-                              resource_id: id,
-                              uid: id,
-                            })),
+                            ...payload.file.map(
+                              ({ id, title, type, thumbnail_url, url }) => ({
+                                title,
+                                type,
+                                thumbnail_url,
+                                url,
+                                guide_id: null,
+                                resource_id: id,
+                                uid: id,
+                              })
+                            ),
                           ],
                         }
                       : task

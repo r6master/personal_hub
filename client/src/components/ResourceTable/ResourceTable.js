@@ -230,7 +230,7 @@ class ResourceTable extends Component {
   handleRowClick(_e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
       this.handleRowSelect(data.tableData.id);
-      this.props.onRowClick(data.id);
+      this.props.onRowClick(data);
     }
   }
 

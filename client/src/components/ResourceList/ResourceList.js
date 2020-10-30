@@ -29,7 +29,7 @@ class ResourceList extends Component {
     this.setState({ isVisible: false });
   }
 
-  handleRowClick(id) {
+  handleRowClick({ id }) {
     this.props.fetchResourceData(id);
   }
 
