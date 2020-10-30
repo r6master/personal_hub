@@ -111,7 +111,6 @@ class Settings extends Component {
             disabled={
               this.props.guide_mode === 'VIEW' && !this.props.is_modifying
             }
-            loading
             notFoundContent={null}
             onChange={this.handleGuidePrivacyLevelChange}
             value={this.props.privacy_level}
