@@ -9,7 +9,6 @@ import {
   fetchGuideList,
   resetGuideData,
   resetGuideList,
-  searchGuide,
 } from '../../actions';
 import styles from './GuideTable.module.css';
 
@@ -126,19 +125,12 @@ class GuideTable extends Component {
   }
 
   async handleTableDataFetch(query) {
-    let request;
-    if (query.search) {
-      request = await this.props.searchGuide({
-        keyword: query.search,
-        type: this.state.selectedGuideType,
-      });
-    } else {
-      request = await this.props.fetchGuideList({
-        page: query.page,
-        limit: query.pageSize,
-        type: this.state.selectedGuideType,
-      });
-    }
+    const request = await this.props.fetchGuideList({
+      type: this.state.selectedGuideType,
+      keyword: query.search,
+      page: query.page,
+      limit: query.pageSize,
+    });
     this.props.resetGuideData();
     this.setState({ selectedRow: null });
     return {
@@ -224,6 +216,5 @@ export default withRouter(
     fetchGuideList,
     resetGuideData,
     resetGuideList,
-    searchGuide,
   })(GuideTable)
 );

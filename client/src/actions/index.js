@@ -4,11 +4,16 @@ import { authorizeRequest, fetchToken } from '../utils/token';
 import { getBase64Async } from '../utils/getBase64Async';
 import { firebaseStore } from '../utils/firebase';
 
-export const fetchResourceList = ({ type, page, limit }) => async dispatch => {
+export const fetchResourceList = ({
+  keyword,
+  type,
+  page,
+  limit,
+}) => async dispatch => {
   dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/resources?type=${type}&page=${page}&limit=${limit}`,
+      `/api/resources?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
       authorizeRequest()
     );
     dispatch({
@@ -36,23 +41,6 @@ export const fetchResourceData = id => async dispatch => {
     return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: data });
   } catch (err) {
     return dispatch({ type: types.FETCH_RESOURCE_DATA_FAIL, payload: err });
-  }
-};
-
-export const searchResource = ({ type, keyword }) => async dispatch => {
-  dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
-  try {
-    const request = await axios.get(
-      `/api/resource_search?type=${type}&keyword=${keyword}`,
-      authorizeRequest()
-    );
-    dispatch({
-      type: types.FETCH_RESOURCE_LIST_SUCCESS,
-      payload: request.data,
-    });
-    return request.data;
-  } catch (err) {
-    dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
   }
 };
 
@@ -291,11 +279,16 @@ export const fetchModules = () => async dispatch => {
   }
 };
 
-export const fetchGuideList = ({ type, page, limit }) => async dispatch => {
+export const fetchGuideList = ({
+  keyword,
+  type,
+  page,
+  limit,
+}) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/guides?type=${type}&page=${page}&limit=${limit}`,
+      `/api/guides?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
       authorizeRequest()
     );
     dispatch({
@@ -311,23 +304,6 @@ export const fetchGuideList = ({ type, page, limit }) => async dispatch => {
 export const resetGuideList = () => ({
   type: types.RESET_GUIDE_LIST,
 });
-
-export const searchGuide = ({ keyword, type }) => async dispatch => {
-  dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
-  try {
-    const request = await axios.get(
-      `/api/guide_search?type=${type}&keyword=${keyword}`,
-      authorizeRequest()
-    );
-    dispatch({
-      type: types.FETCH_GUIDE_LIST_SUCCESS,
-      payload: request.data,
-    });
-    return request.data;
-  } catch (err) {
-    dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: err });
-  }
-};
 
 export const fetchGuideData = (guide_id, report_id) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_DATA_REQUEST, payload: true });

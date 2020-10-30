@@ -11,7 +11,6 @@ import {
   fetchResourceList,
   resetResourceData,
   resetResourceList,
-  searchResource,
 } from '../../actions';
 import styles from './ResourceTable.module.css';
 
@@ -244,19 +243,12 @@ class ResourceTable extends Component {
   }
 
   async handleTableDataFetch(query) {
-    let request;
-    if (query.search) {
-      request = await this.props.searchResource({
-        type: this.state.selectedResourceType,
-        keyword: query.search,
-      });
-    } else {
-      request = await this.props.fetchResourceList({
-        type: this.state.selectedResourceType,
-        page: query.page,
-        limit: query.pageSize,
-      });
-    }
+    const request = await this.props.fetchResourceList({
+      type: this.state.selectedResourceType,
+      keyword: query.search,
+      page: query.page,
+      limit: query.pageSize,
+    });
     return {
       data: request.results,
       page: parseInt(request.page),
@@ -421,5 +413,4 @@ export default connect(mapStateToProps, {
   fetchResourceList,
   resetResourceData,
   resetResourceList,
-  searchResource,
 })(ResourceTable);

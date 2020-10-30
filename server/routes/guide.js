@@ -6,10 +6,22 @@ const create_attach = require('../utils/create_attach');
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
-    const { type, page, limit } = req.query;
+    const { keyword, type, page, limit } = req.query;
+    const search_query = `%${keyword.toLowerCase()}%`;
     try {
-      const total_count = await query.get_guides_count(id, type);
-      const guides_list = await query.get_guides_list(id, type, page, limit);
+      const total_count = await query.get_guides_count({
+        type,
+        user_id: id,
+        keyword: search_query,
+      });
+      const guides_list = await query.get_guides_list({
+        type,
+        page,
+        limit,
+        user_id: id,
+        keyword: search_query,
+      });
+      console.log(total_count.rows[0]);
       return res.status(200).send({
         page,
         limit,
@@ -306,31 +318,6 @@ module.exports = app => {
         group_id
       );
       return res.status(200).send(attachable_guide.rows);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/guide_search', AUTHENTICATE, async (req, res) => {
-    try {
-      const { type, keyword } = req.query;
-      const { id } = req.user;
-      const search_keyword = `%${keyword.toLowerCase()}%`;
-      const total_count = await query.get_guides_search_count(
-        id,
-        search_keyword,
-        type
-      );
-      const guides_list = await query.search_guides_list(
-        id,
-        search_keyword,
-        type
-      );
-      return res.status(200).send({
-        page: 0,
-        results: guides_list.rows,
-        total_count: total_count.rows[0].total_count,
-      });
     } catch (err) {
       return res.status(400).send(err);
     }

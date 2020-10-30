@@ -139,7 +139,7 @@ const query = {
       ON RS.updator_id = US.id
     ORDER BY RS.title, RS.type
   `),
-  get_all_resource_list_by_type: (type, page, limit) =>
+  get_all_resource_list_by_type: ({ type, page, limit, keyword }) =>
     pool.query(
       `
     SELECT 
@@ -150,13 +150,14 @@ const query = {
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
-     WHERE RS.type = $1   
+     WHERE RS.type = $1 
+     ${keyword ? `AND LOWER(RS.title) LIKE '${keyword}'` : ''}
     ORDER BY RS.title, RS.type
     ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `,
       [type]
     ),
-  get_resource_list_by_type: (company_id, id, type, page, limit) =>
+  get_resource_list_by_type: ({ company_id, id, type, page, limit, keyword }) =>
     pool.query(
       `
     SELECT 
@@ -183,6 +184,7 @@ const query = {
             )
       )
       AND RS.type = $3
+      ${keyword ? `AND LOWER(RS.title) LIKE '${keyword}'` : ''}
     ORDER BY RS.title, RS.type
     ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `,
@@ -558,19 +560,21 @@ const query = {
   `,
       [id]
     ),
-  get_guides_count: (user_id, type) =>
+  get_guides_count: ({ user_id, type, keyword }) =>
     pool.query(
       `
-      SELECT count(*) AS total_count FROM get_accessible_guide_list($1) 
-      ${type === 'null' ? '' : `WHERE type = '${type}'`}
+      SELECT count(*) AS total_count FROM get_accessible_guide_list($1)
+      ${keyword ? `WHERE LOWER(title) LIKE '${keyword}'` : ''} 
+      ${type === 'null' ? '' : `AND type = '${type}'`}
       `,
       [user_id]
     ),
-  get_guides_list: (user_id, type, page, limit) =>
+  get_guides_list: ({ user_id, type, page, limit, keyword }) =>
     pool.query(
       `
-      SELECT * FROM get_accessible_guide_list($1)
-      ${type === 'null' ? '' : `WHERE type = '${type}'`}
+      SELECT * FROM get_accessible_guide_list($1) 
+      ${keyword ? `WHERE LOWER(title) LIKE '${keyword}'` : ''}
+      ${type === 'null' ? '' : `AND type = '${type}'`}
       ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
       `,
       [user_id]
@@ -1208,16 +1212,17 @@ const query = {
   `,
       [company_id]
     ),
-  get_total_resources_count: type =>
+  get_total_resources_count: ({ type, keyword }) =>
     pool.query(
       `
     SELECT count (*) as total_count FROM resource AS RS
     JOIN users AS US ON RS.updator_id = US.id
     WHERE RS.type = $1
+    ${keyword ? `AND LOWER(RS.title) LIKE '${keyword}'` : ''}
   `,
       [type]
     ),
-  get_resource_count: (company_id, id, type) =>
+  get_resource_count: ({ company_id, id, type, keyword }) =>
     pool.query(
       `
     SELECT count (*) as total_count FROM resource AS RS
@@ -1239,97 +1244,9 @@ const query = {
             )
       )
       AND RS.type = $3
+      ${keyword ? `AND LOWER(RS.title) LIKE '${keyword}'` : ''}
   `,
       [company_id, id, type]
-    ),
-  get_total_resources_search_count: (type, title) =>
-    pool.query(
-      'SELECT count(*) as total_count FROM resource AS RS WHERE RS.type = $1 AND LOWER(RS.title) LIKE $2',
-      [type, title]
-    ),
-  search_all_resources: (type, title) =>
-    pool.query(
-      `
-    SELECT 
-      RS.id, RS.title, RS.description, 
-      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
-      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
-    FROM resource AS RS
-    JOIN users AS US
-      ON RS.updator_id = US.id
-     WHERE RS.type = $1 AND LOWER(RS.title) LIKE $2
-    ORDER BY RS.title, RS.type
-  `,
-      [type, title]
-    ),
-  get_resource_search_count: (company_id, id, type, title) =>
-    pool.query(
-      `
-    SELECT count (*) AS total_count FROM resource AS RS
-    WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
-      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
-        RS.id IN (
-          SELECT
-            distinct(resource_id)
-          FROM resource_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
-            )
-          )
-        )
-      )
-    AND RS.type = $3 AND LOWER(RS.title) LIKE $4
-  `,
-      [company_id, id, type, title]
-    ),
-  search_resource: (company_id, id, type, title) =>
-    pool.query(
-      `
-    SELECT 
-      RS.id, RS.title, RS.description, 
-      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
-      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
-    FROM resource AS RS
-    JOIN users AS US
-      ON RS.updator_id = US.id
-      WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
-      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
-        RS.id IN (
-          SELECT
-            distinct(resource_id)
-          FROM resource_group
-          WHERE group_id IN (
-            SELECT group_id 
-            FROM user_group_role
-            WHERE user_id = $2
-            )
-          )
-        )
-      )
-    AND RS.type = $3 AND LOWER(RS.title) LIKE $4
-  `,
-      [company_id, id, type, title]
-    ),
-  get_guides_search_count: (user_id, title, type) =>
-    pool.query(
-      `
-      SELECT count(*) AS total_count FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2
-      ${type === 'null' ? '' : `AND type = '${type}'`}
-      `,
-      [user_id, title]
-    ),
-  search_guides_list: (user_id, title, type) =>
-    pool.query(
-      `SELECT * FROM get_accessible_guide_list($1) WHERE LOWER(title) LIKE $2
-      ${type === 'null' ? '' : `AND type = '${type}'`}
-      `,
-      [user_id, title]
     ),
   accept_company_invitation: (company_id, email) =>
     pool.query('UPDATE users SET company_id = $1 WHERE email = $2', [

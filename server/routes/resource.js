@@ -8,16 +8,21 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
-    const { page, type, limit } = req.query;
+    const { keyword, page, type, limit } = req.query;
     const { company_id, id, is_system_admin } = req.user;
+    const search_query = `%${keyword.toLowerCase()}%`;
     try {
       if (is_system_admin) {
-        const total_count = await query.get_total_resources_count(type);
-        const resources = await query.get_all_resource_list_by_type(
+        const total_count = await query.get_total_resources_count({
+          type,
+          keyword: search_query,
+        });
+        const resources = await query.get_all_resource_list_by_type({
           type,
           page,
-          limit
-        );
+          limit,
+          keyword: search_query,
+        });
         return res.status(200).send({
           page,
           limit,
@@ -25,18 +30,20 @@ module.exports = app => {
           total_count: total_count.rows[0].total_count,
         });
       } else {
-        const total_count = await query.get_resource_count(
+        const total_count = await query.get_resource_count({
           company_id,
           id,
-          type
-        );
-        const resource_list = await query.get_resource_list_by_type(
+          type,
+          keyword: search_query,
+        });
+        const resource_list = await query.get_resource_list_by_type({
           company_id,
           id,
           type,
           page,
-          limit
-        );
+          limit,
+          keyword: search_query,
+        });
         const merged_resource = resource_list.rows.reduce((acc, curr) => {
           const removed = acc.filter(({ id }) => id !== curr.id);
           return [...removed, curr];
@@ -49,6 +56,7 @@ module.exports = app => {
         });
       }
     } catch (err) {
+      console.log(err);
       return res.status(400).send(err);
     }
   });
@@ -148,43 +156,6 @@ module.exports = app => {
       return res.status(201).send({
         id,
         message: 'Resource has been added successfully',
-      });
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/resource_search', AUTHENTICATE, async (req, res) => {
-    try {
-      let resource;
-      let total_count;
-      const { type, keyword } = req.query;
-      const { company_id, id, is_system_admin } = req.user;
-      const search_query = `%${keyword.toLowerCase()}%`;
-      if (is_system_admin) {
-        total_count = await query.get_total_resources_search_count(
-          type,
-          search_query
-        );
-        resource = await query.search_all_resources(type, search_query);
-      } else {
-        total_count = await query.get_resource_search_count(
-          company_id,
-          id,
-          type,
-          search_query
-        );
-        resource = await query.search_resource(
-          company_id,
-          id,
-          type,
-          search_query
-        );
-      }
-      return res.status(200).send({
-        page: 0,
-        results: resource.rows,
-        total_count: total_count.rows[0].total_count,
       });
     } catch (err) {
       return res.status(400).send(err);
