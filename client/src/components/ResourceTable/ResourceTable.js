@@ -121,6 +121,7 @@ class ResourceTable extends Component {
   handleTabChange(type) {
     this.setState({ selectedResourceType: type });
     this.handleRowSelect(null);
+    this.props.resetResourceData();
     this.tableRef.current.state.query.page = 0;
     this.tableRef.current.onQueryChange();
   }
@@ -256,8 +257,6 @@ class ResourceTable extends Component {
         limit: query.pageSize,
       });
     }
-    // this.props.resetResourceData(); -- revert back if necessary
-    this.setState({ selectedRow: null });
     return {
       data: request.results,
       page: parseInt(request.page),

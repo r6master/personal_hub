@@ -181,7 +181,7 @@ class ResourceDetailCard extends Component {
     return (
       <div>
         {data.type !== 'pdf' && (
-          <Preview type={data.type} url={data.url} width='15em' />
+          <Preview type={data.type} url={data.url} width='100%' />
         )}
         <Form onSubmit={this.onFormSubmit}>
           <Form.Item label='Title'>
