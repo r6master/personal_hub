@@ -9,6 +9,7 @@ import {
   Form,
   Input,
   Select,
+  Typography,
   notification,
 } from 'antd';
 import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
@@ -177,6 +178,14 @@ class ResourceDetailCard extends Component {
       const { fullDate } = getLocalTime(data.time_updated);
       return <h1>Time Updated: {fullDate}</h1>;
     };
+    const renderFileSize = () => {
+      const { size } = data;
+      if (size) {
+        return <h1>Size: {(parseInt(size) / (1024 * 1024)).toFixed(2)} mb</h1>;
+      } else {
+        return <h1>Size: N/A</h1>;
+      }
+    };
 
     return (
       <div>
@@ -228,12 +237,18 @@ class ResourceDetailCard extends Component {
                   <Option
                     key='COMPANY'
                     value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                    disabled={
+                      this.props.current_user.data.company_id ? false : true
+                    }
                   >
                     COMPANY
                   </Option>
                   <Option
                     key='GROUP'
                     value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+                    disabled={
+                      this.props.current_user.data.company_id ? false : true
+                    }
                   >
                     GROUP
                   </Option>
@@ -253,6 +268,7 @@ class ResourceDetailCard extends Component {
           </Form.Item>
           {this.renderResourceGroupList()}
           <h1>Type: {data.type}</h1>
+          {renderFileSize()}
           <h1>
             Creator: {data.first_name} {data.last_name}
           </h1>

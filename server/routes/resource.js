@@ -115,15 +115,16 @@ module.exports = app => {
 
   app.post('/api/resource', AUTHENTICATE, async (req, res) => {
     const {
+      blob,
       company_id,
       description,
       privacy_level,
+      size,
       time_updated,
       thumbnail_file,
       title,
       type,
       updator_id,
-      blob,
     } = req.body;
     try {
       let thumbnail_name;
@@ -149,6 +150,7 @@ module.exports = app => {
         uuid,
         file_name,
         thumbnail_name,
+        size,
       };
       const new_resource_data = await create_resource(data);
       const { id } = new_resource_data.rows[0];

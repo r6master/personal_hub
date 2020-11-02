@@ -65,6 +65,17 @@ const COLUMNS = [
     field: 'type',
     searchable: false,
   },
+  {
+    title: 'SIZE',
+    field: 'size',
+    render: ({ size }) => {
+      if (size) {
+        return <span>{(parseInt(size) / (1024 * 1024)).toFixed(2)} mb</span>;
+      } else {
+        return <span>N/A</span>;
+      }
+    },
+  },
 ];
 
 class ResourceTable extends Component {
@@ -155,13 +166,14 @@ class ResourceTable extends Component {
 
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level } = value;
-        const { name, originFileObj } = this.state.attach[0];
+        const { name, originFileObj, size } = this.state.attach[0];
 
         const formData = {
           company_id,
           description,
           name,
           privacy_level,
+          size,
           title,
           blob: await getBase64Async(originFileObj),
           thumbnail_file: this.state.thumbnailFile,

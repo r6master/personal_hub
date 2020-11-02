@@ -146,7 +146,7 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
@@ -164,7 +164,7 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
@@ -197,7 +197,7 @@ const query = {
       RS.id, RS.title, RS.description, RS.privacy_level,
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
@@ -227,7 +227,7 @@ const query = {
       RS.id, RS.title, RS.description, RS.privacy_level,
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type
+      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
     FROM resource AS RS
     JOIN users AS US
       ON RS.updator_id = US.id
@@ -429,9 +429,10 @@ const query = {
     uuid,
     file_name,
     thumbnail_name,
+    size,
   }) =>
     pool.query(
-      'INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *',
+      'INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, folder, uuid, file_name, thumbnail_name, size) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *',
       [
         updator_id,
         time_updated,
@@ -444,6 +445,7 @@ const query = {
         uuid,
         file_name,
         thumbnail_name,
+        size,
       ]
     ),
   create_guide_attach: (guide_id, attached_resource_id, title) =>

@@ -13,6 +13,7 @@ module.exports = async ({
   uuid,
   file_name,
   thumbnail_name,
+  size,
 }) => {
   const file_type = get_file_type(type);
   const data = {
@@ -26,6 +27,7 @@ module.exports = async ({
     uuid,
     file_name,
     thumbnail_name,
+    size,
     type: file_type,
   };
   return await query.create_resource(data);
