@@ -61,11 +61,6 @@ const COLUMNS = [
     searchable: false,
   },
   {
-    title: 'TYPE',
-    field: 'type',
-    searchable: false,
-  },
-  {
     title: 'SIZE',
     field: 'size',
     render: ({ size }) => {
@@ -75,6 +70,11 @@ const COLUMNS = [
         return <span>N/A</span>;
       }
     },
+  },
+  {
+    title: 'TYPE',
+    field: 'type',
+    searchable: false,
   },
 ];
 

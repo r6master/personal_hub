@@ -9,7 +9,6 @@ import {
   Form,
   Input,
   Select,
-  Typography,
   notification,
 } from 'antd';
 import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
