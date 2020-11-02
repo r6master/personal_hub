@@ -165,6 +165,9 @@ class AddResourceModal extends Component {
             previewFile={this.handleFilePreview}
           >
             <Button icon='upload'>Select a file</Button>
+            <p className={styles.AllowedFileTypes}>
+              {this.getAcceptedFileTypes()}
+            </p>
           </Upload>
         </Form.Item>
         <Form>

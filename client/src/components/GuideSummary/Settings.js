@@ -81,7 +81,6 @@ class Settings extends Component {
   }
 
   render() {
-    console.log(this.props.privacy_level);
     return (
       <Card
         className={styles.SettingsCard}

@@ -21,7 +21,6 @@ module.exports = app => {
         user_id: id,
         keyword: search_query,
       });
-      console.log(total_count.rows[0]);
       return res.status(200).send({
         page,
         limit,

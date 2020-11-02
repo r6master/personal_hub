@@ -26,7 +26,6 @@ const TABPANE = [
   { tab: 'Image', key: 'image' },
   { tab: 'Audio', key: 'audio' },
   { tab: 'PDF', key: 'pdf' },
-  { tab: 'Etc', key: 'etc' },
 ];
 const COLUMNS = [
   {
