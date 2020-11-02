@@ -14,12 +14,12 @@ import {
 } from '../../actions';
 import styles from './ResourceTable.module.css';
 
+const { TabPane } = Tabs;
 const tableStyles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' },
   hiddenHeader: { display: 'none ' },
 };
-const { TabPane } = Tabs;
 const TABPANE = [
   { tab: 'Model', key: 'model' },
   { tab: 'Video', key: 'video' },
