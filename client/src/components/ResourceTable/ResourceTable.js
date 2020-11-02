@@ -143,8 +143,9 @@ class ResourceTable extends Component {
     this.setState({ attach: [] });
   }
 
-  handleThumbnailChange(blob) {
-    this.setState({ thumbnailFile: blob });
+  handleThumbnailChange(file) {
+    const { originFileObj } = file[0];
+    this.setState({ thumbnailFile: originFileObj });
   }
 
   handleThumbnailReset() {
@@ -167,6 +168,9 @@ class ResourceTable extends Component {
         const { id, company_id } = this.props.current_user.data;
         const { title, description, privacy_level } = value;
         const { name, originFileObj, size } = this.state.attach[0];
+        const thumbnail_file = this.state.thumbnailFile
+          ? await getBase64Async(this.state.thumbnailFile)
+          : null;
 
         const formData = {
           company_id,
@@ -174,9 +178,9 @@ class ResourceTable extends Component {
           name,
           privacy_level,
           size,
+          thumbnail_file,
           title,
           blob: await getBase64Async(originFileObj),
-          thumbnail_file: this.state.thumbnailFile,
           time_updated: new Date().toUTCString(),
           type: this.state.selectedResourceType,
           updator_id: id,
@@ -212,6 +216,8 @@ class ResourceTable extends Component {
             );
           }
           this.tableRef.current.onQueryChange();
+          this.props.resetResourceData();
+          this.handleRowSelect(null);
           this.props.onResourceModalClose();
           notification.success({ message: 'Resource has been added' });
         } catch (err) {
@@ -326,12 +332,21 @@ class ResourceTable extends Component {
       const { id, title, thumbnail_url, type, url } = data;
       const getImageSrc = () => {
         if (type === 'image') {
-          return `/${url}`;
+          return {
+            src: `/${url}`,
+            type: 'image',
+          };
         }
         if (thumbnail_url) {
-          return `/${thumbnail_url}`;
+          return {
+            src: `/${thumbnail_url}`,
+            type: 'image',
+          };
         }
-        return `/icon/${type}.png`;
+        return {
+          src: `/icon/${type}.png`,
+          type: 'icon',
+        };
       };
 
       return (
@@ -340,14 +355,16 @@ class ResourceTable extends Component {
             hoverable
             onClick={() => this.props.onRowClick(data)}
             cover={
-              <div className={styles.ImageContainer}>
-                <img
-                  alt='thumbnail'
-                  onError={this.handleImageError}
-                  src={getImageSrc()}
-                  className={styles.Image}
-                />
-              </div>
+              <img
+                alt='thumbnail'
+                onError={this.handleImageError}
+                src={getImageSrc().src}
+                className={
+                  getImageSrc().type === 'image'
+                    ? styles.Image
+                    : styles.IconImage
+                }
+              />
             }
           >
             <Card.Meta title={title} description={type} />

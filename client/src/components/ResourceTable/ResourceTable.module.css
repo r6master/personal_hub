@@ -5,17 +5,16 @@
 }
 
 .Image {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
+  width: 100%;
+  height: 10rem;
+  object-fit: cover;
 }
 
-.ImageContainer {
-  width: 100%;
-  height: 8rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.IconImage {
+  width: 5rem;
+  height: 10rem;
+  object-fit: contain;
+  margin: auto;
 }
 
 .Column {

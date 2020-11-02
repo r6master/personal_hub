@@ -1,16 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import AvatarEditor from 'react-avatar-edit';
-import {
-  Button,
-  Form,
-  Input,
-  Upload,
-  Modal,
-  Select,
-  InputNumber,
-  notification,
-} from 'antd';
+import { Button, Form, Input, Upload, Modal, Select, InputNumber } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
 import { resetResourceGroup } from '../../actions';
@@ -31,8 +21,6 @@ class AddResourceModal extends Component {
       previewUrl: null,
       selectedFileName: '',
       selectedPrivacyLevel: null,
-      thumbnailPreview: null,
-      thumbnailSrc: null,
     };
     this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
     this.handleResourceGroupModalCancel = this.handleResourceGroupModalCancel.bind(
@@ -41,13 +29,16 @@ class AddResourceModal extends Component {
     this.handleFilePreview = this.handleFilePreview.bind(this);
     this.handlePreviewClick = this.handlePreviewClick.bind(this);
     this.handleUploadChange = this.handleUploadChange.bind(this);
-    this.handleBeforeFileLoad = this.handleBeforeFileLoad.bind(this);
-    this.handleCrop = this.handleCrop.bind(this);
-    this.handleEditorClose = this.handleEditorClose.bind(this);
+    this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
+    this.handleThumbnailPreview = this.handleThumbnailPreview.bind(this);
+    this.handleThumbnailPreviewClick = this.handleThumbnailPreviewClick.bind(
+      this
+    );
   }
 
   componentWillUnmount() {
     this.props.onAttachReset();
+    this.props.onThumbnailReset();
     this.props.resetResourceGroup();
     this.setState({ previewFile: null, previewType: null });
   }
@@ -77,45 +68,40 @@ class AddResourceModal extends Component {
   }
 
   handleUploadChange({ fileList }) {
-    const attach = fileList.slice(-1);
-    const { name } = attach[0];
-    this.setState({ isFileSelected: true, selectedFileName: name });
-    this.props.onAttachChange(attach);
-  }
-
-  handleEditorClose() {
-    this.setState({ thumbnailPreview: null });
-    this.props.onThumbnailReset();
-  }
-
-  handleCrop(preview) {
-    this.setState({ thumbnailPreview: preview });
-    this.props.onThumbnailChange(preview);
-  }
-
-  handleBeforeFileLoad(e) {
-    const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
-    if (fileSizeInMb > 2) {
-      notification.error({
-        message: 'Image cannot be selected',
-        description: 'Image size must be smaller than 2MB',
-      });
-      e.target.value = '';
+    if (fileList.length) {
+      const attach = fileList.slice(-1);
+      const { name } = attach[0];
+      this.setState({ isFileSelected: true, selectedFileName: name });
+      this.props.onAttachChange(attach);
+    } else {
+      this.setState({ isFileSelected: false, selectedFileName: '' });
+      this.props.onAttachReset();
     }
   }
 
-  renderThumbnailPreview() {
-    return (
-      <React.Fragment>
-        <h3>Thumbnail preview:</h3>
-        <img
-          src={this.state.thumbnailPreview}
-          alt='Preview'
-          width={100}
-          height={100}
-        />
-      </React.Fragment>
-    );
+  handleThumbnailChange({ fileList }) {
+    if (fileList.length) {
+      const attach = fileList.slice(-1);
+      this.props.onThumbnailChange(attach);
+    } else {
+      this.props.onThumbnailReset();
+    }
+  }
+
+  async handleThumbnailPreview(file) {
+    const preview = await getBase64Async(file);
+    file.thumbUrl = preview;
+    if (file.type.includes('video')) return '/icon/video.png';
+    if (file.type.includes('pdf')) return '/icon/pdf.png';
+    return preview;
+  }
+
+  handleThumbnailPreviewClick({ originFileObj, type }) {
+    this.setState({
+      previewModalVisible: true,
+      previewType: type,
+      previewUrl: originFileObj.thumbUrl,
+    });
   }
 
   getAcceptedFileTypes() {
@@ -158,7 +144,6 @@ class AddResourceModal extends Component {
             accept={this.getAcceptedFileTypes()}
             action='/api/file'
             beforeUpload={() => false}
-            fileList={this.props.attach}
             listType='picture'
             onChange={this.handleUploadChange}
             onPreview={this.handlePreviewClick}
@@ -235,19 +220,17 @@ class AddResourceModal extends Component {
           </Form.Item>
         </Form>
         {this.props.resourceType !== 'image' && (
-          <React.Fragment>
-            <AvatarEditor
-              width={360}
-              height={220}
-              imageWidth={360}
-              label='Click to select a thumbnail'
-              onCrop={this.handleCrop}
-              onClose={this.handleEditorClose}
-              onBeforeFileLoad={this.handleBeforeFileLoad}
-              src={this.state.thumbnailSrc}
-            />
-            {this.state.thumbnailPreview && this.renderThumbnailPreview()}
-          </React.Fragment>
+          <Upload
+            accept='.jpg, .png, .jpeg'
+            action='/api/file'
+            beforeUpload={() => false}
+            listType='picture'
+            onChange={this.handleThumbnailChange}
+            onPreview={this.handleThumbnailPreviewClick}
+            previewFile={this.handleThumbnailPreview}
+          >
+            <Button icon='upload'>Select a thumbnail</Button>
+          </Upload>
         )}
         <AttachModal
           handleOnCancel={this.handlePreviewModalCancel}
