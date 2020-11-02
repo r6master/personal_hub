@@ -311,40 +311,39 @@ class ResourceTable extends Component {
       return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
     }
 
-    return this.props.resources.data.map(
-      ({ id, title, thumbnail_url, type, url }) => {
-        const getImageSrc = () => {
-          if (type === 'image') {
-            return `/${url}`;
-          }
-          if (thumbnail_url) {
-            return `/${thumbnail_url}`;
-          }
-          return `/icon/${type}.png`;
-        };
+    return this.props.resources.data.map(data => {
+      const { id, title, thumbnail_url, type, url } = data;
+      const getImageSrc = () => {
+        if (type === 'image') {
+          return `/${url}`;
+        }
+        if (thumbnail_url) {
+          return `/${thumbnail_url}`;
+        }
+        return `/icon/${type}.png`;
+      };
 
-        return (
-          <Col span={6} key={id} className={styles.Column}>
-            <Card
-              hoverable
-              onClick={() => this.props.onRowClick(id)}
-              cover={
-                <div className={styles.ImageContainer}>
-                  <img
-                    alt='thumbnail'
-                    onError={this.handleImageError}
-                    src={getImageSrc()}
-                    className={styles.Image}
-                  />
-                </div>
-              }
-            >
-              <Card.Meta title={title} description={type} />
-            </Card>
-          </Col>
-        );
-      }
-    );
+      return (
+        <Col span={6} key={id} className={styles.Column}>
+          <Card
+            hoverable
+            onClick={() => this.props.onRowClick(data)}
+            cover={
+              <div className={styles.ImageContainer}>
+                <img
+                  alt='thumbnail'
+                  onError={this.handleImageError}
+                  src={getImageSrc()}
+                  className={styles.Image}
+                />
+              </div>
+            }
+          >
+            <Card.Meta title={title} description={type} />
+          </Card>
+        </Col>
+      );
+    });
   }
 
   render() {
