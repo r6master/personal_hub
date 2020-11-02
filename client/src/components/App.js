@@ -35,6 +35,7 @@ const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
+const SignupForm = lazy(() => import('./SignupForm'));
 const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./UserList'));
@@ -183,6 +184,7 @@ class App extends Component {
                   path='/resource/list'
                   component={ResourcesList}
                 />
+                <Route exact path='/signup' component={SignupForm} />
                 <Route
                   exact
                   path='/no_auth_email'

@@ -17,7 +17,6 @@ class LandingPage extends Component {
       signupModalVisible: false,
       verificationModalVisible: false,
       unVerifiedEmail: null,
-      unVerifiedUser: null,
     };
     this.handleModalOpen = this.handleModalOpen.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
@@ -47,11 +46,10 @@ class LandingPage extends Component {
     this.setState({ resetPasswordModalVisible: false });
   }
 
-  handleUserCreate(email, first_name) {
+  handleUserCreate(email) {
     this.setState({
       signupModalVisible: false,
       verificationModalVisible: true,
-      unVerifiedUser: first_name,
       unVerifiedEmail: email,
     });
   }
@@ -93,6 +91,7 @@ class LandingPage extends Component {
           onCancel={this.handleModalClose}
         >
           <SignupForm
+            isFromModal={true}
             onCancel={this.handleModalClose}
             onUserCreate={this.handleUserCreate}
           />
@@ -104,7 +103,6 @@ class LandingPage extends Component {
         <EmailVerificationModal
           isVisible={this.state.verificationModalVisible}
           unVerifiedEmail={this.state.unVerifiedEmail}
-          unVerifiedUser={this.state.unVerifiedUser}
           onCancel={this.handleEmailModalClose}
         />
       </div>

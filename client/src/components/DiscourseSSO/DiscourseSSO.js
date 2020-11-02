@@ -18,7 +18,6 @@ class DiscourseSSO extends Component {
       isModalVisible: false,
       isSubmitting: false,
       unVerifiedEmail: null,
-      unVerifiedUser: null,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModalClose = this.handleModalClose.bind(this);
@@ -58,7 +57,6 @@ class DiscourseSSO extends Component {
             this.setState({
               isModalVisible: true,
               isSubmitting: false,
-              unVerifiedUser: data.first_name,
               unVerifiedEmail: data.email,
             });
           }
@@ -107,7 +105,7 @@ class DiscourseSSO extends Component {
             className={styles.Input}
             name={name}
             onChange={this.resetFieldError}
-            onFocus={(e) => e.target.select()}
+            onFocus={e => e.target.select()}
             placeholder={placeholder}
             prefix={<Icon type={icon} />}
             type={name}
@@ -137,7 +135,6 @@ class DiscourseSSO extends Component {
             </Form.Item>
             <EmailVerificationModal
               isVisible={this.state.isModalVisible}
-              unVerifiedUser={this.state.unVerifiedUser}
               unVerifiedEmail={this.state.unVerifiedEmail}
               onCancel={this.handleModalClose}
             />

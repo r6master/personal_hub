@@ -91,39 +91,14 @@ module.exports = app => {
 
           const { id } = new_user.rows[0];
 
-          // Issue token after signup
-          jwt.sign(
-            {
-              id,
-              email,
-              first_name,
-              last_name,
-            },
-            'supersecretkey',
-            {
-              expiresIn: '8h',
-            },
-            async (err, token) => {
-              if (err) {
-                return res.status(400).send(err);
-              } else {
-                return res.status(201).send({
-                  id,
-                  token,
-                  iat: new Date().getTime(),
-                  message: 'New user has been created',
-                });
-              }
-            }
-          );
+          return res.status(201).send({
+            id,
+            message: 'New user has been created',
+          });
         });
       } else {
         // Send error if email is already in use
-        const err = {
-          token: null,
-          iat: null,
-          message: 'Email is already in use',
-        };
+        const err = { message: 'Email is already in use' };
         return next(err);
       }
     } catch (err) {
