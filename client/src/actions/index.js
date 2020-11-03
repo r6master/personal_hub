@@ -1334,3 +1334,30 @@ export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
   type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
   payload: privacy_level_id,
 });
+
+export const fetchAttachableResourcesList = data => async dispatch => {
+  dispatch({
+    type: types.FETCH_ATTACHABLE_RESOURCES_LIST_REQUEST,
+    payload: true,
+  });
+  try {
+    const request = await axios.post(
+      '/api/attachable_resources',
+      data,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_ATTACHABLE_RESOURCES_LIST_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({
+      type: types.FETCH_ATTACHABLE_RESOURCES_LIST_FAIL,
+      payload: err,
+    });
+  }
+};
+
+export const resetAttachableResourcesList = () => ({
+  type: types.RESET_ATTACHABLE_RESOURCES_LIST,
+});

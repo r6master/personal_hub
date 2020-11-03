@@ -162,4 +162,13 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.post('/api/attachable_resources', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_attachable_resource_list(req.body);
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

@@ -1,0 +1,154 @@
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import MaterialTable from 'material-table';
+import { Empty, Tabs } from 'antd';
+import {
+  fetchAttachableResourcesList,
+  resetAttachableResourcesList,
+} from '../../actions';
+
+const { TabPane } = Tabs;
+const TABPANE = [
+  { tab: 'Model', key: 'model' },
+  { tab: 'Video', key: 'video' },
+  { tab: 'Image', key: 'image' },
+  { tab: 'Audio', key: 'audio' },
+  { tab: 'PDF', key: 'pdf' },
+];
+const tableStyles = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em', boxShadow: 'none' },
+  hiddenHeader: { display: 'none ' },
+};
+const TABLE_OPTIONS = {
+  debounceInterval: 500,
+  draggable: false,
+  headerStyle: tableStyles.header,
+  maxBodyHeight: '40vh',
+  minBodyHeight: '40vh',
+  pageSize: 10,
+  pageSizeOptions: [5, 10, 25],
+  paginationType: 'normal',
+  selectedRow: null,
+  search: true,
+  selection: true,
+  showTitle: false,
+};
+const COLUMNS = [
+  {
+    title: 'TITLE',
+    field: 'title',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 100,
+    },
+  },
+  {
+    title: 'DESCRIPTION',
+    field: 'description',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 100,
+    },
+    searchable: false,
+  },
+  {
+    title: 'CREATOR',
+    field: 'first_name',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      maxWidth: 100,
+    },
+    searchable: false,
+  },
+  {
+    title: 'SIZE',
+    field: 'size',
+    render: ({ size }) => {
+      if (size) {
+        return <span>{(parseInt(size) / (1024 * 1024)).toFixed(2)} mb</span>;
+      } else {
+        return <span>N/A</span>;
+      }
+    },
+  },
+  {
+    title: 'TYPE',
+    field: 'type',
+    searchable: false,
+  },
+];
+
+const AttachableResourceTable = ({ onSelect }) => {
+  const [activeTab, setActiveTab] = useState('model');
+  const dispatch = useDispatch();
+  const company_id = useSelector(state => state.current_user.data.company_id);
+  const privacy_level = useSelector(state => state.guide.data.privacy_level);
+  const attachable_resources = useSelector(state => state.attachable_resources);
+
+  const handleTabChange = value => setActiveTab(value);
+
+  useEffect(() => {
+    function getPrivacyLevel() {
+      if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
+        return 'PUBLIC';
+      } else if (privacy_level === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') {
+        return 'COMPANY';
+      } else {
+        return 'GROUP';
+      }
+    }
+
+    async function fetchList() {
+      await dispatch(
+        fetchAttachableResourcesList({
+          company_id,
+          privacy_level: getPrivacyLevel(),
+          group_id: null,
+          type: activeTab,
+        })
+      );
+    }
+
+    fetchList();
+
+    return () => dispatch(resetAttachableResourcesList());
+  }, [dispatch, company_id, privacy_level, activeTab]);
+
+  return (
+    <div>
+      <Tabs
+        activeKey={activeTab}
+        animated={false}
+        type='card'
+        onChange={handleTabChange}
+      >
+        {TABPANE.map(({ tab, key }) => (
+          <TabPane tab={tab} key={key} />
+        ))}
+      </Tabs>
+      <MaterialTable
+        columns={COLUMNS}
+        data={attachable_resources.data}
+        options={TABLE_OPTIONS}
+        style={tableStyles.table}
+        onSelectionChange={rows => onSelect(rows)}
+        localization={{
+          body: {
+            emptyDataSourceMessage: attachable_resources.data.length === 0 && (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+            ),
+          },
+        }}
+      />
+    </div>
+  );
+};
+
+export default AttachableResourceTable;
