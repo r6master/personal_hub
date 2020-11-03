@@ -20,11 +20,17 @@ class FileUploader extends Component {
       resourceListModalVisible: false,
       selectedResources: [],
     };
-    this.onPreviewModalCancel = this.onPreviewModalCancel.bind(this);
-    this.onGuideListModalOpen = this.onGuideListModalOpen.bind(this);
-    this.onGuideListModalCancel = this.onGuideListModalCancel.bind(this);
-    this.onResourceListModalOpen = this.onResourceListModalOpen.bind(this);
-    this.onResourceListModalCancel = this.onResourceListModalCancel.bind(this);
+    this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
+    this.handleGuideListModalOpen = this.handleGuideListModalOpen.bind(this);
+    this.handleGuideListModalCancel = this.handleGuideListModalCancel.bind(
+      this
+    );
+    this.handleResourceListModalOpen = this.handleResourceListModalOpen.bind(
+      this
+    );
+    this.handleResourceListModalCancel = this.handleResourceListModalCancel.bind(
+      this
+    );
     this.handlePreview = this.handlePreview.bind(this);
     this.handleSelect = this.handleSelect.bind(this);
     this.handleGuideAttach = this.handleGuideAttach.bind(this);
@@ -32,23 +38,23 @@ class FileUploader extends Component {
     this.renderAttach = this.renderAttach.bind(this);
   }
 
-  onPreviewModalCancel() {
+  handlePreviewModalCancel() {
     this.setState({ previewModalVisible: false });
   }
 
-  onGuideListModalOpen() {
+  handleGuideListModalOpen() {
     this.setState({ guideListModalVisible: true });
   }
 
-  onGuideListModalCancel() {
+  handleGuideListModalCancel() {
     this.setState({ guideListModalVisible: false });
   }
 
-  onResourceListModalOpen() {
+  handleResourceListModalOpen() {
     this.setState({ resourceListModalVisible: true });
   }
 
-  onResourceListModalCancel() {
+  handleResourceListModalCancel() {
     this.setState({ resourceListModalVisible: false, selectedResources: [] });
   }
 
@@ -60,8 +66,20 @@ class FileUploader extends Component {
     });
   }
 
-  handleSelect(rows) {
-    this.setState({ selectedResources: rows });
+  handleSelect(_rows, rowData) {
+    this.setState(prevState => {
+      let selectedResources;
+      if (rowData.tableData.checked) {
+        selectedResources = [...prevState.selectedResources, rowData];
+      } else {
+        selectedResources = prevState.selectedResources.filter(
+          ({ id }) => id !== rowData.id
+        );
+      }
+      return {
+        selectedResources,
+      };
+    });
   }
 
   handleGuideAttach(data) {
@@ -70,7 +88,7 @@ class FileUploader extends Component {
 
   handleModalOk() {
     this.props.onServerAttach(this.state.selectedResources);
-    this.onResourceListModalCancel();
+    this.handleResourceListModalCancel();
     this.setState({ selectedResources: [] });
   }
 
@@ -105,7 +123,6 @@ class FileUploader extends Component {
   }
 
   render() {
-    console.log('SELECTED RESOURCES: ', this.state.selectedResources);
     return (
       <React.Fragment>
         <Select
@@ -131,17 +148,17 @@ class FileUploader extends Component {
               From Local
             </Upload>
           </Option>
-          <Option value='2' onClick={this.onResourceListModalOpen}>
+          <Option value='2' onClick={this.handleResourceListModalOpen}>
             From Server
           </Option>
           {this.props.className && (
-            <Option value='3' onClick={this.onGuideListModalOpen}>
+            <Option value='3' onClick={this.handleGuideListModalOpen}>
               Attach Guide
             </Option>
           )}
         </Select>
         <AttachModal
-          handleOnCancel={this.onPreviewModalCancel}
+          handleOnCancel={this.handlePreviewModalCancel}
           isVisible={this.state.previewModalVisible}
           type={this.state.previewType}
           url={this.state.previewUrl}
@@ -149,7 +166,7 @@ class FileUploader extends Component {
         <Modal
           centered
           destroyOnClose
-          onCancel={this.onResourceListModalCancel}
+          onCancel={this.handleResourceListModalCancel}
           onOk={this.handleModalOk}
           visible={this.state.resourceListModalVisible}
           okButtonProps={{
@@ -171,7 +188,7 @@ class FileUploader extends Component {
           <AttachGuideModal
             visible={this.state.guideListModalVisible}
             width='60%'
-            onCancel={this.onGuideListModalCancel}
+            onCancel={this.handleGuideListModalCancel}
             onRowClick={this.handleGuideAttach}
           />
         )}

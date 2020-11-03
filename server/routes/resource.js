@@ -165,7 +165,12 @@ module.exports = app => {
 
   app.post('/api/attachable_resources', AUTHENTICATE, async (req, res) => {
     try {
-      const request = await query.get_attachable_resource_list(req.body);
+      const { group_id } = req.body;
+      const group_id_string = group_id ? `'${group_id.join("',")}'` : null;
+      const request = await query.get_attachable_resource_list({
+        ...req.body,
+        group_id: group_id_string,
+      });
       return res.status(200).send(request.rows);
     } catch (err) {
       return res.status(400).send(err);

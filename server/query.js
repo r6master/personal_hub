@@ -1525,13 +1525,13 @@ const query = {
   get_attachable_resource_list: ({
     privacy_level,
     company_id,
-    group_id,
+    group_id_string,
     type,
   }) =>
     pool.query(
       `
     SELECT * FROM get_attachable_resource_list($1, $2, ${
-      group_id ? `array[${group_id}]` : null
+      group_id_string ? `array[${group_id_string}]` : null
     })
     WHERE type = $3
     `,

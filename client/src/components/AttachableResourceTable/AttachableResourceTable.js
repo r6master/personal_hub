@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import MaterialTable from 'material-table';
+import MaterialTable, { MTableToolbar } from 'material-table';
 import { Empty, Tabs } from 'antd';
 import {
   fetchAttachableResourcesList,
   resetAttachableResourcesList,
 } from '../../actions';
+import styles from './AttachableResourceTable.module.css';
 
 const { TabPane } = Tabs;
 const TABPANE = [
@@ -32,6 +33,7 @@ const TABLE_OPTIONS = {
   selectedRow: null,
   search: true,
   selection: true,
+  selectionProps: { color: 'primary' },
   showTitle: false,
 };
 const COLUMNS = [
@@ -84,13 +86,30 @@ const COLUMNS = [
     searchable: false,
   },
 ];
+const TABLE_COMPONENTS = {
+  Toolbar: props => (
+    <div className={styles.ToolbarContainer}>
+      <MTableToolbar {...props} />
+    </div>
+  ),
+};
 
 const AttachableResourceTable = ({ onSelect, selectedResources }) => {
-  const [activeTab, setActiveTab] = useState('model');
   const dispatch = useDispatch();
-  const company_id = useSelector(state => state.current_user.data.company_id);
+  const [activeTab, setActiveTab] = useState('model');
+  const current_user = useSelector(state => state.current_user.data);
   const privacy_level = useSelector(state => state.guide.data.privacy_level);
   const attachable_resources = useSelector(state => state.attachable_resources);
+  const tableLocalization = {
+    body: {
+      emptyDataSourceMessage: attachable_resources.data.length === 0 && (
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+      ),
+    },
+    toolbar: {
+      nRowsSelected: `${selectedResources.length} resource(s) selected`,
+    },
+  };
   const tableData = attachable_resources.data.map(resource => {
     const duplicate = selectedResources.find(({ id }) => resource.id === id);
     return {
@@ -118,9 +137,12 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
     async function fetchList() {
       await dispatch(
         fetchAttachableResourcesList({
-          company_id,
+          company_id: current_user.company_id,
           privacy_level: getPrivacyLevel(),
-          group_id: null,
+          group_id:
+            current_user.group_roles.length > 0
+              ? current_user.group_roles.map(({ group_id }) => group_id)
+              : null,
           type: activeTab,
         })
       );
@@ -129,7 +151,7 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
     fetchList();
 
     return () => dispatch(resetAttachableResourcesList());
-  }, [dispatch, company_id, privacy_level, activeTab]);
+  }, [dispatch, current_user, privacy_level, activeTab]);
 
   return (
     <div>
@@ -145,17 +167,12 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
       </Tabs>
       <MaterialTable
         columns={COLUMNS}
+        components={TABLE_COMPONENTS}
         data={tableData}
         options={TABLE_OPTIONS}
         style={tableStyles.table}
         onSelectionChange={onSelect}
-        localization={{
-          body: {
-            emptyDataSourceMessage: attachable_resources.data.length === 0 && (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-            ),
-          },
-        }}
+        localization={tableLocalization}
       />
     </div>
   );
