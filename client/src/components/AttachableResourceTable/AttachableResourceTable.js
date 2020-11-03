@@ -85,12 +85,22 @@ const COLUMNS = [
   },
 ];
 
-const AttachableResourceTable = ({ onSelect }) => {
+const AttachableResourceTable = ({ onSelect, selectedResources }) => {
   const [activeTab, setActiveTab] = useState('model');
   const dispatch = useDispatch();
   const company_id = useSelector(state => state.current_user.data.company_id);
   const privacy_level = useSelector(state => state.guide.data.privacy_level);
   const attachable_resources = useSelector(state => state.attachable_resources);
+  const tableData = attachable_resources.data.map(resource => {
+    const duplicate = selectedResources.find(({ id }) => resource.id === id);
+    return {
+      ...resource,
+      tableData: {
+        ...resource.tableData,
+        checked: duplicate ? true : false,
+      },
+    };
+  });
 
   const handleTabChange = value => setActiveTab(value);
 
@@ -135,10 +145,10 @@ const AttachableResourceTable = ({ onSelect }) => {
       </Tabs>
       <MaterialTable
         columns={COLUMNS}
-        data={attachable_resources.data}
+        data={tableData}
         options={TABLE_OPTIONS}
         style={tableStyles.table}
-        onSelectionChange={rows => onSelect(rows)}
+        onSelectionChange={onSelect}
         localization={{
           body: {
             emptyDataSourceMessage: attachable_resources.data.length === 0 && (
