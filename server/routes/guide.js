@@ -334,7 +334,6 @@ module.exports = app => {
       privacy_level,
       creator_id,
       company_id,
-      time_created,
       thumbnail,
       group_id,
     } = req.body;
@@ -355,7 +354,7 @@ module.exports = app => {
           privacy_level,
           creator_id,
           company_id,
-          time_created,
+          time_created: new Date().toUTCString(),
           thumbnail_url,
           id: guide_id,
         });
@@ -368,11 +367,11 @@ module.exports = app => {
           privacy_level,
           creator_id,
           company_id,
-          time_created,
+          time_created: new Date().toUTCString(),
           thumbnail_url,
         });
 
-        // Create guide group if group_id is available
+        // create guide group if group_id array exists
         if (group_id) {
           const { id } = new_guide.rows[0];
           group_id.forEach(

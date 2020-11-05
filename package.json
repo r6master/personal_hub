@@ -33,6 +33,7 @@
     "passport-local": "^1.0.0",
     "pg": "^8.1.0",
     "sendmail": "^1.6.1",
+    "unzipper": "^0.10.11",
     "uuid": "^7.0.3"
   },
   "devDependencies": {

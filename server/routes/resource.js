@@ -1,9 +1,21 @@
 const passport = require('passport');
 const fs = require('fs');
+const unzipper = require('unzipper');
 const query = require('../query');
 const create_file = require('../utils/create_file');
 const create_thumbnail = require('../utils/create_thumbnail');
 const create_resource = require('../utils/create_resource');
+const mv = require('mv');
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, './resource');
+  },
+  filename: (_req, file, cb) => {
+    cb(null, file.originalname);
+  },
+});
+const upload = multer({ storage }).single('file');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
@@ -172,6 +184,83 @@ module.exports = app => {
         group_id: group_id_string,
       });
       return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  // API FOR ZINNOSTUDIO & ZINNOVIEW
+  app.post('/api/upload_resource', AUTHENTICATE, async (req, res) => {
+    try {
+      upload(req, res, async err => {
+        if (err instanceof multer.MulterError) {
+          return res
+            .status(400)
+            .send('Multer error has occured while trying to upload');
+        } else if (err) {
+          return res
+            .status(400)
+            .send('Unknown error has occurred while trying to upload');
+        }
+
+        const {
+          resource_type,
+          resource_id,
+          privacy_level,
+          company_id,
+          file_name,
+          thumbnail_name,
+          group_id,
+        } = req.body;
+        const { destination, size, path, originalname } = req.file;
+        const new_dir = `${destination}/${resource_type}/${resource_id}`;
+        const new_path_to_zip_file = `${new_dir}/${originalname}`;
+
+        // move zip file into new_path_to_zip_file
+        mv(path, new_path_to_zip_file, { mkdirp: true }, async err => {
+          if (err) {
+            await fs.unlinkSync(path);
+            return res.status(400).send(err);
+          } else {
+            // unzip zip file
+            await fs
+              .createReadStream(new_path_to_zip_file)
+              .pipe(unzipper.Extract({ path: new_dir }));
+            // delete original zip file
+            await fs.unlinkSync(new_path_to_zip_file);
+          }
+        });
+
+        // save resource info to database
+        const new_resource = await query.create_resource({
+          updator_id: null,
+          time_updated: new Date().toUTCString(),
+          type: resource_type,
+          title: file_name,
+          description: null,
+          company_id: company_id,
+          privacy_level: privacy_level,
+          folder: resource_type,
+          uuid: resource_id,
+          file_name: file_name,
+          thumbnail_name: thumbnail_name,
+          size,
+        });
+
+        // create resource group if group_id array exists
+        if (group_id) {
+          JSON.parse(group_id).forEach(
+            async group_id =>
+              await query.create_resource_group(
+                new_resource.rows[0].id,
+                group_id
+              )
+          );
+        }
+      });
+      return res
+        .status(201)
+        .send({ message: 'Resource successfully uploaded' });
     } catch (err) {
       return res.status(400).send(err);
     }
