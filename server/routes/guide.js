@@ -2,6 +2,7 @@ const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_attach = require('../utils/create_attach');
+const create_file = require('../utils/create_file');
 
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
@@ -319,6 +320,69 @@ module.exports = app => {
       return res.status(200).send(attachable_guide.rows);
     } catch (err) {
       return res.status(400).send(err);
+    }
+  });
+
+  // API FOR ZINNOSTUDIO & ZINNOVIEW
+  app.post('/api/publish_guide', AUTHENTICATE, async (req, res) => {
+    let thumbnail_url;
+    const {
+      guide_id,
+      type,
+      title,
+      description,
+      privacy_level,
+      creator_id,
+      company_id,
+      time_created,
+      thumbnail,
+      group_id,
+    } = req.body;
+    try {
+      if (thumbnail) {
+        const { folder, uuid, file_name } = await create_file(thumbnail);
+        thumbnail_url = `${folder}/${uuid}/${file_name}`;
+      } else {
+        thumbnail_url = null;
+      }
+
+      if (guide_id) {
+        // update guide
+        await query.modify_guide({
+          type,
+          title,
+          description,
+          privacy_level,
+          creator_id,
+          company_id,
+          time_created,
+          thumbnail_url,
+          id: guide_id,
+        });
+      } else {
+        // create new guide
+        const new_guide = await query.create_guide({
+          type,
+          title,
+          description,
+          privacy_level,
+          creator_id,
+          company_id,
+          time_created,
+          thumbnail_url,
+        });
+
+        // Create guide group if group_id is available
+        if (group_id) {
+          const { id } = new_guide.rows[0];
+          group_id.forEach(
+            async group_id => await query.create_guide_group(id, group_id)
+          );
+        }
+      }
+      return res.status(200).send('success');
+    } catch (err) {
+      return res.status(200).send('fail');
     }
   });
 };
