@@ -8,12 +8,15 @@ module.exports = app => {
       let data;
       let request;
 
-      if (req.query.type === 'ALL')
+      if (req.query.type === 'ALL') {
         request = await query.get_my_guides_list(req.user.id);
-      if (req.query.type === 'FAVORITE')
+      }
+      if (req.query.type === 'FAVORITE') {
         request = await query.get_favorite_guides_list(req.user.id);
-      if (req.query.type === 'ASSIGN')
+      }
+      if (req.query.type === 'ASSIGN') {
         request = await query.get_assigned_guides_list(req.user.id);
+      }
 
       data = request.rows;
 
