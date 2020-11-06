@@ -1,4 +1,8 @@
 const passport = require('passport');
+const { zip } = require('zip-a-folder');
+const fs = require('fs');
+const fse = require('fs-extra');
+const mv = require('mv');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_attach = require('../utils/create_attach');
@@ -387,7 +391,48 @@ module.exports = app => {
 
   app.get('/api/download_guide', AUTHENTICATE, async (req, res) => {
     try {
-      return res.status(200).send('ok');
+      const request = await query.get_guide_attach(req.query.id);
+
+      if (request.rowCount > 0) {
+        const guide_folder = `./resource/${req.query.id}`;
+        const guide_resources = request.rows.map(
+          ({ resource_id }) => resource_id
+        );
+        const data = await Promise.all(
+          guide_resources.map(async id => {
+            const request = await query.get_resource_folder_path(id);
+            return `./resource/${request.rows[0].url}`;
+          })
+        );
+
+        // create temporary folder
+        fs.mkdirSync(guide_folder);
+
+        data.forEach(url => {
+          try {
+            // copy resource folder into the temporary folder
+            fse.copySync(url, guide_folder);
+          } catch (error) {
+            console.error(err);
+          }
+        });
+
+        // zip temporary folder
+        await zip(guide_folder, `${guide_folder}.zip`);
+        return res.status(200).download(`${guide_folder}.zip`, err => {
+          if (err) {
+            console.err(err);
+          } else {
+            // remove temporary folder & zip file
+            fs.unlinkSync(`${guide_folder}.zip`);
+            fs.rmdirSync(guide_folder, { recursive: true });
+          }
+        });
+      } else {
+        return res.status(200).send({
+          message: 'Selected guide does not contain any resource(s)',
+        });
+      }
     } catch (err) {
       return res.status(400).send(err);
     }

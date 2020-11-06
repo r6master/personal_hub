@@ -283,7 +283,7 @@ module.exports = app => {
 
       return res.status(200).download(zip_file_path, err => {
         if (err) {
-          console.log(err);
+          console.err(err);
         } else {
           fs.unlinkSync(zip_file_path);
         }
