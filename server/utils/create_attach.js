@@ -11,6 +11,7 @@ module.exports = (attaches_array, attach_type, id) => {
       is_new_local_attach,
       privacy_level,
       resource_id,
+      size,
       step_index,
       thumbnail_name,
       time_updated,
@@ -34,6 +35,7 @@ module.exports = (attaches_array, attach_type, id) => {
           uuid,
           file_name,
           thumbnail_name,
+          size,
         };
         const resource = await create_resource(data);
         return await query[`create_${attach_type}_attach`](

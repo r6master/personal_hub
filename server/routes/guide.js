@@ -384,4 +384,12 @@ module.exports = app => {
       return res.status(200).send('fail');
     }
   });
+
+  app.get('/api/download_guide', AUTHENTICATE, async (req, res) => {
+    try {
+      return res.status(200).send('ok');
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

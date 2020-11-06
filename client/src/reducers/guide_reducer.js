@@ -143,6 +143,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
             ...state.data.attaches,
             {
               originFileObj: payload.file,
+              size: payload.file.size,
               title: payload.file.name,
               type: payload.file.type,
               uid: payload.file.uid,
@@ -192,6 +193,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
               ...state.data.warning.attaches,
               {
                 originFileObj: payload.file,
+                size: payload.file.size,
                 title: payload.file.name,
                 type: payload.file.type,
                 uid: payload.file.uid,
@@ -412,6 +414,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...step.attaches,
                     {
                       originFileObj: payload.file,
+                      size: payload.file.size,
                       title: payload.file.name,
                       type: payload.file.type,
                       uid: payload.file.uid,
@@ -566,6 +569,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                             ...task.attaches,
                             {
                               originFileObj: payload.file,
+                              size: payload.file.size,
                               title: payload.file.name,
                               type: payload.file.type,
                               uid: payload.file.uid,
