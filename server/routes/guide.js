@@ -1,8 +1,6 @@
 const passport = require('passport');
 const { zip } = require('zip-a-folder');
-const fs = require('fs');
-const fse = require('fs-extra');
-const mv = require('mv');
+const fs = require('fs-extra');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_attach = require('../utils/create_attach');
@@ -411,7 +409,7 @@ module.exports = app => {
         data.forEach(url => {
           try {
             // copy resource folder into the temporary folder
-            fse.copySync(url, guide_folder);
+            fs.copySync(url, guide_folder);
           } catch (error) {
             console.error(err);
           }
