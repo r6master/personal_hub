@@ -1,6 +1,7 @@
 const passport = require('passport');
 const fs = require('fs');
 const unzipper = require('unzipper');
+const { zip } = require('zip-a-folder');
 const query = require('../query');
 const create_file = require('../utils/create_file');
 const create_thumbnail = require('../utils/create_thumbnail');
@@ -208,6 +209,7 @@ module.exports = app => {
           resource_id,
           privacy_level,
           company_id,
+          creator_id,
           file_name,
           thumbnail_name,
           group_id,
@@ -233,7 +235,7 @@ module.exports = app => {
 
         // save resource info to database
         const new_resource = await query.create_resource({
-          updator_id: null,
+          updator_id: creator_id,
           time_updated: new Date().toUTCString(),
           type: resource_type,
           title: file_name,
@@ -261,6 +263,31 @@ module.exports = app => {
       return res
         .status(201)
         .send({ message: 'Resource successfully uploaded' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/download_resource', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_resource_folder_path(req.query.id);
+      const folder_to_zip = `./resource/${request.rows[0].url}`;
+      const zip_file_path = `./resource/${req.query.id}.zip`;
+      if (fs.existsSync(folder_to_zip)) {
+        await zip(folder_to_zip, zip_file_path);
+      } else {
+        return res
+          .status(200)
+          .send({ message: 'Error! Target folder not found' });
+      }
+
+      return res.status(200).download(zip_file_path, err => {
+        if (err) {
+          console.log(err);
+        } else {
+          fs.unlinkSync(zip_file_path);
+        }
+      });
     } catch (err) {
       return res.status(400).send(err);
     }

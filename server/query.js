@@ -1537,6 +1537,11 @@ const query = {
     `,
       [privacy_level, company_id, type]
     ),
+  get_resource_folder_path: id =>
+    pool.query(
+      `SELECT CONCAT(folder, '/', uuid) AS url FROM resource WHERE id = $1`,
+      [id]
+    ),
 };
 
 module.exports = query;
