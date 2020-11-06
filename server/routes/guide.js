@@ -11,6 +11,15 @@ module.exports = app => {
     const { id } = req.user;
     const { keyword, type, page, limit } = req.query;
     const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
+
+    if (!type) {
+      return res
+        .status(200)
+        .send({
+          message: `Guide type must be either "NULL", "CHECKLIST", "PROCEDURE", or "AR"`,
+        });
+    }
+
     try {
       const total_count = await query.get_guides_count({
         type,
