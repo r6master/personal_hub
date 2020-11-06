@@ -562,25 +562,53 @@ const query = {
   `,
       [id]
     ),
-  get_guides_count: ({ user_id, type, keyword }) =>
-    pool.query(
+  get_guides_count: ({ user_id, type, keyword }) => {
+    const getQuery = () => {
+      if (type.toUpperCase() === 'NULL' && !keyword) {
+        return '';
+      }
+      if (type && !keyword) {
+        return `WHERE type = '${type.toUpperCase()}'`;
+      }
+      if (type.toUpperCase() === 'NULL' && keyword) {
+        return `WHERE LOWER(title) LIKE '${keyword}'`;
+      }
+      if (type && keyword) {
+        return `WHERE type = '${type.toUpperCase()}' AND LOWER(title) LIKE '${keyword}'`;
+      }
+    };
+    return pool.query(
       `
-      SELECT count(*) AS total_count FROM get_accessible_guide_list($1)
-      ${keyword ? `WHERE LOWER(title) LIKE '${keyword}'` : ''} 
-      ${type === 'null' ? '' : `AND type = '${type}'`}
+        SELECT count(*) AS total_count FROM get_accessible_guide_list($1)
+        ${getQuery()};
       `,
       [user_id]
-    ),
-  get_guides_list: ({ user_id, type, page, limit, keyword }) =>
-    pool.query(
+    );
+  },
+  get_guides_list: ({ user_id, type, page, limit, keyword }) => {
+    const getQuery = () => {
+      if (type.toUpperCase() === 'NULL' && !keyword) {
+        return '';
+      }
+      if (type && !keyword) {
+        return `WHERE type = '${type.toUpperCase()}'`;
+      }
+      if (type.toUpperCase() === 'NULL' && keyword) {
+        return `WHERE LOWER(title) LIKE '${keyword}'`;
+      }
+      if (type && keyword) {
+        return `WHERE type = '${type.toUpperCase()}' AND LOWER(title) LIKE '${keyword}'`;
+      }
+    };
+    return pool.query(
       `
-      SELECT * FROM get_accessible_guide_list($1) 
-      ${keyword ? `WHERE LOWER(title) LIKE '${keyword}'` : ''}
-      ${type === 'null' ? '' : `AND type = '${type}'`}
-      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+        SELECT * FROM get_accessible_guide_list($1) 
+        ${getQuery()}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
       `,
       [user_id]
-    ),
+    );
+  },
   get_ar_guide_uuid: guide_id =>
     pool.query(
       `

@@ -10,7 +10,7 @@ module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
     const { keyword, type, page, limit } = req.query;
-    const search_query = `%${keyword.toLowerCase()}%`;
+    const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
     try {
       const total_count = await query.get_guides_count({
         type,

@@ -23,7 +23,7 @@ module.exports = app => {
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     const { keyword, page, type, limit } = req.query;
     const { company_id, id, is_system_admin } = req.user;
-    const search_query = `%${keyword.toLowerCase()}%`;
+    const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
     try {
       if (is_system_admin) {
         const total_count = await query.get_total_resources_count({
