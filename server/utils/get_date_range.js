@@ -1,3 +1,5 @@
+const moment = require('moment');
+
 module.exports = ({ start_date, end_date }) => {
   const addDays = date => {
     const result = new Date(date);
@@ -14,6 +16,6 @@ module.exports = ({ start_date, end_date }) => {
   const range = dateRange(new Date(start_date), new Date(end_date));
 
   return range.map(date => ({
-    date_string: date.toISOString().slice(0, 10),
+    date_string: moment(date).format('YYYY-MM-DD'),
   }));
 };

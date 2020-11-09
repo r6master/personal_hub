@@ -11,23 +11,23 @@ module.exports = async ({
   // Get thisWeekData & lastWeekData from the db based on data type
   const thisWeekData = await query.get_daily_report(
     company_id,
-    tw_start_date,
-    tw_end_date
+    `${tw_start_date} 00:00:00`,
+    `${tw_end_date} 24:00:00`
   );
   const lastWeekData = await query.get_daily_report(
     company_id,
-    lw_start_date,
-    lw_end_date
+    `${lw_start_date} 00:00:00`,
+    `${lw_end_date} 24:00:00`
   );
 
   // Get an array of objects of all dates in between the provided start_date and end_date
   const thisWeekRange = get_date_range({
-    start_date: new Date(tw_start_date),
-    end_date: new Date(tw_end_date),
+    start_date: tw_start_date,
+    end_date: tw_end_date,
   });
   const lastWeekRange = get_date_range({
-    start_date: new Date(lw_start_date),
-    end_date: new Date(lw_end_date),
+    start_date: lw_start_date,
+    end_date: lw_end_date,
   });
 
   // Merge thisWeekRange & thisWeekData.rows array by date_string
