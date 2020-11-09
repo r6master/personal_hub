@@ -39,9 +39,9 @@ module.exports = app => {
 
   app.get('/api/company', AUTHENTICATE, async (req, res) => {
     try {
-      const company_data = await query.get_company_info(req.query.company_id);
+      const company_data = await query.get_company_info(req.query.id);
       const company_domain = await query.get_company_domain_by_company_id(
-        req.query.company_id
+        req.query.id
       );
       const merged_data = {
         ...company_data.rows[0],

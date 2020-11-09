@@ -99,7 +99,7 @@ export const fetchCompanyData = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/company?company_id=${company_id}`,
+      `/api/company?id=${company_id}`,
       authorizeRequest()
     );
     const { data } = request;
