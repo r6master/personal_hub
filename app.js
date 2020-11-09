@@ -43,6 +43,7 @@ require('./server/routes/module')(app);
 require('./server/routes/my')(app);
 require('./server/routes/permission')(app);
 require('./server/routes/privacy_level')(app);
+require('./server/routes/presentation')(app);
 require('./server/routes/profile')(app);
 require('./server/routes/remote')(app);
 require('./server/routes/report')(app);
