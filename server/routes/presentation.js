@@ -114,19 +114,38 @@ module.exports = app => {
       }
 
       if (presenting_guide) {
-        await presentation_ref.collection('attendee').add({
-          id: user_id,
+        await presentation_ref.collection('attendee').doc(user_id).set({
           is_mute: false,
           is_using_mic: true,
           name: user_name,
           time_join: Date.now(),
         });
       } else {
-        await presentation_ref.collection('waiting').add({
+        await presentation_ref.collection('waiting').doc(user_id).set({
           id: user_id,
           name: user_name,
         });
       }
+      return res.status(200).send('success');
+    } catch (err) {
+      console.log(err);
+      return res.status(400).send('fail');
+    }
+  });
+
+  app.put('/api/presentation_admit_user', AUTHENTICATE, async (req, res) => {
+    try {
+      const { presentation_id, user_id, user_name } = req.body;
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(presentation_id);
+      await presentation_ref.collection('attendee').doc(user_id).set({
+        is_mute: false,
+        is_using_mic: true,
+        name: user_name,
+        time_join: Date.now(),
+      });
+      await presentation_ref.collection('waiting').doc(user_id).delete();
       return res.status(200).send('success');
     } catch (err) {
       return res.status(400).send('fail');
