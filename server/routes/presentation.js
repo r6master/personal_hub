@@ -5,10 +5,19 @@ const firestore = require('../utils/firebase');
 const transporter = require('../utils/email_transporter');
 
 module.exports = app => {
-  app.post('/api/presentation_create', AUTHENTICATE, (req, res) => {
+  app.post('/api/presentation_create', AUTHENTICATE, async (req, res) => {
+    const { creator_id } = req.body;
+    const creator_data = await query.get_user_by_value('id', creator_id);
+    const { first_name, last_name } = creator_data.rows[0];
     const new_presentation_ref = firestore.collection('presentation');
     new_presentation_ref
-      .add(req.body)
+      .add({
+        ...req.body,
+        creator_name: `${first_name} ${last_name}`,
+        controller_id: '',
+        controller_name: '',
+        time_create: Date.now(),
+      })
       .then(docRef => res.status(201).send(docRef.id))
       .catch(err => res.status(400).send(err));
   });
@@ -79,6 +88,45 @@ module.exports = app => {
 
         await transporter.sendMail(mail_options);
       });
+      return res.status(200).send('success');
+    } catch (err) {
+      return res.status(400).send('fail');
+    }
+  });
+
+  app.put('/api/presentation_join', AUTHENTICATE, async (req, res) => {
+    try {
+      let presenting_guide;
+      const { guide_id, user_id, user_name, presentation_id } = req.body;
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(presentation_id);
+      const accessible_guide_list = await query.get_accessible_guide_list(
+        user_id
+      );
+
+      if (accessible_guide_list.rowCount > 0) {
+        presenting_guide = accessible_guide_list.rows.find(
+          ({ id }) => id === guide_id
+        );
+      } else {
+        presenting_guide = null;
+      }
+
+      if (presenting_guide) {
+        await presentation_ref.collection('attendee').add({
+          id: user_id,
+          is_mute: false,
+          is_using_mic: true,
+          name: user_name,
+          time_join: Date.now(),
+        });
+      } else {
+        await presentation_ref.collection('waiting').add({
+          id: user_id,
+          name: user_name,
+        });
+      }
       return res.status(200).send('success');
     } catch (err) {
       return res.status(400).send('fail');

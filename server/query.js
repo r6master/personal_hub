@@ -1570,6 +1570,8 @@ const query = {
       `SELECT CONCAT(folder, '/', uuid) AS url FROM resource WHERE id = $1`,
       [id]
     ),
+  get_accessible_guide_list: user_id =>
+    pool.query('SELECT * FROM get_accessible_guide_list($1)', [user_id]),
 };
 
 module.exports = query;
