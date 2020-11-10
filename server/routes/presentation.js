@@ -14,8 +14,8 @@ module.exports = app => {
       .add({
         ...req.body,
         creator_name: `${first_name} ${last_name}`,
-        controller_id: '',
-        controller_name: '',
+        controller_id: null,
+        controller_name: null,
         time_create: Date.now(),
       })
       .then(docRef => res.status(201).send(docRef.id))
@@ -161,6 +161,22 @@ module.exports = app => {
         .collection(node_type.toLowerCase())
         .doc(user_id)
         .delete();
+      return res.status(200).send('success');
+    } catch (err) {
+      return res.status(400).send('fail');
+    }
+  });
+
+  app.put('/api/presentation_set_presenter', AUTHENTICATE, async (req, res) => {
+    try {
+      const { presentation_id, user_id, user_name } = req.body;
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(presentation_id);
+      await presentation_ref.update({
+        controller_id: user_id,
+        controller_name: user_name,
+      });
       return res.status(200).send('success');
     } catch (err) {
       return res.status(400).send('fail');
