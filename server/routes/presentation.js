@@ -1,6 +1,8 @@
 const passport = require('passport');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const query = require('../query');
 const firestore = require('../utils/firebase');
+const transporter = require('../utils/email_transporter');
 
 module.exports = app => {
   app.post('/api/presentation_create', AUTHENTICATE, (req, res) => {
@@ -19,7 +21,7 @@ module.exports = app => {
       await presentation_ref.update({ time_start: Date.now() });
       return res.status(200).send('success');
     } catch (error) {
-      return res.status(200).send('fail');
+      return res.status(400).send('fail');
     }
   });
 
@@ -31,7 +33,55 @@ module.exports = app => {
       await presentation_ref.update({ time_finish: Date.now() });
       return res.status(200).send('success');
     } catch (error) {
-      return res.status(200).send('fail');
+      return res.status(400).send('fail');
+    }
+  });
+
+  app.put('/api/presentation_invite', AUTHENTICATE, async (req, res) => {
+    try {
+      const { presentation_id, user_id } = req.body;
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(presentation_id);
+      const doc = await presentation_ref.get();
+      const { creator_id } = doc.data();
+      const creator_data = await query.get_user_by_value('id', creator_id);
+      const { first_name, last_name } = creator_data.rows[0];
+
+      user_id.forEach(async id => {
+        const user_ref = firestore.collection('user').doc(id);
+        await user_ref.set({ is_online: false });
+        await user_ref.collection('notification').add({
+          create_time: Date.now(),
+          sender_name: `${first_name} ${last_name}`,
+          sender_id: creator_id,
+          source_type: 'PRESENTATION',
+          source_id: presentation_id,
+          read_time: null,
+          read: false,
+          description: null,
+          title: 'You have an invitation to join a presentation',
+        });
+
+        const user_data = await query.get_user_by_value('id', id);
+        const { email } = user_data.rows[0];
+
+        const mail_options = {
+          from: 'noreply@zinnotech.com',
+          to: email,
+          subject: 'Invitation to join a presentation',
+          html: `
+          <p>${first_name} has invited you to join a presentation.</p>
+          <p>Thank you,</p>
+          <p>Your ZinnoHub team</p>
+        `,
+        };
+
+        await transporter.sendMail(mail_options);
+      });
+      return res.status(200).send('success');
+    } catch (err) {
+      return res.status(400).send('fail');
     }
   });
 };
