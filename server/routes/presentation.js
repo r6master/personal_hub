@@ -10,4 +10,16 @@ module.exports = app => {
       .then(docRef => res.status(201).send(docRef.id))
       .catch(err => res.status(400).send(err));
   });
+
+  app.put('/api/presentation_start', AUTHENTICATE, async (req, res) => {
+    try {
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(req.body.presentation_id);
+      await presentation_ref.update({ time_start: Date.now() });
+      return res.status(200).send('success');
+    } catch (error) {
+      return res.status(200).send('fail');
+    }
+  });
 };
