@@ -22,4 +22,16 @@ module.exports = app => {
       return res.status(200).send('fail');
     }
   });
+
+  app.put('/api/presentation_finish', AUTHENTICATE, async (req, res) => {
+    try {
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(req.body.presentation_id);
+      await presentation_ref.update({ time_finish: Date.now() });
+      return res.status(200).send('success');
+    } catch (error) {
+      return res.status(200).send('fail');
+    }
+  });
 };
