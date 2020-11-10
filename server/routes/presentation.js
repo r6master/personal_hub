@@ -182,4 +182,25 @@ module.exports = app => {
       return res.status(400).send('fail');
     }
   });
+
+  app.put('/api/presentation_mute', AUTHENTICATE, async (req, res) => {
+    try {
+      const { presentation_id, user_id } = req.body;
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(presentation_id);
+      if (user_id) {
+        await presentation_ref
+          .collection('attendee')
+          .doc(user_id)
+          .update({ is_mute: true });
+      } else {
+        const documents = await presentation_ref.collection('attendee').get();
+        documents.forEach(doc => doc.ref.update({ is_mute: true }));
+      }
+      return res.status(200).send('success');
+    } catch (err) {
+      return res.status(400).send('fail');
+    }
+  });
 };
