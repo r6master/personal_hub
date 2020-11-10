@@ -13,11 +13,9 @@ module.exports = app => {
     const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
 
     if (!type) {
-      return res
-        .status(200)
-        .send({
-          message: `Guide type must be either "NULL", "CHECKLIST", "PROCEDURE", or "AR"`,
-        });
+      return res.status(200).send({
+        message: `Guide type must be either "NULL", "CHECKLIST", "PROCEDURE", or "AR"`,
+      });
     }
 
     try {
@@ -369,6 +367,13 @@ module.exports = app => {
           thumbnail_url,
           id: guide_id,
         });
+
+        if (group_id) {
+          await query.delete_guide_group(guide_id);
+          group_id.forEach(
+            async group_id => await query.create_guide_group(guide_id, group_id)
+          );
+        }
       } else {
         // create new guide
         const new_guide = await query.create_guide({
