@@ -128,7 +128,6 @@ module.exports = app => {
       }
       return res.status(200).send('success');
     } catch (err) {
-      console.log(err);
       return res.status(400).send('fail');
     }
   });
@@ -146,6 +145,22 @@ module.exports = app => {
         time_join: Date.now(),
       });
       await presentation_ref.collection('waiting').doc(user_id).delete();
+      return res.status(200).send('success');
+    } catch (err) {
+      return res.status(400).send('fail');
+    }
+  });
+
+  app.put('/api/presentation_ban_user', AUTHENTICATE, async (req, res) => {
+    try {
+      const { presentation_id, node_type, user_id } = req.body;
+      const presentation_ref = firestore
+        .collection('presentation')
+        .doc(presentation_id);
+      await presentation_ref
+        .collection(node_type.toLowerCase())
+        .doc(user_id)
+        .delete();
       return res.status(200).send('success');
     } catch (err) {
       return res.status(400).send('fail');
