@@ -71,7 +71,7 @@ class App extends Component {
                         return <Redirect to='/guide/list' />;
                       }
                       if (this.props.selected_module === 'analytics') {
-                        return <Redirect to='/analytics/summary' />;
+                        return <Redirect to='/analytics/job_summary' />;
                       }
                       if (this.props.selected_module === 'profile') {
                         return <Redirect to='/profile/info' />;
@@ -93,7 +93,7 @@ class App extends Component {
                   component={AnalyticsLearn}
                 />
                 <PrivateRouteWithModule
-                  path='/analytics/summary'
+                  path='/analytics/job_summary'
                   component={AnalyticsSummary}
                 />
                 <Route
