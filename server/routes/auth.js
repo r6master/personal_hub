@@ -1,9 +1,17 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const query = require('../query');
+var admin = require('firebase-admin');
 
 module.exports = app => {
+  // get firebase service account
+  var serviceAccount = require('../services/intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
+  // init firebase app
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+    databaseURL: 'https://intellian-20f4f.firebaseio.com'
+  });
+
   app.post(
     '/api/login',
     passport.authenticate('local', {
@@ -22,35 +30,29 @@ module.exports = app => {
         });
       }
 
-      // Issue token after login
-      jwt.sign(
-        {
-          id,
-          email,
-          first_name,
-          last_name,
-        },
-        'supersecretkey',
-        {
-          expiresIn: '8h',
-        },
-        async (err, token) => {
-          if (err) {
-            return res.status(400).send(err);
-          }
+      //fcreate firebase token
+      let userId = id;
+      let additionalClaims = {
+        premiumAccount: true,
+        email,
+        first_name,
+        last_name
+      };
 
-          try {
-            return res.status(200).send({
-              ...req.user.rows[0],
-              token,
-              iat: new Date().getTime(),
-              message: '',
-            });
-          } catch (err) {
-            return res.status(400).send(err);
-          }
-        }
-      );
+      admin.auth().createCustomToken(userId, additionalClaims)
+      .then(function(token) {
+        // Send token back to client
+        return res.status(200).send({
+          ...req.user.rows[0],
+          token,
+          iat: new Date().getTime(),
+          message: '',
+        });   
+      })
+      .catch(function(error) {
+        console.log('Error creating custom token:', error);
+        return res.status(400).send(error);
+      });
     }
   );
 
@@ -121,3 +123,4 @@ module.exports = app => {
     (req, res) => res.status(200).send(req.user)
   );
 };
+
