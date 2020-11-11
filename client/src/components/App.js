@@ -160,10 +160,14 @@ class App extends Component {
                   exact
                   path='/profile/info'
                   render={props => {
-                    if (this.props.current_user.data) {
-                      return <Profile {...props} />;
-                    } else {
+                    if (this.props.current_user.is_fetching) {
                       return <Loader height='100%' delay={1000} />;
+                    } else {
+                      if (this.props.current_user.data) {
+                        return <Profile {...props} />;
+                      } else {
+                        return <Redirect to='/' />;
+                      }
                     }
                   }}
                 />
