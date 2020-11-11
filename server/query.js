@@ -1572,6 +1572,8 @@ const query = {
     ),
   get_accessible_guide_list: user_id =>
     pool.query('SELECT * FROM get_accessible_guide_list($1)', [user_id]),
+  get_accessible_user_list: guide_id =>
+    pool.query('SELECT * FROM get_accessible_user_list($1)', [guide_id]),
 };
 
 module.exports = query;

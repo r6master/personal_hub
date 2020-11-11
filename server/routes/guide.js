@@ -449,4 +449,22 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/guide_accessible_user', AUTHENTICATE, async (req, res) => {
+    const { guide_id, keyword } = req.query;
+
+    if (!guide_id) {
+      return res.status(200).send({ message: 'Guide ID is required' });
+    }
+
+    try {
+      const users_list = await query.get_accessible_user_list(guide_id);
+      const result = users_list.rows.filter(({ first_name }) =>
+        first_name.toLowerCase().includes(keyword)
+      );
+      return res.status(200).send(result);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
