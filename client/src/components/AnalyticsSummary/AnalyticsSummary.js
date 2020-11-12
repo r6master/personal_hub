@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { addDays, startOfWeek, endOfWeek } from 'date-fns';
-import { DatePicker, Result } from 'antd';
+import { DatePicker, Progress, Result } from 'antd';
 import {
   fetchCompanyList,
   fetchDailyProgress,
@@ -31,7 +31,6 @@ class AnalyticsSummary extends Component {
     super(props);
     this.state = {
       companyId: null,
-      isVisible: false,
       thisWeekStartDate: startOfWeek(new Date()),
       thisWeekEndDate: endOfWeek(new Date()),
     };
@@ -125,32 +124,18 @@ class AnalyticsSummary extends Component {
       {
         title: 'Daily report status',
         data: this.props.daily_reports.data,
-        thisWeekLineDataKey: 'tw_count',
-        lastWeekLineDataKey: 'lw_count',
         xAxisDataKey: 'tw_date_string',
         isPercentage: false,
       },
       {
         title: 'Daily progress',
         data: this.props.daily_progress.data,
-        thisWeekLineDataKey: 'tw_answered_task',
-        lastWeekLineDataKey: 'lw_answered_task',
         xAxisDataKey: 'tw_date_string',
         isPercentage: true,
       },
     ];
     return lineCharts.map(
-      (
-        {
-          title,
-          data,
-          thisWeekLineDataKey,
-          lastWeekLineDataKey,
-          isPercentage,
-          xAxisDataKey,
-        },
-        index
-      ) => (
+      ({ title, data, isPercentage, xAxisDataKey }, index) => (
         <div className={styles.LineChartContainer} key={index}>
           <p>{title}</p>
           <ResponsiveContainer>
@@ -158,7 +143,7 @@ class AnalyticsSummary extends Component {
               data={data}
               margin={
                 this.props.current_user.data.is_system_admin
-                  ? { right: 50, left: 30 }
+                  ? { right: 50, left: 30, bottom: 30 }
                   : { top: 30, right: 50, left: 30, bottom: 30 }
               }
             >
@@ -169,13 +154,25 @@ class AnalyticsSummary extends Component {
               <Legend />
               <Line
                 type='monotone'
-                dataKey={thisWeekLineDataKey}
+                dataKey={x =>
+                  isPercentage
+                    ? Math.floor(
+                        (x.tw_answered_task / x.tw_total_task || 0) * 100
+                      )
+                    : x.tw_count
+                }
                 stroke='#1890ff'
                 name={isPercentage ? 'This Week (%)' : 'This Week'}
               />
               <Line
                 type='monotone'
-                dataKey={lastWeekLineDataKey}
+                dataKey={x =>
+                  isPercentage
+                    ? Math.floor(
+                        (x.lw_answered_task / x.lw_total_task || 0) * 100
+                      )
+                    : x.lw_count
+                }
                 stroke='#202020'
                 strokeDasharray='5 5'
                 name={isPercentage ? 'Last Week (%)' : 'Last Week'}
@@ -184,6 +181,47 @@ class AnalyticsSummary extends Component {
           </ResponsiveContainer>
         </div>
       )
+    );
+  }
+
+  renderProgress() {
+    const totalReports = this.props.daily_reports.data.reduce(
+      (acc, curr) => acc + curr.tw_count,
+      0
+    );
+    const totalTask = this.props.daily_progress.data.reduce(
+      (acc, curr) => acc + curr.tw_total_task,
+      0
+    );
+    const answeredTask = this.props.daily_progress.data.reduce(
+      (acc, curr) => acc + curr.tw_answered_task,
+      0
+    );
+    const averageProgress = Math.floor((answeredTask / totalTask || 0) * 100);
+    return (
+      <div className={styles.ProgressContainer}>
+        <div className={styles.TotalReportsProgress}>
+          <p>Total reports</p>
+          <Progress
+            percent={100}
+            format={() => totalReports}
+            status='normal'
+            strokeColor='#1890ff'
+            type='circle'
+            width={80}
+          />
+        </div>
+        <div className={styles.AverageProgress}>
+          <p>Average progress</p>
+          <Progress
+            percent={averageProgress}
+            status='normal'
+            strokeColor='#87d068'
+            type='circle'
+            width={80}
+          />
+        </div>
+      </div>
     );
   }
 
@@ -208,6 +246,7 @@ class AnalyticsSummary extends Component {
           companyList={this.props.companies.data}
           onSelect={this.handleSelect}
         />
+        {this.renderProgress()}
         {this.renderLineCharts()}
         <div className={styles.CalendarContainer}>
           <span>

@@ -3,22 +3,25 @@ const get_date_range = require('./get_date_range');
 
 module.exports = async ({
   company_id,
+  creator_id,
   tw_start_date,
   tw_end_date,
   lw_start_date,
   lw_end_date,
 }) => {
   // Get thisWeekData & lastWeekData from the db based on data type
-  const thisWeekData = await query.get_daily_report(
+  const thisWeekData = await query.get_daily_report({
     company_id,
-    `${tw_start_date} 00:00:00`,
-    `${tw_end_date} 24:00:00`
-  );
-  const lastWeekData = await query.get_daily_report(
+    from: `${tw_start_date} 00:00:00`,
+    to: `${tw_end_date} 24:00:00`,
+    creator_id,
+  });
+  const lastWeekData = await query.get_daily_report({
     company_id,
-    `${lw_start_date} 00:00:00`,
-    `${lw_end_date} 24:00:00`
-  );
+    from: `${lw_start_date} 00:00:00`,
+    to: `${lw_end_date} 24:00:00`,
+    creator_id,
+  });
 
   // Get an array of objects of all dates in between the provided start_date and end_date
   const thisWeekRange = get_date_range({
@@ -37,7 +40,7 @@ module.exports = async ({
     );
     return {
       tw_date_string: x.date_string,
-      tw_count: duplicate_date ? duplicate_date.count : 0,
+      tw_count: duplicate_date ? parseInt(duplicate_date.count) : 0,
       day_of_week: i + 1,
     };
   });
@@ -47,7 +50,7 @@ module.exports = async ({
     );
     return {
       lw_date_string: x.date_string,
-      lw_count: duplicate_date ? duplicate_date.count : 0,
+      lw_count: duplicate_date ? parseInt(duplicate_date.count) : 0,
       day_of_week: i + 1,
     };
   });

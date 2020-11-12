@@ -8,10 +8,12 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 class SubMenu extends Component {
+  constructor(props) {
+    super(props);
+    this.isCompanyAdmin = this.props.current_user.data.is_company_admin;
+    this.isSystemAdmin = this.props.current_user.data.is_system_admin;
+  }
   guideMenu() {
-    const {
-      data: { is_company_admin, is_system_admin },
-    } = this.props.current_user;
     return (
       <Menu
         className={styles.SubMenuItem}
@@ -24,7 +26,7 @@ class SubMenu extends Component {
         <Menu.Item key='/guide/create'>
           <Link to='/guide/create'>Create Guide</Link>
         </Menu.Item>
-        {(is_company_admin || is_system_admin) && (
+        {(this.isCompanyAdmin || this.isSystemAdmin) && (
           <Menu.Item key='/guide/assign'>
             <Link to='/guide/assign'>Assign Guide</Link>
           </Menu.Item>
@@ -40,9 +42,6 @@ class SubMenu extends Component {
   }
 
   reportMenu() {
-    const {
-      data: { is_company_admin, is_system_admin },
-    } = this.props.current_user;
     return (
       <Menu
         className={styles.SubMenuItem}
@@ -55,7 +54,7 @@ class SubMenu extends Component {
         <Menu.Item key='/guide/create'>
           <Link to='/guide/create'>Create Guide</Link>
         </Menu.Item>
-        {(is_company_admin || is_system_admin) && (
+        {(this.isCompanyAdmin || this.isSystemAdmin) && (
           <Menu.Item key='/guide/assign'>
             <Link to='/guide/assign'>Assign Guide</Link>
           </Menu.Item>
@@ -91,15 +90,26 @@ class SubMenu extends Component {
         selectedKeys={[this.props.location.pathname]}
         theme='light'
       >
-        <Menu.Item key='/analytics/summary'>
-          <Link to='/analytics/summary'>Job Summary</Link>
-        </Menu.Item>
-        <Menu.Item key='/analytics/abnormal'>
-          <Link to='/analytics/abnormal'>Abnormal Report</Link>
-        </Menu.Item>
-        <Menu.Item key='/analytics/learn'>
-          <Link to='/analytics/learn'>Learn Report</Link>
-        </Menu.Item>
+        {(this.isCompanyAdmin || this.isSystemAdmin) && (
+          <Menu.Item key='/analytics/job_summary'>
+            <Link to='/analytics/job_summary'>Job Summary</Link>
+          </Menu.Item>
+        )}
+        {(this.isCompanyAdmin || this.isSystemAdmin) && (
+          <Menu.Item key='/analytics/abnormal'>
+            <Link to='/analytics/abnormal'>Abnormal Report</Link>
+          </Menu.Item>
+        )}
+        {(this.isCompanyAdmin || this.isSystemAdmin) && (
+          <Menu.Item key='/analytics/learn'>
+            <Link to='/analytics/learn'>Learn Report</Link>
+          </Menu.Item>
+        )}
+        {!this.isCompanyAdmin && !this.isSystemAdmin && (
+          <Menu.Item key='/analytics/my_job_summary'>
+            <Link to='/analytics/my_job_summary'>My Job Summary</Link>
+          </Menu.Item>
+        )}
       </Menu>
     );
   }
