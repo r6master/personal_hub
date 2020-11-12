@@ -31,7 +31,6 @@ class AnalyticsSummary extends Component {
     super(props);
     this.state = {
       companyId: null,
-      isVisible: false,
       thisWeekStartDate: startOfWeek(new Date()),
       thisWeekEndDate: endOfWeek(new Date()),
     };

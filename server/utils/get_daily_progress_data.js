@@ -3,22 +3,25 @@ const get_date_range = require('./get_date_range');
 
 module.exports = async ({
   company_id,
+  creator_id,
   tw_start_date,
   tw_end_date,
   lw_start_date,
   lw_end_date,
 }) => {
   // Get thisWeekData & lastWeekData from the db based on data type
-  const thisWeekData = await query.get_daily_progress(
+  const thisWeekData = await query.get_daily_progress({
     company_id,
-    `${tw_start_date} 00:00:00`,
-    `${tw_end_date} 24:00:00`
-  );
-  const lastWeekData = await query.get_daily_progress(
+    from: `${tw_start_date} 00:00:00`,
+    to: `${tw_end_date} 24:00:00`,
+    creator_id,
+  });
+  const lastWeekData = await query.get_daily_progress({
     company_id,
-    `${lw_start_date} 00:00:00`,
-    `${lw_end_date} 24:00:00`
-  );
+    from: `${lw_start_date} 00:00:00`,
+    to: `${lw_end_date} 24:00:00`,
+    creator_id,
+  });
 
   // Get an array of objects of all dates in between the provided start_date and end_date
   const thisWeekRange = get_date_range({

@@ -28,6 +28,9 @@ const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
 const LandingPage = lazy(() => import('./LandingPage'));
+const MyAnalyticsSummary = lazy(() =>
+  import('./AnalyticsSummary/MyAnalyticsSummary')
+);
 const MyJobList = lazy(() => import('./MyJobList'));
 const NoAuthEmail = lazy(() => import('./NoAuthEmail'));
 const Profile = lazy(() => import('./Profile'));
@@ -95,6 +98,10 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/analytics/job_summary'
                   component={AnalyticsSummary}
+                />
+                <PrivateRouteWithModule
+                  path='/analytics/my_job_summary'
+                  component={MyAnalyticsSummary}
                 />
                 <Route
                   exact
