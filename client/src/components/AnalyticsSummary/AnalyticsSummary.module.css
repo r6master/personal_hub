@@ -24,3 +24,16 @@
 .Calendar {
   margin-left: 1rem;
 }
+
+.ProgressContainer {
+  display: flex;
+}
+
+.TotalReportsProgress {
+  margin-right: 1rem;
+}
+
+.TotalReportsProgress,
+.AverageProgress {
+  text-align: center;
+}

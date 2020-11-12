@@ -40,7 +40,7 @@ module.exports = async ({
     );
     return {
       tw_date_string: x.date_string,
-      tw_count: duplicate_date ? duplicate_date.count : 0,
+      tw_count: duplicate_date ? parseInt(duplicate_date.count) : 0,
       day_of_week: i + 1,
     };
   });
@@ -50,7 +50,7 @@ module.exports = async ({
     );
     return {
       lw_date_string: x.date_string,
-      lw_count: duplicate_date ? duplicate_date.count : 0,
+      lw_count: duplicate_date ? parseInt(duplicate_date.count) : 0,
       day_of_week: i + 1,
     };
   });

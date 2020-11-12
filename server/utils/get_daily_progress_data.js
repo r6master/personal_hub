@@ -40,10 +40,9 @@ module.exports = async ({
     );
     return {
       tw_date_string: x.date_string,
+      tw_total_task: duplicate_date ? parseInt(duplicate_date.total_task) : 0,
       tw_answered_task: duplicate_date
-        ? Math.floor(
-            (duplicate_date.answered_task / duplicate_date.total_task) * 100
-          )
+        ? parseInt(duplicate_date.answered_task)
         : 0,
       day_of_week: i + 1,
     };
@@ -54,10 +53,9 @@ module.exports = async ({
     );
     return {
       lw_date_string: x.date_string,
+      lw_total_task: duplicate_date ? parseInt(duplicate_date.total_task) : 0,
       lw_answered_task: duplicate_date
-        ? Math.floor(
-            (duplicate_date.answered_task / duplicate_date.total_task) * 100
-          )
+        ? parseInt(duplicate_date.answered_task)
         : 0,
       day_of_week: i + 1,
     };
