@@ -5,7 +5,6 @@ import {
   ADD_USER_TO_GROUP,
   REMOVE_USER_FROM_GROUP,
   CHANGE_USER_ROLE,
-  RESET_USER_GROUP_ROLE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -64,8 +63,6 @@ function userGroupRoleReducer(state = INITIAL_STATE, { type, payload }) {
           }
         }),
       };
-    case RESET_USER_GROUP_ROLE:
-      return INITIAL_STATE;
     default:
       return state;
   }

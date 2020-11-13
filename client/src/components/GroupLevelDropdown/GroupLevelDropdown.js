@@ -67,7 +67,7 @@ class GroupLevelDropdown extends Component {
     return (
       <React.Fragment>
         <div className={styles.DropdownContainer}>{this.renderDropdown()}</div>
-        {this.props.selectedGroupLevelItem?.id && this.renderGroupLevelDetail()}
+        {this.props.selectedGroupLevelItem.id && this.renderGroupLevelDetail()}
       </React.Fragment>
     );
   }
