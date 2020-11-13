@@ -4,10 +4,12 @@ const JwtStrategy = require('passport-jwt').Strategy;
 const ExtractJwt = require('passport-jwt').ExtractJwt;
 const bcrypt = require('bcryptjs');
 const query = require('../query');
+const serviceAccount = require('./intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
 
 const jwt_options = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-  secretOrKey: 'supersecretkey',
+  algorithms: ['RS256'],
+  secretOrKey: serviceAccount.private_key,
   passReqToCallback: true,
 };
 
@@ -15,7 +17,7 @@ passport.use(
   new JwtStrategy(jwt_options, async (req, payload, done) => {
     try {
       // Find user by email from db and get user's company & role
-      const user = await query.get_user_by_value('email', payload.email);
+      const user = await query.get_user_by_value('email', payload.claims.email);
 
       // Send error if user is not found
       if (user.rowCount === 0) {

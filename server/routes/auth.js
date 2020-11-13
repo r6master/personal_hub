@@ -9,7 +9,7 @@ module.exports = app => {
   // init firebase app
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
-    databaseURL: 'https://intellian-20f4f.firebaseio.com'
+    databaseURL: 'https://intellian-20f4f.firebaseio.com',
   });
 
   app.post(
@@ -36,23 +36,25 @@ module.exports = app => {
         premiumAccount: true,
         email,
         first_name,
-        last_name
+        last_name,
       };
 
-      admin.auth().createCustomToken(userId, additionalClaims)
-      .then(function(token) {
-        // Send token back to client
-        return res.status(200).send({
-          ...req.user.rows[0],
-          token,
-          iat: new Date().getTime(),
-          message: '',
-        });   
-      })
-      .catch(function(error) {
-        console.log('Error creating custom token:', error);
-        return res.status(400).send(error);
-      });
+      admin
+        .auth()
+        .createCustomToken(userId, additionalClaims)
+        .then(function (token) {
+          // Send token back to client
+          return res.status(200).send({
+            ...req.user.rows[0],
+            token,
+            iat: new Date().getTime(),
+            message: '',
+          });
+        })
+        .catch(function (error) {
+          console.log('Error creating custom token:', error);
+          return res.status(400).send(error);
+        });
     }
   );
 
@@ -123,4 +125,3 @@ module.exports = app => {
     (req, res) => res.status(200).send(req.user)
   );
 };
-
