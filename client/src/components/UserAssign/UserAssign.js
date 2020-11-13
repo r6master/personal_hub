@@ -19,6 +19,7 @@ import {
   resetCompanyRoles,
   resetGroupLevelData,
   resetSelectedGroupLevelItem,
+  resetUserGroupRole,
   setGroupLevelItem,
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
@@ -62,40 +63,82 @@ class UserAssign extends Component {
   }
 
   async componentDidMount() {
+    let id;
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (is_system_admin) {
       const request = await this.props.fetchCompanyList();
-      if (request.length > 0) {
-        this.props.fetchCompanyRoles(request[0].id);
-        this.props.fetchCompanyGroup(request[0].id);
-        this.props.fetchGroupLevelData(1, request[0].id);
-      }
-    } else {
-      this.props.fetchCompanyRoles(company_id);
-      this.props.fetchCompanyGroup(company_id);
-      this.props.fetchGroupLevelData(1, company_id);
-    }
+      if (request.length > 0) id = request[0].id;
+    } else id = company_id;
+    await this.props.fetchCompanyRoles(id);
+    await this.props.fetchCompanyGroup(id);
+    await this.fetchGroupData(id);
   }
 
   componentWillUnmount() {
     this.props.resetCompanyRoles();
     this.props.resetSelectedGroupLevelItem();
+    this.props.resetUserGroupRole();
   }
 
-  handleCompanyFilterDropdownSelect(id) {
-    this.props.resetGroupLevelData([1, 2, 3, 4]);
-    this.props.resetSelectedGroupLevelItem();
-    this.props.fetchCompanyRoles(id);
-    this.props.fetchCompanyGroup(id);
-    this.props.fetchGroupLevelData(1, id);
+  async handleCompanyFilterDropdownSelect(id) {
+    await this.props.resetGroupLevelData([1, 2, 3, 4]);
+    await this.props.resetSelectedGroupLevelItem();
+    await this.props.resetUserGroupRole();
+    await this.props.fetchCompanyRoles(id);
+    await this.props.fetchCompanyGroup(id);
+    await this.fetchGroupData(id);
     this.setState({
       selectedCompanyId: id,
-      selectedGroupLevel1Item: null,
-      selectedGroupLevel2Item: null,
-      selectedGroupLevel3Item: null,
-      selectedGroupLevel4Item: null,
       selectedRow: null,
       selectedUserData: {},
+    });
+  }
+
+  async fetchGroupData(id) {
+    let selectedGroupLevelItem;
+    const level1Data = await this.props.fetchGroupLevelData(1, id);
+    const level2Data =
+      level1Data.payload.data.length > 0
+        ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id)
+        : await this.props.fetchGroupLevelData(2, null);
+    const level3Data =
+      level2Data.payload.data.length > 0
+        ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id)
+        : await this.props.fetchGroupLevelData(3, null);
+    const level4Data =
+      level3Data.payload.data.length > 0
+        ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
+        : await this.props.fetchGroupLevelData(4, null);
+    if (level1Data.payload.data.length > 0) {
+      selectedGroupLevelItem = level1Data.payload.data[0];
+    }
+    if (level2Data.payload.data.length > 0) {
+      selectedGroupLevelItem = level2Data.payload.data[0];
+    }
+    if (level3Data.payload.data.length > 0) {
+      selectedGroupLevelItem = level3Data.payload.data[0];
+    }
+    if (level4Data.payload.data.length > 0) {
+      selectedGroupLevelItem = level4Data.payload.data[0];
+    }
+    this.props.setGroupLevelItem(selectedGroupLevelItem);
+    this.setState({
+      selectedGroupLevel1Item:
+        level1Data.payload.data.length > 0
+          ? { ...level1Data.payload.data[0], index: 0 }
+          : null,
+      selectedGroupLevel2Item:
+        level2Data.payload.data.length > 0
+          ? { ...level2Data.payload.data[0], index: 0 }
+          : null,
+      selectedGroupLevel3Item:
+        level3Data.payload.data.length > 0
+          ? { ...level3Data.payload.data[0], index: 0 }
+          : null,
+      selectedGroupLevel4Item:
+        level4Data.payload.data.length > 0
+          ? { ...level4Data.payload.data[0], index: 0 }
+          : null,
     });
   }
 
@@ -294,7 +337,7 @@ class UserAssign extends Component {
           selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
           selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
         />
-        {this.props.group_level.selected_group_level_item.id &&
+        {this.props.group_level.selected_group_level_item?.id &&
           this.renderTable()}
         <Modal
           onOk={this.handleDeleteModalOk}
@@ -439,6 +482,7 @@ export default withAdmin(
     resetCompanyRoles,
     resetGroupLevelData,
     resetSelectedGroupLevelItem,
+    resetUserGroupRole,
     setGroupLevelItem,
   })(UserAssign)
 );

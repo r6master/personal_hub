@@ -804,6 +804,10 @@ export const fetchUserGroupRoles = group_id => async dispatch => {
   }
 };
 
+export const resetUserGroupRole = () => ({
+  type: types.RESET_USER_GROUP_ROLE,
+});
+
 export const fetchCompanyRoles = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_ROLES_REQUEST, payload: true });
   try {
