@@ -324,6 +324,16 @@ class UserList extends Component {
     return <Loader delay={1000} height='100%' tip='' />;
   }
 
+  renderCompanyAdminMenu() {
+    return (
+      <MenuItem onClick={this.onCompanyAdmin}>
+        {this.state.selectedUserData.is_company_admin
+          ? 'Revoke company admin'
+          : 'Set as company admin'}
+      </MenuItem>
+    );
+  }
+
   renderContent() {
     return (
       <React.Fragment>
@@ -420,11 +430,8 @@ class UserList extends Component {
           onClose={this.handleMenuClose}
         >
           <MenuItem onClick={this.onUserDetail}>Detail</MenuItem>
-          <MenuItem onClick={this.onCompanyAdmin}>
-            {this.state.selectedUserData.is_company_admin
-              ? 'Revoke company admin'
-              : 'Set as company admin'}
-          </MenuItem>
+          {this.props.current_user.data.is_system_admin &&
+            this.renderCompanyAdminMenu()}
           <MenuItem onClick={this.onResetPassword}>Reset password</MenuItem>
           <MenuItem className={styles.WarningText} onClick={this.onRemoveUser}>
             Remove user
@@ -451,7 +458,9 @@ function mapStateToProps({ companies, current_user, users }) {
     companies,
     current_user,
     is_fetching_users: users.is_fetching,
-    users: users.data.filter(user => user.id !== current_user.data.id),
+    users: users.data.filter(
+      user => user.id !== current_user.data.id && !user.is_system_admin
+    ),
   };
 }
 

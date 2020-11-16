@@ -1115,7 +1115,7 @@ const query = {
     pool.query(
       `
     SELECT 
-    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin
+    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin, is_system_admin
     FROM users AS US
     WHERE company_id = $1	
   `,
