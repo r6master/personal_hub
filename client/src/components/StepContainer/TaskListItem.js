@@ -61,7 +61,7 @@ class TaskListItem extends Component {
         },
       },
     ];
-    return <Toolbar tools={tools} />;
+    return <Toolbar type='TASK' tools={tools} />;
   }
 
   render() {

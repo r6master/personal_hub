@@ -461,6 +461,7 @@ class TaskDetail extends Component {
     ];
     return (
       <Toolbar
+        type='TASK'
         tools={
           this.props.guide_type === 'CHECKLIST' ? tools : tools.slice(0, 4)
         }

@@ -325,7 +325,7 @@ class StepDetail extends Component {
         },
       },
     ];
-    return <Toolbar tools={tools} />;
+    return <Toolbar type='STEP' tools={tools} />;
   }
 
   render() {
