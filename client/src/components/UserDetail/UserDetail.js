@@ -5,10 +5,12 @@ import {
   Breadcrumb,
   Button,
   Col,
+  Icon,
   Input,
   Form,
   Result,
   Row,
+  Tooltip,
 } from 'antd';
 import Loader from '../Loader';
 import withAdmin from '../../hocs/withAdmin';
@@ -87,7 +89,14 @@ class UserDetail extends Component {
             type='primary'
             onClick={this.handleClick}
           />
-          <h3>{data.first_name}'s Detail</h3>
+          <h3>
+            {data.first_name}'s Detail{' '}
+            {data.is_company_admin && (
+              <Tooltip title='This user is a company admin'>
+                <Icon className={styles.CrownIcon} type='crown' />
+              </Tooltip>
+            )}
+          </h3>
         </div>
         <Avatar
           className={styles.UserAvatar}

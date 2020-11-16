@@ -1361,3 +1361,8 @@ export const fetchAttachableResourcesList = data => async dispatch => {
 export const resetAttachableResourcesList = () => ({
   type: types.RESET_ATTACHABLE_RESOURCES_LIST,
 });
+
+export const updateIsCompanyAdmin = data => ({
+  type: types.UPDATE_IS_COMPANY_ADMIN,
+  payload: data,
+});

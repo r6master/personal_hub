@@ -167,4 +167,26 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.put('/api/set_company_admin', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.set_user_as_company_admin(req.body.id);
+      return res
+        .status(201)
+        .send({ message: 'User has been successfully set as company admin' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.put('/api/revoke_company_admin', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.revoke_user_as_company_admin(req.body.id);
+      return res.status(201).send({
+        message: `User's company admin role has been successfully revoked`,
+      });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

@@ -1115,7 +1115,7 @@ const query = {
     pool.query(
       `
     SELECT 
-    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url
+    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin
     FROM users AS US
     WHERE company_id = $1	
   `,
@@ -1578,6 +1578,10 @@ const query = {
     pool.query('SELECT * FROM get_accessible_guide_list($1)', [user_id]),
   get_accessible_user_list: guide_id =>
     pool.query('SELECT * FROM get_accessible_user_list($1)', [guide_id]),
+  set_user_as_company_admin: id =>
+    pool.query('UPDATE users SET is_company_admin = true WHERE id = $1', [id]),
+  revoke_user_as_company_admin: id =>
+    pool.query('UPDATE users SET is_company_admin = false WHERE id = $1', [id]),
 };
 
 module.exports = query;

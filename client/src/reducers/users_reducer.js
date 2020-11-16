@@ -4,6 +4,7 @@ import {
   FETCH_USERS_LIST_FAIL,
   REMOVE_USER,
   RESET_USERS_LIST,
+  UPDATE_IS_COMPANY_ADMIN,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -40,6 +41,15 @@ const usersReducer = (state = INITIAL_STATE, { type, payload }) => {
       };
     case RESET_USERS_LIST:
       return INITIAL_STATE;
+    case UPDATE_IS_COMPANY_ADMIN:
+      return {
+        ...state,
+        data: state.data.map(user =>
+          user.id === payload.id
+            ? { ...user, is_company_admin: payload.is_company_admin }
+            : user
+        ),
+      };
     default:
       return state;
   }
