@@ -1,11 +1,11 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const query = require('../query');
-var admin = require('firebase-admin');
+const fireauth = require('../utils/firebase');
+const admin = require('firebase-admin');
+const serviceAccount = require('../services/intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
 
 module.exports = app => {
-  // get firebase service account
-  var serviceAccount = require('../services/intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
   // init firebase app
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
@@ -31,8 +31,7 @@ module.exports = app => {
       }
 
       //fcreate firebase token
-      let userId = id;
-      let additionalClaims = {
+      const additionalClaims = {
         premiumAccount: true,
         email,
         first_name,
@@ -41,8 +40,10 @@ module.exports = app => {
 
       admin
         .auth()
-        .createCustomToken(userId, additionalClaims)
+        .createCustomToken(id, additionalClaims)
         .then(function (token) {
+          // Sign in using custom token
+          fireauth.signInWithCustomToken(token).catch(err => console.log(err));
           // Send token back to client
           return res.status(200).send({
             ...req.user.rows[0],

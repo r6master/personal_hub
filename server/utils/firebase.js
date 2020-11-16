@@ -1,6 +1,7 @@
 const keys = require('../../config/keys');
 const firebase = require('firebase/app');
 require('firebase/firestore');
+require('firebase/auth');
 
 const firebaseConfig = {
   apiKey: keys.firebase_api_key,
@@ -16,3 +17,4 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 module.exports = firebaseStore = firebase.firestore();
+module.exports = firebaseAuth = firebase.auth();

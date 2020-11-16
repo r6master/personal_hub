@@ -54,7 +54,6 @@ class LoginForm extends Component {
           }
         } catch (err) {
           const errorMsg = err.response.data;
-
           if (errorMsg.includes('Email')) {
             this.setState({ emailError: errorMsg });
           } else {
