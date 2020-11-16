@@ -100,6 +100,7 @@ class ResourceTable extends Component {
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.handlePageChange = this.handlePageChange.bind(this);
     this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
     this.tableRef = React.createRef();
   }
@@ -250,6 +251,10 @@ class ResourceTable extends Component {
     }
   }
 
+  handlePageChange() {
+    this.handleRowSelect(null);
+  }
+
   handleRowsPerPageChange(value) {
     this.setState({ pageSize: value });
   }
@@ -395,6 +400,7 @@ class ResourceTable extends Component {
             data={this.handleTableDataFetch}
             localization={this.getTableLocalization()}
             options={this.getTableOptions()}
+            onChangePage={this.handlePageChange}
             onChangeRowsPerPage={this.handleRowsPerPageChange}
             onRowClick={this.handleRowClick}
             style={tableStyles.table}
