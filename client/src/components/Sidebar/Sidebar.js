@@ -72,28 +72,19 @@ class Sidebar extends Component {
         >
           <NotificationIcon iconStyle={styles.BasicMenuIcon} />
         </Menu.Item>
-        {BASIC_MENU.map(({ icon, id, title }) => {
-          if (
-            title === 'Setting' &&
-            !this.props.current_user.data.is_system_admin &&
-            !this.props.current_user.data.is_company_admin
-          ) {
-            return null;
-          }
-          return (
-            <Menu.Item
-              className={styles.BottomMenu}
-              key={id}
-              title={title}
-              onClick={() => {
-                this.props.openMenu(title);
-                this.props.toggleDimmer(true);
-              }}
-            >
-              <Icon className={styles.BasicMenuIcon} type={icon} />
-            </Menu.Item>
-          );
-        })}
+        {BASIC_MENU.map(({ icon, id, title }) => (
+          <Menu.Item
+            className={styles.BottomMenu}
+            key={id}
+            title={title}
+            onClick={() => {
+              this.props.openMenu(title);
+              this.props.toggleDimmer(true);
+            }}
+          >
+            <Icon className={styles.BasicMenuIcon} type={icon} />
+          </Menu.Item>
+        ))}
         <Menu.Item
           className={styles.UserMenu}
           title='Profile'

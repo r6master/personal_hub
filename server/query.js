@@ -1582,8 +1582,8 @@ const query = {
     pool.query('UPDATE users SET is_company_admin = true WHERE id = $1', [id]),
   revoke_user_as_company_admin: id =>
     pool.query('UPDATE users SET is_company_admin = false WHERE id = $1', [id]),
-  get_system_usage: id =>
-    pool.query('SELECT * FROM get_system_usage($1)', [id]),
+  get_system_usage: (company_id, user_id) =>
+    pool.query('SELECT * FROM get_system_usage($1, $2)', [company_id, user_id]),
 };
 
 module.exports = query;

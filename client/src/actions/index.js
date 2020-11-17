@@ -1407,10 +1407,13 @@ export const changeTaskAttachTitle = ({
   },
 });
 
-export const fetchSystemUsageData = id => async dispatch => {
+export const fetchSystemUsageData = (company_id, user_id) => async dispatch => {
   dispatch({ type: types.FETCH_SYSTEM_USAGE_REQUEST, payload: true });
   try {
-    const request = await axios.get(`/api/usage?id=${id}`, authorizeRequest());
+    const request = await axios.get(
+      `/api/usage?company_id=${company_id}&user_id=${user_id}`,
+      authorizeRequest()
+    );
     dispatch({ type: types.FETCH_SYSTEM_USAGE_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_SYSTEM_USAGE_FAIL, payload: err });

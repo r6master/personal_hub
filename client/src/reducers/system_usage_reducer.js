@@ -6,7 +6,7 @@ import {
 } from '../actions/types';
 
 const INITIAL_STATE = {
-  data: [],
+  data: {},
   error_msg: '',
   is_fetching: false,
 };
@@ -28,7 +28,7 @@ function systemUsageReducer(state = INITIAL_STATE, { type, payload }) {
     case FETCH_SYSTEM_USAGE_FAIL:
       return {
         ...state,
-        data: [],
+        data: {},
         is_fetching: false,
         error_msg: payload,
       };

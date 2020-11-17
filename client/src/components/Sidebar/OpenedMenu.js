@@ -74,24 +74,33 @@ class OpenedMenu extends Component {
         selectedKeys={[this.props.selected_module]}
         theme='light'
       >
-        <Menu.Item
-          key='company'
-          onClick={() => this.onMenuItemClick('/company/list')}
-        >
-          <span>Company</span>
-        </Menu.Item>
-        <Menu.Item
-          key='group'
-          onClick={() => this.onMenuItemClick('/group/list')}
-        >
-          <span>Group</span>
-        </Menu.Item>
-        <Menu.Item
-          key='user'
-          onClick={() => this.onMenuItemClick('/user/list')}
-        >
-          <span>User</span>
-        </Menu.Item>
+        {(this.props.current_user.data.is_system_admin ||
+          this.props.current_user.data.is_company_admin) && (
+          <Menu.Item
+            key='company'
+            onClick={() => this.onMenuItemClick('/company/list')}
+          >
+            <span>Company</span>
+          </Menu.Item>
+        )}
+        {(this.props.current_user.data.is_system_admin ||
+          this.props.current_user.data.is_company_admin) && (
+          <Menu.Item
+            key='group'
+            onClick={() => this.onMenuItemClick('/group/list')}
+          >
+            <span>Group</span>
+          </Menu.Item>
+        )}
+        {(this.props.current_user.data.is_system_admin ||
+          this.props.current_user.data.is_company_admin) && (
+          <Menu.Item
+            key='user'
+            onClick={() => this.onMenuItemClick('/user/list')}
+          >
+            <span>User</span>
+          </Menu.Item>
+        )}
         <Menu.Item
           key='usage'
           onClick={() => this.onMenuItemClick('/usage/summary')}
