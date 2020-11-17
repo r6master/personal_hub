@@ -99,7 +99,7 @@ class Warning extends Component {
             value={this.props.warning && this.props.warning.description}
           />
         </Form.Item>
-        <Form.Item className={styles.FormItem} label='Attachment'>
+        <Form.Item label='Attachment'>
           <FileUploader
             className=''
             onLocalAttach={this.handleLocalAttach}

@@ -131,7 +131,7 @@ class Summary extends Component {
           />
         </Form.Item>
         {this.renderEstimatedTime(this.props.guide_time)}
-        <Form.Item className={styles.FormItem} label='Attachment'>
+        <Form.Item label='Attachment'>
           <FileUploader
             className=''
             onLocalAttach={this.handleLocalAttach}

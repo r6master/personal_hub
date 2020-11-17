@@ -215,7 +215,7 @@ class TaskDetail extends Component {
 
   renderUpload() {
     return (
-      <Form.Item className={styles.UploadForm} label='Attachment'>
+      <Form.Item label='Attachment'>
         <div>
           <FileUploader
             className='task-attachments'

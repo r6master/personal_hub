@@ -214,7 +214,7 @@ class StepDetail extends Component {
 
   renderUpload() {
     return (
-      <Form.Item className={styles.UploadForm} label='Attachment'>
+      <Form.Item label='Attachment'>
         <div className={styles.FileUploaderContainer}>
           <FileUploader
             className='step-attachments'
