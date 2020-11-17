@@ -11,7 +11,7 @@ const INITIAL_STATE = {
   is_fetching: false,
 };
 
-function usageReducer(state = INITIAL_STATE, { type, payload }) {
+function systemUsageReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
     case FETCH_SYSTEM_USAGE_REQUEST:
       return {
@@ -39,4 +39,4 @@ function usageReducer(state = INITIAL_STATE, { type, payload }) {
   }
 }
 
-export default usageReducer;
+export default systemUsageReducer;

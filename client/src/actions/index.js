@@ -1411,7 +1411,7 @@ export const fetchSystemUsageData = id => async dispatch => {
   dispatch({ type: types.FETCH_SYSTEM_USAGE_REQUEST, payload: true });
   try {
     const request = await axios.get(`/api/usage?id=${id}`, authorizeRequest());
-    dispatch({ type: types.FETCH_SYSTEM_USAGE_FAIL, payload: request.data });
+    dispatch({ type: types.FETCH_SYSTEM_USAGE_SUCCESS, payload: request.data });
   } catch (err) {
     dispatch({ type: types.FETCH_SYSTEM_USAGE_FAIL, payload: err });
   }

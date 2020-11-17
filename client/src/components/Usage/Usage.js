@@ -9,6 +9,7 @@ const Usage = () => {
   const dispatch = useDispatch();
   const companyList = useSelector(state => state.companies.data);
   const currentUser = useSelector(state => state.current_user.data);
+  const systemUsage = useSelector(state => state.system_usage);
 
   const handleSelect = value => {
     console.log(value);
@@ -33,13 +34,13 @@ const Usage = () => {
           dispatch(fetchSystemUsageData(request[0].id));
         }
       } else {
-        console.log('hi');
+        dispatch(fetchSystemUsageData(currentUser.company_id));
       }
     }
 
     fetchData();
   }, [dispatch, currentUser]);
-
+  console.log(systemUsage);
   return (
     <div>
       {currentUser.is_system_admin && !companyList.length
