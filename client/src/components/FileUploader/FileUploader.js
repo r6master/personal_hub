@@ -35,7 +35,6 @@ class FileUploader extends Component {
     this.handleSelect = this.handleSelect.bind(this);
     this.handleGuideAttach = this.handleGuideAttach.bind(this);
     this.handleModalOk = this.handleModalOk.bind(this);
-    this.renderAttach = this.renderAttach.bind(this);
   }
 
   handlePreviewModalCancel() {
@@ -66,15 +65,19 @@ class FileUploader extends Component {
     });
   }
 
-  handleSelect(_rows, rowData) {
+  handleSelect(rows, rowData) {
     this.setState(prevState => {
       let selectedResources;
-      if (rowData.tableData.checked) {
-        selectedResources = [...prevState.selectedResources, rowData];
+      if (!rowData) {
+        selectedResources = rows;
       } else {
-        selectedResources = prevState.selectedResources.filter(
-          ({ id }) => id !== rowData.id
-        );
+        if (rowData.tableData.checked) {
+          selectedResources = [...prevState.selectedResources, rowData];
+        } else {
+          selectedResources = prevState.selectedResources.filter(
+            ({ id }) => id !== rowData.id
+          );
+        }
       }
       return {
         selectedResources,
@@ -182,7 +185,7 @@ class FileUploader extends Component {
             onSelect={this.handleSelect}
             selectedResources={this.state.selectedResources}
           />
-          {/* {this.renderAttach()} */}
+          {this.renderAttach()}
         </Modal>
         {this.state.guideListModalVisible && (
           <AttachGuideModal
