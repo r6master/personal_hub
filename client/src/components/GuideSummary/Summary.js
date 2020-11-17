@@ -1,11 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Card, Form, Input, Icon, Row } from 'antd';
+import TextField from '@material-ui/core/TextField';
 import FileUploader from '../FileUploader';
 import Attach from '../Attach';
 import {
   addGuideAttach,
   addGuideAttachFromServer,
+  changeGuideAttachTitle,
   changeGuideInput,
   deleteGuideAttach,
 } from '../../actions';
@@ -54,6 +56,22 @@ class Summary extends Component {
             onClick={() => onClick(uid)}
           />
         )}
+        <TextField
+          value={title}
+          InputProps={{
+            disableUnderline: true,
+            readOnly:
+              this.props.guide_mode === 'CREATE' || this.props.is_modifying
+                ? false
+                : true,
+          }}
+          onChange={e =>
+            this.props.changeGuideAttachTitle({
+              uid,
+              title: e.target.value,
+            })
+          }
+        />
       </Attach>
     ));
   }
@@ -149,6 +167,7 @@ function mapStateToProps({ guide, guide_mode, is_modifying }) {
 export default connect(mapStateToProps, {
   addGuideAttach,
   addGuideAttachFromServer,
+  changeGuideAttachTitle,
   changeGuideInput,
   deleteGuideAttach,
 })(Summary);

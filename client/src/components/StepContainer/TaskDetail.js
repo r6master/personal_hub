@@ -11,6 +11,7 @@ import {
   Row,
   Tooltip,
 } from 'antd';
+import TextField from '@material-ui/core/TextField';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
@@ -22,6 +23,7 @@ import {
   addTaskAttach,
   addTaskAttachFromServer,
   addGuideToTask,
+  changeTaskAttachTitle,
   changeTaskInput,
   deleteAllTaskAttach,
   deleteTaskAttach,
@@ -129,6 +131,24 @@ class TaskDetail extends Component {
             }
           />
         )}
+        <TextField
+          value={title}
+          InputProps={{
+            disableUnderline: true,
+            readOnly:
+              this.props.guide_mode === 'CREATE' || this.props.is_modifying
+                ? false
+                : true,
+          }}
+          onChange={e =>
+            this.props.changeTaskAttachTitle({
+              uid,
+              stepSequence: this.props.stepSequence,
+              taskSequence: this.props.taskSequence,
+              title: e.target.value,
+            })
+          }
+        />
       </Attach>
     ));
   }
@@ -587,6 +607,7 @@ export default connect(mapStateToProps, {
   addTaskAttach,
   addTaskAttachFromServer,
   addGuideToTask,
+  changeTaskAttachTitle,
   changeTaskInput,
   deleteAllTaskAttach,
   deleteTaskAttach,

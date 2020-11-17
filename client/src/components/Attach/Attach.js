@@ -65,10 +65,7 @@ class Attach extends Component {
           className={styles.Card}
           cover={this.renderAttachPreview()}
         >
-          <div>
-            <Card.Meta title={this.props.title} />
-            {this.props.children}
-          </div>
+          <div>{this.props.children}</div>
           {this.state.isVisible && (
             <AttachModal
               handleOnCancel={this.handleOnCancel}

@@ -1366,3 +1366,43 @@ export const updateIsCompanyAdmin = data => ({
   type: types.UPDATE_IS_COMPANY_ADMIN,
   payload: data,
 });
+
+export const changeGuideAttachTitle = ({ uid, title }) => ({
+  type: types.CHANGE_GUIDE_ATTACH_TITLE,
+  payload: {
+    uid,
+    title,
+  },
+});
+
+export const changeWarningAttachTitle = ({ uid, title }) => ({
+  type: types.CHANGE_WARNING_ATTACH_TITLE,
+  payload: {
+    uid,
+    title,
+  },
+});
+
+export const changeStepAttachTitle = ({ sequence, uid, title }) => ({
+  type: types.CHANGE_STEP_ATTACH_TITLE,
+  payload: {
+    sequence,
+    uid,
+    title,
+  },
+});
+
+export const changeTaskAttachTitle = ({
+  taskSequence,
+  stepSequence,
+  uid,
+  title,
+}) => ({
+  type: types.CHANGE_TASK_ATTACH_TITLE,
+  payload: {
+    taskSequence,
+    stepSequence,
+    uid,
+    title,
+  },
+});

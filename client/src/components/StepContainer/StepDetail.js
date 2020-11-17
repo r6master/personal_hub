@@ -1,6 +1,7 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, Icon, Input, InputNumber, Row } from 'antd';
+import TextField from '@material-ui/core/TextField';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import FileUploader from '../FileUploader';
@@ -12,6 +13,7 @@ import {
   addStepAttach,
   addStepAttachFromServer,
   addGuideToStep,
+  changeStepAttachTitle,
   changeStepInput,
   deleteAllStepAttach,
   deleteStep,
@@ -108,6 +110,23 @@ class StepDetail extends Component {
             }
           />
         )}
+        <TextField
+          value={title}
+          InputProps={{
+            disableUnderline: true,
+            readOnly:
+              this.props.guide_mode === 'CREATE' || this.props.is_modifying
+                ? false
+                : true,
+          }}
+          onChange={e =>
+            this.props.changeStepAttachTitle({
+              uid,
+              sequence: this.props.selected_step.sequence,
+              title: e.target.value,
+            })
+          }
+        />
       </Attach>
     ));
   }
@@ -402,6 +421,7 @@ export default connect(mapStateToProps, {
   addStepAttach,
   addStepAttachFromServer,
   addGuideToStep,
+  changeStepAttachTitle,
   changeStepInput,
   deleteAllStepAttach,
   deleteStep,

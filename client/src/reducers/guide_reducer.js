@@ -37,6 +37,10 @@ import {
   DELETE_TOOLS,
   CHANGE_TOOLS_INPUT,
   SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
+  CHANGE_GUIDE_ATTACH_TITLE,
+  CHANGE_WARNING_ATTACH_TITLE,
+  CHANGE_STEP_ATTACH_TITLE,
+  CHANGE_TASK_ATTACH_TITLE,
 } from '../actions/types';
 import { getLocalTime } from '../utils/getLocalTime';
 
@@ -831,6 +835,90 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         data: {
           ...state.data,
           privacy_level: payload,
+        },
+      };
+    case CHANGE_GUIDE_ATTACH_TITLE:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          attaches: state.data.attaches.map(attach =>
+            attach.uid === payload.uid
+              ? {
+                  ...attach,
+                  title: payload.title,
+                }
+              : attach
+          ),
+        },
+      };
+    case CHANGE_WARNING_ATTACH_TITLE:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          warning: {
+            ...state.data.warning,
+            attaches: state.data.warning.attaches.map(attach =>
+              attach.uid === payload.uid
+                ? {
+                    ...attach,
+                    title: payload.title,
+                  }
+                : attach
+            ),
+          },
+        },
+      };
+    case CHANGE_STEP_ATTACH_TITLE:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step =>
+            step.sequence === payload.sequence
+              ? {
+                  ...step,
+                  attaches: step.attaches.map(attach =>
+                    attach.uid === payload.uid
+                      ? {
+                          ...attach,
+                          title: payload.title,
+                        }
+                      : attach
+                  ),
+                }
+              : step
+          ),
+        },
+      };
+    case CHANGE_TASK_ATTACH_TITLE:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          steps: state.data.steps.map(step =>
+            step.sequence === payload.stepSequence
+              ? {
+                  ...step,
+                  tasks: step.tasks.map(task =>
+                    task.sequence === payload.taskSequence
+                      ? {
+                          ...task,
+                          attaches: task.attaches.map(attach =>
+                            attach.uid === payload.uid
+                              ? {
+                                  ...attach,
+                                  title: payload.title,
+                                }
+                              : attach
+                          ),
+                        }
+                      : task
+                  ),
+                }
+              : step
+          ),
         },
       };
     default:

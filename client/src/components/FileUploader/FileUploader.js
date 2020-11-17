@@ -137,7 +137,7 @@ class FileUploader extends Component {
           <Option value='1'>
             <Upload
               multiple
-              accept='.png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf,.txt'
+              accept='.png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf'
               action='/api/file'
               beforeUpload={() => false}
               className={this.props.className}
@@ -184,7 +184,7 @@ class FileUploader extends Component {
             onSelect={this.handleSelect}
             selectedResources={this.state.selectedResources}
           />
-          {this.renderAttach()}
+          {/* {this.renderAttach()} */}
         </Modal>
         {this.state.guideListModalVisible && (
           <AttachGuideModal
