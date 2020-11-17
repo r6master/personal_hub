@@ -39,6 +39,7 @@ import selectedStepReducer from './selected_step_reducer';
 import selectedTaskReducer from './selected_task_reducer';
 import selectedToolbarReducer from './selected_toolbar_reducer';
 import toolsReducer from './tools_reducer';
+import usageReducer from './usage_reducer';
 import userReducer from './user_reducer';
 import userGroupRoleReducer from './user_group_role_reducer';
 import usersReducer from './users_reducer';
@@ -84,6 +85,7 @@ const rootReducer = combineReducers({
   selected_task: selectedTaskReducer,
   selected_toolbar: selectedToolbarReducer,
   tools: toolsReducer,
+  usage: usageReducer,
   user: userReducer,
   user_group_role: userGroupRoleReducer,
   users: usersReducer,

@@ -9,6 +9,7 @@ import {
   FaUserFriends,
 } from 'react-icons/fa';
 import { FiPackage } from 'react-icons/fi';
+import { MdDataUsage } from 'react-icons/md';
 import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import NotificationIcon from './NotificationIcon';
@@ -51,6 +52,7 @@ class Sidebar extends Component {
     if (this.props.selected_module === 'company') return <FaRegBuilding />;
     if (this.props.selected_module === 'user') return <FaUser />;
     if (this.props.selected_module === 'profile') return <AiFillProfile />;
+    if (this.props.selected_module === 'usage') return <MdDataUsage />;
     return null;
   }
 

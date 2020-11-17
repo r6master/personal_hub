@@ -39,6 +39,7 @@ const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
 const SignupForm = lazy(() => import('./SignupForm'));
+const Usage = lazy(() => import('./Usage'));
 const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./UserList'));
@@ -78,6 +79,9 @@ class App extends Component {
                       }
                       if (this.props.selected_module === 'profile') {
                         return <Redirect to='/profile/info' />;
+                      }
+                      if (this.props.selected_module === 'usage') {
+                        return <Redirect to='/usage/summary' />;
                       }
                       return (
                         <Redirect to={`/${this.props.selected_module}/list`} />
@@ -200,6 +204,11 @@ class App extends Component {
                   exact
                   path='/no_auth_email'
                   render={props => <NoAuthEmail {...props} />}
+                />
+                <Route
+                  exact
+                  path='/usage/summary'
+                  render={props => <Usage {...props} />}
                 />
                 <Route
                   exact

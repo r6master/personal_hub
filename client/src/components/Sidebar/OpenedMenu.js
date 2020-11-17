@@ -92,6 +92,12 @@ class OpenedMenu extends Component {
         >
           <span>User</span>
         </Menu.Item>
+        <Menu.Item
+          key='usage'
+          onClick={() => this.onMenuItemClick('/usage/summary')}
+        >
+          <span>Usage</span>
+        </Menu.Item>
       </Menu>
     );
   }

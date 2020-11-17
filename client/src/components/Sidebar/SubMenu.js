@@ -202,6 +202,20 @@ class SubMenu extends Component {
     );
   }
 
+  usageMenu() {
+    return (
+      <Menu
+        className={styles.SubMenuItem}
+        selectedKeys={[this.props.location.pathname]}
+        theme='light'
+      >
+        <Menu.Item key='/usage/summary'>
+          <Link to='/usage/summary'>Usage</Link>
+        </Menu.Item>
+      </Menu>
+    );
+  }
+
   render() {
     return (
       <Sider className={styles.SubMenu} width={140}>
