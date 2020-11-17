@@ -64,7 +64,7 @@
 }
 
 .StepDetailContainer {
-  height: 83vh;
+  height: 85vh;
   overflow-x: hidden;
   overflow-y: scroll;
   background-color: #ffffff;
@@ -73,6 +73,7 @@
 }
 
 .StepListContainer {
+  height: 85vh;
   overflow-x: hidden;
   overflow-y: scroll;
   margin-bottom: 1em;
