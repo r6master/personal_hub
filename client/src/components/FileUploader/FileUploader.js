@@ -19,6 +19,11 @@ class FileUploader extends Component {
       previewUrl: null,
       resourceListModalVisible: false,
       selectedResources: [],
+      model: [],
+      video: [],
+      image: [],
+      audio: [],
+      pdf: [],
     };
     this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
     this.handleGuideListModalOpen = this.handleGuideListModalOpen.bind(this);
@@ -65,23 +70,17 @@ class FileUploader extends Component {
     });
   }
 
-  handleSelect(rows, rowData) {
-    this.setState(prevState => {
-      let selectedResources;
-      if (!rowData) {
-        selectedResources = rows;
-      } else {
-        if (rowData.tableData.checked) {
-          selectedResources = [...prevState.selectedResources, rowData];
-        } else {
-          selectedResources = prevState.selectedResources.filter(
-            ({ id }) => id !== rowData.id
-          );
-        }
-      }
-      return {
-        selectedResources,
-      };
+  handleSelect(rows, activeTab) {
+    this.setState({ [activeTab]: rows }, () => {
+      this.setState({
+        selectedResources: [
+          ...this.state.model,
+          ...this.state.video,
+          ...this.state.image,
+          ...this.state.audio,
+          ...this.state.pdf,
+        ],
+      });
     });
   }
 

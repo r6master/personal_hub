@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import MaterialTable, { MTableToolbar } from 'material-table';
-import { Empty, Tabs } from 'antd';
+import { Empty, Tabs, Typography } from 'antd';
 import {
   fetchAttachableResourcesList,
   resetAttachableResourcesList,
@@ -9,6 +9,7 @@ import {
 import styles from './AttachableResourceTable.module.css';
 
 const { TabPane } = Tabs;
+const { Title } = Typography;
 const TABPANE = [
   { tab: 'Model', key: 'model' },
   { tab: 'Video', key: 'video' },
@@ -86,13 +87,6 @@ const COLUMNS = [
     searchable: false,
   },
 ];
-const TABLE_COMPONENTS = {
-  Toolbar: props => (
-    <div className={styles.ToolbarContainer}>
-      <MTableToolbar {...props} />
-    </div>
-  ),
-};
 
 const AttachableResourceTable = ({ onSelect, selectedResources }) => {
   const dispatch = useDispatch();
@@ -107,8 +101,16 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
       ),
     },
     toolbar: {
-      nRowsSelected: `${selectedResources.length} resource(s) selected`,
+      nRowsSelected: '',
     },
+  };
+  const tableComponents = {
+    Toolbar: props => (
+      <div className={styles.ToolbarContainer}>
+        <Title level={4}>{selectedResources.length} resource(s) selected</Title>
+        <MTableToolbar {...props} />
+      </div>
+    ),
   };
   const tableData = attachable_resources.data.map(resource => {
     const duplicate = selectedResources.find(({ id }) => resource.id === id);
@@ -167,11 +169,11 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
       </Tabs>
       <MaterialTable
         columns={COLUMNS}
-        components={TABLE_COMPONENTS}
+        components={tableComponents}
         data={tableData}
         options={TABLE_OPTIONS}
         style={tableStyles.table}
-        onSelectionChange={onSelect}
+        onSelectionChange={rows => onSelect(rows, activeTab)}
         localization={tableLocalization}
       />
     </div>
