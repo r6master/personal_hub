@@ -24,7 +24,7 @@ module.exports = app => {
           `);
         }
 
-        const { email, first_name } = decoded;
+        const { email } = decoded;
         const is_verified = await query.check_if_verified_email(email);
 
         if (is_verified.rows[0].is_email_auth) {
@@ -47,7 +47,6 @@ module.exports = app => {
               <img src='/intellian-logo.png' alt='logo' />
             </div>
             <div>
-              <p>Thank you ${first_name}!</p>
               <p>Your email ${email} has been successfully verified.</p>
               <a href='http://localhost:3000' style='text-decoration: none;'>
                 <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Go to login</button>
