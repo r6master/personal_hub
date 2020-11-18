@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { Button, Form, Input } from 'antd';
-import logo from '../../assets/icons/logo.png';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
@@ -125,7 +124,11 @@ class SignupForm extends Component {
     return (
       <React.Fragment>
         <a href='/'>
-          <img alt='logo' src={logo} className={styles.Logo} />
+          <img
+            alt='logo'
+            src='/image/intellian-logo.png'
+            className={styles.Logo}
+          />
         </a>
         <h1 className={styles.Header}>Make Workforce Smarter</h1>
       </React.Fragment>
