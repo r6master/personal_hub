@@ -209,6 +209,8 @@ class MyAnalyticsSummary extends Component {
 
   render() {
     if (
+      !this.props.current_user.data.is_system_admin &&
+      !this.props.current_user.data.is_company_admin &&
       !this.props.current_user.data.permissions.includes(
         'c7760268-3396-48d4-8229-f876e3b46da0'
       )

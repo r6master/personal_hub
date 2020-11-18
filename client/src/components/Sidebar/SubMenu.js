@@ -105,11 +105,9 @@ class SubMenu extends Component {
             <Link to='/analytics/learn'>Learn Report</Link>
           </Menu.Item>
         )}
-        {!this.isCompanyAdmin && !this.isSystemAdmin && (
-          <Menu.Item key='/analytics/my_job_summary'>
-            <Link to='/analytics/my_job_summary'>My Job Summary</Link>
-          </Menu.Item>
-        )}
+        <Menu.Item key='/analytics/my_job_summary'>
+          <Link to='/analytics/my_job_summary'>My Job Summary</Link>
+        </Menu.Item>
       </Menu>
     );
   }
