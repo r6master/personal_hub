@@ -108,18 +108,31 @@
   padding-left: 0.8em;
 }
 
+.ActiveStepContainer,
+.ActiveTaskContainer {
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .ActiveStepContainer {
   background-color: #1890ff;
-  transition: all 0.2s ease-in-out;
+}
+
+.ActiveTaskContainer {
+  background-color: #e6f7ff;
 }
 
 .ActiveStepTitle {
   color: #ffffff;
 }
 
-.ActiveTaskContainer {
-  background-color: #e6f7ff;
-  transition: all 0.2s ease-in-out;
+.ActiveTaskContainer,
+.TaskContainer {
+  padding: 0.8em;
+  border: 1px solid #e8e8e8;
+  border-radius: 2px;
 }
 
 .TaskContainer {
@@ -159,4 +172,18 @@
 .ActionsResultImg {
   height: 20em;
   object-fit: contain;
+}
+
+.ToolbarIcon {
+  margin: auto;
+  width: 1rem;
+}
+
+.ToolbarContainer {
+  display: flex;
+}
+
+.TaskTitle {
+  margin-left: 0.5em;
+  font-size: 14px;
 }

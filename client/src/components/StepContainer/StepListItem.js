@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
+import { Button, Tooltip } from 'antd';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { MdDragHandle } from 'react-icons/md';
 import {
@@ -12,7 +13,6 @@ import {
   selectToolbar,
 } from '../../actions';
 import TaskListItem from './TaskListItem';
-import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
 
 const DragHandle = SortableHandle(() => (
@@ -80,53 +80,61 @@ class StepListItem extends Component {
         },
       },
     ];
-    return <Toolbar type='STEP' tools={tools} />;
+    return (
+      <div className={styles.ToolbarContainer}>
+        {tools.map(({ description, url, onClick }, index) => (
+          <Tooltip key={index} title={description}>
+            <Button shape='circle' size='small' onClick={onClick}>
+              <img alt='icon' className={styles.ToolbarIcon} src={url} />
+            </Button>
+          </Tooltip>
+        ))}
+      </div>
+    );
   }
 
   render() {
     return (
       <div className={styles.StepListItemContainer}>
-        <React.Fragment>
-          {this.props.length > 1 &&
-            (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
-              <div className={styles.DragIconContainer}>
-                <DragHandle />
-              </div>
-            )}
-          <div
-            className={`${styles.StepTitleContainer} ${
+        {this.props.length > 1 &&
+          (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
+            <div className={styles.DragIconContainer}>
+              <DragHandle />
+            </div>
+          )}
+        <div
+          className={`${styles.StepTitleContainer} ${
+            this.props.selected_step.sequence === this.props.stepSequence
+              ? styles.ActiveStepContainer
+              : ''
+          }`}
+          onClick={this.handleListClick}
+        >
+          <h3
+            className={
               this.props.selected_step.sequence === this.props.stepSequence
-                ? styles.ActiveStepContainer
+                ? styles.ActiveStepTitle
                 : ''
-            }`}
-            onClick={this.handleListClick}
+            }
           >
-            <h3
-              className={
-                this.props.selected_step.sequence === this.props.stepSequence
-                  ? styles.ActiveStepTitle
-                  : ''
-              }
-            >
-              {this.props.stepSequence}. {this.props.title}
-            </h3>
-          </div>
-          {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
-            <TaskListItem
-              isMandatory={is_mandatory}
-              key={sequence}
-              stepIndex={this.props.stepIndex}
-              stepSequence={this.props.stepSequence}
-              taskIndex={index}
-              taskSequence={sequence}
-              title={title}
-            />
-          ))}
-        </React.Fragment>
-        {this.props.selected_toolbar ===
-          `list-step-${this.props.stepSequence}` &&
-          (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
-          this.renderToolbar()}
+            {this.props.stepSequence}. {this.props.title}
+          </h3>
+          {this.props.selected_toolbar ===
+            `list-step-${this.props.stepSequence}` &&
+            (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
+            this.renderToolbar()}
+        </div>
+        {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
+          <TaskListItem
+            isMandatory={is_mandatory}
+            key={sequence}
+            stepIndex={this.props.stepIndex}
+            stepSequence={this.props.stepSequence}
+            taskIndex={index}
+            taskSequence={sequence}
+            title={title}
+          />
+        ))}
       </div>
     );
   }

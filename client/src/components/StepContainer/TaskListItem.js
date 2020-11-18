@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Card, Tooltip } from 'antd';
+import { Button, Tooltip } from 'antd';
 import {
   addTask,
   deleteTask,
@@ -8,7 +8,6 @@ import {
   selectTask,
   selectToolbar,
 } from '../../actions';
-import Toolbar from '../Toolbar';
 import styles from './StepContainer.module.css';
 
 class TaskListItem extends Component {
@@ -61,38 +60,46 @@ class TaskListItem extends Component {
         },
       },
     ];
-    return <Toolbar type='TASK' tools={tools} />;
+    return (
+      <div className={styles.ToolbarContainer}>
+        {tools.map(({ description, url, onClick }, index) => (
+          <Tooltip key={index} title={description}>
+            <Button shape='circle' size='small' onClick={onClick}>
+              <img alt='icon' className={styles.ToolbarIcon} src={url} />
+            </Button>
+          </Tooltip>
+        ))}
+      </div>
+    );
   }
 
   render() {
     return (
-      <React.Fragment>
-        <Card
-          className={`${styles.TaskTitleContainer} 
+      <div
+        className={`${styles.TaskTitleContainer} 
           ${
             this.props.stepSequence === this.props.selected_task.stepSequence &&
             this.props.taskSequence === this.props.selected_task.taskSequence
               ? styles.ActiveTaskContainer
               : styles.TaskContainer
           }`}
-          size='small'
-          onClick={this.handleListClick}
-        >
-          <p>
-            {this.props.taskSequence}.{' '}
-            {this.props.isMandatory && (
-              <Tooltip title='This task is mandatory' placement='right'>
-                <img alt='flag' src='/icon/flag.png' width={12} />
-              </Tooltip>
-            )}{' '}
-            {this.props.title}
-          </p>
-        </Card>
+        size='small'
+        onClick={this.handleListClick}
+      >
+        <p className={styles.TaskTitle}>
+          {this.props.stepSequence}-{this.props.taskSequence}.{' '}
+          {this.props.isMandatory && (
+            <Tooltip title='This task is mandatory' placement='right'>
+              <img alt='flag' src='/icon/flag.png' width={12} />
+            </Tooltip>
+          )}{' '}
+          {this.props.title}
+        </p>
         {this.props.selected_toolbar ===
           `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}` &&
           (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
           this.renderToolbar()}
-      </React.Fragment>
+      </div>
     );
   }
 }
