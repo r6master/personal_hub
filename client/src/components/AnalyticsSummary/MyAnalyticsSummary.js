@@ -175,16 +175,6 @@ class MyAnalyticsSummary extends Component {
     );
   }
 
-  renderResult() {
-    return (
-      <Result
-        status='warning'
-        title='Access Denied'
-        subTitle='You do not have permission to view the analytics summary'
-      />
-    );
-  }
-
   renderContent() {
     return (
       <React.Fragment>
@@ -215,7 +205,13 @@ class MyAnalyticsSummary extends Component {
         'c7760268-3396-48d4-8229-f876e3b46da0'
       )
     ) {
-      return this.renderResult();
+      return (
+        <Result
+          status='warning'
+          title='Access Denied'
+          subTitle='You do not have permission to view the analytics summary'
+        />
+      );
     }
 
     return <div className={styles.Container}>{this.renderContent()}</div>;

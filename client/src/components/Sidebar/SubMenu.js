@@ -125,7 +125,7 @@ class SubMenu extends Component {
         <Menu.Item key='/company/domain'>
           <Link to='/company/domain'>Domain</Link>
         </Menu.Item>
-        {this.props.current_user.data.is_system_admin && (
+        {this.isSystemAdmin && (
           <Menu.Item key='/company/module'>
             <Link to='/company/module'>Module</Link>
           </Menu.Item>

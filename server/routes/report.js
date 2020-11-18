@@ -196,7 +196,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/daily_report', AUTHENTICATE, async (req, res) => {
+  app.post('/api/daily_report', async (req, res) => {
     try {
       const data = await get_daily_report_data({ ...req.body });
       return res.status(200).send(data);
@@ -205,7 +205,7 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/daily_progress', AUTHENTICATE, async (req, res) => {
+  app.post('/api/daily_progress', async (req, res) => {
     try {
       const data = await get_daily_progress_data({ ...req.body });
       return res.status(200).send(data);

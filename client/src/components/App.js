@@ -32,6 +32,7 @@ const MyAnalyticsSummary = lazy(() =>
   import('./AnalyticsSummary/MyAnalyticsSummary')
 );
 const MyJobList = lazy(() => import('./MyJobList'));
+const MySummary = lazy(() => import('./AnalyticsSummary/MySummary'));
 const NoAuthEmail = lazy(() => import('./NoAuthEmail'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
@@ -166,6 +167,11 @@ class App extends Component {
                   exact
                   path='/group/status'
                   render={props => <GroupStatus {...props} />}
+                />
+                <Route
+                  exact
+                  path='/my_job_summary/user_id=:user_id&company_id=:company_id'
+                  component={MySummary}
                 />
                 <Route
                   exact

@@ -1242,11 +1242,7 @@ export const fetchNotificationsFromFirebase = user_id => async dispatch => {
 export const fetchDailyReports = formData => async dispatch => {
   dispatch({ type: types.FETCH_DAILY_REPORTS_REQUEST, payload: true });
   try {
-    const request = await axios.post(
-      '/api/daily_report',
-      formData,
-      authorizeRequest()
-    );
+    const request = await axios.post('/api/daily_report', formData);
     dispatch({
       type: types.FETCH_DAILY_REPORTS_SUCCESS,
       payload: request.data,
@@ -1263,11 +1259,7 @@ export const resetDailyReports = () => ({
 export const fetchDailyProgress = formData => async dispatch => {
   dispatch({ type: types.FETCH_DAILY_PROGRESS_REQUEST, payload: true });
   try {
-    const request = await axios.post(
-      '/api/daily_progress',
-      formData,
-      authorizeRequest()
-    );
+    const request = await axios.post('/api/daily_progress', formData);
     dispatch({
       type: types.FETCH_DAILY_PROGRESS_SUCCESS,
       payload: request.data,
