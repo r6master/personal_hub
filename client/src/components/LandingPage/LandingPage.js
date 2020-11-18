@@ -60,7 +60,11 @@ class LandingPage extends Component {
         <div className={styles.LandingPageContainer}>
           <Fade>
             <div className={styles.LogoInputContainer}>
-              <img alt='logo' src={logo} className={styles.Logo} />
+              <img
+                alt='logo'
+                src='/image/intellian-logo.png'
+                className={styles.Logo}
+              />
               <h1 className={styles.Header}>Make Workforce Smarter</h1>
               <LoginForm />
               <Button
