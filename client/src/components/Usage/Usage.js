@@ -41,11 +41,20 @@ const Usage = () => {
             ).toFixed(2)} mb`;
           }
         };
+        const getPercentage = () => {
+          if (item === 'count_guide') {
+            return (systemUsage[item] / 100) * 100;
+          } else if (item === 'count_user') {
+            return systemUsage[item] ? 100 : 0;
+          } else {
+            return (systemUsage[item] / 100000000) * 100;
+          }
+        };
         return (
           <div className={styles.ProgressContainer} key={index}>
             <Title level={4}>{getLabel()}</Title>
             <Progress
-              percent={100}
+              percent={getPercentage()}
               format={() => null}
               status='normal'
               strokeColor='#1890ff'
