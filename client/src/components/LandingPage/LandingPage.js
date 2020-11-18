@@ -6,7 +6,6 @@ import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
 import ResetPasswordModal from '../Modals/ResetPasswordModal';
 import styles from './LandingPage.module.css';
-import logo from '../../assets/icons/logo.png';
 
 class LandingPage extends Component {
   constructor(props) {
