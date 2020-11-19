@@ -55,7 +55,7 @@ const Usage = () => {
             <Title level={4}>{getLabel()}</Title>
             <Progress
               percent={getPercentage()}
-              format={() => null}
+              format={percent => `${percent.toFixed(0)}%`}
               status='normal'
               strokeColor='#1890ff'
               strokeWidth={40}
