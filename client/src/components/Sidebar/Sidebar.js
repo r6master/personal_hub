@@ -39,7 +39,6 @@ class Sidebar extends Component {
         location.pathname,
         this.props.current_user.data.id
       );
-      this.props.openMenu('');
     });
   }
 

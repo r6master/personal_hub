@@ -174,7 +174,28 @@ class App extends Component {
                   path='/my_job_summary/user_id=:user_id&company_id=:company_id'
                   component={MySummary}
                 />
-                <Route exact path='/policy' component={TermsOfService} />
+                <Route
+                  exact
+                  path='/no_auth_email'
+                  render={props => {
+                    if (this.props.current_user.data) {
+                      return <Redirect to='/' />;
+                    } else {
+                      return <NoAuthEmail {...props} />;
+                    }
+                  }}
+                />
+                <Route
+                  exact
+                  path='/policy'
+                  render={props => {
+                    if (this.props.current_user.data) {
+                      return <Redirect to='/' />;
+                    } else {
+                      return <TermsOfService {...props} />;
+                    }
+                  }}
+                />
                 <Route
                   exact
                   path='/profile/info'
@@ -207,11 +228,16 @@ class App extends Component {
                   path='/resource/list'
                   component={ResourcesList}
                 />
-                <Route exact path='/signup' component={SignupForm} />
                 <Route
                   exact
-                  path='/no_auth_email'
-                  render={props => <NoAuthEmail {...props} />}
+                  path='/signup'
+                  render={props => {
+                    if (this.props.current_user.data) {
+                      return <Redirect to='/' />;
+                    } else {
+                      return <SignupForm {...props} />;
+                    }
+                  }}
                 />
                 <Route
                   exact

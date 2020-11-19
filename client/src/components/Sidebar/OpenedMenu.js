@@ -13,9 +13,9 @@ class OpenedMenu extends Component {
   }
 
   onMenuItemClick(route) {
-    this.props.toggleDimmer(false);
     this.props.selectModule(route, this.props.current_user.data.id);
     this.props.history.push(route);
+    this.handleMenuClose();
   }
 
   handleMenuClose() {
