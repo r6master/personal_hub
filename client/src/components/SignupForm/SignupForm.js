@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Button, Form, Input } from 'antd';
 import styles from './SignupForm.module.css';
@@ -145,10 +146,10 @@ class SignupForm extends Component {
             <div>
               <p>
                 By signing up, I accept the{' '}
-                <a href='/'>
+                <Link to='/policy'>
                   Intellian Cloud Terms of Service and acknowledge the Privacy
                   Policy
-                </a>
+                </Link>
                 .
               </p>
             </div>

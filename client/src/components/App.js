@@ -40,6 +40,7 @@ const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
 const SignupForm = lazy(() => import('./SignupForm'));
+const TermsOfService = lazy(() => import('./TermsOfService'));
 const Usage = lazy(() => import('./Usage'));
 const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
@@ -173,6 +174,7 @@ class App extends Component {
                   path='/my_job_summary/user_id=:user_id&company_id=:company_id'
                   component={MySummary}
                 />
+                <Route exact path='/policy' component={TermsOfService} />
                 <Route
                   exact
                   path='/profile/info'
