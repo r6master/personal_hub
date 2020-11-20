@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Tooltip } from 'antd';
+import { Button, Tooltip, Typography } from 'antd';
 import {
   addTask,
   deleteTask,
@@ -9,6 +9,8 @@ import {
   selectToolbar,
 } from '../../actions';
 import styles from './StepContainer.module.css';
+
+const { Text } = Typography;
 
 class TaskListItem extends Component {
   constructor(props) {
@@ -64,7 +66,12 @@ class TaskListItem extends Component {
       <div className={styles.ToolbarContainer}>
         {tools.map(({ description, url, onClick }, index) => (
           <Tooltip key={index} title={description}>
-            <Button shape='circle' size='small' onClick={onClick}>
+            <Button
+              className={styles.ToolbarBtn}
+              shape='circle'
+              size='small'
+              onClick={onClick}
+            >
               <img alt='icon' className={styles.ToolbarIcon} src={url} />
             </Button>
           </Tooltip>
@@ -86,7 +93,7 @@ class TaskListItem extends Component {
         size='small'
         onClick={this.handleListClick}
       >
-        <p className={styles.TaskTitle}>
+        <Text className={styles.TaskTitle}>
           {this.props.stepSequence}-{this.props.taskSequence}.{' '}
           {this.props.isMandatory && (
             <Tooltip title='This task is mandatory' placement='right'>
@@ -94,7 +101,7 @@ class TaskListItem extends Component {
             </Tooltip>
           )}{' '}
           {this.props.title}
-        </p>
+        </Text>
         {this.props.selected_toolbar ===
           `list-step-${this.props.stepSequence}-task-${this.props.taskSequence}` &&
           (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&

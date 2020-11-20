@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
 import axios from 'axios';
-import { Modal, notification } from 'antd';
+import { Modal, notification, Typography } from 'antd';
+
+const { Text } = Typography;
 
 class EmailVerificationModal extends Component {
   constructor(props) {
@@ -42,12 +44,14 @@ class EmailVerificationModal extends Component {
         onOk={this.handleClick}
         visible={this.props.isVisible}
       >
-        <h3>Please verify your email to complete the signup process</h3>
-        <p>
+        <Text strong>
+          Please verify your email to complete the signup process
+        </Text>
+        <Typography>
           Verification email has been sent to{' '}
-          <b>{this.props.unVerifiedEmail}</b>
-        </p>
-        <p>Please check your inbox and/or spam folder</p>
+          <Text strong>{this.props.unVerifiedEmail}</Text>
+        </Typography>
+        <Typography>Please check your inbox and/or spam folder</Typography>
       </Modal>
     );
   }

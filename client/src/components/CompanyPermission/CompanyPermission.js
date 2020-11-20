@@ -3,7 +3,15 @@ import { connect } from 'react-redux';
 import { DebounceInput } from 'react-debounce-input';
 import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Button, Checkbox, Form, Input, Modal, notification } from 'antd';
+import {
+  Button,
+  Checkbox,
+  Form,
+  Input,
+  Modal,
+  Typography,
+  notification,
+} from 'antd';
 import {
   addCompanyRole,
   addRolePermissions,
@@ -22,6 +30,7 @@ import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyPermission.module.css';
 
+const { Title } = Typography;
 const addModalOkButtonProps = { icon: 'plus' };
 const addModalCancelButtonProps = { icon: 'close' };
 const deleteOkButtonProps = { icon: 'delete', type: 'danger' };
@@ -342,9 +351,8 @@ class CompanyPermission extends Component {
           cancelButtonProps={deleteCancelButtonProps}
           visible={this.state.isDeleteModalVisible}
         >
-          <p>The following role will be deleted:</p>
-          <h1>{this.state.deletingRoleName}</h1>
-          <p>Are you sure you want to delete this role?</p>
+          <Title level={4}>{this.state.deletingRoleName}</Title>
+          <Typography>Are you sure you want to delete this role?</Typography>
         </Modal>
       </React.Fragment>
     );

@@ -1,11 +1,13 @@
 import React, { Component } from 'react';
 import Fade from 'react-fade-in';
-import { Button, Modal } from 'antd';
+import { Button, Modal, Typography } from 'antd';
 import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
 import ResetPasswordModal from '../Modals/ResetPasswordModal';
 import styles from './LandingPage.module.css';
+
+const { Text } = Typography;
 
 class LandingPage extends Component {
   constructor(props) {
@@ -64,7 +66,9 @@ class LandingPage extends Component {
                 src='/image/intellian-logo.png'
                 className={styles.Logo}
               />
-              <h1 className={styles.Header}>Make Workforce Smarter</h1>
+              <Text strong className={styles.Header}>
+                Make Workforce Smarter
+              </Text>
               <LoginForm />
               <Button
                 block
@@ -75,12 +79,12 @@ class LandingPage extends Component {
               >
                 Sign Up
               </Button>
-              <p
+              <Text
                 className={styles.ForgotPasswordText}
                 onClick={this.handlePasswordModalOpen}
               >
                 Forgot my password
-              </p>
+              </Text>
             </div>
           </Fade>
         </div>

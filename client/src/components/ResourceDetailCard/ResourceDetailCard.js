@@ -9,6 +9,7 @@ import {
   Form,
   Input,
   Select,
+  Typography,
   notification,
 } from 'antd';
 import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
@@ -28,6 +29,7 @@ import styles from './ResourceDetailCard.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
+const { Text } = Typography;
 
 const style = {
   height: '85%',
@@ -147,7 +149,7 @@ class ResourceDetailCard extends Component {
   }
 
   renderDefaultMessage() {
-    return <p>Select a row for detail</p>;
+    return <Typography>Select a row for detail</Typography>;
   }
 
   renderResourceGroupList() {
@@ -175,14 +177,27 @@ class ResourceDetailCard extends Component {
     const { getFieldDecorator } = this.props.form;
     const renderTimeUpdated = () => {
       const { fullDate } = getLocalTime(data.time_updated);
-      return <h1>Time Updated: {fullDate}</h1>;
+      return (
+        <Typography>
+          <Text strong>Time Updated: </Text> {fullDate}
+        </Typography>
+      );
     };
     const renderFileSize = () => {
       const { size } = data;
       if (size) {
-        return <h1>Size: {(parseInt(size) / (1024 * 1024)).toFixed(2)} mb</h1>;
+        return (
+          <Typography>
+            <Text strong>Size: </Text>
+            {(parseInt(size) / (1024 * 1024)).toFixed(2)} mb
+          </Typography>
+        );
       } else {
-        return <h1>Size: N/A</h1>;
+        return (
+          <Typography>
+            <Text strong>Size: </Text> N/A
+          </Typography>
+        );
       }
     };
 
@@ -195,9 +210,9 @@ class ResourceDetailCard extends Component {
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
               initialValue: data.title,
-              rules: [
-                { required: true, message: 'Resource title is required' },
-              ],
+              rules: this.state.isModifying
+                ? [{ required: true, message: 'Resource title is required' }]
+                : [],
             })(
               <Input
                 autoComplete='off'
@@ -266,11 +281,15 @@ class ResourceDetailCard extends Component {
             </div>
           </Form.Item>
           {this.renderResourceGroupList()}
-          <h1>Type: {data.type}</h1>
+          <Typography>
+            <Text strong>Type: </Text>
+            {data.type}
+          </Typography>
           {renderFileSize()}
-          <h1>
-            Creator: {data.first_name} {data.last_name}
-          </h1>
+          <Typography>
+            <Text strong>Creator: </Text>
+            {data.first_name} {data.last_name}
+          </Typography>
           {renderTimeUpdated()}
         </Form>
       </div>

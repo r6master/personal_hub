@@ -73,7 +73,7 @@ class MyJobDetailCard extends Component {
   }
 
   renderDefaultMessage() {
-    return <p>Select a row for detail</p>;
+    return <Typography>Select a row for detail</Typography>;
   }
 
   renderMyJobDetail(data) {

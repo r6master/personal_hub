@@ -12,7 +12,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { addDays, startOfWeek, endOfWeek } from 'date-fns';
-import { DatePicker, Progress } from 'antd';
+import { DatePicker, Progress, Typography } from 'antd';
 import {
   fetchCompanyList,
   fetchDailyProgress,
@@ -92,7 +92,7 @@ class MyAnalyticsSummary extends Component {
     return lineCharts.map(
       ({ title, data, isPercentage, xAxisDataKey }, index) => (
         <div className={styles.LineChartContainer} key={index}>
-          <p>{title}</p>
+          <Typography>{title}</Typography>
           <ResponsiveContainer>
             <LineChart
               data={data}
@@ -152,7 +152,7 @@ class MyAnalyticsSummary extends Component {
     return (
       <div className={styles.ProgressContainer}>
         <div className={styles.TotalReportsProgress}>
-          <p>Total reports</p>
+          <Typography>Total reports</Typography>
           <Progress
             percent={100}
             format={() => totalReports}
@@ -163,7 +163,7 @@ class MyAnalyticsSummary extends Component {
           />
         </div>
         <div className={styles.AverageProgress}>
-          <p>Average progress</p>
+          <Typography>Average progress</Typography>
           <Progress
             percent={averageProgress}
             status='normal'

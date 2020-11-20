@@ -7,6 +7,8 @@ import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
 import styles from './GuideDetailCard.module.css';
 
+const { Text } = Typography;
+
 const style = {
   height: '85%',
   overflowY: 'scroll',
@@ -77,7 +79,7 @@ class GuideDetailCard extends Component {
   }
 
   renderDefaultMessage() {
-    return <p>Select a row for detail</p>;
+    return <Typography>Select a row for detail</Typography>;
   }
 
   getPrivacyLevel(privacy_level) {
@@ -93,19 +95,42 @@ class GuideDetailCard extends Component {
   renderGuideDetail(data) {
     return (
       <div>
-        <Typography>Title: {data.title}</Typography>
-        <Typography>Description: {data.description || 'N/A'}</Typography>
-        <Typography>Steps: {data.step_count || 0}</Typography>
-        <Typography>Type: {data.type}</Typography>
         <Typography>
-          Privacy Level: {this.getPrivacyLevel(data.privacy_level)}
+          <Text strong>Title: </Text>
+          {data.title}
         </Typography>
         <Typography>
-          Creator: {data.first_name} {data.last_name}
+          <Text strong>Description: </Text>
+          {data.description || 'N/A'}
         </Typography>
-        <Typography>Version: {data.version || 'N/A'}</Typography>
-        <Typography>Time Created: {data.time_created}</Typography>
-        <Typography>Time Updated: {data.time_updated}</Typography>
+        <Typography>
+          <Text strong>Steps: </Text>
+          {data.step_count || 0}
+        </Typography>
+        <Typography>
+          <Text strong>Type: </Text>
+          {data.type}
+        </Typography>
+        <Typography>
+          <Text strong>Privacy Level: </Text>
+          {this.getPrivacyLevel(data.privacy_level)}
+        </Typography>
+        <Typography>
+          <Text strong>Creator: </Text>
+          {data.first_name} {data.last_name}
+        </Typography>
+        <Typography>
+          <Text strong>Version: </Text>
+          {data.version || 'N/A'}
+        </Typography>
+        <Typography>
+          <Text strong>Time Created: </Text>
+          {data.time_created}
+        </Typography>
+        <Typography>
+          <Text strong>Time Updated: </Text>
+          {data.time_updated}
+        </Typography>
       </div>
     );
   }

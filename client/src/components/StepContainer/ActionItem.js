@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Input, InputNumber } from 'antd';
+import { Button, Input, InputNumber, Typography } from 'antd';
 import { addAction, changeActionInput, deleteAction } from '../../actions';
 import styles from './StepContainer.module.css';
 
@@ -106,7 +106,7 @@ class ActionItem extends Component {
         />
       );
     }
-    return <p>{this.props.result}</p>;
+    return <Typography>{this.props.result}</Typography>;
   }
 
   render() {

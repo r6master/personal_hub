@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Button, Form, Menu, Result, notification } from 'antd';
+import { Button, Form, Menu, Result, notification, Typography } from 'antd';
 import axios from 'axios';
 import {
   fetchGuideData,
@@ -23,6 +23,8 @@ import StepContainer from '../StepContainer';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './GuideView.module.css';
+
+const { Text } = Typography;
 
 const defaultSelectedKeys = ['summary'];
 
@@ -115,15 +117,15 @@ class GuideView extends Component {
         message: 'Guide Modify Warning',
         description: (
           <div>
-            <h3>The following steps/tasks title are emtpy:</h3>
+            <Text strong>The following steps/tasks title are emtpy:</Text>
             {empty.map(({ sequence, taskSequence }) => (
               <div key={sequence}>
-                <p>Step {sequence}</p>
+                <Typography>Step {sequence}</Typography>
                 {taskSequence.length > 0 &&
                   taskSequence.map(taskSequence => (
-                    <p key={taskSequence}>
+                    <Typography key={taskSequence}>
                       Step {sequence} Task {taskSequence}
-                    </p>
+                    </Typography>
                   ))}
               </div>
             ))}

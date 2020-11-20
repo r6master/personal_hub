@@ -1,11 +1,14 @@
 import React, { Component } from 'react';
 import AvatarEditor from 'react-avatar-edit';
-import { Modal, notification } from 'antd';
+import { Modal, notification, Typography } from 'antd';
+import styles from './Modals.module.css';
 
 const profileCancelButtonProps = { icon: 'close', type: 'danger' };
 const profileOkButtonProps = { icon: 'check' };
 const profileHiddenOkButtonProps = { style: { display: 'none' } };
 const borderStyle = { border: '0.15rem dashed #1890ff', textAlign: 'center' };
+
+const { Text } = Typography;
 
 class AvatarEditorModal extends Component {
   constructor(props) {
@@ -52,10 +55,10 @@ class AvatarEditorModal extends Component {
 
   renderPreview() {
     return (
-      <React.Fragment>
-        <h3>Preview:</h3>
+      <div className={styles.PreviewContainer}>
+        <Text strong>Preview:</Text>
         <img src={this.state.preview} alt='Preview' width={200} height={200} />
-      </React.Fragment>
+      </div>
     );
   }
 

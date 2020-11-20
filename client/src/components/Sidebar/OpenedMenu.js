@@ -35,7 +35,11 @@ class OpenedMenu extends Component {
     return (
       <Menu
         className={styles.OpenedMenu}
-        selectedKeys={[this.props.selected_module]}
+        selectedKeys={[
+          this.props.selected_module === 'report'
+            ? 'guide'
+            : this.props.selected_module,
+        ]}
         theme='light'
       >
         <Menu.Item

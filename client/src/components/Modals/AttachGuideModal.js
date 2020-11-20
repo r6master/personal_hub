@@ -1,11 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Modal, Select } from 'antd';
+import { Modal, Select, Typography } from 'antd';
 import DataTable from '../DataTable';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
 
+const { Title } = Typography;
 const { Option } = Select;
 const columns = [
   {
@@ -120,7 +121,7 @@ class AttachGuideModal extends Component {
         />
         {this.state.selectedGuide && (
           <React.Fragment>
-            <h1>Selected Guide: {this.state.selectedGuide.title}</h1>
+            <Title level={4}>{this.state.selectedGuide.title}</Title>
             {this.state.steps.length > 0 && this.renderSteps()}
           </React.Fragment>
         )}

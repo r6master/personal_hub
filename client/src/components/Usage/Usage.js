@@ -11,7 +11,7 @@ import Loader from '../Loader';
 import withAuth from '../../hocs/withAuth';
 import styles from './Usage.module.css';
 
-const { Title } = Typography;
+const { Text } = Typography;
 
 const Usage = () => {
   const dispatch = useDispatch();
@@ -52,10 +52,12 @@ const Usage = () => {
         };
         return (
           <div className={styles.ProgressContainer} key={index}>
-            <Title level={4}>{getLabel()}</Title>
+            <Text strong>{getLabel()}</Text>
             <Progress
               percent={getPercentage()}
-              format={percent => `${percent.toFixed(0)}%`}
+              format={percent =>
+                item === 'count_user' ? null : `${percent.toFixed(0)}%`
+              }
               status='normal'
               strokeColor='#1890ff'
               strokeWidth={40}

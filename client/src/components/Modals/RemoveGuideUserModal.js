@@ -1,12 +1,14 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, notification } from 'antd';
+import { Icon, Modal, Typography, notification } from 'antd';
 import {
   removeAssignedGuideFromUser,
   resetIsGuideRemoved,
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
+
+const { Title } = Typography;
 
 class RemoveGuideUserModal extends Component {
   constructor(props) {
@@ -56,13 +58,13 @@ class RemoveGuideUserModal extends Component {
           onOk={this.handleModalOk}
           onCancel={onClose}
         >
-          <p>
+          <Typography>
             <Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you
             sure you want to remove this guide from the following user?
-          </p>
-          <h1>
+          </Typography>
+          <Title>
             {selectedUserData.first_name} {selectedUserData.last_name}
-          </h1>
+          </Title>
         </Modal>
       );
     }

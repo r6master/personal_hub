@@ -1,7 +1,15 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Empty, Icon, Modal, Tooltip, notification } from 'antd';
+import {
+  Avatar,
+  Empty,
+  Icon,
+  Modal,
+  Tooltip,
+  Typography,
+  notification,
+} from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
@@ -17,6 +25,8 @@ import { authorizeRequest, fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './UserList.module.css';
 import InviteUserModal from '../Modals/InviteUserModal';
+
+const { Title } = Typography;
 
 const columns = [
   {
@@ -372,17 +382,17 @@ class UserList extends Component {
           cancelButtonProps={{ icon: 'close' }}
           visible={this.state.isCompanyAdminModalVisible}
         >
+          <Title level={4}>{this.state.selectedUserData.name}</Title>
           {this.state.selectedUserData.is_company_admin ? (
-            <p>
+            <Typography>
               Are you sure you want to revoke the following user from company
               admin?
-            </p>
+            </Typography>
           ) : (
-            <p>
+            <Typography>
               Are you sure you want to set the following user as company admin?
-            </p>
+            </Typography>
           )}
-          <h1>{this.state.selectedUserData.name}</h1>
         </Modal>
         <Modal
           title='Remove User'
@@ -398,9 +408,10 @@ class UserList extends Component {
           cancelButtonProps={{ icon: 'close' }}
           visible={this.state.isDeleteModalVisible}
         >
-          <p>The following user will be removed from the company:</p>
-          <h1>{this.state.selectedUserData.name}</h1>
-          <p>Are you sure you want to remove this user from the company?</p>
+          <Title level={4}>{this.state.selectedUserData.name}</Title>
+          <Typography>
+            Are you sure you want to remove this user from the company?
+          </Typography>
         </Modal>
         <Modal
           title='Reset Password'
@@ -415,8 +426,10 @@ class UserList extends Component {
           cancelButtonProps={{ icon: 'close' }}
           visible={this.state.isResetPasswordModalVisible}
         >
-          <p>Do you want to send password reset email to the following user?</p>
-          <h1>{this.state.selectedUserData.name}</h1>
+          <Title level={4}>{this.state.selectedUserData.name}</Title>
+          <Typography>
+            Do you want to send password reset email to the following user?
+          </Typography>
         </Modal>
         <InviteUserModal
           onCancel={this.handleAddModalCancel}

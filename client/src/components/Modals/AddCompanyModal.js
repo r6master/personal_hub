@@ -2,13 +2,14 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import AvatarEditor from 'react-avatar-edit';
-import { Form, Modal, Input, Select, notification } from 'antd';
+import { Form, Modal, Input, Select, notification, Typography } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
+const { Text } = Typography;
 
 class AddCompanyModal extends Component {
   constructor(props) {
@@ -116,10 +117,10 @@ class AddCompanyModal extends Component {
 
   renderPreview() {
     return (
-      <React.Fragment>
-        <h3>Preview:</h3>
+      <div className={styles.PreviewContainer}>
+        <Text>Preview:</Text>
         <img src={this.state.preview} alt='Preview' width={200} height={200} />
-      </React.Fragment>
+      </div>
     );
   }
 

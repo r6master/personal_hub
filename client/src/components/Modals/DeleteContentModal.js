@@ -1,10 +1,12 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Modal, notification } from 'antd';
+import { Modal, Typography, notification } from 'antd';
 import Preview from '../Preview';
 import { deleteResource, resetDeleteResource } from '../../actions';
 import { fetchToken } from '../../utils/token';
+
+const { Title } = Typography;
 
 class DeleteContentModal extends Component {
   constructor(props) {
@@ -61,9 +63,10 @@ class DeleteContentModal extends Component {
           {data.type !== 'pdf' && (
             <Preview type={data.type} url={data.url} width='20em' />
           )}
-          <p>The following resource will be deleted:</p>
-          <h1>{data.title}</h1>
-          <p>Are you sure you want to delete this resource?</p>
+          <Title level={4}>{data.title}</Title>
+          <Typography>
+            Are you sure you want to delete this resource?
+          </Typography>
         </Modal>
       );
     }

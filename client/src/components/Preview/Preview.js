@@ -1,8 +1,9 @@
 import React from 'react';
-import { Icon } from 'antd';
+import { Icon, Typography } from 'antd';
 import ReactAudioPlayer from 'react-audio-player';
 import PDFViewer from 'pdf-viewer-reactjs';
 
+const { Text } = Typography;
 const style = { height: '12em', objectFit: 'contain' };
 
 const handleImageError = e => {
@@ -40,9 +41,9 @@ const Preview = ({ type, url, width }) => {
   }
 
   return (
-    <h1>
+    <Text type='danger'>
       <Icon type='warning' /> Preview is not supported for this file
-    </h1>
+    </Text>
   );
 };
 

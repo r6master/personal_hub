@@ -1,9 +1,11 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Modal, notification } from 'antd';
+import { Modal, Typography, notification } from 'antd';
 import { fetchToken } from '../../utils/token';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
+
+const { Title } = Typography;
 
 class DeleteCompanyModal extends Component {
   constructor(props) {
@@ -13,15 +15,24 @@ class DeleteCompanyModal extends Component {
   }
 
   async handleModalOk() {
-    const { company: { data }, onOk, onCancel } = this.props;
+    const {
+      company: { data },
+      onOk,
+      onCancel,
+    } = this.props;
     try {
       this.setState({ isDeleting: true });
-      await axios.delete('/api/company', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { id: data.id, logo_url: data.logo_url } });
+      await axios.delete('/api/company', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id: data.id, logo_url: data.logo_url },
+      });
       this.setState({ isDeleting: false });
       onOk();
       this.props.resetCompanyData();
       this.props.fetchCompanyList(data.type);
-      notification.success({ message: 'Company has been deleted successfully' });
+      notification.success({
+        message: 'Company has been deleted successfully',
+      });
     } catch (err) {
       this.setState({ isDeleting: false });
       onCancel();
@@ -30,7 +41,11 @@ class DeleteCompanyModal extends Component {
   }
 
   render() {
-    const { company: { data }, visible, onCancel } = this.props;
+    const {
+      company: { data },
+      visible,
+      onCancel,
+    } = this.props;
 
     if (data) {
       return (
@@ -42,15 +57,15 @@ class DeleteCompanyModal extends Component {
           okButtonProps={{
             icon: 'delete',
             loading: this.state.isDeleting,
-            type: 'danger'
+            type: 'danger',
           }}
           cancelButtonProps={{ icon: 'close' }}
           onOk={this.handleModalOk}
           onCancel={onCancel}
         >
-          <p>The following company will be deleted:</p>
-          <h1>{data.name}</h1>
-          <p>Are you sure you want to delete this company?</p>
+          <Typography>The following company will be deleted:</Typography>
+          <Title level={4}>{data.name}</Title>
+          <Typography>Are you sure you want to delete this company?</Typography>
         </Modal>
       );
     }
@@ -61,8 +76,10 @@ class DeleteCompanyModal extends Component {
 
 function mapStateToProps({ company }) {
   return {
-    company
+    company,
   };
 }
 
-export default connect(mapStateToProps, { fetchCompanyList, resetCompanyData })(DeleteCompanyModal);
+export default connect(mapStateToProps, { fetchCompanyList, resetCompanyData })(
+  DeleteCompanyModal
+);

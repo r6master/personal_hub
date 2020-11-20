@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Input, Form, Modal } from 'antd';
+import { Input, Form, Modal, Typography } from 'antd';
 import styles from './Modals.module.css';
 
 class AddGroupModal extends Component {
@@ -18,7 +18,7 @@ class AddGroupModal extends Component {
         onCancel={this.props.onCancel}
       >
         <div>
-          <p>Level: {this.props.level}</p>
+          <Typography>Level: {this.props.level}</Typography>
           {this.props.parentLevel ? (
             <ul className={styles.GroupList}>
               Parent: {this.props.parentLevel.name}

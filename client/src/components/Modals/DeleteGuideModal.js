@@ -1,9 +1,11 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, notification } from 'antd';
+import { Icon, Modal, notification, Typography } from 'antd';
 import { deleteGuide, resetDeleteGuide } from '../../actions';
 import { fetchToken } from '../../utils/token';
+
+const { Text, Title } = Typography;
 
 class DeleteGuideModal extends Component {
   constructor(props) {
@@ -16,7 +18,10 @@ class DeleteGuideModal extends Component {
     const { data } = this.props.guide;
     try {
       this.setState({ isDeleting: true });
-      await axios.delete('/api/guide', { headers: { Authorization: `Bearer ${fetchToken()}` }, data: { data } });
+      await axios.delete('/api/guide', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { data },
+      });
       this.setState({ isDeleting: false });
       this.props.onOk();
       this.props.deleteGuide(data.id);
@@ -30,7 +35,11 @@ class DeleteGuideModal extends Component {
   }
 
   render() {
-    const { guide: { data }, visible, onCancel } = this.props;
+    const {
+      guide: { data },
+      visible,
+      onCancel,
+    } = this.props;
 
     if (data) {
       return (
@@ -38,7 +47,11 @@ class DeleteGuideModal extends Component {
           destroyOnClose
           closable={false}
           title='Delete Guide'
-          okButtonProps={{ icon: 'delete', type: 'danger', loading: this.state.isDeleting }}
+          okButtonProps={{
+            icon: 'delete',
+            type: 'danger',
+            loading: this.state.isDeleting,
+          }}
           okText='Yes'
           cancelText='No'
           cancelButtonProps={{ icon: 'close' }}
@@ -46,8 +59,11 @@ class DeleteGuideModal extends Component {
           onOk={this.handleModalOk}
           onCancel={onCancel}
         >
-          <p><Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you sure you want to delete this guide? This action is irreversible</p>
-          <p>Title: {data.title}</p>
+          <Title level={4}>{data.title}</Title>
+          <Text type='danger'>
+            <Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you
+            sure you want to delete this guide? This action is irreversible
+          </Text>
         </Modal>
       );
     }
@@ -58,8 +74,10 @@ class DeleteGuideModal extends Component {
 
 function mapStateToProps({ guide }) {
   return {
-    guide
+    guide,
   };
 }
 
-export default connect(mapStateToProps, { deleteGuide, resetDeleteGuide })(DeleteGuideModal);
+export default connect(mapStateToProps, { deleteGuide, resetDeleteGuide })(
+  DeleteGuideModal
+);

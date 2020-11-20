@@ -11,6 +11,11 @@
 .GroupList {
   padding: 0;
   list-style-position: inside;
+  font-weight: 600;
+}
+
+.GroupListItem {
+  font-weight: 300;
 }
 
 .GroupInput {
@@ -35,10 +40,6 @@
   width: 20em;
 }
 
-.DeleteWarning {
-  color: #ff4f00;
-}
-
 .Table {
   margin: 1em 0;
 }
@@ -53,5 +54,10 @@
 }
 
 .AllowedFileTypes {
-  color: red;
+  margin-left: 0.5em;
+}
+
+.PreviewContainer {
+  display: flex;
+  flex-direction: column;
 }

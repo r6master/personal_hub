@@ -1,6 +1,15 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input, Upload, Modal, Select, InputNumber } from 'antd';
+import {
+  Button,
+  Form,
+  Input,
+  Upload,
+  Modal,
+  Select,
+  InputNumber,
+  Typography,
+} from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
 import { resetResourceGroup } from '../../actions';
@@ -9,6 +18,7 @@ import styles from './Modals.module.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
+const { Text } = Typography;
 
 class AddResourceModal extends Component {
   constructor(props) {
@@ -150,9 +160,9 @@ class AddResourceModal extends Component {
             previewFile={this.handleFilePreview}
           >
             <Button icon='upload'>Select a file</Button>
-            <p className={styles.AllowedFileTypes}>
-              {this.getAcceptedFileTypes()}
-            </p>
+            <Text className={styles.AllowedFileTypes} type='secondary'>
+              ({this.getAcceptedFileTypes()})
+            </Text>
           </Upload>
         </Form.Item>
         <Form>

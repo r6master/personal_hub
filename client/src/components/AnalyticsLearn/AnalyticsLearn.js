@@ -3,7 +3,16 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import Papa from 'papaparse';
 import { authorizeRequest } from '../../utils/token';
-import { Button, Result, Empty, Icon, Modal, Upload, notification } from 'antd';
+import {
+  Button,
+  Result,
+  Empty,
+  Icon,
+  Modal,
+  Typography,
+  Upload,
+  notification,
+} from 'antd';
 import MaterialTable from 'material-table';
 import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
@@ -15,6 +24,8 @@ import {
   resetAiLearnReports,
 } from '../../actions';
 import styles from './AnalyticsLearn.module.css';
+
+const { Text } = Typography;
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 const columns = [
@@ -327,7 +338,7 @@ class AnalyticsLearn extends Component {
   renderCSVFileName() {
     return (
       <div className={styles.CSVFileNameContainer}>
-        <p>{this.state.csvFileName}</p>
+        <Typography>{this.state.csvFileName}</Typography>
         <Button
           className={styles.DeleteBtn}
           icon='close'
@@ -432,8 +443,10 @@ class AnalyticsLearn extends Component {
           okText='Yes'
           cancelText='No'
         >
-          <h3>Are you sure you want to reset AI data?</h3>
-          <p>This action is a one-way action and is irreversible</p>
+          <Typography>Are you sure you want to reset AI data?</Typography>
+          <Text type='danger'>
+            <Icon type='warning' /> This is a one-way action and is irreversible
+          </Text>
         </Modal>
       </React.Fragment>
     );

@@ -124,7 +124,7 @@
   background-color: #e6f7ff;
 }
 
-.ActiveStepTitle {
+.ActiveStepTitle > strong {
   color: #ffffff;
 }
 
@@ -186,4 +186,8 @@
 .TaskTitle {
   margin-left: 0.5em;
   font-size: 14px;
+}
+
+.ToolbarBtn {
+  margin-right: 0.2em;
 }

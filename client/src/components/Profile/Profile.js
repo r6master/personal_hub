@@ -9,12 +9,15 @@ import {
   Modal,
   Popconfirm,
   notification,
+  Typography,
 } from 'antd';
 import { authorizeRequest } from '../../utils/token';
 import withAuth from '../../hocs/withAuth';
 import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import styles from './Profile.module.css';
+
+const { Text } = Typography;
 
 const deleteCancelButtonProps = { icon: 'close' };
 const deleteOkButtonProps = { icon: 'delete', type: 'danger' };
@@ -243,10 +246,10 @@ class Profile extends Component {
           title='Delete Account'
           visible={this.state.isDeleteModalOpen}
         >
-          <h3>Are you sure you want to delete your account?</h3>
-          <p className={styles.WarningText}>
+          <Typography>Are you sure you want to delete your account?</Typography>
+          <Text type='danger'>
             This is a one-way action and is irreversible
-          </p>
+          </Text>
           <Form.Item label='Password' required>
             <Input
               autoComplete='off'

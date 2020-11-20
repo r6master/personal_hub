@@ -10,6 +10,7 @@ import {
   Tooltip,
   Form,
   Select,
+  Typography,
   notification,
 } from 'antd';
 import {
@@ -32,8 +33,9 @@ import Loader from '../Loader';
 import styles from './GroupList.module.css';
 
 const { Option } = Select;
+const { Text } = Typography;
 
-class GroupSetup extends Component {
+class GroupList extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -372,11 +374,11 @@ class GroupSetup extends Component {
     return data.map(({ level, name }, index) => (
       <div key={index} className={styles.CardContainer}>
         <div className={styles.CardHeaderContainer}>
-          <h3>Level {level}</h3>
+          <Text strong>Level {level}</Text>
           <div className={styles.CardHeader}>
-            <h3>
+            <Text strong>
               {this.props.group_level[`level_${index + 1}_data`].length} item(s)
-            </h3>
+            </Text>
             <Tooltip
               visible={
                 this.state.tooltipVisible && this.state.tooltipIndex === index
@@ -439,7 +441,7 @@ class GroupSetup extends Component {
         }}
         renderItem={(item, index) => (
           <div className={styles.ListContainer}>
-            <p
+            <Text
               className={
                 isActive(index)
                   ? `${styles.ListItem} ${styles.ActiveItem}`
@@ -448,7 +450,7 @@ class GroupSetup extends Component {
               onClick={() => this.handleListClick(index, item, level)}
             >
               {item.name}
-            </p>
+            </Text>
             {this.renderActions(index, item, level)}
           </div>
         )}
@@ -592,5 +594,5 @@ export default withAdmin(
     resetGroupLevelData,
     resetSelectedGroupLevelItem,
     setGroupLevelItem,
-  })(Form.create({ name: 'company-group' })(GroupSetup))
+  })(Form.create({ name: 'company-group' })(GroupList))
 );

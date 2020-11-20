@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Button, Form, Menu, Result, notification } from 'antd';
+import { Button, Form, Menu, Result, Typography, notification } from 'antd';
 import {
   resetGuideData,
   resetGuideGroup,
@@ -18,6 +18,8 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import GuideSummary from '../GuideSummary';
 import StepContainer from '../StepContainer';
 import styles from './GuideCreate.module.css';
+
+const { Text } = Typography;
 
 const defaultSelectedKeys = ['summary'];
 
@@ -83,15 +85,15 @@ class GuideCreate extends Component {
         message: 'Guide Create Warning',
         description: (
           <div>
-            <h3>The following steps/tasks title are emtpy:</h3>
+            <Text strong>The following steps/tasks title are emtpy:</Text>
             {empty.map(({ sequence, taskSequence }) => (
               <div key={sequence}>
-                <p>Step {sequence}</p>
+                <Typography>Step {sequence}</Typography>
                 {taskSequence.length > 0 &&
                   taskSequence.map(taskSequence => (
-                    <p key={taskSequence}>
+                    <Typography key={taskSequence}>
                       Step {sequence} Task {taskSequence}
-                    </p>
+                    </Typography>
                   ))}
               </div>
             ))}

@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { Button, Form, Input } from 'antd';
+import { Button, Form, Input, Typography } from 'antd';
 import styles from './SignupForm.module.css';
 
 const FIELDS = [
@@ -11,6 +11,8 @@ const FIELDS = [
   { type: 'text', placeholder: 'First Name', name: 'first_name' },
   { type: 'text', placeholder: 'Last Name', name: 'last_name' },
 ];
+
+const { Text } = Typography;
 
 class SignupForm extends Component {
   constructor(props) {
@@ -131,7 +133,9 @@ class SignupForm extends Component {
             className={styles.Logo}
           />
         </a>
-        <h1 className={styles.Header}>Make Workforce Smarter</h1>
+        <Text strong className={styles.Header}>
+          Make Workforce Smarter
+        </Text>
       </React.Fragment>
     );
   }
@@ -144,14 +148,14 @@ class SignupForm extends Component {
           <div>
             {this.renderInputFields()}
             <div>
-              <p>
+              <Typography>
                 By signing up, I accept the{' '}
                 <Link to='/policy'>
                   Intellian Cloud Terms of Service and acknowledge the Privacy
                   Policy
                 </Link>
                 .
-              </p>
+              </Typography>
             </div>
             <Form.Item>
               <Button

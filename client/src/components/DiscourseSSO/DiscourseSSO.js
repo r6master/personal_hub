@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
-import { Button, Form, Icon, Input, message } from 'antd';
+import { Button, Form, Icon, Input, Typography, message } from 'antd';
 import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import styles from './DiscourseSSO.module.css';
 
@@ -119,7 +119,7 @@ class DiscourseSSO extends Component {
     return (
       <div className={styles.Container}>
         <div>
-          <h1>Log In to Intellian's Community</h1>
+          <Typography>Log In to Intellian's Community</Typography>
           <Form onSubmit={this.handleFormSubmit}>
             {this.renderFormItem()}
             <Form.Item>

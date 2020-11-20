@@ -6,6 +6,8 @@ import Loader from '../Loader';
 import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './ReportDetailCard.module.css';
 
+const { Text } = Typography;
+
 const style = {
   card: {
     height: '85%',
@@ -38,21 +40,26 @@ class ReportDetailCard extends Component {
   }
 
   renderDefaultMessage() {
-    return <p>Select a row for detail</p>;
+    return <Typography>Select a row for detail</Typography>;
   }
 
   renderReportDetail(data) {
     return (
       <React.Fragment>
-        <Typography>Title: {data.title}</Typography>
         <Typography>
-          Assigned To: {data.first_name} {data.last_name}
+          <Text strong>Title: </Text>
+          {data.title}
         </Typography>
         <Typography>
-          Report Date: {getLocalTime(data.time_report).fullDate}
+          <Text strong>Assigned To: </Text>
+          {data.first_name} {data.last_name}
         </Typography>
         <Typography>
-          Progress:{' '}
+          <Text strong>Report Date: </Text>
+          {getLocalTime(data.time_report).fullDate}
+        </Typography>
+        <Typography>
+          <Text strong>Progress: </Text>
           {Math.round(
             (parseInt(data.answered_task) / parseInt(data.total_task)) * 100
           )}

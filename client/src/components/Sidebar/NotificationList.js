@@ -1,10 +1,11 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Button, Icon, List, Tooltip } from 'antd';
+import { Avatar, Button, Icon, List, Tooltip, Typography } from 'antd';
 import { firebaseStore } from '../../utils/firebase';
 import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './Sidebar.module.css';
 
+const { Text } = Typography;
 const locale = { emptyText: 'You do not have any notifications' };
 
 class NotificationList extends Component {
@@ -94,8 +95,8 @@ class NotificationList extends Component {
           }
           title={
             <React.Fragment>
-              <p className={styles.NotificationTitle}>{title}</p>
-              <p className={styles.NotificationSubtitle}>{description}</p>
+              <Text strong>{title}</Text>
+              <Text>{description}</Text>
             </React.Fragment>
           }
           description={renderTime()}
@@ -107,7 +108,7 @@ class NotificationList extends Component {
   renderNotificationBtnContainer() {
     return (
       <div className={styles.NotificatationsInfoContainer}>
-        <p>Unread: {this.props.notifications.unreadCount}</p>
+        <Typography>Unread: {this.props.notifications.unreadCount}</Typography>
         <Button size='small' onClick={this.handleClearAll}>
           Clear all
         </Button>

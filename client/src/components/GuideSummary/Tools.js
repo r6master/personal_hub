@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Card, Form, Icon, Input, Select } from 'antd';
+import { Button, Card, Form, Icon, Input, Select, Typography } from 'antd';
 import {
   changeToolsInput,
   deleteTools,
@@ -61,7 +61,7 @@ class Tools extends Component {
   renderGuideTools(tools) {
     return tools.map(({ url, title, type }, index) => (
       <div key={index}>
-        <p>{type}</p>
+        <Typography>{type}</Typography>
         <div className={styles.ToolRow}>
           <ToolImage url={url} tools={tools.length} />
           <Input

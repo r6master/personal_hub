@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Button, Tooltip } from 'antd';
+import { Button, Tooltip, Typography } from 'antd';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { MdDragHandle } from 'react-icons/md';
 import {
@@ -14,6 +14,8 @@ import {
 } from '../../actions';
 import TaskListItem from './TaskListItem';
 import styles from './StepContainer.module.css';
+
+const { Text } = Typography;
 
 const DragHandle = SortableHandle(() => (
   <MdDragHandle className={styles.DragIcon} />
@@ -84,7 +86,12 @@ class StepListItem extends Component {
       <div className={styles.ToolbarContainer}>
         {tools.map(({ description, url, onClick }, index) => (
           <Tooltip key={index} title={description}>
-            <Button shape='circle' size='small' onClick={onClick}>
+            <Button
+              className={styles.ToolbarBtn}
+              shape='circle'
+              size='small'
+              onClick={onClick}
+            >
               <img alt='icon' className={styles.ToolbarIcon} src={url} />
             </Button>
           </Tooltip>
@@ -110,7 +117,8 @@ class StepListItem extends Component {
           }`}
           onClick={this.handleListClick}
         >
-          <h3
+          <Text
+            strong
             className={
               this.props.selected_step.sequence === this.props.stepSequence
                 ? styles.ActiveStepTitle
@@ -118,7 +126,7 @@ class StepListItem extends Component {
             }
           >
             {this.props.stepSequence}. {this.props.title}
-          </h3>
+          </Text>
           {this.props.selected_toolbar ===
             `list-step-${this.props.stepSequence}` &&
             (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&

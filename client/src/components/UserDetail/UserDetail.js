@@ -11,11 +11,14 @@ import {
   Result,
   Row,
   Tooltip,
+  Typography,
 } from 'antd';
 import Loader from '../Loader';
 import withAdmin from '../../hocs/withAdmin';
 import { fetchUserData } from '../../actions';
 import styles from './UserDetail.module.css';
+
+const { Text } = Typography;
 
 class UserDetail extends Component {
   constructor(props) {
@@ -89,14 +92,14 @@ class UserDetail extends Component {
             type='primary'
             onClick={this.handleClick}
           />
-          <h3>
+          <Text strong>
             {data.first_name}'s Detail{' '}
             {data.is_company_admin && (
               <Tooltip title='This user is a company admin'>
                 <Icon className={styles.CrownIcon} type='crown' />
               </Tooltip>
             )}
-          </h3>
+          </Text>
         </div>
         <Avatar
           className={styles.UserAvatar}

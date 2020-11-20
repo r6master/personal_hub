@@ -4,6 +4,8 @@ import { Card, Typography } from 'antd';
 import { updateAssignedGuide } from '../../actions';
 import styles from './AnalyticsAbnormal.module.css';
 
+const { Text } = Typography;
+
 const style = {
   card: {
     height: '85%',
@@ -12,6 +14,7 @@ const style = {
   },
   table: { marginBottom: '1em', boxShadow: 'none', marginTop: '1em' },
 };
+
 class DetailCard extends Component {
   componentDidUpdate(prevProps) {
     if (
@@ -22,18 +25,24 @@ class DetailCard extends Component {
   }
 
   renderDefaultMessage() {
-    return <p>Select a row for detail</p>;
+    return <Typography>Select a row for detail</Typography>;
   }
 
   renderDetail(data) {
     return (
       <React.Fragment>
-        <Typography>Title: {data.title}</Typography>
-        <Typography>Criterion: {data.prediction * 100}%</Typography>
         <Typography>
-          Report By: {data.first_name} {data.last_name}
+          <Text strong>Title:</Text> {data.title}
         </Typography>
-        <Typography>Time Finished: {data.time_finish}</Typography>
+        <Typography>
+          <Text strong>Criterion:</Text> {data.prediction * 100}%
+        </Typography>
+        <Typography>
+          <Text strong>Report By:</Text> {data.first_name} {data.last_name}
+        </Typography>
+        <Typography>
+          <Text strong>Time Finished:</Text> {data.time_finish}
+        </Typography>
       </React.Fragment>
     );
   }

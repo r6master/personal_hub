@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input, Modal, notification } from 'antd';
+import { Button, Form, Input, Modal, Typography, notification } from 'antd';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
@@ -13,6 +13,7 @@ import {
 import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyDomain.module.css';
 
+const { Text, Title } = Typography;
 const cancelButtonProps = { icon: 'close' };
 
 class CompanyDomain extends Component {
@@ -108,7 +109,7 @@ class CompanyDomain extends Component {
   renderDomainList(data) {
     return data.map(({ id, domain }) => (
       <div className={styles.DomainListItem} key={id}>
-        <h3>{domain}</h3>
+        <Text strong>{domain}</Text>
         <Button
           icon='delete'
           shape='circle'
@@ -164,9 +165,8 @@ class CompanyDomain extends Component {
           cancelButtonProps={cancelButtonProps}
           visible={this.state.isVisible}
         >
-          <p>The following domain will be deleted:</p>
-          <h1>{this.state.domain}</h1>
-          <p>Are you sure you want to delete this domain?</p>
+          <Title level={4}>{this.state.domain}</Title>
+          <Typography>Are you sure you want to delete this domain?</Typography>
         </Modal>
       </React.Fragment>
     );

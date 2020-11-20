@@ -9,6 +9,7 @@ import {
   Form,
   Input,
   Popconfirm,
+  Typography,
   notification,
 } from 'antd';
 import Loader from '../Loader';
@@ -174,7 +175,7 @@ class CompanyDetailCard extends Component {
   }
 
   renderDefaultMessage() {
-    return <p>Select a row for detail</p>;
+    return <Typography>Select a row for detail</Typography>;
   }
 
   renderCompanyDetail() {

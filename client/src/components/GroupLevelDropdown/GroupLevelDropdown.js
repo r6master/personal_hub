@@ -1,8 +1,9 @@
 import React, { Component } from 'react';
-import { Breadcrumb, Form, Select } from 'antd';
+import { Breadcrumb, Form, Select, Typography } from 'antd';
 import styles from './GroupLevelDropdown.module.css';
 
 const { Option } = Select;
+const { Text } = Typography;
 
 class GroupLevelDropdown extends Component {
   onSelectChange(id, level, item) {
@@ -14,9 +15,9 @@ class GroupLevelDropdown extends Component {
   renderDropdown() {
     return this.props.companyGroup.data.map(({ level, name }) => (
       <div className={styles.Dropdown} key={level}>
-        <h3>
+        <Text strong>
           Level {level} {name}
-        </h3>
+        </Text>
         <Select
           className={styles.Input}
           value={

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Empty, Select, Modal, notification } from 'antd';
+import { Empty, Select, Modal, Typography, notification } from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import Loader from '../Loader';
@@ -26,6 +26,7 @@ import withAdmin from '../../hocs/withAdmin';
 import styles from './UserAssign.module.css';
 
 const { Option } = Select;
+const { Title } = Typography;
 
 class UserAssign extends Component {
   constructor(props) {
@@ -310,9 +311,10 @@ class UserAssign extends Component {
           title='Remove User'
           visible={this.state.isDeleteModalVisible}
         >
-          <p>The following user will be removed from the group:</p>
-          <h1>{this.state.selectedUserData.name}</h1>
-          <p>Are you sure you want to remove this user from the group?</p>
+          <Title level={4}>{this.state.selectedUserData.name}</Title>
+          <Typography>
+            Are you sure you want to remove this user from the group?
+          </Typography>
         </Modal>
         <AssignUserModal
           visible={this.state.isAddModalVisible}
