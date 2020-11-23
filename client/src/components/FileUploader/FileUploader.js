@@ -59,7 +59,15 @@ class FileUploader extends Component {
   }
 
   handleResourceListModalCancel() {
-    this.setState({ resourceListModalVisible: false, selectedResources: [] });
+    this.setState({
+      resourceListModalVisible: false,
+      selectedResources: [],
+      model: [],
+      video: [],
+      image: [],
+      audio: [],
+      pdf: [],
+    });
   }
 
   handlePreview({ originFileObj, type }) {
@@ -91,7 +99,6 @@ class FileUploader extends Component {
   handleModalOk() {
     this.props.onServerAttach(this.state.selectedResources);
     this.handleResourceListModalCancel();
-    this.setState({ selectedResources: [] });
   }
 
   renderAttach() {
