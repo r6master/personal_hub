@@ -4,7 +4,7 @@ import ReactAudioPlayer from 'react-audio-player';
 import PDFViewer from 'pdf-viewer-reactjs';
 
 const { Text } = Typography;
-const style = { height: '12em', objectFit: 'contain' };
+const style = { width: '100%', height: '100%', objectFit: 'contain' };
 
 const handleImageError = e => {
   e.target.onerror = null;
@@ -19,7 +19,7 @@ const Preview = ({ type, url, width }) => {
         alt='attachment'
         onError={handleImageError}
         src={src}
-        style={{ ...style, width }}
+        style={style}
       />
     );
   }
