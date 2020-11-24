@@ -148,7 +148,6 @@ export const resetUsersList = () => ({
 export const selectModule = (pathname, user_id) => {
   let menu = pathname.split('/')[1];
   if (pathname === '/guide/my' || pathname === '/guide/assign') menu = 'report';
-  if (menu === 'no_auth_email') menu = '';
 
   const storedData =
     JSON.parse(localStorage.getItem('__LAST_OPENED_MENU__')) || [];
@@ -1414,4 +1413,9 @@ export const fetchSystemUsageData = (company_id, user_id) => async dispatch => {
 
 export const resetSystemUsageData = () => ({
   type: types.RESET_SYSTEM_USAGE,
+});
+
+export const updateIsBanned = data => ({
+  type: types.UPDATE_IS_BANNED,
+  payload: data,
 });

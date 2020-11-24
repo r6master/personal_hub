@@ -19,6 +19,7 @@ import {
   fetchUsersList,
   removeUser,
   resetUsersList,
+  updateIsBanned,
   updateIsCompanyAdmin,
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
@@ -32,7 +33,7 @@ const columns = [
   {
     title: 'NAME',
     field: 'name',
-    render: ({ name, profile_url, is_company_admin }) => {
+    render: ({ name, profile_url, is_company_admin, is_banned }) => {
       const firstName = name.split(' ')[0];
       const lastName = name.split(' ')[1];
       return (
@@ -50,6 +51,11 @@ const columns = [
             {is_company_admin && (
               <Tooltip title='This user is a company admin'>
                 <Icon className={styles.CrownIcon} type='crown' />
+              </Tooltip>
+            )}
+            {is_banned && (
+              <Tooltip title='This user is banned'>
+                <Icon className={styles.StopIcon} type='stop' />
               </Tooltip>
             )}
           </span>
@@ -72,9 +78,11 @@ class UserList extends Component {
       anchorEl: null,
       email: '',
       isAddModalVisible: false,
+      isBanUserModalVisible: false,
       isDeleteModalVisible: false,
       isResetPasswordModalVisible: false,
       isCompanyAdminModalVisible: false,
+      isBanningUser: false,
       isDeleting: false,
       isSending: false,
       isUpdatingCompanyAdmin: false,
@@ -108,10 +116,14 @@ class UserList extends Component {
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleSelect = this.handleSelect.bind(this);
-    this.onUserDetail = this.onUserDetail.bind(this);
-    this.onCompanyAdmin = this.onCompanyAdmin.bind(this);
-    this.onResetPassword = this.onResetPassword.bind(this);
-    this.onRemoveUser = this.onRemoveUser.bind(this);
+    this.handleUserDetail = this.handleUserDetail.bind(this);
+    this.handleCompanyAdmin = this.handleCompanyAdmin.bind(this);
+    this.handleResetPassword = this.handleResetPassword.bind(this);
+    this.handleRemoveUser = this.handleRemoveUser.bind(this);
+    this.handleBanUser = this.handleBanUser.bind(this);
+    this.handleBanUserModalOpen = this.handleBanUserModalOpen.bind(this);
+    this.handleBanUserModalClose = this.handleBanUserModalClose.bind(this);
+    this.handleBanUserModalOk = this.handleBanUserModalOk.bind(this);
   }
 
   async componentDidMount() {
@@ -140,16 +152,8 @@ class UserList extends Component {
     this.setState({ isDeleteModalVisible: true });
   }
 
-  handleResetPasswordModalOpen() {
-    this.setState({ isResetPasswordModalVisible: true });
-  }
-
-  handleCompanyAdminModalOpen() {
-    this.setState({ isCompanyAdminModalVisible: true });
-  }
-
-  handleCompanyAdminModalClose() {
-    this.setState({ isCompanyAdminModalVisible: false });
+  handleDeleteModalCancel() {
+    this.setState({ isDeleteModalVisible: false });
   }
 
   async handleDeleteModalOk() {
@@ -172,6 +176,14 @@ class UserList extends Component {
     this.setState({ isDeleting: false });
   }
 
+  handleResetPasswordModalOpen() {
+    this.setState({ isResetPasswordModalVisible: true });
+  }
+
+  handleResetPasswordModalCancel() {
+    this.setState({ isResetPasswordModalVisible: false });
+  }
+
   async handleResetPasswordModalOk() {
     this.setState({ isSending: true });
     const { email, name } = this.state.selectedUserData;
@@ -187,16 +199,21 @@ class UserList extends Component {
     });
   }
 
+  handleCompanyAdminModalOpen() {
+    this.setState({ isCompanyAdminModalVisible: true });
+  }
+
+  handleCompanyAdminModalClose() {
+    this.setState({ isCompanyAdminModalVisible: false });
+  }
+
   async handleCompanyAdminModalOk() {
     const url = this.state.selectedUserData.is_company_admin
       ? '/api/revoke_company_admin'
       : '/api/set_company_admin';
-    const isCompanyAdmin = this.state.selectedUserData.is_company_admin
-      ? false
-      : true;
     const errorMsg = this.state.selectedUserData.is_company_admin
-      ? `There was an error trying to revoke this user's company admin role`
-      : 'User could not be set as company admin';
+      ? `There was an error while trying to revoke this user's company admin role`
+      : 'There was an error while trying to set this user as company admin';
     this.setState({ isUpdatingCompanyAdmin: true });
     try {
       const request = await axios.put(
@@ -205,7 +222,7 @@ class UserList extends Component {
         authorizeRequest()
       );
       this.props.updateIsCompanyAdmin({
-        is_company_admin: isCompanyAdmin,
+        is_company_admin: !this.state.selectedUserData.is_company_admin,
         id: this.state.selectedUserData.id,
       });
       notification.success({ message: request.data.message });
@@ -216,16 +233,8 @@ class UserList extends Component {
     this.setState({ isUpdatingCompanyAdmin: false });
   }
 
-  handleDeleteModalCancel() {
-    this.setState({ isDeleteModalVisible: false });
-  }
-
   handleAddModalCancel() {
     this.setState({ isAddModalVisible: false });
-  }
-
-  handleResetPasswordModalCancel() {
-    this.setState({ isResetPasswordModalVisible: false });
   }
 
   handleMenuOpen(e, data) {
@@ -255,24 +264,63 @@ class UserList extends Component {
     }
   }
 
-  onUserDetail() {
+  handleUserDetail() {
     this.handleMenuClose();
     this.props.history.push(`/user/${this.state.selectedUserData.id}`);
   }
 
-  onCompanyAdmin() {
+  handleCompanyAdmin() {
     this.handleCompanyAdminModalOpen();
     this.handleMenuClose();
   }
 
-  onResetPassword() {
+  handleResetPassword() {
     this.handleResetPasswordModalOpen();
     this.handleMenuClose();
   }
 
-  onRemoveUser() {
+  handleRemoveUser() {
     this.handleDeleteModalOpen();
     this.handleMenuClose();
+  }
+
+  handleBanUser() {
+    this.handleBanUserModalOpen();
+    this.handleMenuClose();
+  }
+
+  handleBanUserModalOpen() {
+    this.setState({ isBanUserModalVisible: true });
+  }
+
+  handleBanUserModalClose() {
+    this.setState({ isBanUserModalVisible: false });
+  }
+
+  async handleBanUserModalOk() {
+    const url = this.state.selectedUserData.is_banned
+      ? '/api/unban_user'
+      : '/api/ban_user';
+    const errorMsg = this.state.selectedUserData.is_banned
+      ? 'There was an error while trying to unban this user'
+      : 'There was an error while trying to ban this user';
+    this.setState({ isBanningUser: true });
+    try {
+      const request = await axios.put(
+        url,
+        { id: this.state.selectedUserData.id },
+        authorizeRequest()
+      );
+      this.props.updateIsBanned({
+        is_banned: !this.state.selectedUserData.is_banned,
+        id: this.state.selectedUserData.id,
+      });
+      notification.success({ message: request.data.message });
+    } catch (err) {
+      notification.error({ message: errorMsg });
+    }
+    this.handleBanUserModalClose();
+    this.setState({ isBanningUser: false });
   }
 
   getTableOptions() {
@@ -336,7 +384,7 @@ class UserList extends Component {
 
   renderCompanyAdminMenu() {
     return (
-      <MenuItem onClick={this.onCompanyAdmin}>
+      <MenuItem onClick={this.handleCompanyAdmin}>
         {this.state.selectedUserData.is_company_admin
           ? 'Revoke company admin'
           : 'Set as company admin'}
@@ -362,6 +410,11 @@ class UserList extends Component {
           style={tableStyle}
           onRowClick={this.handleRowClick}
         />
+        <InviteUserModal
+          onCancel={this.handleAddModalCancel}
+          selectedCompanyId={this.state.selectedCompanyId}
+          visible={this.state.isAddModalVisible}
+        />
         <Modal
           title={
             this.state.selectedUserData.is_company_admin
@@ -385,13 +438,53 @@ class UserList extends Component {
           <Title level={4}>{this.state.selectedUserData.name}</Title>
           {this.state.selectedUserData.is_company_admin ? (
             <Typography>
-              Are you sure you want to revoke the following user from company
-              admin?
+              Are you sure you want to revoke this user from company admin?
             </Typography>
           ) : (
             <Typography>
-              Are you sure you want to set the following user as company admin?
+              Are you sure you want to set this user as company admin?
             </Typography>
+          )}
+        </Modal>
+        <Modal
+          title='Reset Password'
+          onOk={this.handleResetPasswordModalOk}
+          onCancel={this.handleResetPasswordModalCancel}
+          okButtonProps={{
+            icon: 'mail',
+            loading: this.state.isSending,
+          }}
+          okText='Yes'
+          cancelText='No'
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isResetPasswordModalVisible}
+        >
+          <Title level={4}>{this.state.selectedUserData.name}</Title>
+          <Typography>
+            Do you want to send password reset email to the this user?
+          </Typography>
+        </Modal>
+        <Modal
+          title={
+            this.state.selectedUserData.is_banned ? 'Unban User' : 'Ban User'
+          }
+          onOk={this.handleBanUserModalOk}
+          onCancel={this.handleBanUserModalClose}
+          okButtonProps={{
+            icon: 'check',
+            loading: this.state.isBanningUser,
+            type: this.state.selectedUserData.is_banned ? 'primary' : 'danger',
+          }}
+          okText='Yes'
+          cancelText='No'
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isBanUserModalVisible}
+        >
+          <Title level={4}>{this.state.selectedUserData.name}</Title>
+          {this.state.selectedUserData.is_banned ? (
+            <Typography>Are you sure you want to unban this user?</Typography>
+          ) : (
+            <Typography>Are you sure you want to ban this user?</Typography>
           )}
         </Modal>
         <Modal
@@ -413,40 +506,23 @@ class UserList extends Component {
             Are you sure you want to remove this user from the company?
           </Typography>
         </Modal>
-        <Modal
-          title='Reset Password'
-          onOk={this.handleResetPasswordModalOk}
-          onCancel={this.handleResetPasswordModalCancel}
-          okButtonProps={{
-            icon: 'mail',
-            loading: this.state.isSending,
-          }}
-          okText='Yes'
-          cancelText='No'
-          cancelButtonProps={{ icon: 'close' }}
-          visible={this.state.isResetPasswordModalVisible}
-        >
-          <Title level={4}>{this.state.selectedUserData.name}</Title>
-          <Typography>
-            Do you want to send password reset email to the following user?
-          </Typography>
-        </Modal>
-        <InviteUserModal
-          onCancel={this.handleAddModalCancel}
-          selectedCompanyId={this.state.selectedCompanyId}
-          visible={this.state.isAddModalVisible}
-        />
         <Menu
           keepMounted
           anchorEl={this.state.anchorEl}
           open={Boolean(this.state.anchorEl)}
           onClose={this.handleMenuClose}
         >
-          <MenuItem onClick={this.onUserDetail}>Detail</MenuItem>
+          <MenuItem onClick={this.handleUserDetail}>Detail</MenuItem>
           {this.props.current_user.data.is_system_admin &&
             this.renderCompanyAdminMenu()}
-          <MenuItem onClick={this.onResetPassword}>Reset password</MenuItem>
-          <MenuItem className={styles.WarningText} onClick={this.onRemoveUser}>
+          <MenuItem onClick={this.handleResetPassword}>Reset password</MenuItem>
+          <MenuItem onClick={this.handleBanUser}>
+            {this.state.selectedUserData.is_banned ? 'Unban user' : 'Ban user'}
+          </MenuItem>
+          <MenuItem
+            className={styles.WarningText}
+            onClick={this.handleRemoveUser}
+          >
             Remove user
           </MenuItem>
         </Menu>
@@ -483,6 +559,7 @@ export default withAdmin(
     fetchUsersList,
     removeUser,
     resetUsersList,
+    updateIsBanned,
     updateIsCompanyAdmin,
   })(UserList)
 );

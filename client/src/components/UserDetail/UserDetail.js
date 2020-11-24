@@ -99,6 +99,11 @@ class UserDetail extends Component {
                 <Icon className={styles.CrownIcon} type='crown' />
               </Tooltip>
             )}
+            {data.is_banned && (
+              <Tooltip title='This user is banned'>
+                <Icon className={styles.StopIcon} type='stop' />
+              </Tooltip>
+            )}
           </Text>
         </div>
         <Avatar

@@ -189,4 +189,26 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.put('/api/ban_user', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.ban_user(req.body.id);
+      return res
+        .status(201)
+        .send({ message: 'User has been successfully banned' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.put('/api/unban_user', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.unban_user(req.body.id);
+      return res.status(201).send({
+        message: 'User has been successfully unbanned',
+      });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };

@@ -20,9 +20,6 @@ export default ChildComponent => {
       if (!is_fetching && typeof data !== 'object') {
         this.props.history.push('/');
       }
-      if (!is_fetching && typeof data === 'object' && !data.is_email_auth) {
-        this.props.history.push('/no_auth_email');
-      }
     }
 
     render() {

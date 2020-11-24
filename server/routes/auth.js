@@ -30,6 +30,12 @@ module.exports = app => {
         });
       }
 
+      if (req.user.rows[0].is_banned) {
+        return res.status(200).send({
+          message: 'Your account has been banned',
+        });
+      }
+
       //fcreate firebase token
       const additionalClaims = {
         premiumAccount: true,

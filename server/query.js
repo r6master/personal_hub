@@ -11,7 +11,7 @@ const pool = new Pool({
 const query = {
   get_user_by_value: (key, value) =>
     pool.query(
-      `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin FROM users WHERE ${key} = $1`,
+      `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
       [value]
     ),
   get_company_id_by_domain: domain =>
@@ -1115,7 +1115,7 @@ const query = {
     pool.query(
       `
     SELECT 
-    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin, is_system_admin
+    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin, is_system_admin, is_banned
     FROM users AS US
     WHERE company_id = $1	
   `,
@@ -1124,7 +1124,7 @@ const query = {
   get_all_users_list: () =>
     pool.query(`
       SELECT 
-      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url
+      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin, is_system_admin, is_banned
       FROM users AS US
     `),
   get_permissions_by_user_id: user_id =>
@@ -1584,6 +1584,10 @@ const query = {
     pool.query('UPDATE users SET is_company_admin = false WHERE id = $1', [id]),
   get_system_usage: (company_id, user_id) =>
     pool.query('SELECT * FROM get_system_usage($1, $2)', [company_id, user_id]),
+  ban_user: id =>
+    pool.query('UPDATE users SET is_banned = true WHERE id = $1', [id]),
+  unban_user: id =>
+    pool.query('UPDATE users SET is_banned = false WHERE id = $1', [id]),
 };
 
 module.exports = query;

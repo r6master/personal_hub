@@ -4,6 +4,7 @@ import {
   FETCH_USERS_LIST_FAIL,
   REMOVE_USER,
   RESET_USERS_LIST,
+  UPDATE_IS_BANNED,
   UPDATE_IS_COMPANY_ADMIN,
 } from '../actions/types';
 
@@ -39,8 +40,6 @@ const usersReducer = (state = INITIAL_STATE, { type, payload }) => {
         ...state,
         data: state.data.filter(({ id }) => id !== payload),
       };
-    case RESET_USERS_LIST:
-      return INITIAL_STATE;
     case UPDATE_IS_COMPANY_ADMIN:
       return {
         ...state,
@@ -50,6 +49,17 @@ const usersReducer = (state = INITIAL_STATE, { type, payload }) => {
             : user
         ),
       };
+    case UPDATE_IS_BANNED:
+      return {
+        ...state,
+        data: state.data.map(user =>
+          user.id === payload.id
+            ? { ...user, is_banned: payload.is_banned }
+            : user
+        ),
+      };
+    case RESET_USERS_LIST:
+      return INITIAL_STATE;
     default:
       return state;
   }

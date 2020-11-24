@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import axios from 'axios';
-import { Button, Form, Icon, Input } from 'antd';
+import { Button, Form, Icon, Input, Modal, Typography } from 'antd';
 import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import styles from './LoginForm.module.css';
 
@@ -15,12 +15,16 @@ class LoginForm extends Component {
     this.state = {
       emailError: null,
       passwordError: null,
-      isModalVisible: false,
+      isBannedModalVisible: false,
+      isVerificationModalVisible: false,
       isSubmitting: false,
       unVerifiedEmail: null,
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
-    this.handleModalClose = this.handleModalClose.bind(this);
+    this.handleBannedModalClose = this.handleBannedModalClose.bind(this);
+    this.handleVerificationModalClose = this.handleVerificationModalClose.bind(
+      this
+    );
     this.resetFieldError = this.resetFieldError.bind(this);
   }
 
@@ -42,11 +46,16 @@ class LoginForm extends Component {
         try {
           const request = await axios.post('/api/login', formData);
           const { data } = request;
-          if (data.message) {
+          if (data.message === 'Email is not verified') {
             this.setState({
-              isModalVisible: true,
+              isVerificationModalVisible: true,
               isSubmitting: false,
               unVerifiedEmail: email,
+            });
+          } else if (data.message === 'Your account has been banned') {
+            this.setState({
+              isBannedModalVisible: true,
+              isSubmitting: false,
             });
           } else {
             localStorage.setItem('token', data.token);
@@ -66,8 +75,12 @@ class LoginForm extends Component {
     });
   }
 
-  handleModalClose() {
-    this.setState({ isModalVisible: false });
+  handleVerificationModalClose() {
+    this.setState({ isVerificationModalVisible: false });
+  }
+
+  handleBannedModalClose() {
+    this.setState({ isBannedModalVisible: false });
   }
 
   resetFieldError(e) {
@@ -120,10 +133,38 @@ class LoginForm extends Component {
           </Button>
         </Form.Item>
         <EmailVerificationModal
-          isVisible={this.state.isModalVisible}
+          isVisible={this.state.isVerificationModalVisible}
           unVerifiedEmail={this.state.unVerifiedEmail}
-          onCancel={this.handleModalClose}
+          onCancel={this.handleVerificationModalClose}
         />
+        <Modal
+          title='Your account has been banned'
+          onOk={this.handleBannedModalClose}
+          onCancel={this.handleBannedModalClose}
+          okButtonProps={{ icon: 'check' }}
+          okText='Ok'
+          cancelText='Close'
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isBannedModalVisible}
+        >
+          <Typography>
+            Your access to ZinnoHub has been denied because your administrator
+            has banned your account. Please contact the system administrator.
+          </Typography>
+        </Modal>
+        <Modal
+          title='Reset Password'
+          onOk={this.handleResetPasswordModalOk}
+          onCancel={this.handleResetPasswordModalCancel}
+          okButtonProps={{
+            icon: 'mail',
+            loading: this.state.isSending,
+          }}
+          okText='Yes'
+          cancelText='No'
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isResetPasswordModalVisible}
+        ></Modal>
       </Form>
     );
   }

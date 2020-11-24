@@ -33,7 +33,6 @@ const MyAnalyticsSummary = lazy(() =>
 );
 const MyJobList = lazy(() => import('./MyJobList'));
 const MySummary = lazy(() => import('./AnalyticsSummary/MySummary'));
-const NoAuthEmail = lazy(() => import('./NoAuthEmail'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
 const ReportList = lazy(() => import('./ReportList'));
@@ -173,17 +172,6 @@ class App extends Component {
                   exact
                   path='/my_job_summary/user_id=:user_id&company_id=:company_id'
                   component={MySummary}
-                />
-                <Route
-                  exact
-                  path='/no_auth_email'
-                  render={props => {
-                    if (this.props.current_user.data) {
-                      return <Redirect to='/' />;
-                    } else {
-                      return <NoAuthEmail {...props} />;
-                    }
-                  }}
                 />
                 <Route
                   exact
