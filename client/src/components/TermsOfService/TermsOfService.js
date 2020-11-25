@@ -2,40 +2,59 @@ import React from 'react';
 import { Typography } from 'antd';
 import styles from './TermsOfService.module.css';
 
-const { Title } = Typography;
+const { Text, Title } = Typography;
 
 const TermsOfService = () => (
   <div className={styles.Container}>
     <Title level={2}>Terms of Service</Title>
+    <Typography>Terms of Service ("Terms")</Typography>
+    <Typography>Last updated: Nov. 25, 2020</Typography>
     <Typography>
-      Terms of Service ("Terms") Last updated: Oct. 29, 2020 Please read these
-      Terms of Service ("Terms", "Terms of Service") carefully before using the
-      “zinnoSuite” application (the "Service") operated by Zinnotech ("us",
-      "we", or “our").
+      Please read these Terms of Service ("Terms", "Terms of Service") carefully
+      before using the “zinnoSuite” application (the "Service") operated by
+      Zinnotech ("us", "we", or “our").
     </Typography>
+    <Title level={4}>zinnoSuite Product Family</Title>
+    <Typography>
+      The zinnoSuite product family includes the following zinnotech owned and
+      operated products, including the web apps and mobile apps that may be
+      associated with each product.
+    </Typography>
+    <ul>
+      <li>zinnoHub : user, group, guide and check list management system</li>
+      <li>zinnoStudio : ARC(Augmented Reality) create tool</li>
+      <li>zinnoViewer : ARC view and presentation tool</li>
+      <li>Intellian : check list and job report tool</li>
+    </ul>
     <Typography>
       Your access to and use of the Service is conditioned on your acceptance of
       and compliance with these Terms. These Terms apply to all visitors, users
-      and others who access or use the Service. By accessing or using the
-      Service you agree to be bound by these Terms. If you disagree with any
-      part of the terms then you may not access the Service.
+      and others who access or use the Service.
     </Typography>
-    <Title level={4}>Contents</Title>
+    <Typography>
+      By accessing or using the Service you agree to be bound by these Terms. If
+      you disagree with any part of the terms then you may not access the
+      Service.
+    </Typography>
+    <Title level={4}>1. Contents</Title>
     <Typography>
       You may not post violent, nude, partially nude, discriminatory, unlawful,
       infringing, hateful, pornographic or sexually suggestive photos or other
-      content via the Service. You are responsible for any activity that occurs
-      through your account and you agree you will not sell, transfer, license or
-      assign your account, followers, username, or any account rights. With the
-      exception of people or businesses that are expressly authorized to create
-      accounts on behalf of their employers or clients, zinnoSuite prohibits the
-      creation of and you agree that you will not create an account for anyone
-      other than yourself. You also represent that all information you provide
-      or provided to zinnoSuite upon registration and at all other times will be
-      true, accurate, current and complete and you agree to update your
-      information as necessary to maintain its truth and accuracy.
+      content via the Service.
     </Typography>
-    <Title level={4}>Personal Information</Title>
+    <Typography>
+      You are responsible for any activity that occurs through your account and
+      you agree you will not sell, transfer, license or assign your account,
+      followers, username, or any account rights. With the exception of people
+      or businesses that are expressly authorized to create accounts on behalf
+      of their employers or clients, zinnoSuite prohibits the creation of and
+      you agree that you will not create an account for anyone other than
+      yourself. You also represent that all information you provide or provided
+      to zinnoSuite upon registration and at all other times will be true,
+      accurate, current and complete and you agree to update your information as
+      necessary to maintain its truth and accuracy.
+    </Typography>
+    <Title level={4}>2. Personal Information</Title>
     <Typography>
       You agree that you will not solicit, collect or use the login credentials
       of other zinnoSuite users.
@@ -43,7 +62,7 @@ const TermsOfService = () => (
     <Typography>
       You are responsible for keeping your password secret and secure.
     </Typography>
-    <Title level={4}>Users</Title>
+    <Title level={4}>3. Users</Title>
     <Typography>
       You must not defame, stalk, bully, abuse, harass, threaten, impersonate or
       intimidate people or entities and you must not post private or
@@ -52,7 +71,7 @@ const TermsOfService = () => (
       alternate national identity numbers, non-public phone numbers or
       non-public email addresses.
     </Typography>
-    <Title level={4}>Use of service</Title>
+    <Title level={4}>4. Use of service</Title>
     <Typography>
       You may not use the Service for any illegal or unauthorized purpose. You
       agree to comply with all laws, rules and regulations (for example,
@@ -67,7 +86,7 @@ const TermsOfService = () => (
       links and other content or materials (collectively, "Content") that you
       submit, post or display on or via the Service.
     </Typography>
-    <Title level={4}>System protection</Title>
+    <Title level={4}>5.System protection</Title>
     <Typography>
       You must not change, modify, adapt or alter the Service or change, modify
       or alter another website so as to falsely imply that it is associated with
@@ -100,7 +119,7 @@ const TermsOfService = () => (
       Service and you must not encourage or facilitate violations of these Terms
       of Use or any other zinnoSuite terms.
     </Typography>
-    <Title level={4}>Accounts</Title>
+    <Title level={4}>6. Accounts</Title>
     <Typography>
       When you create an account with us, you must provide us information that
       is accurate, complete, and current at all times. Failure to do so
@@ -108,12 +127,14 @@ const TermsOfService = () => (
       termination of your account on our Service. You are responsible for
       safeguarding the password that you use to access the Service and for any
       activities or actions under your password, whether your password is with
-      our Service or a third-party service. You agree not to disclose your
-      password to any third party. You must notify us immediately upon becoming
-      aware of any breach of security or unauthorized use of your account.
+      our Service or a third-party service.
     </Typography>
-
-    <Title level={4}>Copyrights</Title>
+    <Typography>
+      You agree not to disclose your password to any third party. You must
+      notify us immediately upon becoming aware of any breach of security or
+      unauthorized use of your account.
+    </Typography>
+    <Title level={4}>7. Copyrights</Title>
     <Typography>
       zinnoSuite does not claim ownership of any Content that you post on or
       through the Service. Instead, you hereby grant to zinnoSuite a
@@ -123,8 +144,7 @@ const TermsOfService = () => (
       view your Content and activities, including your photos, as described in
       the Privacy Policy.
     </Typography>
-
-    <Title level={4}>Termination</Title>
+    <Title level={4}>8. Termination</Title>
     <Typography>
       We may terminate or suspend access to our Service immediately, without
       prior notice or liability, for any reason whatsoever, including without
@@ -143,8 +163,131 @@ const TermsOfService = () => (
       without limitation, ownership provisions, warranty disclaimers, indemnity
       and limitations of liability.
     </Typography>
-
-    <Title level={4}>Governing Law</Title>
+    <Title level={4}>9. Billing, renewals, and payment</Title>
+    <Typography>
+      <Text strong>9.1. Monthly and Annual Plans.</Text> Except for No-Charge
+      Products, all Cloud Products are offered either on a monthly subscription
+      basis or an annual subscription basis.
+    </Typography>
+    <Typography>
+      <Text strong>9.2 Renewals.</Text> Except as otherwise specified in your
+      Order, unless either party cancels your subscription prior to expiration
+      of the current Subscription Term, your subscription will automatically
+      renew for another Subscription Term of a period equal to your initial
+      Subscription Term. You will provide any notice of non-renewal through the
+      means we designate, which may include account settings in the Cloud
+      Products or contacting our support team. Cancelling your subscription
+      means that you will not be charged for the next billing cycle, but you
+      will not receive any refunds or credits for amounts that have already been
+      charged. All renewals are subject to the applicable Cloud Product
+      continuing to be offered and will be charged at the then-current rates.
+    </Typography>
+    <Typography>
+      <Text strong>9.3 Adding Users.</Text> You may add users, increase storage
+      limits, or otherwise increase your use of Cloud Products by placing a new
+      Order or modifying an existing Order. Unless otherwise specified in the
+      applicable Order, we will charge you for any increased use at our
+      then-current rates, prorated for the remainder of the then-current
+      Subscription Term.
+    </Typography>
+    <Typography>
+      <Text strong>9.4 Payment.</Text> You will pay all fees in accordance with
+      each Order, by the due dates and in the currency specified in the Order.
+      If a PO number is required in order for an invoice to be paid, then you
+      must provide such PO number to zinnotech by emailing the PO number to
+      admin@zinnotech.com. all amounts are non-refundable, non-cancelable and
+      non-creditable. You agree that we may bill your credit card or other
+      payment method for renewals, additional users, overages to set limits or
+      scopes of use, expenses, and unpaid fees, as applicable.
+    </Typography>
+    <Typography>
+      <Text strong>9.5 Delivery.</Text> We will deliver the login instructions
+      for Cloud Products to your account or through other reasonable means no
+      later than when we have received payment of the applicable fees. You are
+      responsible for accessing your account to determine that we have received
+      payment and that your Order has been processed. All deliveries under these
+      Terms will be electronic.
+    </Typography>
+    <Title level={4}>10. Our return policy</Title>
+    <Typography>
+      As part of our commitment to customer satisfaction and without limiting
+      the Performance Warranty, you may terminate your initial Order of a Cloud
+      Product under these Terms, for no reason or any reason, by providing
+      notice of termination to us no later than thirty (30) days after the Order
+      date for such Cloud Product. This termination and refund right applies
+      only to your initial Order of the Cloud Product and only if you exercise
+      your termination right within the period specified above, and does not
+      apply to Additional Services. You understand that we may change this
+      practice in the future in accordance with Section 12 (Changes to these
+      Terms).
+    </Typography>
+    <Title level={4}>11. Taxes not included</Title>
+    <Title level={4}>12. Product specific terms</Title>
+    <Text strong>12.1 zinnoStudio</Text>
+    <Typography>Resource copyright</Typography>
+    <ul>
+      <li>
+        When using resources not produced by the person, the copyright should be
+        in accordance with the regulations of the original author.
+      </li>
+      <li>
+        When creating content using copyrighted resources, the resource cannot
+        be viewed or downloaded by others.
+      </li>
+      <li>
+        If the content is produced in violation of the copyright rules of the
+        original author, zinnotech is not responsible for this.
+      </li>
+    </ul>
+    <Typography>Contents Privacy Level</Typography>
+    <ul>
+      <li>
+        Depending on the user rights applied during content creation, users have
+        access rights for general, or for each company, group, and individual.
+      </li>
+    </ul>
+    <Text strong>12.2 zinnoView</Text>
+    <Typography>Purpose of presentation</Typography>
+    <ul>
+      <li>Presentation must only be used to educate remote users</li>
+      <li>
+        Presentations must not be used for any illegal purpose, and the
+        responsibility lies with the presentation host.
+      </li>
+    </ul>
+    <Typography>Service of presentation</Typography>
+    <ul>
+      <li>
+        When using a presentation, service delay may occur depending on the
+        network conditions of participants.
+      </li>
+    </ul>
+    <Typography>Use of camera and microphone</Typography>
+    <ul>
+      <li>
+        Camera and microphone of the connected device can be used for
+        presentation
+      </li>
+    </ul>
+    <Typography>Purchase and period of use of paid content</Typography>
+    <ul>
+      <li>
+        Paid content can only be used on mobile devices on which the application
+        is installed.
+      </li>
+      <li>
+        When purchase is made for paid content, the period is according to how
+        it is specified at the time of purchase
+      </li>
+    </ul>
+    <Typography>Use of camera and microphone</Typography>
+    <ul>
+      <li>
+        Camera and microphone of the connected device can be used for creating
+        checklist
+      </li>
+    </ul>
+    <Title level={4}>13. Governing Law</Title>
     <Typography>
       These Terms shall be governed and construed in accordance with the laws of
       Texas, United States, without regard to its conflict of law provisions.
@@ -155,8 +298,7 @@ const TermsOfService = () => (
       agreement between us regarding our Service, and supersede and replace any
       prior agreements we might have between us regarding the Service.
     </Typography>
-
-    <Title level={4}>Changes</Title>
+    <Title level={4}>14. Changes</Title>
     <Typography>
       We reserve the right, at our sole discretion, to modify or replace these
       Terms at any time. If a revision is material we will try to provide at
@@ -166,12 +308,10 @@ const TermsOfService = () => (
       effective, you agree to be bound by the revised terms. If you do not agree
       to the new terms, please stop using the Service.
     </Typography>
-
     <Typography>
       Violation of these Terms of Use may, in zinnoSuite's sole discretion,
       result in termination of your zinnoSuite account.
     </Typography>
-
     <Typography>
       You understand and agree that zinnoSuite cannot and will not be
       responsible for the Content posted on the Service and you use the Service
@@ -179,8 +319,7 @@ const TermsOfService = () => (
       Use, or otherwise create risk or possible legal exposure for zinnoSuite,
       we can stop providing all or part of the Service to you.
     </Typography>
-
-    <Title level={4}>Contact Us</Title>
+    <Title level={4}>15. Contact Us</Title>
     <Typography>
       If you have any questions about these Terms, please contact us.
     </Typography>
