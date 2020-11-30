@@ -389,7 +389,6 @@ class GroupList extends Component {
                 className={styles.AddItemBtn}
                 icon='plus'
                 shape='circle'
-                size='small'
                 type='primary'
                 onClick={() => {
                   if (this.state[`selectedGroupLevel${index}Item`] === null) {
@@ -466,7 +465,7 @@ class GroupList extends Component {
       return (
         <div className={styles.ButtonContainer}>
           <Button
-            icon='delete'
+            icon='close'
             shape='circle'
             type='danger'
             onClick={() => {

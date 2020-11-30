@@ -54,7 +54,7 @@ class DeleteGroupModal extends Component {
         cancelText='No'
         okButtonProps={{
           type: 'danger',
-          icon: 'delete',
+          icon: 'check',
           loading: this.state.isDeleting,
         }}
         cancelButtonProps={{ icon: 'close' }}
