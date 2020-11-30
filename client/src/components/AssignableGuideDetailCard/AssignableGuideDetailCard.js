@@ -12,6 +12,8 @@ import RemoveGuideUserModal from '../Modals/RemoveGuideUserModal';
 import styles from './AssignableGuideDetailCard.module.css';
 
 const { Option } = Select;
+const { Text } = Typography;
+
 const style = {
   card: {
     height: '85%',
@@ -20,6 +22,7 @@ const style = {
   },
   table: { marginBottom: '1em', boxShadow: 'none', marginTop: '1em' },
 };
+
 class AssignableGuideDetailCard extends Component {
   constructor(props) {
     super(props);
@@ -234,9 +237,11 @@ class AssignableGuideDetailCard extends Component {
     };
     return (
       <React.Fragment>
-        <Typography>Title: {data.title}</Typography>
         <Typography>
-          Assigned Users:{' '}
+          <Text strong>Title:</Text> {data.title}
+        </Typography>
+        <Typography>
+          <Text strong>Assigned Users: </Text>
           <Button
             size='small'
             icon='plus'

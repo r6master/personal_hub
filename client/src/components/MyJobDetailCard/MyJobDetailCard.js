@@ -9,6 +9,8 @@ import { updateAssignedGuide } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './MyJobDetailCard.module.css';
 
+const { Text } = Typography;
+
 const style = {
   card: {
     height: '85%',
@@ -105,8 +107,13 @@ class MyJobDetailCard extends Component {
 
     return (
       <React.Fragment>
-        <Typography>Title: {data.title}</Typography>
-        <Typography>Reports:</Typography>
+        <Typography>
+          <Text strong>Title: </Text>
+          {data.title}
+        </Typography>
+        <Typography>
+          <Text strong>Reports:</Text>
+        </Typography>
         <MaterialTable
           actions={[
             rowData => {
