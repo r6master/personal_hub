@@ -359,7 +359,7 @@ class ResourceTable extends Component {
           <Card
             hoverable
             className={
-              this.state.selectedRow === data.tableData.id
+              this.state.selectedRow === data.tableData?.id
                 ? styles.SelectedCard
                 : ''
             }
