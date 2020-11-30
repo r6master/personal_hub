@@ -392,12 +392,12 @@ class ResourceDetailCard extends Component {
           {!is_fetching &&
             Object.entries(data).length === 0 &&
             this.renderDefaultMessage()}
-          <div className={styles.DetailContainer}>
+          <React.Fragment>
             {!is_fetching &&
               Object.entries(data).length > 0 &&
               this.renderResourceDetail(data)}
             {!is_fetching && data.id && this.renderBtns()}
-          </div>
+          </React.Fragment>
         </Card>
         <DeleteContentModal
           visible={this.state.deleteContentModalVisible}

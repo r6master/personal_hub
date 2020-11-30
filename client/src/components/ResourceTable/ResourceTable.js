@@ -358,7 +358,15 @@ class ResourceTable extends Component {
         <Col span={6} key={id} className={styles.Column}>
           <Card
             hoverable
-            onClick={() => this.props.onRowClick(data)}
+            className={
+              this.state.selectedRow === data.tableData.id
+                ? styles.SelectedCard
+                : ''
+            }
+            onClick={() => {
+              this.props.onRowClick(data);
+              this.handleRowSelect(data.tableData.id);
+            }}
             cover={
               <img
                 alt='thumbnail'

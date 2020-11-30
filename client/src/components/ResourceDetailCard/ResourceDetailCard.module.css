@@ -15,10 +15,3 @@
 .Button {
   margin: 0.5rem 0;
 }
-
-.DetailContainer {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
