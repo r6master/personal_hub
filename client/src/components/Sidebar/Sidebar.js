@@ -1,15 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { AiFillProfile, AiFillProject } from 'react-icons/ai';
-import {
-  FaChartBar,
-  FaRegBuilding,
-  FaUser,
-  FaUserFriends,
-} from 'react-icons/fa';
-import { FiPackage } from 'react-icons/fi';
-import { MdDataUsage } from 'react-icons/md';
 import { Avatar, Icon, Layout, Menu } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import NotificationIcon from './NotificationIcon';
@@ -18,11 +9,6 @@ import OpenedMenu from './OpenedMenu';
 import styles from './Sidebar.module.css';
 
 const { Sider } = Layout;
-
-const BASIC_MENU = [
-  { id: 1, title: 'Modules', icon: 'appstore' },
-  { id: 2, title: 'Setting', icon: 'setting' },
-];
 
 class Sidebar extends Component {
   componentDidMount() {
@@ -42,27 +28,21 @@ class Sidebar extends Component {
     });
   }
 
-  renderModuleIcon() {
-    if (this.props.selected_module === 'guide') return <AiFillProject />;
-    if (this.props.selected_module === 'group') return <FaUserFriends />;
-    if (this.props.selected_module === 'report') return <AiFillProject />;
-    if (this.props.selected_module === 'resource') return <FiPackage />;
-    if (this.props.selected_module === 'analytics') return <FaChartBar />;
-    if (this.props.selected_module === 'company') return <FaRegBuilding />;
-    if (this.props.selected_module === 'user') return <FaUser />;
-    if (this.props.selected_module === 'profile') return <AiFillProfile />;
-    if (this.props.selected_module === 'usage') return <MdDataUsage />;
-    return null;
-  }
-
   renderBasicMenu() {
     return (
       <Menu className={styles.BasicMenu} mode='inline' theme='light'>
-        <Menu.Item className={styles.ModuleIcon}>
-          {this.renderModuleIcon()}
+        <Menu.Item
+          className={styles.ModulesMenu}
+          title='Modules'
+          onClick={() => {
+            this.props.openMenu('Modules');
+            this.props.toggleDimmer(true);
+          }}
+        >
+          <Icon className={styles.BasicMenuIcon} type='appstore' />
         </Menu.Item>
         <Menu.Item
-          className={styles.NotificationIcon}
+          className={styles.NotificationMenu}
           title='Notifications'
           onClick={() => {
             this.props.openMenu('Notifications');
@@ -71,19 +51,16 @@ class Sidebar extends Component {
         >
           <NotificationIcon iconStyle={styles.BasicMenuIcon} />
         </Menu.Item>
-        {BASIC_MENU.map(({ icon, id, title }) => (
-          <Menu.Item
-            className={styles.BottomMenu}
-            key={id}
-            title={title}
-            onClick={() => {
-              this.props.openMenu(title);
-              this.props.toggleDimmer(true);
-            }}
-          >
-            <Icon className={styles.BasicMenuIcon} type={icon} />
-          </Menu.Item>
-        ))}
+        <Menu.Item
+          className={styles.SettingMenu}
+          title='Setting'
+          onClick={() => {
+            this.props.openMenu('Setting');
+            this.props.toggleDimmer(true);
+          }}
+        >
+          <Icon className={styles.BasicMenuIcon} type='setting' />
+        </Menu.Item>
         <Menu.Item
           className={styles.UserMenu}
           title='Profile'
