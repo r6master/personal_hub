@@ -361,7 +361,7 @@ class UserList extends Component {
       {
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
-        tooltip: 'Add User',
+        tooltip: 'Invite User',
         isFreeAction: true,
         onClick: () => this.setState({ isAddModalVisible: true }),
       },
