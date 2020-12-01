@@ -52,12 +52,13 @@
   justify-content: center;
   align-items: center;
   width: 100% !important;
+  height: 70px !important;
   margin-top: 1.5em !important;
 }
 
 .SettingMenu {
   animation: fade-in 0.5s ease-in-out;
-  margin-bottom: 3em !important;
+  margin-bottom: 4em !important;
   position: absolute !important;
   bottom: 2em;
   width: 100% !important;
