@@ -2,6 +2,8 @@ import React, { Component } from 'react';
 import { Input, Form, Modal, Typography } from 'antd';
 import styles from './Modals.module.css';
 
+const { Text } = Typography;
+
 class AddGroupModal extends Component {
   render() {
     const { getFieldDecorator } = this.props.form;
@@ -18,10 +20,12 @@ class AddGroupModal extends Component {
         onCancel={this.props.onCancel}
       >
         <div>
-          <Typography>Level: {this.props.level}</Typography>
+          <Typography>
+            <Text strong>Level:</Text> {this.props.level}
+          </Typography>
           {this.props.parentLevel ? (
             <ul className={styles.GroupList}>
-              Parent: {this.props.parentLevel.name}
+              <Text strong>Parent:</Text> {this.props.parentLevel.name}
             </ul>
           ) : null}
           <Form>

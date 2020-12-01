@@ -1,9 +1,8 @@
 import React, { Component } from 'react';
-import { Breadcrumb, Form, Select, Typography } from 'antd';
+import { Breadcrumb, Form, Select } from 'antd';
 import styles from './GroupLevelDropdown.module.css';
 
 const { Option } = Select;
-const { Text } = Typography;
 
 class GroupLevelDropdown extends Component {
   onSelectChange(id, level, item) {
@@ -14,33 +13,32 @@ class GroupLevelDropdown extends Component {
 
   renderDropdown() {
     return this.props.companyGroup.data.map(({ level, name }) => (
-      <div className={styles.Dropdown} key={level}>
-        <Text strong>
-          Level {level} {name}
-        </Text>
-        <Select
-          className={styles.Input}
-          value={
-            this.props[`selectedGroupLevel${level}Item`]
-              ? this.props[`selectedGroupLevel${level}Item`].name
-              : `Select a(n) ${name}`
-          }
-          onChange={(id, option) =>
-            this.onSelectChange(id, option.props.level, option.props.data)
-          }
-        >
-          {this.props.groupLevel[`level_${level}_data`].map(
-            ({ description, id, level, name, parent_id }) => (
-              <Option
-                data={{ description, id, level, name, parent_id }}
-                key={id}
-                level={level}
-              >
-                {name}
-              </Option>
-            )
-          )}
-        </Select>
+      <div className={styles.Dropdown}>
+        <Form.Item label={`Level ${level} ${name}`} key={level}>
+          <Select
+            className={styles.Input}
+            value={
+              this.props[`selectedGroupLevel${level}Item`]
+                ? this.props[`selectedGroupLevel${level}Item`].name
+                : `Select a(n) ${name}`
+            }
+            onChange={(id, option) =>
+              this.onSelectChange(id, option.props.level, option.props.data)
+            }
+          >
+            {this.props.groupLevel[`level_${level}_data`].map(
+              ({ description, id, level, name, parent_id }) => (
+                <Option
+                  data={{ description, id, level, name, parent_id }}
+                  key={id}
+                  level={level}
+                >
+                  {name}
+                </Option>
+              )
+            )}
+          </Select>
+        </Form.Item>
       </div>
     ));
   }
