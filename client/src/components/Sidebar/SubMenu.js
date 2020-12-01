@@ -28,7 +28,7 @@ class SubMenu extends Component {
         </Menu.Item>
         {(this.isCompanyAdmin || this.isSystemAdmin) && (
           <Menu.Item key='/guide/assign'>
-            <Link to='/guide/assign'>Assign Guide</Link>
+            <Link to='/guide/assign'>Assign Checklist</Link>
           </Menu.Item>
         )}
         <Menu.Item key='/guide/my'>
@@ -56,7 +56,7 @@ class SubMenu extends Component {
         </Menu.Item>
         {(this.isCompanyAdmin || this.isSystemAdmin) && (
           <Menu.Item key='/guide/assign'>
-            <Link to='/guide/assign'>Assign Guide</Link>
+            <Link to='/guide/assign'>Assign Checklist</Link>
           </Menu.Item>
         )}
         <Menu.Item key='/guide/my'>
