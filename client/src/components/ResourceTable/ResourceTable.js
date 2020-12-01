@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import MaterialTable, { MTableBody } from 'material-table';
-import { Card, Empty, Tabs, notification, Col } from 'antd';
+import { Card, Empty, Tabs, notification, Col, Avatar, Tooltip } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
 import { getBase64Async } from '../../utils/getBase64Async';
@@ -51,7 +51,19 @@ const COLUMNS = [
   },
   {
     title: 'CREATOR',
-    field: 'first_name',
+    render: ({ first_name, last_name, profile_url }) =>
+      profile_url ? (
+        <Tooltip title={`${first_name} ${last_name}`} placement='right'>
+          <Avatar className={styles.Avatar} src={`/${profile_url}`} size={24} />
+        </Tooltip>
+      ) : (
+        <Tooltip title={`${first_name} ${last_name}`} placement='right'>
+          <Avatar className={styles.Avatar} size={24}>
+            {first_name[0].toUpperCase()}
+            {last_name[0].toUpperCase()}
+          </Avatar>
+        </Tooltip>
+      ),
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',

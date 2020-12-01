@@ -5,3 +5,8 @@
   right: 2rem;
   top: 1rem;
 }
+
+.Avatar {
+  margin-left: 1em;
+  font-size: 0.7em !important;
+}

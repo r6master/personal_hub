@@ -146,7 +146,7 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
+      US.id AS creator_id, US.last_name, US.first_name, US.profile_url, RS.time_updated, RS.type, RS.size
     FROM resource AS RS
     JOIN users AS US
         ON RS.updator_id = US.id
@@ -1386,7 +1386,7 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id AS id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id)::integer AS count_report, bool_or(GA.is_multiple_report) AS is_multiple_report, max(US.first_name) AS first_name, max(US.last_name) AS last_name
+      GD.id AS id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id)::integer AS count_report, bool_or(GA.is_multiple_report) AS is_multiple_report, max(US.first_name) AS first_name, max(US.last_name) AS last_name, max(US.profile_url) AS profile_url
       FROM guide_assign AS GA
       JOIN users AS US
       ON GA.creator_id = US.id
@@ -1515,7 +1515,7 @@ const query = {
     pool.query(
       `
     SELECT
-    RP.id AS report_id, GD.id, GD.title, GD.description, RP.time_finish, US.first_name, US.last_name, AI.prediction
+    RP.id AS report_id, GD.id, GD.title, GD.description, RP.time_finish, US.first_name, US.last_name, US.profile_url, AI.prediction
     FROM report_prediction AS AI
     JOIN report AS RP
     ON AI.report_id = RP.id
