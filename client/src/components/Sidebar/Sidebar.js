@@ -11,8 +11,22 @@ import styles from './Sidebar.module.css';
 const { Sider } = Layout;
 
 class Sidebar extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      selectedMenu: null,
+    };
+  }
+
   componentDidMount() {
     this.handleUrlChange();
+    this.handleSelectedMenu();
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.selected_module !== this.props.selected_module) {
+      this.handleSelectedMenu();
+    }
   }
 
   handleUrlChange() {
@@ -28,11 +42,33 @@ class Sidebar extends Component {
     });
   }
 
-  renderBasicMenu() {
+  handleSelectedMenu() {
+    if (
+      this.props.selected_module === 'guide' ||
+      this.props.selected_module === 'resource' ||
+      this.props.selected_module === 'report' ||
+      this.props.selected_module === 'analytics'
+    ) {
+      this.setState({ selectedMenu: 'modules' });
+    } else if (
+      this.props.selected_module === 'company' ||
+      this.props.selected_module === 'group' ||
+      this.props.selected_module === 'user' ||
+      this.props.selected_module === 'usage'
+    ) {
+      this.setState({ selectedMenu: 'setting' });
+    } else {
+      this.setState({ selectedMenu: null });
+    }
+  }
+
+  renderMenu() {
     return (
       <Menu className={styles.BasicMenu} mode='inline' theme='light'>
         <Menu.Item
-          className={styles.ModulesMenu}
+          className={`${styles.ModulesMenu} ${
+            this.state.selectedMenu === 'modules' ? styles.ActiveMenuIcon : ''
+          }`}
           title='Modules'
           onClick={() => {
             this.props.openMenu('Modules');
@@ -52,7 +88,9 @@ class Sidebar extends Component {
           <NotificationIcon iconStyle={styles.BasicMenuIcon} />
         </Menu.Item>
         <Menu.Item
-          className={styles.SettingMenu}
+          className={`${styles.SettingMenu} ${
+            this.state.selectedMenu === 'setting' ? styles.ActiveMenuIcon : ''
+          }`}
           title='Setting'
           onClick={() => {
             this.props.openMenu('Setting');
@@ -102,7 +140,7 @@ class Sidebar extends Component {
               : 220
           }
         >
-          {!this.props.opened_menu ? this.renderBasicMenu() : <OpenedMenu />}
+          {!this.props.opened_menu ? this.renderMenu() : <OpenedMenu />}
         </Sider>
         {!this.props.opened_menu && <SubMenu />}
       </div>

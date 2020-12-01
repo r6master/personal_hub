@@ -13,8 +13,8 @@ class GroupLevelDropdown extends Component {
 
   renderDropdown() {
     return this.props.companyGroup.data.map(({ level, name }) => (
-      <div className={styles.Dropdown}>
-        <Form.Item label={`Level ${level} ${name}`} key={level}>
+      <div className={styles.Dropdown} key={level}>
+        <Form.Item label={`Level ${level} ${name}`}>
           <Select
             className={styles.Input}
             value={

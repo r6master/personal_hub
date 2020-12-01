@@ -126,3 +126,7 @@
   overflow-y: scroll;
   height: 100%;
 }
+
+.ActiveMenuIcon {
+  color: #1890ff !important;
+}
