@@ -117,10 +117,7 @@ class ResourceTable extends Component {
     this.tableRef = React.createRef();
   }
 
-  async componentDidUpdate(prevProps) {
-    if (prevProps.length > 0 && this.props.length === 0) {
-      this.handleRowSelect(null);
-    }
+  componentDidUpdate(prevProps) {
     if (!prevProps.resources.is_added && this.props.resources.is_added) {
       this.tableRef.current.onQueryChange();
     }
@@ -134,6 +131,17 @@ class ResourceTable extends Component {
 
   componentWillUnmount() {
     this.props.resetResourceList();
+  }
+
+  shouldComponentUpdate(nextProps) {
+    if (
+      nextProps.resource_group.is_fetching !==
+      this.props.resource_group.is_fetching
+    ) {
+      return false;
+    }
+
+    return true;
   }
 
   handleRowSelect(index) {
@@ -315,7 +323,7 @@ class ResourceTable extends Component {
   getTableLocalization() {
     return {
       body: {
-        emptyDataSourceMessage: this.props.length === 0 && (
+        emptyDataSourceMessage: this.props.resources.length === 0 && (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ),
       },
@@ -448,17 +456,11 @@ class ResourceTable extends Component {
   }
 }
 
-const mapStateToProps = ({
-  current_user,
-  resource,
-  resources,
-  resource_group,
-}) => {
+const mapStateToProps = ({ current_user, resources, resource_group }) => {
   return {
     current_user,
-    resource_group,
     resources,
-    length: Object.entries(resource.data).length,
+    resource_group,
   };
 };
 

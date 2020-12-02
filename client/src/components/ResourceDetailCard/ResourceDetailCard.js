@@ -268,7 +268,8 @@ class ResourceDetailCard extends Component {
                   </Option>
                 </Select>
               )}
-              {this.state.selectedPrivacyLevel === 3 && (
+              {this.state.selectedPrivacyLevel ===
+                '224f542f-5389-4417-be6d-75c5b09e0ff5' && (
                 <Button
                   className={styles.GroupBtn}
                   disabled={!this.state.isModifying}

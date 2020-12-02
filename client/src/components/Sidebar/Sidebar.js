@@ -66,7 +66,7 @@ class Sidebar extends Component {
     return (
       <Menu className={styles.BasicMenu} mode='inline' theme='light'>
         <Menu.Item
-          className={`${styles.ModulesMenu} ${
+          className={`${
             this.state.selectedMenu === 'modules' ? styles.ActiveMenuIcon : ''
           }`}
           title='Modules'
