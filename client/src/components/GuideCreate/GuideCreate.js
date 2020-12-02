@@ -66,35 +66,36 @@ class GuideCreate extends Component {
       return notification.warning({ message: 'Guide title cannot be empty' });
     }
 
-    const empty = steps
+    const guideStepsWithEmptyTitle = this.props.guide.data.steps
       .filter(({ title }) => !title)
-      .map(({ sequence, tasks }) => ({
-        sequence,
-        taskSequence: tasks
+      .map(({ sequence }) => ({ stepSequence: sequence, taskSequence: null }));
+    const guideTasksWithEmptyTitle = this.props.guide.data.steps.flatMap(
+      ({ sequence, tasks }) =>
+        tasks
           .filter(({ title }) => !title)
-          .map(({ sequence }) => sequence),
-      }));
+          .map(task => ({
+            stepSequence: sequence,
+            taskSequence: task.sequence,
+          }))
+    );
+    const emptyTitles = [
+      ...guideStepsWithEmptyTitle,
+      ...guideTasksWithEmptyTitle,
+    ];
 
-    if (
-      steps.some(
-        ({ title, tasks }) => !title || tasks.some(({ title }) => !title)
-      )
-    ) {
+    if (emptyTitles.length > 0) {
       this.setState({ isSubmitting: false });
       return notification.warning({
         message: 'Guide Create Warning',
         description: (
           <div>
             <Text strong>The following steps/tasks title are emtpy:</Text>
-            {empty.map(({ sequence, taskSequence }) => (
-              <div key={sequence}>
-                <Typography>Step {sequence}</Typography>
-                {taskSequence.length > 0 &&
-                  taskSequence.map(taskSequence => (
-                    <Typography key={taskSequence}>
-                      Step {sequence} Task {taskSequence}
-                    </Typography>
-                  ))}
+            {emptyTitles.map(({ stepSequence, taskSequence }, index) => (
+              <div key={index}>
+                <Typography>
+                  Step {stepSequence}{' '}
+                  {taskSequence ? `- Task ${taskSequence}` : ''}
+                </Typography>
               </div>
             ))}
           </div>
