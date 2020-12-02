@@ -1,6 +1,14 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, Input, Modal, Typography, notification } from 'antd';
+import {
+  Button,
+  Form,
+  Icon,
+  Input,
+  Modal,
+  Typography,
+  notification,
+} from 'antd';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
@@ -98,7 +106,7 @@ class CompanyDomain extends Component {
     this.setState({ id: null, isSubmitting: false, domain: null });
     this.handleModalClose();
     notification.success({
-      message: `The domain ${this.state.domain} has been removed successfully`,
+      message: 'Selected domain has been successfully deleted',
     });
   }
 
@@ -166,7 +174,9 @@ class CompanyDomain extends Component {
           visible={this.state.isVisible}
         >
           <Title level={4}>{this.state.domain}</Title>
-          <Typography>Are you sure you want to delete this domain?</Typography>
+          <Text type='danger'>
+            <Icon type='warning' /> Are you sure you want to delete this domain?
+          </Text>
         </Modal>
       </React.Fragment>
     );
