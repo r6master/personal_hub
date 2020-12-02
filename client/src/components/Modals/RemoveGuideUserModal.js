@@ -8,7 +8,7 @@ import {
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
 
-const { Title } = Typography;
+const { Text, Title } = Typography;
 
 class RemoveGuideUserModal extends Component {
   constructor(props) {
@@ -58,13 +58,13 @@ class RemoveGuideUserModal extends Component {
           onOk={this.handleModalOk}
           onCancel={onClose}
         >
-          <Typography>
-            <Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you
-            sure you want to remove this guide from the following user?
-          </Typography>
-          <Title>
+          <Title level={4}>
             {selectedUserData.first_name} {selectedUserData.last_name}
           </Title>
+          <Text type='danger'>
+            <Icon theme='twoTone' twoToneColor='red' type='warning' /> Are you
+            sure you want to remove this guide from the selected user?
+          </Text>
         </Modal>
       );
     }
