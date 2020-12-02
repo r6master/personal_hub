@@ -56,7 +56,15 @@ class NotificationList extends Component {
     return documents.forEach(doc => doc.ref.delete());
   }
 
-  renderListItem({ id, sender_name, create_time, read, description, title }) {
+  renderListItem({
+    id,
+    sender_name,
+    sender_profile_url,
+    create_time,
+    read,
+    description,
+    title,
+  }) {
     const avatarName = `${sender_name
       .split(' ')[0][0]
       .toUpperCase()}${sender_name.split(' ')[1][0].toUpperCase()}`;
@@ -91,7 +99,15 @@ class NotificationList extends Component {
       >
         <List.Item.Meta
           avatar={
-            <Avatar className={styles.NotificationAvatar}>{avatarName}</Avatar>
+            sender_profile_url ? (
+              <Tooltip title={sender_name} placement='right'>
+                <Avatar src={`/${sender_profile_url}`} />
+              </Tooltip>
+            ) : (
+              <Tooltip title={sender_name} placement='right'>
+                <Avatar>{avatarName}</Avatar>
+              </Tooltip>
+            )
           }
           title={
             <React.Fragment>
