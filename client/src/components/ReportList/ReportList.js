@@ -79,9 +79,7 @@ const columns = [
           </Avatar>
         </Tooltip>
       ),
-    headerStyle: {
-      textAlign: 'center',
-    },
+    headerStyle: { textAlign: 'center' },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
@@ -94,14 +92,7 @@ const columns = [
   },
   {
     title: 'COMPLETION',
-    headerStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
+    headerStyle: { textAlign: 'center' },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',

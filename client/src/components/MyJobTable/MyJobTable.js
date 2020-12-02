@@ -99,14 +99,7 @@ const columns = [
   {
     title: 'REPORTS',
     field: 'count_report',
-    headerStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 50,
-      maxWidth: 50,
-    },
+    headerStyle: { textAlign: 'center' },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
