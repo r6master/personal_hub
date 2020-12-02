@@ -1,10 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import { Divider, Icon, Menu } from 'antd';
+import { Divider, Icon, Menu, Typography } from 'antd';
 import { selectModule, openMenu, toggleDimmer } from '../../actions';
 import NotificationList from './NotificationList';
 import styles from './Sidebar.module.css';
+
+const { Text } = Typography;
 
 class OpenedMenu extends Component {
   constructor(props) {
@@ -140,7 +142,7 @@ class OpenedMenu extends Component {
             type='close'
             onClick={this.handleMenuClose}
           />
-          {this.props.opened_menu}
+          <Text strong>{this.props.opened_menu}</Text>
         </div>
         <Divider />
         {this[`render${this.props.opened_menu}Menu`]()}

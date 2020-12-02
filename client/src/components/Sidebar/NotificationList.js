@@ -96,7 +96,11 @@ class NotificationList extends Component {
           title={
             <React.Fragment>
               <Text strong>{title}</Text>
-              <Text>{description}</Text>
+              <Tooltip title={description} placement='right'>
+                <Typography className={styles.NotificationDescription}>
+                  {description}
+                </Typography>
+              </Tooltip>
             </React.Fragment>
           }
           description={renderTime()}
@@ -108,13 +112,17 @@ class NotificationList extends Component {
   renderNotificationBtnContainer() {
     return (
       <div className={styles.NotificatationsInfoContainer}>
-        <Typography>Unread: {this.props.notifications.unreadCount}</Typography>
-        <Button size='small' onClick={this.handleClearAll}>
-          Clear all
-        </Button>
-        <Button size='small' onClick={this.handleReadAll}>
-          Read all
-        </Button>
+        <Typography>
+          <Text strong>Unread:</Text> {this.props.notifications.unreadCount}
+        </Typography>
+        <div className={styles.NotificationBtnsContainer}>
+          <Button size='small' onClick={this.handleClearAll}>
+            Clear all
+          </Button>
+          <Button size='small' onClick={this.handleReadAll}>
+            Read all
+          </Button>
+        </div>
       </div>
     );
   }

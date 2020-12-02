@@ -131,3 +131,15 @@
 .ActiveMenuIcon {
   color: #1890ff !important;
 }
+
+.NotificationDescription {
+  font-weight: 300;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  width: 160px;
+}
+
+.NotificationBtnsContainer {
+  margin-top: 1em;
+}
