@@ -59,8 +59,8 @@ const columns = [
     title: 'LAST ASSIGNED',
     field: 'last_assign',
     render: ({ first_name, last_name, last_assign, profile_url }) => {
-      const { fullDate } = getLocalTime(last_assign);
-      if ((first_name, last_name)) {
+      if (last_assign) {
+        const { fullDate } = getLocalTime(last_assign);
         if (profile_url) {
           return (
             <div className={styles.LastAssignedContainer}>
@@ -87,6 +87,8 @@ const columns = [
             </div>
           );
         }
+      } else {
+        return <span>Checklist not yet assigned</span>;
       }
     },
     cellStyle: {
@@ -169,8 +171,6 @@ class AssignableGuideTable extends Component {
         limit: query.pageSize,
       });
     }
-    // this.props.resetAssignableGuideData(); <-- revert back if needed later
-    this.setState({ selectedRow: null });
     return {
       data: request.payload.results,
       page: parseInt(request.payload.page),

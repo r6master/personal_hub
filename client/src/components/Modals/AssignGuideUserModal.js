@@ -70,7 +70,7 @@ class AssignGuideUserModal extends Component {
       }
       this.props.assignGuideToUser(request.data);
       notification.success({
-        message: 'Guide has been successfully assigned to the user',
+        message: 'Guide has been successfully assigned',
       });
       this.props.resetIsGuideAssigned();
       const newUserRef = firebaseStore
