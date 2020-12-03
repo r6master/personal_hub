@@ -76,8 +76,12 @@ const COLUMNS = [
     title: 'SIZE',
     field: 'size',
     render: ({ size }) => {
+      const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
+      const sizeInKb = (parseInt(size) / 1024).toFixed(2);
       if (size) {
-        return <span>{(parseInt(size) / (1024 * 1024)).toFixed(2)} mb</span>;
+        return (
+          <span>{sizeInKb > 1024 ? `${sizeInMb} MB` : `${sizeInKb} KB`}</span>
+        );
       } else {
         return <span>N/A</span>;
       }
