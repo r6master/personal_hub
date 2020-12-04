@@ -185,11 +185,13 @@ class ResourceDetailCard extends Component {
     };
     const renderFileSize = () => {
       const { size } = data;
+      const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
+      const sizeInKb = (parseInt(size) / 1024).toFixed(2);
       if (size) {
         return (
           <Typography>
             <Text strong>Size: </Text>
-            {(parseInt(size) / (1024 * 1024)).toFixed(2)} mb
+            <span>{sizeInKb > 1024 ? `${sizeInMb} MB` : `${sizeInKb} KB`}</span>
           </Typography>
         );
       } else {
