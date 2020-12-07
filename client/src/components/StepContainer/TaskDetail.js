@@ -159,7 +159,7 @@ class TaskDetail extends Component {
         actionIndex={index}
         actionSequence={sequence}
         isReport={this.props.isReport}
-        key={sequence}
+        key={index}
         multiple={false}
         result={result}
         stepSequence={this.props.stepSequence}
@@ -172,13 +172,13 @@ class TaskDetail extends Component {
 
   renderRadioActionItem() {
     return this.props.actions.map(({ result, sequence, title }, index) => (
-      <div className={styles.RadioContainer} key={sequence}>
+      <div className={styles.RadioContainer} key={index}>
         <Radio disabled checked={result === 'true'} value={result || ''} />
         <ActionItem
           actionIndex={index}
           actionSequence={sequence}
           isReport={this.props.isReport}
-          key={sequence}
+          key={index}
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
@@ -191,7 +191,7 @@ class TaskDetail extends Component {
 
   renderCheckActionItem() {
     return this.props.actions.map(({ result, sequence, title }, index) => (
-      <div className={styles.CheckContainer} key={sequence}>
+      <div className={styles.CheckContainer} key={index}>
         <Checkbox
           disabled
           checked={result === 'true'}
@@ -202,7 +202,7 @@ class TaskDetail extends Component {
           actionIndex={index}
           actionSequence={sequence}
           isReport={this.props.isReport}
-          key={sequence}
+          key={index}
           multiple={true}
           stepSequence={this.props.stepSequence}
           taskSequence={this.props.taskSequence}
