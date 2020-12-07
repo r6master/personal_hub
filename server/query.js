@@ -1540,7 +1540,7 @@ const query = {
   download_ai_template: guide_id =>
     pool.query(
       `
-    SELECT TK.title, TK.type, TK.is_analytics, AC.title AS action_header, null AS learn_value
+    SELECT TK.title, TK.type, TK.is_analytics, AC.title AS action_header, ST.sequence AS step_sequence, TK.sequence AS task_sequence, AC.sequence AS action_sequence, null AS learn_value
     FROM task_action AS AC
     JOIN task AS TK
     ON AC.task_id = TK.id

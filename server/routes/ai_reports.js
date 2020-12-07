@@ -23,12 +23,20 @@ module.exports = app => {
       }
 
       const replacer = (_key, value) => (value === null ? '' : value);
-      const header = Object.keys(data.rows[0]);
-      let csv = data.rows.map(row =>
-        header
-          .map(fieldName => JSON.stringify(row[fieldName], replacer))
-          .join(',')
-      );
+      const header = [
+        'validation',
+        ...data.rows.map(
+          ({ step_sequence, task_sequence, action_sequence, action_header }) =>
+            `Step ${step_sequence} Task ${task_sequence} Action ${action_sequence} ${action_header}`
+        ),
+      ];
+      let csv = Array(2)
+        .fill('')
+        .map(row =>
+          header
+            .map(fieldName => JSON.stringify(row[fieldName], replacer))
+            .join(',')
+        );
       csv.unshift(header.join(','));
       csv = csv.join('\r\n');
       return res.status(200).send(csv);

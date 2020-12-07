@@ -177,6 +177,7 @@ class AnalyticsLearn extends Component {
       guide_id: this.state.selectedGuideData.id,
       data: this.state.csvData,
     };
+    console.log(formData);
     const request = await axios.post(
       '/api/learn',
       formData,
@@ -235,9 +236,14 @@ class AnalyticsLearn extends Component {
           message: 'CSV file could not be parsed',
           description: 'There was an error while parsing the CSV file',
         }),
-      complete: result => {
-        const data = result.data.map(({ learn_value }) => learn_value);
-        this.setState({ csvData: data });
+      complete: ({ data }) => {
+        const csvData = {
+          label: data.map(({ validation }) => validation),
+          value: data.map(({ validation, ...rest }) =>
+            Object.values(rest).map(value => parseInt(value))
+          ),
+        };
+        this.setState({ csvData });
       },
     });
     this.setState({ isParsingCSV: false, csvFileName: file[0].name });
