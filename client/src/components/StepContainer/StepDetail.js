@@ -358,7 +358,8 @@ class StepDetail extends Component {
             onClick={this.handleDetailClick}
           >
             <Form.Item label='Title' required>
-              <Input
+              <TextArea
+                autoSize
                 disabled={
                   this.props.guide_mode === 'VIEW' && !this.props.is_modifying
                 }

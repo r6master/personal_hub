@@ -512,7 +512,8 @@ class TaskDetail extends Component {
         >
           <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
-            <Input
+            <TextArea
+              autoSize
               disabled={
                 this.props.guide_mode === 'VIEW' && !this.props.is_modifying
               }

@@ -108,7 +108,8 @@ class Summary extends Component {
         }
       >
         <Form.Item label='Title' required>
-          <Input
+          <TextArea
+            autoSize
             className={styles.Input}
             disabled={
               this.props.guide_mode === 'VIEW' && !this.props.is_modifying
