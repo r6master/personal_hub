@@ -1,8 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
-import MaterialTable from 'material-table';
-import { Avatar, Empty, Select, Tooltip } from 'antd';
+import MaterialTable, {
+  MTableBody,
+  MTableBodyRow,
+  MTableToolbar,
+} from 'material-table';
+import { Avatar, Button, Card, Col, Empty, Select, Tooltip } from 'antd';
 import Loader from '../Loader';
 import {
   fetchGuideData,
@@ -12,11 +16,6 @@ import {
 } from '../../actions';
 import styles from './GuideTable.module.css';
 
-const { Option } = Select;
-const tableStyle = {
-  marginBottom: '1em',
-  boxShadow: 'none',
-};
 const columnStyle = {
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -78,27 +77,37 @@ const columns = [
     searchable: false,
   },
 ];
-const components = {
-  OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
+const tableStyles = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em', boxShadow: 'none' },
+  hiddenHeader: { display: 'none ' },
 };
+
+const { Option } = Select;
 
 class GuideTable extends Component {
   constructor(props) {
     super(props);
-    this.state = { selectedRow: null, selectedGuideType: null };
+    this.state = {
+      selectedRow: null,
+      selectedGuideType: null,
+      viewMode: 'unordered-list',
+    };
     this.onRowSelect = this.onRowSelect.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleDoubleClick = this.handleDoubleClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
     this.handleSelect = this.handleSelect.bind(this);
+    this.handleViewModeClick = this.handleViewModeClick.bind(this);
     this.tableRef = React.createRef();
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.length !== this.props.length) {
+    if (prevProps.guides.length !== this.props.guides.length) {
       this.onRowSelect(null);
     }
-    if (!prevProps.is_deleted && this.props.is_deleted) {
+    if (!prevProps.guides.is_deleted && this.props.guides.is_deleted) {
       this.tableRef.current.onQueryChange();
     }
   }
@@ -111,16 +120,15 @@ class GuideTable extends Component {
     this.setState({ selectedRow: index });
   }
 
-  handleRowClick(e, data) {
+  handleRowClick(_e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
-      if (this.props.canDblClick) {
-        e.target.ondblclick = () => {
-          this.props.history.push(`/guide/view/${data.id}`);
-        };
-      }
       this.onRowSelect(data.tableData.id);
       this.props.onRowClick(data);
     }
+  }
+
+  handleDoubleClick(id) {
+    return this.props.history.push(`/guide/view/${id}`);
   }
 
   handleRowStyle(rowData) {
@@ -159,11 +167,28 @@ class GuideTable extends Component {
     this.tableRef.current.onQueryChange();
   }
 
+  handleViewModeClick() {
+    this.setState(prevState => {
+      if (prevState.viewMode === 'unordered-list') {
+        return {
+          viewMode: 'table',
+        };
+      } else {
+        return {
+          viewMode: 'unordered-list',
+        };
+      }
+    });
+  }
+
   getTableOptions() {
     return {
       debounceInterval: 500,
       draggable: false,
-      headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+      headerStyle:
+        this.state.viewMode === 'unordered-list'
+          ? tableStyles.header
+          : tableStyles.hiddenHeader,
       maxBodyHeight: '70vh',
       minBodyHeight: '70vh',
       pageSize: 10,
@@ -177,28 +202,95 @@ class GuideTable extends Component {
     };
   }
 
+  getTableComponents() {
+    return {
+      OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
+      Row: props => (
+        <MTableBodyRow
+          {...props}
+          onDoubleClick={() => this.handleDoubleClick(props.data.id)}
+        />
+      ),
+      Body: props => {
+        if (this.state.viewMode === 'unordered-list') {
+          return <MTableBody {...props} />;
+        } else {
+          if (this.props.guides.data.length === 0) {
+            return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+          }
+
+          return this.props.guides.data.map(data => {
+            const { id, title, type } = data;
+            return (
+              <Col span={6} key={id} className={styles.Column}>
+                <Card
+                  hoverable
+                  className={
+                    this.state.selectedRow === data.tableData?.id
+                      ? styles.SelectedCard
+                      : ''
+                  }
+                  onClick={e => this.handleRowClick(e, data)}
+                  onDoubleClick={() => this.handleDoubleClick(id)}
+                  cover={
+                    <img
+                      alt='thumbnail'
+                      src='/icon/model.png'
+                      className={styles.IconImage}
+                    />
+                  }
+                >
+                  <Card.Meta title={title} description={type} />
+                </Card>
+              </Col>
+            );
+          });
+        }
+      },
+      Toolbar: props => (
+        <div className={styles.Toolbar}>
+          <MTableToolbar {...props} />
+          <div>
+            <Select
+              showArrow
+              className={styles.SelectInput}
+              defaultValue='ALL'
+              value={this.state.selectedGuideType}
+              onSelect={this.handleSelect}
+            >
+              <Option value={null}>ALL</Option>
+              <Option value='AR'>AR</Option>
+              <Option value='PROCEDURE'>PROCEDURE</Option>
+              <Option value='CHECKLIST'>CHECKLIST</Option>
+            </Select>
+            <Button
+              className={styles.ViewModeBtn}
+              shape='circle'
+              size='large'
+              icon={
+                this.state.viewMode === 'unordered-list'
+                  ? 'table'
+                  : 'unordered-list'
+              }
+              onClick={this.handleViewModeClick}
+            />
+          </div>
+        </div>
+      ),
+    };
+  }
+
   render() {
     return (
       <React.Fragment>
-        <Select
-          showArrow
-          className={styles.SelectInput}
-          defaultValue='ALL'
-          onSelect={this.handleSelect}
-        >
-          <Option value={null}>ALL</Option>
-          <Option value='AR'>AR</Option>
-          <Option value='PROCEDURE'>PROCEDURE</Option>
-          <Option value='CHECKLIST'>CHECKLIST</Option>
-        </Select>
         <MaterialTable
           columns={columns}
-          components={components}
+          components={this.getTableComponents()}
           data={this.handleTableDataFetch}
-          isLoading={this.props.is_fetching}
+          isLoading={this.props.guides.is_fetching}
           localization={{
             body: {
-              emptyDataSourceMessage: !this.props.is_fetching &&
+              emptyDataSourceMessage: !this.props.guides.is_fetching &&
                 this.props.length === 0 && (
                   <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
                 ),
@@ -206,7 +298,7 @@ class GuideTable extends Component {
           }}
           options={this.getTableOptions()}
           onRowClick={this.handleRowClick}
-          style={tableStyle}
+          style={tableStyles.table}
           tableRef={this.tableRef}
         />
       </React.Fragment>
@@ -216,9 +308,7 @@ class GuideTable extends Component {
 
 function mapStateToProps({ guides }) {
   return {
-    is_deleted: guides.is_deleted,
-    is_fetching: guides.is_fetching,
-    length: guides.data.length,
+    guides,
   };
 }
 

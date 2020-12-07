@@ -14,7 +14,6 @@ import {
 } from '../../actions';
 import styles from './ResourceTable.module.css';
 
-const { TabPane } = Tabs;
 const tableStyles = {
   header: { backgroundColor: '#1890ff', color: '#ffffff' },
   table: { marginBottom: '1em', boxShadow: 'none' },
@@ -93,6 +92,8 @@ const COLUMNS = [
     searchable: false,
   },
 ];
+
+const { TabPane } = Tabs;
 
 class ResourceTable extends Component {
   constructor(props) {
@@ -344,72 +345,68 @@ class ResourceTable extends Component {
         if (this.props.viewMode === 'unordered-list') {
           return <MTableBody {...props} />;
         } else {
-          return this.renderCard();
+          if (this.props.resources.data.length === 0) {
+            return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+          }
+
+          return this.props.resources.data.map(data => {
+            const { id, title, thumbnail_url, type, url } = data;
+            const getImageSrc = () => {
+              if (type === 'image') {
+                return {
+                  src: `/${url}`,
+                  type: 'image',
+                };
+              }
+              if (thumbnail_url) {
+                return {
+                  src: `/${thumbnail_url}`,
+                  type: 'image',
+                };
+              }
+              return {
+                src: `/icon/${type}.png`,
+                type: 'icon',
+              };
+            };
+
+            return (
+              <Col span={6} key={id} className={styles.Column}>
+                <Card
+                  hoverable
+                  className={
+                    this.state.selectedRow === data.tableData?.id
+                      ? styles.SelectedCard
+                      : ''
+                  }
+                  onClick={() => {
+                    this.props.onRowClick(data);
+                    this.handleRowSelect(data.tableData.id);
+                  }}
+                  cover={
+                    <img
+                      alt='thumbnail'
+                      onError={this.handleImageError}
+                      src={getImageSrc().src}
+                      className={
+                        getImageSrc().type === 'image'
+                          ? styles.Image
+                          : styles.IconImage
+                      }
+                    />
+                  }
+                >
+                  <Card.Meta title={title} description={type} />
+                </Card>
+              </Col>
+            );
+          });
         }
       },
     };
   }
 
   resourceFormRef = formRef => (this.formRef = formRef);
-
-  renderCard() {
-    if (this.props.resources.data.length === 0) {
-      return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
-    }
-
-    return this.props.resources.data.map(data => {
-      const { id, title, thumbnail_url, type, url } = data;
-      const getImageSrc = () => {
-        if (type === 'image') {
-          return {
-            src: `/${url}`,
-            type: 'image',
-          };
-        }
-        if (thumbnail_url) {
-          return {
-            src: `/${thumbnail_url}`,
-            type: 'image',
-          };
-        }
-        return {
-          src: `/icon/${type}.png`,
-          type: 'icon',
-        };
-      };
-
-      return (
-        <Col span={6} key={id} className={styles.Column}>
-          <Card
-            hoverable
-            className={
-              this.state.selectedRow === data.tableData?.id
-                ? styles.SelectedCard
-                : ''
-            }
-            onClick={() => {
-              this.props.onRowClick(data);
-              this.handleRowSelect(data.tableData.id);
-            }}
-            cover={
-              <img
-                alt='thumbnail'
-                onError={this.handleImageError}
-                src={getImageSrc().src}
-                className={
-                  getImageSrc().type === 'image'
-                    ? styles.Image
-                    : styles.IconImage
-                }
-              />
-            }
-          >
-            <Card.Meta title={title} description={type} />
-          </Card>
-        </Col>
-      );
-    });
-  }
 
   render() {
     return (

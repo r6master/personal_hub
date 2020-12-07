@@ -45,7 +45,7 @@ class GuideList extends Component {
       <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
           <div className={styles.TableContainer}>
-            <GuideTable canDblClick onRowClick={this.handleRowClick} />
+            <GuideTable onRowClick={this.handleRowClick} />
           </div>
         </Col>
         <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
