@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Col, Result, Row, Tooltip } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Button, Col, Result, Row } from 'antd';
 import ResourceTable from '../ResourceTable';
 import ResourceDetailCard from '../ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
@@ -88,9 +89,8 @@ class ResourceList extends Component {
       <React.Fragment>
         <Tooltip
           title={
-            this.state.viewMode === 'unordered-list' ? 'Card view' : 'List view'
+            this.state.viewMode === 'unordered-list' ? 'Card View' : 'List View'
           }
-          placement='left'
         >
           <Button
             className={styles.ViewModeBtn}

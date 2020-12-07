@@ -6,7 +6,8 @@ import MaterialTable, {
   MTableBodyRow,
   MTableToolbar,
 } from 'material-table';
-import { Avatar, Button, Card, Col, Empty, Select, Tooltip } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Avatar, Button, Card, Col, Empty, Select } from 'antd';
 import Loader from '../Loader';
 import {
   fetchGuideData,
@@ -266,8 +267,8 @@ class GuideTable extends Component {
             <Tooltip
               title={
                 this.state.viewMode === 'unordered-list'
-                  ? 'Card view'
-                  : 'List view'
+                  ? 'Card View'
+                  : 'List View'
               }
             >
               <Button
