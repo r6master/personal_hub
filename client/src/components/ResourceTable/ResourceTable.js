@@ -1,13 +1,16 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import MaterialTable, { MTableBody } from 'material-table';
-import { Card, Empty, Tabs, notification, Col, Avatar, Tooltip } from 'antd';
+import { IconButton, Tooltip } from '@material-ui/core';
+import AddIcon from '@material-ui/icons/Add';
+import MaterialTable, { MTableBody, MTableToolbar } from 'material-table';
+import { Button, Card, Empty, Tabs, notification, Col, Avatar } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import AddResourceModal from '../Modals/AddResourceModal';
 import {
+  fetchResourceData,
   fetchResourceList,
   resetResourceData,
   resetResourceList,
@@ -100,11 +103,13 @@ class ResourceTable extends Component {
     super(props);
     this.state = {
       attach: [],
+      isAddResourceModalVisible: false,
       isSubmitting: false,
       pageSize: 10,
       selectedRow: null,
       selectedResourceType: 'model',
       thumbnailFile: null,
+      viewMode: 'unordered-list',
     };
     this.handleAttachChange = this.handleAttachChange.bind(this);
     this.handleAttachReset = this.handleAttachReset.bind(this);
@@ -113,9 +118,12 @@ class ResourceTable extends Component {
     this.handleTabChange = this.handleTabChange.bind(this);
     this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
     this.handleThumbnailReset = this.handleThumbnailReset.bind(this);
+    this.handleResourceModalOpen = this.handleResourceModalOpen.bind(this);
+    this.handleResourceModalClose = this.handleResourceModalClose.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleImageError = this.handleImageError.bind(this);
+    this.handleViewModeClick = this.handleViewModeClick.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
     this.handlePageChange = this.handlePageChange.bind(this);
     this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
@@ -135,6 +143,7 @@ class ResourceTable extends Component {
   }
 
   componentWillUnmount() {
+    this.props.resetResourceData();
     this.props.resetResourceList();
   }
 
@@ -151,6 +160,14 @@ class ResourceTable extends Component {
 
   handleRowSelect(index) {
     this.setState({ selectedRow: index });
+  }
+
+  handleResourceModalOpen() {
+    this.setState({ isAddResourceModalVisible: true });
+  }
+
+  handleResourceModalClose() {
+    this.setState({ isAddResourceModalVisible: false });
   }
 
   handleTabChange(type) {
@@ -176,6 +193,20 @@ class ResourceTable extends Component {
 
   handleThumbnailReset() {
     this.setState({ thumbnailFile: null });
+  }
+
+  handleViewModeClick() {
+    this.setState(prevState => {
+      if (prevState.viewMode === 'unordered-list') {
+        return {
+          viewMode: 'table',
+        };
+      } else {
+        return {
+          viewMode: 'unordered-list',
+        };
+      }
+    });
   }
 
   handleFormSubmit() {
@@ -244,11 +275,11 @@ class ResourceTable extends Component {
           this.tableRef.current.onQueryChange();
           this.props.resetResourceData();
           this.handleRowSelect(null);
-          this.props.onResourceModalClose();
+          this.handleResourceModalClose();
           notification.success({ message: 'Resource has been added' });
         } catch (err) {
           notification.error({ message: 'Resource could not be added' });
-          this.props.onResourceModalClose();
+          this.handleResourceModalClose();
         }
 
         this.setState({ attach: [], isSubmitting: false });
@@ -272,7 +303,7 @@ class ResourceTable extends Component {
   handleRowClick(_e, data) {
     if (this.state.selectedRow !== data.tableData.id) {
       this.handleRowSelect(data.tableData.id);
-      this.props.onRowClick(data);
+      this.props.fetchResourceData(data.id);
     }
   }
 
@@ -309,7 +340,7 @@ class ResourceTable extends Component {
       debounceInterval: 500,
       draggable: false,
       headerStyle:
-        this.props.viewMode === 'unordered-list'
+        this.state.viewMode === 'unordered-list'
           ? tableStyles.header
           : tableStyles.hiddenHeader,
       maxBodyHeight: this.props.height ? this.props.height : '60vh',
@@ -342,7 +373,7 @@ class ResourceTable extends Component {
     return {
       OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
       Body: props => {
-        if (this.props.viewMode === 'unordered-list') {
+        if (this.state.viewMode === 'unordered-list') {
           return <MTableBody {...props} />;
         } else {
           if (this.props.resources.data.length === 0) {
@@ -379,8 +410,8 @@ class ResourceTable extends Component {
                       ? styles.SelectedCard
                       : ''
                   }
-                  onClick={() => {
-                    this.props.onRowClick(data);
+                  onClick={e => {
+                    this.handleRowClick(e, data);
                     this.handleRowSelect(data.tableData.id);
                   }}
                   cover={
@@ -403,6 +434,42 @@ class ResourceTable extends Component {
           });
         }
       },
+      Toolbar: props => (
+        <div className={styles.Toolbar}>
+          <MTableToolbar {...props} />
+          <div>
+            {(this.props.current_user.data.is_system_admin ||
+              this.props.current_user.data.permissions.includes(
+                '4adb9c1b-ae45-4d1b-b172-6d2d75ffbaf5'
+              )) && (
+              <Tooltip title='Add Resource'>
+                <IconButton onClick={this.handleResourceModalOpen}>
+                  <AddIcon className={styles.AddIcon} />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Tooltip
+              title={
+                this.state.viewMode === 'unordered-list'
+                  ? 'Card View'
+                  : 'List View'
+              }
+            >
+              <Button
+                className={styles.ViewModeBtn}
+                shape='circle'
+                size='large'
+                icon={
+                  this.state.viewMode === 'unordered-list'
+                    ? 'table'
+                    : 'unordered-list'
+                }
+                onClick={this.handleViewModeClick}
+              />
+            </Tooltip>
+          </div>
+        </div>
+      ),
     };
   }
 
@@ -423,7 +490,6 @@ class ResourceTable extends Component {
         </Tabs>
         <div className={styles.Container}>
           <MaterialTable
-            actions={this.props.actions}
             columns={COLUMNS}
             components={this.getTableComponents()}
             data={this.handleTableDataFetch}
@@ -436,16 +502,16 @@ class ResourceTable extends Component {
             tableRef={this.tableRef}
           />
         </div>
-        {this.props.isVisible && (
+        {this.state.isAddResourceModalVisible && (
           <AddResourceModal
             attach={this.state.attach}
             isSubmitting={this.state.isSubmitting}
-            isVisible={this.props.isVisible}
+            isVisible={this.state.isAddResourceModalVisible}
             onAttachChange={this.handleAttachChange}
             onAttachReset={this.handleAttachReset}
             onFormSubmit={this.handleFormSubmit}
-            onResourceModalOpen={this.props.onResourceModalOpen}
-            onResourceModalClose={this.props.onResourceModalClose}
+            onResourceModalOpen={this.handleResourceModalOpen}
+            onResourceModalClose={this.handleResourceModalClose}
             onThumbnailChange={this.handleThumbnailChange}
             onThumbnailReset={this.handleThumbnailReset}
             resourceType={this.state.selectedResourceType}
@@ -466,6 +532,7 @@ const mapStateToProps = ({ current_user, resources, resource_group }) => {
 };
 
 export default connect(mapStateToProps, {
+  fetchResourceData,
   fetchResourceList,
   resetResourceData,
   resetResourceList,

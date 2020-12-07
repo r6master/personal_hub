@@ -32,3 +32,18 @@
   margin-left: 1em;
   font-size: 0.7em !important;
 }
+
+.Toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ViewModeBtn {
+  margin-right: 0.5rem;
+}
+
+.AddIcon {
+  color: #1890ff;
+}
