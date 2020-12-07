@@ -263,17 +263,25 @@ class GuideTable extends Component {
               <Option value='PROCEDURE'>PROCEDURE</Option>
               <Option value='CHECKLIST'>CHECKLIST</Option>
             </Select>
-            <Button
-              className={styles.ViewModeBtn}
-              shape='circle'
-              size='large'
-              icon={
+            <Tooltip
+              title={
                 this.state.viewMode === 'unordered-list'
-                  ? 'table'
-                  : 'unordered-list'
+                  ? 'Card view'
+                  : 'List view'
               }
-              onClick={this.handleViewModeClick}
-            />
+            >
+              <Button
+                className={styles.ViewModeBtn}
+                shape='circle'
+                size='large'
+                icon={
+                  this.state.viewMode === 'unordered-list'
+                    ? 'table'
+                    : 'unordered-list'
+                }
+                onClick={this.handleViewModeClick}
+              />
+            </Tooltip>
           </div>
         </div>
       ),

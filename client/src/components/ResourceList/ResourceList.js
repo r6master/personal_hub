@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Col, Result, Row } from 'antd';
+import { Button, Col, Result, Row, Tooltip } from 'antd';
 import ResourceTable from '../ResourceTable';
 import ResourceDetailCard from '../ResourceDetailCard';
 import { fetchResourceData, resetResourceData } from '../../actions';
@@ -86,17 +86,24 @@ class ResourceList extends Component {
 
     return (
       <React.Fragment>
-        <Button
-          className={styles.ViewModeBtn}
-          shape='circle'
-          size='large'
-          icon={
-            this.state.viewMode === 'unordered-list'
-              ? 'table'
-              : 'unordered-list'
+        <Tooltip
+          title={
+            this.state.viewMode === 'unordered-list' ? 'Card view' : 'List view'
           }
-          onClick={this.handleViewModeClick}
-        />
+          placement='left'
+        >
+          <Button
+            className={styles.ViewModeBtn}
+            shape='circle'
+            size='large'
+            icon={
+              this.state.viewMode === 'unordered-list'
+                ? 'table'
+                : 'unordered-list'
+            }
+            onClick={this.handleViewModeClick}
+          />
+        </Tooltip>
         <Row className={styles.Row} gutter={14}>
           <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
             <ResourceTable
