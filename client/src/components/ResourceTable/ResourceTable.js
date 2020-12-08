@@ -55,11 +55,11 @@ const COLUMNS = [
     title: 'CREATOR',
     render: ({ first_name, last_name, profile_url }) =>
       profile_url ? (
-        <Tooltip title={`${first_name} ${last_name}`} placement='right'>
+        <Tooltip title={`${first_name} ${last_name}`}>
           <Avatar className={styles.Avatar} src={`/${profile_url}`} size={24} />
         </Tooltip>
       ) : (
-        <Tooltip title={`${first_name} ${last_name}`} placement='right'>
+        <Tooltip title={`${first_name} ${last_name}`}>
           <Avatar className={styles.Avatar} size={24}>
             {first_name[0].toUpperCase()}
             {last_name[0].toUpperCase()}

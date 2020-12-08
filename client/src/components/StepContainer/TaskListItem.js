@@ -97,7 +97,7 @@ class TaskListItem extends Component {
         <Text className={styles.TaskTitle}>
           {this.props.stepSequence}-{this.props.taskSequence}.{' '}
           {this.props.isMandatory && (
-            <Tooltip title='This task is mandatory' placement='right'>
+            <Tooltip title='This task is mandatory'>
               <img alt='flag' src='/icon/flag.png' width={12} />
             </Tooltip>
           )}{' '}
