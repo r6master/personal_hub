@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Tooltip, Typography } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Button, Typography } from 'antd';
 import {
   addTask,
   deleteTask,

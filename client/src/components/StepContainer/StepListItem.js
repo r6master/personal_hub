@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Button, Tooltip, Typography } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Button, Typography } from 'antd';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { MdDragHandle } from 'react-icons/md';
 import {
@@ -67,6 +68,7 @@ class StepListItem extends Component {
       },
       {
         description: 'Add Task',
+        disabled: false,
         url: '/icon/cluster.png',
         onClick: async () => {
           await this.props.addTask(
@@ -84,10 +86,11 @@ class StepListItem extends Component {
     ];
     return (
       <div className={styles.ToolbarContainer}>
-        {tools.map(({ description, url, onClick }, index) => (
+        {tools.map(({ description, disabled, url, onClick }, index) => (
           <Tooltip key={index} title={description}>
             <Button
               className={styles.ToolbarBtn}
+              disabled={disabled}
               shape='circle'
               size='small'
               onClick={onClick}

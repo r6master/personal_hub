@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Button, Icon, List, Tooltip, Typography } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Avatar, Button, Icon, List, Typography } from 'antd';
 import { firebaseStore } from '../../utils/firebase';
 import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './Sidebar.module.css';
@@ -72,7 +73,7 @@ class NotificationList extends Component {
       const { daysAgo, fullDate } = getLocalTime(create_time);
       if (daysAgo) {
         return (
-          <Tooltip title={fullDate} placement='right'>
+          <Tooltip title={fullDate}>
             <span>{daysAgo}</span>
           </Tooltip>
         );
@@ -112,7 +113,7 @@ class NotificationList extends Component {
           title={
             <React.Fragment>
               <Text strong>{title}</Text>
-              <Tooltip title={description} placement='right'>
+              <Tooltip title={description}>
                 <Typography className={styles.NotificationDescription}>
                   {description}
                 </Typography>

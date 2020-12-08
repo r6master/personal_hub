@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Avatar, Col, Result, Row, Tooltip } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Avatar, Col, Result, Row } from 'antd';
 import {
   fetchAbnormalReport,
   fetchAbnormalReports,

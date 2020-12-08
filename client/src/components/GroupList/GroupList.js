@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import { Tooltip } from '@material-ui/core';
 import axios from 'axios';
 import {
   Button,
@@ -7,7 +8,6 @@ import {
   List,
   Icon,
   Input,
-  Tooltip,
   Form,
   Select,
   Typography,
@@ -380,10 +380,11 @@ class GroupList extends Component {
               {this.props.group_level[`level_${index + 1}_data`].length} item(s)
             </Text>
             <Tooltip
-              visible={
+              title={
                 this.state.tooltipVisible && this.state.tooltipIndex === index
+                  ? 'Please select a parent first'
+                  : ''
               }
-              title='Please select a parent first'
             >
               <Button
                 className={styles.AddItemBtn}

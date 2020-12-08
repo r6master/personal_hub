@@ -2,7 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
-import { Avatar, Empty, Tooltip } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Avatar, Empty } from 'antd';
 import Loader from '../Loader';
 import styles from './AssignableGuideTable.module.css';
 import {
@@ -65,7 +66,7 @@ const columns = [
           return (
             <div className={styles.LastAssignedContainer}>
               <span>{fullDate}</span>
-              <Tooltip title={`${first_name} ${last_name}`} placement='right'>
+              <Tooltip title={`${first_name} ${last_name}`}>
                 <Avatar
                   className={styles.Avatar}
                   src={`/${profile_url}`}
@@ -78,7 +79,7 @@ const columns = [
           return (
             <div className={styles.LastAssignedContainer}>
               <span>{fullDate}</span>
-              <Tooltip title={`${first_name} ${last_name}`} placement='right'>
+              <Tooltip title={`${first_name} ${last_name}`}>
                 <Avatar className={styles.Avatar} size={24}>
                   {first_name[0].toUpperCase()}
                   {last_name[0].toUpperCase()}

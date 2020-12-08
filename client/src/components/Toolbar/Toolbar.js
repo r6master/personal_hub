@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, Tooltip } from 'antd';
+import { Tooltip } from '@material-ui/core';
+import { Button } from 'antd';
 import styles from './Toolbar.module.css';
 
 const handleClick = e => e.stopPropagation();

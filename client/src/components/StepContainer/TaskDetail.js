@@ -1,17 +1,7 @@
 import React, { Component, createRef } from 'react';
 import { connect } from 'react-redux';
-import {
-  Button,
-  Card,
-  Checkbox,
-  Form,
-  Icon,
-  Input,
-  Radio,
-  Row,
-  Tooltip,
-} from 'antd';
-import TextField from '@material-ui/core/TextField';
+import { Button, Card, Checkbox, Form, Icon, Input, Radio, Row } from 'antd';
+import { TextField, Tooltip } from '@material-ui/core';
 import Attach from '../Attach';
 import AttachModal from '../Modals/AttachModal';
 import ActionItem from './ActionItem';
