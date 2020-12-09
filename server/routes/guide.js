@@ -2,6 +2,17 @@ const passport = require('passport');
 const { zip } = require('zip-a-folder');
 const fs = require('fs-extra');
 const query = require('../query');
+const mv = require('mv');
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, './resource');
+  },
+  filename: (_req, file, cb) => {
+    cb(null, file.originalname);
+  },
+});
+const upload = multer({ storage }).array('files');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_attach = require('../utils/create_attach');
 const create_file = require('../utils/create_file');
@@ -334,71 +345,89 @@ module.exports = app => {
 
   // API FOR ZINNOSTUDIO & ZINNOVIEW
   app.post('/api/publish_guide', AUTHENTICATE, async (req, res) => {
-    let thumbnail_url;
-    const {
-      guide_id,
-      type,
-      title,
-      description,
-      privacy_level,
-      creator_id,
-      company_id,
-      thumbnail,
-      group_id,
-    } = req.body;
-    try {
-      if (thumbnail) {
-        const { folder, uuid, file_name } = await create_file(thumbnail);
-        thumbnail_url = `${folder}/${uuid}/${file_name}`;
-      } else {
-        thumbnail_url = null;
+    upload(req, res, async err => {
+      if (err instanceof multer.MulterError) {
+        return res
+          .status(400)
+          .send('Multer error has occured while trying to upload');
+      } else if (err) {
+        return res
+          .status(400)
+          .send('Unknown error has occurred while trying to upload');
       }
+      let thumbnail_url;
+      const {
+        guide_id,
+        type,
+        title,
+        description,
+        privacy_level,
+        creator_id,
+        company_id,
+        thumbnail,
+        group_id,
+        resource,
+      } = req.body;
+      // console.log('FILES:', req.files);
+      const resource_json = JSON.parse(`"${req.body.resource}"`);
+      console.log(resource_json);
+      return res.status(200).send('ok');
+      // try {
+      //   if (JSON.parse(thumbnail)) {
+      //     const { folder, uuid, file_name } = await create_file(thumbnail);
+      //     thumbnail_url = `${folder}/${uuid}/${file_name}`;
+      //   } else {
+      //     thumbnail_url = null;
+      //   }
 
-      if (guide_id) {
-        // update guide
-        await query.modify_guide({
-          type,
-          title,
-          description,
-          privacy_level,
-          creator_id,
-          company_id,
-          time_created: new Date().toUTCString(),
-          thumbnail_url,
-          id: guide_id,
-        });
+      //   if (JSON.parse(guide_id)) {
+      //     // update guide
+      //     await query.modify_guide({
+      //       type,
+      //       title,
+      //       description,
+      //       privacy_level,
+      //       creator_id,
+      //       company_id,
+      //       time_created: new Date().toUTCString(),
+      //       thumbnail_url,
+      //       id: guide_id,
+      //     });
 
-        if (group_id) {
-          await query.delete_guide_group(guide_id);
-          group_id.forEach(
-            async group_id => await query.create_guide_group(guide_id, group_id)
-          );
-        }
-      } else {
-        // create new guide
-        const new_guide = await query.create_guide({
-          type,
-          title,
-          description,
-          privacy_level,
-          creator_id,
-          company_id,
-          time_created: new Date().toUTCString(),
-          thumbnail_url,
-        });
+      //     if (JSON.parse(group_id)) {
+      //       await query.delete_guide_group(guide_id);
+      //       group_id.forEach(
+      //         async group_id =>
+      //           await query.create_guide_group(guide_id, group_id)
+      //       );
+      //     }
+      //   } else {
+      //     // create new guide
+      //     const new_guide = await query.create_guide({
+      //       type,
+      //       title,
+      //       description,
+      //       privacy_level,
+      //       creator_id,
+      //       company_id,
+      //       time_created: new Date().toUTCString(),
+      //       thumbnail_url,
+      //     });
 
-        // create guide group if group_id array exists
-        if (group_id) {
-          const { id } = new_guide.rows[0];
-          group_id.forEach(
-            async group_id => await query.create_guide_group(id, group_id)
-          );
-        }
-      }
-      return res.status(200).send('success');
-    } catch (err) {
-      return res.status(200).send('fail');
-    }
+      //     // create guide group if group_id array exists
+      //     if (JSON.parse(group_id)) {
+      //       const { id } = new_guide.rows[0];
+      //       group_id.forEach(
+      //         async group_id => await query.create_guide_group(id, group_id)
+      //       );
+      //     }
+      //   }
+      //   return res.status(200).send('success');
+      // } catch (err) {
+      //   console.log(err);
+      //   return res.status(200).send('fail');
+      // }
+    });
   });
 
   app.get('/api/download_guide', AUTHENTICATE, async (req, res) => {

@@ -205,23 +205,77 @@ module.exports = app => {
         }
 
         const {
-          resource_type,
-          resource_id,
+          id,
+          type,
+          uuid,
           privacy_level,
           company_id,
           creator_id,
+          group_id,
           file_name,
           thumbnail_name,
-          group_id,
         } = req.body;
         const { destination, size, path, originalname } = req.file;
-        const new_dir = `${destination}/${resource_type}/${resource_id}`;
-        const new_path_to_zip_file = `${new_dir}/${originalname}`;
+        let new_dir;
+        let new_path_to_zip_file;
+
+        if (JSON.parse(id)) {
+          // update resource
+          await query.modify_resource({
+            title: file_name,
+            description: '',
+            time_updated: new Date().toUTCString(),
+            privacy_level,
+            id,
+          });
+
+          // delete & create new resource group
+          if (JSON.parse(group_id)) {
+            await query.delete_resource_group(id);
+            group_id.forEach(
+              async group_id => await query.create_resource_group(id, group_id)
+            );
+          }
+
+          new_dir = `${destination}/${type}/${id}`;
+          new_path_to_zip_file = `${new_dir}/${originalname}`;
+        } else {
+          // create new resource
+          const new_resource = await query.create_resource({
+            thumbnail_name,
+            type,
+            size,
+            uuid,
+            updator_id: creator_id,
+            time_updated: new Date().toUTCString(),
+            title: file_name,
+            description: null,
+            company_id: company_id,
+            privacy_level: privacy_level,
+            folder: type,
+            file_name: file_name,
+          });
+
+          // create resource group if group_id array exists
+          if (group_id) {
+            JSON.parse(group_id).forEach(
+              async group_id =>
+                await query.create_resource_group(
+                  new_resource.rows[0].id,
+                  group_id
+                )
+            );
+          }
+
+          new_dir = `${destination}/${type}/${new_resource.rows[0].id}`;
+          new_path_to_zip_file = `${new_dir}/${originalname}`;
+        }
 
         // move zip file into new_path_to_zip_file
         mv(path, new_path_to_zip_file, { mkdirp: true }, async err => {
           if (err) {
             await fs.unlinkSync(path);
+            console.log('MOVE FILE ERROR: ', err);
             return res.status(400).send(err);
           } else {
             // unzip zip file
@@ -232,33 +286,6 @@ module.exports = app => {
             await fs.unlinkSync(new_path_to_zip_file);
           }
         });
-
-        // save resource info to database
-        const new_resource = await query.create_resource({
-          updator_id: creator_id,
-          time_updated: new Date().toUTCString(),
-          type: resource_type,
-          title: file_name,
-          description: null,
-          company_id: company_id,
-          privacy_level: privacy_level,
-          folder: resource_type,
-          uuid: resource_id,
-          file_name: file_name,
-          thumbnail_name: thumbnail_name,
-          size,
-        });
-
-        // create resource group if group_id array exists
-        if (group_id) {
-          JSON.parse(group_id).forEach(
-            async group_id =>
-              await query.create_resource_group(
-                new_resource.rows[0].id,
-                group_id
-              )
-          );
-        }
       });
       return res
         .status(201)
