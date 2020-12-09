@@ -481,18 +481,17 @@ module.exports = app => {
                     if (err) {
                       await fs.unlinkSync(resource_file.path);
                       console.log('MOVE FILE ERROR: ', err);
-                      return res.status(400).send(err);
+                      return res.status(400).send({
+                        message: 'There was an error while moving the file',
+                        error: err,
+                      });
                     } else {
-                      try {
-                        // unzip zip file
-                        await fs
-                          .createReadStream(new_path_to_zip_file)
-                          .pipe(unzipper.Extract({ path: new_dir }));
-                        // delete original zip file
-                        await fs.unlinkSync(new_path_to_zip_file);
-                      } catch (err) {
-                        console.log('UNZIP ERROR: ', err);
-                      }
+                      // unzip zip file
+                      await fs
+                        .createReadStream(new_path_to_zip_file)
+                        .pipe(unzipper.Extract({ path: new_dir }));
+                      // delete original zip file
+                      await fs.unlinkSync(new_path_to_zip_file);
                     }
                   }
                 );
