@@ -1593,6 +1593,24 @@ const query = {
       'SELECT attached_resource_id FROM guide_attach WHERE guide_id = $1',
       [guide_id]
     ),
+  create_guide_history: ({
+    guide_id,
+    action,
+    title,
+    version,
+    comment,
+    updated_by,
+    time_updated,
+  }) =>
+    pool.query(
+      'INSERT INTO guide_history (guide_id, action, title, version, comment, updated_by, time_updated) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
+      [guide_id, action, title, version, comment, updated_by, time_updated]
+    ),
+  create_guide_attach_history: (guide_history_id, resource_id) =>
+    pool.query(
+      'INSERT INTO guide_attach_history (guide_history_id, resource_id) VALUES ($1, $2)',
+      [guide_history_id, resource_id]
+    ),
 };
 
 module.exports = query;

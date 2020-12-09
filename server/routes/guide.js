@@ -391,6 +391,17 @@ module.exports = app => {
             thumbnail_url,
           });
 
+          // create guide_history
+          const guide_history = await query.create_guide_history({
+            guide_id: new_guide.rows[0].id,
+            title,
+            action: '',
+            version: null,
+            comment: null,
+            updated_by: creator_id,
+            time_updated: new Date().toUTCString(),
+          });
+
           // create guide group if group_id array exists
           if (group_id.toLowerCase() !== 'null') {
             JSON.parse(group_id).forEach(
@@ -455,6 +466,12 @@ module.exports = app => {
                   file_name
                 );
 
+                // create guide_attach_history
+                await query.create_guide_attach_history(
+                  guide_history.rows[0].id,
+                  new_resource.rows[0].id
+                );
+
                 // move zip file into new_path_to_zip_file
                 mv(
                   resource_file.path,
@@ -466,12 +483,16 @@ module.exports = app => {
                       console.log('MOVE FILE ERROR: ', err);
                       return res.status(400).send(err);
                     } else {
-                      // unzip zip file
-                      await fs
-                        .createReadStream(new_path_to_zip_file)
-                        .pipe(unzipper.Extract({ path: new_dir }));
-                      // delete original zip file
-                      await fs.unlinkSync(new_path_to_zip_file);
+                      try {
+                        // unzip zip file
+                        await fs
+                          .createReadStream(new_path_to_zip_file)
+                          .pipe(unzipper.Extract({ path: new_dir }));
+                        // delete original zip file
+                        await fs.unlinkSync(new_path_to_zip_file);
+                      } catch (err) {
+                        console.log('UNZIP ERROR: ', err);
+                      }
                     }
                   }
                 );
