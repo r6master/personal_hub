@@ -517,15 +517,18 @@ module.exports = app => {
             id: guide_id,
           });
 
+          // delete old guide_group
           if (group_id.toLowerCase() === 'null') {
             await query.delete_guide_group(guide_id);
           } else {
+            // delete old guide_group & create new guide_group
             await query.delete_guide_group(guide_id);
             JSON.parse(group_id).forEach(
               async group_id =>
                 await query.create_guide_group(guide_id, group_id)
             );
           }
+          return res.status(200).send({ is_success: true });
         }
       } catch (err) {
         console.log('ERROR: ', err);
