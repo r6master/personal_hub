@@ -1,4 +1,5 @@
 const passport = require('passport');
+const unzipper = require('unzipper');
 const { zip } = require('zip-a-folder');
 const fs = require('fs-extra');
 const query = require('../query');
@@ -355,6 +356,7 @@ module.exports = app => {
           .status(400)
           .send('Unknown error has occurred while trying to upload');
       }
+
       let thumbnail_url;
       const {
         guide_id,
@@ -368,65 +370,147 @@ module.exports = app => {
         group_id,
         resource,
       } = req.body;
-      // console.log('FILES:', req.files);
-      const resource_json = JSON.parse(`"${req.body.resource}"`);
-      console.log(resource_json);
-      return res.status(200).send('ok');
-      // try {
-      //   if (JSON.parse(thumbnail)) {
-      //     const { folder, uuid, file_name } = await create_file(thumbnail);
-      //     thumbnail_url = `${folder}/${uuid}/${file_name}`;
-      //   } else {
-      //     thumbnail_url = null;
-      //   }
+      try {
+        if (JSON.parse(thumbnail)) {
+          const { folder, uuid, file_name } = await create_file(thumbnail);
+          thumbnail_url = `${folder}/${uuid}/${file_name}`;
+        } else {
+          thumbnail_url = null;
+        }
 
-      //   if (JSON.parse(guide_id)) {
-      //     // update guide
-      //     await query.modify_guide({
-      //       type,
-      //       title,
-      //       description,
-      //       privacy_level,
-      //       creator_id,
-      //       company_id,
-      //       time_created: new Date().toUTCString(),
-      //       thumbnail_url,
-      //       id: guide_id,
-      //     });
+        // create new guide
+        if (guide_id.toLowerCase() === 'null') {
+          const new_guide = await query.create_guide({
+            type,
+            title,
+            description,
+            privacy_level,
+            creator_id,
+            company_id,
+            time_created: new Date().toUTCString(),
+            thumbnail_url,
+          });
 
-      //     if (JSON.parse(group_id)) {
-      //       await query.delete_guide_group(guide_id);
-      //       group_id.forEach(
-      //         async group_id =>
-      //           await query.create_guide_group(guide_id, group_id)
-      //       );
-      //     }
-      //   } else {
-      //     // create new guide
-      //     const new_guide = await query.create_guide({
-      //       type,
-      //       title,
-      //       description,
-      //       privacy_level,
-      //       creator_id,
-      //       company_id,
-      //       time_created: new Date().toUTCString(),
-      //       thumbnail_url,
-      //     });
+          // create guide group if group_id array exists
+          if (group_id.toLowerCase() !== 'null') {
+            JSON.parse(group_id).forEach(
+              async group_id =>
+                await query.create_guide_group(new_guide.rows[0].id, group_id)
+            );
+          }
 
-      //     // create guide group if group_id array exists
-      //     if (JSON.parse(group_id)) {
-      //       const { id } = new_guide.rows[0];
-      //       group_id.forEach(
-      //         async group_id => await query.create_guide_group(id, group_id)
-      //       );
-      //     }
-      //   }
-      //   return res.status(200).send('success');
-      // } catch (err) {
-      //   console.log(err);
-      //   return res.status(200).send('fail');
-      // }
+          // handle resource & file create logic
+          if (resource.toLowerCase() !== 'null') {
+            const resource_json = JSON.parse(resource);
+            resource_json.forEach(async data => {
+              const {
+                type,
+                uuid,
+                privacy_level,
+                company_id,
+                creator_id,
+                group_id,
+                file_name,
+                thumbnail_name,
+              } = data;
+              const resource_file = req.files.find(
+                ({ filename }) =>
+                  filename.split('.zip')[0].split('resource_')[1] === uuid
+              );
+
+              if (resource_file) {
+                // create new resource
+                const new_resource = await query.create_resource({
+                  file_name,
+                  thumbnail_name,
+                  type,
+                  uuid,
+                  company_id: company_id,
+                  description: null,
+                  folder: type,
+                  privacy_level: privacy_level,
+                  size: resource_file.size,
+                  time_updated: new Date().toUTCString(),
+                  title: file_name,
+                  updator_id: creator_id,
+                });
+                const new_dir = `${resource_file.destination}/${type}/${new_resource.rows[0].id}`;
+                const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
+
+                // create resource group if group_id array exists
+                if (group_id) {
+                  group_id.forEach(
+                    async group_id =>
+                      await query.create_resource_group(
+                        new_resource.rows[0].id,
+                        group_id
+                      )
+                  );
+                }
+
+                // create guide_attach
+                await query.create_guide_attach(
+                  new_guide.rows[0].id,
+                  new_resource.rows[0].id,
+                  file_name
+                );
+
+                // move zip file into new_path_to_zip_file
+                mv(
+                  resource_file.path,
+                  new_path_to_zip_file,
+                  { mkdirp: true },
+                  async err => {
+                    if (err) {
+                      await fs.unlinkSync(resource_file.path);
+                      console.log('MOVE FILE ERROR: ', err);
+                      return res.status(400).send(err);
+                    } else {
+                      // unzip zip file
+                      await fs
+                        .createReadStream(new_path_to_zip_file)
+                        .pipe(unzipper.Extract({ path: new_dir }));
+                      // delete original zip file
+                      await fs.unlinkSync(new_path_to_zip_file);
+                    }
+                  }
+                );
+              }
+            });
+          }
+          return res.status(200).send({
+            is_success: true,
+            guide_id: new_guide.rows[0].id,
+            resource_id: [],
+          });
+        } else {
+          // update guide
+          await query.modify_guide({
+            type,
+            title,
+            description,
+            privacy_level,
+            creator_id,
+            company_id,
+            time_created: new Date().toUTCString(),
+            thumbnail_url,
+            id: guide_id,
+          });
+
+          if (group_id.toLowerCase() === 'null') {
+            await query.delete_guide_group(guide_id);
+          } else {
+            await query.delete_guide_group(guide_id);
+            JSON.parse(group_id).forEach(
+              async group_id =>
+                await query.create_guide_group(guide_id, group_id)
+            );
+          }
+        }
+      } catch (err) {
+        console.log('ERROR: ', err);
+        return res.status(200).send({ is_success: false });
+      }
     });
   });
 

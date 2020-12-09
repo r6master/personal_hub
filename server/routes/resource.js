@@ -204,6 +204,8 @@ module.exports = app => {
             .send('Unknown error has occurred while trying to upload');
         }
 
+        let new_dir;
+        let new_path_to_zip_file;
         const {
           id,
           type,
@@ -216,30 +218,8 @@ module.exports = app => {
           thumbnail_name,
         } = req.body;
         const { destination, size, path, originalname } = req.file;
-        let new_dir;
-        let new_path_to_zip_file;
 
-        if (JSON.parse(id)) {
-          // update resource
-          await query.modify_resource({
-            title: file_name,
-            description: '',
-            time_updated: new Date().toUTCString(),
-            privacy_level,
-            id,
-          });
-
-          // delete & create new resource group
-          if (JSON.parse(group_id)) {
-            await query.delete_resource_group(id);
-            group_id.forEach(
-              async group_id => await query.create_resource_group(id, group_id)
-            );
-          }
-
-          new_dir = `${destination}/${type}/${id}`;
-          new_path_to_zip_file = `${new_dir}/${originalname}`;
-        } else {
+        if (id.toLowerCase() === 'null') {
           // create new resource
           const new_resource = await query.create_resource({
             thumbnail_name,
@@ -268,6 +248,26 @@ module.exports = app => {
           }
 
           new_dir = `${destination}/${type}/${new_resource.rows[0].id}`;
+          new_path_to_zip_file = `${new_dir}/${originalname}`;
+        } else {
+          // update resource
+          await query.modify_resource({
+            title: file_name,
+            description: '',
+            time_updated: new Date().toUTCString(),
+            privacy_level,
+            id,
+          });
+
+          // delete & create new resource group
+          if (JSON.parse(group_id)) {
+            await query.delete_resource_group(id);
+            group_id.forEach(
+              async group_id => await query.create_resource_group(id, group_id)
+            );
+          }
+
+          new_dir = `${destination}/${type}/${id}`;
           new_path_to_zip_file = `${new_dir}/${originalname}`;
         }
 

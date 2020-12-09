@@ -1588,6 +1588,11 @@ const query = {
     pool.query('UPDATE users SET is_banned = true WHERE id = $1', [id]),
   unban_user: id =>
     pool.query('UPDATE users SET is_banned = false WHERE id = $1', [id]),
+  get_attached_resource_id: guide_id =>
+    pool.query(
+      'SELECT attached_resource_id FROM guide_attach WHERE guide_id = $1',
+      [guide_id]
+    ),
 };
 
 module.exports = query;
