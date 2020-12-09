@@ -206,6 +206,7 @@ module.exports = app => {
 
         let new_dir;
         let new_path_to_zip_file;
+        const post_data = req.body.file;
         const {
           id,
           type,
@@ -216,10 +217,10 @@ module.exports = app => {
           group_id,
           file_name,
           thumbnail_name,
-        } = req.body;
+        } = post_data;
         const { destination, size, path, originalname } = req.file;
 
-        if (id.toLowerCase() === 'null') {
+        if (!id) {
           // create new resource
           const new_resource = await query.create_resource({
             thumbnail_name,
@@ -238,12 +239,9 @@ module.exports = app => {
 
           // create resource group if group_id array exists
           if (group_id) {
-            JSON.parse(group_id).forEach(
-              async group_id =>
-                await query.create_resource_group(
-                  new_resource.rows[0].id,
-                  group_id
-                )
+            group_id.forEach(
+              async id =>
+                await query.create_resource_group(new_resource.rows[0].id, id)
             );
           }
 
@@ -260,7 +258,7 @@ module.exports = app => {
           });
 
           // delete & create new resource group
-          if (JSON.parse(group_id)) {
+          if (group_id) {
             await query.delete_resource_group(id);
             group_id.forEach(
               async group_id => await query.create_resource_group(id, group_id)

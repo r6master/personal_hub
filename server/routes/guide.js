@@ -358,8 +358,9 @@ module.exports = app => {
       }
 
       let thumbnail_url;
+      const post_data = JSON.parse(req.body.files);
       const {
-        guide_id,
+        id,
         type,
         title,
         description,
@@ -369,17 +370,18 @@ module.exports = app => {
         thumbnail,
         group_id,
         resource,
-      } = req.body;
+      } = post_data;
+
       try {
-        if (JSON.parse(thumbnail)) {
-          const { folder, uuid, file_name } = await create_file(thumbnail);
-          thumbnail_url = `${folder}/${uuid}/${file_name}`;
-        } else {
-          thumbnail_url = null;
-        }
+        // if (JSON.parse(thumbnail)) {
+        //   const { folder, uuid, file_name } = await create_file(thumbnail);
+        //   thumbnail_url = `${folder}/${uuid}/${file_name}`;
+        // } else {
+        //   thumbnail_url = null;
+        // }
 
         // create new guide
-        if (guide_id.toLowerCase() === 'null') {
+        if (!id) {
           const new_guide = await query.create_guide({
             type,
             title,
@@ -388,7 +390,7 @@ module.exports = app => {
             creator_id,
             company_id,
             time_created: new Date().toUTCString(),
-            thumbnail_url,
+            thumbnail_url: null,
           });
 
           // create guide_history
@@ -403,17 +405,16 @@ module.exports = app => {
           });
 
           // create guide group if group_id array exists
-          if (group_id.toLowerCase() !== 'null') {
-            JSON.parse(group_id).forEach(
+          if (group_id) {
+            group_id.forEach(
               async group_id =>
                 await query.create_guide_group(new_guide.rows[0].id, group_id)
             );
           }
 
-          // handle resource & file create logic
-          if (resource.toLowerCase() !== 'null') {
-            const resource_json = JSON.parse(resource);
-            resource_json.forEach(async data => {
+          // handle resource & file create logic if resource array is not null
+          if (resource) {
+            resource.forEach(async data => {
               const {
                 type,
                 uuid,
@@ -425,8 +426,7 @@ module.exports = app => {
                 thumbnail_name,
               } = data;
               const resource_file = req.files.find(
-                ({ filename }) =>
-                  filename.split('.zip')[0].split('resource_')[1] === uuid
+                ({ filename }) => filename.split('.zip')[0] === uuid
               );
 
               if (resource_file) {
