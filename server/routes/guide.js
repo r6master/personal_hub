@@ -397,7 +397,7 @@ module.exports = app => {
           const guide_history = await query.create_guide_history({
             guide_id: new_guide.rows[0].id,
             title,
-            action: '',
+            action: 'add',
             version: null,
             comment: null,
             updated_by: creator_id,
@@ -517,6 +517,17 @@ module.exports = app => {
             id: guide_id,
           });
 
+          // create guide_history
+          await query.create_guide_history({
+            guide_id: id,
+            title,
+            action: 'update',
+            version: null,
+            comment: null,
+            updated_by: creator_id,
+            time_updated: new Date().toUTCString(),
+          });
+
           // delete old guide_group
           if (group_id.toLowerCase() === 'null') {
             await query.delete_guide_group(guide_id);
@@ -528,6 +539,12 @@ module.exports = app => {
                 await query.create_guide_group(guide_id, group_id)
             );
           }
+
+          // modify resource
+          if (resource) {
+            console.log('RESOURCE: ', resource);
+          }
+
           return res.status(200).send({ is_success: true });
         }
       } catch (err) {
