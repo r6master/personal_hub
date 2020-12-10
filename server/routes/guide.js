@@ -357,6 +357,7 @@ module.exports = app => {
           .send('Unknown error has occurred while trying to upload');
       }
 
+      let resource_id_array = [];
       let thumbnail_url;
       const post_data = JSON.parse(req.body.files);
       const {
@@ -414,7 +415,7 @@ module.exports = app => {
 
           // handle resource & file create logic if resource array is not null
           if (resource) {
-            resource.forEach(async data => {
+            for (let data of resource) {
               const {
                 type,
                 uuid,
@@ -448,15 +449,16 @@ module.exports = app => {
                 const new_dir = `${resource_file.destination}/${type}/${new_resource.rows[0].id}`;
                 const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
 
+                resource_id_array.push({ id: new_resource.rows[0].id, uuid });
+
                 // create resource group if group_id array exists
                 if (group_id) {
-                  group_id.forEach(
-                    async group_id =>
-                      await query.create_resource_group(
-                        new_resource.rows[0].id,
-                        group_id
-                      )
-                  );
+                  for (let id of group_id) {
+                    await query.create_resource_group(
+                      new_resource.rows[0].id,
+                      id
+                    );
+                  }
                 }
 
                 // create guide_attach
@@ -477,35 +479,36 @@ module.exports = app => {
                   resource_file.path,
                   new_path_to_zip_file,
                   { mkdirp: true },
-                  async err => {
+                  err => {
                     if (err) {
-                      await fs.unlinkSync(resource_file.path);
-                      console.log('MOVE FILE ERROR: ', err);
-                      return res.status(400).send({
+                      return res.status(200).send({
                         message: 'There was an error while moving the file',
                         error: err,
                       });
                     } else {
                       // unzip zip file
-                      await fs
+                      const stream = fs
                         .createReadStream(new_path_to_zip_file)
                         .pipe(unzipper.Extract({ path: new_dir }));
-                      // delete original zip file
-                      await fs.unlinkSync(new_path_to_zip_file);
+                      stream.on('close', () => {
+                        // delete original zip file
+                        fs.unlinkSync(new_path_to_zip_file);
+                      });
                     }
                   }
                 );
               }
-            });
+            }
           }
           return res.status(200).send({
             is_success: true,
             guide_id: new_guide.rows[0].id,
-            resource_id: [],
+            resource_id: resource_id_array,
           });
         } else {
           // update guide
           await query.modify_guide({
+            id,
             type,
             title,
             description,
@@ -514,7 +517,6 @@ module.exports = app => {
             company_id,
             time_created: new Date().toUTCString(),
             thumbnail_url,
-            id: guide_id,
           });
 
           // create guide_history
