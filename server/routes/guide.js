@@ -407,10 +407,9 @@ module.exports = app => {
 
           // create guide group if group_id array exists
           if (group_id) {
-            group_id.forEach(
-              async group_id =>
-                await query.create_guide_group(new_guide.rows[0].id, group_id)
-            );
+            for (let id of group_id) {
+              await query.create_guide_group(new_guide.rows[0].id, id);
+            }
           }
 
           // handle resource & file create logic if resource array is not null

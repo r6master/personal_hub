@@ -208,41 +208,41 @@ module.exports = app => {
         let new_path_to_zip_file;
         const post_data = req.body.file;
         const {
-          id,
-          type,
-          uuid,
-          privacy_level,
           company_id,
           creator_id,
-          group_id,
           file_name,
+          group_id,
+          id,
+          privacy_level,
           thumbnail_name,
+          title,
+          type,
+          uuid,
         } = post_data;
         const { destination, size, path, originalname } = req.file;
 
         if (!id) {
           // create new resource
           const new_resource = await query.create_resource({
+            file_name,
             thumbnail_name,
+            title,
             type,
-            size,
             uuid,
-            updator_id: creator_id,
-            time_updated: new Date().toUTCString(),
-            title: file_name,
-            description: null,
             company_id: company_id,
-            privacy_level: privacy_level,
+            description: null,
             folder: type,
-            file_name: file_name,
+            privacy_level: privacy_level,
+            size: resource_file.size,
+            time_updated: new Date().toUTCString(),
+            updator_id: creator_id,
           });
 
           // create resource group if group_id array exists
           if (group_id) {
-            group_id.forEach(
-              async id =>
-                await query.create_resource_group(new_resource.rows[0].id, id)
-            );
+            for (let id of group_id) {
+              await query.create_resource_group(new_resource.rows[0].id, id);
+            }
           }
 
           new_dir = `${destination}/${type}/${new_resource.rows[0].id}`;
@@ -260,9 +260,9 @@ module.exports = app => {
           // delete & create new resource group
           if (group_id) {
             await query.delete_resource_group(id);
-            group_id.forEach(
-              async group_id => await query.create_resource_group(id, group_id)
-            );
+            for (let g_id of group_id) {
+              await query.create_resource_group(id, g_id);
+            }
           }
 
           new_dir = `${destination}/${type}/${id}`;
