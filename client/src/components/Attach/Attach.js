@@ -23,6 +23,8 @@ class Attach extends Component {
         if (fileType.includes('image')) return 'image';
         if (fileType.includes('pdf')) return 'pdf';
         if (fileType.includes('GUIDE')) return 'model';
+        if (fileType.includes('model')) return 'model';
+        if (fileType.includes('ar')) return 'model';
         if (fileType.includes('video')) return 'video';
         if (fileType.includes('audio')) return 'audio';
         return 'etc';
@@ -41,14 +43,14 @@ class Attach extends Component {
       onClick: () => this.setState({ isVisible: true }),
     };
 
-    if (this.state.type === 'image') {
-      return <img {...props} alt='attachment' src={this.state.src} />;
-    }
-
     if (this.props.thumbnail_url) {
       return (
         <img {...props} alt='attachment' src={`/${this.props.thumbnail_url}`} />
       );
+    }
+
+    if (this.state.type === 'image') {
+      return <img {...props} alt='attachment' src={this.state.src} />;
     }
 
     return (
