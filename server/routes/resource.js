@@ -208,6 +208,7 @@ module.exports = app => {
         const {
           company_id,
           creator_id,
+          description,
           file_name,
           group_id,
           id,
@@ -222,16 +223,16 @@ module.exports = app => {
         if (!id) {
           // create new resource
           const new_resource = await query.create_resource({
+            company_id,
+            description,
             file_name,
+            privacy_level,
             size,
             thumbnail_name,
             title,
             type,
             uuid,
-            company_id: company_id,
-            description: null,
             folder: type,
-            privacy_level: privacy_level,
             time_updated: new Date().toUTCString(),
             updator_id: creator_id,
           });
@@ -271,8 +272,8 @@ module.exports = app => {
         } else {
           // update resource
           await query.modify_resource({
-            title: file_name,
-            description: '',
+            title,
+            description,
             time_updated: new Date().toUTCString(),
             privacy_level,
             id,

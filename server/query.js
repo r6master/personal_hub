@@ -1593,6 +1593,11 @@ const query = {
       'SELECT attached_resource_id FROM guide_attach WHERE guide_id = $1',
       [guide_id]
     ),
+  delete_attached_resource: (guide_id, resource_id) =>
+    pool.query(
+      'DELETE FROM guide_attach WHERE guide_id = $1 AND attached_resource_id = $2',
+      [guide_id, resource_id]
+    ),
   create_guide_history: ({
     guide_id,
     action,

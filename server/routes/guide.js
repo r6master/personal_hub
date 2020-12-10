@@ -359,7 +359,7 @@ module.exports = app => {
 
       let resource_id_array = [];
       let thumbnail_url;
-      // const post_data = JSON.parse(req.body.files);
+      const post_data = JSON.parse(req.body.files);
       const {
         id,
         type,
@@ -371,7 +371,7 @@ module.exports = app => {
         thumbnail,
         group_id,
         resource,
-      } = req.body; // <----- post_data
+      } = post_data;
 
       try {
         // if (JSON.parse(thumbnail)) {
@@ -418,6 +418,7 @@ module.exports = app => {
               const {
                 company_id,
                 creator_id,
+                description,
                 file_name,
                 group_id,
                 privacy_level,
@@ -433,15 +434,15 @@ module.exports = app => {
               if (resource_file) {
                 // create new resource
                 const new_resource = await query.create_resource({
+                  company_id,
+                  description,
                   file_name,
+                  privacy_level,
                   thumbnail_name,
                   title,
                   type,
                   uuid,
-                  company_id: company_id,
-                  description: null,
                   folder: type,
-                  privacy_level: privacy_level,
                   size: resource_file.size,
                   time_updated: new Date().toUTCString(),
                   updator_id: creator_id,
@@ -522,7 +523,7 @@ module.exports = app => {
           });
 
           // create guide_history
-          await query.create_guide_history({
+          const guide_history = await query.create_guide_history({
             guide_id: id,
             title,
             action: 'update',
@@ -532,20 +533,147 @@ module.exports = app => {
             time_updated: new Date().toUTCString(),
           });
 
-          // delete old guide_group
-          if (group_id.toLowerCase() === 'null') {
+          // delete old guide_group if group_id is null
+          if (!group_id) {
             await query.delete_guide_group(id);
           } else {
             // delete old guide_group & create new guide_group
             await query.delete_guide_group(id);
-            for (let g_id of JSON.parse(group_id)) {
+            for (let g_id of group_id) {
               await query.create_guide_group(id, g_id);
             }
           }
 
           // modify resource
           if (resource) {
-            console.log('RESOURCE: ', resource);
+            const guide_id = id;
+            for (let data of resource) {
+              const {
+                id,
+                company_id,
+                creator_id,
+                description,
+                file_name,
+                group_id,
+                privacy_level,
+                thumbnail_name,
+                title,
+                type,
+                uuid,
+              } = data;
+
+              const resource_file = req.files.find(
+                ({ filename }) => filename.split('.zip')[0] === uuid
+              );
+
+              if (!id) {
+                // create new resource
+                const new_resource = await query.create_resource({
+                  company_id,
+                  description,
+                  file_name,
+                  privacy_level,
+                  thumbnail_name,
+                  title,
+                  type,
+                  uuid,
+                  folder: type,
+                  size: resource_file.size,
+                  time_updated: new Date().toUTCString(),
+                  updator_id: creator_id,
+                });
+                const new_dir = `${resource_file.destination}/${type}/${uuid}`;
+                const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
+
+                // create resource group if group_id array exists
+                if (group_id) {
+                  for (let id of group_id) {
+                    await query.create_resource_group(
+                      new_resource.rows[0].id,
+                      id
+                    );
+                  }
+                }
+
+                // create guide_attach
+                await query.create_guide_attach(
+                  guide_id,
+                  new_resource.rows[0].id,
+                  file_name
+                );
+
+                // create guide_attach_history
+                await query.create_guide_attach_history(
+                  guide_history.rows[0].id,
+                  new_resource.rows[0].id
+                );
+
+                // move zip file into new_path_to_zip_file
+                mv(
+                  resource_file.path,
+                  new_path_to_zip_file,
+                  { mkdirp: true },
+                  err => {
+                    if (err) {
+                      return res.status(200).send({
+                        message: 'There was an error while moving the file',
+                        error: err,
+                      });
+                    } else {
+                      if (type.toLowerCase() !== 'model') {
+                        // unzip zip file if type is not model
+                        const stream = fs
+                          .createReadStream(new_path_to_zip_file)
+                          .pipe(unzipper.Extract({ path: new_dir }));
+                        stream.on('close', () => {
+                          // delete original zip file
+                          fs.unlinkSync(new_path_to_zip_file);
+                        });
+                      }
+                    }
+                  }
+                );
+              } else {
+                // update resource
+                await query.modify_resource({
+                  title,
+                  description,
+                  time_updated: new Date().toUTCString(),
+                  privacy_level,
+                  id,
+                });
+
+                const guide_attach = await query.get_attached_resource_id(
+                  guide_id
+                );
+                const guide_attach_resource_id_array = guide_attach.rows.map(
+                  ({ attached_resource_id }) => attached_resource_id
+                );
+                const original_resource_id_array = resource.map(({ id }) => id);
+                const resource_id_array_to_delete = guide_attach_resource_id_array.filter(
+                  value => !original_resource_id_array.includes(value)
+                );
+
+                // delete old attached resource
+                for (let id of resource_id_array_to_delete) {
+                  await query.delete_attached_resource(guide_id, id);
+                }
+
+                // create guide_attach_history
+                await query.create_guide_attach_history(
+                  guide_history.rows[0].id,
+                  id
+                );
+
+                // delete & create new resource group
+                if (group_id) {
+                  await query.delete_resource_group(id);
+                  for (let g_id of group_id) {
+                    await query.create_resource_group(id, g_id);
+                  }
+                }
+              }
+            }
           }
 
           return res.status(200).send({ is_success: true });
