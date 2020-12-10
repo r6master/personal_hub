@@ -359,7 +359,7 @@ module.exports = app => {
 
       let resource_id_array = [];
       let thumbnail_url;
-      const post_data = JSON.parse(req.body.files);
+      // const post_data = JSON.parse(req.body.files);
       const {
         id,
         type,
@@ -371,7 +371,7 @@ module.exports = app => {
         thumbnail,
         group_id,
         resource,
-      } = post_data;
+      } = req.body; // <----- post_data
 
       try {
         // if (JSON.parse(thumbnail)) {
@@ -534,14 +534,13 @@ module.exports = app => {
 
           // delete old guide_group
           if (group_id.toLowerCase() === 'null') {
-            await query.delete_guide_group(guide_id);
+            await query.delete_guide_group(id);
           } else {
             // delete old guide_group & create new guide_group
-            await query.delete_guide_group(guide_id);
-            JSON.parse(group_id).forEach(
-              async group_id =>
-                await query.create_guide_group(guide_id, group_id)
-            );
+            await query.delete_guide_group(id);
+            for (let g_id of JSON.parse(group_id)) {
+              await query.create_guide_group(id, g_id);
+            }
           }
 
           // modify resource
