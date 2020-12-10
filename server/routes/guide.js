@@ -450,6 +450,7 @@ module.exports = app => {
                 const new_dir = `${resource_file.destination}/${type}/${uuid}`;
                 const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
 
+                // push resource id to resource_id_array
                 resource_id_array.push({ id: new_resource.rows[0].id, uuid });
 
                 // create resource group if group_id array exists
@@ -585,6 +586,9 @@ module.exports = app => {
                 const new_dir = `${resource_file.destination}/${type}/${uuid}`;
                 const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
 
+                // push resource id to resource_id_array
+                resource_id_array.push({ id: new_resource.rows[0].id, uuid });
+
                 // create resource group if group_id array exists
                 if (group_id) {
                   for (let id of group_id) {
@@ -676,10 +680,11 @@ module.exports = app => {
             }
           }
 
-          return res.status(200).send({ is_success: true });
+          return res
+            .status(200)
+            .send({ is_success: true, id, resource_id: resource_id_array });
         }
       } catch (err) {
-        console.log('ERROR: ', err);
         return res.status(200).send({ is_success: false });
       }
     });
