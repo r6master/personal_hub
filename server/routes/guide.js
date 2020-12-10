@@ -417,14 +417,15 @@ module.exports = app => {
           if (resource) {
             for (let data of resource) {
               const {
-                type,
-                uuid,
-                privacy_level,
                 company_id,
                 creator_id,
-                group_id,
                 file_name,
+                group_id,
+                privacy_level,
                 thumbnail_name,
+                title,
+                type,
+                uuid,
               } = data;
               const resource_file = req.files.find(
                 ({ filename }) => filename.split('.zip')[0] === uuid
@@ -435,6 +436,7 @@ module.exports = app => {
                 const new_resource = await query.create_resource({
                   file_name,
                   thumbnail_name,
+                  title,
                   type,
                   uuid,
                   company_id: company_id,
@@ -443,10 +445,9 @@ module.exports = app => {
                   privacy_level: privacy_level,
                   size: resource_file.size,
                   time_updated: new Date().toUTCString(),
-                  title: file_name,
                   updator_id: creator_id,
                 });
-                const new_dir = `${resource_file.destination}/${type}/${new_resource.rows[0].id}`;
+                const new_dir = `${resource_file.destination}/${type}/${uuid}`;
                 const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
 
                 resource_id_array.push({ id: new_resource.rows[0].id, uuid });
