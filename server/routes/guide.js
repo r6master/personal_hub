@@ -486,14 +486,16 @@ module.exports = app => {
                         error: err,
                       });
                     } else {
-                      // unzip zip file
-                      const stream = fs
-                        .createReadStream(new_path_to_zip_file)
-                        .pipe(unzipper.Extract({ path: new_dir }));
-                      stream.on('close', () => {
-                        // delete original zip file
-                        fs.unlinkSync(new_path_to_zip_file);
-                      });
+                      if (type.toLowerCase() !== 'model') {
+                        // unzip zip file if type is not model
+                        const stream = fs
+                          .createReadStream(new_path_to_zip_file)
+                          .pipe(unzipper.Extract({ path: new_dir }));
+                        stream.on('close', () => {
+                          // delete original zip file
+                          fs.unlinkSync(new_path_to_zip_file);
+                        });
+                      }
                     }
                   }
                 );
@@ -502,7 +504,7 @@ module.exports = app => {
           }
           return res.status(200).send({
             is_success: true,
-            guide_id: new_guide.rows[0].id,
+            id: new_guide.rows[0].id,
             resource_id: resource_id_array,
           });
         } else {

@@ -204,9 +204,7 @@ module.exports = app => {
             .send('Unknown error has occurred while trying to upload');
         }
 
-        let new_dir;
-        let new_path_to_zip_file;
-        const post_data = req.body.file;
+        const post_data = JSON.parse(req.body.file);
         const {
           company_id,
           creator_id,
@@ -225,6 +223,7 @@ module.exports = app => {
           // create new resource
           const new_resource = await query.create_resource({
             file_name,
+            size,
             thumbnail_name,
             title,
             type,
@@ -233,7 +232,6 @@ module.exports = app => {
             description: null,
             folder: type,
             privacy_level: privacy_level,
-            size: resource_file.size,
             time_updated: new Date().toUTCString(),
             updator_id: creator_id,
           });
@@ -245,8 +243,31 @@ module.exports = app => {
             }
           }
 
-          new_dir = `${destination}/${type}/${new_resource.rows[0].id}`;
-          new_path_to_zip_file = `${new_dir}/${originalname}`;
+          const new_dir = `${destination}/${type}/${uuid}`;
+          const new_path_to_zip_file = `${new_dir}/${originalname}`;
+
+          // move zip file into new_path_to_zip_file
+          mv(path, new_path_to_zip_file, { mkdirp: true }, err => {
+            if (err) {
+              return res.status(200).send({
+                message: 'There was an error while moving the file',
+                error: err,
+              });
+            } else {
+              if (type.toLowerCase() !== 'model') {
+                // unzip zip file if type is not model
+                const stream = fs
+                  .createReadStream(new_path_to_zip_file)
+                  .pipe(unzipper.Extract({ path: new_dir }));
+                stream.on('close', () => {
+                  // delete original zip file
+                  fs.unlinkSync(new_path_to_zip_file);
+                });
+              }
+            }
+          });
+
+          return res.status(201).send({ is_success: true });
         } else {
           // update resource
           await query.modify_resource({
@@ -265,29 +286,9 @@ module.exports = app => {
             }
           }
 
-          new_dir = `${destination}/${type}/${id}`;
-          new_path_to_zip_file = `${new_dir}/${originalname}`;
+          return res.status(201).send({ is_success: true });
         }
-
-        // move zip file into new_path_to_zip_file
-        mv(path, new_path_to_zip_file, { mkdirp: true }, async err => {
-          if (err) {
-            await fs.unlinkSync(path);
-            console.log('MOVE FILE ERROR: ', err);
-            return res.status(400).send(err);
-          } else {
-            // unzip zip file
-            await fs
-              .createReadStream(new_path_to_zip_file)
-              .pipe(unzipper.Extract({ path: new_dir }));
-            // delete original zip file
-            await fs.unlinkSync(new_path_to_zip_file);
-          }
-        });
       });
-      return res
-        .status(201)
-        .send({ message: 'Resource successfully uploaded' });
     } catch (err) {
       return res.status(400).send(err);
     }
