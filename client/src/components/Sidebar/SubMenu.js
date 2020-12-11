@@ -99,8 +99,8 @@ class SubMenu extends Component {
           <Link to='/analytics/my_job_summary'>My Job Summary</Link>
         </Menu.Item>
         {(this.isCompanyAdmin || this.isSystemAdmin) && (
-          <Menu.Item key='/analytics/abnormal'>
-            <Link to='/analytics/abnormal'>Report Prediction</Link>
+          <Menu.Item key='/analytics/prediction'>
+            <Link to='/analytics/prediction'>Report Prediction</Link>
           </Menu.Item>
         )}
         {(this.isCompanyAdmin || this.isSystemAdmin) && (

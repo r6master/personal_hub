@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Card, Typography } from 'antd';
 import { updateAssignedGuide } from '../../actions';
-import styles from './AnalyticsAbnormal.module.css';
+import styles from './AnalyticsPrediction.module.css';
 
 const { Text } = Typography;
 

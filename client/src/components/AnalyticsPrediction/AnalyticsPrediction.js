@@ -14,7 +14,7 @@ import DataTable from '../DataTable';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import DetailCard from './DetailCard';
-import styles from './AnalyticsAbnormal.module.css';
+import styles from './AnalyticsPrediction.module.css';
 
 const columns = [
   {
@@ -153,7 +153,7 @@ const columns = [
   },
 ];
 
-class AnalyticsAbnormal extends Component {
+class AnalyticsPrediction extends Component {
   constructor(props) {
     super(props);
     this.handleSelect = this.handleSelect.bind(this);
@@ -262,5 +262,5 @@ export default withAdmin(
     resetAbnormalReport,
     fetchCompanyList,
     resetAbnormalReports,
-  })(AnalyticsAbnormal)
+  })(AnalyticsPrediction)
 );
