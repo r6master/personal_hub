@@ -545,7 +545,6 @@ module.exports = app => {
             }
           }
 
-          // modify resource
           if (resource) {
             const guide_id = id;
             for (const data of resource) {
@@ -562,7 +561,6 @@ module.exports = app => {
                 type,
                 uuid,
               } = data;
-
               const resource_file = req.files.find(
                 ({ filename }) => filename.split('.zip')[0] === uuid
               );
@@ -679,7 +677,6 @@ module.exports = app => {
               );
             }
           }
-
           return res
             .status(200)
             .send({ is_success: true, id, resource_id: resource_id_array });
