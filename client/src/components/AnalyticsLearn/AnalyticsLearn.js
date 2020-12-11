@@ -203,7 +203,7 @@ class AnalyticsLearn extends Component {
   }
 
   async onUploadOk() {
-    if (this.state.csvData.label.length < 10) {
+    if (this.state.csvData.feature.length < 10) {
       return notification.error({
         message: 'Not enough data to learn',
         description:
@@ -276,7 +276,7 @@ class AnalyticsLearn extends Component {
         }),
       complete: ({ data }) => {
         const csvData = {
-          label: data.map(({ validation }) => {
+          feature: data.map(({ validation }) => {
             if (validation.toLowerCase() === 'true') return 1;
             if (validation.toLowerCase() === 'false') return 0;
             return 0;

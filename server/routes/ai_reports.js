@@ -1,3 +1,4 @@
+const axios = require('axios');
 const passport = require('passport');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
@@ -45,9 +46,14 @@ module.exports = app => {
     }
   });
 
-  app.post('/api/learn', AUTHENTICATE, (req, res) => {
+  app.post('/api/learn', AUTHENTICATE, async (req, res) => {
     const { guide_id, data } = req.body;
-    return res.status(201).send({ guide_id, data });
+    const request = await axios.post('http://133.186.135.100/ai/learn', {
+      id: guide_id,
+      ...data,
+    });
+    console.log(request.data);
+    return res.status(201).send(request.data);
   });
 
   app.post('/api/init', AUTHENTICATE, (req, res) => {
