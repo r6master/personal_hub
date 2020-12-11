@@ -48,16 +48,29 @@ module.exports = app => {
 
   app.post('/api/learn', AUTHENTICATE, async (req, res) => {
     const { guide_id, data } = req.body;
-    const request = await axios.post('http://133.186.135.100/ai/learn', {
-      id: guide_id,
-      ...data,
-    });
-    console.log(request.data);
-    return res.status(201).send(request.data);
+    try {
+      const request = await axios.post('http://133.186.135.100/ai/learn', {
+        id: guide_id,
+        ...data,
+      });
+      console.log(request.data);
+      return res.status(201).send(request.data);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
   });
 
-  app.post('/api/init', AUTHENTICATE, (req, res) => {
+  app.put('/api/init', AUTHENTICATE, async (req, res) => {
     const { guide_id } = req.body;
-    return res.status(201).send({ guide_id });
+    try {
+      const request = await axios.put('http://133.186.135.100/ai/init', {
+        id: guide_id,
+      });
+      console.log(request.data);
+      return res.status(201).send({ guide_id });
+    } catch (err) {
+      console.log('ERROR: ', err);
+      return res.status(400).send(err);
+    }
   });
 };

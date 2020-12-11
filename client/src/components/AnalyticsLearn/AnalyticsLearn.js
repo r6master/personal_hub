@@ -240,7 +240,7 @@ class AnalyticsLearn extends Component {
   }
 
   async onResetOk() {
-    const request = await axios.post(
+    const request = await axios.put(
       '/api/init',
       { guide_id: this.state.selectedGuideData.id },
       authorizeRequest()
