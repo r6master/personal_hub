@@ -26,11 +26,11 @@ module.exports = app => {
       const header = [
         'validation',
         ...data.rows.map(
-          ({ step_sequence, task_sequence, action_sequence, action_header }) =>
-            `Step ${step_sequence} Task ${task_sequence} Action ${action_sequence} ${action_header}`
+          ({ step_sequence, task_sequence, action_sequence }) =>
+            `s${step_sequence}t${task_sequence}a${action_sequence}`
         ),
       ];
-      let csv = Array(2)
+      let csv = Array(10)
         .fill('')
         .map(row =>
           header

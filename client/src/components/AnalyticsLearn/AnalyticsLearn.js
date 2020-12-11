@@ -203,11 +203,19 @@ class AnalyticsLearn extends Component {
   }
 
   async onUploadOk() {
+    if (this.state.csvData.label.length < 10) {
+      return notification.error({
+        message: 'Not enough data to learn',
+        description:
+          'Please make sure there are at least 10 rows of data (excluding the header) in your csv file ',
+      });
+    }
+
     const formData = {
       guide_id: this.state.selectedGuideData.id,
       data: this.state.csvData,
     };
-    console.log(formData);
+
     const request = await axios.post(
       '/api/learn',
       formData,
@@ -215,7 +223,7 @@ class AnalyticsLearn extends Component {
     );
     if (request.status === 201) {
       notification.success({
-        message: 'AI Data has been successfully sent',
+        message: 'AI data has been successfully sent',
       });
     } else {
       notification.error({
@@ -268,9 +276,17 @@ class AnalyticsLearn extends Component {
         }),
       complete: ({ data }) => {
         const csvData = {
-          label: data.map(({ validation }) => validation),
+          label: data.map(({ validation }) => {
+            if (validation.toLowerCase() === 'true') return 1;
+            if (validation.toLowerCase() === 'false') return 0;
+            return 0;
+          }),
           value: data.map(({ validation, ...rest }) =>
-            Object.values(rest).map(value => parseInt(value))
+            Object.values(rest).map(value => {
+              if (validation.toLowerCase() === 'true') return 1;
+              if (validation.toLowerCase() === 'false') return 0;
+              return parseInt(value);
+            })
           ),
         };
         this.setState({ csvData });
