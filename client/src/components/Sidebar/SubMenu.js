@@ -95,9 +95,12 @@ class SubMenu extends Component {
             <Link to='/analytics/job_summary'>Job Summary</Link>
           </Menu.Item>
         )}
+        <Menu.Item key='/analytics/my_job_summary'>
+          <Link to='/analytics/my_job_summary'>My Job Summary</Link>
+        </Menu.Item>
         {(this.isCompanyAdmin || this.isSystemAdmin) && (
           <Menu.Item key='/analytics/abnormal'>
-            <Link to='/analytics/abnormal'>Abnormal Report</Link>
+            <Link to='/analytics/abnormal'>Report Prediction</Link>
           </Menu.Item>
         )}
         {(this.isCompanyAdmin || this.isSystemAdmin) && (
@@ -105,9 +108,6 @@ class SubMenu extends Component {
             <Link to='/analytics/learn'>Learn Report</Link>
           </Menu.Item>
         )}
-        <Menu.Item key='/analytics/my_job_summary'>
-          <Link to='/analytics/my_job_summary'>My Job Summary</Link>
-        </Menu.Item>
       </Menu>
     );
   }
