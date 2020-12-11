@@ -566,6 +566,8 @@ module.exports = app => {
               const resource_file = req.files.find(
                 ({ filename }) => filename.split('.zip')[0] === uuid
               );
+              const new_dir = `${resource_file.destination}/${type}/${uuid}`;
+              const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
 
               if (!id) {
                 // create new resource
@@ -583,8 +585,6 @@ module.exports = app => {
                   time_updated: new Date().toUTCString(),
                   updator_id: creator_id,
                 });
-                const new_dir = `${resource_file.destination}/${type}/${uuid}`;
-                const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
 
                 // push resource id to resource_id_array
                 resource_id_array.push({ id: new_resource.rows[0].id, uuid });
@@ -611,32 +611,6 @@ module.exports = app => {
                   guide_history.rows[0].id,
                   new_resource.rows[0].id
                 );
-
-                // move zip file into new_path_to_zip_file
-                mv(
-                  resource_file.path,
-                  new_path_to_zip_file,
-                  { mkdirp: true },
-                  err => {
-                    if (err) {
-                      return res.status(200).send({
-                        message: 'There was an error while moving the file',
-                        error: err,
-                      });
-                    } else {
-                      if (type.toLowerCase() !== 'model') {
-                        // unzip zip file if type is not model
-                        const stream = fs
-                          .createReadStream(new_path_to_zip_file)
-                          .pipe(unzipper.Extract({ path: new_dir }));
-                        stream.on('close', () => {
-                          // delete original zip file
-                          fs.unlinkSync(new_path_to_zip_file);
-                        });
-                      }
-                    }
-                  }
-                );
               } else {
                 // update resource
                 await query.modify_resource({
@@ -646,6 +620,14 @@ module.exports = app => {
                   privacy_level,
                   id,
                 });
+
+                // delete & create new resource group
+                if (group_id) {
+                  await query.delete_resource_group(id);
+                  for (const g_id of group_id) {
+                    await query.create_resource_group(id, g_id);
+                  }
+                }
 
                 const guide_attach = await query.get_attached_resource_id(
                   guide_id
@@ -668,15 +650,33 @@ module.exports = app => {
                   guide_history.rows[0].id,
                   id
                 );
+              }
 
-                // delete & create new resource group
-                if (group_id) {
-                  await query.delete_resource_group(id);
-                  for (const g_id of group_id) {
-                    await query.create_resource_group(id, g_id);
+              // move zip file into new_path_to_zip_file
+              mv(
+                resource_file.path,
+                new_path_to_zip_file,
+                { mkdirp: true },
+                err => {
+                  if (err) {
+                    return res.status(200).send({
+                      message: 'There was an error while moving the file',
+                      error: err,
+                    });
+                  } else {
+                    if (type.toLowerCase() !== 'model') {
+                      // unzip zip file if type is not model
+                      const stream = fs
+                        .createReadStream(new_path_to_zip_file)
+                        .pipe(unzipper.Extract({ path: new_dir }));
+                      stream.on('close', () => {
+                        // delete original zip file
+                        fs.unlinkSync(new_path_to_zip_file);
+                      });
+                    }
                   }
                 }
-              }
+              );
             }
           }
 
