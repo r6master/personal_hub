@@ -407,14 +407,14 @@ module.exports = app => {
 
           // create guide group if group_id array exists
           if (group_id) {
-            for (let id of group_id) {
+            for (const id of group_id) {
               await query.create_guide_group(new_guide.rows[0].id, id);
             }
           }
 
           // handle resource & file create logic if resource array is not null
           if (resource) {
-            for (let data of resource) {
+            for (const data of resource) {
               const {
                 company_id,
                 creator_id,
@@ -455,7 +455,7 @@ module.exports = app => {
 
                 // create resource group if group_id array exists
                 if (group_id) {
-                  for (let id of group_id) {
+                  for (const id of group_id) {
                     await query.create_resource_group(
                       new_resource.rows[0].id,
                       id
@@ -540,7 +540,7 @@ module.exports = app => {
           } else {
             // delete old guide_group & create new guide_group
             await query.delete_guide_group(id);
-            for (let g_id of group_id) {
+            for (const g_id of group_id) {
               await query.create_guide_group(id, g_id);
             }
           }
@@ -548,7 +548,7 @@ module.exports = app => {
           // modify resource
           if (resource) {
             const guide_id = id;
-            for (let data of resource) {
+            for (const data of resource) {
               const {
                 id,
                 company_id,
@@ -591,7 +591,7 @@ module.exports = app => {
 
                 // create resource group if group_id array exists
                 if (group_id) {
-                  for (let id of group_id) {
+                  for (const id of group_id) {
                     await query.create_resource_group(
                       new_resource.rows[0].id,
                       id
@@ -659,7 +659,7 @@ module.exports = app => {
                 );
 
                 // delete old attached resource
-                for (let id of resource_id_array_to_delete) {
+                for (const id of resource_id_array_to_delete) {
                   await query.delete_attached_resource(guide_id, id);
                 }
 
@@ -672,7 +672,7 @@ module.exports = app => {
                 // delete & create new resource group
                 if (group_id) {
                   await query.delete_resource_group(id);
-                  for (let g_id of group_id) {
+                  for (const g_id of group_id) {
                     await query.create_resource_group(id, g_id);
                   }
                 }

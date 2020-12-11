@@ -239,7 +239,7 @@ module.exports = app => {
 
           // create resource group if group_id array exists
           if (group_id) {
-            for (let id of group_id) {
+            for (const id of group_id) {
               await query.create_resource_group(new_resource.rows[0].id, id);
             }
           }
@@ -282,7 +282,7 @@ module.exports = app => {
           // delete & create new resource group
           if (group_id) {
             await query.delete_resource_group(id);
-            for (let g_id of group_id) {
+            for (const g_id of group_id) {
               await query.create_resource_group(id, g_id);
             }
           }
