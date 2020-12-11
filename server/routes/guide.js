@@ -705,6 +705,7 @@ module.exports = app => {
             return {
               path: `./resource/${request.rows[0].url}`,
               uuid: request.rows[0].uuid,
+              type: request.rows[0].type,
             };
           })
         );
@@ -713,8 +714,13 @@ module.exports = app => {
         fs.mkdirSync(guide_folder);
 
         for (const file of data) {
-          // zip resource folder
-          await zip(file.path, `${guide_folder}/${file.uuid}.zip`);
+          if (file.type === 'model') {
+            // copy folder to temporary folder
+            fs.copySync(file.path, guide_folder);
+          } else {
+            // zip resource folder
+            await zip(file.path, `${guide_folder}/${file.uuid}.zip`);
+          }
         }
 
         // zip temporary folder
