@@ -1531,8 +1531,11 @@ const query = {
   get_ai_learn_reports: company_id =>
     pool.query(
       `
-      SELECT GD.id, GD.title, GD.description, AI.count FROM guide_ai_learn AS AI
+      SELECT 
+      GD.id, GD.title, GD.description, US.first_name, US.last_name, US.profile_url, AI.time_learn
+      FROM guide_ai_learn AS AI
       JOIN guide AS GD ON AI.guide_id = GD.id
+      JOIN users AS US ON AI.learn_by = US.id
       WHERE GD.company_id = $1
       `,
       [company_id]

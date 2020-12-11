@@ -3,12 +3,15 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import Papa from 'papaparse';
 import { authorizeRequest } from '../../utils/token';
+import { getLocalTime } from '../../utils/getLocalTime';
 import {
+  Avatar,
   Button,
   Result,
   Empty,
   Icon,
   Modal,
+  Tooltip,
   Typography,
   Upload,
   notification,
@@ -67,23 +70,50 @@ const columns = [
     searchable: false,
   },
   {
-    title: 'LEARN COUNT',
-    field: 'count',
+    title: 'LEARN BY',
+    render: ({ first_name, last_name, profile_url }) =>
+      profile_url ? (
+        <Tooltip title={`${first_name} ${last_name}`}>
+          <Avatar className={styles.Avatar} src={`/${profile_url}`} size={24} />
+        </Tooltip>
+      ) : (
+        <Tooltip title={`${first_name} ${last_name}`}>
+          <Avatar className={styles.Avatar} size={24}>
+            {first_name[0].toUpperCase()}
+            {last_name[0].toUpperCase()}
+          </Avatar>
+        </Tooltip>
+      ),
     headerStyle: {
+      textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+      minWidth: 120,
+      maxWidth: 120,
+    },
+    cellStyle: {
+      textAlign: 'center',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 120,
+      maxWidth: 120,
+    },
+    searchable: false,
+  },
+  {
+    title: 'DATE',
+    searchable: false,
+    render: ({ time_learn }) => {
+      const { fullDate } = getLocalTime(time_learn);
+      return <span>{fullDate}</span>;
     },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
     },
-    searchable: false,
   },
 ];
 
