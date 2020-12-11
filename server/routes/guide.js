@@ -702,21 +702,20 @@ module.exports = app => {
         const data = await Promise.all(
           guide_resources.map(async id => {
             const request = await query.get_resource_folder_path(id);
-            return `./resource/${request.rows[0].url}`;
+            return {
+              path: `./resource/${request.rows[0].url}`,
+              uuid: request.rows[0].uuid,
+            };
           })
         );
 
         // create temporary folder
         fs.mkdirSync(guide_folder);
 
-        data.forEach(url => {
-          try {
-            // copy resource folder into the temporary folder
-            fs.copySync(url, guide_folder);
-          } catch (error) {
-            console.error(err);
-          }
-        });
+        for (const file of data) {
+          // zip resource folder
+          await zip(file.path, `${guide_folder}/${file.uuid}.zip`);
+        }
 
         // zip temporary folder
         await zip(guide_folder, `${guide_folder}.zip`);

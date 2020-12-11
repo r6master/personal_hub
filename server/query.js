@@ -1574,7 +1574,7 @@ const query = {
     ),
   get_resource_folder_path: id =>
     pool.query(
-      `SELECT CONCAT(folder, '/', uuid) AS url FROM resource WHERE id = $1`,
+      `SELECT CONCAT(folder, '/', uuid) AS url, uuid FROM resource WHERE id = $1`,
       [id]
     ),
   get_accessible_guide_list: user_id =>
