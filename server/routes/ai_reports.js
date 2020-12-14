@@ -112,7 +112,6 @@ module.exports = app => {
         return res.status(400).send(err);
       }
     } catch (err) {
-      console.log('ERROR: ', err);
       return res.status(400).send(err);
     }
   });
