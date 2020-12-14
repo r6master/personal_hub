@@ -1627,6 +1627,8 @@ const query = {
     pool.query('SELECT title, description FROM guide WHERE id = $1', [
       guide_id,
     ]),
+  delete_guide_ai_learn: guide_id =>
+    pool.query('DELETE FROM guide_ai_learn WHERE guide_id = $1', [guide_id]),
 };
 
 module.exports = query;

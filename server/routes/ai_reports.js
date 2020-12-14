@@ -98,8 +98,19 @@ module.exports = app => {
       const request = await axios.put('http://133.186.135.100/ai/init', {
         id: guide_id,
       });
-      console.log(request.data);
-      return res.status(201).send({ guide_id });
+
+      try {
+        if (request.data.success) {
+          await query.delete_guide_ai_learn(guide_id);
+          return res.status(201).send({ success: true, id: guide_id });
+        } else {
+          return res
+            .status(201)
+            .send({ success: false, message: 'AI Data could not be reset' });
+        }
+      } catch (err) {
+        return res.status(400).send(err);
+      }
     } catch (err) {
       console.log('ERROR: ', err);
       return res.status(400).send(err);

@@ -1424,3 +1424,8 @@ export const addGuideAiLearn = data => ({
   type: types.ADD_GUIDE_AI_LEARN,
   payload: data,
 });
+
+export const removeGuideAiLearn = id => ({
+  type: types.REMOVE_GUIDE_AI_LEARN,
+  payload: id,
+});

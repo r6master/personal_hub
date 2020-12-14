@@ -25,6 +25,7 @@ import {
   fetchCompanyList,
   fetchAiLearnReports,
   resetAiLearnReports,
+  removeGuideAiLearn,
 } from '../../actions';
 import styles from './AnalyticsLearn.module.css';
 
@@ -128,6 +129,7 @@ class AnalyticsLearn extends Component {
       isResetDataModalVisible: false,
       isParsingCSV: false,
       isUploadingCSV: false,
+      isResettingData: false,
       csvData: null,
       csvFileName: null,
     };
@@ -246,15 +248,17 @@ class AnalyticsLearn extends Component {
   }
 
   async handleResetOk() {
+    this.setState({ isResettingData: true });
     const request = await axios.put(
       '/api/init',
       { guide_id: this.state.selectedGuideData.id },
       authorizeRequest()
     );
-    if (request.status === 201) {
+    if (request.data.success) {
       notification.success({
         message: 'Reset data request has been succssfully sent',
       });
+      this.props.removeGuideAiLearn(request.data.id);
     } else {
       notification.error({
         message: 'Reset data request could not be sent',
@@ -262,6 +266,7 @@ class AnalyticsLearn extends Component {
           'There was an error while trying to send the init data request to the server',
       });
     }
+    this.setState({ isResettingData: false });
     this.handleResetModalClose();
   }
 
@@ -496,6 +501,7 @@ class AnalyticsLearn extends Component {
           okButtonProps={{
             icon: 'check',
             type: 'danger',
+            loading: this.state.isResettingData ? true : false,
           }}
           cancelButtonProps={{ icon: 'close' }}
           okText='Yes'
@@ -545,5 +551,6 @@ export default withAdmin(
     fetchCompanyList,
     fetchAiLearnReports,
     resetAiLearnReports,
+    removeGuideAiLearn,
   })(AnalyticsLearn)
 );
