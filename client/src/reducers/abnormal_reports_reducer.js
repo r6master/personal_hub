@@ -3,12 +3,14 @@ import {
   FETCH_ABNORMAL_REPORTS_LIST_SUCCESS,
   FETCH_ABNORMAL_REPORTS_LIST_FAIL,
   RESET_ABNORMAL_REPORTS_LIST,
+  SELECTED_ABNORMAL_REPORTS_FILTER,
 } from '../actions/types';
 import { getLocalTime } from '../utils/getLocalTime';
 
 const INITIAL_STATE = {
   is_fetching: false,
   data: [],
+  filter: 'ALL',
   error_msg: null,
 };
 
@@ -38,6 +40,11 @@ function abnormalReportsReducer(state = INITIAL_STATE, { type, payload }) {
         is_fetching: false,
         data: [],
         error_msg: payload,
+      };
+    case SELECTED_ABNORMAL_REPORTS_FILTER:
+      return {
+        ...state,
+        filter: payload,
       };
     case RESET_ABNORMAL_REPORTS_LIST:
       return INITIAL_STATE;

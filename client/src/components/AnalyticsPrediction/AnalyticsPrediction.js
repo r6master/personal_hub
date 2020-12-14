@@ -2,11 +2,12 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
 import MaterialTable, { MTableBodyRow, MTableToolbar } from 'material-table';
-import { Avatar, Empty, Result, Select } from 'antd';
+import { Avatar, Empty, Icon, Result, Select } from 'antd';
 import {
   fetchAbnormalReport,
   fetchAbnormalReports,
   fetchCompanyList,
+  filterAbnormalReports,
   resetAbnormalReport,
   resetAbnormalReports,
 } from '../../actions';
@@ -22,6 +23,14 @@ const columns = [
   {
     title: 'TITLE',
     field: 'title',
+    render: ({ title, prediction_false }) => (
+      <span>
+        {(prediction_false * 100).toFixed(0) > 70 && (
+          <Icon className={styles.WarningIcon} type='warning' />
+        )}{' '}
+        {title}
+      </span>
+    ),
     headerStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
@@ -162,6 +171,7 @@ const columns = [
 class AnalyticsPrediction extends Component {
   constructor(props) {
     super(props);
+    this.state = { selectedFilter: 'ALL' };
     this.handleCompanySelect = this.handleCompanySelect.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleDoubleClick = this.handleDoubleClick.bind(this);
@@ -198,14 +208,15 @@ class AnalyticsPrediction extends Component {
   }
 
   handleFilterSelect(value) {
-    console.log(value);
+    this.props.filterAbnormalReports(value);
+    this.setState({ selectedFilter: value });
   }
 
   getTableLocalization() {
     return {
       body: {
-        emptyDataSourceMessage: !this.props.abnormal_reports.is_fetching &&
-          this.props.abnormal_reports.data.length === 0 && (
+        emptyDataSourceMessage: !this.props.is_fetching_abnormal_reports &&
+          this.props.abnormal_reports.length === 0 && (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
           ),
       },
@@ -250,6 +261,7 @@ class AnalyticsPrediction extends Component {
               showArrow
               className={styles.SelectInput}
               defaultValue='ALL'
+              value={this.state.selectedFilter}
               onSelect={this.handleFilterSelect}
             >
               <Option value='ALL'>ALL</Option>
@@ -292,8 +304,8 @@ class AnalyticsPrediction extends Component {
             <MaterialTable
               components={this.getTableComponents()}
               columns={columns}
-              data={this.props.abnormal_reports.data}
-              isLoading={this.props.abnormal_reports.is_fetching}
+              data={this.props.abnormal_reports}
+              isLoading={this.props.is_fetching_abnormal_reports}
               localization={this.getTableLocalization()}
               options={this.getTableOptions()}
               style={tableStyle}
@@ -308,7 +320,14 @@ class AnalyticsPrediction extends Component {
 
 function mapStateToProps({ abnormal_reports, companies, current_user }) {
   return {
-    abnormal_reports,
+    abnormal_reports: abnormal_reports.data.filter(report => {
+      if (abnormal_reports.filter === 'NORMAL') {
+        return (report.prediction_false * 100).toFixed(0) < 70;
+      } else if (abnormal_reports.filter === 'ABNORMAL') {
+        return (report.prediction_false * 100).toFixed(0) > 70;
+      } else return report;
+    }),
+    is_fetching_abnormal_reports: abnormal_reports.is_fetching,
     companies,
     current_user,
   };
@@ -318,8 +337,9 @@ export default withAdmin(
   connect(mapStateToProps, {
     fetchAbnormalReport,
     fetchAbnormalReports,
-    resetAbnormalReport,
     fetchCompanyList,
+    filterAbnormalReports,
+    resetAbnormalReport,
     resetAbnormalReports,
   })(AnalyticsPrediction)
 );

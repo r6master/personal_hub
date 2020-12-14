@@ -1429,3 +1429,8 @@ export const removeGuideAiLearn = id => ({
   type: types.REMOVE_GUIDE_AI_LEARN,
   payload: id,
 });
+
+export const filterAbnormalReports = value => ({
+  type: types.SELECTED_ABNORMAL_REPORTS_FILTER,
+  payload: value,
+});
