@@ -47,14 +47,49 @@ module.exports = app => {
   });
 
   app.post('/api/learn', AUTHENTICATE, async (req, res) => {
-    const { guide_id, data } = req.body;
+    const { guide_id, learn_by, data } = req.body;
     try {
       const request = await axios.post('http://133.186.135.100/ai/learn', {
         id: guide_id,
         ...data,
       });
-      console.log(request.data);
-      return res.status(201).send(request.data);
+
+      if (request.data.success) {
+        try {
+          const new_ai_guide = await query.create_guide_ai_learn(
+            guide_id,
+            learn_by
+          );
+          const checklist_detail = await query.get_checklist_detail(guide_id);
+          const learn_by_detail = await query.get_user_by_value('id', learn_by);
+          const {
+            first_name,
+            last_name,
+            profile_url,
+          } = learn_by_detail.rows[0];
+          const { title, description } = checklist_detail.rows[0];
+          const { time_learn } = new_ai_guide.rows[0];
+          return res.status(201).send({
+            success: true,
+            data: {
+              description,
+              first_name,
+              last_name,
+              profile_url,
+              time_learn,
+              title,
+              id: guide_id,
+            },
+          });
+        } catch (err) {
+          return res.status(400).send(err);
+        }
+      } else {
+        return res.status(201).send({
+          success: false,
+          message: 'AI Data could not be sent to the server',
+        });
+      }
     } catch (err) {
       return res.status(400).send(err);
     }

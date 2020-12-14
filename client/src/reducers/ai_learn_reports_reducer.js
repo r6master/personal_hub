@@ -3,6 +3,7 @@ import {
   FETCH_AI_LEARN_REPORTS_SUCCESS,
   FETCH_AI_LEARN_REPORTS_FAIL,
   RESET_AI_LEARN_REPORTS,
+  ADD_GUIDE_AI_LEARN,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -31,6 +32,11 @@ const aiLearnReports = (state = INITIAL_STATE, { type, payload }) => {
         data: [],
         is_fetching: false,
         error_msg: payload,
+      };
+    case ADD_GUIDE_AI_LEARN:
+      return {
+        ...state,
+        data: [...state.data, payload],
       };
     case RESET_AI_LEARN_REPORTS:
       return INITIAL_STATE;

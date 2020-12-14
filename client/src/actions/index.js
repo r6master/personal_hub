@@ -1419,3 +1419,8 @@ export const updateIsBanned = data => ({
   type: types.UPDATE_IS_BANNED,
   payload: data,
 });
+
+export const addGuideAiLearn = data => ({
+  type: types.ADD_GUIDE_AI_LEARN,
+  payload: data,
+});
