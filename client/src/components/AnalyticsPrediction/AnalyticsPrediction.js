@@ -113,7 +113,9 @@ const columns = [
   },
   {
     title: 'NORMAL',
-    render: ({ prediction_true }) => <span>{prediction_true * 100}%</span>,
+    render: ({ prediction_true }) => (
+      <span>{(prediction_true * 100).toFixed(0)}%</span>
+    ),
     headerStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
@@ -134,7 +136,9 @@ const columns = [
   },
   {
     title: 'ABNORMAL',
-    render: ({ prediction_false }) => <span>{prediction_false * 100}%</span>,
+    render: ({ prediction_false }) => (
+      <span>{(prediction_false * 100).toFixed(0)}%</span>
+    ),
     headerStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',

@@ -1629,6 +1629,15 @@ const query = {
     ]),
   delete_guide_ai_learn: guide_id =>
     pool.query('DELETE FROM guide_ai_learn WHERE guide_id = $1', [guide_id]),
+  create_report_prediction: ({
+    report_id,
+    prediction_true,
+    prediction_false,
+  }) =>
+    pool.query(
+      'INSERT INTO report_prediction (report_id, prediction_true, prediction_false) VALUES ($1, $2, $3) RETURNING *',
+      [report_id, prediction_true, prediction_false]
+    ),
 };
 
 module.exports = query;
