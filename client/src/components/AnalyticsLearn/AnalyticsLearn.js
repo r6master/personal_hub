@@ -11,13 +11,12 @@ import {
   Empty,
   Icon,
   Modal,
-  Tooltip,
   Typography,
   Upload,
   notification,
 } from 'antd';
 import MaterialTable from 'material-table';
-import { Menu, MenuItem } from '@material-ui/core';
+import { Menu, MenuItem, Tooltip } from '@material-ui/core';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import withAdmin from '../../hocs/withAdmin';
@@ -57,15 +56,15 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+      minWidth: 120,
+      maxWidth: 120,
     },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
+      minWidth: 120,
+      maxWidth: 120,
     },
     searchable: false,
   },
@@ -89,16 +88,16 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 120,
-      maxWidth: 120,
+      minWidth: 60,
+      maxWidth: 60,
     },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 120,
-      maxWidth: 120,
+      minWidth: 60,
+      maxWidth: 60,
     },
     searchable: false,
   },

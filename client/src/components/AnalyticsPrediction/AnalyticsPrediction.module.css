@@ -12,6 +12,13 @@
   font-size: 0.7em !important;
 }
 
-.DetailCard {
-  height: 74.5vh;
+.SelectInput {
+  width: 10rem;
+}
+
+.Toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
 }

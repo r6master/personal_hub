@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
-import { Avatar, Col, Result, Row } from 'antd';
+import MaterialTable, { MTableBodyRow, MTableToolbar } from 'material-table';
+import { Avatar, Empty, Result, Select } from 'antd';
 import {
   fetchAbnormalReport,
   fetchAbnormalReports,
@@ -10,12 +11,13 @@ import {
   resetAbnormalReports,
 } from '../../actions';
 import withAdmin from '../../hocs/withAdmin';
-import DataTable from '../DataTable';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import DetailCard from './DetailCard';
 import styles from './AnalyticsPrediction.module.css';
 
+const { Option } = Select;
+
+const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 const columns = [
   {
     title: 'TITLE',
@@ -64,16 +66,16 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 100,
+      maxWidth: 100,
     },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 100,
+      maxWidth: 100,
     },
   },
   {
@@ -96,58 +98,58 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 60,
+      maxWidth: 60,
     },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 60,
+      maxWidth: 60,
     },
     searchable: false,
   },
   {
     title: 'NORMAL',
-    render: ({ prediction }) => <span>{prediction * 100}%</span>,
+    render: ({ prediction_true }) => <span>{prediction_true * 100}%</span>,
     headerStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 60,
+      maxWidth: 60,
     },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 60,
+      maxWidth: 60,
     },
     searchable: false,
   },
   {
     title: 'ABNORMAL',
-    render: ({ prediction }) => <span>{prediction * 100}%</span>,
+    render: ({ prediction_false }) => <span>{prediction_false * 100}%</span>,
     headerStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 60,
+      maxWidth: 60,
     },
     cellStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 80,
-      maxWidth: 80,
+      minWidth: 60,
+      maxWidth: 60,
     },
     searchable: false,
   },
@@ -156,15 +158,17 @@ const columns = [
 class AnalyticsPrediction extends Component {
   constructor(props) {
     super(props);
-    this.handleSelect = this.handleSelect.bind(this);
-    this.onRowClick = this.onRowClick.bind(this);
+    this.handleCompanySelect = this.handleCompanySelect.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleDoubleClick = this.handleDoubleClick.bind(this);
+    this.handleFilterSelect = this.handleFilterSelect.bind(this);
   }
 
   async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
     if (is_system_admin) {
       const request = await this.props.fetchCompanyList();
-      if (request.length > 0) {
+      if (request?.length > 0) {
         await this.props.fetchAbnormalReports(request[0].id);
       }
     } else {
@@ -177,53 +181,81 @@ class AnalyticsPrediction extends Component {
     this.props.resetAbnormalReports();
   }
 
-  handleSelect(id) {
+  handleCompanySelect(id) {
     this.props.fetchAbnormalReports(id);
   }
 
-  onRowClick(data) {
+  handleDoubleClick({ id, report_id }) {
+    return window.open(`/report/view/id=${report_id}&guide_id=${id}`);
+  }
+
+  handleRowClick(data) {
     this.props.fetchAbnormalReport(data);
   }
 
-  renderResult() {
-    return (
-      <Result
-        status='warning'
-        title='Access Denied'
-        subTitle='You do not have permission to view the abnormal analytics'
-      />
-    );
+  handleFilterSelect(value) {
+    console.log(value);
   }
 
-  renderLoader() {
-    return <Loader delay={1000} height='100%' tip='' />;
+  getTableLocalization() {
+    return {
+      body: {
+        emptyDataSourceMessage: !this.props.abnormal_reports.is_fetching &&
+          this.props.abnormal_reports.data.length === 0 && (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          ),
+      },
+      header: { actions: '' },
+    };
   }
 
-  renderContent() {
-    return (
-      <React.Fragment>
-        <CompanyFilterDropdown
-          companyList={this.props.companies.data}
-          onSelect={this.handleSelect}
+  getTableOptions() {
+    return {
+      actionsColumnIndex: -1,
+      draggable: false,
+      debounceInterval: 500,
+      headerStyle: {
+        backgroundColor: '#1890ff',
+        color: '#ffffff',
+        maxWidth: 120,
+        minWidth: 120,
+      },
+      pageSize: 10,
+      pageSizeOptions: [],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
+  getTableComponents() {
+    return {
+      Row: props => (
+        <MTableBodyRow
+          {...props}
+          onDoubleClick={() => this.handleDoubleClick(props.data)}
         />
-        <Row gutter={14}>
-          <Col xl={18} lg={18} md={18} sm={12} xs={24}>
-            <DataTable
-              canDblClick
-              columns={columns}
-              data={this.props.abnormal_reports.data}
-              height='62vh'
-              isLoading={this.props.abnormal_reports.is_fetching}
-              onComponentUnmount={this.props.resetAbnormalReports}
-              onRowClick={this.onRowClick}
-            />
-          </Col>
-          <Col xl={6} lg={6} md={6} sm={12} xs={24}>
-            <DetailCard />
-          </Col>
-        </Row>
-      </React.Fragment>
-    );
+      ),
+      Toolbar: props => (
+        <div className={styles.Toolbar}>
+          <MTableToolbar {...props} />
+          <div>
+            <Select
+              showArrow
+              className={styles.SelectInput}
+              defaultValue='ALL'
+              onSelect={this.handleFilterSelect}
+            >
+              <Option value='ALL'>ALL</Option>
+              <Option value='NORMAL'>NORMAL</Option>
+              <Option value='ABNORMAL'>ABNORMAL</Option>
+            </Select>
+          </div>
+        </div>
+      ),
+    };
   }
 
   render() {
@@ -233,15 +265,38 @@ class AnalyticsPrediction extends Component {
         'c7760268-3396-48d4-8229-f876e3b46da0'
       )
     ) {
-      return this.renderResult();
+      return (
+        <Result
+          status='warning'
+          title='Access Denied'
+          subTitle='You do not have permission to view the abnormal analytics'
+        />
+      );
     }
 
     return (
       <div className={styles.Container}>
         {this.props.current_user.data.is_system_admin &&
-        !this.props.companies.data.length
-          ? this.renderLoader()
-          : this.renderContent()}
+        !this.props.companies.data.length ? (
+          <Loader delay={1000} height='100%' tip='' />
+        ) : (
+          <React.Fragment>
+            <CompanyFilterDropdown
+              companyList={this.props.companies.data}
+              onSelect={this.handleCompanySelect}
+            />
+            <MaterialTable
+              components={this.getTableComponents()}
+              columns={columns}
+              data={this.props.abnormal_reports.data}
+              isLoading={this.props.abnormal_reports.is_fetching}
+              localization={this.getTableLocalization()}
+              options={this.getTableOptions()}
+              style={tableStyle}
+              onRowClick={this.handleRowClick}
+            />
+          </React.Fragment>
+        )}
       </div>
     );
   }
