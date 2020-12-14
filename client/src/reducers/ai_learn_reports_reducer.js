@@ -36,7 +36,17 @@ const aiLearnReports = (state = INITIAL_STATE, { type, payload }) => {
     case ADD_GUIDE_AI_LEARN:
       return {
         ...state,
-        data: [...state.data, payload],
+        data: state.data.map(guide =>
+          guide.id === payload.id
+            ? {
+                ...guide,
+                first_name: payload.first_name,
+                last_name: payload.last_name,
+                profile_url: payload.profile_url,
+                time_learn: payload.time_learn,
+              }
+            : guide
+        ),
       };
     case RESET_AI_LEARN_REPORTS:
       return INITIAL_STATE;

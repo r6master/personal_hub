@@ -56,28 +56,25 @@ module.exports = app => {
 
       if (request.data.success) {
         try {
-          const new_ai_guide = await query.create_guide_ai_learn(
+          const updated_ai_guide = await query.update_guide_ai_learn({
             guide_id,
-            learn_by
-          );
-          const checklist_detail = await query.get_checklist_detail(guide_id);
+            learn_by,
+            time_learn: new Date().toUTCString(),
+          });
           const learn_by_detail = await query.get_user_by_value('id', learn_by);
           const {
             first_name,
             last_name,
             profile_url,
           } = learn_by_detail.rows[0];
-          const { title, description } = checklist_detail.rows[0];
-          const { time_learn } = new_ai_guide.rows[0];
+          const { time_learn } = updated_ai_guide.rows[0];
           return res.status(201).send({
             success: true,
             data: {
-              description,
               first_name,
               last_name,
               profile_url,
               time_learn,
-              title,
               id: guide_id,
             },
           });

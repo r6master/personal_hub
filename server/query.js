@@ -1618,10 +1618,10 @@ const query = {
       'INSERT INTO guide_attach_history (guide_history_id, resource_id) VALUES ($1, $2)',
       [guide_history_id, resource_id]
     ),
-  create_guide_ai_learn: (guide_id, learn_by) =>
+  update_guide_ai_learn: ({ guide_id, learn_by, time_learn }) =>
     pool.query(
-      'INSERT INTO guide_ai_learn (guide_id, learn_by) VALUES ($1, $2) RETURNING *',
-      [guide_id, learn_by]
+      'UPDATE guide_ai_learn SET learn_by = $2, time_learn = $3 WHERE guide_id = $1 RETURNING *',
+      [guide_id, learn_by, time_learn]
     ),
   get_checklist_detail: guide_id =>
     pool.query('SELECT title, description FROM guide WHERE id = $1', [
