@@ -210,9 +210,7 @@ module.exports = app => {
           prediction_true,
           prediction_false,
         });
-        return res
-          .status(201)
-          .send({ message: 'Report result has been successfully created' });
+        return res.status(201).send({ message: request.data.message });
       } else {
         return res
           .status(201)
