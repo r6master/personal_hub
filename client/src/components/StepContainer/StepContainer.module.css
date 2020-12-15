@@ -18,6 +18,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-right: 0.5em;
 }
 
 .ActionContainer {
@@ -80,15 +81,16 @@
   animation: fadeIn 0.6s;
 }
 
-.StepListItemContainer {
-  background-color: #ffffff;
-  margin-bottom: 1em;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+.StepHeaderContainer {
+  width: 100%;
+  padding: 0.5em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .StepTitleContainer {
-  cursor: pointer;
-  padding: 1em;
+  display: flex;
 }
 
 .StepDetailCol {
@@ -98,55 +100,35 @@
 }
 
 .StepDetail {
-  border: 1px solid #e8e8e8;
   cursor: pointer;
   padding: 1em;
 }
 
-.TaskTitleContainer {
-  cursor: pointer;
-  padding-left: 0.8em;
-}
-
-.ActiveStepContainer,
-.ActiveTaskContainer {
+.TaskListContainer {
   transition: all 0.2s ease-in-out;
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.ActiveStepContainer {
-  background-color: #1890ff;
-}
-
-.ActiveTaskContainer {
-  background-color: #e6f7ff;
-}
-
-.ActiveStepTitle > strong {
-  color: #ffffff;
-}
-
-.ActiveTaskContainer,
-.TaskContainer {
-  padding: 0.8em;
+  cursor: pointer;
+  margin: 0.3em 0;
+  padding: 0.5em;
   border: 1px solid #e8e8e8;
-  border-radius: 2px;
+  border-radius: 0.5em;
 }
 
-.TaskContainer {
-  background-color: #f4f5f7;
+.ActiveStepTitle > strong,
+.ActiveTaskTitle {
+  color: #1890ff;
 }
 
 .ActiveStepDetail {
   border: none;
-  border-left: 0.3em solid #1890ff;
+  border-top: 0.5em solid #1890ff;
   transition: all 0.2s ease-in-out;
 }
 
 .ActiveTaskDetail {
-  border-left: 0.5em solid #e6f7ff;
+  border-left: 0.3em solid #1890ff;
 }
 
 .CancelBtn {
@@ -183,11 +165,21 @@
   display: flex;
 }
 
-.TaskTitle {
-  margin-left: 0.5em;
+.TaskTitle,
+.ActiveTaskTitle {
+  margin-left: 1em;
   font-size: 14px;
+}
+
+.TaskTitle {
+  color: #000000;
 }
 
 .ToolbarBtn {
   margin-right: 0.2em;
+}
+
+.TaskListItemContainer {
+  display: flex;
+  flex-direction: column;
 }

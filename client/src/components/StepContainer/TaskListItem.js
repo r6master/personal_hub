@@ -83,18 +83,16 @@ class TaskListItem extends Component {
 
   render() {
     return (
-      <div
-        className={`${styles.TaskTitleContainer} 
+      <div className={styles.TaskListContainer} onClick={this.handleListClick}>
+        <Text
+          className={`${styles.TaskTitleContainer}
           ${
             this.props.stepSequence === this.props.selected_task.stepSequence &&
             this.props.taskSequence === this.props.selected_task.taskSequence
-              ? styles.ActiveTaskContainer
-              : styles.TaskContainer
+              ? styles.ActiveTaskTitle
+              : styles.TaskTitle
           }`}
-        size='small'
-        onClick={this.handleListClick}
-      >
-        <Text className={styles.TaskTitle}>
+        >
           {this.props.stepSequence}-{this.props.taskSequence}.{' '}
           {this.props.isMandatory && (
             <Tooltip title='This task is mandatory'>

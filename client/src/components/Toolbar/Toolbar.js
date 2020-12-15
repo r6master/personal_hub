@@ -6,7 +6,7 @@ import styles from './Toolbar.module.css';
 const handleClick = e => e.stopPropagation();
 
 const Toolbar = ({ tools, type }) => {
-  const backgroundColor = type === 'TASK' ? '#e6f7ff' : '#ffffff';
+  const backgroundColor = type === 'TASK' ? '#1890ff' : '#ffffff';
   return (
     <div
       className={styles.Toolbar}
@@ -15,14 +15,20 @@ const Toolbar = ({ tools, type }) => {
     >
       {tools.map(({ description, disabled, onClick, url }, index) => (
         <Tooltip key={index} placement='left' title={description}>
-          <Button
-            className={styles.ToolbarBtn}
-            disabled={disabled}
-            shape='circle'
-            onClick={onClick}
-          >
-            <img alt='toolbar-icon' className={styles.ToolbarIcon} src={url} />
-          </Button>
+          <div>
+            <Button
+              className={styles.ToolbarBtn}
+              disabled={disabled}
+              shape='circle'
+              onClick={onClick}
+            >
+              <img
+                alt='toolbar-icon'
+                className={styles.ToolbarIcon}
+                src={url}
+              />
+            </Button>
+          </div>
         </Tooltip>
       ))}
     </div>

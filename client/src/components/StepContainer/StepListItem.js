@@ -1,7 +1,13 @@
 import React, { Component } from 'react';
 import { compose } from 'redux';
 import { connect } from 'react-redux';
-import { Tooltip } from '@material-ui/core';
+import {
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Tooltip,
+} from '@material-ui/core';
+import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import { Button, Typography } from 'antd';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { MdDragHandle } from 'react-icons/md';
@@ -25,13 +31,21 @@ const DragHandle = SortableHandle(() => (
 class StepListItem extends Component {
   constructor(props) {
     super(props);
+    this.state = { accordionExpanded: false };
     this.handleListClick = this.handleListClick.bind(this);
+    this.handleExpandIconClick = this.handleExpandIconClick.bind(this);
   }
 
   handleListClick() {
     this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
     this.props.selectTask(this.props.stepSequence, '', '');
     this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
+  }
+
+  handleExpandIconClick() {
+    this.setState(prevState => ({
+      accordionExpanded: !prevState.accordionExpanded,
+    }));
   }
 
   onScrollToNewTask() {
@@ -105,48 +119,54 @@ class StepListItem extends Component {
 
   render() {
     return (
-      <div className={styles.StepListItemContainer}>
-        {this.props.length > 1 &&
-          (this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
-            <div className={styles.DragIconContainer}>
-              <DragHandle />
-            </div>
-          )}
-        <div
-          className={`${styles.StepTitleContainer} ${
-            this.props.selected_step.sequence === this.props.stepSequence
-              ? styles.ActiveStepContainer
-              : ''
-          }`}
-          onClick={this.handleListClick}
+      <Accordion expanded={this.state.accordionExpanded}>
+        <AccordionSummary
+          expandIcon={<ExpandMoreIcon />}
+          IconButtonProps={{ onClick: this.handleExpandIconClick }}
         >
-          <Text
-            strong
-            className={
-              this.props.selected_step.sequence === this.props.stepSequence
-                ? styles.ActiveStepTitle
-                : ''
-            }
+          <div
+            className={styles.StepHeaderContainer}
+            onClick={this.handleListClick}
           >
-            {this.props.stepSequence}. {this.props.title}
-          </Text>
-          {this.props.selected_toolbar ===
-            `list-step-${this.props.stepSequence}` &&
-            (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
-            this.renderToolbar()}
-        </div>
-        {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
-          <TaskListItem
-            isMandatory={is_mandatory}
-            key={sequence}
-            stepIndex={this.props.stepIndex}
-            stepSequence={this.props.stepSequence}
-            taskIndex={index}
-            taskSequence={sequence}
-            title={title}
-          />
-        ))}
-      </div>
+            <div className={styles.StepTitleContainer}>
+              {this.props.length > 1 &&
+                (this.props.guide_mode === 'CREATE' ||
+                  this.props.is_modifying) && (
+                  <div className={styles.DragIconContainer}>
+                    <DragHandle />
+                  </div>
+                )}
+              <Text
+                strong
+                className={
+                  this.props.selected_step.sequence === this.props.stepSequence
+                    ? styles.ActiveStepTitle
+                    : ''
+                }
+              >
+                {this.props.stepSequence}. {this.props.title}
+              </Text>
+            </div>
+            {this.props.selected_toolbar ===
+              `list-step-${this.props.stepSequence}` &&
+              (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
+              this.renderToolbar()}
+          </div>
+        </AccordionSummary>
+        <AccordionDetails className={styles.TaskListItemContainer}>
+          {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
+            <TaskListItem
+              isMandatory={is_mandatory}
+              key={sequence}
+              stepIndex={this.props.stepIndex}
+              stepSequence={this.props.stepSequence}
+              taskIndex={index}
+              taskSequence={sequence}
+              title={title}
+            />
+          ))}
+        </AccordionDetails>
+      </Accordion>
     );
   }
 }

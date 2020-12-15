@@ -72,19 +72,32 @@ const columns = [
   },
   {
     title: 'LEARN BY',
-    render: ({ first_name, last_name, profile_url }) =>
-      profile_url ? (
-        <Tooltip title={`${first_name} ${last_name}`}>
-          <Avatar className={styles.Avatar} src={`/${profile_url}`} size={24} />
-        </Tooltip>
-      ) : (
-        <Tooltip title={`${first_name} ${last_name}`}>
-          <Avatar className={styles.Avatar} size={24}>
-            {first_name[0].toUpperCase()}
-            {last_name[0].toUpperCase()}
-          </Avatar>
-        </Tooltip>
-      ),
+    render: ({ first_name, last_name, profile_url }) => {
+      if (first_name && last_name) {
+        if (profile_url) {
+          return (
+            <Tooltip title={`${first_name} ${last_name}`}>
+              <Avatar
+                className={styles.Avatar}
+                src={`/${profile_url}`}
+                size={24}
+              />
+            </Tooltip>
+          );
+        } else {
+          return (
+            <Tooltip title={`${first_name} ${last_name}`}>
+              <Avatar className={styles.Avatar} size={24}>
+                {first_name[0].toUpperCase()}
+                {last_name[0].toUpperCase()}
+              </Avatar>
+            </Tooltip>
+          );
+        }
+      } else {
+        return <span>None</span>;
+      }
+    },
     headerStyle: {
       textAlign: 'center',
       textOverflow: 'ellipsis',
@@ -107,8 +120,12 @@ const columns = [
     title: 'DATE',
     searchable: false,
     render: ({ time_learn }) => {
-      const { fullDate } = getLocalTime(time_learn);
-      return <span>{fullDate}</span>;
+      if (time_learn) {
+        const { fullDate } = getLocalTime(time_learn);
+        return <span>{fullDate}</span>;
+      } else {
+        return <span>None</span>;
+      }
     },
     cellStyle: {
       textOverflow: 'ellipsis',

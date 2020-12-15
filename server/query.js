@@ -1514,16 +1514,16 @@ const query = {
   get_abnormal_reports: company_id =>
     pool.query(
       `
-    SELECT
-    RP.id AS report_id, GD.id, GD.title, GD.description, RP.time_finish, US.first_name, US.last_name, US.profile_url, AI.prediction_true, AI.prediction_false
-    FROM report_prediction AS AI
-    JOIN report AS RP
-    ON AI.report_id = RP.id
-    JOIN users AS US
-    ON RP.creator_id = US.id
-    JOIN guide AS GD
-    ON RP.guide_id = GD.id
-    AND GD.company_id = $1
+      SELECT
+      RP.id AS report_id, GD.title, GD.description, RP.time_finish, US.first_name, US.last_name, US.profile_url, AI.prediction_true, AI.prediction_false
+      FROM report_prediction AS AI
+      JOIN report AS RP
+      ON AI.report_id = RP.id
+      JOIN users AS US
+      ON RP.creator_id = US.id
+      JOIN guide AS GD
+      ON RP.guide_id = GD.id
+      WHERE GD.company_id = $1
     `,
       [company_id]
     ),
@@ -1532,10 +1532,13 @@ const query = {
       `
       SELECT 
       GD.id, GD.title, GD.description, US.first_name, US.last_name, US.profile_url, AI.time_learn
-      FROM guide_ai_learn AS AI
-      JOIN guide AS GD ON AI.guide_id = GD.id
-      JOIN users AS US ON AI.learn_by = US.id
+      FROM guide AS GD 
+      LEFT OUTER JOIN guide_ai_learn AS AI
+        ON AI.guide_id = GD.id
+      LEFT OUTER JOIN users AS US 
+        ON AI.learn_by = US.id
       WHERE GD.company_id = $1
+      ORDER BY GD.title, AI.time_learn
       `,
       [company_id]
     ),

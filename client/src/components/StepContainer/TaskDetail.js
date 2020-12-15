@@ -500,7 +500,7 @@ class TaskDetail extends Component {
           `}
           onClick={this.handleDetailClick}
         >
-          <Form.Item>{`${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
+          <Form.Item>{`Task ${this.props.taskSequence} of ${this.props.tasks.length}`}</Form.Item>
           <Form.Item label='Title' required>
             <TextArea
               autoSize
