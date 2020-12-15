@@ -1554,7 +1554,7 @@ const query = {
     JOIN guide AS GD
     ON ST.guide_id = GD.id
     WHERE GD.id = $1
-      AND TK.type IN ('RADIO', 'CHECK', 'NUMBER') AND TK.is_analytics = true
+      AND TK.type IN ('RADIO', 'CHECK', 'NUMBER') --AND TK.is_analytics = true
     ORDER BY ST.sequence, TK.sequence, AC.sequence
     `,
       [guide_id]
