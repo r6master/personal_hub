@@ -39,8 +39,6 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
     },
     cellStyle: {
       textOverflow: 'ellipsis',

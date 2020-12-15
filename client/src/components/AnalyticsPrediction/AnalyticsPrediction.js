@@ -53,8 +53,6 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
     },
     cellStyle: {
       textOverflow: 'ellipsis',
@@ -75,8 +73,6 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
     },
     cellStyle: {
       textAlign: 'center',
@@ -107,8 +103,6 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 60,
-      maxWidth: 60,
     },
     cellStyle: {
       textAlign: 'center',
@@ -130,8 +124,6 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 60,
-      maxWidth: 60,
     },
     cellStyle: {
       textAlign: 'center',
@@ -153,8 +145,6 @@ const columns = [
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
       overflow: 'hidden',
-      minWidth: 60,
-      maxWidth: 60,
     },
     cellStyle: {
       textAlign: 'center',
