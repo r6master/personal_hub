@@ -6,7 +6,7 @@ import styles from './Toolbar.module.css';
 const handleClick = e => e.stopPropagation();
 
 const Toolbar = ({ tools, type }) => {
-  const backgroundColor = type === 'TASK' ? '#1890ff' : '#ffffff';
+  const backgroundColor = type === 'TASK' ? '#a2d2ff' : '#ffffff';
   return (
     <div
       className={styles.Toolbar}

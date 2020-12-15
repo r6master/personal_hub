@@ -116,9 +116,12 @@
   border-radius: 0.5em;
 }
 
-.ActiveStepTitle > strong,
-.ActiveTaskTitle {
+.ActiveStepTitle > strong {
   color: #1890ff;
+}
+
+.ActiveTaskTitle {
+  color: #a2d2ff;
 }
 
 .ActiveStepDetail {
@@ -128,7 +131,7 @@
 }
 
 .ActiveTaskDetail {
-  border-left: 0.3em solid #1890ff;
+  border-left: 0.3em solid #a2d2ff;
 }
 
 .CancelBtn {
