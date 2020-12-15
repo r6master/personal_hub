@@ -13,12 +13,22 @@ const Toolbar = ({ tools, type }) => {
       onClick={handleClick}
       style={{ backgroundColor }}
     >
-      {tools.map(({ description, disabled, onClick, url }, index) => (
-        <Tooltip key={index} placement='left' title={description}>
-          <div>
+      {tools.map(({ description, disabled, onClick, url }, index) =>
+        disabled ? (
+          <Button
+            key={index}
+            className={styles.ToolbarBtn}
+            disabled={true}
+            shape='circle'
+            onClick={onClick}
+          >
+            <img alt='toolbar-icon' className={styles.ToolbarIcon} src={url} />
+          </Button>
+        ) : (
+          <Tooltip key={index} placement='left' title={description}>
             <Button
               className={styles.ToolbarBtn}
-              disabled={disabled}
+              disabled={false}
               shape='circle'
               onClick={onClick}
             >
@@ -28,9 +38,9 @@ const Toolbar = ({ tools, type }) => {
                 src={url}
               />
             </Button>
-          </div>
-        </Tooltip>
-      ))}
+          </Tooltip>
+        )
+      )}
     </div>
   );
 };
