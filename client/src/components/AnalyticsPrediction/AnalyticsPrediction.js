@@ -25,7 +25,7 @@ const columns = [
     field: 'title',
     render: ({ title, prediction_false }) => (
       <span>
-        {(prediction_false * 100).toFixed(0) > 70 && (
+        {(prediction_false * 100).toFixed(0) > 50 && (
           <Icon className={styles.WarningIcon} type='warning' />
         )}{' '}
         {title}
@@ -322,9 +322,9 @@ function mapStateToProps({ abnormal_reports, companies, current_user }) {
   return {
     abnormal_reports: abnormal_reports.data.filter(report => {
       if (abnormal_reports.filter === 'NORMAL') {
-        return (report.prediction_false * 100).toFixed(0) < 70;
+        return (report.prediction_false * 100).toFixed(0) < 50;
       } else if (abnormal_reports.filter === 'ABNORMAL') {
-        return (report.prediction_false * 100).toFixed(0) > 70;
+        return (report.prediction_false * 100).toFixed(0) > 50;
       } else return report;
     }),
     is_fetching_abnormal_reports: abnormal_reports.is_fetching,
