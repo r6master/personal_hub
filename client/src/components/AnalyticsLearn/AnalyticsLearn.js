@@ -54,11 +54,6 @@ const columns = [
   {
     title: 'DESCRIPTION',
     field: 'description',
-    headerStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-    },
     cellStyle: {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
