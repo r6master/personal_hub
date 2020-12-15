@@ -58,6 +58,7 @@ module.exports = app => {
   });
 
   app.post('/api/learn', AUTHENTICATE, async (req, res) => {
+    let time_learn;
     const { guide_id, learn_by, data } = req.body;
     try {
       const request = await axios.post('http://133.186.135.100/ai/learn', {
@@ -67,18 +68,33 @@ module.exports = app => {
 
       if (request.data.success) {
         try {
-          const updated_ai_guide = await query.update_guide_ai_learn({
-            guide_id,
-            learn_by,
-            time_learn: new Date().toUTCString(),
-          });
+          const saved_guide_ai_learn = await query.check_guide_ai_learn(
+            guide_id
+          );
           const learn_by_detail = await query.get_user_by_value('id', learn_by);
           const {
             first_name,
             last_name,
             profile_url,
           } = learn_by_detail.rows[0];
-          const { time_learn } = updated_ai_guide.rows[0];
+
+          if (saved_guide_ai_learn.rowCount > 0) {
+            // update if guide_id already exists
+            const updated_ai_guide = await query.update_guide_ai_learn({
+              guide_id,
+              learn_by,
+              time_learn: new Date().toUTCString(),
+            });
+            time_learn = updated_ai_guide.rows[0].time_learn;
+          } else {
+            // create new row to guide_ai_learn table
+            const new_guide_ai_learn = await query.create_guide_ai_learn({
+              guide_id,
+              learn_by,
+              time_learn: new Date().toUTCString(),
+            });
+            time_learn = new_guide_ai_learn.rows[0].time_learn;
+          }
           return res.status(201).send({
             success: true,
             data: {
