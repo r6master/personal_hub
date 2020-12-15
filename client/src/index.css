@@ -131,5 +131,5 @@
 }
 
 .ant-btn[disabled] {
-  background-color: #d9d9d9 !important;
+  background-color: rgba(217, 217, 217, 0.8) !important;
 }

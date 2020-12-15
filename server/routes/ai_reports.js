@@ -27,8 +27,19 @@ module.exports = app => {
       const header = [
         'validation',
         ...data.rows.map(
-          ({ step_sequence, task_sequence, action_sequence, action_header }) =>
-            `s${step_sequence}t${task_sequence}a${action_sequence}_${action_header}`
+          ({ step_sequence, task_sequence, title, action_header }) => {
+            const parsed_title = title
+              .toLowerCase()
+              .split(' ')
+              .map(word => {
+                if (word) {
+                  return `${word[0].toUpperCase()}${word.substring(1)}`;
+                }
+              })
+              .join('')
+              .substring(0, 10);
+            return `${step_sequence}_${task_sequence}_${parsed_title}_${action_header}`;
+          }
         ),
       ];
       let csv = Array(10)
