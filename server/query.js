@@ -1655,6 +1655,23 @@ const query = {
       guide_id,
       thumbnail_url,
     ]),
+  get_report_results_for_analytics: report_id =>
+    pool.query(
+      `
+      SELECT RR.id, RR.result
+      FROM report_result AS RR
+      JOIN step AS ST
+      ON RR.step_id = ST.id
+      JOIN task AS TK
+      ON RR.task_id = TK.id
+      JOIN task_action AS AC
+      ON RR.action_id = AC.id
+      WHERE report_id = $1
+        AND TK.type IN ('RADIO', 'CHECK', 'NUMBER') --  AND TK.is_analytics = true
+      ORDER BY ST.sequence, TK.sequence, AC.sequence
+    `,
+      [report_id]
+    ),
 };
 
 module.exports = query;

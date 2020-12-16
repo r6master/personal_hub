@@ -152,7 +152,6 @@ module.exports = app => {
   });
 
   app.post('/api/report', AUTHENTICATE, async (req, res) => {
-    let report_results_array = [];
     const { guide_id, creator_id, time_start, time_finish, results } = req.body;
     try {
       const new_report = await query.create_report(
@@ -179,7 +178,6 @@ module.exports = app => {
           report_result = url;
         } else {
           report_result = result;
-          report_results_array.push(report_result);
         }
 
         await query.create_report_result(
@@ -192,15 +190,20 @@ module.exports = app => {
         );
       }
 
-      const report_results_int_array = report_results_array.map(value => {
-        if (value.toLowerCase() === 'true') return 1;
-        if (value.toLowerCase() === 'false') return 0;
-        return parseFloat(value);
-      });
+      const report_results_for_analytics = await query.get_report_results_for_analytics(
+        new_report.rows[0].id
+      );
+      const report_results_array = report_results_for_analytics.rows
+        .map(({ result }) => result)
+        .map(value => {
+          if (value.toLowerCase() === 'true') return 1;
+          if (value.toLowerCase() === 'false') return 0;
+          return parseFloat(value);
+        });
 
       const request = await axios.put('http://133.186.135.100/ai/predict', {
         id: guide_id,
-        value: report_results_int_array,
+        value: report_results_array,
       });
 
       if (request.data.success) {
