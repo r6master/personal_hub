@@ -16,7 +16,6 @@ const storage = multer.diskStorage({
 const upload = multer({ storage }).array('files');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_attach = require('../utils/create_attach');
-const create_file = require('../utils/create_file');
 
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
