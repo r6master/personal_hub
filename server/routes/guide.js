@@ -368,19 +368,11 @@ module.exports = app => {
         privacy_level,
         creator_id,
         company_id,
-        thumbnail,
         group_id,
         resource,
       } = post_data;
 
       try {
-        // if (JSON.parse(thumbnail)) {
-        //   const { folder, uuid, file_name } = await create_file(thumbnail);
-        //   thumbnail_url = `${folder}/${uuid}/${file_name}`;
-        // } else {
-        //   thumbnail_url = null;
-        // }
-
         // create new guide
         if (!id) {
           const new_guide = await query.create_guide({
@@ -452,6 +444,15 @@ module.exports = app => {
 
                 // push resource id to resource_id_array
                 resource_id_array.push({ id: new_resource.rows[0].id, uuid });
+
+                // add thumbnail_url to guide table if type is ar
+                if (type.toLowerCase() === 'ar' && thumbnail_name) {
+                  // update guide table thumbnail_url
+                  await query.update_guide_thumbnail_url(
+                    new_guide.rows[0].id,
+                    `./resource/ar/${uuid}/${thumbnail_name}`
+                  );
+                }
 
                 // create resource group if group_id array exists
                 if (group_id) {

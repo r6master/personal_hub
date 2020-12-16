@@ -1650,6 +1650,11 @@ const query = {
       'INSERT INTO report_prediction (report_id, prediction_true, prediction_false) VALUES ($1, $2, $3) RETURNING *',
       [report_id, prediction_true, prediction_false]
     ),
+  update_guide_thumbnail_url: (guide_id, thumbnail_url) =>
+    pool.query('UPDATE guide SET thumbnail_url = $2 WHERE id = $1', [
+      guide_id,
+      thumbnail_url,
+    ]),
 };
 
 module.exports = query;
