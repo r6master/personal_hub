@@ -42,7 +42,7 @@ const Preview = ({ type, url, width }) => {
 
   return (
     <Text type='danger'>
-      <Icon type='warning' /> Preview is not supported for this file
+      <Icon type='warning' /> Preview is not supported for this type of file
     </Text>
   );
 };
