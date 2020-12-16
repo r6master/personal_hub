@@ -195,7 +195,7 @@ module.exports = app => {
       const report_results_int_array = report_results_array.map(value => {
         if (value.toLowerCase() === 'true') return 1;
         if (value.toLowerCase() === 'false') return 0;
-        return value;
+        return parseFloat(value);
       });
 
       const request = await axios.put('http://133.186.135.100/ai/predict', {

@@ -298,7 +298,7 @@ class AnalyticsLearn extends Component {
             Object.values(row).map(value => {
               if (value.toLowerCase() === 'true') return 1;
               if (value.toLowerCase() === 'false') return 0;
-              return parseInt(value);
+              return parseFloat(value);
             })
           ),
         };
