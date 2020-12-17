@@ -148,7 +148,7 @@ class LoginForm extends Component {
           visible={this.state.isBannedModalVisible}
         >
           <Typography>
-            Your access to ZinnoHub has been denied because your administrator
+            Your access to zinnoHUB has been denied because your administrator
             has banned your account. Please contact the system administrator.
           </Typography>
         </Modal>

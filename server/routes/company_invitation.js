@@ -86,14 +86,14 @@ module.exports = app => {
         to: email,
         subject: `Invitation from ${company_name}`,
         html: `
-          <p>You have been invited to join ${company_name} from ZinnoHub.</p>
+          <p>You have been invited to join ${company_name} from zinnoHUB.</p>
           <p>Click the link below to create your account and get started.</p>
           <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
             <a href='http://localhost:3000' style='text-decoration: none; color: white'>GO TO ZINNOHUB</a>
           </button>
           <p>If you were not expecting an inivitation from ${company_name}, you can discard this email.</p>
           <p>Thank you,</p>
-          <p>Your ZinnoHub team.</p>
+          <p>Your zinnoHUB team.</p>
         `,
       };
       await transporter.sendMail(mail_options);

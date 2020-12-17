@@ -73,15 +73,8 @@ const columns = [
           </Avatar>
         </Tooltip>
       ),
-    headerStyle: { textAlign: 'center' },
-    cellStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
+    headerStyle: { textAlign: 'center', whiteSpace: 'nowrap' },
+    cellStyle: { textAlign: 'center' },
     searchable: false,
   },
   {

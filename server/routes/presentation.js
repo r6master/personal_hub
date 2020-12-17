@@ -82,7 +82,7 @@ module.exports = app => {
           html: `
           <p>${first_name} has invited you to join a presentation.</p>
           <p>Thank you,</p>
-          <p>Your ZinnoHub team</p>
+          <p>Your zinnoHUB team</p>
         `,
         };
 

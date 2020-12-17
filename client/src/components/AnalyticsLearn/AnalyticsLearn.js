@@ -91,18 +91,8 @@ const columns = [
         return <span>None</span>;
       }
     },
-    headerStyle: {
-      textAlign: 'center',
-      whiteSpace: 'nowrap',
-    },
-    cellStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 60,
-      maxWidth: 60,
-    },
+    headerStyle: { textAlign: 'center', whiteSpace: 'nowrap' },
+    cellStyle: { textAlign: 'center' },
     searchable: false,
   },
   {
@@ -116,11 +106,8 @@ const columns = [
         return <span>None</span>;
       }
     },
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-    },
+    headerStyle: { whiteSpace: 'nowrap' },
+    cellStyle: { whiteSpace: 'nowrap' },
   },
 ];
 

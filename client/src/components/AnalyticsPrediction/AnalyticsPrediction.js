@@ -63,20 +63,8 @@ const columns = [
     field: 'time_finish',
     searchable: false,
     render: ({ time_finish }) => <span>{time_finish}</span>,
-    headerStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-    },
-    cellStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
+    headerStyle: { whiteSpace: 'nowrap' },
+    cellStyle: { whiteSpace: 'nowrap' },
   },
   {
     title: 'REPORT BY',
@@ -93,20 +81,8 @@ const columns = [
           </Avatar>
         </Tooltip>
       ),
-    headerStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-    },
-    cellStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 60,
-      maxWidth: 60,
-    },
+    headerStyle: { textAlign: 'center', whiteSpace: 'nowrap' },
+    cellStyle: { textAlign: 'center' },
     searchable: false,
   },
   {
@@ -114,20 +90,8 @@ const columns = [
     render: ({ prediction_true }) => (
       <span>{(prediction_true * 100).toFixed(0)}%</span>
     ),
-    headerStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-    },
-    cellStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 60,
-      maxWidth: 60,
-    },
+    headerStyle: { textAlign: 'center', whiteSpace: 'nowrap' },
+    cellStyle: { textAlign: 'center', whiteSpace: 'nowrap' },
     searchable: false,
   },
   {
@@ -135,20 +99,8 @@ const columns = [
     render: ({ prediction_false }) => (
       <span>{(prediction_false * 100).toFixed(0)}%</span>
     ),
-    headerStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-    },
-    cellStyle: {
-      textAlign: 'center',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 60,
-      maxWidth: 60,
-    },
+    headerStyle: { textAlign: 'center', whiteSpace: 'nowrap' },
+    cellStyle: { textAlign: 'center', whiteSpace: 'nowrap' },
     searchable: false,
   },
 ];
