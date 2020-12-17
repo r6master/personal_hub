@@ -260,9 +260,12 @@ class UserAssign extends Component {
         options={{
           actionsColumnIndex: -1,
           draggable: false,
+          emptyRowsWhenPaging: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          maxBodyHeight: '45vh',
+          minBodyHeight: '45vh',
           pageSize: 10,
-          pageSizeOptions: [],
+          pageSizeOptions: [5, 10, 25],
           paginationType: 'normal',
           rowStyle: this.handleRowStyle,
           search: true,

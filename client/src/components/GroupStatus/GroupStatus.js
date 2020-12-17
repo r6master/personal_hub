@@ -162,9 +162,12 @@ class GroupStatus extends Component {
         options={{
           debounceInterval: 500,
           draggable: false,
+          emptyRowsWhenPaging: false,
           headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+          maxBodyHeight: '60vh',
+          minBodyHeight: '60vh',
           pageSize: 10,
-          pageSizeOptions: [],
+          pageSizeOptions: [5, 10, 25],
           paginationType: 'normal',
           search: true,
           searchFieldAlignment: 'left',

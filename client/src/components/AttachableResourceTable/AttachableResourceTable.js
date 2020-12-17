@@ -25,6 +25,7 @@ const tableStyles = {
 const TABLE_OPTIONS = {
   debounceInterval: 500,
   draggable: false,
+  emptyRowsWhenPaging: false,
   headerStyle: tableStyles.header,
   maxBodyHeight: '40vh',
   minBodyHeight: '40vh',

@@ -63,11 +63,12 @@ class DataTable extends Component {
     return {
       debounceInterval: 500,
       draggable: false,
+      emptyRowsWhenPaging: false,
       headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
       maxBodyHeight: this.props.height ? this.props.height : '60vh',
       minBodyHeight: this.props.height ? this.props.height : '60vh',
       pageSize: 10,
-      pageSizeOptions: [],
+      pageSizeOptions: [5, 10, 25],
       paginationType: 'normal',
       rowStyle: this.handleRowStyle,
       search: true,

@@ -339,6 +339,7 @@ class ResourceTable extends Component {
     return {
       debounceInterval: 500,
       draggable: false,
+      emptyRowsWhenPaging: false,
       headerStyle:
         this.state.viewMode === 'unordered-list'
           ? tableStyles.header

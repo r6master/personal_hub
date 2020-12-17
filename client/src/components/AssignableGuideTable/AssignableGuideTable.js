@@ -177,6 +177,7 @@ class AssignableGuideTable extends Component {
     return {
       debounceInterval: 500,
       draggable: false,
+      emptyRowsWhenPaging: false,
       headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
       maxBodyHeight: '70vh',
       minBodyHeight: '70vh',
