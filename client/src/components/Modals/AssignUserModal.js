@@ -1,10 +1,12 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { Button, Input, Modal, notification } from 'antd';
-import { addUserToGroup } from '../../actions';
+import { Modal, Select, notification } from 'antd';
+import { addUserToGroup, fetchUsersList } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
+
+const { Option } = Select;
 
 class AssignUserModal extends Component {
   constructor(props) {
@@ -15,6 +17,17 @@ class AssignUserModal extends Component {
     };
     this.handleAddUser = this.handleAddUser.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
+  }
+
+  componentDidUpdate(prevProps) {
+    if (!prevProps.visible && this.props.visible) {
+      if (this.props.current_user.data.is_system_admin) {
+        this.props.fetchUsersList();
+      }
+      if (this.props.current_user.data.is_company_admin) {
+        this.props.fetchUsersList(this.props.current_user.data.company_id);
+      }
+    }
   }
 
   async handleAddUser() {
@@ -60,48 +73,62 @@ class AssignUserModal extends Component {
     this.setState({ email: '', isSubmitting: false });
   }
 
-  handleInputChange(e) {
-    this.setState({ email: e.target.value });
+  handleInputChange(value) {
+    this.setState({ email: value });
   }
 
   render() {
     return (
       <Modal
         destroyOnClose
-        cancelText='No'
-        footer={null}
-        onCancel={this.props.onCancel}
-        okText='Yes'
+        okText='Add'
+        okButtonProps={{
+          icon: 'plus',
+          loading: this.state.isSubmitting,
+          type: 'primary',
+        }}
+        cancelText='Cancel'
+        cancelButtonProps={{ icon: 'close' }}
         title='Add User'
         visible={this.props.visible}
+        onCancel={this.props.onCancel}
+        onOk={this.handleAddUser}
       >
         <div>
-          <Input
+          <Select
+            showSearch
             autoFocus
             className={styles.AddUserInput}
-            placeholder='Enter an email'
+            disabled={this.props.users.is_fetching}
+            loading={this.props.users.is_fetching}
+            placeholder={
+              this.props.users.is_fetching
+                ? 'Please wait while fetching users list...'
+                : 'Enter an email'
+            }
             onChange={this.handleInputChange}
-            value={this.state.email}
-          />
-          <Button
-            icon='plus'
-            loading={this.state.isSubmitting}
-            onClick={this.handleAddUser}
-            type='primary'
           >
-            Add
-          </Button>
+            {this.props.users.data.map(({ id, email }) => (
+              <Option key={id} value={email}>
+                {email}
+              </Option>
+            ))}
+          </Select>
         </div>
       </Modal>
     );
   }
 }
 
-function mapStateToProps({ company_roles, group_level }) {
+function mapStateToProps({ current_user, company_roles, group_level, users }) {
   return {
+    current_user,
     company_roles,
     group_level,
+    users,
   };
 }
 
-export default connect(mapStateToProps, { addUserToGroup })(AssignUserModal);
+export default connect(mapStateToProps, { addUserToGroup, fetchUsersList })(
+  AssignUserModal
+);

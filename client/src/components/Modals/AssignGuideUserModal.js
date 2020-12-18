@@ -127,7 +127,13 @@ class AssignGuideUserModal extends Component {
               showSearch
               autoFocus
               className={styles.AddUserInput}
-              placeholder='Enter an email'
+              disabled={this.props.users.is_fetching}
+              loading={this.props.users.is_fetching}
+              placeholder={
+                this.props.users.is_fetching
+                  ? 'Please wait while fetching users list...'
+                  : 'Enter an email'
+              }
               onChange={this.handleInputChange}
             >
               {this.props.users.data.map(({ id, email }) => (
