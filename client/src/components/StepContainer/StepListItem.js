@@ -100,19 +100,31 @@ class StepListItem extends Component {
     ];
     return (
       <div className={styles.ToolbarContainer}>
-        {tools.map(({ description, disabled, url, onClick }, index) => (
-          <Tooltip key={index} title={description}>
+        {tools.map(({ description, disabled, url, onClick }, index) =>
+          disabled ? (
             <Button
+              key={index}
               className={styles.ToolbarBtn}
-              disabled={disabled}
+              disabled={true}
               shape='circle'
               size='small'
-              onClick={onClick}
             >
               <img alt='icon' className={styles.ToolbarIcon} src={url} />
             </Button>
-          </Tooltip>
-        ))}
+          ) : (
+            <Tooltip key={index} title={description}>
+              <Button
+                className={styles.ToolbarBtn}
+                disabled={false}
+                shape='circle'
+                size='small'
+                onClick={onClick}
+              >
+                <img alt='icon' className={styles.ToolbarIcon} src={url} />
+              </Button>
+            </Tooltip>
+          )
+        )}
       </div>
     );
   }

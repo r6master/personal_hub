@@ -20,7 +20,6 @@ const Toolbar = ({ tools, type }) => {
             className={styles.ToolbarBtn}
             disabled={true}
             shape='circle'
-            onClick={onClick}
           >
             <img alt='toolbar-icon' className={styles.ToolbarIcon} src={url} />
           </Button>
