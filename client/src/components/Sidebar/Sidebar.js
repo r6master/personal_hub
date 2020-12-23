@@ -78,7 +78,7 @@ class Sidebar extends Component {
             <Icon className={styles.MenuLoadingIcon} type='loading' />
           </div>
         )}
-        <div>
+        <div className={styles.TopMenuContainer}>
           {topMenu.map(({ feature_id, feature_name, icon_name, url }) => (
             <Link
               key={feature_id}
@@ -118,7 +118,7 @@ class Sidebar extends Component {
             </Link>
           ))}
         </div>
-        <div>
+        <div className={styles.BottomMenuContainer}>
           {bottomMenu.map(({ feature_id, feature_name, icon_name, url }) => {
             if (feature_name === 'Notification') {
               return (

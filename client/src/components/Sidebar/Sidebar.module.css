@@ -29,12 +29,12 @@
 
 .SVGIcon {
   margin: auto;
-  width: 70%;
-  fill: #ffffff;
+  width: 50px;
   animation: fade-in 0.5s ease-in-out;
 }
 
 .SVGIconContainer {
+  fill: #ffffff;
   text-align: center;
   cursor: pointer;
 }
@@ -50,6 +50,18 @@
 .MenuLoadingIcon {
   margin-top: 1em;
   font-size: 1.5em;
+}
+
+.Badge {
+  z-index: 999;
+}
+
+.TopMenuContainer {
+  margin-top: 1.5em;
+}
+
+.BottomMenuContainer {
+  margin-bottom: 1.5em;
 }
 
 .SubMenuItem {
@@ -69,6 +81,7 @@
 .UserAvatarWithSrc,
 .UserAvatar {
   font-size: 1em !important;
+  animation: fade-in 0.5s ease-in-out;
 }
 
 .UserAvatar {

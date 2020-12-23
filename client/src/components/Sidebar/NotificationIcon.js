@@ -7,8 +7,11 @@ import styles from './Sidebar.module.css';
 class NotificationIcon extends Component {
   render() {
     return (
-      <Badge count={this.props.unread_notifications}>
-        <ReactSVG className={styles.SVGIcon} src='/icon/notification.svg' />
+      <Badge
+        count={this.props.unread_notifications}
+        className={`${styles.Badge} ${styles.SVGIcon}`}
+      >
+        <ReactSVG src='/icon/notification.svg' />
       </Badge>
     );
   }
