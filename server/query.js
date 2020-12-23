@@ -1672,6 +1672,13 @@ const query = {
     `,
       [report_id]
     ),
+  get_accessible_menu_list: user_id =>
+    pool.query('SELECT * FROM get_accessible_menu_list($1)', [user_id]),
+  get_submenus_for_company: parent_id =>
+    pool.query(
+      `SELECT * FROM feature2 AS FT WHERE FT.parent_id = $1 AND FT.type != 'BUTTON' ORDER BY FT.sequence`,
+      [parent_id]
+    ),
 };
 
 module.exports = query;

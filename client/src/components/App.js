@@ -1,12 +1,13 @@
 import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
-import { Layout, Result } from 'antd';
+import { Layout } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import {
+  fetchMenu,
   fetchCompanyModules,
   fetchCurrentUserData,
   fetchNotificationsFromFirebase,
@@ -53,6 +54,7 @@ class App extends Component {
     await this.props.fetchCompanyModules(
       this.props.current_user.data.company_id
     );
+    await this.props.fetchMenu(this.props.current_user.data.id);
     await this.props.fetchNotificationsFromFirebase(
       this.props.current_user.data.id
     );
@@ -75,18 +77,24 @@ class App extends Component {
                       if (!this.props.selected_module) {
                         return <Redirect to='/guide/list' />;
                       }
-                      if (this.props.selected_module === 'analytics') {
+                      if (this.props.selected_module === 'Analytics') {
                         return <Redirect to='/analytics/job_summary' />;
                       }
-                      if (this.props.selected_module === 'profile') {
+                      if (this.props.selected_module === 'Asset') {
+                        return <Redirect to='/resource/list' />;
+                      }
+                      if (this.props.selected_module === 'Guide') {
+                        return <Redirect to='/guide/list' />;
+                      }
+                      if (this.props.selected_module === 'Job') {
+                        return <Redirect to='/job/assign' />;
+                      }
+                      if (this.props.selected_module === 'My') {
                         return <Redirect to='/profile/info' />;
                       }
-                      if (this.props.selected_module === 'usage') {
-                        return <Redirect to='/usage/summary' />;
+                      if (this.props.selected_module === 'Setting') {
+                        return <Redirect to='/company/list' />;
                       }
-                      return (
-                        <Redirect to={`/${this.props.selected_module}/list`} />
-                      );
                     } else {
                       return <LandingPage />;
                     }
@@ -134,20 +142,12 @@ class App extends Component {
                   render={props => <DiscourseSSO {...props} />}
                 />
                 <PrivateRouteWithModule
-                  path='/guide/assign'
-                  component={AssignGuideList}
-                />
-                <PrivateRouteWithModule
                   path='/guide/create'
                   component={GuideCreate}
                 />
                 <PrivateRouteWithModule
                   path='/guide/list'
                   component={GuideList}
-                />
-                <PrivateRouteWithModule
-                  path='/guide/my'
-                  component={MyJobList}
                 />
                 <PrivateRouteWithModule
                   path='/guide/view/:id'
@@ -168,6 +168,11 @@ class App extends Component {
                   path='/group/status'
                   render={props => <GroupStatus {...props} />}
                 />
+                <PrivateRouteWithModule
+                  path='/job/assign'
+                  component={AssignGuideList}
+                />
+                <PrivateRouteWithModule path='/job/my' component={MyJobList} />
                 <Route
                   exact
                   path='/my_job_summary/user_id=:user_id&company_id=:company_id'
@@ -187,17 +192,7 @@ class App extends Component {
                 <Route
                   exact
                   path='/profile/info'
-                  render={props => {
-                    if (this.props.current_user.is_fetching) {
-                      return <Loader height='100%' delay={1000} />;
-                    } else {
-                      if (this.props.current_user.data) {
-                        return <Profile {...props} />;
-                      } else {
-                        return <Redirect to='/' />;
-                      }
-                    }
-                  }}
+                  render={props => <Profile {...props} />}
                 />
                 <Route
                   exact
@@ -250,14 +245,7 @@ class App extends Component {
                 <Route
                   exact
                   path='*'
-                  render={props => (
-                    <Result
-                      {...props}
-                      status='error'
-                      title='Page Not Found'
-                      subTitle='The page you are trying to access is not found'
-                    />
-                  )}
+                  render={() => <Redirect to='/guide/list' />}
                 />
               </Switch>
             </Suspense>
@@ -276,6 +264,7 @@ function mapStateToProps({ current_user, selected_module }) {
 }
 
 export default connect(mapStateToProps, {
+  fetchMenu,
   fetchCompanyModules,
   fetchCurrentUserData,
   fetchNotificationsFromFirebase,

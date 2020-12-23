@@ -1,15 +1,8 @@
 .BasicMenu {
-  border: none !important;
-  animation: slide-in 0.3s ease-in-out;
+  /* animation: slide-in 0.3s ease-in-out; */
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: #3a4150 !important;
-  color: #ffffff !important;
-}
-
-.BasicMenuIcon {
-  font-size: 2.5em !important;
+  background: #3a4150;
+  color: #ffffff;
 }
 
 .CloseOpenedMenuBtn {
@@ -27,6 +20,35 @@
 .Sidebar {
   box-shadow: 2px 0 5px -4px #202020;
   background: #f4f5f7 !important;
+}
+
+.Sidebar {
+  width: 5em;
+}
+
+.SVGIcon {
+  margin: auto;
+  width: 50px;
+  fill: #ffffff;
+  animation: fade-in 0.5s ease-in-out;
+}
+
+.SVGIconContainer {
+  text-align: center;
+  cursor: pointer;
+}
+
+.ActiveSVGIcon {
+  fill: #1890ff;
+}
+
+.MenuLoadingIconContainer {
+  text-align: center;
+}
+
+.MenuLoadingIcon {
+  margin-top: 1em;
+  font-size: 1.5em;
 }
 
 .SubMenuItem {
@@ -59,9 +81,9 @@
 }
 
 .UserMenu {
-  position: absolute !important;
-  bottom: 0.5em;
-  right: 0;
+  position: absolute;
+  bottom: 1em;
+  left: 1em;
   text-align: center;
   animation: fade-in 0.5s ease-in-out;
 }
