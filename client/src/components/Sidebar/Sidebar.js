@@ -62,6 +62,18 @@ class Sidebar extends Component {
   }
 
   renderMenu() {
+    const filterMainMenus = arg =>
+      arg.flatMap(feature =>
+        this.props.main_menus.filter(
+          ({ feature_name }) => feature_name === feature
+        )
+      );
+    const topMenu = filterMainMenus(['ARC', 'Asset']);
+    const middleMenu = filterMainMenus(['Guide', 'Job', 'Analytics']);
+    const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
+    console.log('TOP: ', topMenu);
+    console.log('MID: ', middleMenu);
+    console.log('BOT: ', bottomMenu);
     return (
       <div className={styles.BasicMenu}>
         {this.props.menu.is_fetching && (
@@ -69,8 +81,48 @@ class Sidebar extends Component {
             <Icon className={styles.MenuLoadingIcon} type='loading' />
           </div>
         )}
-        {this.props.main_menus.map(
-          ({ feature_id, feature_name, icon_name, url }) => {
+        <div>
+          {topMenu.map(({ feature_id, feature_name, icon_name, url }) => (
+            <Link
+              key={feature_id}
+              title={feature_name}
+              to={url}
+              className={styles.SVGIconContainer}
+              onClick={() => this.handleMenuSelect(feature_name)}
+            >
+              <ReactSVG
+                className={`${styles.SVGIcon} ${
+                  this.state.selectedMenu === feature_name
+                    ? styles.ActiveSVGIcon
+                    : ''
+                }`}
+                src={`/icon/${icon_name}`}
+              />
+            </Link>
+          ))}
+        </div>
+        <div>
+          {middleMenu.map(({ feature_id, feature_name, icon_name, url }) => (
+            <Link
+              key={feature_id}
+              title={feature_name}
+              to={url}
+              className={styles.SVGIconContainer}
+              onClick={() => this.handleMenuSelect(feature_name)}
+            >
+              <ReactSVG
+                className={`${styles.SVGIcon} ${
+                  this.state.selectedMenu === feature_name
+                    ? styles.ActiveSVGIcon
+                    : ''
+                }`}
+                src={`/icon/${icon_name}`}
+              />
+            </Link>
+          ))}
+        </div>
+        <div>
+          {bottomMenu.map(({ feature_id, feature_name, icon_name, url }) => {
             if (feature_name === 'Notification') {
               return (
                 <div
@@ -88,7 +140,7 @@ class Sidebar extends Component {
                 <Link
                   key={feature_id}
                   to={url}
-                  className={`${styles.SVGIconContainer} ${styles.UserMenu}`}
+                  className={styles.SVGIconContainer}
                   onClick={() => this.handleMenuSelect(feature_name)}
                 >
                   <div>
@@ -109,54 +161,26 @@ class Sidebar extends Component {
               );
             }
 
-            if (url) {
-              return (
-                <Link
-                  key={feature_id}
-                  title={feature_name}
-                  to={url}
-                  className={styles.SVGIconContainer}
-                  onClick={() => this.handleMenuSelect(feature_name)}
-                >
-                  {icon_name ? (
-                    <ReactSVG
-                      className={`${styles.SVGIcon} ${
-                        this.state.selectedMenu === feature_name
-                          ? styles.ActiveSVGIcon
-                          : ''
-                      }`}
-                      src={`/icon/${icon_name}`}
-                    />
-                  ) : (
-                    <span style={{ textAlign: 'center' }}>{feature_name}</span>
-                  )}
-                </Link>
-              );
-            } else {
-              return (
-                <div
-                  key={feature_id}
-                  className={styles.SVGIconContainer}
-                  title={feature_name}
-                  onClick={() => this.handleMenuSelect(feature_name)}
-                >
-                  {icon_name ? (
-                    <ReactSVG
-                      className={`${styles.SVGIcon} ${
-                        this.state.selectedMenu === feature_name
-                          ? styles.ActiveSVGIcon
-                          : ''
-                      }`}
-                      src={`/icon/${icon_name}`}
-                    />
-                  ) : (
-                    <span style={{ textAlign: 'center' }}>{feature_name}</span>
-                  )}
-                </div>
-              );
-            }
-          }
-        )}
+            return (
+              <Link
+                key={feature_id}
+                title={feature_name}
+                to={url}
+                className={styles.SVGIconContainer}
+                onClick={() => this.handleMenuSelect(feature_name)}
+              >
+                <ReactSVG
+                  className={`${styles.SVGIcon} ${
+                    this.state.selectedMenu === feature_name
+                      ? styles.ActiveSVGIcon
+                      : ''
+                  }`}
+                  src={`/icon/${icon_name}`}
+                />
+              </Link>
+            );
+          })}
+        </div>
       </div>
     );
   }
