@@ -20,7 +20,7 @@ const create_attach = require('../utils/create_attach');
 module.exports = app => {
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
-    const { keyword, type, page, limit } = req.query;
+    const { keyword, type, privacy_level, page, limit } = req.query;
     const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
 
     if (!type) {
@@ -30,18 +30,39 @@ module.exports = app => {
     }
 
     try {
-      const total_count = await query.get_guides_count({
-        type,
-        user_id: id,
-        keyword: search_query,
-      });
-      const guides_list = await query.get_guides_list({
-        type,
-        page,
-        limit,
-        user_id: id,
-        keyword: search_query,
-      });
+      let total_count;
+      let guides_list;
+      if (type.toUpperCase() === 'AR') {
+        total_count = await query.get_ar_guides_count({
+          type: 'AR',
+          privacy_level,
+          user_id: id,
+          keyword: search_query,
+        });
+        guides_list = await query.get_ar_guides_list({
+          type: 'AR',
+          privacy_level,
+          page,
+          limit,
+          user_id: id,
+          keyword: search_query,
+        });
+      } else {
+        total_count = await query.get_guides_count({
+          type,
+          privacy_level,
+          user_id: id,
+          keyword: search_query,
+        });
+        guides_list = await query.get_guides_list({
+          type,
+          privacy_level,
+          page,
+          limit,
+          user_id: id,
+          keyword: search_query,
+        });
+      }
       return res.status(200).send({
         page,
         limit,
@@ -49,6 +70,7 @@ module.exports = app => {
         total_count: total_count.rows[0].total_count,
       });
     } catch (err) {
+      console.log(err);
       return res.status(400).send(err);
     }
   });

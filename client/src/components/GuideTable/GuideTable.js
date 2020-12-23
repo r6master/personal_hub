@@ -92,6 +92,7 @@ class GuideTable extends Component {
     this.state = {
       selectedRow: null,
       selectedGuideType: null,
+      selectedPrivacyLevel: null,
       viewMode: 'unordered-list',
     };
     this.onRowSelect = this.onRowSelect.bind(this);
@@ -99,7 +100,8 @@ class GuideTable extends Component {
     this.handleDoubleClick = this.handleDoubleClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
-    this.handleSelect = this.handleSelect.bind(this);
+    this.handleGuideTypeSelect = this.handleGuideTypeSelect.bind(this);
+    this.handlePrivacyLevelSelect = this.handlePrivacyLevelSelect.bind(this);
     this.handleViewModeClick = this.handleViewModeClick.bind(this);
     this.tableRef = React.createRef();
   }
@@ -148,6 +150,7 @@ class GuideTable extends Component {
   async handleTableDataFetch(query) {
     const request = await this.props.fetchGuideList({
       type: this.state.selectedGuideType,
+      privacy_level: this.state.selectedPrivacyLevel,
       keyword: query.search,
       page: query.page,
       limit: query.pageSize,
@@ -162,8 +165,14 @@ class GuideTable extends Component {
     };
   }
 
-  handleSelect(type) {
+  handleGuideTypeSelect(type) {
     this.setState({ selectedGuideType: type });
+    this.tableRef.current.state.query.page = 0;
+    this.tableRef.current.onQueryChange();
+  }
+
+  handlePrivacyLevelSelect(type) {
+    this.setState({ selectedPrivacyLevel: type });
     this.tableRef.current.state.query.page = 0;
     this.tableRef.current.onQueryChange();
   }
@@ -258,12 +267,29 @@ class GuideTable extends Component {
               className={styles.SelectInput}
               defaultValue='ALL'
               value={this.state.selectedGuideType}
-              onSelect={this.handleSelect}
+              onSelect={this.handleGuideTypeSelect}
             >
               <Option value={null}>ALL</Option>
-              <Option value='AR'>AR</Option>
               <Option value='PROCEDURE'>PROCEDURE</Option>
               <Option value='CHECKLIST'>CHECKLIST</Option>
+            </Select>
+            <Select
+              showArrow
+              className={styles.SelectInput}
+              defaultValue='ALL'
+              value={this.state.selectedPrivacyLevel}
+              onSelect={this.handlePrivacyLevelSelect}
+            >
+              <Option value={null}>ALL</Option>
+              <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>
+                PUBLIC
+              </Option>
+              <Option value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'>
+                COMPANY
+              </Option>
+              <Option value='224f542f-5389-4417-be6d-75c5b09e0ff5'>
+                GROUP
+              </Option>
             </Select>
             <Tooltip
               title={

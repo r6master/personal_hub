@@ -562,47 +562,103 @@ const query = {
   `,
       [id]
     ),
-  get_guides_count: ({ user_id, type, keyword }) => {
+  get_ar_guides_count: ({ user_id, privacy_level, keyword }) => {
     const getQuery = () => {
-      if (type.toUpperCase() === 'NULL' && !keyword) {
+      if (privacy_level.toUpperCase() === 'NULL' && !keyword) {
         return '';
       }
-      if (type && !keyword) {
-        return `WHERE type = '${type.toUpperCase()}'`;
+      if (privacy_level && !keyword) {
+        return `AND privacy_level = '${privacy_level}'`;
       }
-      if (type.toUpperCase() === 'NULL' && keyword) {
-        return `WHERE LOWER(title) LIKE '${keyword}'`;
+      if (privacy_level.toUpperCase() === 'NULL' && keyword) {
+        return `AND LOWER(title) LIKE '${keyword}'`;
       }
-      if (type && keyword) {
-        return `WHERE type = '${type.toUpperCase()}' AND LOWER(title) LIKE '${keyword}'`;
+      if (privacy_level && keyword) {
+        return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
       }
     };
     return pool.query(
       `
         SELECT count(*) AS total_count FROM get_accessible_guide_list($1)
-        ${getQuery()};
+        WHERE type = 'AR' ${getQuery()};
       `,
       [user_id]
     );
   },
-  get_guides_list: ({ user_id, type, page, limit, keyword }) => {
+  get_ar_guides_list: ({ user_id, privacy_level, keyword }) => {
     const getQuery = () => {
-      if (type.toUpperCase() === 'NULL' && !keyword) {
+      if (privacy_level.toUpperCase() === 'NULL' && !keyword) {
         return '';
       }
-      if (type && !keyword) {
-        return `WHERE type = '${type.toUpperCase()}'`;
+      if (privacy_level && !keyword) {
+        return `AND privacy_level = '${privacy_level}'`;
       }
-      if (type.toUpperCase() === 'NULL' && keyword) {
-        return `WHERE LOWER(title) LIKE '${keyword}'`;
+      if (privacy_level.toUpperCase() === 'NULL' && keyword) {
+        return `AND LOWER(title) LIKE '${keyword}'`;
       }
-      if (type && keyword) {
-        return `WHERE type = '${type.toUpperCase()}' AND LOWER(title) LIKE '${keyword}'`;
+      if (privacy_level && keyword) {
+        return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
+      }
+    };
+    return pool.query(
+      `
+        SELECT * FROM get_accessible_guide_list($1)
+        WHERE type = 'AR' ${getQuery()};
+      `,
+      [user_id]
+    );
+  },
+  get_guides_count: ({ user_id, type, privacy_level, keyword }) => {
+    const getQuery = () => {
+      if (privacy_level.toUpperCase() === 'NULL' && !keyword) {
+        return '';
+      }
+      if (privacy_level && !keyword) {
+        return `AND privacy_level = '${privacy_level}'`;
+      }
+      if (privacy_level.toUpperCase() === 'NULL' && keyword) {
+        return `AND LOWER(title) LIKE '${keyword}'`;
+      }
+      if (privacy_level && keyword) {
+        return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
+      }
+    };
+    return pool.query(
+      `
+        SELECT count(*) AS total_count FROM get_accessible_guide_list($1) 
+        ${
+          type.toUpperCase() === 'NULL'
+            ? `WHERE type != 'AR'`
+            : `WHERE type = '${type.toUpperCase()}'`
+        }
+        ${getQuery()}
+      `,
+      [user_id]
+    );
+  },
+  get_guides_list: ({ user_id, type, privacy_level, page, limit, keyword }) => {
+    const getQuery = () => {
+      if (privacy_level.toUpperCase() === 'NULL' && !keyword) {
+        return '';
+      }
+      if (privacy_level && !keyword) {
+        return `AND privacy_level = '${privacy_level}'`;
+      }
+      if (privacy_level.toUpperCase() === 'NULL' && keyword) {
+        return `AND LOWER(title) LIKE '${keyword}'`;
+      }
+      if (privacy_level && keyword) {
+        return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
       }
     };
     return pool.query(
       `
         SELECT * FROM get_accessible_guide_list($1) 
+        ${
+          type.toUpperCase() === 'NULL'
+            ? `WHERE type != 'AR'`
+            : `WHERE type = '${type.toUpperCase()}'`
+        }
         ${getQuery()}
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
       `,

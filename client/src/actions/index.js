@@ -289,13 +289,14 @@ export const fetchModules = () => async dispatch => {
 export const fetchGuideList = ({
   keyword,
   type,
+  privacy_level,
   page,
   limit,
 }) => async dispatch => {
   dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/guides?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
+      `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
       authorizeRequest()
     );
     dispatch({
