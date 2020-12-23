@@ -96,7 +96,6 @@ class NotificationList extends Component {
             onClick={() => this.toggleReadStatus(id, read)}
           />,
         ]}
-        className={styles.NotificationContainer}
       >
         <List.Item.Meta
           avatar={
@@ -113,7 +112,7 @@ class NotificationList extends Component {
           title={
             <React.Fragment>
               <Text strong>{title}</Text>
-              <Tooltip title={description}>
+              <Tooltip title={description || ''}>
                 <Typography className={styles.NotificationDescription}>
                   {description}
                 </Typography>
@@ -128,7 +127,7 @@ class NotificationList extends Component {
 
   renderNotificationBtnContainer() {
     return (
-      <div className={styles.NotificatationsInfoContainer}>
+      <React.Fragment>
         <Typography>
           <Text strong>Unread:</Text> {this.props.notifications.unreadCount}
         </Typography>
@@ -140,7 +139,7 @@ class NotificationList extends Component {
             Read all
           </Button>
         </div>
-      </div>
+      </React.Fragment>
     );
   }
 

@@ -2,9 +2,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link, withRouter } from 'react-router-dom';
 import { ReactSVG } from 'react-svg';
-import { Avatar, Icon } from 'antd';
-import { selectModule, openMenu, toggleDimmer } from '../../actions';
+import { Avatar, Icon, Drawer } from 'antd';
+import { selectModule } from '../../actions';
 import NotificationIcon from './NotificationIcon';
+import NotificationList from './NotificationList';
 import SubMenu from './SubMenu';
 import styles from './Sidebar.module.css';
 
@@ -12,9 +13,11 @@ class Sidebar extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isDrawerVisible: false,
       selectedMenu: null,
     };
     this.handleMenuSelect = this.handleMenuSelect.bind(this);
+    this.toggleDrawer = this.toggleDrawer.bind(this);
   }
 
   componentDidMount() {
@@ -59,6 +62,12 @@ class Sidebar extends Component {
   handleMenuSelect(module) {
     this.props.selectModule(module);
     this.setState({ selectedMenu: module });
+  }
+
+  toggleDrawer() {
+    this.setState(prevState => ({
+      isDrawerVisible: !prevState.isDrawerVisible,
+    }));
   }
 
   renderMenu() {
@@ -125,7 +134,7 @@ class Sidebar extends Component {
                 <div
                   key={feature_id}
                   className={styles.SVGIconContainer}
-                  onClick={() => this.handleMenuSelect(feature_name)}
+                  onClick={this.toggleDrawer}
                 >
                   <NotificationIcon />
                 </div>
@@ -187,28 +196,28 @@ class Sidebar extends Component {
       <div className={styles.SidebarContainer}>
         <div className={styles.Sidebar}>{this.renderMenu()}</div>
         <SubMenu />
+        <Drawer
+          title='Notifications'
+          width={360}
+          placement='left'
+          closable={true}
+          onClose={this.toggleDrawer}
+          visible={this.state.isDrawerVisible}
+        >
+          <NotificationList />
+        </Drawer>
       </div>
     );
   }
 }
 
-function mapStateToProps({
-  menu,
-  current_user,
-  opened_menu,
-  selected_module,
-  notifications,
-}) {
+function mapStateToProps({ menu, current_user, selected_module }) {
   return {
     current_user,
-    notifications,
-    opened_menu,
     selected_module,
     menu,
     main_menus: menu.data.filter(({ type }) => type === 'MENU_L1'),
   };
 }
 
-export default withRouter(
-  connect(mapStateToProps, { selectModule, openMenu, toggleDimmer })(Sidebar)
-);
+export default withRouter(connect(mapStateToProps, { selectModule })(Sidebar));
