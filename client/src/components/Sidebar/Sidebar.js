@@ -71,9 +71,6 @@ class Sidebar extends Component {
     const topMenu = filterMainMenus(['ARC', 'Asset']);
     const middleMenu = filterMainMenus(['Guide', 'Job', 'Analytics']);
     const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
-    console.log('TOP: ', topMenu);
-    console.log('MID: ', middleMenu);
-    console.log('BOT: ', bottomMenu);
     return (
       <div className={styles.BasicMenu}>
         {this.props.menu.is_fetching && (

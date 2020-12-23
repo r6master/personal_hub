@@ -16,6 +16,7 @@ import {
 const AnalyticsLearn = lazy(() => import('./AnalyticsLearn'));
 const AnalyticsPrediction = lazy(() => import('./AnalyticsPrediction'));
 const AnalyticsSummary = lazy(() => import('./AnalyticsSummary'));
+const ARCList = lazy(() => import('./ARCList'));
 const AssignGuideList = lazy(() => import('./AssignGuideList'));
 const CompanyDomain = lazy(() => import('./CompanyDomain'));
 const CompanyList = lazy(() => import('./CompanyList'));
@@ -80,6 +81,9 @@ class App extends Component {
                       if (this.props.selected_module === 'Analytics') {
                         return <Redirect to='/analytics/job_summary' />;
                       }
+                      if (this.props.selected_module === 'ARC') {
+                        return <Redirect to='/arc/list' />;
+                      }
                       if (this.props.selected_module === 'Asset') {
                         return <Redirect to='/resource/list' />;
                       }
@@ -116,6 +120,7 @@ class App extends Component {
                   path='/analytics/my_job_summary'
                   component={MyAnalyticsSummary}
                 />
+                <PrivateRouteWithModule path='/arc/list' component={ARCList} />
                 <Route
                   exact
                   path='/company/domain'
