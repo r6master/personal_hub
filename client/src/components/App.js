@@ -34,6 +34,7 @@ const MyAnalyticsSummary = lazy(() =>
   import('./AnalyticsSummary/MyAnalyticsSummary')
 );
 const MyJobList = lazy(() => import('./MyJobList'));
+const MyReportList = lazy(() => import('./MyReportList'));
 const MySummary = lazy(() => import('./AnalyticsSummary/MySummary'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
@@ -207,6 +208,10 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/report/list'
                   component={ReportList}
+                />
+                <PrivateRouteWithModule
+                  path='/report/my'
+                  component={MyReportList}
                 />
                 <PrivateRouteWithModule
                   path='/report/view/id=:id&guide_id=:guide_id'

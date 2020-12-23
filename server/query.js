@@ -935,7 +935,10 @@ const query = {
   `,
       [task_id]
     ),
-  get_reports_list: () => pool.query('SELECT * FROM get_report_list()'),
+  get_reports_list: user_id =>
+    pool.query('SELECT * FROM get_report_list() WHERE reporter_id = $1', [
+      user_id,
+    ]),
   get_reports_list_by_user: user_id =>
     pool.query('SELECT * FROM get_report_list_for_user($1)', [user_id]),
   get_report_detail: report_id =>

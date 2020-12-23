@@ -104,10 +104,7 @@ class ReportList extends Component {
   }
 
   componentDidMount() {
-    const { is_system_admin } = this.props.current_user.data;
-    is_system_admin
-      ? this.props.fetchReportList(true)
-      : this.props.fetchReportList();
+    this.props.fetchReportList({ isMyReport: this.props.isMyReport });
   }
 
   componentWillUnmount() {

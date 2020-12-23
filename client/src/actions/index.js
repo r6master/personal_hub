@@ -684,11 +684,11 @@ export const selectToolbar = type => ({
   payload: type,
 });
 
-export const fetchReportList = is_system_admin => async dispatch => {
+export const fetchReportList = ({ isMyReport }) => async dispatch => {
   dispatch({ type: types.FETCH_REPORT_LIST_REQUEST, payload: true });
   try {
     let request;
-    if (is_system_admin) {
+    if (isMyReport) {
       request = await axios.get('/api/reports', authorizeRequest());
     } else {
       request = await axios.get('/api/report_by_user', authorizeRequest());
