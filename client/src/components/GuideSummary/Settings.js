@@ -28,10 +28,18 @@ class Settings extends Component {
   }
 
   componentDidMount() {
-    let privacyLevelId = this.props.current_user.data.company_id
-      ? 'b51529fa-4f5c-4e3f-96a7-347c3bdff769'
-      : '1f2e980f-c997-47f8-b018-435ab980e5d8';
-    this.props.setDefaultGuidePrivacyLevel(privacyLevelId);
+    const getDefaultPrivacyLevel = () => {
+      if (this.props.guide_mode === 'VIEW') {
+        return this.props.privacy_level;
+      } else {
+        if (this.props.current_user.data.company_id) {
+          return 'b51529fa-4f5c-4e3f-96a7-347c3bdff769';
+        } else {
+          return '1f2e980f-c997-47f8-b018-435ab980e5d8';
+        }
+      }
+    };
+    this.props.setDefaultGuidePrivacyLevel(getDefaultPrivacyLevel());
   }
 
   onGuideGroupModalOpen() {

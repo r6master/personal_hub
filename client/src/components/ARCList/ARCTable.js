@@ -148,7 +148,6 @@ class ARCTable extends Component {
   async handleTableDataFetch(query) {
     const request = await this.props.fetchGuideList({
       type: 'AR',
-      privacy_level: this.state.selectedPrivacyLevel,
       keyword: query.search,
       page: query.page,
       limit: query.pageSize,
@@ -156,7 +155,10 @@ class ARCTable extends Component {
     this.props.resetGuideData();
     this.setState({ selectedRow: null });
     return {
-      data: request.results,
+      data: request.results.filter(result => {
+        if (!this.state.selectedPrivacyLevel) return result;
+        return result.privacy_level === this.state.selectedPrivacyLevel;
+      }),
       page: parseInt(request.page),
       limit: parseInt(request.limit),
       totalCount: parseInt(request.total_count),
