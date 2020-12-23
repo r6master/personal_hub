@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Result, Row } from 'antd';
-import GuideTable from '../GuideTable';
-import GuideDetailCard from '../GuideDetailCard';
+import ARCTable from './ARCTable';
+import ARCDetailCard from './ARCDetailCard';
 import { fetchGuideData, resetGuideData } from '../../actions';
 import styles from './ARCList.module.css';
 
@@ -45,11 +45,11 @@ class ARCList extends Component {
       <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
           <div className={styles.TableContainer}>
-            <GuideTable onRowClick={this.handleRowClick} />
+            <ARCTable onRowClick={this.handleRowClick} />
           </div>
         </Col>
         <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
-          <GuideDetailCard onViewClick={this.handleViewClick} />
+          <ARCDetailCard onViewClick={this.handleViewClick} />
         </Col>
       </Row>
     );

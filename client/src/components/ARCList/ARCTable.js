@@ -91,7 +91,7 @@ class ARCTable extends Component {
     super(props);
     this.state = {
       selectedRow: null,
-      selectedPrivacyType: null,
+      selectedPrivacyLevel: null,
       viewMode: 'unordered-list',
     };
     this.onRowSelect = this.onRowSelect.bind(this);
@@ -146,14 +146,13 @@ class ARCTable extends Component {
   }
 
   async handleTableDataFetch(query) {
-    console.log('hi');
     const request = await this.props.fetchGuideList({
       type: 'AR',
+      privacy_level: this.state.selectedPrivacyLevel,
       keyword: query.search,
       page: query.page,
       limit: query.pageSize,
     });
-    console.log(request);
     this.props.resetGuideData();
     this.setState({ selectedRow: null });
     return {
@@ -165,7 +164,7 @@ class ARCTable extends Component {
   }
 
   handleSelect(type) {
-    this.setState({ selectedPrivacyType: type });
+    this.setState({ selectedPrivacyLevel: type });
     this.tableRef.current.state.query.page = 0;
     this.tableRef.current.onQueryChange();
   }
@@ -259,13 +258,19 @@ class ARCTable extends Component {
               showArrow
               className={styles.SelectInput}
               defaultValue='ALL'
-              value={this.state.selectedPrivacyType}
+              value={this.state.selectedPrivacyLevel}
               onSelect={this.handleSelect}
             >
               <Option value={null}>ALL</Option>
-              <Option value='AR'>AR</Option>
-              <Option value='PROCEDURE'>PROCEDURE</Option>
-              <Option value='CHECKLIST'>CHECKLIST</Option>
+              <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>
+                PUBLIC
+              </Option>
+              <Option value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'>
+                COMPANY
+              </Option>
+              <Option value='224f542f-5389-4417-be6d-75c5b09e0ff5'>
+                GROUP
+              </Option>
             </Select>
             <Tooltip
               title={

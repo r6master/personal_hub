@@ -25,7 +25,7 @@ module.exports = app => {
 
     if (!type) {
       return res.status(200).send({
-        message: `Guide type must be either "NULL", "CHECKLIST", "PROCEDURE", or "AR"`,
+        message: `Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`,
       });
     }
 
