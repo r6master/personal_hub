@@ -16,7 +16,7 @@ const MyJobList = ({ current_user }) => {
       <Result
         status='warning'
         title='Access Denied'
-        subTitle='You do not have permission to view the job list'
+        subTitle='You do not have permission to access the job list'
       />
     );
   }

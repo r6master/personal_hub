@@ -62,6 +62,11 @@ class ARCDetailCard extends Component {
           <Button
             block
             className={styles.Button}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 1002)
+                ? false
+                : true
+            }
             icon='delete'
             size='large'
             type='danger'
@@ -157,8 +162,9 @@ class ARCDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide }) {
+function mapStateToProps({ current_user, guide, menu }) {
   return {
+    buttons: menu.buttons,
     current_user,
     guide,
   };

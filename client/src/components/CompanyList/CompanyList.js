@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Col, Result, Row } from 'antd';
-import withAdmin from '../../hocs/withAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanyDetailCard from '../CompanyDetailCard/CompanyDetailCard';
 import DataTable from '../DataTable';
@@ -103,7 +102,7 @@ class CompanyList extends Component {
       return (
         <Result
           status='warning'
-          subTitle='You do not have permission to view this page'
+          subTitle='You do not have permission to access this page'
           title='Access Denied'
         />
       );
@@ -156,10 +155,8 @@ function mapStateToProps({ company, companies, current_user }) {
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    fetchCompanyData,
-    fetchCompanyList,
-    resetCompanyList,
-  })(CompanyList)
-);
+export default connect(mapStateToProps, {
+  fetchCompanyData,
+  fetchCompanyList,
+  resetCompanyList,
+})(CompanyList);

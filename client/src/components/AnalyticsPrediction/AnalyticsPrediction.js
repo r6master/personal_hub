@@ -225,7 +225,7 @@ class AnalyticsPrediction extends Component {
         <Result
           status='warning'
           title='Access Denied'
-          subTitle='You do not have permission to view the abnormal analytics'
+          subTitle='You do not have permission to access the abnormal analytics'
         />
       );
     }

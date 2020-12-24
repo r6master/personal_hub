@@ -19,7 +19,7 @@ export default ChildComponent => {
       return (
         <Result
           status='warning'
-          subTitle='You do not have permission to view this page'
+          subTitle='You do not have permission to access this page'
           title='Access Denied'
         />
       );

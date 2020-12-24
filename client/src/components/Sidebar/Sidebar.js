@@ -128,24 +128,54 @@ class Sidebar extends Component {
           ))}
         </div>
         <div>
-          {middleMenu.map(({ feature_id, feature_name, icon_name, url }) => (
-            <Link
-              key={feature_id}
-              title={feature_name}
-              to={url}
-              className={styles.SVGIconContainer}
-              onClick={() => this.handleMenuSelect(feature_name, feature_id)}
-            >
-              <ReactSVG
-                className={`${styles.SVGIcon} ${
-                  this.state.selectedMenu === feature_name
-                    ? styles.ActiveSVGIcon
-                    : ''
-                }`}
-                src={`/icon/${icon_name}`}
-              />
-            </Link>
-          ))}
+          {middleMenu.map(({ feature_id, feature_name, icon_name, url }) => {
+            if (feature_name === 'Job') {
+              return (
+                <Link
+                  key={feature_id}
+                  title={feature_name}
+                  to={
+                    this.props.current_user.data.is_system_admin ||
+                    this.props.current_user.data.is_company_admin
+                      ? url
+                      : '/job/my'
+                  }
+                  className={styles.SVGIconContainer}
+                  onClick={() =>
+                    this.handleMenuSelect(feature_name, feature_id)
+                  }
+                >
+                  <ReactSVG
+                    className={`${styles.SVGIcon} ${
+                      this.state.selectedMenu === feature_name
+                        ? styles.ActiveSVGIcon
+                        : ''
+                    }`}
+                    src={`/icon/${icon_name}`}
+                  />
+                </Link>
+              );
+            }
+
+            return (
+              <Link
+                key={feature_id}
+                title={feature_name}
+                to={url}
+                className={styles.SVGIconContainer}
+                onClick={() => this.handleMenuSelect(feature_name, feature_id)}
+              >
+                <ReactSVG
+                  className={`${styles.SVGIcon} ${
+                    this.state.selectedMenu === feature_name
+                      ? styles.ActiveSVGIcon
+                      : ''
+                  }`}
+                  src={`/icon/${icon_name}`}
+                />
+              </Link>
+            );
+          })}
         </div>
         <div className={styles.BottomMenuContainer}>
           {bottomMenu.map(({ feature_id, feature_name, icon_name, url }) => {

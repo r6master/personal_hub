@@ -36,7 +36,7 @@ class GuideList extends Component {
         <Result
           status='warning'
           title='Access Denied'
-          subTitle='You do not have permission to view the guide list'
+          subTitle='You do not have permission to access the guide list'
         />
       );
     }

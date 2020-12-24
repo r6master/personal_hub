@@ -126,7 +126,7 @@ class ReportList extends Component {
         <Result
           status='warning'
           title='Access Denied'
-          subTitle='You do not have permission to view the report list'
+          subTitle='You do not have permission to access the report list'
         />
       );
     }

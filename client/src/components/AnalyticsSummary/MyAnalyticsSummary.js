@@ -209,7 +209,7 @@ class MyAnalyticsSummary extends Component {
         <Result
           status='warning'
           title='Access Denied'
-          subTitle='You do not have permission to view the analytics summary'
+          subTitle='accessview the analytics summary'
         />
       );
     }

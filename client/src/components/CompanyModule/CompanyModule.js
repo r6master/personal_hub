@@ -12,7 +12,6 @@ import {
   resetCompanyModules,
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
-import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyModule.module.css';
 
 const COLUMNS = [
@@ -131,7 +130,7 @@ class CompanyModule extends Component {
       return (
         <Result
           status='warning'
-          subTitle='You do not have permission to view this page'
+          subTitle='You do not have permission to access this page'
           title='Access Denied'
         />
       );
@@ -162,12 +161,10 @@ function mapStateToProps({
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    changeCompanyModules,
-    fetchCompanyList,
-    fetchCompanyModules,
-    fetchModules,
-    resetCompanyModules,
-  })(CompanyModule)
-);
+export default connect(mapStateToProps, {
+  changeCompanyModules,
+  fetchCompanyList,
+  fetchCompanyModules,
+  fetchModules,
+  resetCompanyModules,
+})(CompanyModule);

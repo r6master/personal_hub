@@ -17,7 +17,7 @@ class ResourceList extends Component {
         <Result
           status='warning'
           title='Access Denied'
-          subTitle='You do not have permission to view the resources'
+          subTitle='You do not have permission to access the resources'
         />
       );
     }
