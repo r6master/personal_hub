@@ -305,7 +305,6 @@ class GuideView extends Component {
   }
 
   render() {
-    const { is_system_admin, permissions } = this.props.current_user.data;
     if (this.state.isFetching) {
       return (
         <Loader
@@ -316,19 +315,15 @@ class GuideView extends Component {
       );
     }
 
-    if (
-      this.state.guideNotFound ||
-      (!is_system_admin &&
-        !permissions.includes('027dd4ab-bd91-4375-8587-3ed1854cadfb'))
-    ) {
+    if (this.state.guideNotFound) {
       return (
         <Result
           status='error'
           title={this.props.isReport ? 'Report Not Found' : 'Guide Not Found'}
           subTitle={
             this.props.isReport
-              ? 'The requested report is not found or you do not have access to this report. Please check the report id and/or guide id'
-              : 'The requested guide is not found or you do not have access to this guide. Please check the guide id'
+              ? 'The requested report is not found. Please check the report id and/or guide id'
+              : 'The requested guide is not found. Please check the guide id'
           }
           extra={
             <Button

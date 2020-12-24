@@ -1,27 +1,11 @@
 import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { Col, Result, Row } from 'antd';
+import { Col, Row } from 'antd';
 import ResourceTable from '../ResourceTable';
 import ResourceDetailCard from '../ResourceDetailCard';
 import styles from './ResourceList.module.css';
 
 class ResourceList extends Component {
   render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        'd30370b5-29c0-4fdb-871a-8e26dd66d5cb'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to access the resources'
-        />
-      );
-    }
-
     return (
       <React.Fragment>
         <Row className={styles.Row} gutter={14}>
@@ -44,10 +28,4 @@ class ResourceList extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
-  return {
-    current_user,
-  };
-}
-
-export default connect(mapStateToProps)(ResourceList);
+export default ResourceList;

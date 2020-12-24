@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { addDays, startOfWeek, endOfWeek } from 'date-fns';
-import { DatePicker, Progress, Result, Typography } from 'antd';
+import { DatePicker, Progress, Typography } from 'antd';
 import {
   fetchCompanyList,
   fetchDailyProgress,
@@ -221,16 +221,6 @@ class AnalyticsSummary extends Component {
     );
   }
 
-  renderResult() {
-    return (
-      <Result
-        status='warning'
-        title='Access Denied'
-        subTitle='You do not have permission to access the analytics summary'
-      />
-    );
-  }
-
   renderLoader() {
     return <Loader delay={1000} height='100%' tip='' />;
   }
@@ -262,15 +252,6 @@ class AnalyticsSummary extends Component {
   }
 
   render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        'c7760268-3396-48d4-8229-f876e3b46da0'
-      )
-    ) {
-      return this.renderResult();
-    }
-
     return (
       <div className={styles.Container}>
         {this.props.current_user.data.is_system_admin &&

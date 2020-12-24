@@ -3,7 +3,7 @@ import { compose } from 'redux';
 import { connect } from 'react-redux';
 import arrayMove from 'array-move';
 import axios from 'axios';
-import { Button, Form, Menu, Result, Typography, notification } from 'antd';
+import { Button, Form, Menu, Typography, notification } from 'antd';
 import {
   resetGuideData,
   resetGuideGroup,
@@ -252,21 +252,6 @@ class GuideCreate extends Component {
   }
 
   render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        '8eec2964-58a3-4c18-92b9-69b9494a5db5'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to create a guide'
-        />
-      );
-    }
-
     return (
       <React.Fragment>
         <div className={styles.GuideMenuContainer}>

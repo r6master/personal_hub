@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
 import MaterialTable, { MTableBodyRow, MTableToolbar } from 'material-table';
-import { Avatar, Empty, Icon, Result, Select } from 'antd';
+import { Avatar, Empty, Icon, Select } from 'antd';
 import {
   fetchAbnormalReport,
   fetchAbnormalReports,
@@ -215,21 +215,6 @@ class AnalyticsPrediction extends Component {
   }
 
   render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        'c7760268-3396-48d4-8229-f876e3b46da0'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to access the abnormal analytics'
-        />
-      );
-    }
-
     return (
       <div className={styles.Container}>
         {this.props.current_user.data.is_system_admin &&

@@ -7,7 +7,6 @@ import { getLocalTime } from '../../utils/getLocalTime';
 import {
   Avatar,
   Button,
-  Result,
   Empty,
   Icon,
   Modal,
@@ -406,16 +405,6 @@ class AnalyticsLearn extends Component {
     );
   }
 
-  renderResult() {
-    return (
-      <Result
-        status='warning'
-        title='Access Denied'
-        subTitle='You do not have permission to access the analytics summary'
-      />
-    );
-  }
-
   renderLoader() {
     return <Loader delay={1000} height='100%' tip='' />;
   }
@@ -513,15 +502,6 @@ class AnalyticsLearn extends Component {
   }
 
   render() {
-    // if (
-    //   !this.props.current_user.data.is_system_admin &&
-    //   !this.props.current_user.data.permissions.includes(
-    //     'c7760268-3396-48d4-8229-f876e3b46da0'
-    //   )
-    // ) {
-    //   return this.renderResult();
-    // }
-
     return (
       <div className={styles.Container}>
         {this.props.current_user.data.is_system_admin &&

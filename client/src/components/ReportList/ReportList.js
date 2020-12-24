@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
-import { Avatar, Col, Result, Row } from 'antd';
+import { Avatar, Col, Row } from 'antd';
 import DataTable from '../DataTable';
 import ReportDetailCard from '../ReportDetailCard';
 import {
@@ -116,21 +116,6 @@ class ReportList extends Component {
   }
 
   render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        '25a600b8-f2b2-450d-ab59-a3a27bf0c133'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to access the report list'
-        />
-      );
-    }
-
     return (
       <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
@@ -154,14 +139,7 @@ class ReportList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, reports }) {
-  return {
-    current_user,
-    reports,
-  };
-}
-
-export default connect(mapStateToProps, {
+export default connect(null, {
   fetchReportData,
   fetchReportList,
   resetReportData,

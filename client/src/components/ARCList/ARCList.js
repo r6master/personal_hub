@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Col, Result, Row } from 'antd';
+import { Col, Row } from 'antd';
 import ARCTable from './ARCTable';
 import ARCDetailCard from './ARCDetailCard';
 import { fetchGuideData, resetGuideData } from '../../actions';
@@ -26,21 +26,6 @@ class ARCList extends Component {
   }
 
   render() {
-    if (
-      !this.props.current_user.data.is_system_admin &&
-      !this.props.current_user.data.permissions.includes(
-        '027dd4ab-bd91-4375-8587-3ed1854cadfb'
-      )
-    ) {
-      return (
-        <Result
-          status='warning'
-          title='Access Denied'
-          subTitle='You do not have permission to access the guide list'
-        />
-      );
-    }
-
     return (
       <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
@@ -56,14 +41,7 @@ class ARCList extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide }) {
-  return {
-    current_user,
-    guide,
-  };
-}
-
-export default connect(mapStateToProps, {
+export default connect(null, {
   fetchGuideData,
   resetGuideData,
 })(ARCList);

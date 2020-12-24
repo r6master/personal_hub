@@ -109,20 +109,28 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/analytics/prediction'
                   component={AnalyticsPrediction}
+                  featureID={5300}
                 />
                 <PrivateRouteWithModule
                   path='/analytics/learn'
                   component={AnalyticsLearn}
+                  featureID={5400}
                 />
                 <PrivateRouteWithModule
                   path='/analytics/job_summary'
                   component={AnalyticsSummary}
+                  featureID={5100}
                 />
                 <PrivateRouteWithModule
                   path='/analytics/my_job_summary'
                   component={MyAnalyticsSummary}
+                  featureID={5200}
                 />
-                <PrivateRouteWithModule path='/arc/list' component={ARCList} />
+                <PrivateRouteWithModule
+                  path='/arc/list'
+                  component={ARCList}
+                  featureID={1100}
+                />
                 <Route
                   exact
                   path='/company/domain'
@@ -151,14 +159,17 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/guide/create'
                   component={GuideCreate}
+                  featureID={3200}
                 />
                 <PrivateRouteWithModule
                   path='/guide/list'
                   component={GuideList}
+                  featureID={3100}
                 />
                 <PrivateRouteWithModule
                   path='/guide/view/:id'
                   component={GuideView}
+                  featureID={3100}
                 />
                 <Route
                   exact
@@ -178,8 +189,13 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/job/assign'
                   component={AssignGuideList}
+                  featureID={4100}
                 />
-                <PrivateRouteWithModule path='/job/my' component={MyJobList} />
+                <PrivateRouteWithModule
+                  path='/job/my'
+                  component={MyJobList}
+                  featureID={4200}
+                />
                 <Route
                   exact
                   path='/my_job_summary/user_id=:user_id&company_id=:company_id'
@@ -209,18 +225,22 @@ class App extends Component {
                 <PrivateRouteWithModule
                   path='/report/list'
                   component={ReportList}
+                  featureID={4310}
                 />
                 <PrivateRouteWithModule
                   path='/report/my'
                   component={MyReportList}
+                  featureID={4320}
                 />
                 <PrivateRouteWithModule
                   path='/report/view/id=:id&guide_id=:guide_id'
                   component={ReportView}
+                  featureID={4310}
                 />
                 <PrivateRouteWithModule
                   path='/resource/list'
                   component={ResourcesList}
+                  featureID={2100}
                 />
                 <Route
                   exact
@@ -253,11 +273,7 @@ class App extends Component {
                   path='/user/:id'
                   render={props => <UserDetail {...props} />}
                 />
-                <Route
-                  exact
-                  path='*'
-                  render={() => <Redirect to='/guide/list' />}
-                />
+                <Route exact path='*' render={() => <Redirect to='/' />} />
               </Switch>
             </Suspense>
           </AppLayout>
