@@ -300,87 +300,84 @@ class ResourceDetailCard extends Component {
   }
 
   renderBtns() {
-    const {
-      is_system_admin,
-      is_company_admin,
-      permissions,
-      id,
-    } = this.props.current_user.data;
+    const { id } = this.props.current_user.data;
     return (
       <div>
-        {(is_system_admin ||
-          is_company_admin ||
-          permissions.includes('88be7a95-d7f0-4d0c-a1c8-2b4c30504f22') ||
-          id === this.props.resource.data.creator_id) && (
-          <React.Fragment>
-            {this.state.isModifying ? (
-              <Button
-                block
-                size='large'
-                className={styles.Button}
-                disabled={
-                  !this.props.form.isFieldsTouched() &&
-                  !this.state.isResourceGroupChanged
-                }
-                htmlType='submit'
-                icon='save'
-                loading={this.state.isSubmitting}
-                type='primary'
-                onClick={e => this.onFormSubmit(e)}
-              >
-                Save
-              </Button>
-            ) : (
-              <Button
-                block
-                size='large'
-                className={styles.Button}
-                icon='edit'
-                type='primary'
-                onClick={() => this.setState({ isModifying: true })}
-              >
-                Edit
-              </Button>
-            )}
-          </React.Fragment>
-        )}
-        {(is_system_admin ||
-          is_company_admin ||
-          permissions.includes('88be7a95-d7f0-4d0c-a1c8-2b4c30504f22')) && (
-          <React.Fragment>
-            {this.state.isModifying ? (
-              <Button
-                block
-                size='large'
-                className={styles.Button}
-                icon='close'
-                onClick={() => {
-                  this.setState({
-                    isModifying: false,
-                    selectedPrivacyLevel: this.props.resource.data
-                      .privacy_level,
-                  });
-                  this.props.form.resetFields();
-                }}
-              >
-                Cancel
-              </Button>
-            ) : (
-              <Button
-                block
-                size='large'
-                className={styles.Button}
-                icon='delete'
-                type='danger'
-                onClick={() =>
-                  this.setState({ deleteContentModalVisible: true })
-                }
-              >
-                Delete
-              </Button>
-            )}
-          </React.Fragment>
-        )}
+        <React.Fragment>
+          {this.state.isModifying ? (
+            <Button
+              block
+              size='large'
+              className={styles.Button}
+              disabled={
+                !this.props.form.isFieldsTouched() &&
+                !this.state.isResourceGroupChanged
+              }
+              htmlType='submit'
+              icon='save'
+              loading={this.state.isSubmitting}
+              type='primary'
+              onClick={e => this.onFormSubmit(e)}
+            >
+              Save
+            </Button>
+          ) : (
+            <Button
+              block
+              size='large'
+              className={styles.Button}
+              disabled={
+                this.props.buttons.find(
+                  ({ feature_id }) => feature_id === 2002
+                ) || id === this.props.resource.data.creator_id
+                  ? false
+                  : true
+              }
+              icon='edit'
+              type='primary'
+              onClick={() => this.setState({ isModifying: true })}
+            >
+              Edit
+            </Button>
+          )}
+        </React.Fragment>
+        <React.Fragment>
+          {this.state.isModifying ? (
+            <Button
+              block
+              size='large'
+              className={styles.Button}
+              icon='close'
+              onClick={() => {
+                this.setState({
+                  isModifying: false,
+                  selectedPrivacyLevel: this.props.resource.data.privacy_level,
+                });
+                this.props.form.resetFields();
+              }}
+            >
+              Cancel
+            </Button>
+          ) : (
+            <Button
+              block
+              size='large'
+              className={styles.Button}
+              disabled={
+                this.props.buttons.find(
+                  ({ feature_id }) => feature_id === 2003
+                ) || id === this.props.resource.data.creator_id
+                  ? false
+                  : true
+              }
+              icon='delete'
+              type='danger'
+              onClick={() => this.setState({ deleteContentModalVisible: true })}
+            >
+              Delete
+            </Button>
+          )}
+        </React.Fragment>
       </div>
     );
   }
@@ -417,8 +414,9 @@ class ResourceDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ current_user, resource, resource_group }) {
+function mapStateToProps({ current_user, menu, resource, resource_group }) {
   return {
+    buttons: menu.buttons,
     current_user,
     resource,
     resource_group,

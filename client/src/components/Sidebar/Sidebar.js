@@ -157,6 +157,34 @@ class Sidebar extends Component {
               );
             }
 
+            if (feature_name === 'Analytics') {
+              return (
+                <Link
+                  key={feature_id}
+                  title={feature_name}
+                  to={
+                    this.props.current_user.data.is_system_admin ||
+                    this.props.current_user.data.is_company_admin
+                      ? url
+                      : '/analytics/my_job_summary'
+                  }
+                  className={styles.SVGIconContainer}
+                  onClick={() =>
+                    this.handleMenuSelect(feature_name, feature_id)
+                  }
+                >
+                  <ReactSVG
+                    className={`${styles.SVGIcon} ${
+                      this.state.selectedMenu === feature_name
+                        ? styles.ActiveSVGIcon
+                        : ''
+                    }`}
+                    src={`/icon/${icon_name}`}
+                  />
+                </Link>
+              );
+            }
+
             return (
               <Link
                 key={feature_id}
