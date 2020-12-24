@@ -145,47 +145,13 @@ export const resetUsersList = () => ({
   type: types.RESET_USERS_LIST,
 });
 
-// export const selectModule = (pathname, user_id) => {
-//   let menu = pathname.split('/')[1];
-//   if (pathname === '/guide/my' || pathname === '/guide/assign') menu = 'report';
-
-//   const storedData =
-//     JSON.parse(localStorage.getItem('__LAST_OPENED_MENU__')) || [];
-
-//   if (storedData.length === 0) storedData.push({ user_id, menu, pathname });
-
-//   storedData.forEach(data => {
-//     if (data.user_id === user_id) {
-//       data.menu = menu;
-//       data.pathname = pathname;
-//     } else {
-//       storedData.push({ user_id, menu, pathname });
-//     }
-//   });
-//   const withoutDuplicates = storedData.filter(
-//     (data, index, arr) =>
-//       arr.map(item => item['user_id']).indexOf(data['user_id']) === index
-//   );
-
-//   localStorage.setItem(
-//     '__LAST_OPENED_MENU__',
-//     JSON.stringify(withoutDuplicates)
-//   );
-//   localStorage.setItem('__MENU__', menu);
-
-//   return {
-//     type: types.SELECT_MODULE,
-//     payload: menu,
-//   };
-// };
-
-export const selectModule = module => {
-  localStorage.setItem('__MENU__', module);
-  return {
-    type: types.SELECT_MODULE,
-    payload: module,
-  };
-};
+export const selectModule = (name ,id) => ({
+  type: types.SELECT_MODULE,
+  payload: {
+    name,
+    id
+  }
+})
 
 export const openMenu = menu => ({
   type: types.OPEN_MENU,
@@ -1443,10 +1409,7 @@ export const fetchMenu = user_id => async dispatch => {
     );
     dispatch({
       type: types.FETCH_MENU_SUCCESS,
-      payload: {
-        buttons: request.data.buttons,
-        list: request.data.list,
-      },
+      payload: request.data,
     });
   } catch (err) {
     dispatch({ type: types.FETCH_MENU_FAIL, payload: err });

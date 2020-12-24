@@ -1,7 +1,7 @@
 import axios from 'axios';
 import jwt_decode from 'jwt-decode';
 
-export const fetchToken = () => localStorage.getItem('token');
+export const fetchToken = () => localStorage.getItem('__ZINNOHUB_TOKEN__');
 export const authorizeRequest = () => {
   const token = fetchToken();
   if (token) {
@@ -12,7 +12,7 @@ export const authorizeRequest = () => {
     if (currentTime > decoded.exp) isExpired = true;
     if (isExpired) {
       axios.get('/api/logout');
-      localStorage.setItem('token', '');
+      localStorage.setItem('__ZINNOHUB_TOKEN__', '');
       window.location.href = '/';
     } else {
       return { headers: { Authorization: `Bearer ${token}` } };

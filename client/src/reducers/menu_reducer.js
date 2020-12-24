@@ -6,8 +6,10 @@ import {
 
 const INITIAL_STATE = {
   buttons: [],
-  data: [],
-  is_fetching: false,
+  level1Menus: [],
+  level2Menus: [],
+  level3Menus: [],
+  is_fetching: null,
   error_msg: null,
 };
 
@@ -22,7 +24,9 @@ const menuReducer = (state = INITIAL_STATE, { type, payload }) => {
       return {
         ...state,
         buttons: payload.buttons,
-        data: payload.list,
+        level1Menus: payload.level_1_menus,
+        level2Menus: payload.level_2_menus,
+        level3Menus: payload.level_3_menus,
         is_fetching: false,
         error_msg: null,
       };
@@ -30,7 +34,9 @@ const menuReducer = (state = INITIAL_STATE, { type, payload }) => {
       return {
         ...state,
         buttons: [],
-        data: [],
+        level1Menus: [],
+        level2Menus: [],
+        level3Menus: [],
         is_fetching: false,
         error_msg: payload,
       };

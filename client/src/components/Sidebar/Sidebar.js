@@ -15,53 +15,73 @@ class Sidebar extends Component {
     this.state = {
       isDrawerVisible: false,
       selectedMenu: null,
+      selectedMenuId: null,
     };
     this.handleMenuSelect = this.handleMenuSelect.bind(this);
     this.toggleDrawer = this.toggleDrawer.bind(this);
   }
 
   componentDidMount() {
-    let selectedMenu;
-    const { pathname } = this.props.location;
-    if (pathname !== '/') {
-      if (pathname.includes('/analytics/')) selectedMenu = 'Analytics';
-      if (pathname.includes('/arc/')) selectedMenu = 'ARC';
-      if (pathname.includes('/resource/')) selectedMenu = 'Asset';
-      if (pathname.includes('/guide/')) selectedMenu = 'Guide';
-      if (pathname.includes('/job/')) selectedMenu = 'Job';
-      if (pathname.includes('/report/')) selectedMenu = 'Job';
-      if (pathname.includes('/profile/')) selectedMenu = 'My';
-      if (pathname.includes('/company/')) selectedMenu = 'Setting';
-      if (pathname.includes('/group/')) selectedMenu = 'Setting';
-      if (pathname.includes('/user/')) selectedMenu = 'Setting';
-      this.setState({ selectedMenu });
-      this.props.selectModule(selectedMenu);
-    }
     this.handleUrlChange();
   }
 
-  handleUrlChange() {
-    this.props.history.listen(location => {
-      let selectedMenu;
-      const { pathname } = location;
-      if (pathname.includes('/analytics/')) selectedMenu = 'Analytics';
-      if (pathname.includes('/arc/')) selectedMenu = 'ARC';
-      if (pathname.includes('/resource/')) selectedMenu = 'Asset';
-      if (pathname.includes('/guide/')) selectedMenu = 'Guide';
-      if (pathname.includes('/job/')) selectedMenu = 'Job';
-      if (pathname.includes('/report/')) selectedMenu = 'Job';
-      if (pathname.includes('/profile/')) selectedMenu = 'My';
-      if (pathname.includes('/company/')) selectedMenu = 'Setting';
-      if (pathname.includes('/group/')) selectedMenu = 'Setting';
-      if (pathname.includes('/user/')) selectedMenu = 'Setting';
-      this.setState({ selectedMenu });
-      this.props.selectModule(selectedMenu);
-    });
+  componentDidUpdate(prevProps) {
+    if (prevProps.location !== this.props.location) {
+      this.handleUrlChange();
+    }
   }
 
-  handleMenuSelect(module) {
-    this.props.selectModule(module);
-    this.setState({ selectedMenu: module });
+  handleUrlChange() {
+    let selectedMenu;
+    let selectedMenuId;
+    const { pathname } = this.props.location;
+    if (pathname.includes('/analytics/')) {
+      selectedMenu = 'Analytics';
+      selectedMenuId = 5000;
+    }
+    if (pathname.includes('/arc/')) {
+      selectedMenu = 'ARC';
+      selectedMenuId = 1000;
+    }
+    if (pathname.includes('/resource/')) {
+      selectedMenu = 'Asset';
+      selectedMenuId = 2000;
+    }
+    if (pathname.includes('/guide/')) {
+      selectedMenu = 'Guide';
+      selectedMenuId = 3000;
+    }
+    if (pathname.includes('/job/')) {
+      selectedMenu = 'Job';
+      selectedMenuId = 4000;
+    }
+    if (pathname.includes('/report/')) {
+      selectedMenu = 'Job';
+      selectedMenuId = 4000;
+    }
+    if (pathname.includes('/profile/')) {
+      selectedMenu = 'My';
+      selectedMenuId = 8000;
+    }
+    if (pathname.includes('/company/')) {
+      selectedMenu = 'Setting';
+      selectedMenuId = 6000;
+    }
+    if (pathname.includes('/group/')) {
+      selectedMenu = 'Setting';
+      selectedMenuId = 6000;
+    }
+    if (pathname.includes('/user/')) {
+      selectedMenu = 'Setting';
+      selectedMenuId = 6000;
+    }
+    this.setState({ selectedMenu, selectedMenuId });
+    this.props.selectModule(selectedMenu, selectedMenuId);
+  }
+
+  handleMenuSelect(module, id) {
+    this.props.selectModule(module, id);
+    this.setState({ selectedMenu: module, selectedMenuId: id });
   }
 
   toggleDrawer() {
@@ -73,7 +93,7 @@ class Sidebar extends Component {
   renderMenu() {
     const filterMainMenus = arg =>
       arg.flatMap(feature =>
-        this.props.main_menus.filter(
+        this.props.level1Menus.filter(
           ({ feature_name }) => feature_name === feature
         )
       );
@@ -94,7 +114,7 @@ class Sidebar extends Component {
               title={feature_name}
               to={url}
               className={styles.SVGIconContainer}
-              onClick={() => this.handleMenuSelect(feature_name)}
+              onClick={() => this.handleMenuSelect(feature_name, feature_id)}
             >
               <ReactSVG
                 className={`${styles.SVGIcon} ${
@@ -114,7 +134,7 @@ class Sidebar extends Component {
               title={feature_name}
               to={url}
               className={styles.SVGIconContainer}
-              onClick={() => this.handleMenuSelect(feature_name)}
+              onClick={() => this.handleMenuSelect(feature_name, feature_id)}
             >
               <ReactSVG
                 className={`${styles.SVGIcon} ${
@@ -147,7 +167,9 @@ class Sidebar extends Component {
                   key={feature_id}
                   to={url}
                   className={styles.SVGIconContainer}
-                  onClick={() => this.handleMenuSelect(feature_name)}
+                  onClick={() =>
+                    this.handleMenuSelect(feature_name, feature_id)
+                  }
                 >
                   <div>
                     {this.props.current_user.data.profile_url ? (
@@ -173,7 +195,7 @@ class Sidebar extends Component {
                 title={feature_name}
                 to={url}
                 className={styles.SVGIconContainer}
-                onClick={() => this.handleMenuSelect(feature_name)}
+                onClick={() => this.handleMenuSelect(feature_name, feature_id)}
               >
                 <ReactSVG
                   className={`${styles.SVGIcon} ${
@@ -216,7 +238,7 @@ function mapStateToProps({ menu, current_user, selected_module }) {
     current_user,
     selected_module,
     menu,
-    main_menus: menu.data.filter(({ type }) => type === 'MENU_L1'),
+    level1Menus: menu.level1Menus,
   };
 }
 

@@ -1,9 +1,17 @@
 import { SELECT_MODULE } from '../actions/types';
 
-function selectedModuleReducer(state = '', { type, payload }) {
+const INITIAL_STATE = {
+  name: '',
+  id: null,
+};
+
+function selectedModuleReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
     case SELECT_MODULE:
-      return payload;
+      return {
+        name: payload.name,
+        id: payload.id,
+      };
     default:
       return state;
   }

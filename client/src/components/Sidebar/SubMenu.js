@@ -21,7 +21,7 @@ class SubMenu extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.selected_module !== this.props.selected_module) {
+    if (prevProps.selected_module.id !== this.props.selected_module.id) {
       this.setState({ selectedMenu: this.props.location.pathname });
     }
     if (prevProps.location !== this.props.location) {
@@ -40,24 +40,28 @@ class SubMenu extends Component {
           className={styles.SubMenuItem}
           selectedKeys={[this.state.selectedMenu]}
         >
-          {this.props.submenus.map(({ id, name, submenus, url }) => {
+          {this.props.level2Menus.map(({ feature_id, feature_name, url }) => {
+            const submenus = this.props.level3Menus.filter(
+              ({ parent_id }) => parent_id === feature_id
+            );
+
             if (submenus.length > 0) {
               return (
-                <Menu.ItemGroup title={name} key={id}>
-                  {submenus.map(({ id, name, url }) =>
+                <Menu.ItemGroup title={feature_name} key={feature_id}>
+                  {submenus.map(({ feature_id, feature_name, url }) =>
                     url ? (
                       <Menu.Item
                         key={url}
                         onClick={() => this.handleMenuClick(url)}
                       >
-                        <Link to={url}>{name}</Link>
+                        <Link to={url}>{feature_name}</Link>
                       </Menu.Item>
                     ) : (
                       <Menu.Item
-                        key={id}
+                        key={feature_id}
                         onClick={() => this.handleMenuClick(url)}
                       >
-                        {name}
+                        {feature_name}
                       </Menu.Item>
                     )
                   )}
@@ -65,13 +69,13 @@ class SubMenu extends Component {
               );
             }
 
-            if (name === 'Logout') {
+            if (feature_name === 'Logout') {
               return (
                 <Menu.Item
-                  key={id}
+                  key={feature_id}
                   onClick={async () => {
                     await axios.get('/api/logout');
-                    localStorage.setItem('token', '');
+                    localStorage.setItem('__ZINNOHUB_TOKEN__', '');
                     window.location.href = '/';
                   }}
                 >
@@ -83,13 +87,16 @@ class SubMenu extends Component {
             if (url) {
               return (
                 <Menu.Item key={url} onClick={() => this.handleMenuClick(url)}>
-                  <Link to={url}>{name}</Link>
+                  <Link to={url}>{feature_name}</Link>
                 </Menu.Item>
               );
             } else {
               return (
-                <Menu.Item key={id} onClick={() => this.handleMenuClick(url)}>
-                  {name}
+                <Menu.Item
+                  key={feature_id}
+                  onClick={() => this.handleMenuClick(url)}
+                >
+                  {feature_name}
                 </Menu.Item>
               );
             }
@@ -104,12 +111,10 @@ function mapStateToProps({ menu, current_user, selected_module }) {
   return {
     current_user,
     selected_module,
-    submenus: menu.data
-      .filter(
-        ({ feature_name, type }) =>
-          feature_name === selected_module && type !== 'BUTTON'
-      )
-      .flatMap(({ submenus }) => submenus),
+    level2Menus: menu.level2Menus.filter(
+      ({ parent_id }) => parent_id === selected_module.id
+    ),
+    level3Menus: menu.level3Menus,
   };
 }
 

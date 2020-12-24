@@ -58,7 +58,7 @@ class LoginForm extends Component {
               isSubmitting: false,
             });
           } else {
-            localStorage.setItem('token', data.token);
+            localStorage.setItem('__ZINNOHUB_TOKEN__', data.token);
             window.location.href = '/';
           }
         } catch (err) {

@@ -53,10 +53,10 @@ const style = { height: '100vh' };
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
+    await this.props.fetchMenu(this.props.current_user.data.id);
     await this.props.fetchCompanyModules(
       this.props.current_user.data.company_id
     );
-    await this.props.fetchMenu(this.props.current_user.data.id);
     await this.props.fetchNotificationsFromFirebase(
       this.props.current_user.data.id
     );
@@ -76,28 +76,29 @@ class App extends Component {
                   path='/'
                   render={() => {
                     if (this.props.current_user.data) {
-                      if (!this.props.selected_module) {
-                        return <Redirect to='/guide/list' />;
+                      if (!this.props.selected_module.name) {
+                        const url = this.props.level1Menus[0]?.url;
+                        return url && <Redirect to={url} />;
                       }
-                      if (this.props.selected_module === 'Analytics') {
+                      if (this.props.selected_module.name === 'Analytics') {
                         return <Redirect to='/analytics/job_summary' />;
                       }
-                      if (this.props.selected_module === 'ARC') {
+                      if (this.props.selected_module.name === 'ARC') {
                         return <Redirect to='/arc/list' />;
                       }
-                      if (this.props.selected_module === 'Asset') {
+                      if (this.props.selected_module.name === 'Asset') {
                         return <Redirect to='/resource/list' />;
                       }
-                      if (this.props.selected_module === 'Guide') {
+                      if (this.props.selected_module.name === 'Guide') {
                         return <Redirect to='/guide/list' />;
                       }
-                      if (this.props.selected_module === 'Job') {
+                      if (this.props.selected_module.name === 'Job') {
                         return <Redirect to='/job/assign' />;
                       }
-                      if (this.props.selected_module === 'My') {
+                      if (this.props.selected_module.name === 'My') {
                         return <Redirect to='/profile/info' />;
                       }
-                      if (this.props.selected_module === 'Setting') {
+                      if (this.props.selected_module.name === 'Setting') {
                         return <Redirect to='/company/list' />;
                       }
                     } else {
@@ -266,9 +267,10 @@ class App extends Component {
   }
 }
 
-function mapStateToProps({ current_user, selected_module }) {
+function mapStateToProps({ current_user, menu, selected_module }) {
   return {
     current_user,
+    level1Menus: menu.level1Menus,
     selected_module,
   };
 }

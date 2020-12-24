@@ -7,14 +7,25 @@ import withAuth from '../../hocs/withAuth';
 class PrivateRouteWithModule extends Component {
   render() {
     const { component: Component, path } = this.props;
-    const { data, is_fetching } = this.props.company_modules;
-
+    const {
+      level1Menus,
+      level2Menus,
+      level3Menus,
+      buttons,
+      is_fetching,
+    } = this.props.menu;
+    const allFeatures = [
+      ...level1Menus,
+      ...level2Menus,
+      ...level3Menus,
+      ...buttons,
+    ];
     if (is_fetching === null) return null;
     if (
       is_fetching === false &&
       !this.props.current_user.data.is_system_admin &&
-      !data.find(
-        ({ name }) => name.toLowerCase() === this.props.selected_module
+      !allFeatures.find(
+        ({ feature_id }) => feature_id === this.props.selected_module.id
       )
     ) {
       return (
@@ -32,10 +43,10 @@ class PrivateRouteWithModule extends Component {
   }
 }
 
-function mapStateToProps({ company_modules, current_user, selected_module }) {
+function mapStateToProps({ current_user, menu, selected_module }) {
   return {
-    company_modules,
     current_user,
+    menu,
     selected_module,
   };
 }
