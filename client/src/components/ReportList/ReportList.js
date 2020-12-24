@@ -3,6 +3,7 @@ import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
 import { Avatar, Col, Row } from 'antd';
 import DataTable from '../DataTable';
+import withAdmin from '../../hocs/withAdmin';
 import ReportDetailCard from '../ReportDetailCard';
 import {
   fetchReportData,
@@ -104,7 +105,7 @@ class ReportList extends Component {
   }
 
   componentDidMount() {
-    this.props.fetchReportList({ isMyReport: this.props.isMyReport });
+    this.props.fetchReportList({ isMyReport: false });
   }
 
   componentWillUnmount() {
@@ -139,9 +140,17 @@ class ReportList extends Component {
   }
 }
 
-export default connect(null, {
-  fetchReportData,
-  fetchReportList,
-  resetReportData,
-  resetReportList,
-})(ReportList);
+function mapStateToProps({ reports }) {
+  return {
+    reports,
+  };
+}
+
+export default withAdmin(
+  connect(mapStateToProps, {
+    fetchReportData,
+    fetchReportList,
+    resetReportData,
+    resetReportList,
+  })(ReportList)
+);

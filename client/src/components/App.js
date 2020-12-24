@@ -106,20 +106,20 @@ class App extends Component {
                     }
                   }}
                 />
-                <PrivateRouteWithModule
+                <Route
+                  exact
                   path='/analytics/prediction'
-                  component={AnalyticsPrediction}
-                  featureID={5300}
+                  render={props => <AnalyticsPrediction {...props} />}
                 />
-                <PrivateRouteWithModule
+                <Route
+                  exact
                   path='/analytics/learn'
-                  component={AnalyticsLearn}
-                  featureID={5400}
+                  render={props => <AnalyticsLearn {...props} />}
                 />
-                <PrivateRouteWithModule
+                <Route
+                  exact
                   path='/analytics/job_summary'
-                  component={AnalyticsSummary}
-                  featureID={5100}
+                  render={props => <AnalyticsSummary {...props} />}
                 />
                 <PrivateRouteWithModule
                   path='/analytics/my_job_summary'
@@ -186,10 +186,10 @@ class App extends Component {
                   path='/group/status'
                   render={props => <GroupStatus {...props} />}
                 />
-                <PrivateRouteWithModule
+                <Route
+                  exact
                   path='/job/assign'
-                  component={AssignGuideList}
-                  featureID={4100}
+                  render={props => <AssignGuideList {...props} />}
                 />
                 <PrivateRouteWithModule
                   path='/job/my'
@@ -199,7 +199,7 @@ class App extends Component {
                 <Route
                   exact
                   path='/my_job_summary/user_id=:user_id&company_id=:company_id'
-                  component={MySummary}
+                  render={props => <MySummary {...props} />}
                 />
                 <Route
                   exact
@@ -222,10 +222,10 @@ class App extends Component {
                   path='/profile/security'
                   render={props => <ProfileSecurity {...props} />}
                 />
-                <PrivateRouteWithModule
+                <Route
+                  exact
                   path='/report/list'
-                  component={ReportList}
-                  featureID={4310}
+                  render={props => <ReportList {...props} />}
                 />
                 <PrivateRouteWithModule
                   path='/report/my'
