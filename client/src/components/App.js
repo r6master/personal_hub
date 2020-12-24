@@ -95,7 +95,7 @@ class App extends Component {
                       if (this.props.selected_module.name === 'Job') {
                         return <Redirect to='/job/assign' />;
                       }
-                      if (this.props.selected_module.name === 'My') {
+                      if (this.props.selected_module.name === 'Personal') {
                         return <Redirect to='/profile/info' />;
                       }
                       if (this.props.selected_module.name === 'Setting') {

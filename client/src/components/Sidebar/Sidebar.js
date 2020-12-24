@@ -60,7 +60,7 @@ class Sidebar extends Component {
       selectedMenuId = 4000;
     }
     if (pathname.includes('/profile/')) {
-      selectedMenu = 'My';
+      selectedMenu = 'Personal';
       selectedMenuId = 8000;
     }
     if (pathname.includes('/company/')) {
@@ -167,9 +167,7 @@ class Sidebar extends Component {
                   key={feature_id}
                   to={url}
                   className={styles.SVGIconContainer}
-                  onClick={() =>
-                    this.handleMenuSelect(feature_name, feature_id)
-                  }
+                  onClick={() => this.handleMenuSelect('Personal', feature_id)}
                 >
                   <div>
                     {this.props.current_user.data.profile_url ? (
