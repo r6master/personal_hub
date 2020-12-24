@@ -346,15 +346,15 @@ const query = {
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
   delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id]),
   get_modules: () =>
-    pool.query('SELECT id, name, description FROM module ORDER BY id'),
+    pool.query('SELECT id, name, description FROM module2 ORDER BY id'),
   get_company_module: company_id =>
     pool.query(
       `
     SELECT 
     CM.module_id AS id, 
     MD.name, MD.description, MD.is_default
-    FROM company_module AS CM
-    JOIN module AS MD
+    FROM company_module2 AS CM
+    JOIN module2 AS MD
       ON CM.module_id = MD.id
     WHERE CM.company_id = $1
   `,
@@ -362,11 +362,11 @@ const query = {
     ),
   create_company_module: (company_id, module_id) =>
     pool.query(
-      'INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)',
+      'INSERT INTO company_module2 (company_id, module_id) VALUES ($1, $2)',
       [company_id, module_id]
     ),
   delete_company_module: company_id =>
-    pool.query('DELETE FROM company_module WHERE company_id = $1', [
+    pool.query('DELETE FROM company_module2 WHERE company_id = $1', [
       company_id,
     ]),
   create_company: (name, description, logo_url) =>
@@ -1077,7 +1077,7 @@ const query = {
       `
     SELECT FT.id, FT.name 
     FROM feature AS FT
-    JOIN company_module AS CM
+    JOIN company_module2 AS CM
       ON CM.module_id = FT.module_id
     WHERE CM.company_id = $1
     ORDER BY id

@@ -193,7 +193,11 @@ class Sidebar extends Component {
               <Link
                 key={feature_id}
                 title={feature_name}
-                to={url}
+                to={
+                  this.props.current_user.data.is_system_admin
+                    ? url
+                    : '/company/domain'
+                }
                 className={styles.SVGIconContainer}
                 onClick={() => this.handleMenuSelect(feature_name, feature_id)}
               >

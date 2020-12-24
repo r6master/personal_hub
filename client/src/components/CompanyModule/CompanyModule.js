@@ -34,15 +34,13 @@ class CompanyModule extends Component {
   }
 
   async componentDidMount() {
-    const { company_id, is_system_admin } = this.props.current_user.data;
+    const { is_system_admin } = this.props.current_user.data;
     if (is_system_admin) {
       const request = await this.props.fetchCompanyList();
       if (request.length > 0) {
         this.props.fetchCompanyModules(request[0].id);
         this.setState({ selectedCompanyId: request[0].id });
       }
-    } else {
-      this.props.fetchCompanyModules(company_id);
     }
     this.props.fetchModules();
     this.setState({ isMounted: true });
@@ -103,16 +101,6 @@ class CompanyModule extends Component {
     );
   }
 
-  renderResult() {
-    return (
-      <Result
-        status='warning'
-        subTitle='You do not have permission to view this page'
-        title='Access Denied'
-      />
-    );
-  }
-
   renderLoader() {
     return <Loader delay={1000} height='100%' tip='' />;
   }
@@ -140,7 +128,13 @@ class CompanyModule extends Component {
 
   render() {
     if (!this.props.current_user.data.is_system_admin) {
-      return this.renderResult();
+      return (
+        <Result
+          status='warning'
+          subTitle='You do not have permission to view this page'
+          title='Access Denied'
+        />
+      );
     }
 
     return (

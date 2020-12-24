@@ -9,7 +9,7 @@ const INITIAL_STATE = {
   level1Menus: [],
   level2Menus: [],
   level3Menus: [],
-  is_fetching: null,
+  is_fetching: false,
   error_msg: null,
 };
 

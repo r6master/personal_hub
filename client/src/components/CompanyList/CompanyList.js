@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Col, Row } from 'antd';
+import { Col, Result, Row } from 'antd';
 import withAdmin from '../../hocs/withAdmin';
 import AddCompanyModal from '../Modals/AddCompanyModal';
 import CompanyDetailCard from '../CompanyDetailCard/CompanyDetailCard';
@@ -64,9 +64,8 @@ class CompanyList extends Component {
   }
 
   componentDidMount() {
-    const { company_id, is_system_admin } = this.props.current_user.data;
+    const { is_system_admin } = this.props.current_user.data;
     if (is_system_admin) this.props.fetchCompanyList();
-    else this.props.fetchCompanyData(company_id);
   }
 
   handleAddModalOk() {
@@ -99,6 +98,16 @@ class CompanyList extends Component {
 
   render() {
     const { is_system_admin } = this.props.current_user.data;
+
+    if (!is_system_admin) {
+      return (
+        <Result
+          status='warning'
+          subTitle='You do not have permission to view this page'
+          title='Access Denied'
+        />
+      );
+    }
 
     return (
       <React.Fragment>
