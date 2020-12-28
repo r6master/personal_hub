@@ -7,19 +7,13 @@ import withAuth from '../../hocs/withAuth';
 class PrivateRouteWithModule extends Component {
   render() {
     const { component: Component, path, featureID } = this.props;
-    const {
-      level1Menus,
-      level2Menus,
-      level3Menus,
-      buttons,
-      is_fetching,
-    } = this.props.menu;
-    const allMenus = [
-      ...level1Menus,
-      ...level2Menus,
-      ...level3Menus,
-      ...buttons,
-    ];
+    const { is_fetching } = this.props.current_user;
+    const { level_1_menus, level_2_menus, level_3_menus } =
+      this.props.current_user.data.menu || {};
+    const allMenus = [level_1_menus, level_2_menus, level_3_menus].reduce(
+      (acc, curr) => acc.concat(curr),
+      []
+    );
     if (is_fetching === null) return null;
     if (
       is_fetching === false &&
@@ -41,18 +35,8 @@ class PrivateRouteWithModule extends Component {
   }
 }
 
-function mapStateToProps({
-  company_modules,
-  current_user,
-  menu,
-  selected_module,
-}) {
-  return {
-    company_modules,
-    current_user,
-    menu,
-    selected_module,
-  };
+function mapStateToProps({ current_user }) {
+  return { current_user };
 }
 
 export default withRouter(

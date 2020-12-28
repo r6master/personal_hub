@@ -42,15 +42,22 @@ passport.use(
         } else {
           group_roles = await query.get_user_group_and_role(req.user.id);
         }
-        const user_permissions = await query.get_permissions_by_user_id(
-          req.user.id
-        );
+        const all_menus = await query.get_accessible_menu_list(req.user.id);
+        const get_menu_by_level = menu_type =>
+          all_menus.rows.filter(({ type }) => type === menu_type);
+        const level_1_menus = get_menu_by_level('MENU_L1');
+        const level_2_menus = get_menu_by_level('MENU_L2');
+        const level_3_menus = get_menu_by_level('MENU_L3');
+        const buttons = all_menus.rows.filter(({ type }) => type === 'BUTTON');
         const user_data = {
           ...req.user,
           group_roles: group_roles.rows,
-          permissions: user_permissions.rows.map(
-            ({ feature_id }) => feature_id
-          ),
+          menu: {
+            level_1_menus,
+            level_2_menus,
+            level_3_menus,
+            buttons,
+          },
         };
         const { password, ...user_info } = user_data;
         return done(null, user_info);

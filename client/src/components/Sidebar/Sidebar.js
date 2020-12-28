@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link, withRouter } from 'react-router-dom';
 import { ReactSVG } from 'react-svg';
-import { Avatar, Icon, Drawer } from 'antd';
+import { Avatar, Drawer } from 'antd';
 import { selectModule } from '../../actions';
 import NotificationIcon from './NotificationIcon';
 import NotificationList from './NotificationList';
@@ -102,11 +102,6 @@ class Sidebar extends Component {
     const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
     return (
       <div className={styles.BasicMenu}>
-        {this.props.menu.is_fetching && (
-          <div className={styles.MenuLoadingIconContainer}>
-            <Icon className={styles.MenuLoadingIcon} type='loading' />
-          </div>
-        )}
         <div className={styles.TopMenuContainer}>
           {topMenu.map(({ feature_id, feature_name, icon_name, url }) => (
             <Link
@@ -293,12 +288,11 @@ class Sidebar extends Component {
   }
 }
 
-function mapStateToProps({ menu, current_user, selected_module }) {
+function mapStateToProps({ current_user, selected_module }) {
   return {
     current_user,
     selected_module,
-    menu,
-    level1Menus: menu.level1Menus,
+    level1Menus: current_user.data.menu?.level_1_menus,
   };
 }
 

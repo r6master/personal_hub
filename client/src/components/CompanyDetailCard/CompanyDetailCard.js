@@ -86,7 +86,6 @@ class CompanyDetailCard extends Component {
       if (!err) {
         this.setState({ isSubmitting: true });
         const { id, logo_url, name } = this.props.company.data;
-        const { is_system_admin } = this.props.current_user.data;
         const formData = {
           logo_url,
           name,
@@ -102,7 +101,7 @@ class CompanyDetailCard extends Component {
             formData,
             authorizeRequest()
           );
-          if (is_system_admin) await this.props.fetchCompanyList();
+          await this.props.fetchCompanyList();
           await this.props.fetchCompanyData(request.data.id);
           notification.success({ message: 'Company info has been modified' });
         } catch (error) {
@@ -289,34 +288,25 @@ class CompanyDetailCard extends Component {
             Edit
           </Button>
         )}
-        {(this.props.current_user.data.is_system_admin ||
-          this.props.current_user.data.permissions.includes(
-            '88be7a95-d7f0-4d0c-a1c8-2b4c30504f22'
-          )) && (
-          <React.Fragment>
-            {this.state.isModifying ? (
-              <Button
-                block
-                className={styles.Button}
-                icon='close'
-                onClick={this.handleEditCancel}
-              >
-                Cancel
-              </Button>
-            ) : (
-              this.props.current_user.data.is_system_admin && (
-                <Button
-                  block
-                  className={styles.Button}
-                  icon='delete'
-                  type='danger'
-                  onClick={this.handleDeleteModalOpen}
-                >
-                  Delete
-                </Button>
-              )
-            )}
-          </React.Fragment>
+        {this.state.isModifying ? (
+          <Button
+            block
+            className={styles.Button}
+            icon='close'
+            onClick={this.handleEditCancel}
+          >
+            Cancel
+          </Button>
+        ) : (
+          <Button
+            block
+            className={styles.Button}
+            icon='delete'
+            type='danger'
+            onClick={this.handleDeleteModalOpen}
+          >
+            Delete
+          </Button>
         )}
       </div>
     );
@@ -347,11 +337,8 @@ class CompanyDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ company, current_user }) {
-  return {
-    company,
-    current_user,
-  };
+function mapStateToProps({ company }) {
+  return { company };
 }
 
 export default withRouter(

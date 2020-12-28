@@ -7,8 +7,6 @@ import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import {
-  fetchMenu,
-  fetchCompanyModules,
   fetchCurrentUserData,
   fetchNotificationsFromFirebase,
 } from '../actions';
@@ -53,10 +51,6 @@ const style = { height: '100vh' };
 class App extends Component {
   async componentDidMount() {
     await this.props.fetchCurrentUserData();
-    await this.props.fetchMenu(this.props.current_user.data.id);
-    await this.props.fetchCompanyModules(
-      this.props.current_user.data.company_id
-    );
     await this.props.fetchNotificationsFromFirebase(
       this.props.current_user.data.id
     );
@@ -283,17 +277,15 @@ class App extends Component {
   }
 }
 
-function mapStateToProps({ current_user, menu, selected_module }) {
+function mapStateToProps({ current_user, selected_module }) {
   return {
     current_user,
-    level1Menus: menu.level1Menus,
+    level1Menus: current_user.data.menu?.level_1_menus,
     selected_module,
   };
 }
 
 export default connect(mapStateToProps, {
-  fetchMenu,
-  fetchCompanyModules,
   fetchCurrentUserData,
   fetchNotificationsFromFirebase,
 })(App);

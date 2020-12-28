@@ -152,9 +152,9 @@ class ARCDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ guide, menu }) {
+function mapStateToProps({ current_user, guide }) {
   return {
-    buttons: menu.buttons,
+    buttons: current_user.data.menu?.buttons,
     guide,
   };
 }

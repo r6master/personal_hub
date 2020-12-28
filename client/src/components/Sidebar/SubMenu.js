@@ -11,8 +11,6 @@ class SubMenu extends Component {
   constructor(props) {
     super(props);
     this.state = { selectedMenu: null };
-    this.isCompanyAdmin = this.props.current_user.data.is_company_admin;
-    this.isSystemAdmin = this.props.current_user.data.is_system_admin;
     this.handleMenuClick = this.handleMenuClick.bind(this);
   }
 
@@ -107,14 +105,13 @@ class SubMenu extends Component {
   }
 }
 
-function mapStateToProps({ menu, current_user, selected_module }) {
+function mapStateToProps({ current_user, selected_module }) {
   return {
-    current_user,
     selected_module,
-    level2Menus: menu.level2Menus.filter(
+    level2Menus: current_user.data.menu?.level_2_menus.filter(
       ({ parent_id }) => parent_id === selected_module.id
     ),
-    level3Menus: menu.level3Menus,
+    level3Menus: current_user.data.menu?.level_3_menus,
   };
 }
 

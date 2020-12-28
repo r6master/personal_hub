@@ -145,13 +145,13 @@ export const resetUsersList = () => ({
   type: types.RESET_USERS_LIST,
 });
 
-export const selectModule = (name ,id) => ({
+export const selectModule = (name, id) => ({
   type: types.SELECT_MODULE,
   payload: {
     name,
-    id
-  }
-})
+    id,
+  },
+});
 
 export const openMenu = menu => ({
   type: types.OPEN_MENU,
@@ -1399,19 +1399,3 @@ export const filterAbnormalReports = value => ({
   type: types.SELECTED_ABNORMAL_REPORTS_FILTER,
   payload: value,
 });
-
-export const fetchMenu = user_id => async dispatch => {
-  dispatch({ type: types.FETCH_MENU_REQUEST, payload: true });
-  try {
-    const request = await axios.get(
-      `/api/menu?user_id=${user_id}`,
-      authorizeRequest()
-    );
-    dispatch({
-      type: types.FETCH_MENU_SUCCESS,
-      payload: request.data,
-    });
-  } catch (err) {
-    dispatch({ type: types.FETCH_MENU_FAIL, payload: err });
-  }
-};

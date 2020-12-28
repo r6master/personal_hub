@@ -43,28 +43,20 @@
   fill: #1890ff;
 }
 
-.MenuLoadingIconContainer {
-  text-align: center;
-}
-
-.MenuLoadingIcon {
-  margin-top: 1em;
-  font-size: 1.5em;
-}
-
 .Badge {
   z-index: 999;
 }
 
 .TopMenuContainer {
-  margin-top: 1.5em;
+  margin-top: 1em;
 }
 
 .BottomMenuContainer {
-  margin-bottom: 1.5em;
+  margin-bottom: 1em;
 }
 
 .SubMenuItem {
+  margin-top: 1em !important;
   border: none !important;
   background: #f4f5f7 !important;
 }

@@ -40,7 +40,6 @@ require('./server/routes/guide')(app);
 require('./server/routes/guide_group')(app);
 require('./server/routes/job')(app);
 require('./server/routes/module')(app);
-require('./server/routes/menu')(app);
 require('./server/routes/my')(app);
 require('./server/routes/permission')(app);
 require('./server/routes/privacy_level')(app);

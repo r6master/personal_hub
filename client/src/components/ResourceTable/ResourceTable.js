@@ -439,16 +439,11 @@ class ResourceTable extends Component {
         <div className={styles.Toolbar}>
           <MTableToolbar {...props} />
           <div>
-            {(this.props.current_user.data.is_system_admin ||
-              this.props.current_user.data.permissions.includes(
-                '4adb9c1b-ae45-4d1b-b172-6d2d75ffbaf5'
-              )) && (
-              <Tooltip title='Add Resource'>
-                <IconButton onClick={this.handleResourceModalOpen}>
-                  <AddIcon className={styles.AddIcon} />
-                </IconButton>
-              </Tooltip>
-            )}
+            <Tooltip title='Add Resource'>
+              <IconButton onClick={this.handleResourceModalOpen}>
+                <AddIcon className={styles.AddIcon} />
+              </IconButton>
+            </Tooltip>
             <Tooltip
               title={
                 this.state.viewMode === 'unordered-list'
