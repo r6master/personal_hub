@@ -4,14 +4,17 @@ import { withRouter } from 'react-router-dom';
 import MaterialTable from 'material-table';
 import { Tooltip } from '@material-ui/core';
 import { Avatar, Empty } from 'antd';
+import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import styles from './AssignableGuideTable.module.css';
 import {
   fetchAssignableGuideList,
   fetchAssignableGuideData,
   fetchAssignedGuideUsers,
+  fetchCompanyList,
   resetAssignableGuideData,
-  searchAssignableGuide,
+  resetAssignableGuideList,
+  resetAssignedGuideUsersData,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 
@@ -105,26 +108,27 @@ class AssignableGuideTable extends Component {
     super(props);
     this.state = { selectedRow: null };
     this.onRowSelect = this.onRowSelect.bind(this);
+    this.handleCompanySelect = this.handleCompanySelect.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
-    this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
-    this.tableRef = React.createRef();
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.length !== this.props.length) {
-      this.onRowSelect(null);
-    }
-    if (!prevProps.is_guide_assigned && this.props.is_guide_assigned) {
-      this.tableRef.current.onQueryChange();
-    }
-    if (!prevProps.is_guide_removed && this.props.is_guide_removed) {
-      this.tableRef.current.onQueryChange();
+  async componentDidMount() {
+    const { company_id, is_system_admin } = this.props.current_user.data;
+    if (is_system_admin) {
+      const request = await this.props.fetchCompanyList();
+      if (request.length > 0) {
+        this.props.fetchAssignableGuideList(request[0].id);
+      }
+    } else {
+      this.props.fetchAssignableGuideList(company_id);
     }
   }
 
   componentWillUnmount() {
+    this.props.resetAssignableGuideList();
     this.props.resetAssignableGuideData();
+    this.props.resetAssignedGuideUsersData();
   }
 
   onRowSelect(index) {
@@ -155,22 +159,10 @@ class AssignableGuideTable extends Component {
     };
   }
 
-  async handleTableDataFetch(query) {
-    let request;
-    if (query.search) {
-      request = await this.props.searchAssignableGuide(query.search);
-    } else {
-      request = await this.props.fetchAssignableGuideList({
-        page: query.page,
-        limit: query.pageSize,
-      });
-    }
-    return {
-      data: request.payload.results,
-      page: parseInt(request.payload.page),
-      limit: parseInt(request.payload.limit),
-      totalCount: parseInt(request.payload.total_count),
-    };
+  handleCompanySelect(id) {
+    this.props.fetchAssignableGuideList(id);
+    this.props.resetAssignableGuideData();
+    this.setState({ selectedRow: null });
   }
 
   getTableOptions() {
@@ -192,35 +184,50 @@ class AssignableGuideTable extends Component {
   }
 
   render() {
-    return (
-      <MaterialTable
-        columns={columns}
-        components={components}
-        data={this.handleTableDataFetch}
-        isLoading={this.props.is_fetching}
-        localization={{
-          body: {
-            emptyDataSourceMessage: !this.props.is_fetching &&
-              this.props.length === 0 && (
-                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-              ),
-          },
-        }}
-        options={this.getTableOptions()}
-        onRowClick={this.handleRowClick}
-        style={tableStyles.table}
-        tableRef={this.tableRef}
-      />
+    return this.props.current_user.data.is_system_admin &&
+      !this.props.companies.data.length ? (
+      <Loader delay={1000} height='100%' tip='' />
+    ) : (
+      <React.Fragment>
+        <CompanyFilterDropdown
+          companyList={this.props.companies.data}
+          onSelect={this.handleCompanySelect}
+        />
+        <MaterialTable
+          columns={columns}
+          components={components}
+          data={this.props.assignable_guides.data}
+          isLoading={this.props.assignable_guides.is_fetching}
+          localization={{
+            body: {
+              emptyDataSourceMessage: !this.props.assignable_guides
+                .is_fetching &&
+                this.props.assignable_guides.data?.length === 0 && (
+                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ),
+            },
+          }}
+          options={this.getTableOptions()}
+          onRowClick={this.handleRowClick}
+          style={tableStyles.table}
+        />
+      </React.Fragment>
     );
   }
 }
 
-function mapStateToProps({ assignable_guides, assigned_guide_users }) {
+function mapStateToProps({
+  assignable_guides,
+  assigned_guide_users,
+  companies,
+  current_user,
+}) {
   return {
+    assignable_guides,
+    companies,
+    current_user,
     is_guide_assigned: assigned_guide_users.is_guide_assigned,
     is_guide_removed: assigned_guide_users.is_guide_removed,
-    is_fetching: assignable_guides.is_fetching,
-    length: assignable_guides.data.length,
   };
 }
 
@@ -229,7 +236,9 @@ export default withRouter(
     fetchAssignableGuideList,
     fetchAssignableGuideData,
     fetchAssignedGuideUsers,
+    fetchCompanyList,
     resetAssignableGuideData,
-    searchAssignableGuide,
+    resetAssignableGuideList,
+    resetAssignedGuideUsersData,
   })(AssignableGuideTable)
 );

@@ -11,7 +11,7 @@ import {
   resetReportList,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
-import styles from '.././ReportList/ReportList.module.css';
+import styles from './MyReportList.module.css';
 
 const columns = [
   {

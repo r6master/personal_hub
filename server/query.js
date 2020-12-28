@@ -939,8 +939,11 @@ const query = {
     pool.query('SELECT * FROM get_report_list() WHERE reporter_id = $1', [
       user_id,
     ]),
-  get_reports_list_by_user: user_id =>
-    pool.query('SELECT * FROM get_report_list_for_user($1)', [user_id]),
+  get_reports_list_by_user: (user_id, company_id) =>
+    pool.query(
+      'SELECT * FROM get_report_list_for_user($1) WHERE company_id = $2',
+      [user_id, company_id]
+    ),
   get_report_detail: report_id =>
     pool.query(
       `
@@ -1349,11 +1352,10 @@ const query = {
     ),
   get_total_assignable_guides_count: () =>
     pool.query('SELECT count(*) as total_count FROM get_checklist()'),
-  get_assignable_guides_list_for_admin: (page, limit) =>
-    pool.query(`
-      SELECT * FROM get_checklist()
-      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
-    `),
+  get_assignable_guides_list: company_id =>
+    pool.query('SELECT * FROM get_checklist() WHERE company_id = $1', [
+      company_id,
+    ]),
   get_assignable_guides_list_for_user: (id, page, limit) =>
     pool.query(
       `
@@ -1374,45 +1376,6 @@ const query = {
       WHERE id = $1
     `,
       [id]
-    ),
-  search_all_assignable_guides: search =>
-    pool.query(
-      `
-      SELECT GD.id AS guide_id, GD.title, GD.description, 
-      LATEST_SET.time_assign AS last_assign, LATEST_SET.receiver_id,
-      US.first_name, US.last_name
-      FROM guide AS GD
-      LEFT OUTER JOIN (
-        SELECT GA.guide_id, GA.receiver_id, GA.time_assign
-        FROM guide_assign AS GA
-        JOIN (
-          SELECT guide_id, max(time_assign) AS last_assigned
-          FROM guide_assign
-          GROUP BY guide_id
-        ) AS LATEST
-        ON GA.guide_id = LATEST.guide_id AND GA.time_assign = LATEST.last_assigned
-      ) AS LATEST_SET
-      ON GD.id = LATEST_SET.guide_id
-      JOIN users AS US
-      ON LATEST_SET.receiver_id = US.id
-      WHERE GD.type = 'CHECKLIST' AND LOWER(GD.title) LIKE $1
-  `,
-      [search]
-    ),
-  get_total_assignable_guides_search_count: title =>
-    pool.query(
-      `SELECT count(*) as total_count FROM guide AS GD WHERE type = 'CHECKLIST' AND LOWER(GD.title) LIKE $1`,
-      [title]
-    ),
-  search_assignable_guides_for_user: (id, search) =>
-    pool.query(
-      'SELECT * FROM get_checklist_for_user($1) WHERE LOWER(title) LIKE $2',
-      [id, search]
-    ),
-  get_total_assignable_guides_search_count_for_user: (id, search) =>
-    pool.query(
-      'SELECT count(*) as total_count FROM get_checklist_for_user($1) WHERE LOWER(title) LIKE $2',
-      [id, search]
     ),
   get_assigned_guide_users: guide_id =>
     pool.query(
@@ -1441,7 +1404,7 @@ const query = {
     ),
   remove_guide_from_user: id =>
     pool.query('DELETE FROM guide_assign WHERE id = $1', [id]),
-  get_my_job_list: (id, page, limit) =>
+  get_my_job_list: id =>
     pool.query(
       `
       SELECT
@@ -1455,7 +1418,6 @@ const query = {
       ON GD.id = RP.guide_id AND RP.creator_id = $1
       WHERE GA.receiver_id = $1
       GROUP BY GD.id
-      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `,
       [id]
     ),
@@ -1486,35 +1448,6 @@ const query = {
       GROUP BY GD.id, RP.id
     `,
       [id, guide_id]
-    ),
-  search_my_job: (id, search) =>
-    pool.query(
-      `
-      SELECT
-      GD.id AS guide_id, max(GD.title) AS title, max(GD.description) AS description, min(GA.time_assign) AS time_assign, count(RP.id) AS count_report
-      FROM guide_assign AS GA
-      JOIN guide AS GD
-      ON GA.guide_id = GD.id
-      LEFT JOIN report AS RP
-      ON GD.id = RP.guide_id AND RP.creator_id = $1
-      WHERE GA.receiver_id = $1 AND LOWER(title) LIKE $2
-      GROUP BY GD.id
-    `,
-      [id, search]
-    ),
-  get_my_job_search_count: (id, search) =>
-    pool.query(
-      `
-      SELECT count(*) as total_count
-      FROM guide_assign AS GA
-      JOIN guide AS GD
-      ON GA.guide_id = GD.id
-      LEFT JOIN report AS RP
-      ON GD.id = RP.guide_id AND RP.creator_id = $1
-      WHERE GA.receiver_id = $1 AND LOWER(title) LIKE $2
-      GROUP BY GD.id
-    `,
-      [id, search]
     ),
   get_report_time_finished: (user_id, guide_id) =>
     pool.query(

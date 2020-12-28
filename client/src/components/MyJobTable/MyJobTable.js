@@ -10,7 +10,6 @@ import {
   fetchMyJobData,
   resetMyJobData,
   resetMyJobList,
-  searchMyJob,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './MyJobTable.module.css';
@@ -116,13 +115,10 @@ class MyJobTable extends Component {
     this.onRowSelect = this.onRowSelect.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
-    this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.length !== this.props.length) {
-      this.onRowSelect(null);
-    }
+  async componentDidMount() {
+    await this.props.fetchMyJobList();
   }
 
   componentWillUnmount() {
@@ -166,26 +162,6 @@ class MyJobTable extends Component {
     };
   }
 
-  async handleTableDataFetch(query) {
-    let request;
-    if (query.search) {
-      request = await this.props.searchMyJob(query.search);
-    } else {
-      request = await this.props.fetchMyJobList({
-        page: query.page,
-        limit: query.pageSize,
-      });
-    }
-    this.props.resetMyJobData();
-    this.setState({ selectedRow: null });
-    return {
-      data: request.payload.results,
-      page: parseInt(request.payload.page),
-      limit: parseInt(request.payload.limit),
-      totalCount: parseInt(request.payload.total_count),
-    };
-  }
-
   getTableOptions() {
     return {
       debounceInterval: 500,
@@ -209,12 +185,12 @@ class MyJobTable extends Component {
       <MaterialTable
         columns={columns}
         components={components}
-        data={this.handleTableDataFetch}
-        isLoading={this.props.is_fetching}
+        data={this.props.my_jobs.data}
+        isLoading={this.props.my_jobs.is_fetching}
         localization={{
           body: {
-            emptyDataSourceMessage: !this.props.is_fetching &&
-              this.props.length === 0 && (
+            emptyDataSourceMessage: !this.props.my_jobs.is_fetching &&
+              this.props.my_jobs.data.length === 0 && (
                 <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
               ),
           },
@@ -228,10 +204,7 @@ class MyJobTable extends Component {
 }
 
 function mapStateToProps({ my_jobs }) {
-  return {
-    is_fetching: my_jobs.is_fetching,
-    length: my_jobs.data.length,
-  };
+  return { my_jobs };
 }
 
 export default withRouter(
@@ -240,6 +213,5 @@ export default withRouter(
     fetchMyJobData,
     resetMyJobData,
     resetMyJobList,
-    searchMyJob,
   })(MyJobTable)
 );

@@ -10,16 +10,9 @@
 .TableContainer {
   height: 99%;
   background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-}
-
-.Container {
-  background-color: #ffffff;
-  height: 100%;
-  padding: 1em;
+  padding: 0.5em 0.8em;
   border-radius: 0.5em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-  overflow-y: scroll;
 }
 
 .Avatar {
@@ -81,6 +74,7 @@
 }
 
 .DetailCard {
+  border-radius: 0.5em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
   height: 99%;
 }

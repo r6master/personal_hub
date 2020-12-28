@@ -1,40 +1,21 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import React from 'react';
 import { Col, Row } from 'antd';
 import withAdmin from '../../hocs/withAdmin';
-import {
-  resetAssignableGuideList,
-  resetAssignedGuideUsersData,
-} from '../../actions';
 import AssignableGuideTable from '../AssignableGuideTable';
 import AssignableGuideDetailCard from '../AssignableGuideDetailCard';
 import styles from './AssignGuideList.module.css';
 
-class AssignGuideList extends Component {
-  componentWillUnmount() {
-    this.props.resetAssignableGuideList();
-    this.props.resetAssignedGuideUsersData();
-  }
-
-  render() {
-    return (
-      <Row className={styles.Row} gutter={14}>
-        <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
-          <div className={styles.TableContainer}>
-            <AssignableGuideTable />
-          </div>
-        </Col>
-        <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
-          <AssignableGuideDetailCard />
-        </Col>
-      </Row>
-    );
-  }
-}
-
-export default withAdmin(
-  connect(null, {
-    resetAssignableGuideList,
-    resetAssignedGuideUsersData,
-  })(AssignGuideList)
+const AssignGuideList = () => (
+  <Row className={styles.Row} gutter={14}>
+    <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
+      <div className={styles.TableContainer}>
+        <AssignableGuideTable />
+      </div>
+    </Col>
+    <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
+      <AssignableGuideDetailCard />
+    </Col>
+  </Row>
 );
+
+export default withAdmin(AssignGuideList);

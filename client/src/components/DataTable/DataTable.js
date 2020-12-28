@@ -3,6 +3,11 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { Empty } from 'antd';
 import MaterialTable from 'material-table';
+import Loader from '../Loader';
+
+const components = {
+  OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
+};
 
 class DataTable extends Component {
   constructor(props) {
@@ -81,6 +86,7 @@ class DataTable extends Component {
     return (
       <MaterialTable
         actions={this.props.actions}
+        components={components}
         columns={this.props.columns}
         data={this.props.data}
         isLoading={this.props.isLoading}

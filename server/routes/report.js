@@ -7,7 +7,7 @@ const get_daily_progress_data = require('../utils/get_daily_progress_data');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/reports', AUTHENTICATE, async (req, res) => {
+  app.get('/api/my_report', AUTHENTICATE, async (req, res) => {
     try {
       const reports_list = await query.get_reports_list(req.user.id);
       return res.status(200).send(reports_list.rows);
@@ -16,9 +16,12 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/report_by_user', AUTHENTICATE, async (req, res) => {
+  app.get('/api/reports', AUTHENTICATE, async (req, res) => {
     try {
-      const reports_list = await query.get_reports_list_by_user(req.user.id);
+      const reports_list = await query.get_reports_list_by_user(
+        req.user.id,
+        req.query.company_id
+      );
       return res.status(200).send(reports_list.rows);
     } catch (err) {
       return res.status(400).send(err);

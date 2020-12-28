@@ -22,7 +22,7 @@ function myJobsReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         is_fetching: false,
-        data: payload.results,
+        data: payload,
         error_msg: null,
       };
     case FETCH_MY_JOB_LIST_FAIL:

@@ -650,14 +650,20 @@ export const selectToolbar = type => ({
   payload: type,
 });
 
-export const fetchReportList = ({ isMyReport }) => async dispatch => {
+export const fetchReportList = ({
+  isMyReport,
+  companyId,
+}) => async dispatch => {
   dispatch({ type: types.FETCH_REPORT_LIST_REQUEST, payload: true });
   try {
     let request;
     if (isMyReport) {
-      request = await axios.get('/api/reports', authorizeRequest());
+      request = await axios.get('/api/my_report', authorizeRequest());
     } else {
-      request = await axios.get('/api/report_by_user', authorizeRequest());
+      request = await axios.get(
+        `/api/reports?company_id=${companyId}`,
+        authorizeRequest()
+      );
     }
     dispatch({
       type: types.FETCH_REPORT_LIST_SUCCESS,
@@ -1009,11 +1015,11 @@ export const deleteGroup = (id, level) => ({
   payload: { id, level },
 });
 
-export const fetchAssignableGuideList = ({ page, limit }) => async dispatch => {
+export const fetchAssignableGuideList = company_id => async dispatch => {
   dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_LIST_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/assignable_guides?page=${page}&limit=${limit}`,
+      `/api/assignable_guides?company_id=${company_id}`,
       authorizeRequest()
     );
     return dispatch({
@@ -1043,25 +1049,6 @@ export const fetchAssignableGuideData = id => async dispatch => {
   } catch (err) {
     return dispatch({
       type: types.FETCH_ASSIGNABLE_GUIDE_DATA_FAIL,
-      payload: err,
-    });
-  }
-};
-
-export const searchAssignableGuide = search => async dispatch => {
-  dispatch({ type: types.FETCH_ASSIGNABLE_GUIDE_LIST_REQUEST, payload: true });
-  try {
-    const request = await axios.get(
-      `/api/assignable_guide_search?search=${search}`,
-      authorizeRequest()
-    );
-    return dispatch({
-      type: types.FETCH_ASSIGNABLE_GUIDE_LIST_SUCCESS,
-      payload: request.data,
-    });
-  } catch (err) {
-    return dispatch({
-      type: types.FETCH_ASSIGNABLE_GUIDE_LIST_FAIL,
       payload: err,
     });
   }
@@ -1120,13 +1107,10 @@ export const resetIsGuideRemoved = () => ({
   type: types.RESET_IS_GUIDE_REMOVED,
 });
 
-export const fetchMyJobList = ({ page, limit }) => async dispatch => {
+export const fetchMyJobList = () => async dispatch => {
   dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
   try {
-    const request = await axios.get(
-      `/api/jobs?page=${page}&limit=${limit}`,
-      authorizeRequest()
-    );
+    const request = await axios.get('/api/jobs', authorizeRequest());
     return dispatch({
       type: types.FETCH_MY_JOB_LIST_SUCCESS,
       payload: request.data,
@@ -1160,25 +1144,6 @@ export const fetchMyJobData = id => async dispatch => {
 export const resetMyJobData = () => ({
   type: types.RESET_MY_JOB_DATA,
 });
-
-export const searchMyJob = search => async dispatch => {
-  dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
-  try {
-    const request = await axios.get(
-      `/api/job_search?search=${search}`,
-      authorizeRequest()
-    );
-    return dispatch({
-      type: types.FETCH_MY_JOB_LIST_SUCCESS,
-      payload: request.data,
-    });
-  } catch (err) {
-    return dispatch({
-      type: types.FETCH_MY_JOB_LIST_FAIL,
-      payload: err,
-    });
-  }
-};
 
 export const fetchNotificationsFromFirebase = user_id => async dispatch => {
   if (user_id) {
