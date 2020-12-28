@@ -20,6 +20,7 @@ const CompanyDomain = lazy(() => import('./CompanyDomain'));
 const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyModule = lazy(() => import('./CompanyModule'));
 const CompanyPermission = lazy(() => import('./CompanyPermission'));
+const CompanyUsage = lazy(() => import('./Usage/CompanyUsage'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
 const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupList = lazy(() => import('./GroupList'));
@@ -36,12 +37,12 @@ const MyReportList = lazy(() => import('./MyReportList'));
 const MySummary = lazy(() => import('./AnalyticsSummary/MySummary'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
+const ProfileUsage = lazy(() => import('./Usage/ProfileUsage'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
 const SignupForm = lazy(() => import('./SignupForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
-const Usage = lazy(() => import('./Usage'));
 const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./UserList'));
@@ -147,6 +148,11 @@ class App extends Component {
                 />
                 <Route
                   exact
+                  path='/company/usage'
+                  render={props => <CompanyUsage {...props} />}
+                />
+                <Route
+                  exact
                   path='/discourse/sso'
                   render={props => <DiscourseSSO {...props} />}
                 />
@@ -213,6 +219,11 @@ class App extends Component {
                 />
                 <Route
                   exact
+                  path='/profile/usage'
+                  render={props => <ProfileUsage {...props} />}
+                />
+                <Route
+                  exact
                   path='/profile/security'
                   render={props => <ProfileSecurity {...props} />}
                 />
@@ -246,11 +257,6 @@ class App extends Component {
                       return <SignupForm {...props} />;
                     }
                   }}
-                />
-                <Route
-                  exact
-                  path='/usage/summary'
-                  render={props => <Usage {...props} />}
                 />
                 <Route
                   exact
