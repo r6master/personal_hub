@@ -1671,6 +1671,8 @@ const query = {
       `SELECT * FROM feature2 AS FT WHERE FT.parent_id = $1 AND FT.type != 'BUTTON' ORDER BY FT.sequence`,
       [parent_id]
     ),
+  create_default_role_and_permission_set: company_id =>
+    pool.query('SELECT * FROM create_default_roles($1)', [company_id]),
 };
 
 module.exports = query;
