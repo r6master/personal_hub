@@ -132,7 +132,7 @@ class Sidebar extends Component {
                   to={
                     this.props.current_user.data.is_system_admin ||
                     this.props.current_user.data.is_company_admin
-                      ? url
+                      ? '/job/assign'
                       : '/job/my'
                   }
                   className={styles.SVGIconContainer}
@@ -160,7 +160,7 @@ class Sidebar extends Component {
                   to={
                     this.props.current_user.data.is_system_admin ||
                     this.props.current_user.data.is_company_admin
-                      ? url
+                      ? '/analytics/job_summary'
                       : '/analytics/my_job_summary'
                   }
                   className={styles.SVGIconContainer}
@@ -246,7 +246,7 @@ class Sidebar extends Component {
                 title={feature_name}
                 to={
                   this.props.current_user.data.is_system_admin
-                    ? url
+                    ? '/company/list'
                     : '/company/domain'
                 }
                 className={styles.SVGIconContainer}
