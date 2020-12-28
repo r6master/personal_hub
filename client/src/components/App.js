@@ -71,31 +71,8 @@ class App extends Component {
                   path='/'
                   render={() => {
                     if (this.props.current_user.data) {
-                      if (!this.props.selected_module.name) {
-                        const url = this.props.level1Menus[0]?.url;
-                        return url && <Redirect to={url} />;
-                      }
-                      if (this.props.selected_module.name === 'Analytics') {
-                        return <Redirect to='/analytics/job_summary' />;
-                      }
-                      if (this.props.selected_module.name === 'ARC') {
-                        return <Redirect to='/arc/list' />;
-                      }
-                      if (this.props.selected_module.name === 'Asset') {
-                        return <Redirect to='/resource/list' />;
-                      }
-                      if (this.props.selected_module.name === 'Guide') {
-                        return <Redirect to='/guide/list' />;
-                      }
-                      if (this.props.selected_module.name === 'Job') {
-                        return <Redirect to='/job/assign' />;
-                      }
-                      if (this.props.selected_module.name === 'Personal') {
-                        return <Redirect to='/profile/info' />;
-                      }
-                      if (this.props.selected_module.name === 'Setting') {
-                        return <Redirect to='/company/list' />;
-                      }
+                      const url = this.props.level1Menus[0]?.url;
+                      return url && <Redirect to={url} />;
                     } else {
                       return <LandingPage />;
                     }
