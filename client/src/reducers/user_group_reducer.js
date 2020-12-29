@@ -1,10 +1,9 @@
 import {
-  FETCH_USER_GROUP_ROLE_REQUEST,
-  FETCH_USER_GROUP_ROLE_SUCCESS,
-  FETCH_USER_GROUP_ROLE_FAIL,
+  FETCH_USER_GROUP_REQUEST,
+  FETCH_USER_GROUP_SUCCESS,
+  FETCH_USER_GROUP_FAIL,
   ADD_USER_TO_GROUP,
   REMOVE_USER_FROM_GROUP,
-  CHANGE_USER_ROLE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -15,21 +14,21 @@ const INITIAL_STATE = {
 
 function userGroupReducer(state = INITIAL_STATE, { type, payload }) {
   switch (type) {
-    case FETCH_USER_GROUP_ROLE_REQUEST:
+    case FETCH_USER_GROUP_REQUEST:
       return {
         ...state,
         data: [],
         is_fetching: payload,
         error_msg: null,
       };
-    case FETCH_USER_GROUP_ROLE_SUCCESS:
+    case FETCH_USER_GROUP_SUCCESS:
       return {
         ...state,
         data: payload,
         is_fetching: false,
         error_msg: null,
       };
-    case FETCH_USER_GROUP_ROLE_FAIL:
+    case FETCH_USER_GROUP_FAIL:
       return {
         ...state,
         data: [],
@@ -45,20 +44,6 @@ function userGroupReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         data: state.data.filter(({ id }) => id !== payload),
-      };
-    case CHANGE_USER_ROLE:
-      return {
-        ...state,
-        data: state.data.map(item => {
-          if (item.user_id === payload.user_id) {
-            return {
-              ...item,
-              role_name: payload.role_name,
-            };
-          } else {
-            return item;
-          }
-        }),
       };
     default:
       return state;

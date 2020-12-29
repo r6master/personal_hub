@@ -6,6 +6,7 @@ import {
   RESET_USERS_LIST,
   UPDATE_IS_BANNED,
   UPDATE_IS_COMPANY_ADMIN,
+  CHANGE_USER_ROLE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -57,6 +58,21 @@ const usersReducer = (state = INITIAL_STATE, { type, payload }) => {
             ? { ...user, is_banned: payload.is_banned }
             : user
         ),
+      };
+    case CHANGE_USER_ROLE:
+      return {
+        ...state,
+        data: state.data.map(user => {
+          if (user.id === payload.user_id) {
+            return {
+              ...user,
+              role_name: payload.role_name,
+              role_id: payload.role_id,
+            };
+          } else {
+            return user;
+          }
+        }),
       };
     case RESET_USERS_LIST:
       return INITIAL_STATE;

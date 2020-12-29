@@ -364,7 +364,7 @@ function mapStateToProps({
   current_user,
   group_level,
   users,
-  user_group_role,
+  user_group,
 }) {
   return {
     companies,
@@ -372,10 +372,8 @@ function mapStateToProps({
     company_roles,
     current_user,
     group_level,
-    data: user_group_role.data.filter(
-      data => data.user_id !== current_user.data.id
-    ),
-    is_fetching_user_group_role: user_group_role.is_fetching,
+    data: user_group.data.filter(data => data.user_id !== current_user.data.id),
+    is_fetching_user_group_role: user_group.is_fetching,
     is_fetching_users: users.is_fetching,
   };
 }

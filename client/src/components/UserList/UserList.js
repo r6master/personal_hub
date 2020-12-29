@@ -545,7 +545,7 @@ class UserList extends Component {
                       { id, role_id: value },
                       authorizeRequest()
                     );
-                    this.props.changeUserRole(id, option.key);
+                    this.props.changeUserRole(id, option.key, value);
                     notification.success({
                       message: `Successfully changed ${name}'s role`,
                     });

@@ -41,7 +41,7 @@ import selectedToolbarReducer from './selected_toolbar_reducer';
 import toolsReducer from './tools_reducer';
 import systemUsageReducer from './system_usage_reducer';
 import userReducer from './user_reducer';
-import userGroupRoleReducer from './user_group_role_reducer';
+import userGroupReducer from './user_group_reducer';
 import usersReducer from './users_reducer';
 
 const rootReducer = combineReducers({
@@ -87,7 +87,7 @@ const rootReducer = combineReducers({
   system_usage: systemUsageReducer,
   tools: toolsReducer,
   user: userReducer,
-  user_group_role: userGroupRoleReducer,
+  user_group: userGroupReducer,
   users: usersReducer,
 });
 

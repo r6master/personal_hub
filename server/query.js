@@ -56,11 +56,6 @@ const query = {
       user_id,
       role_id,
     ]),
-  update_user_group_role: (role_id, user_id, group_id) =>
-    pool.query(
-      'UPDATE user_group_role SET role_id = $1 WHERE user_id = $2 AND group_id = $3',
-      [role_id, user_id, group_id]
-    ),
   remove_user_from_user_group: id =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
   get_company_by_value: (key, value) =>
@@ -546,10 +541,12 @@ const query = {
     	RL.name AS role, RL.id AS role_id,
     	GR.name AS g4_name, G2.name AS g3_name, G3.name AS g2_name, G4.name AS g1_name
       FROM users AS US
-      JOIN user_group_role AS UG
+      JOIN user_group AS UG
         ON US.id = UG.user_id
-      JOIN role AS RL
-        ON UG.role_id = RL.id
+      LEFT OUTER JOIN user_role AS UR
+        ON UR.user_id = US.id  
+      JOIN role2 AS RL
+        ON RL.id = UR.role_id
       JOIN groups AS GR
       	ON UG.group_id = GR.id  
       LEFT OUTER JOIN groups AS G2

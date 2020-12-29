@@ -43,21 +43,6 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/user_group', AUTHENTICATE, async (req, res) => {
-    const { user_id, group_id } = req.body;
-
-    if (!req.body.user_id) {
-      return res.status(200).send({ message: 'You must provide user id' });
-    }
-
-    try {
-      await query.update_user_group_role(user_id, group_id);
-      return res.status(201).send({ message: 'User role has been changed' });
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
   app.delete('/api/user_group', AUTHENTICATE, async (req, res) => {
     try {
       await query.remove_user_from_user_group(req.body.id);
