@@ -30,12 +30,12 @@ import AddGroupModal from '../Modals/AddGroupModal';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
-import styles from './GroupList.module.css';
+import styles from './GroupManagement.module.css';
 
 const { Option } = Select;
 const { Text } = Typography;
 
-class GroupList extends Component {
+class GroupManagement extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -594,5 +594,5 @@ export default withAdmin(
     resetGroupLevelData,
     resetSelectedGroupLevelItem,
     setGroupLevelItem,
-  })(Form.create({ name: 'company-group' })(GroupList))
+  })(Form.create({ name: 'company-group' })(GroupManagement))
 );
