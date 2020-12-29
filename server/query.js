@@ -1058,9 +1058,10 @@ const query = {
       [group_id]
     ),
   get_company_roles_by_company_id: company_id =>
-    pool.query('SELECT id, name, is_default FROM role2 WHERE company_id = $1', [
-      company_id,
-    ]),
+    pool.query(
+      'SELECT id, name, description,is_default FROM role2 WHERE company_id = $1',
+      [company_id]
+    ),
   get_company_roles_for_managers: company_id =>
     pool.query(
       'SELECT id, company_id, name, description FROM role2 WHERE company_id = $1 ORDER BY id',

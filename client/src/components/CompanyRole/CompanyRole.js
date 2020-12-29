@@ -18,7 +18,7 @@ const tableStyles = {
 };
 const columns = [
   {
-    title: 'ROLE',
+    title: 'ROLE NAME',
     field: 'name',
     headerStyle: {
       textOverflow: 'ellipsis',
@@ -34,6 +34,18 @@ const columns = [
       minWidth: 450,
       maxWidth: 450,
     },
+  },
+  {
+    title: 'DESCRIPTION',
+    field: 'description',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 100,
+      maxWidth: 100,
+    },
+    searchable: false,
   },
   {
     title: 'DEFAULT ROLE',
@@ -121,6 +133,7 @@ class CompanyRole extends Component {
 
   handleDeleteRole() {
     console.log(this.state.selectedRoleData);
+    this.handleMenuClose();
   }
 
   getTableOptions() {
@@ -136,8 +149,7 @@ class CompanyRole extends Component {
       pageSizeOptions: [5, 10, 25],
       paginationType: 'normal',
       rowStyle: this.handleRowStyle,
-      search: true,
-      searchFieldAlignment: 'left',
+      search: false,
       showTitle: false,
     };
   }
@@ -156,6 +168,13 @@ class CompanyRole extends Component {
 
   renderActions() {
     return [
+      {
+        icon: 'add',
+        iconProps: { style: { color: '#1890ff' } },
+        tooltip: 'Add Role',
+        isFreeAction: true,
+        // onClick: () => this.setState({ isAddModalVisible: true }),
+      },
       rowData => {
         if (rowData.tableData.id === this.state.selectedRow) {
           return {
@@ -168,6 +187,7 @@ class CompanyRole extends Component {
       },
     ];
   }
+
   render() {
     return (
       <div className={styles.Container}>
