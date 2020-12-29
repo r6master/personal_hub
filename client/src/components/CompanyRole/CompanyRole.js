@@ -1,16 +1,20 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Empty } from 'antd';
-import MaterialTable from 'material-table';
+import { compose } from 'redux';
+import { Empty, Form, Input, Modal, notification } from 'antd';
+import axios from 'axios';
 import { Menu, MenuItem } from '@material-ui/core';
+import MaterialTable from 'material-table';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
+  addCompanyRole,
   fetchCompanyList,
   fetchCompanyRoles,
   resetCompanyRoles,
 } from '../../actions';
 import withAdmin from '../../hocs/withAdmin';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import styles from './CompanyRole.module.css';
 
 const tableStyles = {
@@ -68,6 +72,8 @@ class CompanyRole extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      isAddRoleModalVisible: false,
+      isAddingRole: false,
       anchorEl: null,
       selectedCompanyId: null,
       selectedRow: null,
@@ -79,6 +85,9 @@ class CompanyRole extends Component {
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
     this.handleDeleteRole = this.handleDeleteRole.bind(this);
+    this.handleAddRoleModalOpen = this.handleAddRoleModalOpen.bind(this);
+    this.handleAddRoleModalClose = this.handleAddRoleModalClose.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
   }
 
   async componentDidMount() {
@@ -136,6 +145,45 @@ class CompanyRole extends Component {
     this.handleMenuClose();
   }
 
+  handleAddRoleModalOpen() {
+    this.setState({ isAddRoleModalVisible: true });
+  }
+
+  handleAddRoleModalClose() {
+    this.setState({ isAddRoleModalVisible: false });
+  }
+
+  handleFormSubmit(e) {
+    this.setState({ isAddingRole: true });
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        try {
+          const formData = {
+            ...value,
+            company_id: this.state.selectedCompanyId,
+          };
+          const request = await axios.post(
+            '/api/company_role',
+            formData,
+            authorizeRequest()
+          );
+          this.props.addCompanyRole(request.data);
+          notification.success({
+            message: 'New role added',
+            description: 'New role has been successfully added',
+          });
+        } catch (err) {
+          notification.error({
+            message: 'Role could not be added',
+            description: 'There was an error while trying to add a new role',
+          });
+        }
+      }
+    });
+    this.setState({ isAddingRole: false, isAddRoleModalVisible: false });
+  }
+
   getTableOptions() {
     return {
       actionsColumnIndex: -1,
@@ -173,7 +221,7 @@ class CompanyRole extends Component {
         iconProps: { style: { color: '#1890ff' } },
         tooltip: 'Add Role',
         isFreeAction: true,
-        // onClick: () => this.setState({ isAddModalVisible: true }),
+        onClick: this.handleAddRoleModalOpen,
       },
       rowData => {
         if (rowData.tableData.id === this.state.selectedRow) {
@@ -224,6 +272,44 @@ class CompanyRole extends Component {
                 Delete role
               </MenuItem>
             </Menu>
+            <Modal
+              destroyOnClose
+              title='Add Role'
+              onOk={this.handleFormSubmit}
+              onCancel={this.handleAddRoleModalClose}
+              okButtonProps={{
+                icon: 'plus',
+                loading: this.state.isAddingRole,
+              }}
+              okText='Add'
+              cancelButtonProps={{ icon: 'close' }}
+              visible={this.state.isAddRoleModalVisible}
+            >
+              <Form.Item label='Name'>
+                {this.props.form.getFieldDecorator('name', {
+                  rules: [{ required: true, message: 'Name is required' }],
+                })(
+                  <Input
+                    autoFocus
+                    autoComplete='off'
+                    className={styles.Input}
+                    placeholder='Enter a role name'
+                  />
+                )}
+              </Form.Item>
+              <Form.Item label='Description'>
+                {this.props.form.getFieldDecorator(
+                  'description',
+                  {}
+                )(
+                  <Input
+                    autoComplete='off'
+                    className={styles.Input}
+                    placeholder='Enter a role description'
+                  />
+                )}
+              </Form.Item>
+            </Modal>
           </React.Fragment>
         )}
       </div>
@@ -239,10 +325,13 @@ function mapStateToProps({ companies, company_roles, current_user }) {
   };
 }
 
-export default withAdmin(
+export default compose(
+  withAdmin,
+  Form.create({ name: 'create-role' }),
   connect(mapStateToProps, {
+    addCompanyRole,
     fetchCompanyList,
     fetchCompanyRoles,
     resetCompanyRoles,
-  })(CompanyRole)
-);
+  })
+)(CompanyRole);

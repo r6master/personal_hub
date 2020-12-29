@@ -797,7 +797,8 @@ export const addCompanyRole = formData => async dispatch => {
       formData,
       authorizeRequest()
     );
-    return dispatch({ type: types.ADD_COMPANY_ROLE, payload: request.data });
+    dispatch({ type: types.ADD_COMPANY_ROLE, payload: request.data });
+    return request.data;
   } catch (err) {
     return err;
   }

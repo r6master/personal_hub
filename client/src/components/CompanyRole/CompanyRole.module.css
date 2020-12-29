@@ -10,3 +10,7 @@
 .WarningText {
   color: red !important;
 }
+
+.Input {
+  width: 20em;
+}

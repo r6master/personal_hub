@@ -1059,7 +1059,7 @@ const query = {
     ),
   get_company_roles_by_company_id: company_id =>
     pool.query(
-      'SELECT id, name, description,is_default FROM role2 WHERE company_id = $1',
+      'SELECT id, name, description,is_default FROM role2 WHERE company_id = $1 ORDER BY name ASC',
       [company_id]
     ),
   get_company_roles_for_managers: company_id =>
@@ -1067,10 +1067,10 @@ const query = {
       'SELECT id, company_id, name, description FROM role2 WHERE company_id = $1 ORDER BY id',
       [company_id]
     ),
-  create_company_role: (company_id, role, is_default) =>
+  create_company_role: ({ company_id, name, description }) =>
     pool.query(
-      'INSERT INTO role2 (company_id, name, is_default) VALUES ($1, $2, $3) RETURNING *',
-      [company_id, role, is_default]
+      'INSERT INTO role2 (company_id, name, description) VALUES ($1, $2, $3) RETURNING *',
+      [company_id, name, description]
     ),
   delete_company_role: id =>
     pool.query('DELETE FROM role2 WHERE id = $1', [id]),
