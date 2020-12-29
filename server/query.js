@@ -1074,6 +1074,11 @@ const query = {
     ),
   delete_company_role: id =>
     pool.query('DELETE FROM role2 WHERE id = $1', [id]),
+  modify_company_role: ({ id, name, description, is_default }) =>
+    pool.query(
+      'UPDATE role2 SET name = $2, description = $3, is_default = $4 WHERE id = $1',
+      [id, name, description, is_default]
+    ),
   delete_company_role_by_company_id: company_id =>
     pool.query('DELETE FROM role2 WHERE company_id = $1', [company_id]),
   get_company_feature_based_on_module: company_id =>

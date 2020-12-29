@@ -14,3 +14,7 @@
 .Input {
   width: 20em;
 }
+
+.CancelBtn {
+  margin-left: 0.5em;
+}

@@ -815,6 +815,15 @@ export const deleteCompanyRole = id => async dispatch => {
   }
 };
 
+export const changeCompanyRoleField = ({ type, id, value }) => ({
+  type: types.CHANGE_COMPANY_ROLE_FIELD,
+  payload: {
+    type,
+    id,
+    value,
+  },
+});
+
 export const resetCompanyRoles = () => ({
   type: types.RESET_COMPANY_ROLES,
 });

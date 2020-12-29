@@ -1,68 +1,36 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
-import { Empty, Form, Input, Modal, notification, Typography } from 'antd';
+import axios from 'axios';
+import { DebounceInput } from 'react-debounce-input';
+import {
+  Button,
+  Empty,
+  Form,
+  Input,
+  Modal,
+  notification,
+  Typography,
+} from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
   addCompanyRole,
+  changeCompanyRoleField,
   deleteCompanyRole,
   fetchCompanyList,
   fetchCompanyRoles,
   resetCompanyRoles,
 } from '../../actions';
+import { authorizeRequest } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyRole.module.css';
 
 const tableStyles = {
   table: { marginBottom: '1em', boxShadow: 'none' },
 };
-const columns = [
-  {
-    title: 'ROLE NAME',
-    field: 'name',
-    headerStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 450,
-      maxWidth: 450,
-    },
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 450,
-      maxWidth: 450,
-    },
-  },
-  {
-    title: 'DESCRIPTION',
-    field: 'description',
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
-    searchable: false,
-  },
-  {
-    title: 'DEFAULT ROLE',
-    field: 'is_default',
-    cellStyle: {
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      overflow: 'hidden',
-      minWidth: 100,
-      maxWidth: 100,
-    },
-    searchable: false,
-  },
-];
 const tableComponents = {
   OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
 };
@@ -77,6 +45,8 @@ class CompanyRole extends Component {
       isDeleteRoleModalVisible: false,
       isAddingRole: false,
       isDeletingRole: false,
+      isModifyingRole: false,
+      isSavingCompanyRoleInfo: false,
       anchorEl: null,
       selectedCompanyId: null,
       selectedRow: null,
@@ -96,6 +66,8 @@ class CompanyRole extends Component {
       this
     );
     this.handleDeleteRoleModalOk = this.handleDeleteRoleModalOk.bind(this);
+    this.handleCompanyRoleSave = this.handleCompanyRoleSave.bind(this);
+    this.handleCompanyRoleCancel = this.handleCompanyRoleCancel.bind(this);
   }
 
   async componentDidMount() {
@@ -220,6 +192,33 @@ class CompanyRole extends Component {
     });
   }
 
+  async handleCompanyRoleSave() {
+    this.setState({ isSavingCompanyRoleInfo: true });
+    try {
+      await axios.put(
+        '/api/company_role',
+        { data: this.props.company_roles.data },
+        authorizeRequest()
+      );
+      notification.success({
+        message: 'Role modified',
+        description: 'Role information has been successfully modified',
+      });
+    } catch (err) {
+      notification.error({
+        message: 'Role could not be modified',
+        description:
+          'There was an error while trying to modify role information',
+      });
+    }
+    this.setState({ isSavingCompanyRoleInfo: false, isModifyingRole: false });
+  }
+
+  handleCompanyRoleCancel() {
+    this.setState({ isModifyingRole: false });
+    this.props.fetchCompanyRoles(this.state.selectedCompanyId);
+  }
+
   getTableOptions() {
     return {
       actionsColumnIndex: -1,
@@ -227,8 +226,8 @@ class CompanyRole extends Component {
       draggable: false,
       emptyRowsWhenPaging: false,
       headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
-      maxBodyHeight: '70vh',
-      minBodyHeight: '70vh',
+      maxBodyHeight: '50vh',
+      minBodyHeight: '50vh',
       pageSize: 10,
       pageSizeOptions: [5, 10, 25],
       paginationType: 'normal',
@@ -248,6 +247,72 @@ class CompanyRole extends Component {
       },
       header: { actions: '' },
     };
+  }
+
+  getTableColumns() {
+    return [
+      {
+        title: 'ROLE NAME',
+        render: ({ id, name }) => (
+          <DebounceInput
+            className={`ant-input ${styles.Input}`}
+            debounceTimeout={300}
+            value={name}
+            onChange={e => {
+              this.setState({ isModifyingRole: true });
+              this.props.changeCompanyRoleField({
+                id,
+                type: 'name',
+                value: e.target.value,
+              });
+            }}
+          />
+        ),
+        headerStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          minWidth: 450,
+          maxWidth: 450,
+        },
+      },
+      {
+        title: 'DESCRIPTION',
+        render: ({ id, description }) => (
+          <DebounceInput
+            className={`ant-input ${styles.Input}`}
+            debounceTimeout={300}
+            value={description}
+            onChange={e => {
+              this.setState({ isModifyingRole: true });
+              this.props.changeCompanyRoleField({
+                id,
+                type: 'description',
+                value: e.target.value,
+              });
+            }}
+          />
+        ),
+        headerStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          minWidth: 300,
+          maxWidth: 300,
+        },
+      },
+      {
+        title: 'DEFAULT ROLE',
+        field: 'is_default',
+        headerStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          minWidth: 100,
+          maxWidth: 100,
+        },
+      },
+    ];
   }
 
   renderActions() {
@@ -286,7 +351,7 @@ class CompanyRole extends Component {
             />
             <MaterialTable
               actions={this.renderActions()}
-              columns={columns}
+              columns={this.getTableColumns()}
               components={tableComponents}
               data={this.props.company_roles.data}
               isLoading={this.props.company_roles.is_fetching}
@@ -295,6 +360,21 @@ class CompanyRole extends Component {
               onRowClick={this.handleRowClick}
               style={tableStyles.table}
             />
+            <Button
+              type='primary'
+              loading={this.state.isSavingCompanyRoleInfo}
+              disabled={!this.state.isModifyingRole}
+              onClick={this.handleCompanyRoleSave}
+            >
+              Save
+            </Button>
+            <Button
+              className={styles.CancelBtn}
+              disabled={!this.state.isModifyingRole}
+              onClick={this.handleCompanyRoleCancel}
+            >
+              Cancel
+            </Button>
             <Menu
               keepMounted
               anchorEl={this.state.anchorEl}
@@ -391,6 +471,7 @@ export default compose(
   Form.create({ name: 'create-role' }),
   connect(mapStateToProps, {
     addCompanyRole,
+    changeCompanyRoleField,
     deleteCompanyRole,
     fetchCompanyList,
     fetchCompanyRoles,

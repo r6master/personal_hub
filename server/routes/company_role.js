@@ -43,6 +43,20 @@ module.exports = app => {
     }
   });
 
+  app.put('/api/company_role', AUTHENTICATE, async (req, res) => {
+    try {
+      for (const role of req.body.data) {
+        const { id, name, description, is_default } = role;
+        await query.modify_company_role({ id, name, description, is_default });
+      }
+      return res
+        .status(201)
+        .send({ message: 'Company role information has been modified' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
   app.delete('/api/company_role', AUTHENTICATE, async (req, res) => {
     try {
       await query.delete_company_role(req.body.id);
