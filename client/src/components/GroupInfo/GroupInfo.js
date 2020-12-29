@@ -1,7 +1,16 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
+import MaterialTable from 'material-table';
 import axios from 'axios';
-import { Button, Form, Input, notification } from 'antd';
+import {
+  Button,
+  Divider,
+  Empty,
+  Form,
+  Input,
+  notification,
+  Select,
+} from 'antd';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import GroupLevelDropdown from '../GroupLevelDropdown';
@@ -18,6 +27,9 @@ import { authorizeRequest } from '../../utils/token';
 import styles from './GroupInfo.module.css';
 
 const { TextArea } = Input;
+const { Option } = Select;
+
+const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 
 class GroupInfo extends Component {
   constructor(props) {
@@ -30,6 +42,8 @@ class GroupInfo extends Component {
       selectedGroupLevel2Item: null,
       selectedGroupLevel3Item: null,
       selectedGroupLevel4Item: null,
+      selectedType: null,
+      selectedTypeData: [],
     };
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleModify = this.handleModify.bind(this);
@@ -37,6 +51,7 @@ class GroupInfo extends Component {
       this
     );
     this.handleGroupDropdownSelect = this.handleGroupDropdownSelect.bind(this);
+    this.handleTypeSelect = this.handleTypeSelect.bind(this);
   }
 
   async componentDidMount() {
@@ -63,6 +78,11 @@ class GroupInfo extends Component {
       this.props.form.setFieldsValue({
         name: selected_group_level_item.name,
         description: selected_group_level_item.description,
+      });
+      this.setState({
+        isFetching: false,
+        selectedType: null,
+        selectedTypeData: [],
       });
     }
   }
@@ -147,85 +167,164 @@ class GroupInfo extends Component {
     this.setState({ isModifying: true });
   }
 
-  renderLoader() {
-    return <Loader delay={1000} height='100%' tip='' />;
+  async handleTypeSelect(value) {
+    this.setState({ isFetching: true, selectedType: value });
+    const request = await axios.get(
+      `/api/${value}_group?group_id=${this.props.group_level.selected_group_level_item.id}`,
+      authorizeRequest()
+    );
+    this.setState({ isFetching: false, selectedTypeData: request.data });
   }
 
-  renderForm() {
-    const { selected_group_level_item } = this.props.group_level;
-    const { getFieldDecorator, isFieldsTouched } = this.props.form;
-    return (
-      <Form onSubmit={this.handleFormSubmit}>
-        <Form.Item required label='Name'>
-          {getFieldDecorator('name', {
-            rules: [{ required: true, message: 'Please enter the level name' }],
-            initialValue: selected_group_level_item.name,
-          })(
-            <Input
-              autoComplete='off'
-              className={styles.Input}
-              disabled={Object.entries(selected_group_level_item).length === 0}
-              onChange={this.handleModify}
-            />
-          )}
-        </Form.Item>
-        <Form.Item label='Description'>
-          {getFieldDecorator('description', {
-            initialValue: selected_group_level_item.description,
-          })(
-            <TextArea
-              autoComplete='off'
-              className={styles.Input}
-              disabled={Object.entries(selected_group_level_item).length === 0}
-              onChange={this.handleModify}
-            />
-          )}
-        </Form.Item>
-        <Button
-          disabled={!isFieldsTouched() || !this.state.isModifying}
-          htmlType='submit'
-          icon={this.state.isSubmitting ? 'loading' : 'save'}
-          type='primary'
-        >
-          Save
-        </Button>
-      </Form>
-    );
-  }
-
-  renderContent() {
-    return (
-      <React.Fragment>
-        <CompanyFilterDropdown
-          companyList={this.props.companies.data}
-          fetching={this.props.company_group.is_fetching}
-          onSelect={this.handleCompanyFilterDropdownSelect}
-        />
-        <GroupLevelDropdown
-          companyGroup={this.props.company_group}
-          groupLevel={this.props.group_level}
-          onSelect={this.handleGroupDropdownSelect}
-          selectedGroupLevelItem={
-            this.props.group_level.selected_group_level_item
-          }
-          selectedGroupLevel1Item={this.state.selectedGroupLevel1Item}
-          selectedGroupLevel2Item={this.state.selectedGroupLevel2Item}
-          selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
-          selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
-        />
-        {this.props.group_level.selected_group_level_item.id &&
-          this.renderForm()}
-      </React.Fragment>
-    );
+  getColumns() {
+    if (
+      this.state.selectedType === 'guide' ||
+      this.state.selectedType === 'resource'
+    ) {
+      return [
+        { title: 'TITLE', field: 'title' },
+        { title: 'TYPE', field: 'type', searchable: false },
+        { title: 'CREATOR', field: 'creator', searchable: false },
+      ];
+    } else {
+      return [
+        { title: 'NAME', field: 'name' },
+        { title: 'EMAIL', field: 'email' },
+        { title: 'ROLE', field: 'role', searchable: false },
+      ];
+    }
   }
 
   render() {
+    const { selected_group_level_item } = this.props.group_level;
+    const { getFieldDecorator, isFieldsTouched } = this.props.form;
     return (
       <div className={styles.Container}>
         {this.props.current_user.data.is_system_admin &&
-        !this.props.companies.data.length
-          ? this.renderLoader()
-          : this.renderContent()}
+        !this.props.companies.data.length ? (
+          <Loader delay={1000} height='100%' tip='' />
+        ) : (
+          <React.Fragment>
+            <CompanyFilterDropdown
+              companyList={this.props.companies.data}
+              fetching={this.props.company_group.is_fetching}
+              onSelect={this.handleCompanyFilterDropdownSelect}
+            />
+            <GroupLevelDropdown
+              companyGroup={this.props.company_group}
+              groupLevel={this.props.group_level}
+              onSelect={this.handleGroupDropdownSelect}
+              selectedGroupLevelItem={
+                this.props.group_level.selected_group_level_item
+              }
+              selectedGroupLevel1Item={this.state.selectedGroupLevel1Item}
+              selectedGroupLevel2Item={this.state.selectedGroupLevel2Item}
+              selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
+              selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
+            />
+            {this.props.group_level.selected_group_level_item.id && (
+              <React.Fragment>
+                <Form onSubmit={this.handleFormSubmit}>
+                  <Form.Item required label='Name'>
+                    {getFieldDecorator('name', {
+                      rules: [
+                        {
+                          required: true,
+                          message: 'Please enter the level name',
+                        },
+                      ],
+                      initialValue: selected_group_level_item.name,
+                    })(
+                      <Input
+                        autoComplete='off'
+                        className={styles.Input}
+                        disabled={
+                          Object.entries(selected_group_level_item).length === 0
+                        }
+                        onChange={this.handleModify}
+                      />
+                    )}
+                  </Form.Item>
+                  <Form.Item label='Description'>
+                    {getFieldDecorator('description', {
+                      initialValue: selected_group_level_item.description,
+                    })(
+                      <TextArea
+                        autoComplete='off'
+                        className={styles.Input}
+                        disabled={
+                          Object.entries(selected_group_level_item).length === 0
+                        }
+                        onChange={this.handleModify}
+                      />
+                    )}
+                  </Form.Item>
+                  <Button
+                    className={styles.SaveBtn}
+                    disabled={!isFieldsTouched() || !this.state.isModifying}
+                    htmlType='submit'
+                    icon={this.state.isSubmitting ? 'loading' : 'save'}
+                    type='primary'
+                  >
+                    Save
+                  </Button>
+                </Form>
+                <Divider />
+                <Form.Item label='Type'>
+                  <Select
+                    className={styles.Input}
+                    disabled={
+                      Object.entries(selected_group_level_item).length === 0
+                    }
+                    value={
+                      this.state.selectedType
+                        ? this.state.selectedType
+                        : 'Select a type'
+                    }
+                    onSelect={this.handleTypeSelect}
+                  >
+                    <Option value='guide'>GUIDE</Option>
+                    <Option value='resource'>RESOURCE</Option>
+                    <Option value='user'>USER</Option>
+                  </Select>
+                </Form.Item>
+                {this.state.selectedType && (
+                  <MaterialTable
+                    actions={this.props.actions}
+                    columns={this.getColumns()}
+                    data={this.state.selectedTypeData}
+                    isLoading={this.state.isFetching}
+                    localization={{
+                      body: {
+                        emptyDataSourceMessage: (
+                          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                        ),
+                      },
+                    }}
+                    options={{
+                      debounceInterval: 500,
+                      draggable: false,
+                      emptyRowsWhenPaging: false,
+                      headerStyle: {
+                        backgroundColor: '#1890ff',
+                        color: '#ffffff',
+                      },
+                      maxBodyHeight: '50vh',
+                      minBodyHeight: '50vh',
+                      pageSize: 10,
+                      pageSizeOptions: [5, 10, 25],
+                      paginationType: 'normal',
+                      search: true,
+                      searchFieldAlignment: 'left',
+                      showTitle: false,
+                    }}
+                    style={tableStyle}
+                  />
+                )}
+              </React.Fragment>
+            )}
+          </React.Fragment>
+        )}
       </div>
     );
   }

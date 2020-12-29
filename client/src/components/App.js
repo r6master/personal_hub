@@ -25,7 +25,6 @@ const CompanyUsage = lazy(() => import('./Usage/CompanyUsage'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
 const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupManagement = lazy(() => import('./GroupManagement'));
-const GroupStatus = lazy(() => import('./GroupStatus'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
 const GuideView = lazy(() => import('./GuideView'));
@@ -163,11 +162,6 @@ class App extends Component {
                   exact
                   path='/group/management'
                   render={props => <GroupManagement {...props} />}
-                />
-                <Route
-                  exact
-                  path='/group/status'
-                  render={props => <GroupStatus {...props} />}
                 />
                 <Route
                   exact
