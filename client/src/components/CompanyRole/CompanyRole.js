@@ -286,19 +286,13 @@ class CompanyRole extends Component {
             }}
           />
         ),
-        headerStyle: {
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          minWidth: 450,
-          maxWidth: 450,
-        },
+        headerStyle: { whiteSpace: 'nowrap' },
       },
       {
         title: 'DESCRIPTION',
         render: ({ id, description }) => (
           <DebounceInput
-            className={`ant-input ${styles.Input}`}
+            className={`ant-input ${styles.DescriptionInput}`}
             debounceTimeout={300}
             value={description}
             onChange={e => {
@@ -311,13 +305,7 @@ class CompanyRole extends Component {
             }}
           />
         ),
-        headerStyle: {
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          minWidth: 300,
-          maxWidth: 300,
-        },
+        headerStyle: { whiteSpace: 'nowrap' },
       },
       {
         title: 'DEFAULT ROLE',
@@ -336,11 +324,7 @@ class CompanyRole extends Component {
         ),
         headerStyle: {
           textAlign: 'center',
-          textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          minWidth: 100,
-          maxWidth: 100,
         },
         cellStyle: { textAlign: 'center' },
       },
