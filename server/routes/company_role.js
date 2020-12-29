@@ -44,14 +44,32 @@ module.exports = app => {
   });
 
   app.put('/api/company_role', AUTHENTICATE, async (req, res) => {
+    if (req.body.data.every(({ is_default }) => !is_default)) {
+      return res.status(200).send({
+        is_sucess: false,
+        message: 'Default role required',
+        description: 'A default role must be checked',
+      });
+    }
+
+    if (req.body.data.some(({ is_default }) => is_default)) {
+      return res.status(200).send({
+        is_sucess: false,
+        message: 'Too many default roles checked',
+        description: 'Only one default role must be checked',
+      });
+    }
+
     try {
       for (const role of req.body.data) {
         const { id, name, description, is_default } = role;
         await query.modify_company_role({ id, name, description, is_default });
       }
-      return res
-        .status(201)
-        .send({ message: 'Company role information has been modified' });
+      return res.status(201).send({
+        is_success: true,
+        message: 'Role modified',
+        description: 'Role information has been successfully modified',
+      });
     } catch (err) {
       return res.status(400).send(err);
     }

@@ -196,15 +196,15 @@ class CompanyRole extends Component {
   async handleCompanyRoleSave() {
     this.setState({ isSavingCompanyRoleInfo: true });
     try {
-      await axios.put(
+      const request = await axios.put(
         '/api/company_role',
         { data: this.props.company_roles.data },
         authorizeRequest()
       );
-      notification.success({
-        message: 'Role modified',
-        description: 'Role information has been successfully modified',
-      });
+      const { is_success, message, description } = request.data;
+      const notificationType = is_success ? 'success' : 'error';
+      notification[notificationType]({ message, description });
+      is_success && this.setState({ isModifyingCompanyRoleInfo: false });
     } catch (err) {
       notification.error({
         message: 'Role could not be modified',
@@ -212,10 +212,7 @@ class CompanyRole extends Component {
           'There was an error while trying to modify role information',
       });
     }
-    this.setState({
-      isSavingCompanyRoleInfo: false,
-      isModifyingCompanyRoleInfo: false,
-    });
+    this.setState({ isSavingCompanyRoleInfo: false });
   }
 
   handleCompanyRoleCancel() {
