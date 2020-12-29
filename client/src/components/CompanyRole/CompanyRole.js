@@ -1,20 +1,19 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
-import { Empty, Form, Input, Modal, notification } from 'antd';
-import axios from 'axios';
+import { Empty, Form, Input, Modal, notification, Typography } from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
   addCompanyRole,
+  deleteCompanyRole,
   fetchCompanyList,
   fetchCompanyRoles,
   resetCompanyRoles,
 } from '../../actions';
 import withAdmin from '../../hocs/withAdmin';
-import { authorizeRequest, fetchToken } from '../../utils/token';
 import styles from './CompanyRole.module.css';
 
 const tableStyles = {
@@ -68,12 +67,16 @@ const tableComponents = {
   OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
 };
 
+const { Text } = Typography;
+
 class CompanyRole extends Component {
   constructor(props) {
     super(props);
     this.state = {
       isAddRoleModalVisible: false,
+      isDeleteRoleModalVisible: false,
       isAddingRole: false,
+      isDeletingRole: false,
       anchorEl: null,
       selectedCompanyId: null,
       selectedRow: null,
@@ -88,6 +91,11 @@ class CompanyRole extends Component {
     this.handleAddRoleModalOpen = this.handleAddRoleModalOpen.bind(this);
     this.handleAddRoleModalClose = this.handleAddRoleModalClose.bind(this);
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleDeleteRoleModalOpen = this.handleDeleteRoleModalOpen.bind(this);
+    this.handleDeleteRoleModalClose = this.handleDeleteRoleModalClose.bind(
+      this
+    );
+    this.handleDeleteRoleModalOk = this.handleDeleteRoleModalOk.bind(this);
   }
 
   async componentDidMount() {
@@ -110,7 +118,7 @@ class CompanyRole extends Component {
 
   handleCompanySelect(id) {
     this.props.fetchCompanyRoles(id);
-    this.setState({ selectedCompanyId: id });
+    this.setState({ selectedCompanyId: id, selectedRow: null });
   }
 
   handleMenuOpen(e, data) {
@@ -141,7 +149,7 @@ class CompanyRole extends Component {
   }
 
   handleDeleteRole() {
-    console.log(this.state.selectedRoleData);
+    this.handleDeleteRoleModalOpen();
     this.handleMenuClose();
   }
 
@@ -151,6 +159,35 @@ class CompanyRole extends Component {
 
   handleAddRoleModalClose() {
     this.setState({ isAddRoleModalVisible: false });
+  }
+
+  handleDeleteRoleModalOpen() {
+    this.setState({ isDeleteRoleModalVisible: true });
+  }
+
+  handleDeleteRoleModalClose() {
+    this.setState({ isDeleteRoleModalVisible: false });
+  }
+
+  async handleDeleteRoleModalOk() {
+    this.setState({ isDeletingRole: true });
+    try {
+      await this.props.deleteCompanyRole(this.state.selectedRoleData.id);
+      notification.success({
+        message: 'Role deleted',
+        description: 'The selected role has been successfully deleted',
+      });
+    } catch (err) {
+      notification.error({
+        message: 'Role could not be deleted',
+        description: 'There was an error while trying to delete this role',
+      });
+    }
+    this.setState({
+      isDeletingRole: false,
+      isDeleteRoleModalVisible: false,
+      selectedRow: null,
+    });
   }
 
   handleFormSubmit(e) {
@@ -163,12 +200,7 @@ class CompanyRole extends Component {
             ...value,
             company_id: this.state.selectedCompanyId,
           };
-          const request = await axios.post(
-            '/api/company_role',
-            formData,
-            authorizeRequest()
-          );
-          this.props.addCompanyRole(request.data);
+          await this.props.addCompanyRole(formData);
           notification.success({
             message: 'New role added',
             description: 'New role has been successfully added',
@@ -181,7 +213,11 @@ class CompanyRole extends Component {
         }
       }
     });
-    this.setState({ isAddingRole: false, isAddRoleModalVisible: false });
+    this.setState({
+      isAddingRole: false,
+      isAddRoleModalVisible: false,
+      selectedRow: null,
+    });
   }
 
   getTableOptions() {
@@ -310,6 +346,31 @@ class CompanyRole extends Component {
                 )}
               </Form.Item>
             </Modal>
+            <Modal
+              destroyOnClose
+              title='Delete Role'
+              onOk={this.handleDeleteRoleModalOk}
+              onCancel={this.handleAddRoleModalClose}
+              okButtonProps={{
+                icon: 'delete',
+                type: 'danger',
+                loading: this.state.isDeletingRole,
+              }}
+              okText='Yes'
+              cancelButtonProps={{ icon: 'close' }}
+              visible={this.state.isDeleteRoleModalVisible}
+            >
+              <Text type='danger'>
+                Are you sure you want to delete the following role?
+              </Text>
+              <Typography>
+                <Text strong>Name:</Text> {this.state.selectedRoleData.name}
+              </Typography>
+              <Typography>
+                <Text strong>Description:</Text>{' '}
+                {this.state.selectedRoleData.description}
+              </Typography>
+            </Modal>
           </React.Fragment>
         )}
       </div>
@@ -330,6 +391,7 @@ export default compose(
   Form.create({ name: 'create-role' }),
   connect(mapStateToProps, {
     addCompanyRole,
+    deleteCompanyRole,
     fetchCompanyList,
     fetchCompanyRoles,
     resetCompanyRoles,

@@ -117,8 +117,8 @@ class MyJobTable extends Component {
     this.handleRowStyle = this.handleRowStyle.bind(this);
   }
 
-  async componentDidMount() {
-    await this.props.fetchMyJobList();
+  componentDidMount() {
+    this.props.fetchMyJobList();
   }
 
   componentWillUnmount() {
