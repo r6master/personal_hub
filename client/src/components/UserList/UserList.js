@@ -466,8 +466,6 @@ class UserList extends Component {
       headerStyle: {
         backgroundColor: '#1890ff',
         color: '#ffffff',
-        maxWidth: 120,
-        minWidth: 120,
       },
       maxBodyHeight: '68vh',
       minBodyHeight: '68vh',
@@ -498,6 +496,11 @@ class UserList extends Component {
       {
         title: 'NAME',
         field: 'name',
+        cellStyle: {
+          whiteSpace: 'nowrap',
+          minWidth: 450,
+          maxWidth: 450,
+        },
         render: ({ name, profile_url, is_company_admin, is_banned }) => {
           const firstName = name.split(' ')[0];
           const lastName = name.split(' ')[1];
@@ -532,6 +535,7 @@ class UserList extends Component {
       {
         title: 'ROLE',
         searchable: false,
+        cellStyle: { whiteSpace: 'nowrap' },
         render: ({ name, role_name, id, tableData }) => {
           if (tableData.id === this.state.selectedRow) {
             return (

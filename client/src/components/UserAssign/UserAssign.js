@@ -241,7 +241,9 @@ class UserAssign extends Component {
             title: 'NAME',
             field: 'name',
             cellStyle: {
-              height: '65px',
+              whiteSpace: 'nowrap',
+              minWidth: 450,
+              maxWidth: 450,
             },
           },
           {
