@@ -49,7 +49,10 @@ class CompanyDomain extends Component {
         this.props.fetchCompanyDomains(request[0].id);
         this.setState({ selectedCompanyId: request[0].id });
       }
-    } else this.props.fetchCompanyDomains(company_id);
+    } else {
+      this.props.fetchCompanyDomains(company_id);
+      this.setState({ selectedCompanyId: company_id });
+    }
   }
 
   componentWillUnmount() {
@@ -74,13 +77,10 @@ class CompanyDomain extends Component {
     this.props.form.validateFields(async (err, value) => {
       this.setState({ isSubmitting: true });
       if (!err) {
-        const { company_id, is_system_admin } = this.props.current_user.data;
         try {
           const formData = {
             ...value,
-            company_id: is_system_admin
-              ? this.state.selectedCompanyId
-              : company_id,
+            company_id: this.state.selectedCompanyId,
           };
           const request = await this.props.addDomain(formData);
           if (request.payload.message) {

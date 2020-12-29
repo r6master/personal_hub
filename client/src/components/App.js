@@ -20,6 +20,7 @@ const CompanyDomain = lazy(() => import('./CompanyDomain'));
 const CompanyList = lazy(() => import('./CompanyList'));
 const CompanyModule = lazy(() => import('./CompanyModule'));
 const CompanyPermission = lazy(() => import('./CompanyPermission'));
+const CompanyRole = lazy(() => import('./CompanyRole'));
 const CompanyUsage = lazy(() => import('./Usage/CompanyUsage'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
 const GroupInfo = lazy(() => import('./GroupInfo'));
@@ -122,6 +123,11 @@ class App extends Component {
                   exact
                   path='/company/permission'
                   render={props => <CompanyPermission {...props} />}
+                />
+                <Route
+                  exact
+                  path='/company/role'
+                  render={props => <CompanyRole {...props} />}
                 />
                 <Route
                   exact

@@ -50,7 +50,7 @@ class AssignUserModal extends Component {
         email: this.state.email,
         group_id: this.props.group_level.selected_group_level_item.id,
         role_id: this.props.company_roles.data.find(
-          ({ is_default_role }) => is_default_role
+          ({ is_default }) => is_default
         ).id,
       };
       const request = await axios.post(

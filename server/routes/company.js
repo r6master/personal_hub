@@ -85,11 +85,11 @@ module.exports = app => {
           selected_role_company
         );
         company_roles.rows.forEach(
-          async ({ name, is_default_role }) =>
+          async ({ name, is_default }) =>
             await query.create_company_role(
               new_company.rows[0].id,
               name,
-              is_default_role
+              is_default
             )
         );
       }

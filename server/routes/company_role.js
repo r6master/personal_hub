@@ -31,19 +31,19 @@ module.exports = app => {
 
   app.post('/api/company_role', AUTHENTICATE, async (req, res) => {
     try {
-      let is_default_role;
+      let is_default;
       const { company_id, role } = req.body;
       const company_roles = await query.get_company_roles_by_company_id(
         company_id
       );
 
-      if (company_roles.rowCount > 0) is_default_role = false;
-      else is_default_role = true;
+      if (company_roles.rowCount > 0) is_default = false;
+      else is_default = true;
 
       const new_company_role = await query.create_company_role(
         company_id,
         role,
-        is_default_role
+        is_default
       );
       return res.status(201).send(new_company_role.rows[0]);
     } catch (err) {
