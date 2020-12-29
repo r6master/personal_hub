@@ -5,6 +5,7 @@ import axios from 'axios';
 import { DebounceInput } from 'react-debounce-input';
 import {
   Button,
+  Checkbox,
   Empty,
   Form,
   Input,
@@ -43,9 +44,9 @@ class CompanyRole extends Component {
     this.state = {
       isAddRoleModalVisible: false,
       isDeleteRoleModalVisible: false,
-      isAddingRole: false,
-      isDeletingRole: false,
-      isModifyingRole: false,
+      isAddingCompanyRole: false,
+      isDeletingCompanyRole: false,
+      isModifyingCompanyRoleInfo: false,
       isSavingCompanyRoleInfo: false,
       anchorEl: null,
       selectedCompanyId: null,
@@ -142,7 +143,7 @@ class CompanyRole extends Component {
   }
 
   async handleDeleteRoleModalOk() {
-    this.setState({ isDeletingRole: true });
+    this.setState({ isDeletingCompanyRole: true });
     try {
       await this.props.deleteCompanyRole(this.state.selectedRoleData.id);
       notification.success({
@@ -156,14 +157,14 @@ class CompanyRole extends Component {
       });
     }
     this.setState({
-      isDeletingRole: false,
+      isDeletingCompanyRole: false,
       isDeleteRoleModalVisible: false,
       selectedRow: null,
     });
   }
 
   handleFormSubmit(e) {
-    this.setState({ isAddingRole: true });
+    this.setState({ isAddingCompanyRole: true });
     e.preventDefault();
     this.props.form.validateFields(async (err, value) => {
       if (!err) {
@@ -186,7 +187,7 @@ class CompanyRole extends Component {
       }
     });
     this.setState({
-      isAddingRole: false,
+      isAddingCompanyRole: false,
       isAddRoleModalVisible: false,
       selectedRow: null,
     });
@@ -211,11 +212,14 @@ class CompanyRole extends Component {
           'There was an error while trying to modify role information',
       });
     }
-    this.setState({ isSavingCompanyRoleInfo: false, isModifyingRole: false });
+    this.setState({
+      isSavingCompanyRoleInfo: false,
+      isModifyingCompanyRoleInfo: false,
+    });
   }
 
   handleCompanyRoleCancel() {
-    this.setState({ isModifyingRole: false });
+    this.setState({ isModifyingCompanyRoleInfo: false });
     this.props.fetchCompanyRoles(this.state.selectedCompanyId);
   }
 
@@ -259,7 +263,7 @@ class CompanyRole extends Component {
             debounceTimeout={300}
             value={name}
             onChange={e => {
-              this.setState({ isModifyingRole: true });
+              this.setState({ isModifyingCompanyRoleInfo: true });
               this.props.changeCompanyRoleField({
                 id,
                 type: 'name',
@@ -284,7 +288,7 @@ class CompanyRole extends Component {
             debounceTimeout={300}
             value={description}
             onChange={e => {
-              this.setState({ isModifyingRole: true });
+              this.setState({ isModifyingCompanyRoleInfo: true });
               this.props.changeCompanyRoleField({
                 id,
                 type: 'description',
@@ -303,7 +307,19 @@ class CompanyRole extends Component {
       },
       {
         title: 'DEFAULT ROLE',
-        field: 'is_default',
+        render: ({ id, is_default }) => (
+          <Checkbox
+            checked={is_default}
+            onChange={e => {
+              this.setState({ isModifyingCompanyRoleInfo: true });
+              this.props.changeCompanyRoleField({
+                id,
+                type: 'is_default',
+                value: e.target.checked,
+              });
+            }}
+          />
+        ),
         headerStyle: {
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -363,14 +379,14 @@ class CompanyRole extends Component {
             <Button
               type='primary'
               loading={this.state.isSavingCompanyRoleInfo}
-              disabled={!this.state.isModifyingRole}
+              disabled={!this.state.isModifyingCompanyRoleInfo}
               onClick={this.handleCompanyRoleSave}
             >
               Save
             </Button>
             <Button
               className={styles.CancelBtn}
-              disabled={!this.state.isModifyingRole}
+              disabled={!this.state.isModifyingCompanyRoleInfo}
               onClick={this.handleCompanyRoleCancel}
             >
               Cancel
@@ -395,7 +411,7 @@ class CompanyRole extends Component {
               onCancel={this.handleAddRoleModalClose}
               okButtonProps={{
                 icon: 'plus',
-                loading: this.state.isAddingRole,
+                loading: this.state.isAddingCompanyRole,
               }}
               okText='Add'
               cancelButtonProps={{ icon: 'close' }}
@@ -434,7 +450,7 @@ class CompanyRole extends Component {
               okButtonProps={{
                 icon: 'delete',
                 type: 'danger',
-                loading: this.state.isDeletingRole,
+                loading: this.state.isDeletingCompanyRole,
               }}
               okText='Yes'
               cancelButtonProps={{ icon: 'close' }}
