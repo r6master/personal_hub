@@ -335,12 +335,14 @@ class CompanyRole extends Component {
           />
         ),
         headerStyle: {
+          textAlign: 'center',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           minWidth: 100,
           maxWidth: 100,
         },
+        cellStyle: { textAlign: 'center' },
       },
     ];
   }
