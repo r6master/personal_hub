@@ -394,6 +394,7 @@ class CompanyRole extends Component {
             />
             <Button
               type='primary'
+              icon='save'
               loading={this.state.isSavingCompanyRoleInfo}
               disabled={!this.state.isModifyingCompanyRoleInfo}
               onClick={this.handleCompanyRoleSave}
@@ -401,6 +402,7 @@ class CompanyRole extends Component {
               Save
             </Button>
             <Button
+              icon='close'
               className={styles.CancelBtn}
               disabled={!this.state.isModifyingCompanyRoleInfo}
               onClick={this.handleCompanyRoleCancel}

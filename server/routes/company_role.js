@@ -52,7 +52,7 @@ module.exports = app => {
       });
     }
 
-    if (req.body.data.some(({ is_default }) => is_default)) {
+    if (req.body.data.filter(({ is_default }) => is_default).length > 1) {
       return res.status(200).send({
         is_sucess: false,
         message: 'Too many default roles checked',
