@@ -85,19 +85,21 @@ module.exports = app => {
           selected_role_company
         );
         company_roles.rows.forEach(
-          async ({ name, is_default }) =>
-            await query.create_company_role(
-              new_company.rows[0].id,
+          async ({ name, description, is_default }) =>
+            await query.create_company_role({
+              company_id: new_company.rows[0].id,
               name,
-              is_default
-            )
+              description,
+              is_default,
+            })
+        );
+      } else {
+        await query.create_default_role_and_permission_set(
+          new_company.rows[0].id
         );
       }
 
       await query.save_company_group(new_company.rows[0].id, 1, '');
-      await query.create_default_role_and_permission_set(
-        new_company.rows[0].id
-      );
 
       return res.status(201).send({ message: 'Company has been created' });
     } catch (err) {

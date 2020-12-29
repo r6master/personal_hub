@@ -66,7 +66,7 @@ const query = {
     CD.domain
     FROM company AS CP
     LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
-    ORDER BY CP.id
+    ORDER BY LOWER(CP.name) ASC
   `),
   get_company_info: company_id =>
     pool.query('SELECT * FROM get_company_info($1)', [company_id]),
@@ -1044,10 +1044,10 @@ const query = {
       'SELECT id, company_id, name, description FROM role2 WHERE company_id = $1 ORDER BY id',
       [company_id]
     ),
-  create_company_role: ({ company_id, name, description }) =>
+  create_company_role: ({ company_id, name, description, is_default }) =>
     pool.query(
-      'INSERT INTO role2 (company_id, name, description) VALUES ($1, $2, $3) RETURNING *',
-      [company_id, name, description]
+      'INSERT INTO role2 (company_id, name, description, is_default) VALUES ($1, $2, $3, $4) RETURNING *',
+      [company_id, name, description, is_default]
     ),
   delete_company_role: id =>
     pool.query('DELETE FROM role2 WHERE id = $1', [id]),

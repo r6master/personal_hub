@@ -36,6 +36,7 @@ module.exports = app => {
         company_id,
         name,
         description,
+        is_default: false,
       });
       return res.status(201).send(new_company_role.rows[0]);
     } catch (err) {

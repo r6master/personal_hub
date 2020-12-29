@@ -1,11 +1,11 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Modal, Typography, notification } from 'antd';
+import { Icon, Modal, Typography, notification } from 'antd';
 import { fetchToken } from '../../utils/token';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 
-const { Title } = Typography;
+const { Text, Title } = Typography;
 
 class DeleteCompanyModal extends Component {
   constructor(props) {
@@ -63,9 +63,11 @@ class DeleteCompanyModal extends Component {
           onOk={this.handleModalOk}
           onCancel={onCancel}
         >
-          <Typography>The following company will be deleted:</Typography>
+          <Text strong type='danger'>
+            <Icon type='warning' /> Are you sure you want to delete the
+            following company?
+          </Text>
           <Title level={4}>{data.name}</Title>
-          <Typography>Are you sure you want to delete this company?</Typography>
         </Modal>
       );
     }
