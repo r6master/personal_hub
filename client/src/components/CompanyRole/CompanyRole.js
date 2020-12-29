@@ -8,13 +8,14 @@ import {
   Checkbox,
   Empty,
   Form,
+  Icon,
   Input,
   Modal,
   notification,
   Typography,
 } from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
-import MaterialTable from 'material-table';
+import MaterialTable, { MTableToolbar } from 'material-table';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
@@ -31,9 +32,6 @@ import styles from './CompanyRole.module.css';
 
 const tableStyles = {
   table: { marginBottom: '1em', boxShadow: 'none' },
-};
-const tableComponents = {
-  OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
 };
 
 const { Text } = Typography;
@@ -250,6 +248,25 @@ class CompanyRole extends Component {
     };
   }
 
+  getTableComponents() {
+    return {
+      OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
+      Toolbar: props => (
+        <div className={styles.ToolbarContainer}>
+          {this.props.default_role_count > 1 ? (
+            <Text type='danger'>
+              <Icon type='warning' /> Too many default roles have been selected.
+              There can only be one default role
+            </Text>
+          ) : (
+            <div />
+          )}
+          <MTableToolbar {...props} />
+        </div>
+      ),
+    };
+  }
+
   getTableColumns() {
     return [
       {
@@ -365,7 +382,7 @@ class CompanyRole extends Component {
             <MaterialTable
               actions={this.renderActions()}
               columns={this.getTableColumns()}
-              components={tableComponents}
+              components={this.getTableComponents()}
               data={this.props.company_roles.data}
               isLoading={this.props.company_roles.is_fetching}
               localization={this.getTableLocalization()}
@@ -443,7 +460,7 @@ class CompanyRole extends Component {
               destroyOnClose
               title='Delete Role'
               onOk={this.handleDeleteRoleModalOk}
-              onCancel={this.handleAddRoleModalClose}
+              onCancel={this.handleDeleteRoleModalClose}
               okButtonProps={{
                 icon: 'delete',
                 type: 'danger',
@@ -454,7 +471,8 @@ class CompanyRole extends Component {
               visible={this.state.isDeleteRoleModalVisible}
             >
               <Text type='danger'>
-                Are you sure you want to delete the following role?
+                <Icon type='warning' /> Are you sure you want to delete the
+                following role?
               </Text>
               <Typography>
                 <Text strong>Name:</Text> {this.state.selectedRoleData.name}
@@ -476,6 +494,9 @@ function mapStateToProps({ companies, company_roles, current_user }) {
     companies,
     company_roles,
     current_user,
+    default_role_count: company_roles.data.filter(
+      ({ is_default }) => is_default
+    ).length,
   };
 }
 

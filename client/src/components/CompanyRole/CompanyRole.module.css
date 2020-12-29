@@ -18,3 +18,9 @@
 .CancelBtn {
   margin-left: 0.5em;
 }
+
+.ToolbarContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
