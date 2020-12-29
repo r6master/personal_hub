@@ -50,10 +50,7 @@ function userGroupRoleReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         data: state.data.map(item => {
-          if (
-            item.user_id === payload.user_id &&
-            item.group_id === payload.group_id
-          ) {
+          if (item.user_id === payload.user_id) {
             return {
               ...item,
               role_name: payload.role_name,

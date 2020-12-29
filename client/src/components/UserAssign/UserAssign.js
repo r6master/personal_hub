@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Empty, Select, Modal, Typography, notification } from 'antd';
+import { Empty, Modal, Typography, notification } from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import Loader from '../Loader';
@@ -9,23 +9,19 @@ import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import GroupLevelDropdown from '../GroupLevelDropdown';
 import AssignUserModal from '../Modals/AssignUserModal';
 import {
-  changeUserRole,
   fetchCompanyList,
   fetchCompanyGroup,
-  fetchCompanyRoles,
   fetchGroupLevelData,
-  fetchUserGroupRoles,
+  fetchUserGroup,
   removeUserFromGroup,
-  resetCompanyRoles,
   resetGroupLevelData,
   resetSelectedGroupLevelItem,
   setGroupLevelItem,
 } from '../../actions';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './UserAssign.module.css';
 
-const { Option } = Select;
 const { Title } = Typography;
 
 class UserAssign extends Component {
@@ -59,7 +55,6 @@ class UserAssign extends Component {
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleUserDetail = this.handleUserDetail.bind(this);
     this.handleRemoveUser = this.handleRemoveUser.bind(this);
-    this.renderRoleColumn = this.renderRoleColumn.bind(this);
   }
 
   async componentDidMount() {
@@ -67,26 +62,22 @@ class UserAssign extends Component {
     if (is_system_admin) {
       const request = await this.props.fetchCompanyList();
       if (request.length > 0) {
-        this.props.fetchCompanyRoles(request[0].id);
         this.props.fetchCompanyGroup(request[0].id);
         this.props.fetchGroupLevelData(1, request[0].id);
       }
     } else {
-      this.props.fetchCompanyRoles(company_id);
       this.props.fetchCompanyGroup(company_id);
       this.props.fetchGroupLevelData(1, company_id);
     }
   }
 
   componentWillUnmount() {
-    this.props.resetCompanyRoles();
     this.props.resetSelectedGroupLevelItem();
   }
 
   handleCompanyFilterDropdownSelect(id) {
     this.props.resetGroupLevelData([1, 2, 3, 4]);
     this.props.resetSelectedGroupLevelItem();
-    this.props.fetchCompanyRoles(id);
     this.props.fetchCompanyGroup(id);
     this.props.fetchGroupLevelData(1, id);
     this.setState({
@@ -107,7 +98,7 @@ class UserAssign extends Component {
       selectedUserData: {},
     });
     this.props.setGroupLevelItem({ ...item });
-    this.props.fetchUserGroupRoles(id);
+    this.props.fetchUserGroup(id);
     if (level === 1) {
       this.setState({
         selectedGroupLevel2Item: null,
@@ -154,7 +145,7 @@ class UserAssign extends Component {
   async handleDeleteModalOk() {
     try {
       this.setState({ isSubmitting: true });
-      await axios.delete('/api/user_group_role', {
+      await axios.delete('/api/user_group', {
         headers: { Authorization: `Bearer ${fetchToken()}` },
         data: { id: this.state.selectedUserData.id },
       });
@@ -245,7 +236,20 @@ class UserAssign extends Component {
     return (
       <MaterialTable
         actions={this.renderActions()}
-        columns={this.getTableColumns()}
+        columns={[
+          {
+            title: 'NAME',
+            field: 'name',
+            cellStyle: {
+              height: '65px',
+            },
+          },
+          {
+            title: 'EMAIL',
+            field: 'email',
+            searchable: false,
+          },
+        ]}
         data={this.props.data}
         isLoading={this.props.is_fetching_user_group_role}
         localization={{
@@ -341,62 +345,6 @@ class UserAssign extends Component {
     );
   }
 
-  renderRoleColumn({ group_id, name, role_name, user_id, tableData }) {
-    if (tableData.id === this.state.selectedRow) {
-      return (
-        <Select
-          className={styles.Input}
-          defaultValue={role_name}
-          onChange={async (value, option) => {
-            try {
-              await axios.put(
-                '/api/user_group_role',
-                { user_id, group_id, role_id: value },
-                authorizeRequest()
-              );
-              this.props.changeUserRole(user_id, group_id, option.key);
-              notification.success({
-                message: `Successfully changed ${name}'s role`,
-              });
-            } catch (err) {
-              notification.error({ message: 'User role could not be updated' });
-            }
-          }}
-        >
-          {this.props.company_roles.data.map(({ id, name }) => (
-            <Option value={id} key={name}>
-              {name}
-            </Option>
-          ))}
-        </Select>
-      );
-    } else {
-      return <span>{role_name}</span>;
-    }
-  }
-
-  getTableColumns() {
-    return [
-      {
-        title: 'NAME',
-        field: 'name',
-        cellStyle: {
-          height: '65px',
-        },
-      },
-      {
-        title: 'EMAIL',
-        field: 'email',
-        searchable: false,
-      },
-      {
-        title: 'ROLE',
-        searchable: false,
-        render: this.renderRoleColumn,
-      },
-    ];
-  }
-
   render() {
     return (
       <div className={styles.Container}>
@@ -434,14 +382,11 @@ function mapStateToProps({
 
 export default withAdmin(
   connect(mapStateToProps, {
-    changeUserRole,
     fetchCompanyList,
     fetchCompanyGroup,
-    fetchCompanyRoles,
     fetchGroupLevelData,
-    fetchUserGroupRoles,
+    fetchUserGroup,
     removeUserFromGroup,
-    resetCompanyRoles,
     resetGroupLevelData,
     resetSelectedGroupLevelItem,
     setGroupLevelItem,

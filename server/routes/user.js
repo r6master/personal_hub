@@ -54,7 +54,7 @@ module.exports = app => {
 
     try {
       await query.update_user_company_id(company_id, user_id);
-      await query.create_user_group_role(
+      await query.create_user_group(
         company_id,
         user_id,
         role_id,

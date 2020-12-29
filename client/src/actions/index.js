@@ -758,11 +758,11 @@ export const resetCompanyModules = () => ({
   type: types.RESET_COMPANY_MODULES,
 });
 
-export const fetchUserGroupRoles = group_id => async dispatch => {
+export const fetchUserGroup = group_id => async dispatch => {
   dispatch({ type: types.FETCH_USER_GROUP_ROLE_REQUEST, payload: true });
   try {
     const request = await axios.get(
-      `/api/user_group_roles?group_id=${group_id}`,
+      `/api/user_group?group_id=${group_id}`,
       authorizeRequest()
     );
     dispatch({
@@ -939,9 +939,9 @@ export const removeUserFromGroup = id => ({
   payload: id,
 });
 
-export const changeUserRole = (user_id, group_id, role_name) => ({
+export const changeUserRole = (user_id, role_name) => ({
   type: types.CHANGE_USER_ROLE,
-  payload: { user_id, group_id, role_name },
+  payload: { user_id, role_name },
 });
 
 export const fetchGuideGroup = guide_id => async dispatch => {

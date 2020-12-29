@@ -15,7 +15,7 @@ class AssignUserModal extends Component {
       isSubmitting: false,
       email: '',
     };
-    this.handleAddUser = this.handleAddUser.bind(this);
+    this.handleAssignUser = this.handleAssignUser.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
   }
 
@@ -30,7 +30,7 @@ class AssignUserModal extends Component {
     }
   }
 
-  async handleAddUser() {
+  async handleAssignUser() {
     const isValidEmail = /\S+@\S+\.\S+/.test(this.state.email);
     this.setState({ isSubmitting: true });
     if (!this.state.email) {
@@ -49,12 +49,9 @@ class AssignUserModal extends Component {
       const formData = {
         email: this.state.email,
         group_id: this.props.group_level.selected_group_level_item.id,
-        role_id: this.props.company_roles.data.find(
-          ({ is_default }) => is_default
-        ).id,
       };
       const request = await axios.post(
-        '/api/user_group_role',
+        '/api/user_group',
         formData,
         authorizeRequest()
       );
@@ -89,10 +86,10 @@ class AssignUserModal extends Component {
         }}
         cancelText='Cancel'
         cancelButtonProps={{ icon: 'close' }}
-        title='Add User'
+        title='Assign User'
         visible={this.props.visible}
         onCancel={this.props.onCancel}
-        onOk={this.handleAddUser}
+        onOk={this.handleAssignUser}
       >
         <div>
           <Select
@@ -120,10 +117,9 @@ class AssignUserModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, company_roles, group_level, users }) {
+function mapStateToProps({ current_user, group_level, users }) {
   return {
     current_user,
-    company_roles,
     group_level,
     users,
   };

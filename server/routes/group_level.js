@@ -82,7 +82,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/guide_group', AUTHENTICATE, async (req, res) => {
+  app.get('/api/group_info_guide', AUTHENTICATE, async (req, res) => {
     try {
       const request = await query.get_guide_group_by_group_id(
         req.query.group_id
@@ -93,7 +93,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/resource_group', AUTHENTICATE, async (req, res) => {
+  app.get('/api/group_info_resource', AUTHENTICATE, async (req, res) => {
     try {
       const request = await query.get_resource_group_by_group_id(
         req.query.group_id
@@ -104,7 +104,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/user_group', AUTHENTICATE, async (req, res) => {
+  app.get('/api/group_info_user', AUTHENTICATE, async (req, res) => {
     try {
       const request = await query.get_user_group_by_group_id(
         req.query.group_id

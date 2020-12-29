@@ -6,6 +6,7 @@ import {
   Empty,
   Icon,
   Modal,
+  Select,
   Tooltip,
   Typography,
   notification,
@@ -15,7 +16,10 @@ import { Menu, MenuItem } from '@material-ui/core';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import {
+  changeUserRole,
+  fetchCompanyGroup,
   fetchCompanyList,
+  fetchCompanyRoles,
   fetchUsersList,
   removeUser,
   resetUsersList,
@@ -27,48 +31,9 @@ import withAdmin from '../../hocs/withAdmin';
 import styles from './UserList.module.css';
 import InviteUserModal from '../Modals/InviteUserModal';
 
+const { Option } = Select;
 const { Title } = Typography;
 
-const columns = [
-  {
-    title: 'NAME',
-    field: 'name',
-    render: ({ name, profile_url, is_company_admin, is_banned }) => {
-      const firstName = name.split(' ')[0];
-      const lastName = name.split(' ')[1];
-      return (
-        <React.Fragment>
-          <Avatar
-            className={styles.UserAvatar}
-            src={`/${profile_url}`}
-            size={30}
-          >
-            {firstName[0].toUpperCase()}
-            {lastName[0].toUpperCase()}
-          </Avatar>
-          <span>
-            {name}{' '}
-            {is_company_admin && (
-              <Tooltip title='This user is a company admin'>
-                <Icon className={styles.CrownIcon} type='crown' />
-              </Tooltip>
-            )}
-            {is_banned && (
-              <Tooltip title='This user is banned'>
-                <Icon className={styles.StopIcon} type='stop' />
-              </Tooltip>
-            )}
-          </span>
-        </React.Fragment>
-      );
-    },
-  },
-  {
-    title: 'EMAIL',
-    field: 'email',
-    searchable: false,
-  },
-];
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 
 class UserList extends Component {
@@ -132,10 +97,15 @@ class UserList extends Component {
       const request = await this.props.fetchCompanyList();
       if (request.length > 0) {
         this.props.fetchUsersList(request[0].id);
+        this.props.fetchCompanyRoles(request[0].id);
+        this.props.fetchCompanyGroup(request[0].id);
         this.setState({ selectedCompanyId: request[0].id });
       }
     } else {
       this.props.fetchUsersList(company_id);
+      this.props.fetchCompanyRoles(company_id);
+      this.props.fetchCompanyGroup(company_id);
+      this.setState({ selectedCompanyId: company_id });
     }
   }
 
@@ -145,6 +115,8 @@ class UserList extends Component {
 
   handleSelect(id) {
     this.props.fetchUsersList(id);
+    this.props.fetchCompanyRoles(id);
+    this.props.fetchCompanyGroup(id);
     this.setState({ selectedRow: null, selectedCompanyId: id });
   }
 
@@ -323,42 +295,6 @@ class UserList extends Component {
     this.setState({ isBanningUser: false });
   }
 
-  getTableOptions() {
-    return {
-      actionsColumnIndex: -1,
-      draggable: false,
-      debounceInterval: 500,
-      emptyRowsWhenPaging: false,
-      headerStyle: {
-        backgroundColor: '#1890ff',
-        color: '#ffffff',
-        maxWidth: 120,
-        minWidth: 120,
-      },
-      maxBodyHeight: '68vh',
-      minBodyHeight: '68vh',
-      pageSize: 10,
-      pageSizeOptions: [5, 10, 25],
-      paginationType: 'normal',
-      rowStyle: this.handleRowStyle,
-      search: true,
-      searchFieldAlignment: 'left',
-      showTitle: false,
-    };
-  }
-
-  getTableLocalization() {
-    return {
-      body: {
-        emptyDataSourceMessage: !this.props.is_fetching_users &&
-          this.props.users.length === 0 && (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-          ),
-      },
-      header: { actions: '' },
-    };
-  }
-
   renderActions() {
     return [
       {
@@ -385,16 +321,6 @@ class UserList extends Component {
     return <Loader delay={1000} height='100%' tip='' />;
   }
 
-  renderCompanyAdminMenu() {
-    return (
-      <MenuItem onClick={this.handleCompanyAdmin}>
-        {this.state.selectedUserData.is_company_admin
-          ? 'Revoke company admin'
-          : 'Set as company admin'}
-      </MenuItem>
-    );
-  }
-
   renderContent() {
     return (
       <React.Fragment>
@@ -405,7 +331,7 @@ class UserList extends Component {
         />
         <MaterialTable
           actions={this.renderActions()}
-          columns={columns}
+          columns={this.getTableColumns()}
           data={this.props.users}
           isLoading={this.props.is_fetching_users}
           localization={this.getTableLocalization()}
@@ -516,8 +442,6 @@ class UserList extends Component {
           onClose={this.handleMenuClose}
         >
           <MenuItem onClick={this.handleUserDetail}>Detail</MenuItem>
-          {this.props.current_user.data.is_system_admin &&
-            this.renderCompanyAdminMenu()}
           <MenuItem onClick={this.handleResetPassword}>Reset password</MenuItem>
           <MenuItem onClick={this.handleBanUser}>
             {this.state.selectedUserData.is_banned ? 'Unban user' : 'Ban user'}
@@ -533,6 +457,121 @@ class UserList extends Component {
     );
   }
 
+  getTableOptions() {
+    return {
+      actionsColumnIndex: -1,
+      draggable: false,
+      debounceInterval: 500,
+      emptyRowsWhenPaging: false,
+      headerStyle: {
+        backgroundColor: '#1890ff',
+        color: '#ffffff',
+        maxWidth: 120,
+        minWidth: 120,
+      },
+      maxBodyHeight: '68vh',
+      minBodyHeight: '68vh',
+      pageSize: 10,
+      pageSizeOptions: [5, 10, 25],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
+  getTableLocalization() {
+    return {
+      body: {
+        emptyDataSourceMessage: !this.props.is_fetching_users &&
+          this.props.users.length === 0 && (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          ),
+      },
+      header: { actions: '' },
+    };
+  }
+
+  getTableColumns() {
+    return [
+      {
+        title: 'NAME',
+        field: 'name',
+        render: ({ name, profile_url, is_company_admin, is_banned }) => {
+          const firstName = name.split(' ')[0];
+          const lastName = name.split(' ')[1];
+          return (
+            <React.Fragment>
+              <Avatar
+                className={styles.UserAvatar}
+                src={`/${profile_url}`}
+                size={30}
+              >
+                {firstName[0].toUpperCase()}
+                {lastName[0].toUpperCase()}
+              </Avatar>
+              <span>
+                {name}{' '}
+                {is_company_admin && (
+                  <Tooltip title='This user is a company admin'>
+                    <Icon className={styles.CrownIcon} type='crown' />
+                  </Tooltip>
+                )}
+                {is_banned && (
+                  <Tooltip title='This user is banned'>
+                    <Icon className={styles.StopIcon} type='stop' />
+                  </Tooltip>
+                )}
+              </span>
+            </React.Fragment>
+          );
+        },
+      },
+      { title: 'EMAIL', field: 'email', searchable: false },
+      {
+        title: 'ROLE',
+        searchable: false,
+        render: ({ name, role_name, id, tableData }) => {
+          if (tableData.id === this.state.selectedRow) {
+            return (
+              <Select
+                className={styles.Input}
+                defaultValue={role_name}
+                onChange={async (value, option) => {
+                  try {
+                    await axios.put(
+                      '/api/user_role',
+                      { id, role_id: value },
+                      authorizeRequest()
+                    );
+                    this.props.changeUserRole(id, option.key);
+                    notification.success({
+                      message: `Successfully changed ${name}'s role`,
+                    });
+                  } catch (err) {
+                    console.log(err);
+                    notification.error({
+                      message: 'User role could not be changed',
+                    });
+                  }
+                }}
+              >
+                {this.props.company_roles.data.map(({ id, name }) => (
+                  <Option value={id} key={name}>
+                    {name}
+                  </Option>
+                ))}
+              </Select>
+            );
+          } else {
+            return <span>{role_name}</span>;
+          }
+        },
+      },
+    ];
+  }
+
   render() {
     return (
       <div className={styles.Container}>
@@ -545,9 +584,10 @@ class UserList extends Component {
   }
 }
 
-function mapStateToProps({ companies, current_user, users }) {
+function mapStateToProps({ companies, company_roles, current_user, users }) {
   return {
     companies,
+    company_roles,
     current_user,
     is_fetching_users: users.is_fetching,
     users: users.data.filter(
@@ -558,7 +598,10 @@ function mapStateToProps({ companies, current_user, users }) {
 
 export default withAdmin(
   connect(mapStateToProps, {
+    changeUserRole,
+    fetchCompanyGroup,
     fetchCompanyList,
+    fetchCompanyRoles,
     fetchUsersList,
     removeUser,
     resetUsersList,

@@ -58,6 +58,8 @@ require('./server/routes/update_password')(app);
 require('./server/routes/usage')(app);
 require('./server/routes/user')(app);
 require('./server/routes/user_group_role')(app);
+require('./server/routes/user_group')(app);
+require('./server/routes/user_role')(app);
 
 app.use((err, _req, res, _next) => {
   // If error code was not provided, default to status code 500

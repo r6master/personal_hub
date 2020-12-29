@@ -46,13 +46,13 @@ const query = {
       company_id,
       id,
     ]),
-  create_user_group_role: (user_id, role_id, group_id) =>
+  create_user_group: (user_id, group_id) =>
     pool.query(
-      'INSERT INTO user_group_role (user_id, role_id, group_id) VALUES ($1, $2, $3) RETURNING *',
-      [user_id, role_id, group_id]
+      'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
+      [user_id, group_id]
     ),
   update_user_role: (user_id, role_id) =>
-    pool.query('UPDATE user_group_role SET role_id = $2 WHERE user_id = $1', [
+    pool.query('UPDATE user_role SET role_id = $2 WHERE user_id = $1', [
       user_id,
       role_id,
     ]),
@@ -61,8 +61,8 @@ const query = {
       'UPDATE user_group_role SET role_id = $1 WHERE user_id = $2 AND group_id = $3',
       [role_id, user_id, group_id]
     ),
-  remove_user_from_user_group_role: id =>
-    pool.query('DELETE FROM user_group_role WHERE id = $1', [id]),
+  remove_user_from_user_group: id =>
+    pool.query('DELETE FROM user_group WHERE id = $1', [id]),
   get_company_by_value: (key, value) =>
     pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
   get_company_list: () =>
@@ -177,7 +177,7 @@ const query = {
               FROM resource_group
               WHERE group_id IN (
                 SELECT group_id 
-                FROM user_group_role
+                FROM user_group
                 WHERE user_id = $2
                 )
               )
@@ -210,7 +210,7 @@ const query = {
               FROM resource_group
               WHERE group_id IN (
                 SELECT group_id 
-                FROM user_group_role
+                FROM user_group
                 WHERE user_id = $2
                 )
               )
@@ -1023,39 +1023,19 @@ const query = {
     ),
   delete_company_domain: id =>
     pool.query('DELETE FROM company_domain WHERE id = $1', [id]),
-  get_user_group_role_by_id: id =>
+  get_user_group_data_by_id: id =>
     pool.query(
       `
     SELECT 
     UG.id, UG.group_id,
     US.id AS user_id, US.email,
-    CONCAT(US.first_name, ' ', US.last_name) AS name,
-    RL.name AS role_name, RL.description AS role_description, RL.company_id
-    FROM user_group_role AS UG
+    CONCAT(US.first_name, ' ', US.last_name) AS name
+    FROM user_group AS UG
     JOIN users AS US
       ON UG.user_id = US.id
-    LEFT OUTER JOIN role AS RL
-      ON UG.role_id= RL.id
-    WHERE UG.id = $1   
+    WHERE UG.id = $1
   `,
       [id]
-    ),
-  get_user_group_roles_by_group_id: group_id =>
-    pool.query(
-      `
-    SELECT 
-    UG.id, UG.group_id,
-    US.id AS user_id, US.email,
-    CONCAT(US.first_name, ' ', US.last_name) AS name,
-    RL.name AS role_name, RL.description AS role_description, RL.company_id
-    FROM user_group_role AS UG
-    JOIN users AS US
-      ON UG.user_id = US.id
-    LEFT OUTER JOIN role AS RL
-      ON UG.role_id= RL.id
-    WHERE group_id = $1   
-  `,
-      [group_id]
     ),
   get_company_roles_by_company_id: company_id =>
     pool.query(
@@ -1169,31 +1149,39 @@ const query = {
   get_user_group_by_group_id: group_id =>
     pool.query(
       `
-    SELECT US.id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role
-    FROM user_group_role AS UG
+    SELECT UG.id, US.id AS user_id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role
+    FROM user_group AS UG
     LEFT OUTER JOIN users AS US
       ON US.id = UG.user_id
-    LEFT OUTER JOIN role AS RL
-      ON RL.id = UG.role_id
-    WHERE UG.group_id = $1;
+    LEFT OUTER JOIN user_role AS UR
+      ON UR.user_id = US.id
+    LEFT OUTER JOIN role2 AS RL
+      ON RL.id = UR.role_id
+    WHERE UG.group_id = $1
   `,
       [group_id]
     ),
   get_user_list_by_company_id: company_id =>
     pool.query(
       `
-    SELECT 
-    US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin, is_system_admin, is_banned
-    FROM users AS US
-    WHERE company_id = $1	
-  `,
+      SELECT 
+      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, US.profile_url, US.is_company_admin, US.is_system_admin, US.is_banned,
+      RL.id AS role_id, RL.name AS role_name
+      FROM users AS US
+      LEFT JOIN user_role AS UR ON UR.user_id = US.id
+      LEFT JOIN role2 AS RL ON UR.role_id = RL.id
+      WHERE US.company_id = $1
+      `,
       [company_id]
     ),
   get_all_users_list: () =>
     pool.query(`
       SELECT 
-      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, profile_url, is_company_admin, is_system_admin, is_banned
+      US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, US.profile_url, US.is_company_admin, US.is_system_admin, US.is_banned,
+      RL.id AS role_id, RL.name AS role_name
       FROM users AS US
+      LEFT JOIN user_role AS UR ON UR.user_id = US.id
+      LEFT JOIN role2 AS RL ON UR.role_id = RL.id
     `),
   get_permissions_by_user_id: user_id =>
     pool.query(
@@ -1335,7 +1323,7 @@ const query = {
               FROM resource_group
               WHERE group_id IN (
                 SELECT group_id 
-                FROM user_group_role
+                FROM user_group
                 WHERE user_id = $2
                 )
               )
@@ -1351,9 +1339,9 @@ const query = {
       company_id,
       email,
     ]),
-  check_user_in_user_group_role: (user_id, group_id) =>
+  check_user_in_user_group: (user_id, group_id) =>
     pool.query(
-      'SELECT id FROM user_group_role WHERE user_id = $1 AND group_id = $2',
+      'SELECT id FROM user_group WHERE user_id = $1 AND group_id = $2',
       [user_id, group_id]
     ),
   get_total_assignable_guides_count: () =>
@@ -1679,6 +1667,11 @@ const query = {
     ),
   create_default_role_and_permission_set: company_id =>
     pool.query('SELECT * FROM create_default_roles($1)', [company_id]),
+  modify_user_role: (user_id, role_id) =>
+    pool.query('UPDATE user_role SET role_id = $2 WHERE user_id = $1', [
+      user_id,
+      role_id,
+    ]),
 };
 
 module.exports = query;

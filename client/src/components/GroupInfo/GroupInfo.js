@@ -170,7 +170,7 @@ class GroupInfo extends Component {
   async handleTypeSelect(value) {
     this.setState({ isFetching: true, selectedType: value });
     const request = await axios.get(
-      `/api/${value}_group?group_id=${this.props.group_level.selected_group_level_item.id}`,
+      `/api/group_info_${value}?group_id=${this.props.group_level.selected_group_level_item.id}`,
       authorizeRequest()
     );
     this.setState({ isFetching: false, selectedTypeData: request.data });
@@ -190,7 +190,11 @@ class GroupInfo extends Component {
       return [
         { title: 'NAME', field: 'name' },
         { title: 'EMAIL', field: 'email' },
-        { title: 'ROLE', field: 'role', searchable: false },
+        {
+          title: 'ROLE',
+          searchable: false,
+          render: ({ role }) => <span>{role ? role : 'Not Assigned'}</span>,
+        },
       ];
     }
   }
