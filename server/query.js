@@ -1007,10 +1007,12 @@ const query = {
       [domain, user_id]
     ),
   get_company_domain_list: () =>
-    pool.query('SELECT id, company_id, domain FROM company_domain ORDER BY id'),
+    pool.query(
+      'SELECT id, company_id, domain FROM company_domain ORDER BY LOWER(domain) ASC'
+    ),
   get_company_domain_by_company_id: company_id =>
     pool.query(
-      'SELECT id, company_id, domain FROM company_domain WHERE company_id = $1 ORDER BY id',
+      'SELECT id, company_id, domain FROM company_domain WHERE company_id = $1 ORDER BY LOWER(domain) ASC',
       [company_id]
     ),
   create_company_domain: (company_id, domain) =>

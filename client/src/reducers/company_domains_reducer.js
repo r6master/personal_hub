@@ -37,7 +37,11 @@ const companyDomainsReducer = (state = INITIAL_STATE, { type, payload }) => {
     case ADD_COMPANY_DOMAIN:
       return {
         ...state,
-        data: [...state.data, payload].sort((a, b) => a.id - b.id),
+        data: [...state.data, payload].sort((a, b) => {
+          if (a.domain.toLowerCase() > b.domain.toLowerCase()) return 1;
+          if (a.domain.toLowerCase() < b.domain.toLowerCase()) return -1;
+          return 0;
+        }),
       };
     case DELETE_COMPANY_DOMAIN:
       return {

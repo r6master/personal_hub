@@ -9,6 +9,7 @@ import {
   Typography,
   notification,
 } from 'antd';
+import axios from 'axios';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
@@ -18,6 +19,7 @@ import {
   fetchCompanyList,
   resetDomainList,
 } from '../../actions';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyDomain.module.css';
 
@@ -82,14 +84,19 @@ class CompanyDomain extends Component {
             ...value,
             company_id: this.state.selectedCompanyId,
           };
-          const request = await this.props.addDomain(formData);
-          if (request.payload.message) {
+          const request = await axios.post(
+            '/api/company_domain',
+            formData,
+            authorizeRequest()
+          );
+          if (request.data.message) {
             notification.error({
               message: 'Domain could not be added',
-              description: request.payload.message,
+              description: request.data.message,
             });
           } else {
             this.props.form.resetFields();
+            this.props.addDomain({ ...formData, id: request.data.id });
             notification.success({ message: 'Domain has been added' });
           }
         } catch (err) {
@@ -102,12 +109,24 @@ class CompanyDomain extends Component {
 
   async handleModalOk() {
     this.setState({ isSubmitting: true });
-    await this.props.deleteDomain(this.state.id);
-    this.setState({ id: null, isSubmitting: false, domain: null });
+    try {
+      await axios.delete('/api/company_domain', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id: this.state.id },
+      });
+      this.props.deleteDomain(this.state.id);
+      notification.success({
+        message: 'Selected domain has been successfully deleted',
+      });
+    } catch (err) {
+      notification.error({
+        message: 'Domain delete error',
+        description:
+          'There was an error while trying to delete the selected domain',
+      });
+    }
     this.handleModalClose();
-    notification.success({
-      message: 'Selected domain has been successfully deleted',
-    });
+    this.setState({ id: null, isSubmitting: false, domain: null });
   }
 
   renderLoader() {
@@ -173,10 +192,11 @@ class CompanyDomain extends Component {
           cancelButtonProps={cancelButtonProps}
           visible={this.state.isVisible}
         >
-          <Title level={4}>{this.state.domain}</Title>
           <Text type='danger'>
-            <Icon type='warning' /> Are you sure you want to delete this domain?
+            <Icon type='warning' /> Are you sure you want to delete the
+            following domain?
           </Text>
+          <Title level={4}>{this.state.domain}</Title>
         </Modal>
       </React.Fragment>
     );

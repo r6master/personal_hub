@@ -720,30 +720,15 @@ export const fetchCompanyDomains = company_id => async dispatch => {
   }
 };
 
-export const addDomain = formData => async dispatch => {
-  try {
-    const request = await axios.post(
-      '/api/company_domain',
-      formData,
-      authorizeRequest()
-    );
-    return dispatch({ type: types.ADD_COMPANY_DOMAIN, payload: request.data });
-  } catch (err) {
-    return err;
-  }
-};
+export const addDomain = data => ({
+  type: types.ADD_COMPANY_DOMAIN,
+  payload: data,
+});
 
-export const deleteDomain = id => async dispatch => {
-  try {
-    await axios.delete('/api/company_domain', {
-      headers: { Authorization: `Bearer ${fetchToken()}` },
-      data: { id },
-    });
-    dispatch({ type: types.DELETE_COMPANY_DOMAIN, payload: id });
-  } catch (err) {
-    return err;
-  }
-};
+export const deleteDomain = id => ({
+  type: types.DELETE_COMPANY_DOMAIN,
+  payload: id,
+});
 
 export const changeCompanyModules = modules => ({
   type: types.CHANGE_COMPANY_MODULES,
