@@ -5,13 +5,14 @@ import {
   Avatar,
   Button,
   Form,
+  Icon,
   Input,
   Modal,
   Popconfirm,
   notification,
   Typography,
 } from 'antd';
-import { authorizeRequest } from '../../utils/token';
+import { authorizeRequest, fetchToken } from '../../utils/token';
 import withAuth from '../../hocs/withAuth';
 import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
@@ -128,8 +129,35 @@ class Profile extends Component {
     this.setState({ repeatPassword: target.value });
   }
 
-  handleDeleteModalOk() {
-    this.setState({ blob: null, isAvatarChanged: true, profileUrl: null });
+  async handleDeleteModalOk() {
+    if (this.state.password !== this.state.repeatPassword) {
+      return notification.error({
+        message: 'Password does not match',
+        description: 'Please match the password and try again',
+      });
+    }
+    try {
+      const request = await axios.delete('/api/profile', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: {
+          id: this.props.current_user.data.id,
+          password: this.state.password,
+        },
+      });
+      const { is_success, message, description } = request.data;
+      const notificationType = is_success ? 'success' : 'error';
+      notification[notificationType]({ message, description });
+      if (is_success) {
+        await axios.get('/api/logout');
+        localStorage.setItem('__ZINNOHUB_TOKEN__', '');
+        window.location.href = '/';
+      }
+    } catch (error) {
+      notification.error({
+        message: 'Account could not be deleted',
+        description: 'There was an error while trying to delete the account',
+      });
+    }
   }
 
   handleProfileModalOk(blob) {
@@ -188,7 +216,7 @@ class Profile extends Component {
         </div>
         <Form onSubmit={this.handleSubmit}>
           <Form.Item label='Email'>
-            <Input className={styles.Input} disabled value={email} />
+            <Input disabled className={styles.Input} value={email} />
           </Form.Item>
           <Form.Item required label='First Name'>
             {getFieldDecorator('first_name', {
@@ -246,9 +274,9 @@ class Profile extends Component {
           title='Delete Account'
           visible={this.state.isDeleteModalOpen}
         >
-          <Typography>Are you sure you want to delete your account?</Typography>
-          <Text type='danger'>
-            This is a one-way action and is irreversible
+          <Text strong type='danger'>
+            <Icon type='warning' /> Are you sure you want to delete your
+            account? This is a one-way action and is irreversible
           </Text>
           <Form.Item label='Password' required>
             <Input

@@ -152,7 +152,7 @@ module.exports = app => {
     }
   });
 
-  //Remove user from group
+  //Remove user from company
   app.delete('/api/user', AUTHENTICATE, async (req, res) => {
     if (!req.body.id) {
       return res.status(200).send({ message: 'Please provide user id' });

@@ -69,14 +69,18 @@ module.exports = app => {
       const match = await bcrypt.compare(password, user.rows[0].password);
 
       if (match) {
-        await query.delete_user(id);
+        await query.delete_user_account(id);
         return res.status(200).send({
-          message: 'User account has been deleted',
+          is_success: true,
+          message: 'Account has been successfully deleted',
+          description: '',
         });
       } else {
         return res.status(200).send({
-          message: 'The provided password is incorrect',
-          error: 'Incorrect password',
+          is_success: false,
+          message: 'Account could not be deleted',
+          description:
+            'The provided password is incorrect. Please check your password and try again',
         });
       }
     } catch (err) {

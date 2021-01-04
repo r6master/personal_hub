@@ -409,12 +409,12 @@ class UserList extends Component {
           cancelButtonProps={{ icon: 'close' }}
           visible={this.state.isBanUserModalVisible}
         >
-          <Title level={4}>{this.state.selectedUserData.name}</Title>
           {this.state.selectedUserData.is_banned ? (
             <Typography>Are you sure you want to unban this user?</Typography>
           ) : (
             <Typography>Are you sure you want to ban this user?</Typography>
           )}
+          <Title level={4}>{this.state.selectedUserData.name}</Title>
         </Modal>
         <Modal
           title='Remove User'
