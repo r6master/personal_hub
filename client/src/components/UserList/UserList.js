@@ -546,7 +546,7 @@ class UserList extends Component {
                   try {
                     await axios.put(
                       '/api/user_role',
-                      { id, role_id: value },
+                      { id, role_id: value, role_name: option.key },
                       authorizeRequest()
                     );
                     this.props.changeUserRole(id, option.key, value);
@@ -554,7 +554,6 @@ class UserList extends Component {
                       message: `Successfully changed ${name}'s role`,
                     });
                   } catch (err) {
-                    console.log(err);
                     notification.error({
                       message: 'User role could not be changed',
                     });

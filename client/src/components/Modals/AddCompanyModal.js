@@ -2,13 +2,13 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import AvatarEditor from 'react-avatar-edit';
-import { Form, Modal, Input, Select, notification, Typography } from 'antd';
+import { Form, Modal, Input, notification, Typography } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
 
 const { TextArea } = Input;
-const { Option } = Select;
+// const { Option } = Select;
 const { Text } = Typography;
 
 class AddCompanyModal extends Component {
@@ -176,7 +176,7 @@ class AddCompanyModal extends Component {
             />
           )}
         </Form.Item>
-        <Form.Item label='Copy role from'>
+        {/* <Form.Item label='Copy role from'>
           {getFieldDecorator('role', {
             initalValue: null,
           })(
@@ -197,7 +197,7 @@ class AddCompanyModal extends Component {
               ))}
             </Select>
           )}
-        </Form.Item>
+        </Form.Item> */}
       </Modal>
     );
   }

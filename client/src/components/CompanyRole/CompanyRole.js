@@ -273,6 +273,7 @@ class CompanyRole extends Component {
         title: 'ROLE NAME',
         render: ({ id, name }) => (
           <DebounceInput
+            disabled={name === 'Company Admin' ? true : false}
             className={`ant-input ${styles.Input}`}
             debounceTimeout={300}
             value={name}
@@ -341,7 +342,10 @@ class CompanyRole extends Component {
         onClick: this.handleAddRoleModalOpen,
       },
       rowData => {
-        if (rowData.tableData.id === this.state.selectedRow) {
+        if (
+          rowData.tableData.id === this.state.selectedRow &&
+          rowData.name !== 'Company Admin'
+        ) {
           return {
             icon: 'more_vert',
             iconProps: { color: 'action' },

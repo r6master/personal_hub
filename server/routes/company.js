@@ -80,25 +80,29 @@ module.exports = app => {
         new_company = await query.create_company(name, description);
       }
 
-      if (selected_role_company) {
-        const company_roles = await query.get_company_roles_by_company_id(
-          selected_role_company
-        );
-        company_roles.rows.forEach(
-          async ({ name, description, is_default }) =>
-            await query.create_company_role({
-              company_id: new_company.rows[0].id,
-              name,
-              description,
-              is_default,
-            })
-        );
-      } else {
-        await query.create_default_role_and_permission_set(
-          new_company.rows[0].id
-        );
-      }
+      // -----DISABLED COPY ROLE FROM ANOTHER COMPANY FEATURE-----
+      // if (selected_role_company) {
+      //   const company_roles = await query.get_company_roles_by_company_id(
+      //     selected_role_company
+      //   );
+      //   company_roles.rows.forEach(
+      //     async ({ name, description, is_default }) =>
+      //       await query.create_company_role({
+      //         company_id: new_company.rows[0].id,
+      //         name,
+      //         description,
+      //         is_default,
+      //       })
+      //   );
+      // } else {
+      //   await query.create_default_role_and_permission_set(
+      //     new_company.rows[0].id
+      //   );
+      // }
 
+      await query.create_default_role_and_permission_set(
+        new_company.rows[0].id
+      );
       await query.save_company_group(new_company.rows[0].id, 1, '');
 
       return res.status(201).send({ message: 'Company has been created' });

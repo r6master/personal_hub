@@ -1170,6 +1170,7 @@ const query = {
       LEFT JOIN user_role AS UR ON UR.user_id = US.id
       LEFT JOIN role2 AS RL ON UR.role_id = RL.id
       WHERE US.company_id = $1
+      ORDER BY LOWER(US.first_name) ASC
       `,
       [company_id]
     ),
@@ -1181,6 +1182,7 @@ const query = {
       FROM users AS US
       LEFT JOIN user_role AS UR ON UR.user_id = US.id
       LEFT JOIN role2 AS RL ON UR.role_id = RL.id
+      ORDER BY LOWER(US.first_name) ASC
     `),
   get_permissions_by_user_id: user_id =>
     pool.query(
