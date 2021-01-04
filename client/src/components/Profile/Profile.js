@@ -16,6 +16,7 @@ import { authorizeRequest, fetchToken } from '../../utils/token';
 import withAuth from '../../hocs/withAuth';
 import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
+import ProfileSecurity from '../ProfileSecurity';
 import styles from './Profile.module.css';
 
 const { Text } = Typography;
@@ -31,6 +32,7 @@ class Profile extends Component {
       isHovering: false,
       isSubmitting: false,
       isDeleteModalOpen: false,
+      isUpdatePasswordModalOpen: false,
       password: null,
       profileUrl: null,
       repeatPassword: null,
@@ -47,6 +49,12 @@ class Profile extends Component {
     this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
     this.handlePasswordChange = this.handlePasswordChange.bind(this);
     this.handleRepeatPasswordChange = this.handleRepeatPasswordChange.bind(
+      this
+    );
+    this.handleUpdatePasswordModalOpen = this.handleUpdatePasswordModalOpen.bind(
+      this
+    );
+    this.handleUpdatePasswordModalClose = this.handleUpdatePasswordModalClose.bind(
       this
     );
   }
@@ -166,6 +174,14 @@ class Profile extends Component {
     this.handleProfileModalClose();
   }
 
+  handleUpdatePasswordModalOpen() {
+    this.setState({ isUpdatePasswordModalOpen: true });
+  }
+
+  handleUpdatePasswordModalClose() {
+    this.setState({ isUpdatePasswordModalOpen: false });
+  }
+
   render() {
     const { getFieldDecorator, isFieldsTouched } = this.props.form;
     const {
@@ -250,7 +266,15 @@ class Profile extends Component {
             Save
           </Button>
           <Button
-            className={styles.DeleteBtn}
+            className={styles.Button}
+            icon='edit'
+            type='primary'
+            onClick={this.handleUpdatePasswordModalOpen}
+          >
+            Update Password
+          </Button>
+          <Button
+            className={styles.Button}
             icon='delete'
             type='danger'
             onClick={this.handleDeleteModalOpen}
@@ -299,6 +323,15 @@ class Profile extends Component {
               type='password'
             />
           </Form.Item>
+        </Modal>
+        <Modal
+          destroyOnClose
+          footer={null}
+          onCancel={this.handleUpdatePasswordModalClose}
+          title='Update Password'
+          visible={this.state.isUpdatePasswordModalOpen}
+        >
+          <ProfileSecurity onSuccess={this.handleUpdatePasswordModalClose} />
         </Modal>
       </div>
     );
