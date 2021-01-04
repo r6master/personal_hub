@@ -24,10 +24,16 @@ import styles from './CompanyPermission.module.css';
 const tableStyle = { boxShadow: 'none' };
 const tableOptions = {
   draggable: false,
-  headerStyle: { backgroundColor: '#1890ff', color: '#ffffff' },
+  headerStyle: {
+    backgroundColor: '#1890ff',
+    color: '#ffffff',
+    position: 'sticky',
+    top: 0,
+  },
   paging: false,
   search: false,
   showTitle: false,
+  maxBodyHeight: '77vh',
 };
 
 class CompanyPermission extends Component {
@@ -85,88 +91,110 @@ class CompanyPermission extends Component {
     this.setState({ isChanged: false, isSaving: false });
   }
 
-  renderPermissionTable() {
-    const { data, is_fetching } = this.props.role_permissions;
-    const getEmptyDataSourceMessage = () => {
-      if (
-        !this.props.permissions.is_fetching &&
-        this.props.permissions.data.length === 0
-      ) {
-        return (
-          <span>
-            There are no selected modules for this company. Please contact the
-            system administrator
-          </span>
-        );
-      }
+  getTableComponents() {
+    return {
+      Toolbar: () =>
+        this.props.permissions.data.length > 0 &&
+        this.props.role_permissions.data.length > 0 && (
+          <div className={styles.Toolbar}>
+            <div className={styles.IconListContainer}>
+              <div className={styles.IconList}>
+                <div className={styles.MenuL1Icon} /> Level 1 Menus
+              </div>
+              <div className={styles.IconList}>
+                <div className={styles.MenuL2Icon} /> Level 2 Menus
+              </div>
+              <div className={styles.IconList}>
+                <div className={styles.MenuL3Icon} /> Level 3 Menus
+              </div>
+              <div className={styles.IconList}>
+                <div className={styles.ButtonIcon} /> Buttons
+              </div>
+            </div>
+            <Button
+              disabled={!this.state['isChanged' || 'isSaving']}
+              icon='save'
+              loading={this.state.isSaving}
+              type='primary'
+              onClick={this.handlePermissionSave}
+            >
+              Save
+            </Button>
+          </div>
+        ),
+    };
+  }
 
-      if (!is_fetching && data.length === 0) {
-        return (
-          <span>
-            There are no roles for this company. Please create at least one role
-            to give permissions
-          </span>
-        );
-      }
-    };
-    const getTableData = () => {
-      if (this.props.permissions.data.length === 0) {
-        return this.props.permissions.data;
-      }
-      return this.props.permissions.data;
-    };
-    const tableLocalization = {
-      body: { emptyDataSourceMessage: getEmptyDataSourceMessage() },
+  getTableLocalization() {
+    return {
+      body: {
+        emptyDataSourceMessage:
+          'There are currently no selected modules or roles for this company',
+      },
       header: { actions: '' },
     };
-    const columns = [
+  }
+
+  getTableColumns() {
+    return [
       {
         title: 'Features',
         headerStyle: { whiteSpace: 'nowrap' },
         cellStyle: { whiteSpace: 'nowrap' },
         render: ({ name, type }) => {
-          return <span>{name}</span>;
+          let containerClassName;
+          let iconClassName;
+          if (type === 'MENU_L1') {
+            containerClassName = styles.MenuL1;
+            iconClassName = styles.MenuL1Icon;
+          }
+          if (type === 'MENU_L2') {
+            containerClassName = styles.MenuL2;
+            iconClassName = styles.MenuL2Icon;
+          }
+          if (type === 'MENU_L3') {
+            containerClassName = styles.MenuL3;
+            iconClassName = styles.MenuL3Icon;
+          }
+          if (type === 'BUTTON') {
+            containerClassName = styles.Button;
+            iconClassName = styles.ButtonIcon;
+          }
+          return (
+            <div className={containerClassName}>
+              <div className={iconClassName} />
+              {name}
+            </div>
+          );
         },
       },
-      ...data.map(({ role_id, role_name, permissions }) => ({
-        title: role_name,
-        headerStyle: { whiteSpace: 'nowrap' },
-        cellStyle: { whiteSpace: 'nowrap' },
-        render: ({ id }) => {
-          const isChecked = permissions.find(
-            permission => permission.id === id
-          );
-          return (
-            <Checkbox
-              checked={isChecked}
-              value={id}
-              onChange={e => {
-                this.setState({ isChanged: true });
-                if (e.target.checked) {
-                  this.props.addRolePermissions(role_id, e.target.value);
-                } else {
-                  this.props.deleteRolePermissions(role_id, e.target.value);
-                }
-              }}
-            />
-          );
-        },
-      })),
+      ...this.props.role_permissions.data.map(
+        ({ role_id, role_name, permissions }) => ({
+          title: role_name,
+          headerStyle: { whiteSpace: 'nowrap' },
+          cellStyle: { whiteSpace: 'nowrap' },
+          render: ({ id }) => {
+            const isChecked = permissions.find(
+              permission => permission.id === id
+            );
+            return (
+              <Checkbox
+                checked={isChecked}
+                value={id}
+                onChange={e => {
+                  this.setState({ isChanged: true });
+                  if (e.target.checked) {
+                    this.props.addRolePermissions(role_id, e.target.value);
+                  } else {
+                    this.props.deleteRolePermissions(role_id, e.target.value);
+                  }
+                }}
+              />
+            );
+          },
+        })
+      ),
     ];
-    return (
-      <MaterialTable
-        columns={
-          this.props.permissions.data.length > 0
-            ? columns
-            : [{ title: '', cellStyle: { textAlign: 'center' } }]
-        }
-        data={getTableData()}
-        isLoading={is_fetching || this.props.permissions.is_fetching}
-        localization={tableLocalization}
-        options={tableOptions}
-        style={tableStyle}
-      />
-    );
   }
 
   render() {
@@ -181,20 +209,22 @@ class CompanyPermission extends Component {
               companyList={this.props.companies.data}
               onSelect={this.handleSelect}
             />
-            {this.renderPermissionTable()}
-            {this.props.permissions.data.length > 0 &&
-              this.props.role_permissions.data.length > 0 && (
-                <Button
-                  className={styles.SaveBtn}
-                  disabled={!this.state['isChanged' || 'isSaving']}
-                  icon='save'
-                  loading={this.state.isSaving}
-                  type='primary'
-                  onClick={this.handlePermissionSave}
-                >
-                  Save
-                </Button>
-              )}
+            <MaterialTable
+              columns={
+                this.props.permissions.data.length > 0
+                  ? this.getTableColumns()
+                  : [{ title: '', cellStyle: { textAlign: 'center' } }]
+              }
+              components={this.getTableComponents()}
+              data={this.props.permissions.data}
+              isLoading={
+                this.props.role_permissions.is_fetching ||
+                this.props.permissions.is_fetching
+              }
+              localization={this.getTableLocalization()}
+              options={tableOptions}
+              style={tableStyle}
+            />
           </React.Fragment>
         )}
       </div>
