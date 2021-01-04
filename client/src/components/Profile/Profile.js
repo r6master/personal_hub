@@ -20,9 +20,6 @@ import styles from './Profile.module.css';
 
 const { Text } = Typography;
 
-const deleteCancelButtonProps = { icon: 'close' };
-const deleteOkButtonProps = { icon: 'delete', type: 'danger' };
-
 class Profile extends Component {
   constructor(props) {
     super(props);
@@ -30,6 +27,7 @@ class Profile extends Component {
       blob: null,
       isAvatarChanged: false,
       isAvatarEditorModalVisible: false,
+      isDeletingAccount: false,
       isHovering: false,
       isSubmitting: false,
       isDeleteModalOpen: false,
@@ -130,34 +128,37 @@ class Profile extends Component {
   }
 
   async handleDeleteModalOk() {
+    this.setState({ isDeletingAccount: true });
     if (this.state.password !== this.state.repeatPassword) {
-      return notification.error({
+      notification.error({
         message: 'Password does not match',
         description: 'Please match the password and try again',
       });
-    }
-    try {
-      const request = await axios.delete('/api/profile', {
-        headers: { Authorization: `Bearer ${fetchToken()}` },
-        data: {
-          id: this.props.current_user.data.id,
-          password: this.state.password,
-        },
-      });
-      const { is_success, message, description } = request.data;
-      const notificationType = is_success ? 'success' : 'error';
-      notification[notificationType]({ message, description });
-      if (is_success) {
-        await axios.get('/api/logout');
-        localStorage.setItem('__ZINNOHUB_TOKEN__', '');
-        window.location.href = '/';
+    } else {
+      try {
+        const request = await axios.delete('/api/profile', {
+          headers: { Authorization: `Bearer ${fetchToken()}` },
+          data: {
+            id: this.props.current_user.data.id,
+            password: this.state.password,
+          },
+        });
+        const { is_success, message, description } = request.data;
+        const notificationType = is_success ? 'success' : 'error';
+        notification[notificationType]({ message, description });
+        if (is_success) {
+          await axios.get('/api/logout');
+          localStorage.setItem('__ZINNOHUB_TOKEN__', '');
+          window.location.href = '/';
+        }
+      } catch (error) {
+        notification.error({
+          message: 'Account could not be deleted',
+          description: 'There was an error while trying to delete the account',
+        });
       }
-    } catch (error) {
-      notification.error({
-        message: 'Account could not be deleted',
-        description: 'There was an error while trying to delete the account',
-      });
     }
+    this.setState({ isDeletingAccount: false });
   }
 
   handleProfileModalOk(blob) {
@@ -266,10 +267,14 @@ class Profile extends Component {
           destroyOnClose
           closable={false}
           cancelText='No'
-          cancelButtonProps={deleteCancelButtonProps}
+          cancelButtonProps={{ icon: 'close' }}
           onCancel={this.handldeDeleteModalClose}
           okText='Yes'
-          okButtonProps={deleteOkButtonProps}
+          okButtonProps={{
+            icon: 'delete',
+            type: 'danger',
+            loading: this.state.isDeletingAccount,
+          }}
           onOk={this.handleDeleteModalOk}
           title='Delete Account'
           visible={this.state.isDeleteModalOpen}
