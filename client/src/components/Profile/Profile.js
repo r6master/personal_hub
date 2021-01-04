@@ -267,7 +267,7 @@ class Profile extends Component {
           </Button>
           <Button
             className={styles.Button}
-            icon='edit'
+            icon='lock'
             type='primary'
             onClick={this.handleUpdatePasswordModalOpen}
           >

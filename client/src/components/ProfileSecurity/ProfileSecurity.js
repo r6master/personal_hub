@@ -105,10 +105,10 @@ class ProfileSecurity extends Component {
           disabled={!isFieldsTouched() && !this.state.isSubmitting}
           loading={this.state.isSubmitting}
           htmlType='submit'
-          icon='save'
+          icon='check'
           type='primary'
         >
-          Save
+          Update
         </Button>
       </Form>
     );
