@@ -1064,29 +1064,16 @@ const query = {
   get_company_feature_based_on_module: company_id =>
     pool.query(
       `
-    SELECT FT.id, FT.name 
-    FROM feature AS FT
+    SELECT FT.id, FT.name, FT.type
+    FROM feature2 AS FT
     JOIN company_module2 AS CM
       ON CM.module_id = FT.module_id
-    WHERE CM.company_id = $1
+    WHERE CM.company_id = $1 AND FT.is_sa_only = FALSE
     ORDER BY id
   `,
       [company_id]
     ),
-  get_role_permissions: () =>
-    pool.query(`
-    SELECT 
-      RL.id AS role_id, RL.company_id, RL.name AS role_name,
-      PM.id AS permission_id,
-      FT.id AS feature_id, FT.name AS feature_name
-    FROM role2 AS RL
-    LEFT OUTER JOIN permission2 AS PM
-      ON PM.role_id = RL.id
-    LEFT OUTER JOIN feature AS FT
-      ON PM.feature_id = FT.id  
-    ORDER BY RL.id  
-  `),
-  get_role_permissions_for_managers: company_id =>
+  get_role_permissions: company_id =>
     pool.query(
       `
     SELECT 
@@ -1096,10 +1083,10 @@ const query = {
     FROM role2 AS RL
     LEFT OUTER JOIN permission2 AS PM
       ON PM.role_id = RL.id
-    LEFT OUTER JOIN feature AS FT
+    LEFT OUTER JOIN feature2 AS FT
       ON PM.feature_id = FT.id  
     WHERE RL.company_id = $1
-    ORDER BY RL.id
+    ORDER BY RL.id  
   `,
       [company_id]
     ),
@@ -1112,8 +1099,6 @@ const query = {
     pool.query('DELETE FROM permission2 WHERE role_id = $1', [role_id]),
   delete_role_permission_by_company_id: company_id =>
     pool.query('DELETE FROM permission2 WHERE company_id = $1', [company_id]),
-  update_role_name: (id, name) =>
-    pool.query('UPDATE role SET name = $2 WHERE id = $1', [id, name]),
   check_if_verified_email: email =>
     pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: email =>

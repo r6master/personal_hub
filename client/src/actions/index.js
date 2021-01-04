@@ -832,32 +832,17 @@ export const resetPermissions = () => ({
 
 export const fetchRolePermissions = company_id => async dispatch => {
   dispatch({ type: types.FETCH_ROLE_PERMISSIONS_REQUEST, payload: true });
-  if (company_id) {
-    try {
-      const request = await axios.get(
-        `/api/role_permission?company_id=${company_id}`,
-        authorizeRequest()
-      );
-      dispatch({
-        type: types.FETCH_ROLE_PERMISSIONS_SUCCESS,
-        payload: request.data,
-      });
-    } catch (err) {
-      dispatch({ type: types.FETCH_ROLE_PERMISSIONS_FAIL, payload: err });
-    }
-  } else {
-    try {
-      const request = await axios.get(
-        '/api/role_permissions',
-        authorizeRequest()
-      );
-      dispatch({
-        type: types.FETCH_ROLE_PERMISSIONS_SUCCESS,
-        payload: request.data,
-      });
-    } catch (err) {
-      dispatch({ type: types.FETCH_ROLE_PERMISSIONS_FAIL, payload: err });
-    }
+  try {
+    const request = await axios.get(
+      `/api/role_permissions?company_id=${company_id}`,
+      authorizeRequest()
+    );
+    dispatch({
+      type: types.FETCH_ROLE_PERMISSIONS_SUCCESS,
+      payload: request.data,
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_ROLE_PERMISSIONS_FAIL, payload: err });
   }
 };
 
