@@ -265,7 +265,14 @@ class GroupInfo extends Component {
                   </Form.Item>
                   <Button
                     className={styles.SaveBtn}
-                    disabled={!isFieldsTouched() || !this.state.isModifying}
+                    disabled={
+                      (isFieldsTouched() || this.state.isModifying) &&
+                      this.props.buttons.find(
+                        ({ feature_id }) => feature_id === 6243
+                      )
+                        ? false
+                        : true
+                    }
                     htmlType='submit'
                     icon={this.state.isSubmitting ? 'loading' : 'save'}
                     type='primary'
@@ -341,6 +348,7 @@ function mapStateToProps({
   group_level,
 }) {
   return {
+    buttons: current_user.data.menu?.buttons,
     companies,
     company_group,
     current_user,

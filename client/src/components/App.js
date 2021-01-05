@@ -189,15 +189,15 @@ class App extends Component {
                     }
                   }}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/profile/info'
-                  render={props => <Profile {...props} />}
+                  component={Profile}
+                  featureID={8100}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/profile/usage'
-                  render={props => <ProfileUsage {...props} />}
+                  component={ProfileUsage}
+                  featureID={8200}
                 />
                 <Route
                   exact

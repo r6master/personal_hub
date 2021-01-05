@@ -243,6 +243,11 @@ class AssignableGuideDetailCard extends Component {
         <Typography>
           <Text strong>Assigned Users: </Text>
           <Button
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 4101)
+                ? false
+                : true
+            }
             size='small'
             icon='plus'
             type='primary'
@@ -284,6 +289,11 @@ class AssignableGuideDetailCard extends Component {
           onClose={this.handleMenuClose}
         >
           <MenuItem
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 4103)
+                ? false
+                : true
+            }
             onClick={() => {
               this.toggleEdit();
               this.handleMenuClose();
@@ -292,6 +302,12 @@ class AssignableGuideDetailCard extends Component {
             Edit
           </MenuItem>
           <MenuItem
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 4102)
+                ? false
+                : true
+            }
+            className={styles.WarningText}
             onClick={() => {
               this.handleRemoveModalOpen();
               this.handleMenuClose();
@@ -318,10 +334,15 @@ class AssignableGuideDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ assignable_guide, assigned_guide_users }) {
+function mapStateToProps({
+  assignable_guide,
+  assigned_guide_users,
+  current_user,
+}) {
   return {
     assignable_guide,
     assigned_guide_users,
+    buttons: current_user.data.menu?.buttons,
   };
 }
 

@@ -432,12 +432,33 @@ class AnalyticsLearn extends Component {
           open={Boolean(this.state.anchorEl)}
           onClose={this.handleMenuClose}
         >
-          <MenuItem onClick={this.handleLearnData}>Learn data</MenuItem>
-          <MenuItem onClick={this.handleTemplateDownload}>
+          <MenuItem
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 5403)
+                ? false
+                : true
+            }
+            onClick={this.handleLearnData}
+          >
+            Learn data
+          </MenuItem>
+          <MenuItem
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 5402)
+                ? false
+                : true
+            }
+            onClick={this.handleTemplateDownload}
+          >
             Download template
           </MenuItem>
           <MenuItem
             className={styles.WarningText}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 5404)
+                ? false
+                : true
+            }
             onClick={this.handleResetLearnData}
           >
             Reset learn data
@@ -492,9 +513,9 @@ class AnalyticsLearn extends Component {
           okText='Yes'
           cancelText='No'
         >
-          <Typography>Are you sure you want to reset AI data?</Typography>
-          <Text type='danger'>
-            <Icon type='warning' /> This is a one-way action and is irreversible
+          <Text strong type='danger'>
+            <Icon type='warning' /> Are you sure you want to reset AI data? This
+            is a one-way action and is irreversible
           </Text>
         </Modal>
       </React.Fragment>
@@ -518,6 +539,7 @@ function mapStateToProps({ ai_learn_reports, companies, current_user }) {
     ai_learn_reports,
     companies,
     current_user,
+    buttons: current_user.data.menu?.buttons,
   };
 }
 

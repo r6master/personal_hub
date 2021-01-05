@@ -388,6 +388,13 @@ class GroupManagement extends Component {
             >
               <Button
                 className={styles.AddItemBtn}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 6242
+                  )
+                    ? false
+                    : true
+                }
                 icon='plus'
                 shape='circle'
                 type='primary'
@@ -416,6 +423,11 @@ class GroupManagement extends Component {
           })(
             <Input
               autoComplete='off'
+              disabled={
+                this.props.buttons.find(({ feature_id }) => feature_id === 6243)
+                  ? false
+                  : true
+              }
               onChange={() => this.setState({ isModifying: true })}
             />
           )}
@@ -466,6 +478,11 @@ class GroupManagement extends Component {
       return (
         <div className={styles.ButtonContainer}>
           <Button
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6244)
+                ? false
+                : true
+            }
             icon='close'
             shape='circle'
             type='danger'
@@ -545,7 +562,12 @@ class GroupManagement extends Component {
         </React.Fragment>
         <Button
           className={styles.SaveBtn}
-          disabled={!isModifying}
+          disabled={
+            isModifying &&
+            this.props.buttons.find(({ feature_id }) => feature_id === 6243)
+              ? false
+              : true
+          }
           htmlType='submit'
           icon={isSubmitting ? 'loading' : 'save'}
           type='primary'
@@ -576,6 +598,7 @@ function mapStateToProps({
   group_level,
 }) {
   return {
+    buttons: current_user.data.menu?.buttons,
     companies,
     current_user,
     company_group,

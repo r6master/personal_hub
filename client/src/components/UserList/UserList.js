@@ -274,8 +274,8 @@ class UserList extends Component {
       ? '/api/unban_user'
       : '/api/ban_user';
     const errorMsg = this.state.selectedUserData.is_banned
-      ? 'There was an error while trying to unban this user'
-      : 'There was an error while trying to ban this user';
+      ? 'There was an error while trying to unsuspend this user'
+      : 'There was an error while trying to suspend this user';
     this.setState({ isBanningUser: true });
     try {
       const request = await axios.put(
@@ -298,6 +298,11 @@ class UserList extends Component {
   renderActions() {
     return [
       {
+        disabled: this.props.buttons.find(
+          ({ feature_id }) => feature_id === 6314
+        )
+          ? false
+          : true,
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
         tooltip: 'Invite User',
@@ -395,7 +400,9 @@ class UserList extends Component {
         </Modal>
         <Modal
           title={
-            this.state.selectedUserData.is_banned ? 'Unban User' : 'Ban User'
+            this.state.selectedUserData.is_banned
+              ? 'Unsuspend User'
+              : 'Suspend User'
           }
           onOk={this.handleBanUserModalOk}
           onCancel={this.handleBanUserModalClose}
@@ -410,9 +417,11 @@ class UserList extends Component {
           visible={this.state.isBanUserModalVisible}
         >
           {this.state.selectedUserData.is_banned ? (
-            <Typography>Are you sure you want to unban this user?</Typography>
+            <Typography>
+              Are you sure you want to unsuspend this user?
+            </Typography>
           ) : (
-            <Typography>Are you sure you want to ban this user?</Typography>
+            <Typography>Are you sure you want to suspend this user?</Typography>
           )}
           <Title level={4}>{this.state.selectedUserData.name}</Title>
         </Modal>
@@ -442,11 +451,34 @@ class UserList extends Component {
           onClose={this.handleMenuClose}
         >
           <MenuItem onClick={this.handleUserDetail}>Detail</MenuItem>
-          <MenuItem onClick={this.handleResetPassword}>Reset password</MenuItem>
-          <MenuItem onClick={this.handleBanUser}>
-            {this.state.selectedUserData.is_banned ? 'Unban user' : 'Ban user'}
+          <MenuItem
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6315)
+                ? false
+                : true
+            }
+            onClick={this.handleResetPassword}
+          >
+            Reset password
           </MenuItem>
           <MenuItem
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6316)
+                ? false
+                : true
+            }
+            onClick={this.handleBanUser}
+          >
+            {this.state.selectedUserData.is_banned
+              ? 'Unsuspend user'
+              : 'Suspend user'}
+          </MenuItem>
+          <MenuItem
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6317)
+                ? false
+                : true
+            }
             className={styles.WarningText}
             onClick={this.handleRemoveUser}
           >
@@ -541,6 +573,13 @@ class UserList extends Component {
             return (
               <Select
                 className={styles.Input}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 6313
+                  )
+                    ? false
+                    : true
+                }
                 defaultValue={role_name}
                 onChange={async (value, option) => {
                   try {
@@ -589,6 +628,7 @@ class UserList extends Component {
 
 function mapStateToProps({ companies, company_roles, current_user, users }) {
   return {
+    buttons: current_user.data.menu?.buttons,
     companies,
     company_roles,
     current_user,

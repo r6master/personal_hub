@@ -112,7 +112,14 @@ class CompanyPermission extends Component {
               </div>
             </div>
             <Button
-              disabled={!this.state['isChanged' || 'isSaving']}
+              disabled={
+                this.props.buttons.find(
+                  ({ feature_id }) => feature_id === 6232
+                ) &&
+                (this.state.isChanged || this.state.isSaving)
+                  ? false
+                  : true
+              }
               icon='save'
               loading={this.state.isSaving}
               type='primary'
@@ -174,12 +181,10 @@ class CompanyPermission extends Component {
           headerStyle: { whiteSpace: 'nowrap' },
           cellStyle: { whiteSpace: 'nowrap' },
           render: ({ id }) => {
-            const isChecked = permissions.find(
-              permission => permission.id === id
-            );
             return (
               <Checkbox
-                checked={isChecked}
+                checked={permissions.find(permission => permission.id === id)}
+                disabled={role_name === 'Company Admin' ? true : false}
                 value={id}
                 onChange={e => {
                   this.setState({ isChanged: true });
@@ -239,6 +244,7 @@ function mapStateToProps({
   role_permissions,
 }) {
   return {
+    buttons: current_user.data.menu?.buttons,
     companies,
     current_user,
     permissions,

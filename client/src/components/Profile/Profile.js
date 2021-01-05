@@ -192,6 +192,11 @@ class Profile extends Component {
       title,
       telephone,
     } = this.props.current_user.data;
+
+    if (!this.props.buttons) {
+      return null;
+    }
+
     return (
       <div className={styles.Container}>
         <div>
@@ -239,26 +244,81 @@ class Profile extends Component {
             {getFieldDecorator('first_name', {
               rules: [{ required: true, message: 'First name is required' }],
               initialValue: first_name,
-            })(<Input autoComplete='off' className={styles.Input} />)}
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 8101
+                  )
+                    ? false
+                    : true
+                }
+              />
+            )}
           </Form.Item>
           <Form.Item required label='Last Name'>
             {getFieldDecorator('last_name', {
               rules: [{ required: true, message: 'Last name is required' }],
               initialValue: last_name,
-            })(<Input autoComplete='off' className={styles.Input} />)}
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 8101
+                  )
+                    ? false
+                    : true
+                }
+              />
+            )}
           </Form.Item>
           <Form.Item label='Title'>
             {getFieldDecorator('title', {
               initialValue: title,
-            })(<Input autoComplete='off' className={styles.Input} />)}
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 8101
+                  )
+                    ? false
+                    : true
+                }
+              />
+            )}
           </Form.Item>
           <Form.Item label='Telephone'>
             {getFieldDecorator('telephone', {
               initialValue: telephone,
-            })(<Input autoComplete='off' className={styles.Input} />)}
+            })(
+              <Input
+                autoComplete='off'
+                className={styles.Input}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 8101
+                  )
+                    ? false
+                    : true
+                }
+              />
+            )}
           </Form.Item>
           <Button
-            disabled={!isFieldsTouched() && !this.state.isAvatarChanged}
+            disabled={
+              this.props.buttons.find(
+                ({ feature_id }) => feature_id === 8101
+              ) &&
+              (isFieldsTouched() || this.state.isAvatarChanged)
+                ? false
+                : true
+            }
             htmlType='submit'
             icon='save'
             type='primary'
@@ -267,14 +327,23 @@ class Profile extends Component {
           </Button>
           <Button
             className={styles.Button}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 8103)
+                ? false
+                : true
+            }
             icon='lock'
-            type='primary'
             onClick={this.handleUpdatePasswordModalOpen}
           >
             Update Password
           </Button>
           <Button
             className={styles.Button}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 8102)
+                ? false
+                : true
+            }
             icon='delete'
             type='danger'
             onClick={this.handleDeleteModalOpen}
@@ -340,6 +409,7 @@ class Profile extends Component {
 
 function mapStateToProps({ current_user }) {
   return {
+    buttons: current_user.data.menu?.buttons,
     current_user,
   };
 }

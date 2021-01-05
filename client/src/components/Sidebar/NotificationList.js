@@ -85,11 +85,18 @@ class NotificationList extends Component {
     return (
       <List.Item
         actions={[
-          <Icon
-            type='close'
-            onClick={() => this.handleNotificationDelete(id)}
-          />,
+          this.props.buttons.find(({ feature_id }) => feature_id === 7002) ? (
+            <Icon
+              type='close'
+              onClick={() => this.handleNotificationDelete(id)}
+            />
+          ) : null,
           <Button
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 7001)
+                ? false
+                : true
+            }
             size='small'
             shape='circle'
             type={read ? '' : 'primary'}
@@ -132,10 +139,26 @@ class NotificationList extends Component {
           <Text strong>Unread:</Text> {this.props.notifications.unreadCount}
         </Typography>
         <div className={styles.NotificationBtnsContainer}>
-          <Button size='small' onClick={this.handleClearAll}>
+          <Button
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 7002)
+                ? false
+                : true
+            }
+            size='small'
+            onClick={this.handleClearAll}
+          >
             Clear all
           </Button>
-          <Button size='small' onClick={this.handleReadAll}>
+          <Button
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 7001)
+                ? false
+                : true
+            }
+            size='small'
+            onClick={this.handleReadAll}
+          >
             Read all
           </Button>
         </div>
@@ -161,6 +184,7 @@ class NotificationList extends Component {
 
 function mapStateToProps({ current_user, notifications }) {
   return {
+    buttons: current_user.data.menu?.buttons,
     current_user,
     notifications,
   };

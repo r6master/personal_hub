@@ -335,6 +335,11 @@ class CompanyRole extends Component {
   renderActions() {
     return [
       {
+        disabled: this.props.buttons.find(
+          ({ feature_id }) => feature_id === 6222
+        )
+          ? false
+          : true,
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
         tooltip: 'Add Role',
@@ -384,7 +389,12 @@ class CompanyRole extends Component {
               type='primary'
               icon='save'
               loading={this.state.isSavingCompanyRoleInfo}
-              disabled={!this.state.isModifyingCompanyRoleInfo}
+              disabled={
+                !this.state.isModifyingCompanyRoleInfo ||
+                this.props.buttons.find(({ feature_id }) => feature_id === 6223)
+                  ? false
+                  : true
+              }
               onClick={this.handleCompanyRoleSave}
             >
               Save
@@ -404,6 +414,13 @@ class CompanyRole extends Component {
               onClose={this.handleMenuClose}
             >
               <MenuItem
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 6224
+                  )
+                    ? false
+                    : true
+                }
                 className={styles.WarningText}
                 onClick={this.handleDeleteRole}
               >
@@ -486,6 +503,7 @@ function mapStateToProps({ companies, company_roles, current_user }) {
     companies,
     company_roles,
     current_user,
+    buttons: current_user.data.menu?.buttons,
     default_role_count: company_roles.data.filter(
       ({ is_default }) => is_default
     ).length,

@@ -209,9 +209,14 @@ class UserAssign extends Component {
   renderActions() {
     return [
       {
+        disabled: this.props.buttons.find(
+          ({ feature_id }) => feature_id === 6322
+        )
+          ? false
+          : true,
         icon: 'add',
         iconProps: { style: { color: '#1890ff' } },
-        tooltip: 'Add User',
+        tooltip: 'Assign User',
         isFreeAction: true,
         onClick: this.handleAddModalOpen,
       },
@@ -338,6 +343,11 @@ class UserAssign extends Component {
           <MenuItem onClick={this.handleUserDetail}>Detail</MenuItem>
           <MenuItem
             className={styles.WarningText}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6323)
+                ? false
+                : true
+            }
             onClick={this.handleRemoveUser}
           >
             Remove user
@@ -374,6 +384,7 @@ function mapStateToProps({
     company_roles,
     current_user,
     group_level,
+    buttons: current_user.data.menu?.buttons,
     data: user_group.data.filter(data => data.user_id !== current_user.data.id),
     is_fetching_user_group_role: user_group.is_fetching,
     is_fetching_users: users.is_fetching,

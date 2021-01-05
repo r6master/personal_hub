@@ -138,6 +138,11 @@ class CompanyDomain extends Component {
       <div className={styles.DomainListItem} key={id}>
         <Text strong>{domain}</Text>
         <Button
+          disabled={
+            this.props.buttons.find(({ feature_id }) => feature_id === 6213)
+              ? false
+              : true
+          }
           icon='delete'
           shape='circle'
           size='small'
@@ -170,6 +175,11 @@ class CompanyDomain extends Component {
           )}
           <Button
             className={styles.AddDomainBtn}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6212)
+                ? false
+                : true
+            }
             icon='plus'
             loading={this.state.isSubmitting}
             shape='circle'
@@ -218,6 +228,7 @@ function mapStateToProps({ companies, company_domains, current_user }) {
   return {
     companies,
     current_user,
+    buttons: current_user.data.menu?.buttons,
     data: company_domains.data,
   };
 }

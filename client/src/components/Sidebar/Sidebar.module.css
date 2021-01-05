@@ -129,3 +129,7 @@
 .NotificationBtnsContainer {
   margin-top: 1em;
 }
+
+.DisabledIcon {
+  pointer-events: none;
+}
