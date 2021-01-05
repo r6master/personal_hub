@@ -147,6 +147,7 @@ class CompanyPermission extends Component {
         title: 'Features',
         headerStyle: { whiteSpace: 'nowrap' },
         cellStyle: { whiteSpace: 'nowrap' },
+        sorting: false,
         render: ({ name, type }) => {
           let containerClassName;
           let iconClassName;
@@ -179,6 +180,7 @@ class CompanyPermission extends Component {
           title: role_name,
           headerStyle: { whiteSpace: 'nowrap' },
           cellStyle: { whiteSpace: 'nowrap' },
+          sorting: false,
           render: ({ id }) => {
             return (
               <Checkbox
