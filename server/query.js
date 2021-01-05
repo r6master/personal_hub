@@ -1094,7 +1094,7 @@ const query = {
     LEFT OUTER JOIN feature2 AS FT
       ON PM.feature_id = FT.id  
     WHERE RL.company_id = $1
-    ORDER BY RL.id  
+    ORDER BY LOWER(RL.name) ASC
   `,
       [company_id]
     ),

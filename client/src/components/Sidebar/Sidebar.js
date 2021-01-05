@@ -126,13 +126,13 @@ class Sidebar extends Component {
           {middleMenu.map(({ feature_id, feature_name, icon_name, url }) => {
             if (feature_name === 'Job') {
               const level2Menus = this.props.level2Menus.filter(
-                ({ parent_id }) => parent_id === feature_id
+                ({ parent_feature_id }) => parent_feature_id === feature_id
               );
               return (
                 <Link
                   key={feature_id}
                   title={feature_name}
-                  to={level2Menus[0].url}
+                  to={level2Menus[0]?.url}
                   className={styles.SVGIconContainer}
                   onClick={() =>
                     this.handleMenuSelect(feature_name, feature_id)
@@ -152,13 +152,13 @@ class Sidebar extends Component {
 
             if (feature_name === 'Analytics') {
               const level2Menus = this.props.level2Menus.filter(
-                ({ parent_id }) => parent_id === feature_id
+                ({ parent_feature_id }) => parent_feature_id === feature_id
               );
               return (
                 <Link
                   key={feature_id}
                   title={feature_name}
-                  to={level2Menus[0].url}
+                  to={level2Menus[0]?.url}
                   className={styles.SVGIconContainer}
                   onClick={() =>
                     this.handleMenuSelect(feature_name, feature_id)
@@ -237,10 +237,11 @@ class Sidebar extends Component {
             }
 
             const level2Menus = this.props.level2Menus.filter(
-              ({ parent_id }) => parent_id === feature_id
+              ({ parent_feature_id }) => parent_feature_id === feature_id
             );
             const level3Menus = this.props.level3Menus.filter(
-              ({ parent_id }) => parent_id === level2Menus[0]?.feature_id
+              ({ parent_feature_id }) =>
+                parent_feature_id === level2Menus[0]?.feature_id
             );
 
             return (

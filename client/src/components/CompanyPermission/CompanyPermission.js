@@ -182,7 +182,10 @@ class CompanyPermission extends Component {
           render: ({ id }) => {
             return (
               <Checkbox
-                checked={permissions.find(permission => permission.id === id)}
+                checked={
+                  role_name === 'Company Admin' ||
+                  permissions.find(permission => permission.id === id)
+                }
                 disabled={
                   this.props.buttons.find(
                     ({ feature_id }) => feature_id === 6232

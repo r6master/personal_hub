@@ -40,7 +40,7 @@ class SubMenu extends Component {
         >
           {this.props.level2Menus.map(({ feature_id, feature_name, url }) => {
             const submenus = this.props.level3Menus.filter(
-              ({ parent_id }) => parent_id === feature_id
+              ({ parent_feature_id }) => parent_feature_id === feature_id
             );
 
             if (submenus.length > 0) {
@@ -109,7 +109,7 @@ function mapStateToProps({ current_user, selected_module }) {
   return {
     selected_module,
     level2Menus: current_user.data.menu?.level_2_menus.filter(
-      ({ parent_id }) => parent_id === selected_module.id
+      ({ parent_feature_id }) => parent_feature_id === selected_module.id
     ),
     level3Menus: current_user.data.menu?.level_3_menus,
   };
