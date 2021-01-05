@@ -19,7 +19,6 @@ import {
   setGroupLevelItem,
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
-import withAdmin from '../../hocs/withAdmin';
 import styles from './UserAssign.module.css';
 
 const { Title } = Typography;
@@ -384,22 +383,20 @@ function mapStateToProps({
     company_roles,
     current_user,
     group_level,
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     data: user_group.data.filter(data => data.user_id !== current_user.data.id),
     is_fetching_user_group_role: user_group.is_fetching,
     is_fetching_users: users.is_fetching,
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    fetchCompanyList,
-    fetchCompanyGroup,
-    fetchGroupLevelData,
-    fetchUserGroup,
-    removeUserFromGroup,
-    resetGroupLevelData,
-    resetSelectedGroupLevelItem,
-    setGroupLevelItem,
-  })(UserAssign)
-);
+export default connect(mapStateToProps, {
+  fetchCompanyList,
+  fetchCompanyGroup,
+  fetchGroupLevelData,
+  fetchUserGroup,
+  removeUserFromGroup,
+  resetGroupLevelData,
+  resetSelectedGroupLevelItem,
+  setGroupLevelItem,
+})(UserAssign);

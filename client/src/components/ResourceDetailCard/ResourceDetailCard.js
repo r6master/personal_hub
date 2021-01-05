@@ -310,8 +310,13 @@ class ResourceDetailCard extends Component {
               size='large'
               className={styles.Button}
               disabled={
-                !this.props.form.isFieldsTouched() &&
-                !this.state.isResourceGroupChanged
+                this.props.buttons.find(
+                  ({ feature_id }) => feature_id === 2002
+                ) &&
+                (this.props.form.isFieldsTouched() ||
+                  this.state.isResourceGroupChanged)
+                  ? false
+                  : true
               }
               htmlType='submit'
               icon='save'
@@ -416,7 +421,7 @@ class ResourceDetailCard extends Component {
 
 function mapStateToProps({ current_user, resource, resource_group }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     current_user,
     resource,
     resource_group,

@@ -14,7 +14,6 @@ import {
   Typography,
 } from 'antd';
 import Loader from '../Loader';
-import withAdmin from '../../hocs/withAdmin';
 import { fetchUserData } from '../../actions';
 import styles from './UserDetail.module.css';
 
@@ -153,6 +152,4 @@ function mapStateToProps({ current_user, user }) {
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, { fetchUserData })(UserDetail)
-);
+export default connect(mapStateToProps, { fetchUserData })(UserDetail);

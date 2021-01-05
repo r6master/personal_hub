@@ -155,7 +155,7 @@ class GuideDetailCard extends Component {
 
 function mapStateToProps({ current_user, guide }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     current_user,
     guide,
   };

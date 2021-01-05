@@ -18,7 +18,6 @@ import MaterialTable from 'material-table';
 import { Menu, MenuItem, Tooltip } from '@material-ui/core';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import withAdmin from '../../hocs/withAdmin';
 import {
   addGuideAiLearn,
   fetchCompanyList,
@@ -539,16 +538,14 @@ function mapStateToProps({ ai_learn_reports, companies, current_user }) {
     ai_learn_reports,
     companies,
     current_user,
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    addGuideAiLearn,
-    fetchCompanyList,
-    fetchAiLearnReports,
-    resetAiLearnReports,
-    removeGuideAiLearn,
-  })(AnalyticsLearn)
-);
+export default connect(mapStateToProps, {
+  addGuideAiLearn,
+  fetchCompanyList,
+  fetchAiLearnReports,
+  resetAiLearnReports,
+  removeGuideAiLearn,
+})(AnalyticsLearn);

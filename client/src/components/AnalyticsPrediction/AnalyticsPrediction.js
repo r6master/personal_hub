@@ -11,7 +11,6 @@ import {
   resetAbnormalReport,
   resetAbnormalReports,
 } from '../../actions';
-import withAdmin from '../../hocs/withAdmin';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import styles from './AnalyticsPrediction.module.css';
@@ -258,13 +257,11 @@ function mapStateToProps({ abnormal_reports, companies, current_user }) {
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    fetchAbnormalReport,
-    fetchAbnormalReports,
-    fetchCompanyList,
-    filterAbnormalReports,
-    resetAbnormalReport,
-    resetAbnormalReports,
-  })(AnalyticsPrediction)
-);
+export default connect(mapStateToProps, {
+  fetchAbnormalReport,
+  fetchAbnormalReports,
+  fetchCompanyList,
+  filterAbnormalReports,
+  resetAbnormalReport,
+  resetAbnormalReports,
+})(AnalyticsPrediction);

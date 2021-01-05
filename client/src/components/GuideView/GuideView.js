@@ -275,17 +275,6 @@ class GuideView extends Component {
     this.props.selectToolbar(`list-step-${newIndex + 1}`);
   }
 
-  renderModifyBtn() {
-    return (
-      <Button
-        icon='edit'
-        type='primary'
-        shape='circle'
-        onClick={this.props.modifyGuide}
-      />
-    );
-  }
-
   handleMenuChange(e) {
     this.setState({ selectedMenu: e.key });
   }
@@ -352,13 +341,19 @@ class GuideView extends Component {
               <Menu.Item key='steps'>Steps & Tasks</Menu.Item>
             )}
           </Menu>
-          {!this.props.is_modifying &&
-            !this.props.isReport &&
-            (this.props.current_user.data.is_system_admin ||
-              this.props.current_user.data.is_company_admin ||
-              this.props.current_user.data.id ===
-                this.props.guide.data.creator_id) &&
-            this.renderModifyBtn()}
+          {!this.props.is_modifying && !this.props.isReport && (
+            <Button
+              disabled={
+                this.props.buttons.find(({ feature_id }) => feature_id === 3002)
+                  ? false
+                  : true
+              }
+              icon='edit'
+              type='primary'
+              shape='circle'
+              onClick={this.props.modifyGuide}
+            />
+          )}
           {this.props.is_modifying && (
             <React.Fragment>
               <Button
@@ -403,6 +398,7 @@ class GuideView extends Component {
 
 function mapStateToProps({ current_user, guide, guide_group, is_modifying }) {
   return {
+    buttons: current_user.data.menu.buttons,
     current_user,
     guide,
     guide_group,

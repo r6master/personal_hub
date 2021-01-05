@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { Button, Form, Input, notification } from 'antd';
 import { authorizeRequest } from '../../utils/token';
-import withAuth from '../../hocs/withAuth';
 import styles from './ProfileSecurity.module.css';
 
 class ProfileSecurity extends Component {
@@ -115,6 +114,4 @@ class ProfileSecurity extends Component {
   }
 }
 
-export default withAuth(
-  Form.create({ name: 'modify-password' })(ProfileSecurity)
-);
+export default Form.create({ name: 'modify-password' })(ProfileSecurity);

@@ -13,7 +13,6 @@ import {
   Typography,
 } from 'antd';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import withAuth from '../../hocs/withAuth';
 import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import ProfileSecurity from '../ProfileSecurity';
@@ -193,7 +192,7 @@ class Profile extends Component {
       telephone,
     } = this.props.current_user.data;
 
-    if (!this.props.buttons) {
+    if (this.props.current_user.data === '') {
       return null;
     }
 
@@ -409,13 +408,11 @@ class Profile extends Component {
 
 function mapStateToProps({ current_user }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     current_user,
   };
 }
 
-export default withAuth(
-  connect(mapStateToProps, {
-    fetchCurrentUserData,
-  })(Form.create({ name: 'profile-edit' })(Profile))
-);
+export default connect(mapStateToProps, {
+  fetchCurrentUserData,
+})(Form.create({ name: 'profile-edit' })(Profile));

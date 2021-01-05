@@ -24,7 +24,6 @@ import {
   resetSelectedGroupLevelItem,
   setGroupLevelItem,
 } from '../../actions';
-import withAdmin from '../../hocs/withAdmin';
 import { authorizeRequest } from '../../utils/token';
 import AddGroupModal from '../Modals/AddGroupModal';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
@@ -108,33 +107,33 @@ class GroupManagement extends Component {
     await this.props.fetchCompanyGroup(company_id);
     const level1Data = await this.props.fetchGroupLevelData(1, company_id);
     const level2Data =
-      level1Data.payload.data.length > 0
+      level1Data.payload.data?.length > 0
         ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id)
         : await this.props.fetchGroupLevelData(2, null);
     const level3Data =
-      level2Data.payload.data.length > 0
+      level2Data.payload.data?.length > 0
         ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id)
         : await this.props.fetchGroupLevelData(3, null);
     const level4Data =
-      level3Data.payload.data.length > 0
+      level3Data.payload.data?.length > 0
         ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
         : await this.props.fetchGroupLevelData(4, null);
     this.setState({
       isFetchingGroupData: false,
       selectedGroupLevel1Item:
-        level1Data.payload.data.length > 0
+        level1Data.payload.data?.length > 0
           ? { ...level1Data.payload.data[0], index: 0 }
           : null,
       selectedGroupLevel2Item:
-        level2Data.payload.data.length > 0
+        level2Data.payload.data?.length > 0
           ? { ...level2Data.payload.data[0], index: 0 }
           : null,
       selectedGroupLevel3Item:
-        level3Data.payload.data.length > 0
+        level3Data.payload.data?.length > 0
           ? { ...level3Data.payload.data[0], index: 0 }
           : null,
       selectedGroupLevel4Item:
-        level4Data.payload.data.length > 0
+        level4Data.payload.data?.length > 0
           ? { ...level4Data.payload.data[0], index: 0 }
           : null,
     });
@@ -563,8 +562,8 @@ class GroupManagement extends Component {
         <Button
           className={styles.SaveBtn}
           disabled={
-            isModifying &&
-            this.props.buttons.find(({ feature_id }) => feature_id === 6243)
+            this.props.buttons.find(({ feature_id }) => feature_id === 6243) &&
+            isModifying
               ? false
               : true
           }
@@ -598,7 +597,7 @@ function mapStateToProps({
   group_level,
 }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     companies,
     current_user,
     company_group,
@@ -606,16 +605,14 @@ function mapStateToProps({
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    addGroup,
-    changeCompanyGroupLevel,
-    deleteGroup,
-    fetchCompanyGroup,
-    fetchCompanyList,
-    fetchGroupLevelData,
-    resetGroupLevelData,
-    resetSelectedGroupLevelItem,
-    setGroupLevelItem,
-  })(Form.create({ name: 'company-group' })(GroupManagement))
-);
+export default connect(mapStateToProps, {
+  addGroup,
+  changeCompanyGroupLevel,
+  deleteGroup,
+  fetchCompanyGroup,
+  fetchCompanyList,
+  fetchGroupLevelData,
+  resetGroupLevelData,
+  resetSelectedGroupLevelItem,
+  setGroupLevelItem,
+})(Form.create({ name: 'company-group' })(GroupManagement));

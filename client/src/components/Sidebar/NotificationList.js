@@ -184,7 +184,7 @@ class NotificationList extends Component {
 
 function mapStateToProps({ current_user, notifications }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     current_user,
     notifications,
   };

@@ -5,7 +5,6 @@ import { Avatar, Col, Row } from 'antd';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import DataTable from '../DataTable';
-import withAdmin from '../../hocs/withAdmin';
 import ReportDetailCard from '../ReportDetailCard';
 import {
   fetchCompanyList,
@@ -153,7 +152,7 @@ class ReportList extends Component {
               canDblClick
               columns={columns}
               data={this.props.reports.data}
-              height='68vh'
+              height='75vh'
               isLoading={this.props.reports.is_fetching}
               onComponentUnmount={this.props.resetReportList}
               onRowClick={this.handleRowClick}
@@ -176,12 +175,10 @@ function mapStateToProps({ companies, current_user, reports }) {
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    fetchCompanyList,
-    fetchReportData,
-    fetchReportList,
-    resetReportData,
-    resetReportList,
-  })(ReportList)
-);
+export default connect(mapStateToProps, {
+  fetchCompanyList,
+  fetchReportData,
+  fetchReportList,
+  resetReportData,
+  resetReportList,
+})(ReportList);

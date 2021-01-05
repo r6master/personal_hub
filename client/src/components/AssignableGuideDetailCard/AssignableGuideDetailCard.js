@@ -342,7 +342,7 @@ function mapStateToProps({
   return {
     assignable_guide,
     assigned_guide_users,
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
   };
 }
 

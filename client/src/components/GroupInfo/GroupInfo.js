@@ -22,7 +22,6 @@ import {
   resetSelectedGroupLevelItem,
   setGroupLevelItem,
 } from '../../actions';
-import withAdmin from '../../hocs/withAdmin';
 import { authorizeRequest } from '../../utils/token';
 import styles from './GroupInfo.module.css';
 
@@ -243,7 +242,12 @@ class GroupInfo extends Component {
                         autoComplete='off'
                         className={styles.Input}
                         disabled={
-                          Object.entries(selected_group_level_item).length === 0
+                          this.props.buttons.find(
+                            ({ feature_id }) => feature_id === 6252
+                          ) &&
+                          Object.entries(selected_group_level_item).length > 0
+                            ? false
+                            : true
                         }
                         onChange={this.handleModify}
                       />
@@ -257,7 +261,12 @@ class GroupInfo extends Component {
                         autoComplete='off'
                         className={styles.Input}
                         disabled={
-                          Object.entries(selected_group_level_item).length === 0
+                          this.props.buttons.find(
+                            ({ feature_id }) => feature_id === 6252
+                          ) &&
+                          Object.entries(selected_group_level_item).length > 0
+                            ? false
+                            : true
                         }
                         onChange={this.handleModify}
                       />
@@ -266,10 +275,10 @@ class GroupInfo extends Component {
                   <Button
                     className={styles.SaveBtn}
                     disabled={
-                      (isFieldsTouched() || this.state.isModifying) &&
                       this.props.buttons.find(
-                        ({ feature_id }) => feature_id === 6243
-                      )
+                        ({ feature_id }) => feature_id === 6252
+                      ) &&
+                      (isFieldsTouched() || this.state.isModifying)
                         ? false
                         : true
                     }
@@ -348,7 +357,7 @@ function mapStateToProps({
   group_level,
 }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     companies,
     company_group,
     current_user,
@@ -356,13 +365,11 @@ function mapStateToProps({
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    fetchCompanyList,
-    fetchCompanyGroup,
-    fetchGroupLevelData,
-    resetGroupLevelData,
-    resetSelectedGroupLevelItem,
-    setGroupLevelItem,
-  })(Form.create({ name: 'group-info' })(GroupInfo))
-);
+export default connect(mapStateToProps, {
+  fetchCompanyList,
+  fetchCompanyGroup,
+  fetchGroupLevelData,
+  resetGroupLevelData,
+  resetSelectedGroupLevelItem,
+  setGroupLevelItem,
+})(Form.create({ name: 'group-info' })(GroupInfo));

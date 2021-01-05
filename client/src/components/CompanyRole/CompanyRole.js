@@ -27,7 +27,6 @@ import {
   resetCompanyRoles,
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
-import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyRole.module.css';
 
 const tableStyles = {
@@ -273,7 +272,13 @@ class CompanyRole extends Component {
         title: 'ROLE NAME',
         render: ({ id, name }) => (
           <DebounceInput
-            disabled={name === 'Company Admin' ? true : false}
+            disabled={
+              this.props.buttons.find(
+                ({ feature_id }) => feature_id === 6223
+              ) && name !== 'Company Admin'
+                ? false
+                : true
+            }
             className={`ant-input ${styles.Input}`}
             debounceTimeout={300}
             value={name}
@@ -294,6 +299,11 @@ class CompanyRole extends Component {
         render: ({ id, description }) => (
           <DebounceInput
             className={`ant-input ${styles.DescriptionInput}`}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6223)
+                ? false
+                : true
+            }
             debounceTimeout={300}
             value={description}
             onChange={e => {
@@ -313,6 +323,11 @@ class CompanyRole extends Component {
         render: ({ id, is_default }) => (
           <Checkbox
             checked={is_default}
+            disabled={
+              this.props.buttons.find(({ feature_id }) => feature_id === 6223)
+                ? false
+                : true
+            }
             onChange={e => {
               this.setState({ isModifyingCompanyRoleInfo: true });
               this.props.changeCompanyRoleField({
@@ -390,8 +405,9 @@ class CompanyRole extends Component {
               icon='save'
               loading={this.state.isSavingCompanyRoleInfo}
               disabled={
-                !this.state.isModifyingCompanyRoleInfo ||
-                this.props.buttons.find(({ feature_id }) => feature_id === 6223)
+                this.props.buttons.find(
+                  ({ feature_id }) => feature_id === 6223
+                ) && this.state.isModifyingCompanyRoleInfo
                   ? false
                   : true
               }
@@ -503,7 +519,7 @@ function mapStateToProps({ companies, company_roles, current_user }) {
     companies,
     company_roles,
     current_user,
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     default_role_count: company_roles.data.filter(
       ({ is_default }) => is_default
     ).length,
@@ -511,7 +527,6 @@ function mapStateToProps({ companies, company_roles, current_user }) {
 }
 
 export default compose(
-  withAdmin,
   Form.create({ name: 'create-role' }),
   connect(mapStateToProps, {
     addCompanyRole,

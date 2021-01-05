@@ -24,7 +24,7 @@ class PrivateRouteWithModule extends Component {
         <Result
           status='warning'
           title='Access Denied'
-          subTitle='You do not have permission to access this module'
+          subTitle='You do not have permission to access this page'
         />
       );
     }

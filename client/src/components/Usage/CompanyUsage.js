@@ -8,7 +8,6 @@ import {
 } from '../../actions';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
-import withAuth from '../../hocs/withAuth';
 import styles from './Usage.module.css';
 
 const { Text } = Typography;
@@ -91,4 +90,4 @@ const CompanyUsage = () => {
   );
 };
 
-export default withAuth(CompanyUsage);
+export default CompanyUsage;

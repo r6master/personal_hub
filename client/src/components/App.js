@@ -36,7 +36,6 @@ const MyJobList = lazy(() => import('./MyJobList'));
 const MyReportList = lazy(() => import('./MyReportList'));
 const MySummary = lazy(() => import('./AnalyticsSummary/MySummary'));
 const Profile = lazy(() => import('./Profile'));
-const ProfileSecurity = lazy(() => import('./ProfileSecurity'));
 const ProfileUsage = lazy(() => import('./Usage/ProfileUsage'));
 const ReportList = lazy(() => import('./ReportList'));
 const ReportView = lazy(() => import('./ReportView'));
@@ -78,20 +77,20 @@ class App extends Component {
                     }
                   }}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/analytics/prediction'
-                  render={props => <AnalyticsPrediction {...props} />}
+                  component={AnalyticsPrediction}
+                  featureID={5300}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/analytics/learn'
-                  render={props => <AnalyticsLearn {...props} />}
+                  component={AnalyticsLearn}
+                  featureID={5400}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/analytics/job_summary'
-                  render={props => <AnalyticsSummary {...props} />}
+                  component={AnalyticsSummary}
+                  featureID={5100}
                 />
                 <PrivateRouteWithModule
                   path='/analytics/my_job_summary'
@@ -103,10 +102,10 @@ class App extends Component {
                   component={ARCList}
                   featureID={1100}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/company/domain'
-                  render={props => <CompanyDomain {...props} />}
+                  component={CompanyDomain}
+                  featureID={6210}
                 />
                 <Route
                   exact
@@ -118,20 +117,20 @@ class App extends Component {
                   path='/company/module'
                   render={props => <CompanyModule {...props} />}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/company/permission'
-                  render={props => <CompanyPermission {...props} />}
+                  component={CompanyPermission}
+                  featureID={6230}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/company/role'
-                  render={props => <CompanyRole {...props} />}
+                  component={CompanyRole}
+                  featureID={6220}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/company/usage'
-                  render={props => <CompanyUsage {...props} />}
+                  component={CompanyUsage}
+                  featureID={6260}
                 />
                 <Route
                   exact
@@ -153,30 +152,30 @@ class App extends Component {
                   component={GuideView}
                   featureID={3100}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/group/info'
-                  render={props => <GroupInfo {...props} />}
+                  component={GroupInfo}
+                  featureID={6250}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/group/management'
-                  render={props => <GroupManagement {...props} />}
+                  component={GroupManagement}
+                  featureID={6240}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/job/assign'
-                  render={props => <AssignGuideList {...props} />}
+                  component={AssignGuideList}
+                  featureID={4100}
                 />
                 <PrivateRouteWithModule
                   path='/job/my'
                   component={MyJobList}
                   featureID={4200}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/my_job_summary/user_id=:user_id&company_id=:company_id'
-                  render={props => <MySummary {...props} />}
+                  component={MySummary}
+                  featureID={4200}
                 />
                 <Route
                   exact
@@ -199,15 +198,10 @@ class App extends Component {
                   component={ProfileUsage}
                   featureID={8200}
                 />
-                <Route
-                  exact
-                  path='/profile/security'
-                  render={props => <ProfileSecurity {...props} />}
-                />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/report/list'
-                  render={props => <ReportList {...props} />}
+                  component={ReportList}
+                  featureID={4310}
                 />
                 <PrivateRouteWithModule
                   path='/report/my'
@@ -235,20 +229,20 @@ class App extends Component {
                     }
                   }}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/user/assign'
-                  render={props => <UserAssign {...props} />}
+                  component={UserAssign}
+                  featureID={6320}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/user/list'
-                  render={props => <UserList {...props} />}
+                  component={UserList}
+                  featureID={6310}
                 />
-                <Route
-                  exact
+                <PrivateRouteWithModule
                   path='/user/:id'
-                  render={props => <UserDetail {...props} />}
+                  component={UserDetail}
+                  featureID={6310}
                 />
                 <Route exact path='*' render={() => <Redirect to='/' />} />
               </Switch>

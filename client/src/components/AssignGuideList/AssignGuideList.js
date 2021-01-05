@@ -1,6 +1,5 @@
 import React from 'react';
 import { Col, Row } from 'antd';
-import withAdmin from '../../hocs/withAdmin';
 import AssignableGuideTable from '../AssignableGuideTable';
 import AssignableGuideDetailCard from '../AssignableGuideDetailCard';
 import styles from './AssignGuideList.module.css';
@@ -18,4 +17,4 @@ const AssignGuideList = () => (
   </Row>
 );
 
-export default withAdmin(AssignGuideList);
+export default AssignGuideList;

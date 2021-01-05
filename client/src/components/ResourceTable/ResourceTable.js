@@ -440,7 +440,16 @@ class ResourceTable extends Component {
           <MTableToolbar {...props} />
           <div>
             <Tooltip title='Add Resource'>
-              <IconButton onClick={this.handleResourceModalOpen}>
+              <IconButton
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 2001
+                  )
+                    ? false
+                    : true
+                }
+                onClick={this.handleResourceModalOpen}
+              >
                 <AddIcon className={styles.AddIcon} />
               </IconButton>
             </Tooltip>
@@ -521,6 +530,7 @@ class ResourceTable extends Component {
 
 const mapStateToProps = ({ current_user, resources, resource_group }) => {
   return {
+    buttons: current_user.data.menu.buttons,
     current_user,
     resources,
     resource_group,

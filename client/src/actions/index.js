@@ -714,7 +714,6 @@ export const fetchCompanyDomains = company_id => async dispatch => {
       type: types.FETCH_COMPANY_DOMAINS_SUCCESS,
       payload: request.data,
     });
-    return request.data;
   } catch (err) {
     dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: err });
   }

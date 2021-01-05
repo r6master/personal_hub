@@ -23,6 +23,12 @@ export default ChildComponent => {
     }
 
     render() {
+      if (
+        this.props.current_user.is_fetching &&
+        typeof this.props.current_user.data !== 'object'
+      ) {
+        return null;
+      }
       return <ChildComponent {...this.props} />;
     }
   }

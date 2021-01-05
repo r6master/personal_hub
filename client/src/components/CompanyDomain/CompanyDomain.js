@@ -20,7 +20,6 @@ import {
   resetDomainList,
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyDomain.module.css';
 
 const { Text, Title } = Typography;
@@ -129,10 +128,6 @@ class CompanyDomain extends Component {
     this.setState({ id: null, isSubmitting: false, domain: null });
   }
 
-  renderLoader() {
-    return <Loader delay={1000} height='100%' tip='' />;
-  }
-
   renderDomainList(data) {
     return data.map(({ id, domain }) => (
       <div className={styles.DomainListItem} key={id}>
@@ -156,69 +151,67 @@ class CompanyDomain extends Component {
     ));
   }
 
-  renderContent() {
-    return (
-      <React.Fragment>
-        <CompanyFilterDropdown
-          companyList={this.props.companies.data}
-          onSelect={this.handleSelect}
-        />
-        <Form.Item label='Domain'>
-          {this.props.form.getFieldDecorator('domain', {
-            rules: [{ required: true, message: 'Domain is required' }],
-          })(
-            <Input
-              autoComplete='off'
-              className={styles.Input}
-              onPressEnter={this.handleFormSubmit}
-            />
-          )}
-          <Button
-            className={styles.AddDomainBtn}
-            disabled={
-              this.props.buttons.find(({ feature_id }) => feature_id === 6212)
-                ? false
-                : true
-            }
-            icon='plus'
-            loading={this.state.isSubmitting}
-            shape='circle'
-            size='small'
-            type='primary'
-            onClick={this.handleFormSubmit}
-          />
-        </Form.Item>
-        {this.renderDomainList(this.props.data)}
-        <Modal
-          title='Delete Domain'
-          okText='Yes'
-          onCancel={this.handleModalClose}
-          onOk={this.handleModalOk}
-          okButtonProps={{
-            icon: 'delete',
-            loading: this.state.isSubmitting,
-            type: 'danger',
-          }}
-          cancelButtonProps={cancelButtonProps}
-          visible={this.state.isVisible}
-        >
-          <Text type='danger'>
-            <Icon type='warning' /> Are you sure you want to delete the
-            following domain?
-          </Text>
-          <Title level={4}>{this.state.domain}</Title>
-        </Modal>
-      </React.Fragment>
-    );
-  }
-
   render() {
     return (
       <div className={styles.Container}>
         {this.props.current_user.data.is_system_admin &&
-        !this.props.companies.data.length
-          ? this.renderLoader()
-          : this.renderContent()}
+        !this.props.companies.data.length ? (
+          <Loader delay={1000} height='100%' tip='' />
+        ) : (
+          <React.Fragment>
+            <CompanyFilterDropdown
+              companyList={this.props.companies.data}
+              onSelect={this.handleSelect}
+            />
+            <Form.Item label='Domain'>
+              {this.props.form.getFieldDecorator('domain', {
+                rules: [{ required: true, message: 'Domain is required' }],
+              })(
+                <Input
+                  autoComplete='off'
+                  className={styles.Input}
+                  onPressEnter={this.handleFormSubmit}
+                />
+              )}
+              <Button
+                className={styles.AddDomainBtn}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 6212
+                  )
+                    ? false
+                    : true
+                }
+                icon='plus'
+                loading={this.state.isSubmitting}
+                shape='circle'
+                size='small'
+                type='primary'
+                onClick={this.handleFormSubmit}
+              />
+            </Form.Item>
+            {this.renderDomainList(this.props.data)}
+            <Modal
+              title='Delete Domain'
+              okText='Yes'
+              onCancel={this.handleModalClose}
+              onOk={this.handleModalOk}
+              okButtonProps={{
+                icon: 'delete',
+                loading: this.state.isSubmitting,
+                type: 'danger',
+              }}
+              cancelButtonProps={cancelButtonProps}
+              visible={this.state.isVisible}
+            >
+              <Text type='danger'>
+                <Icon type='warning' /> Are you sure you want to delete the
+                following domain?
+              </Text>
+              <Title level={4}>{this.state.domain}</Title>
+            </Modal>
+          </React.Fragment>
+        )}
       </div>
     );
   }
@@ -228,17 +221,15 @@ function mapStateToProps({ companies, company_domains, current_user }) {
   return {
     companies,
     current_user,
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     data: company_domains.data,
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    addDomain,
-    deleteDomain,
-    fetchCompanyDomains,
-    fetchCompanyList,
-    resetDomainList,
-  })(Form.create({ name: 'add-domain' })(CompanyDomain))
-);
+export default connect(mapStateToProps, {
+  addDomain,
+  deleteDomain,
+  fetchCompanyDomains,
+  fetchCompanyList,
+  resetDomainList,
+})(Form.create({ name: 'add-domain' })(CompanyDomain));

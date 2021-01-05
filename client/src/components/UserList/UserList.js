@@ -27,7 +27,6 @@ import {
   updateIsCompanyAdmin,
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import withAdmin from '../../hocs/withAdmin';
 import styles from './UserList.module.css';
 import InviteUserModal from '../Modals/InviteUserModal';
 
@@ -628,7 +627,7 @@ class UserList extends Component {
 
 function mapStateToProps({ companies, company_roles, current_user, users }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     companies,
     company_roles,
     current_user,
@@ -639,16 +638,14 @@ function mapStateToProps({ companies, company_roles, current_user, users }) {
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    changeUserRole,
-    fetchCompanyGroup,
-    fetchCompanyList,
-    fetchCompanyRoles,
-    fetchUsersList,
-    removeUser,
-    resetUsersList,
-    updateIsBanned,
-    updateIsCompanyAdmin,
-  })(UserList)
-);
+export default connect(mapStateToProps, {
+  changeUserRole,
+  fetchCompanyGroup,
+  fetchCompanyList,
+  fetchCompanyRoles,
+  fetchUsersList,
+  removeUser,
+  resetUsersList,
+  updateIsBanned,
+  updateIsCompanyAdmin,
+})(UserList);

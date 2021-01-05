@@ -21,7 +21,6 @@ import {
 } from '../../actions';
 import Loader from '../Loader';
 import CompanyFilter from '../CompanyFilterDropdown';
-import withAdmin from '../../hocs/withAdmin';
 import styles from './AnalyticsSummary.module.css';
 
 const { WeekPicker } = DatePicker;
@@ -277,12 +276,10 @@ function mapStateToProps({
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    fetchCompanyList,
-    fetchDailyProgress,
-    fetchDailyReports,
-    resetDailyProgress,
-    resetDailyReports,
-  })(AnalyticsSummary)
-);
+export default connect(mapStateToProps, {
+  fetchCompanyList,
+  fetchDailyProgress,
+  fetchDailyReports,
+  resetDailyProgress,
+  resetDailyReports,
+})(AnalyticsSummary);

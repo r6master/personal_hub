@@ -18,7 +18,6 @@ import {
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import { authorizeRequest } from '../../utils/token';
-import withAdmin from '../../hocs/withAdmin';
 import styles from './CompanyPermission.module.css';
 
 const tableStyle = { boxShadow: 'none' };
@@ -184,7 +183,13 @@ class CompanyPermission extends Component {
             return (
               <Checkbox
                 checked={permissions.find(permission => permission.id === id)}
-                disabled={role_name === 'Company Admin' ? true : false}
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 6232
+                  ) && role_name !== 'Company Admin'
+                    ? false
+                    : true
+                }
                 value={id}
                 onChange={e => {
                   this.setState({ isChanged: true });
@@ -244,7 +249,7 @@ function mapStateToProps({
   role_permissions,
 }) {
   return {
-    buttons: current_user.data.menu?.buttons,
+    buttons: current_user.data.menu.buttons,
     companies,
     current_user,
     permissions,
@@ -252,17 +257,15 @@ function mapStateToProps({
   };
 }
 
-export default withAdmin(
-  connect(mapStateToProps, {
-    addCompanyRole,
-    addRolePermissions,
-    changeRoleName,
-    deleteCompanyRole,
-    deleteRolePermissions,
-    fetchCompanyList,
-    fetchPermissions,
-    fetchRolePermissions,
-    resetPermissions,
-    resetRolePermissions,
-  })(Form.create({ name: 'add-role' })(CompanyPermission))
-);
+export default connect(mapStateToProps, {
+  addCompanyRole,
+  addRolePermissions,
+  changeRoleName,
+  deleteCompanyRole,
+  deleteRolePermissions,
+  fetchCompanyList,
+  fetchPermissions,
+  fetchRolePermissions,
+  resetPermissions,
+  resetRolePermissions,
+})(Form.create({ name: 'add-role' })(CompanyPermission));
