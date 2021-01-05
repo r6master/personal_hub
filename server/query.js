@@ -1072,7 +1072,7 @@ const query = {
   get_company_feature_based_on_module: company_id =>
     pool.query(
       `
-    SELECT FT.id, FT.name, FT.type, FT.is_for_ca
+    SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
     FROM feature2 AS FT
     JOIN company_module2 AS CM
       ON CM.module_id = FT.module_id

@@ -238,6 +238,9 @@ class CompanyPermission extends Component {
               }
               localization={this.getTableLocalization()}
               options={tableOptions}
+              parentChildData={(rowData, rows) =>
+                rows.find(row => row.id === rowData.parent_id)
+              }
               style={tableStyle}
             />
           </React.Fragment>
