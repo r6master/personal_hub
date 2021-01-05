@@ -125,16 +125,14 @@ class Sidebar extends Component {
         <div>
           {middleMenu.map(({ feature_id, feature_name, icon_name, url }) => {
             if (feature_name === 'Job') {
+              const level2Menus = this.props.level2Menus.filter(
+                ({ parent_id }) => parent_id === feature_id
+              );
               return (
                 <Link
                   key={feature_id}
                   title={feature_name}
-                  to={
-                    this.props.current_user.data.is_system_admin ||
-                    this.props.current_user.data.is_company_admin
-                      ? '/job/assign'
-                      : '/job/my'
-                  }
+                  to={level2Menus[0].url}
                   className={styles.SVGIconContainer}
                   onClick={() =>
                     this.handleMenuSelect(feature_name, feature_id)
@@ -153,16 +151,14 @@ class Sidebar extends Component {
             }
 
             if (feature_name === 'Analytics') {
+              const level2Menus = this.props.level2Menus.filter(
+                ({ parent_id }) => parent_id === feature_id
+              );
               return (
                 <Link
                   key={feature_id}
                   title={feature_name}
-                  to={
-                    this.props.current_user.data.is_system_admin ||
-                    this.props.current_user.data.is_company_admin
-                      ? '/analytics/job_summary'
-                      : '/analytics/my_job_summary'
-                  }
+                  to={level2Menus[0].url}
                   className={styles.SVGIconContainer}
                   onClick={() =>
                     this.handleMenuSelect(feature_name, feature_id)
@@ -240,15 +236,18 @@ class Sidebar extends Component {
               );
             }
 
+            const level2Menus = this.props.level2Menus.filter(
+              ({ parent_id }) => parent_id === feature_id
+            );
+            const level3Menus = this.props.level3Menus.filter(
+              ({ parent_id }) => parent_id === level2Menus[0]?.feature_id
+            );
+
             return (
               <Link
                 key={feature_id}
                 title={feature_name}
-                to={
-                  this.props.current_user.data.is_system_admin
-                    ? '/company/list'
-                    : '/company/domain'
-                }
+                to={level3Menus[0]?.url}
                 className={styles.SVGIconContainer}
                 onClick={() => this.handleMenuSelect(feature_name, feature_id)}
               >
@@ -293,6 +292,8 @@ function mapStateToProps({ current_user, selected_module }) {
     current_user,
     selected_module,
     level1Menus: current_user.data.menu?.level_1_menus,
+    level2Menus: current_user.data.menu?.level_2_menus,
+    level3Menus: current_user.data.menu?.level_3_menus,
   };
 }
 
