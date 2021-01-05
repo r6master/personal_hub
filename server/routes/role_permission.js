@@ -14,6 +14,7 @@ module.exports = app => {
           if (duplicate) {
             duplicate.permissions.push({
               id: curr.feature_id,
+              parent_id: curr.parent_feature_id,
               name: curr.feature_name,
             });
             return acc;
@@ -26,6 +27,7 @@ module.exports = app => {
                 ? [
                     {
                       id: curr.feature_id,
+                      parent_id: curr.parent_feature_id,
                       name: curr.feature_name,
                     },
                   ]

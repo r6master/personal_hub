@@ -1087,7 +1087,7 @@ const query = {
     SELECT 
       RL.id AS role_id, RL.company_id, RL.name AS role_name,
       PM.id AS permission_id,
-      FT.id AS feature_id, FT.name AS feature_name
+      FT.parent_id AS parent_feature_id, FT.id AS feature_id, FT.name AS feature_name
     FROM role2 AS RL
     LEFT OUTER JOIN permission2 AS PM
       ON PM.role_id = RL.id
