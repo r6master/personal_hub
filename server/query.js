@@ -601,7 +601,8 @@ const query = {
     return pool.query(
       `
         SELECT * FROM get_accessible_guide_list($1)
-        WHERE type = 'AR' ${getQuery()};
+        WHERE type = 'AR' ${getQuery()}
+        ORDER BY LOWER(title) ASC
       `,
       [user_id]
     );
@@ -658,6 +659,7 @@ const query = {
             : `WHERE type = '${type.toUpperCase()}'`
         }
         ${getQuery()}
+        ORDER BY LOWER(title) ASC
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
       `,
       [user_id]
@@ -784,17 +786,23 @@ const query = {
   get_guide_attach: guide_id =>
     pool.query(
       `
-    SELECT 
+      SELECT
       ATT.guide_id AS guide_id,
-      ATT.title, 
-      RS.type, RS.id AS resource_id,
-      CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) AS url,
-      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url
-    FROM guide_attach AS ATT
-    LEFT OUTER JOIN resource AS RS
-      ON ATT.attached_resource_id = RS.id
-    WHERE ATT.guide_id = $1
-  `,
+      ATT.title,
+      CASE WHEN ATT.attached_guide_id IS NULL THEN RS.type ELSE GD.type END AS type,
+      CASE WHEN ATT.attached_guide_id IS NULL THEN RS.id ELSE ATT.attached_guide_id END AS resource_id,
+      CASE WHEN ATT.attached_guide_id IS NULL THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.file_name) ELSE null END AS url,
+      CASE
+        WHEN (ATT.attached_guide_id IS NULL AND RS.thumbnail_name IS NOT NULL) THEN CONCAT(RS.folder, '/', RS.uuid, '/', RS.thumbnail_name)
+        WHEN (ATT.attached_guide_id IS NOT NULL AND GD.thumbnail_url IS NOT NULL) THEN GD.thumbnail_url
+        ELSE null END AS thumbnail_url
+      FROM guide_attach AS ATT
+      LEFT OUTER JOIN resource AS RS
+        ON ATT.attached_resource_id = RS.id
+      LEFT OUTER JOIN guide AS GD
+        ON GD.id = ATT.attached_guide_id
+      WHERE ATT.guide_id = $1
+    `,
       [guide_id]
     ),
   get_warning: guide_id =>
@@ -865,7 +873,7 @@ const query = {
       CASE WHEN SA.title IS NULL THEN
         CASE WHEN SA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
       ELSE SA.title END AS title,
-      CASE WHEN SA.attached_guide_id IS NOT NULL THEN 'GUIDE' ELSE RS.type END AS type,
+      CASE WHEN SA.attached_guide_id IS NOT NULL THEN GD.type ELSE RS.type END AS type,
       SA.attached_resource_id AS resource_id, 
       SA.attached_guide_id AS guide_id, SA.attach_option AS step_index,
       CASE WHEN SA.attached_resource_id IS NOT NULL THEN
