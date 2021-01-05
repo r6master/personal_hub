@@ -342,7 +342,9 @@ const query = {
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
   delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id]),
   get_modules: () =>
-    pool.query('SELECT id, name, description FROM module2 ORDER BY id'),
+    pool.query(
+      'SELECT id, name, description, is_default FROM module2 ORDER BY LOWER(name) ASC'
+    ),
   get_company_module: company_id =>
     pool.query(
       `

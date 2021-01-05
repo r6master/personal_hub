@@ -83,9 +83,7 @@ class CompanyModule extends Component {
       <Table
         className={styles.Table}
         columns={COLUMNS}
-        dataSource={this.props.modules.data.filter(
-          ({ name }) => name !== 'Setting'
-        )}
+        dataSource={this.props.modules.data}
         loading={{
           indicator: <Icon type='loading' style={{ fontSize: '3em' }} />,
           spinning:
