@@ -59,7 +59,8 @@ function rolePermissionsReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         data: state.data.map(role_permission =>
-          role_permission.role_id === payload.role_id
+          role_permission.role_id === payload.role_id &&
+          role_permission.role_name !== 'Company Admin'
             ? {
                 ...role_permission,
                 permissions: [
@@ -74,7 +75,8 @@ function rolePermissionsReducer(state = INITIAL_STATE, { type, payload }) {
       return {
         ...state,
         data: state.data.map(role_permission =>
-          role_permission.role_id === payload.role_id
+          role_permission.role_id === payload.role_id &&
+          role_permission.role_name !== 'Company Admin'
             ? {
                 ...role_permission,
                 permissions: role_permission.permissions.filter(
