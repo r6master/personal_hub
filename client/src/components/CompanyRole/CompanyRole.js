@@ -170,11 +170,12 @@ class CompanyRole extends Component {
             ...value,
             company_id: this.state.selectedCompanyId,
           };
-          await this.props.addCompanyRole(formData);
-          notification.success({
-            message: 'New role added',
-            description: 'New role has been successfully added',
-          });
+          const request = await this.props.addCompanyRole(formData);
+          const { is_success, message, description } = request;
+          const notificationType = is_success ? 'success' : 'error';
+          notification[notificationType]({ message, description });
+          is_success &&
+            this.setState({ isAddRoleModalVisible: false, selectedRow: null });
         } catch (err) {
           notification.error({
             message: 'Role could not be added',
@@ -182,11 +183,7 @@ class CompanyRole extends Component {
           });
         }
       }
-    });
-    this.setState({
-      isAddingCompanyRole: false,
-      isAddRoleModalVisible: false,
-      selectedRow: null,
+      this.setState({ isAddingCompanyRole: false });
     });
   }
 

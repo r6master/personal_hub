@@ -32,13 +32,33 @@ module.exports = app => {
   app.post('/api/company_role', AUTHENTICATE, async (req, res) => {
     try {
       const { company_id, name, description } = req.body;
+      const company_roles = await query.get_company_roles_by_company_id(
+        company_id
+      );
+      const is_duplicate = company_roles.rows.find(
+        role => role.name.toLowerCase().trim() === name.toLowerCase().trim()
+      );
+
+      if (is_duplicate) {
+        return res.status(200).send({
+          is_success: false,
+          message: 'Duplicate role name',
+          description: 'Please enter a different role name',
+        });
+      }
+
       const new_company_role = await query.create_company_role({
         company_id,
         name,
         description,
         is_default: false,
       });
-      return res.status(201).send(new_company_role.rows[0]);
+      return res.status(201).send({
+        is_success: true,
+        message: 'New role added',
+        description: 'New role has been successfully added',
+        result: new_company_role.rows[0],
+      });
     } catch (err) {
       return res.status(400).send(err);
     }
