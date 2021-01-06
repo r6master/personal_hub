@@ -850,16 +850,18 @@ export const fetchRolePermissions = company_id => async dispatch => {
   }
 };
 
-export const addRolePermissions = (
+export const addRolePermissions = ({
   role_id,
   permission_id,
-  permission_name
-) => ({
+  permission_name,
+  parent_id,
+}) => ({
   type: types.ADD_ROLE_PERMISSIONS,
   payload: {
     role_id,
     permission_id,
     permission_name,
+    parent_id,
   },
 });
 

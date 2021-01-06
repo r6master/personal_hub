@@ -65,7 +65,11 @@ function rolePermissionsReducer(state = INITIAL_STATE, { type, payload }) {
                 ...role_permission,
                 permissions: [
                   ...role_permission.permissions,
-                  { id: payload.permission_id },
+                  {
+                    id: payload.permission_id,
+                    parent_id: payload.parent_id,
+                    name: payload.permission_name,
+                  },
                 ],
               }
             : role_permission

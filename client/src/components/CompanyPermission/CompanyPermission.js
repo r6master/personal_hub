@@ -181,7 +181,7 @@ class CompanyPermission extends Component {
           headerStyle: { whiteSpace: 'nowrap' },
           cellStyle: { whiteSpace: 'nowrap' },
           sorting: false,
-          render: ({ id }) => {
+          render: ({ id, name, parent_id }) => {
             return (
               <Checkbox
                 checked={
@@ -199,7 +199,12 @@ class CompanyPermission extends Component {
                 onChange={e => {
                   this.setState({ isChanged: true });
                   if (e.target.checked) {
-                    this.props.addRolePermissions(role_id, e.target.value);
+                    this.props.addRolePermissions({
+                      role_id,
+                      parent_id,
+                      permission_id: e.target.value,
+                      permission_name: name,
+                    });
                   } else {
                     this.props.deleteRolePermissions(role_id, e.target.value);
                   }
