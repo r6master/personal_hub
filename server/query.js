@@ -1669,6 +1669,8 @@ const query = {
       user_id,
       role_id,
     ]),
+  get_features_by_module_id: module_id =>
+    pool.query('SELECT * FROM feature2 WHERE module_id = $1', [module_id]),
 };
 
 module.exports = query;

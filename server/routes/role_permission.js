@@ -47,10 +47,13 @@ module.exports = app => {
     try {
       req.body.forEach(async ({ company_id, permissions, role_id }) => {
         await query.delete_role_permission(role_id);
-        permissions.forEach(
-          async ({ id }) =>
-            await query.create_role_permission(company_id, id, role_id)
-        );
+        for (const permission of permissions) {
+          await query.create_role_permission(
+            company_id,
+            permission.id,
+            role_id
+          );
+        }
       });
       return res
         .status(201)

@@ -23,9 +23,24 @@ module.exports = app => {
 
     try {
       await query.delete_company_module(company_id);
-      modules.forEach(
-        async ({ id }) => await query.create_company_module(company_id, id)
+      const roles = await query.get_company_roles_by_company_id(company_id);
+      const company_admin = roles.rows.find(
+        ({ name }) => name === 'Company Admin'
       );
+      await query.delete_role_permission(company_admin.id);
+
+      for (const module of modules) {
+        const { id } = module;
+        await query.create_company_module(company_id, id);
+        const features = await query.get_features_by_module_id(id);
+        for (const feature of features.rows) {
+          await query.create_role_permission(
+            company_id,
+            feature.id,
+            company_admin.id
+          );
+        }
+      }
       return res.status(201).send({
         message: `Company ${company_id}'s modules changed successfully`,
       });
