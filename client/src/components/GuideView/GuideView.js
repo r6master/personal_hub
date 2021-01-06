@@ -327,6 +327,22 @@ class GuideView extends Component {
       );
     }
 
+    const isButtonDisabled = () => {
+      if (
+        this.props.guide.data.type !== 'AR' &&
+        this.props.buttons.find(({ feature_id }) => feature_id === 3002)
+      ) {
+        return false;
+      }
+      if (
+        this.props.guide.data.type === 'AR' &&
+        this.props.buttons.find(({ feature_id }) => feature_id === 1001)
+      ) {
+        return false;
+      }
+      return true;
+    };
+
     return (
       <React.Fragment>
         <div className={styles.GuideMenuContainer}>
@@ -343,11 +359,7 @@ class GuideView extends Component {
           </Menu>
           {!this.props.is_modifying && !this.props.isReport && (
             <Button
-              disabled={
-                this.props.buttons.find(({ feature_id }) => feature_id === 3002)
-                  ? false
-                  : true
-              }
+              disabled={isButtonDisabled()}
               icon='edit'
               type='primary'
               shape='circle'
