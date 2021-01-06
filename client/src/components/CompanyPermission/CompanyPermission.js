@@ -181,7 +181,7 @@ class CompanyPermission extends Component {
           headerStyle: { whiteSpace: 'nowrap' },
           cellStyle: { whiteSpace: 'nowrap' },
           sorting: false,
-          render: ({ id, name, parent_id }) => {
+          render: ({ id, name, parent_id, tableData: { childRows } }) => {
             return (
               <Checkbox
                 checked={
@@ -198,6 +198,20 @@ class CompanyPermission extends Component {
                 value={id}
                 onChange={e => {
                   this.setState({ isChanged: true });
+                  const childFeatures = childRows?.map(
+                    ({ id, parent_id, name, tableData: { childRows } }) => ({
+                      id,
+                      parent_id,
+                      name,
+                      childRows,
+                    })
+                  );
+                  const allChildFeatures = childFeatures && [
+                    ...childFeatures,
+                    ...childFeatures.flatMap(
+                      ({ childRows }) => childRows || []
+                    ),
+                  ];
                   if (e.target.checked) {
                     this.props.addRolePermissions({
                       role_id,
@@ -205,8 +219,20 @@ class CompanyPermission extends Component {
                       permission_id: e.target.value,
                       permission_name: name,
                     });
+                    return allChildFeatures?.forEach(
+                      ({ id, parent_id, name }) =>
+                        this.props.addRolePermissions({
+                          role_id,
+                          parent_id,
+                          permission_id: id,
+                          permission_name: name,
+                        })
+                    );
                   } else {
                     this.props.deleteRolePermissions(role_id, e.target.value);
+                    return allChildFeatures?.forEach(({ id }) =>
+                      this.props.deleteRolePermissions(role_id, id)
+                    );
                   }
                 }}
               />
