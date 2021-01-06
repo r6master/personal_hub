@@ -100,16 +100,7 @@ module.exports = app => {
       //   );
       // }
 
-      const modules = await query.get_modules();
-      for (const module of modules.rows) {
-        const { is_default, id } = module;
-        if (is_default) {
-          await query.create_company_module(new_company.rows[0].id, id);
-        }
-      }
-      await query.create_default_role_and_permission_set(
-        new_company.rows[0].id
-      );
+      await query.init_company_setting(new_company.rows[0].id);
       await query.save_company_group(new_company.rows[0].id, 1, '');
       return res.status(201).send({ message: 'Company has been created' });
     } catch (err) {

@@ -1663,7 +1663,7 @@ const query = {
       [parent_id]
     ),
   create_default_role_and_permission_set: company_id =>
-    pool.query('SELECT * FROM create_default_roles($1)', [company_id]),
+    pool.query('SELECT * FROM init_company_setting($1)', [company_id]),
   modify_user_role: (user_id, role_id) =>
     pool.query('UPDATE user_role SET role_id = $2 WHERE user_id = $1', [
       user_id,
