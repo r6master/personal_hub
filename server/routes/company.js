@@ -62,7 +62,7 @@ module.exports = app => {
       const { blob, name, description, selected_role_company } = req.body;
       const company = await query.get_company_by_value(
         'name',
-        name.toLowerCase()
+        name.toLowerCase().trim()
       );
 
       if (company.rowCount > 0) {
