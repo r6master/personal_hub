@@ -20,6 +20,11 @@ export default ChildComponent => {
       if (!is_fetching && typeof data !== 'object') {
         this.props.history.push('/');
       }
+
+      if (!is_fetching && data.is_banned) {
+        localStorage.setItem('__ZINNOHUB_TOKEN__', '');
+        window.location.href = '/';
+      }
     }
 
     render() {
