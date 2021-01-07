@@ -8,10 +8,6 @@
   height: 100%;
 }
 
-.LayoutWithSidebar {
-  margin-left: 260px;
-}
-
 .Dimmer {
   position: fixed;
   z-index: 100;

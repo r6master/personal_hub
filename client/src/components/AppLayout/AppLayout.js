@@ -21,11 +21,7 @@ class AppLayout extends Component {
 
   render() {
     return (
-      <Layout
-        className={`${styles.Layout} ${
-          this.props.current_user.data ? styles.LayoutWithSidebar : ''
-        }`}
-      >
+      <Layout className={styles.Layout}>
         <div
           className={this.props.is_active ? styles.Dimmer : styles.DimmerHidden}
           onClick={this.handleDimmerClick}

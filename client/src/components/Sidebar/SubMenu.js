@@ -33,7 +33,14 @@ class SubMenu extends Component {
 
   render() {
     return (
-      <Sider className={styles.SubMenu} width={180}>
+      <Sider
+        breakpoint='xl'
+        className={styles.SubMenu}
+        collapsed={this.props.collapsed}
+        collapsedWidth={0}
+        trigger={null}
+        width={180}
+      >
         <Menu
           className={styles.SubMenuItem}
           selectedKeys={[this.state.selectedMenu]}

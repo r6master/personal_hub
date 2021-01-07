@@ -70,8 +70,14 @@ class App extends Component {
                   path='/'
                   render={() => {
                     if (this.props.current_user.data) {
-                      const url = this.props.level1Menus[0]?.url;
-                      return url && <Redirect to={url} />;
+                      const allMenus = [
+                        ...this.props.level1Menus,
+                        ...this.props.level2Menus,
+                        ...this.props.level3Menus,
+                      ].sort((a, b) => a.feature_id - b.feature_id);
+                      const firstAvailableUrl = allMenus.find(({ url }) => url)
+                        .url;
+                      return <Redirect to={firstAvailableUrl} />;
                     } else {
                       return <LandingPage />;
                     }
@@ -258,6 +264,8 @@ function mapStateToProps({ current_user, selected_module }) {
   return {
     current_user,
     level1Menus: current_user.data.menu?.level_1_menus,
+    level2Menus: current_user.data.menu?.level_2_menus,
+    level3Menus: current_user.data.menu?.level_3_menus,
     selected_module,
   };
 }

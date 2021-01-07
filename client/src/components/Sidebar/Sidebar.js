@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link, withRouter } from 'react-router-dom';
-import { Avatar, Drawer, Tooltip } from 'antd';
+import { Avatar, Drawer, Icon, Tooltip } from 'antd';
 import { selectModule } from '../../actions';
 import NotificationIcon from './NotificationIcon';
 import NotificationList from './NotificationList';
@@ -13,11 +13,13 @@ class Sidebar extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      collapsed: false,
       isDrawerVisible: false,
       selectedMenu: null,
       selectedMenuId: null,
     };
     this.handleMenuSelect = this.handleMenuSelect.bind(this);
+    this.handleSidebarToggle = this.handleSidebarToggle.bind(this);
     this.toggleDrawer = this.toggleDrawer.bind(this);
   }
 
@@ -84,6 +86,10 @@ class Sidebar extends Component {
     this.setState({ selectedMenu: module, selectedMenuId: id });
   }
 
+  handleSidebarToggle() {
+    this.setState(prevState => ({ collapsed: !prevState.collapsed }));
+  }
+
   toggleDrawer() {
     this.setState(prevState => ({
       isDrawerVisible: !prevState.isDrawerVisible,
@@ -106,7 +112,13 @@ class Sidebar extends Component {
     const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
     return (
       <div className={styles.BasicMenu}>
-        <div className={styles.TopMenuContainer}>
+        <div>
+          <div
+            className={styles.ToggleContainer}
+            onClick={this.handleSidebarToggle}
+          >
+            <Icon type={this.state.collapsed ? 'caret-right' : 'caret-left'} />
+          </div>
           {topMenu.map(({ feature_id, feature_name, icon_name }) => {
             return (
               <SidebarItem
@@ -170,10 +182,10 @@ class Sidebar extends Component {
                         <Avatar
                           className={styles.UserAvatarWithSrc}
                           src={`/${this.props.current_user.data.profile_url}`}
-                          size={42}
+                          size={30}
                         />
                       ) : (
-                        <Avatar className={styles.UserAvatar} size={42}>
+                        <Avatar className={styles.UserAvatar} size={30}>
                           {this.props.current_user.data.first_name.charAt(0)}
                           {this.props.current_user.data.last_name.charAt(0)}
                         </Avatar>
@@ -205,7 +217,7 @@ class Sidebar extends Component {
     return (
       <div className={styles.SidebarContainer}>
         <div className={styles.Sidebar}>{this.renderMenu()}</div>
-        <SubMenu />
+        <SubMenu collapsed={this.state.collapsed} />
         <Drawer
           title='Notifications'
           width={360}
