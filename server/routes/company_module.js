@@ -30,9 +30,8 @@ module.exports = app => {
       await query.delete_role_permission(company_admin.id);
 
       for (const module of modules) {
-        const { id } = module;
-        await query.create_company_module(company_id, id);
-        const features = await query.get_features_by_module_id(id);
+        await query.create_company_module(company_id, module.id);
+        const features = await query.get_features_by_module_id(module.id);
         for (const feature of features.rows) {
           await query.create_role_permission(
             company_id,
@@ -42,7 +41,7 @@ module.exports = app => {
         }
       }
       return res.status(201).send({
-        message: `Company ${company_id}'s modules changed successfully`,
+        message: 'Company modules have been successfully created',
       });
     } catch (err) {
       return res.status(400).send(err);
