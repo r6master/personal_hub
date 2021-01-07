@@ -39,7 +39,7 @@ class SubMenu extends Component {
         collapsed={this.props.collapsed}
         collapsedWidth={0}
         trigger={null}
-        width={180}
+        width={170}
       >
         <Menu
           className={styles.SubMenuItem}
