@@ -1,4 +1,5 @@
 const passport = require('passport');
+const macaddress = require('macaddress');
 const bcrypt = require('bcryptjs');
 const query = require('../query');
 const fireauth = require('../utils/firebase');
@@ -48,9 +49,20 @@ module.exports = app => {
         .auth()
         .createCustomToken(id, additionalClaims)
         .then(function (token) {
-          console.log({ ...req.body, id });
           // Sign in using custom token
           fireauth.signInWithCustomToken(token).catch(err => console.log(err));
+          // Save device info to db
+          macaddress.one((err, mac) => {
+            if (err) console.log(err);
+            const ip =
+              req.header('x-forwarded-for') || req.connection.remoteAddress;
+            console.log({
+              user_id: id,
+              ip_address: ip,
+              mac_address: mac,
+              time_access: Date.now(),
+            });
+          });
           // Send token back to client
           return res.status(200).send({
             ...req.user.rows[0],
