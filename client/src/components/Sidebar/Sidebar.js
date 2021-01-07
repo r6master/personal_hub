@@ -97,29 +97,17 @@ class Sidebar extends Component {
           ({ feature_name }) => feature_name === feature
         )
       );
+    const getLevel2Menus = feature_id =>
+      this.props.level2Menus.filter(
+        ({ parent_feature_id }) => parent_feature_id === feature_id
+      );
     const topMenu = filterMainMenus(['ARC', 'Asset']);
     const middleMenu = filterMainMenus(['Guide', 'Job', 'Analytics']);
     const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
     return (
       <div className={styles.BasicMenu}>
         <div className={styles.TopMenuContainer}>
-          {topMenu.map(({ feature_id, feature_name, icon_name, url }) => (
-            <SidebarItem
-              featureId={feature_id}
-              featureName={feature_name}
-              handleClick={this.handleMenuSelect}
-              iconName={icon_name}
-              key={feature_id}
-              selectedMenu={this.state.selectedMenu}
-              url={url}
-            />
-          ))}
-        </div>
-        <div>
-          {middleMenu.map(({ feature_id, feature_name, icon_name }) => {
-            const level2Menus = this.props.level2Menus.filter(
-              ({ parent_feature_id }) => parent_feature_id === feature_id
-            );
+          {topMenu.map(({ feature_id, feature_name, icon_name }) => {
             return (
               <SidebarItem
                 featureId={feature_id}
@@ -128,19 +116,31 @@ class Sidebar extends Component {
                 iconName={icon_name}
                 key={feature_id}
                 selectedMenu={this.state.selectedMenu}
-                url={level2Menus[0]?.url}
+                url={getLevel2Menus(feature_id)[0]?.url}
+              />
+            );
+          })}
+        </div>
+        <div>
+          {middleMenu.map(({ feature_id, feature_name, icon_name }) => {
+            return (
+              <SidebarItem
+                featureId={feature_id}
+                featureName={feature_name}
+                handleClick={this.handleMenuSelect}
+                iconName={icon_name}
+                key={feature_id}
+                selectedMenu={this.state.selectedMenu}
+                url={getLevel2Menus(feature_id)[0]?.url}
               />
             );
           })}
         </div>
         <div className={styles.BottomMenuContainer}>
           {bottomMenu.map(({ feature_id, feature_name, icon_name }) => {
-            const level2Menus = this.props.level2Menus.filter(
-              ({ parent_feature_id }) => parent_feature_id === feature_id
-            );
             const level3Menus = this.props.level3Menus.filter(
               ({ parent_feature_id }) =>
-                parent_feature_id === level2Menus[0]?.feature_id
+                parent_feature_id === getLevel2Menus(feature_id)[0]?.feature_id
             );
 
             if (feature_name === 'Notification') {
@@ -159,7 +159,7 @@ class Sidebar extends Component {
               return (
                 <Tooltip key={feature_id} title='Personal' placement='right'>
                   <Link
-                    to={level2Menus[0]?.url}
+                    to={getLevel2Menus(feature_id)[0]?.url}
                     className={styles.SVGIconContainer}
                     onClick={() =>
                       this.handleMenuSelect('Personal', feature_id)
