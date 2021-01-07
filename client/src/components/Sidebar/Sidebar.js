@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link, withRouter } from 'react-router-dom';
-import { Avatar, Drawer, Icon, Tooltip } from 'antd';
+import { Avatar, Drawer, Icon } from 'antd';
 import { selectModule } from '../../actions';
 import NotificationIcon from './NotificationIcon';
 import NotificationList from './NotificationList';
@@ -169,30 +169,27 @@ class Sidebar extends Component {
 
             if (feature_name === 'My') {
               return (
-                <Tooltip key={feature_id} title='Personal' placement='right'>
-                  <Link
-                    to={getLevel2Menus(feature_id)[0]?.url}
-                    className={styles.SVGIconContainer}
-                    onClick={() =>
-                      this.handleMenuSelect('Personal', feature_id)
-                    }
-                  >
-                    <div>
-                      {this.props.current_user.data.profile_url ? (
-                        <Avatar
-                          className={styles.UserAvatarWithSrc}
-                          src={`/${this.props.current_user.data.profile_url}`}
-                          size={30}
-                        />
-                      ) : (
-                        <Avatar className={styles.UserAvatar} size={30}>
-                          {this.props.current_user.data.first_name.charAt(0)}
-                          {this.props.current_user.data.last_name.charAt(0)}
-                        </Avatar>
-                      )}
-                    </div>
-                  </Link>
-                </Tooltip>
+                <Link
+                  key={feature_id}
+                  to={getLevel2Menus(feature_id)[0]?.url}
+                  className={styles.SVGIconContainer}
+                  onClick={() => this.handleMenuSelect('Personal', feature_id)}
+                >
+                  <div>
+                    {this.props.current_user.data.profile_url ? (
+                      <Avatar
+                        className={styles.UserAvatarWithSrc}
+                        src={`/${this.props.current_user.data.profile_url}`}
+                        size={30}
+                      />
+                    ) : (
+                      <Avatar className={styles.UserAvatar} size={30}>
+                        {this.props.current_user.data.first_name.charAt(0)}
+                        {this.props.current_user.data.last_name.charAt(0)}
+                      </Avatar>
+                    )}
+                  </div>
+                </Link>
               );
             }
 

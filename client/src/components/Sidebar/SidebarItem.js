@@ -13,7 +13,7 @@ const SidebarItem = ({
   url,
 }) => {
   return (
-    <Tooltip key={featureId} title={featureName} placement='right'>
+    <Tooltip title={featureName} placement='right' align={{ offset: [12, 0] }}>
       <Link
         to={url}
         className={styles.SVGIconContainer}
