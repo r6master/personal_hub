@@ -41,10 +41,13 @@ class LoginForm extends Component {
         const formData = {
           email: email.toLowerCase().trim(),
           password: password.trim(),
+          module_id: '64602e22-d285-4b24-a7c7-3d1a7457d41c',
+          ip_address: '',
+          mac_address: '',
         };
 
         try {
-          const request = await axios.post('/api/login', formData);
+          const request = await axios.put('/api/login', formData);
           const { data } = request;
           if (data.message === 'Email is not verified') {
             this.setState({

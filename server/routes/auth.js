@@ -12,7 +12,7 @@ module.exports = app => {
     databaseURL: 'https://intellian-20f4f.firebaseio.com',
   });
 
-  app.post(
+  app.put(
     '/api/login',
     passport.authenticate('local', {
       session: false,
@@ -48,6 +48,7 @@ module.exports = app => {
         .auth()
         .createCustomToken(id, additionalClaims)
         .then(function (token) {
+          console.log({ ...req.body, id });
           // Sign in using custom token
           fireauth.signInWithCustomToken(token).catch(err => console.log(err));
           // Send token back to client
