@@ -1,13 +1,13 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Link, withRouter } from 'react-router-dom';
-import { ReactSVG } from 'react-svg';
-import { Avatar, Drawer } from 'antd';
+import { Avatar, Drawer, Tooltip } from 'antd';
 import { selectModule } from '../../actions';
 import NotificationIcon from './NotificationIcon';
 import NotificationList from './NotificationList';
 import SubMenu from './SubMenu';
 import styles from './Sidebar.module.css';
+import SidebarItem from './SidebarItem';
 
 class Sidebar extends Component {
   constructor(props) {
@@ -104,100 +104,45 @@ class Sidebar extends Component {
       <div className={styles.BasicMenu}>
         <div className={styles.TopMenuContainer}>
           {topMenu.map(({ feature_id, feature_name, icon_name, url }) => (
-            <Link
+            <SidebarItem
+              featureId={feature_id}
+              featureName={feature_name}
+              handleClick={this.handleMenuSelect}
+              iconName={icon_name}
               key={feature_id}
-              title={feature_name}
-              to={url}
-              className={styles.SVGIconContainer}
-              onClick={() => this.handleMenuSelect(feature_name, feature_id)}
-            >
-              <ReactSVG
-                className={`${styles.SVGIcon} ${
-                  this.state.selectedMenu === feature_name
-                    ? styles.ActiveSVGIcon
-                    : ''
-                }`}
-                src={`/icon/${icon_name}`}
-              />
-            </Link>
+              selectedMenu={this.state.selectedMenu}
+              url={url}
+            />
           ))}
         </div>
         <div>
-          {middleMenu.map(({ feature_id, feature_name, icon_name, url }) => {
-            if (feature_name === 'Job') {
-              const level2Menus = this.props.level2Menus.filter(
-                ({ parent_feature_id }) => parent_feature_id === feature_id
-              );
-              return (
-                <Link
-                  key={feature_id}
-                  title={feature_name}
-                  to={level2Menus[0]?.url}
-                  className={styles.SVGIconContainer}
-                  onClick={() =>
-                    this.handleMenuSelect(feature_name, feature_id)
-                  }
-                >
-                  <ReactSVG
-                    className={`${styles.SVGIcon} ${
-                      this.state.selectedMenu === feature_name
-                        ? styles.ActiveSVGIcon
-                        : ''
-                    }`}
-                    src={`/icon/${icon_name}`}
-                  />
-                </Link>
-              );
-            }
-
-            if (feature_name === 'Analytics') {
-              const level2Menus = this.props.level2Menus.filter(
-                ({ parent_feature_id }) => parent_feature_id === feature_id
-              );
-              return (
-                <Link
-                  key={feature_id}
-                  title={feature_name}
-                  to={level2Menus[0]?.url}
-                  className={styles.SVGIconContainer}
-                  onClick={() =>
-                    this.handleMenuSelect(feature_name, feature_id)
-                  }
-                >
-                  <ReactSVG
-                    className={`${styles.SVGIcon} ${
-                      this.state.selectedMenu === feature_name
-                        ? styles.ActiveSVGIcon
-                        : ''
-                    }`}
-                    src={`/icon/${icon_name}`}
-                  />
-                </Link>
-              );
-            }
-
+          {middleMenu.map(({ feature_id, feature_name, icon_name }) => {
+            const level2Menus = this.props.level2Menus.filter(
+              ({ parent_feature_id }) => parent_feature_id === feature_id
+            );
             return (
-              <Link
+              <SidebarItem
+                featureId={feature_id}
+                featureName={feature_name}
+                handleClick={this.handleMenuSelect}
+                iconName={icon_name}
                 key={feature_id}
-                title={feature_name}
-                to={url}
-                className={styles.SVGIconContainer}
-                onClick={() => this.handleMenuSelect(feature_name, feature_id)}
-              >
-                <ReactSVG
-                  className={`${styles.SVGIcon} ${
-                    this.state.selectedMenu === feature_name
-                      ? styles.ActiveSVGIcon
-                      : ''
-                  }`}
-                  src={`/icon/${icon_name}`}
-                />
-              </Link>
+                selectedMenu={this.state.selectedMenu}
+                url={level2Menus[0]?.url}
+              />
             );
           })}
         </div>
         <div className={styles.BottomMenuContainer}>
-          {bottomMenu.map(({ feature_id, feature_name, icon_name, url }) => {
+          {bottomMenu.map(({ feature_id, feature_name, icon_name }) => {
+            const level2Menus = this.props.level2Menus.filter(
+              ({ parent_feature_id }) => parent_feature_id === feature_id
+            );
+            const level3Menus = this.props.level3Menus.filter(
+              ({ parent_feature_id }) =>
+                parent_feature_id === level2Menus[0]?.feature_id
+            );
+
             if (feature_name === 'Notification') {
               return (
                 <div
@@ -212,55 +157,43 @@ class Sidebar extends Component {
 
             if (feature_name === 'My') {
               return (
-                <Link
-                  key={feature_id}
-                  to={url}
-                  className={styles.SVGIconContainer}
-                  onClick={() => this.handleMenuSelect('Personal', feature_id)}
-                >
-                  <div>
-                    {this.props.current_user.data.profile_url ? (
-                      <Avatar
-                        className={styles.UserAvatarWithSrc}
-                        src={`/${this.props.current_user.data.profile_url}`}
-                        size={42}
-                      />
-                    ) : (
-                      <Avatar className={styles.UserAvatar} size={42}>
-                        {this.props.current_user.data.first_name.charAt(0)}
-                        {this.props.current_user.data.last_name.charAt(0)}
-                      </Avatar>
-                    )}
-                  </div>
-                </Link>
+                <Tooltip key={feature_id} title='Personal' placement='right'>
+                  <Link
+                    to={level2Menus[0]?.url}
+                    className={styles.SVGIconContainer}
+                    onClick={() =>
+                      this.handleMenuSelect('Personal', feature_id)
+                    }
+                  >
+                    <div>
+                      {this.props.current_user.data.profile_url ? (
+                        <Avatar
+                          className={styles.UserAvatarWithSrc}
+                          src={`/${this.props.current_user.data.profile_url}`}
+                          size={42}
+                        />
+                      ) : (
+                        <Avatar className={styles.UserAvatar} size={42}>
+                          {this.props.current_user.data.first_name.charAt(0)}
+                          {this.props.current_user.data.last_name.charAt(0)}
+                        </Avatar>
+                      )}
+                    </div>
+                  </Link>
+                </Tooltip>
               );
             }
 
-            const level2Menus = this.props.level2Menus.filter(
-              ({ parent_feature_id }) => parent_feature_id === feature_id
-            );
-            const level3Menus = this.props.level3Menus.filter(
-              ({ parent_feature_id }) =>
-                parent_feature_id === level2Menus[0]?.feature_id
-            );
-
             return (
-              <Link
+              <SidebarItem
+                featureId={feature_id}
+                featureName={feature_name}
+                handleClick={this.handleMenuSelect}
+                iconName={icon_name}
                 key={feature_id}
-                title={feature_name}
-                to={level3Menus[0]?.url}
-                className={styles.SVGIconContainer}
-                onClick={() => this.handleMenuSelect(feature_name, feature_id)}
-              >
-                <ReactSVG
-                  className={`${styles.SVGIcon} ${
-                    this.state.selectedMenu === feature_name
-                      ? styles.ActiveSVGIcon
-                      : ''
-                  }`}
-                  src={`/icon/${icon_name}`}
-                />
-              </Link>
+                selectedMenu={this.state.selectedMenu}
+                url={level3Menus[0]?.url}
+              />
             );
           })}
         </div>
