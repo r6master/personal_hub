@@ -182,8 +182,8 @@ class CompanyPermission extends Component {
           headerStyle: { whiteSpace: 'nowrap' },
           cellStyle: { whiteSpace: 'nowrap' },
           sorting: false,
-          render: ({ id }) => {
-            return <Checkbox checked disabled value={id} />;
+          render: () => {
+            return <Checkbox checked disabled />;
           },
         })),
       ...this.props.role_permissions.data
