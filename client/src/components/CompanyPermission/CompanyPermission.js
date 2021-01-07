@@ -175,8 +175,20 @@ class CompanyPermission extends Component {
           );
         },
       },
-      ...this.props.role_permissions.data.map(
-        ({ role_id, role_name, permissions }) => ({
+      ...this.props.role_permissions.data
+        .filter(({ role_name }) => role_name === 'Company Admin')
+        .map(() => ({
+          title: 'Company Admin',
+          headerStyle: { whiteSpace: 'nowrap' },
+          cellStyle: { whiteSpace: 'nowrap' },
+          sorting: false,
+          render: ({ id }) => {
+            return <Checkbox checked disabled value={id} />;
+          },
+        })),
+      ...this.props.role_permissions.data
+        .filter(({ role_name }) => role_name !== 'Company Admin')
+        .map(({ role_id, role_name, permissions }) => ({
           title: role_name,
           headerStyle: { whiteSpace: 'nowrap' },
           cellStyle: { whiteSpace: 'nowrap' },
@@ -184,14 +196,11 @@ class CompanyPermission extends Component {
           render: ({ id, name, parent_id, tableData: { childRows } }) => {
             return (
               <Checkbox
-                checked={
-                  role_name === 'Company Admin' ||
-                  permissions.find(permission => permission.id === id)
-                }
+                checked={permissions.find(permission => permission.id === id)}
                 disabled={
                   this.props.buttons.find(
                     ({ feature_id }) => feature_id === 6232
-                  ) && role_name !== 'Company Admin'
+                  )
                     ? false
                     : true
                 }
@@ -238,8 +247,7 @@ class CompanyPermission extends Component {
               />
             );
           },
-        })
-      ),
+        })),
     ];
   }
 
