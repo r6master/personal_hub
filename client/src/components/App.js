@@ -75,9 +75,12 @@ class App extends Component {
                         ...this.props.level2Menus,
                         ...this.props.level3Menus,
                       ].sort((a, b) => a.feature_id - b.feature_id);
-                      const firstAvailableUrl = allMenus.find(({ url }) => url)
-                        .url;
-                      return <Redirect to={firstAvailableUrl} />;
+                      const firstAvailableUrl = allMenus.find(({ url }) => url);
+                      return (
+                        <Redirect
+                          to={firstAvailableUrl ? firstAvailableUrl.url : '/'}
+                        />
+                      );
                     } else {
                       return <LandingPage />;
                     }
