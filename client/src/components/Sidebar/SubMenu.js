@@ -56,6 +56,7 @@ class SubMenu extends Component {
                   {submenus.map(({ feature_id, feature_name, url }) =>
                     url ? (
                       <Menu.Item
+                        className={styles.Level3Menu}
                         key={url}
                         onClick={() => this.handleMenuClick(url)}
                       >
@@ -63,6 +64,7 @@ class SubMenu extends Component {
                       </Menu.Item>
                     ) : (
                       <Menu.Item
+                        className={styles.Level3Menu}
                         key={feature_id}
                         onClick={() => this.handleMenuClick(url)}
                       >
@@ -77,6 +79,7 @@ class SubMenu extends Component {
             if (feature_name === 'Logout') {
               return (
                 <Menu.Item
+                  className={styles.Level2Menu}
                   key={feature_id}
                   onClick={async () => {
                     await axios.get('/api/logout');
@@ -91,13 +94,18 @@ class SubMenu extends Component {
 
             if (url) {
               return (
-                <Menu.Item key={url} onClick={() => this.handleMenuClick(url)}>
+                <Menu.Item
+                  className={styles.Level2Menu}
+                  key={url}
+                  onClick={() => this.handleMenuClick(url)}
+                >
                   <Link to={url}>{feature_name}</Link>
                 </Menu.Item>
               );
             } else {
               return (
                 <Menu.Item
+                  className={styles.Level2Menu}
                   key={feature_id}
                   onClick={() => this.handleMenuClick(url)}
                 >

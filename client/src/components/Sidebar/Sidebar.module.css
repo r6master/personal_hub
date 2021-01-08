@@ -132,3 +132,11 @@
 .ToggleContainer > i {
   font-size: 1.5em;
 }
+
+.Level2Menu {
+  font-weight: 600 !important;
+}
+
+.Level3Menu {
+  font-weight: 300 !important;
+}

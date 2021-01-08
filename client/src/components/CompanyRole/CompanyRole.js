@@ -317,11 +317,13 @@ class CompanyRole extends Component {
       },
       {
         title: 'DEFAULT ROLE',
-        render: ({ id, is_default }) => (
+        render: ({ id, is_default, name }) => (
           <Checkbox
             checked={is_default}
             disabled={
-              this.props.buttons.find(({ feature_id }) => feature_id === 6223)
+              this.props.buttons.find(
+                ({ feature_id }) => feature_id === 6223
+              ) && name !== 'Company Admin'
                 ? false
                 : true
             }

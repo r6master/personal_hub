@@ -129,3 +129,8 @@
 .ant-btn[disabled] {
   background-color: rgba(217, 217, 217, 0.8) !important;
 }
+
+.ant-menu-item-group-title {
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.65);
+}

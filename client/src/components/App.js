@@ -1,7 +1,8 @@
 import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
+import axios from 'axios';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
-import { Layout } from 'antd';
+import { Button, Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
@@ -46,7 +47,16 @@ const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./UserList'));
 
-const style = { height: '100vh' };
+const styles = {
+  layout: { height: '100vh' },
+  result: {
+    height: '80vh',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'column',
+  },
+};
 
 class App extends Component {
   async componentDidMount() {
@@ -59,7 +69,7 @@ class App extends Component {
   render() {
     return (
       <BrowserRouter>
-        <Layout style={style}>
+        <Layout style={styles.layout}>
           {this.props.current_user.data &&
             this.props.current_user.data.is_email_auth && <Sidebar />}
           <AppLayout>
@@ -75,6 +85,26 @@ class App extends Component {
                         ...this.props.level2Menus,
                         ...this.props.level3Menus,
                       ].sort((a, b) => a.feature_id - b.feature_id);
+                      if (allMenus.length === 0) {
+                        return (
+                          <div style={styles.result}>
+                            <Result
+                              status='warning'
+                              title='Access Denied'
+                              subTitle='You do not have any permissions to access the menu. Please contact the system administrator'
+                            />
+                            <Button
+                              onClick={async () => {
+                                await axios.get('/api/logout');
+                                localStorage.setItem('__ZINNOHUB_TOKEN__', '');
+                                window.location.href = '/';
+                              }}
+                            >
+                              Logout
+                            </Button>
+                          </div>
+                        );
+                      }
                       const firstAvailableUrl = allMenus.find(({ url }) => url);
                       return (
                         <Redirect
