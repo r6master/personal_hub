@@ -44,10 +44,6 @@
   flex-wrap: wrap;
 }
 
-.ant-layout-sider {
-  transition: none;
-}
-
 .ant-menu-inline-collapsed {
   width: 100%;
 }
