@@ -44,7 +44,8 @@ class CompanyPermission extends Component {
       selectedCompanyId: null,
     };
     this.handlePermissionSave = this.handlePermissionSave.bind(this);
-    this.handleSelect = this.handleSelect.bind(this);
+    this.handleCompanySelect = this.handleCompanySelect.bind(this);
+    this.handlePermissionSelect = this.handlePermissionSelect.bind(this);
   }
 
   async componentDidMount() {
@@ -67,10 +68,77 @@ class CompanyPermission extends Component {
     this.props.resetRolePermissions();
   }
 
-  handleSelect(id) {
+  handleCompanySelect(id) {
     this.setState({ isChanged: false, selectedCompanyId: id });
     this.props.fetchPermissions(id);
     this.props.fetchRolePermissions(id);
+  }
+
+  handlePermissionSelect({ e, role_id, name, parent_id, childRows }) {
+    this.setState({ isChanged: true });
+    const level2Features = childRows?.map(
+      ({ id, parent_id, name, tableData: { childRows } }) => ({
+        id,
+        parent_id,
+        name,
+        childRows,
+      })
+    );
+    const level3Features = level2Features?.flatMap(
+      ({ childRows }) => childRows || []
+    );
+    const level3Parent = this.props.permissions.data.filter(
+      ({ id }) => id === parent_id
+    );
+    const level2Parent = this.props.permissions.data.filter(
+      ({ id }) => id === level3Parent[0]?.parent_id
+    );
+    const level1Parent = this.props.permissions.data.filter(
+      ({ id }) => id === level2Parent[0]?.parent_id
+    );
+    const allChildFeatures =
+      (level2Features && [
+        ...level2Features,
+        ...level3Features,
+        ...level3Features?.flatMap(
+          ({ tableData: { childRows } }) => childRows || []
+        ),
+      ]) ||
+      [];
+    const allParentFeatures = [
+      ...level1Parent,
+      ...level2Parent,
+      ...level3Parent,
+    ];
+    if (e.target.checked) {
+      this.props.addRolePermissions({
+        role_id,
+        parent_id,
+        permission_id: e.target.value,
+        permission_name: name,
+      });
+      for (const parent of allParentFeatures) {
+        this.props.addRolePermissions({
+          role_id,
+          parent_id: parent.parent_id,
+          permission_id: parent.id,
+          permission_name: parent.name,
+        });
+      }
+      for (const child of allChildFeatures) {
+        this.props.addRolePermissions({
+          role_id,
+          parent_id: child.parent_id,
+          permission_id: child.id,
+          permission_name: child.name,
+        });
+      }
+    } else {
+      this.props.deleteRolePermissions(role_id, e.target.value);
+      for (const child of allChildFeatures) {
+        this.props.deleteRolePermissions(role_id, child.id);
+      }
+    }
   }
 
   async handlePermissionSave() {
@@ -205,45 +273,15 @@ class CompanyPermission extends Component {
                     : true
                 }
                 value={id}
-                onChange={e => {
-                  this.setState({ isChanged: true });
-                  const childFeatures = childRows?.map(
-                    ({ id, parent_id, name, tableData: { childRows } }) => ({
-                      id,
-                      parent_id,
-                      name,
-                      childRows,
-                    })
-                  );
-                  const allChildFeatures = childFeatures && [
-                    ...childFeatures,
-                    ...childFeatures.flatMap(
-                      ({ childRows }) => childRows || []
-                    ),
-                  ];
-                  if (e.target.checked) {
-                    this.props.addRolePermissions({
-                      role_id,
-                      parent_id,
-                      permission_id: e.target.value,
-                      permission_name: name,
-                    });
-                    return allChildFeatures?.forEach(
-                      ({ id, parent_id, name }) =>
-                        this.props.addRolePermissions({
-                          role_id,
-                          parent_id,
-                          permission_id: id,
-                          permission_name: name,
-                        })
-                    );
-                  } else {
-                    this.props.deleteRolePermissions(role_id, e.target.value);
-                    return allChildFeatures?.forEach(({ id }) =>
-                      this.props.deleteRolePermissions(role_id, id)
-                    );
-                  }
-                }}
+                onChange={e =>
+                  this.handlePermissionSelect({
+                    e,
+                    role_id,
+                    name,
+                    parent_id,
+                    childRows,
+                  })
+                }
               />
             );
           },
@@ -261,7 +299,7 @@ class CompanyPermission extends Component {
           <React.Fragment>
             <CompanyFilterDropdown
               companyList={this.props.companies.data}
-              onSelect={this.handleSelect}
+              onSelect={this.handleCompanySelect}
             />
             <MaterialTable
               columns={
