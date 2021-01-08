@@ -363,10 +363,11 @@ const query = {
       'INSERT INTO company_module2 (company_id, module_id) VALUES ($1, $2)',
       [company_id, module_id]
     ),
-  delete_company_module: company_id =>
-    pool.query('DELETE FROM company_module2 WHERE company_id = $1', [
-      company_id,
-    ]),
+  delete_company_module: (company_id, module_id) =>
+    pool.query(
+      'DELETE FROM company_module2 WHERE company_id = $1 AND module_id = $2',
+      [company_id, module_id]
+    ),
   create_company: (name, description, logo_url) =>
     pool.query(
       'INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3) RETURNING *',
