@@ -32,126 +32,6 @@ module.exports = app => {
     }
   });
 
-  // Update user's company id & add to user_group_role table
-  app.put('/api/user/add', AUTHENTICATE, async (req, res) => {
-    const {
-      company_id,
-      user_id,
-      role_id,
-      group_l1,
-      group_l2,
-      group_l3,
-      group_l4,
-    } = req.body;
-
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
-    }
-
-    if (!req.body.id) {
-      return res.status(400).send('Cannot add user. User Id is not provided');
-    }
-
-    try {
-      await query.update_user_company_id(company_id, user_id);
-      await query.create_user_group(
-        company_id,
-        user_id,
-        role_id,
-        group_l1,
-        group_l2,
-        group_l3,
-        group_l4
-      );
-      return res
-        .status(201)
-        .send(`Added user ${user_id} to company ${company_id}`);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  // Update user_group_role table
-  app.put('/api/user/modify', AUTHENTICATE, async (req, res) => {
-    const {
-      user_id,
-      role_id,
-      group_l1,
-      group_l2,
-      group_l3,
-      group_l4,
-    } = req.body;
-
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
-    }
-
-    if (!req.body.id) {
-      return res
-        .status(400)
-        .send('Cannot update this user. User Id is not provided');
-    }
-
-    try {
-      await query.update_user_group_role(
-        user_id,
-        role_id,
-        group_l1,
-        group_l2,
-        group_l3,
-        group_l4
-      );
-      return res.status(201).send(`Modified user ${user_id}'s information`);
-    } catch (err) {
-      console.error(err);
-      return res.status(400).send(err);
-    }
-  });
-
-  //Create user's role
-  app.post('/api/user/role', AUTHENTICATE, async (req, res) => {
-    const { user_id, company_id, role_id } = req.body;
-
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
-    }
-
-    if (!req.body.id) {
-      return res
-        .status(400)
-        .send('Cannot update this user. User Id is not provided');
-    }
-
-    try {
-      await query.create_user_role(user_id, company_id, role_id);
-      return res.status(201).send(`Updated user ${user_id}' role`);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
-  //Update user's role
-  app.put('/api/user/role', AUTHENTICATE, async (req, res) => {
-    const { user_id, role_id } = req.body;
-
-    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
-    }
-
-    if (!req.body.id) {
-      return res
-        .status(400)
-        .send('Cannot update this user. User Id is not provided');
-    }
-
-    try {
-      await query.update_user_role(user_id, role_id);
-      return res.status(201).send(`Updated user ${user_id}' role`);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
   //Remove user from company
   app.delete('/api/user', AUTHENTICATE, async (req, res) => {
     if (!req.body.id) {
@@ -190,7 +70,7 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/ban_user', AUTHENTICATE, async (req, res) => {
+  app.put('/api/suspend_user', AUTHENTICATE, async (req, res) => {
     try {
       await query.ban_user(req.body.id);
       return res
@@ -201,7 +81,7 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/unban_user', AUTHENTICATE, async (req, res) => {
+  app.put('/api/unsuspend_user', AUTHENTICATE, async (req, res) => {
     try {
       await query.unban_user(req.body.id);
       return res.status(201).send({

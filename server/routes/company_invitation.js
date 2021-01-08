@@ -1,4 +1,4 @@
-const jwt = require('jsonwebtoken');
+// const jwt = require('jsonwebtoken');
 // const sendmail = require('sendmail')();
 const transporter = require('../utils/email_transporter');
 const query = require('../query');

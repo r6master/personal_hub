@@ -270,8 +270,8 @@ class UserList extends Component {
 
   async handleBanUserModalOk() {
     const url = this.state.selectedUserData.is_banned
-      ? '/api/unban_user'
-      : '/api/ban_user';
+      ? '/api/unsuspend_user'
+      : '/api/suspend_user';
     const errorMsg = this.state.selectedUserData.is_banned
       ? 'There was an error while trying to unsuspend this user'
       : 'There was an error while trying to suspend this user';

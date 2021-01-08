@@ -3,40 +3,22 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Layout } from 'antd';
-import { openMenu, toggleDimmer } from '../../actions';
 import styles from './AppLayout.module.css';
 
 const { Content } = Layout;
 
 class AppLayout extends Component {
-  constructor(props) {
-    super(props);
-    this.handleDimmerClick = this.handleDimmerClick.bind(this);
-  }
-
-  handleDimmerClick() {
-    this.props.toggleDimmer(false);
-    this.props.openMenu('');
-  }
-
   render() {
     return (
       <Layout className={styles.Layout}>
-        <div
-          className={this.props.is_active ? styles.Dimmer : styles.DimmerHidden}
-          onClick={this.handleDimmerClick}
-        />
         <Content className={styles.Content}>{this.props.children}</Content>
       </Layout>
     );
   }
 }
 
-function mapStateToProps({ current_user, dimmer: { is_active } }) {
-  return {
-    is_active,
-    current_user,
-  };
+function mapStateToProps({ current_user }) {
+  return { current_user };
 }
 
-export default connect(mapStateToProps, { openMenu, toggleDimmer })(AppLayout);
+export default connect(mapStateToProps)(AppLayout);

@@ -42,21 +42,11 @@ const query = {
     pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
   remove_user_from_company: id =>
     pool.query('UPDATE users SET company_id = NULL WHERE id = $1', [id]),
-  update_user_company_id: (company_id, id) =>
-    pool.query('UPDATE users SET company_id = $1 WHERE id = $2', [
-      company_id,
-      id,
-    ]),
   create_user_group: (user_id, group_id) =>
     pool.query(
       'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
       [user_id, group_id]
     ),
-  update_user_role: (user_id, role_id) =>
-    pool.query('UPDATE user_role SET role_id = $2 WHERE user_id = $1', [
-      user_id,
-      role_id,
-    ]),
   remove_user_from_user_group: id =>
     pool.query('DELETE FROM user_group WHERE id = $1', [id]),
   get_company_by_value: (key, value) =>
@@ -71,58 +61,6 @@ const query = {
   `),
   get_company_info: company_id =>
     pool.query('SELECT * FROM get_company_info($1)', [company_id]),
-  get_custom_scenario_auth: id =>
-    pool.query(
-      'SELECT scenario_id, user_id, role, email, first_name, last_name, profile_pic FROM custom_scenario_auth AS CS LEFT OUTER JOIN users AS USR ON USR.id = CS.user_id WHERE scenario_id = $1',
-      [id]
-    ),
-  create_custom_scenario_auth: (scenario_id, user_id, role) =>
-    pool.query(
-      'INSERT INTO custom_scenario_auth (scenario_id, user_id, role) VALUES ($1, $2, $3)',
-      [scenario_id, user_id, role]
-    ),
-  delete_custom_scenario_auth: (scenario_id, user_id) =>
-    pool.query(
-      'DELETE FROM custom_scenario_auth WHERE scenario_id = $1 AND user_id = $2',
-      [scenario_id, user_id]
-    ),
-  modify_custom_scenario_auth_role: (scenario_id, user_id, role) =>
-    pool.query(
-      'UPDATE custom_scenario_auth SET role = $3 WHERE scenario_id = $1 AND user_id = $2',
-      [scenario_id, user_id, role]
-    ),
-  get_scenario_auth: id =>
-    pool.query('SELECT * FROM scenario_auth WHERE scenario_id = $1', [id]),
-  create_scenario_auth: (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) =>
-    pool.query(
-      'INSERT INTO scenario_auth (scenario_id, company_id, l1_id, l2_id, l3_id, l4_id) VALUES ($1, $2, $3, $4, $5, $6)',
-      [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]
-    ),
-  delete_scenario_auth: (scenario_id, company_id) =>
-    pool.query(
-      'DELETE FROM scenario_auth WHERE scenario_id = $1 AND company_id = $2',
-      [scenario_id, company_id]
-    ),
-  delete_scenario_auth_group: (
-    scenario_id,
-    company_id,
-    l1_id,
-    l2_id,
-    l3_id,
-    l4_id
-  ) =>
-    pool.query(
-      `
-    DELETE FROM scenario_auth
-    WHERE scenario_id = $1
-    AND company_id = $2
-    AND (l1_id = $3 OR l1_id IS NULL)
-    AND (l2_id = $4 OR l2_id IS NULL)
-    AND (l3_id = $5 OR l3_id IS NULL)
-    AND (l4_id = $6 OR l4_id IS NULL)
-  `,
-      [scenario_id, company_id, l1_id, l2_id, l3_id, l4_id]
-    ),
   get_all_resource_list: () =>
     pool.query(`
     SELECT 
@@ -231,54 +169,12 @@ const query = {
   `,
       [id]
     ),
-  save_scenario_data: (
-    id,
-    type_name,
-    scenario_type,
-    name,
-    description,
-    creator_id,
-    company_id,
-    time_created,
-    privacy_level
-  ) =>
-    pool.query(
-      `
-    INSERT INTO scenario (id, type, scenario_type, name, description, creator_id, company_id, time_created, privacy_level) 
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) 
-    ON CONFLICT (id) DO UPDATE SET id = $1, type = $2, scenario_type = $3, name = $4, description = $5, creator_id = $6, company_id = $7, time_created = $8, privacy_level = $9
-    `,
-      [
-        id,
-        type_name,
-        scenario_type,
-        name,
-        description,
-        creator_id,
-        company_id,
-        time_created,
-        privacy_level,
-      ]
-    ),
-  save_resource_data: (id, type_name, name, type_id, description) =>
-    pool.query(
-      'INSERT INTO resource (id, type_name, name, type_id, description) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO UPDATE SET id = $1, type_name = $2, name = $3, type_id = $4, description = $5',
-      [id, type_name, name, type_id, description]
-    ),
-  save_scenario_resource_data: (scenario_id, resource_id) =>
-    pool.query(
-      'INSERT INTO scenario_resource (scenario_id, resource_id) VALUES ($1, $2)',
-      [scenario_id, resource_id]
-    ),
   save_company_group: (company_id, level, name) =>
     pool.query(
       'INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)',
       [company_id, level, name]
     ),
-  delete_scenario: id => pool.query('DELETE FROM scenario WHERE id = $1', [id]),
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
-  delete_scenario_resource: (type, id) =>
-    pool.query(`DELETE FROM scenario_resource WHERE ${type} = $1`, [id]),
   modify_resource: ({ title, description, time_updated, privacy_level, id }) =>
     pool.query(
       'UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5',
@@ -321,29 +217,11 @@ const query = {
       'INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [name, description, parent_id, level, company_id]
     ),
-  get_company_group_level_detail: company_id =>
-    pool.query(
-      `
-    SELECT COM.id AS company_id, COM.name AS company_name, G1.name AS group_l1, G2.name AS group_l2, G3.name AS group_l3, G4.name AS group_l4, G1.id AS l1_id, G2.id AS l2_id, G3.id AS l3_id, G4.id AS l4_id
-      FROM company AS COM
-      LEFT OUTER JOIN group_l1 AS G1
-      ON COM.id = G1.company_id
-      LEFT OUTER JOIN group_l2 AS G2
-      ON G1.id = G2.l1_id
-      LEFT OUTER JOIN group_l3 AS G3
-      ON G2.id = G3.l2_id
-      LEFT OUTER JOIN group_l4 AS G4
-      ON G3.id = G4.l3_id
-      WHERE company_id = $1
-      ORDER BY COM.id, G1.id, G2.id, G3.id, G4.id
-    `,
-      [company_id]
-    ),
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
   delete_company: id => pool.query('DELETE FROM company WHERE id = $1', [id]),
   get_modules: () =>
     pool.query(
-      'SELECT id, name, description, is_default FROM module2 ORDER BY LOWER(name) ASC'
+      'SELECT id, name, description, is_default FROM module ORDER BY LOWER(name) ASC'
     ),
   get_company_module: company_id =>
     pool.query(
@@ -351,8 +229,8 @@ const query = {
     SELECT 
     CM.module_id AS id, 
     MD.name, MD.description, MD.is_default
-    FROM company_module2 AS CM
-    JOIN module2 AS MD
+    FROM company_module AS CM
+    JOIN module AS MD
       ON CM.module_id = MD.id
     WHERE CM.company_id = $1
   `,
@@ -360,12 +238,12 @@ const query = {
     ),
   create_company_module: (company_id, module_id) =>
     pool.query(
-      'INSERT INTO company_module2 (company_id, module_id) VALUES ($1, $2)',
+      'INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)',
       [company_id, module_id]
     ),
   delete_company_module: (company_id, module_id) =>
     pool.query(
-      'DELETE FROM company_module2 WHERE company_id = $1 AND module_id = $2',
+      'DELETE FROM company_module WHERE company_id = $1 AND module_id = $2',
       [company_id, module_id]
     ),
   create_company: (name, description, logo_url) =>
@@ -549,7 +427,7 @@ const query = {
         ON US.id = UG.user_id
       LEFT OUTER JOIN user_role AS UR
         ON UR.user_id = US.id  
-      JOIN role2 AS RL
+      JOIN role AS RL
         ON RL.id = UR.role_id
       JOIN groups AS GR
       	ON UG.group_id = GR.id  
@@ -1050,34 +928,33 @@ const query = {
     ),
   get_company_roles_by_company_id: company_id =>
     pool.query(
-      'SELECT id, name, description,is_default FROM role2 WHERE company_id = $1 ORDER BY name ASC',
+      'SELECT id, name, description,is_default FROM role WHERE company_id = $1 ORDER BY name ASC',
       [company_id]
     ),
   get_company_roles_for_managers: company_id =>
     pool.query(
-      'SELECT id, company_id, name, description FROM role2 WHERE company_id = $1 ORDER BY id',
+      'SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id',
       [company_id]
     ),
   create_company_role: ({ company_id, name, description, is_default }) =>
     pool.query(
-      'INSERT INTO role2 (company_id, name, description, is_default) VALUES ($1, $2, $3, $4) RETURNING *',
+      'INSERT INTO role (company_id, name, description, is_default) VALUES ($1, $2, $3, $4) RETURNING *',
       [company_id, name, description, is_default]
     ),
-  delete_company_role: id =>
-    pool.query('DELETE FROM role2 WHERE id = $1', [id]),
+  delete_company_role: id => pool.query('DELETE FROM role WHERE id = $1', [id]),
   modify_company_role: ({ id, name, description, is_default }) =>
     pool.query(
-      'UPDATE role2 SET name = $2, description = $3, is_default = $4 WHERE id = $1',
+      'UPDATE role SET name = $2, description = $3, is_default = $4 WHERE id = $1',
       [id, name, description, is_default]
     ),
   delete_company_role_by_company_id: company_id =>
-    pool.query('DELETE FROM role2 WHERE company_id = $1', [company_id]),
+    pool.query('DELETE FROM role WHERE company_id = $1', [company_id]),
   get_company_feature_based_on_module: company_id =>
     pool.query(
       `
     SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
-    FROM feature2 AS FT
-    JOIN company_module2 AS CM
+    FROM feature AS FT
+    JOIN company_module AS CM
       ON CM.module_id = FT.module_id
     WHERE CM.company_id = $1 AND FT.is_sa_only = FALSE
     ORDER BY id
@@ -1091,10 +968,10 @@ const query = {
       RL.id AS role_id, RL.company_id, RL.name AS role_name,
       PM.id AS permission_id,
       FT.parent_id AS parent_feature_id, FT.id AS feature_id, FT.name AS feature_name
-    FROM role2 AS RL
-    LEFT OUTER JOIN permission2 AS PM
+    FROM role AS RL
+    LEFT OUTER JOIN permission AS PM
       ON PM.role_id = RL.id
-    LEFT OUTER JOIN feature2 AS FT
+    LEFT OUTER JOIN feature AS FT
       ON PM.feature_id = FT.id  
     WHERE RL.company_id = $1
     ORDER BY LOWER(RL.name) ASC
@@ -1103,13 +980,13 @@ const query = {
     ),
   create_role_permission: (company_id, feature_id, role_id) =>
     pool.query(
-      'INSERT INTO permission2 (company_id, feature_id, role_id) VALUES ($1, $2, $3)',
+      'INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)',
       [company_id, feature_id, role_id]
     ),
   delete_role_permission: role_id =>
-    pool.query('DELETE FROM permission2 WHERE role_id = $1', [role_id]),
+    pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
   delete_role_permission_by_company_id: company_id =>
-    pool.query('DELETE FROM permission2 WHERE company_id = $1', [company_id]),
+    pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
   check_if_verified_email: email =>
     pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: email =>
@@ -1151,7 +1028,7 @@ const query = {
       ON US.id = UG.user_id
     LEFT OUTER JOIN user_role AS UR
       ON UR.user_id = US.id
-    LEFT OUTER JOIN role2 AS RL
+    LEFT OUTER JOIN role AS RL
       ON RL.id = UR.role_id
     WHERE UG.group_id = $1
   `,
@@ -1165,7 +1042,7 @@ const query = {
       RL.id AS role_id, RL.name AS role_name
       FROM users AS US
       LEFT JOIN user_role AS UR ON UR.user_id = US.id
-      LEFT JOIN role2 AS RL ON UR.role_id = RL.id
+      LEFT JOIN role AS RL ON UR.role_id = RL.id
       WHERE US.company_id = $1
       ORDER BY LOWER(US.first_name) ASC
       `,
@@ -1178,14 +1055,9 @@ const query = {
       RL.id AS role_id, RL.name AS role_name
       FROM users AS US
       LEFT JOIN user_role AS UR ON UR.user_id = US.id
-      LEFT JOIN role2 AS RL ON UR.role_id = RL.id
+      LEFT JOIN role AS RL ON UR.role_id = RL.id
       ORDER BY LOWER(US.first_name) ASC
     `),
-  get_permissions_by_user_id: user_id =>
-    pool.query(
-      'SELECT feature_id, FT.name FROM get_user_permission($1) LEFT JOIN feature AS FT ON feature_id = FT.id',
-      [user_id]
-    ),
   get_guide_group_by_guide_id: guide_id =>
     pool.query(
       `
@@ -1660,10 +1532,10 @@ const query = {
     pool.query('SELECT * FROM get_accessible_menu_list($1)', [user_id]),
   get_submenus_for_company: parent_id =>
     pool.query(
-      `SELECT * FROM feature2 AS FT WHERE FT.parent_id = $1 AND FT.type != 'BUTTON' ORDER BY FT.sequence`,
+      `SELECT * FROM feature AS FT WHERE FT.parent_id = $1 AND FT.type != 'BUTTON' ORDER BY FT.sequence`,
       [parent_id]
     ),
-  create_default_role_and_permission_set: company_id =>
+  init_company_setting: company_id =>
     pool.query('SELECT * FROM init_company_setting($1)', [company_id]),
   modify_user_role: (user_id, role_id) =>
     pool.query('UPDATE user_role SET role_id = $2 WHERE user_id = $1', [
@@ -1672,7 +1544,7 @@ const query = {
     ]),
   get_features_by_module_id: module_id =>
     pool.query(
-      'SELECT * FROM feature2 WHERE module_id = $1 AND is_sa_only = FALSE',
+      'SELECT * FROM feature WHERE module_id = $1 AND is_sa_only = FALSE',
       [module_id]
     ),
 };

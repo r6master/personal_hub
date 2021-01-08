@@ -153,18 +153,6 @@ export const selectModule = (name, id) => ({
   },
 });
 
-export const openMenu = menu => ({
-  type: types.OPEN_MENU,
-  payload: menu,
-});
-
-export const toggleDimmer = value => {
-  return {
-    type: types.TOGGLE_DIMMER,
-    payload: value,
-  };
-};
-
 export const fetchCompanyGroup = id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
   try {

@@ -55,15 +55,6 @@
   background: #f4f5f7 !important;
 }
 
-.OpenedMenu {
-  animation: slide-out 0.3s ease-in-out;
-  background: #f4f5f7 !important;
-}
-
-.OpenedMenuTitle {
-  padding-top: 1em;
-}
-
 .UserAvatarWithSrc,
 .UserAvatar {
   font-size: 1em !important;
