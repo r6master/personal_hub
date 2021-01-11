@@ -1,0 +1,26 @@
+.FileUploadInput[type='file'] {
+  display: none;
+}
+
+.CustomFileUpload {
+  cursor: pointer;
+}
+
+.FileName {
+  font-weight: bold;
+  text-align: left;
+}
+
+.UploadButton {
+  margin-top: 0.5em;
+  width: 4em !important;
+  height: 4em !important;
+}
+
+.UploadIcon {
+  width: 4em !important;
+  height: 4em !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}

@@ -1,44 +1,23 @@
-.Input {
-  width: 20em;
+.UserInfoContainer {
+  display: flex;
 }
 
 .UserAvatar {
-  margin-bottom: 0.1em !important;
-  border: 0.015em solid #d9d9d9;
-  padding: 0.1em;
+  margin-right: 0.2em !important;
 }
 
-.UploadButtonContainer {
-  width: 14em;
+.LogoutBtn {
+  margin-bottom: 2em;
+}
+
+.InfoContainer {
+  position: relative;
+}
+
+.ReloadContainer {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  top: 82%;
 }
 
-.Container {
-  background-color: #ffffff;
-  height: 100%;
-  border-radius: 0.5em;
-  padding: 0.5em 0.8em;
-  overflow-y: scroll;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-}
-
-.Dimmer {
-  background-color: rgba(0, 0, 0, 0.65);
-  width: 200px;
-  height: 200px;
-  position: absolute;
-  border-radius: 50%;
-  top: 20px;
-}
-
-.Hidden {
-  display: none;
-}
-
-.Button {
-  margin-left: 0.5rem;
+.ReloadButton {
+  margin-left: 1em;
 }

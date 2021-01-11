@@ -1,243 +1,166 @@
 import React, { Component } from 'react';
+import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Link, withRouter } from 'react-router-dom';
-import { Avatar, Drawer, Icon } from 'antd';
-import { selectModule } from '../../actions';
-import NotificationIcon from './NotificationIcon';
-import NotificationList from './NotificationList';
-import SubMenu from './SubMenu';
-import styles from './Sidebar.module.css';
-import SidebarItem from './SidebarItem';
+import { Layout, Menu, Icon, Badge, notification } from 'antd';
+import { fetchCurrentUserData, saveWebsocketData } from '../../actions';
+
+const { Sider } = Layout;
+const { Item, SubMenu } = Menu;
 
 class Sidebar extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      collapsed: false,
-      isDrawerVisible: false,
-      selectedMenu: null,
-      selectedMenuId: null,
-    };
-    this.handleMenuSelect = this.handleMenuSelect.bind(this);
-    this.handleSidebarToggle = this.handleSidebarToggle.bind(this);
-    this.toggleDrawer = this.toggleDrawer.bind(this);
+  async componentDidMount() {
+    await this.props.saveWebsocketData();
+    this.props.socket.emit('login', { user_id: this.props.current_user.data.id });
+    this.handleReceiveInvitation();
+    this.handleAcceptInvitation();
+    this.handleDeclineInvitation();
+    this.handleRoleChange();
+    this.handleUserRemovedFromCompany();
   }
 
-  componentDidMount() {
-    this.handleUrlChange();
+  handleReceiveInvitation() {
+    this.props.socket.on('receive invitation', ({ manager_name }) => {
+      notification.info({
+        message: 'New invitation',
+        description: `You have an invitation from ${manager_name}. Check your pending invitations under profile`,
+        duration: 0
+      });
+
+      return this.props.fetchCurrentUserData();
+    });
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.location !== this.props.location) {
-      this.handleUrlChange();
+  handleAcceptInvitation() {
+    this.props.socket.on('invitation accepted', ({ first_name }) => {
+      notification.info({
+        message: 'Invitation accepted',
+        description: `${first_name} has accepted your invitation`,
+        duration: 0
+      });
+    });
+  }
+
+  handleDeclineInvitation() {
+    this.props.socket.on('invitation declined', ({ first_name }) => {
+      notification.warning({
+        message: 'Invitation declined',
+        description: `${first_name} has declined your invitation`,
+        duration: 0
+      });
+    });
+  }
+
+  handleUserRemovedFromCompany() {
+    this.props.socket.on('user removed', () => {
+      notification.warning({
+        message: 'Removed from company',
+        description: 'You have been removed from the company',
+        duration: 0
+      });
+
+      return this.props.fetchCurrentUserData();
+    });
+  }
+
+  handleRoleChange() {
+    this.props.socket.on('role changed', ({ role }) => {
+      notification.info({
+        message: 'Role updated',
+        description: `Your role has been changed to ${role}`,
+        duration: 0
+      });
+
+      return this.props.fetchCurrentUserData();
+    });
+  }
+
+  handleSubMenuOpen() {
+    const { pathname } = window.location;
+    if (pathname.includes('/cms')) {
+      return ['CMS'];
+    } else if (pathname.includes('/maintenance')) {
+      return ['Maintenance'];
+    } else if (pathname.includes('/setting')) {
+      return ['Setting'];
+    } else {
+      return ['CMS'];
     }
   }
 
-  handleUrlChange() {
-    let selectedMenu;
-    let selectedMenuId;
-    const { pathname } = this.props.location;
-    if (pathname.includes('/analytics/')) {
-      selectedMenu = 'Analytics';
-      selectedMenuId = 5000;
-    }
-    if (pathname.includes('/arc/')) {
-      selectedMenu = 'ARC';
-      selectedMenuId = 1000;
-    }
-    if (pathname.includes('/resource/')) {
-      selectedMenu = 'Asset';
-      selectedMenuId = 2000;
-    }
-    if (pathname.includes('/guide/')) {
-      selectedMenu = 'Guide';
-      selectedMenuId = 3000;
-    }
-    if (pathname.includes('/job/')) {
-      selectedMenu = 'Job';
-      selectedMenuId = 4000;
-    }
-    if (pathname.includes('/report/')) {
-      selectedMenu = 'Job';
-      selectedMenuId = 4000;
-    }
-    if (pathname.includes('/profile/')) {
-      selectedMenu = 'Personal';
-      selectedMenuId = 8000;
-    }
-    if (pathname.includes('/company/')) {
-      selectedMenu = 'Setting';
-      selectedMenuId = 6000;
-    }
-    if (pathname.includes('/group/')) {
-      selectedMenu = 'Setting';
-      selectedMenuId = 6000;
-    }
-    if (pathname.includes('/user/')) {
-      selectedMenu = 'Setting';
-      selectedMenuId = 6000;
-    }
-    this.setState({ selectedMenu, selectedMenuId });
-    this.props.selectModule(selectedMenu, selectedMenuId);
+  highlightMenuItem(menuItems) {
+    const { pathname } = window.location;
+    return menuItems.map(({ menu }) => menu.map(({ key }) => `/${key}` === pathname ? key : null)).reduce((acc, curr) => acc.concat(curr), []);
   }
 
-  handleMenuSelect(module, id) {
-    this.props.selectModule(module, id);
-    this.setState({ selectedMenu: module, selectedMenuId: id });
-  }
+  renderSidebar() {
+    const { data } = this.props.current_user;
+    const unique_invitation = data.invitation.filter((item, index, arr) => arr.findIndex(i => i.company_id === item.company_id) === index);
+    const menuItems = [
+      { portal: 'CMS', menu: [{ item: 'Scenario', key: 'cms/scenario', icon: 'file-zip' }, { item: 'Resource', key: 'cms/resource', icon: 'file-zip' }] },
+      { portal: 'Maintenance', menu: [{ item: 'Service Log', key: 'maintenance/service', icon: 'customer-service' }] },
+      { portal: 'Setting', menu: [{ item: 'Company', key: 'setting/company', icon: 'apartment' }, { item: 'Group', key: 'setting/group', icon: 'team' }, { item: 'Users', key: 'setting/users', icon: 'user' }, { item: 'Profile', key: 'setting/profile', icon: 'profile' }] }
+    ];
 
-  handleSidebarToggle() {
-    this.setState(prevState => ({ collapsed: !prevState.collapsed }));
-  }
-
-  toggleDrawer() {
-    this.setState(prevState => ({
-      isDrawerVisible: !prevState.isDrawerVisible,
-    }));
-  }
-
-  renderMenu() {
-    const filterMainMenus = arg =>
-      arg.flatMap(feature =>
-        this.props.level1Menus.filter(
-          ({ feature_name }) => feature_name === feature
-        )
-      );
-    const getLevel2Menus = feature_id =>
-      this.props.level2Menus.filter(
-        ({ parent_feature_id }) => parent_feature_id === feature_id
-      );
-    const topMenu = filterMainMenus(['ARC', 'Asset']);
-    const middleMenu = filterMainMenus(['Guide', 'Job', 'Analytics']);
-    const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
     return (
-      <div className={styles.BasicMenu}>
-        <div>
-          <div
-            className={styles.ToggleContainer}
-            onClick={this.handleSidebarToggle}
-          >
-            <Icon type={this.state.collapsed ? 'caret-right' : 'caret-left'} />
-          </div>
-          {topMenu.map(({ feature_id, feature_name, icon_name }) => {
-            return (
-              <SidebarItem
-                featureId={feature_id}
-                featureName={feature_name}
-                handleClick={this.handleMenuSelect}
-                iconName={icon_name}
-                key={feature_id}
-                selectedMenu={this.state.selectedMenu}
-                url={getLevel2Menus(feature_id)[0]?.url}
-              />
-            );
-          })}
-        </div>
-        <div>
-          {middleMenu.map(({ feature_id, feature_name, icon_name }) => {
-            return (
-              <SidebarItem
-                featureId={feature_id}
-                featureName={feature_name}
-                handleClick={this.handleMenuSelect}
-                iconName={icon_name}
-                key={feature_id}
-                selectedMenu={this.state.selectedMenu}
-                url={getLevel2Menus(feature_id)[0]?.url}
-              />
-            );
-          })}
-        </div>
-        <div className={styles.BottomMenuContainer}>
-          {bottomMenu.map(({ feature_id, feature_name, icon_name }) => {
-            const level3Menus = this.props.level3Menus.filter(
-              ({ parent_feature_id }) =>
-                parent_feature_id === getLevel2Menus(feature_id)[0]?.feature_id
-            );
-
-            if (feature_name === 'Notification') {
-              return (
-                <div
-                  key={feature_id}
-                  className={styles.SVGIconContainer}
-                  onClick={this.toggleDrawer}
-                >
-                  <NotificationIcon />
-                </div>
-              );
-            }
-
-            if (feature_name === 'My') {
-              return (
-                <Link
-                  key={feature_id}
-                  to={getLevel2Menus(feature_id)[0]?.url}
-                  className={styles.SVGIconContainer}
-                  onClick={() => this.handleMenuSelect('Personal', feature_id)}
-                >
-                  <div>
-                    {this.props.current_user.data.profile_url ? (
-                      <Avatar
-                        className={styles.UserAvatarWithSrc}
-                        src={`/${this.props.current_user.data.profile_url}`}
-                        size={30}
-                      />
-                    ) : (
-                      <Avatar className={styles.UserAvatar} size={30}>
-                        {this.props.current_user.data.first_name.charAt(0)}
-                        {this.props.current_user.data.last_name.charAt(0)}
-                      </Avatar>
-                    )}
-                  </div>
-                </Link>
-              );
-            }
-
-            return (
-              <SidebarItem
-                featureId={feature_id}
-                featureName={feature_name}
-                handleClick={this.handleMenuSelect}
-                iconName={icon_name}
-                key={feature_id}
-                selectedMenu={this.state.selectedMenu}
-                url={level3Menus[0]?.url}
-              />
-            );
-          })}
-        </div>
-      </div>
+      <Sider
+        breakpoint='lg'
+        collapsedWidth='0'
+      >
+        <Menu
+          mode='inline'
+          theme='dark'
+          defaultOpenKeys={this.handleSubMenuOpen()}
+          defaultSelectedKeys={this.highlightMenuItem(menuItems)}
+        >
+          {menuItems.map(({ portal, menu }) => (
+            <SubMenu
+              key={portal}
+              title={<span>{portal}</span>}
+            >
+              {menu.map(({ item, key, icon }) => {
+                if (key === 'setting/profile') {
+                  return (
+                    <Item key={key}>
+                      <Link to={`/${key}`}>
+                        <Badge count={unique_invitation.length} offset={[15, 0]}>
+                          <Icon type={icon} />
+                          <span>{item}</span>
+                        </Badge>
+                      </Link>
+                    </Item>
+                  );
+                } else {
+                  return (
+                    <Item key={key}>
+                      <Link to={`/${key}`}>
+                        <Icon type={icon} />
+                        <span>{item}</span>
+                      </Link>
+                    </Item>
+                  );
+                }
+              })}
+            </SubMenu>
+          ))}
+        </Menu>
+      </Sider>
     );
   }
 
   render() {
     return (
-      <div className={styles.SidebarContainer}>
-        <div className={styles.Sidebar}>{this.renderMenu()}</div>
-        <SubMenu collapsed={this.state.collapsed} />
-        <Drawer
-          title='Notifications'
-          width={360}
-          placement='left'
-          closable={true}
-          onClose={this.toggleDrawer}
-          visible={this.state.isDrawerVisible}
-        >
-          <NotificationList />
-        </Drawer>
-      </div>
+      <>
+        {this.renderSidebar()}
+      </>
     );
   }
-}
+};
 
-function mapStateToProps({ current_user, selected_module }) {
+function mapStateToProps({ current_user, socket }) {
   return {
     current_user,
-    selected_module,
-    level1Menus: current_user.data.menu?.level_1_menus,
-    level2Menus: current_user.data.menu?.level_2_menus,
-    level3Menus: current_user.data.menu?.level_3_menus,
+    socket
   };
-}
+};
 
-export default withRouter(connect(mapStateToProps, { selectModule })(Sidebar));
+export default connect(mapStateToProps, { fetchCurrentUserData, saveWebsocketData })(Sidebar);

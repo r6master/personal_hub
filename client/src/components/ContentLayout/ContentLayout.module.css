@@ -1,0 +1,12 @@
+.Layout {
+  height: 100vh;
+  background-color: #ffffff !important;
+}
+
+.Content {
+  background-color: #ffffff;
+  padding: 2em;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
