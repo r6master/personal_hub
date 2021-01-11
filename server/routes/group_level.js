@@ -1,0 +1,117 @@
+const passport = require('passport');
+const query = require('../query');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+
+module.exports = app => {
+  app.get('/api/group_level', AUTHENTICATE, async (req, res) => {
+    let data;
+    const { level } = req.query;
+    const parentId = req.query[`g${level - 1}_id`];
+
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
+    if (!parentId) {
+      return res.status(400).send('You must speicify the parent id');
+    }
+
+    try {
+      if (level === 1) {
+        data = await query.get_group_level_1(parentId);
+      } else {
+        data = await query[`get_group_level_${level}`](parentId);
+      }
+
+      return res.status(200).send(data.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.post('/api/group_level', AUTHENTICATE, async (req, res) => {
+    const { group_company_id, level, parent_id, name, description } = req.body;
+
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
+    try {
+      const data = await query.create_group(
+        name,
+        description,
+        parent_id,
+        level,
+        group_company_id
+      );
+      return res.status(201).send(data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.put('/api/group_level', AUTHENTICATE, async (req, res) => {
+    const { id, name, description } = req.body;
+
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
+    try {
+      await query.update_group_level(id, name, description);
+      return res
+        .status(201)
+        .send({ message: 'Group info has been successfully updated' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/group_level', AUTHENTICATE, async (req, res) => {
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
+    try {
+      await query.delete_group_level(req.body.id);
+      return res
+        .status(201)
+        .send({ message: 'Group item has been deleted successfully' });
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/group_info_guide', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_guide_group_by_group_id(
+        req.query.group_id
+      );
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/group_info_resource', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_resource_group_by_group_id(
+        req.query.group_id
+      );
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/group_info_user', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_user_group_by_group_id(
+        req.query.group_id
+      );
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+};

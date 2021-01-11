@@ -1,80 +1,176 @@
 import React, { Component } from 'react';
-import { compose } from 'redux';
-import { withRouter } from 'react-router-dom';
-import { Field, reduxForm } from 'redux-form';
-import { connect } from 'react-redux';
-import { Button, Form } from 'antd';
-import FormField from '../FormField/FormField';
+import axios from 'axios';
+import { Button, Form, Icon, Input, Modal, Typography } from 'antd';
+import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import styles from './LoginForm.module.css';
-import { userLogin } from '../../actions';
+
+const FIELDS = [
+  { icon: 'mail', name: 'email', placeholder: 'Email' },
+  { icon: 'lock', name: 'password', placeholder: 'Password' },
+];
 
 class LoginForm extends Component {
-  handleFormSubmit = value => {
-    const { email, password } = value;
-    const formData = {
-      ...value,
-      email: email.toLowerCase().trim(),
-      password: password.trim()
+  constructor(props) {
+    super(props);
+    this.state = {
+      emailError: null,
+      passwordError: null,
+      isBannedModalVisible: false,
+      isVerificationModalVisible: false,
+      isSubmitting: false,
+      unVerifiedEmail: null,
     };
-    this.props.userLogin(formData, () => {
-      window.location.href = '/cms/scenario';
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleBannedModalClose = this.handleBannedModalClose.bind(this);
+    this.handleVerificationModalClose = this.handleVerificationModalClose.bind(
+      this
+    );
+    this.resetFieldError = this.resetFieldError.bind(this);
+  }
+
+  componentWillUnmount() {
+    this.setState({ isSubmitting: false });
+  }
+
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        this.setState({ isSubmitting: true });
+        const { email, password } = value;
+        const formData = {
+          email: email.toLowerCase().trim(),
+          password: password.trim(),
+          module_id: '64602e22-d285-4b24-a7c7-3d1a7457d41c',
+          ip_address: '',
+          mac_address: '',
+        };
+
+        try {
+          const request = await axios.put('/api/login', formData);
+          const { data } = request;
+          if (data.message === 'Email is not verified') {
+            this.setState({
+              isVerificationModalVisible: true,
+              isSubmitting: false,
+              unVerifiedEmail: email,
+            });
+          } else if (data.message === 'Your account has been banned') {
+            this.setState({
+              isBannedModalVisible: true,
+              isSubmitting: false,
+            });
+          } else {
+            localStorage.setItem('__ZINNOHUB_TOKEN__', data.token);
+            window.location.href = '/';
+          }
+        } catch (err) {
+          const errorMsg = err.response.data;
+          if (errorMsg.includes('Email')) {
+            this.setState({ emailError: errorMsg });
+          } else {
+            this.setState({ passwordError: errorMsg });
+          }
+
+          this.setState({ isSubmitting: false });
+        }
+      }
     });
-  };
+  }
 
-  renderInputItems() {
-    const items = [
-      { name: 'email', type: 'email' },
-      { name: 'password', type: 'password' },
-    ];
+  handleVerificationModalClose() {
+    this.setState({ isVerificationModalVisible: false });
+  }
 
-    return items.map(({ name, type }) => (
-      <Field
+  handleBannedModalClose() {
+    this.setState({ isBannedModalVisible: false });
+  }
+
+  resetFieldError(e) {
+    this.setState({ [`${e.target.name}Error`]: null });
+  }
+
+  renderFormItem() {
+    const { getFieldDecorator, getFieldError } = this.props.form;
+
+    return FIELDS.map(({ icon, name, placeholder }) => (
+      <Form.Item
+        hasFeedback
+        help={this.state[`${name}Error`] || getFieldError(name)}
         key={name}
-        label={name}
-        name={name}
-        component={FormField}
-        type={type}
-      />
+        validateStatus={
+          this.state[`${name}Error`] || getFieldError(name) ? 'error' : ''
+        }
+      >
+        {getFieldDecorator(name, {
+          rules: [{ required: true, message: `${placeholder} is required` }],
+        })(
+          <Input
+            autoComplete='off'
+            className={styles.Input}
+            name={name}
+            onChange={this.resetFieldError}
+            onFocus={e => e.target.select()}
+            placeholder={placeholder}
+            prefix={<Icon type={icon} />}
+            type={name}
+          />
+        )}
+      </Form.Item>
     ));
   }
 
   render() {
-    const { handleSubmit, auth_message: { message } } = this.props;
     return (
-      <div>
-        <h1>Log In</h1>
-        <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
-          {this.renderInputItems()}
-          <p className={styles.ErrorMessage}>{message}</p>
+      <Form onSubmit={this.handleFormSubmit}>
+        {this.renderFormItem()}
+        <Form.Item>
           <Button
-            type='primary'
+            block
             htmlType='submit'
-            className={styles.LoginButton}
+            icon='login'
+            loading={this.state.isSubmitting}
+            type='primary'
           >
-            Login
+            Log in
           </Button>
-        </Form>
-        <p>Don't have an account? <a href='/signup'>Sign up</a></p>
-      </div>
+        </Form.Item>
+        <EmailVerificationModal
+          isVisible={this.state.isVerificationModalVisible}
+          unVerifiedEmail={this.state.unVerifiedEmail}
+          onCancel={this.handleVerificationModalClose}
+        />
+        <Modal
+          title='Your account has been banned'
+          onOk={this.handleBannedModalClose}
+          onCancel={this.handleBannedModalClose}
+          okButtonProps={{ icon: 'check' }}
+          okText='Ok'
+          cancelText='Close'
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isBannedModalVisible}
+        >
+          <Typography>
+            Your access to zinnoHUB has been denied because your administrator
+            has banned your account. Please contact the system administrator.
+          </Typography>
+        </Modal>
+        <Modal
+          title='Reset Password'
+          onOk={this.handleResetPasswordModalOk}
+          onCancel={this.handleResetPasswordModalCancel}
+          okButtonProps={{
+            icon: 'mail',
+            loading: this.state.isSending,
+          }}
+          okText='Yes'
+          cancelText='No'
+          cancelButtonProps={{ icon: 'close' }}
+          visible={this.state.isResetPasswordModalVisible}
+        ></Modal>
+      </Form>
     );
   }
 }
 
-function validate(value) {
-  const errors = {};
-  if (!value.email) {
-    errors.email = 'Email is required!';
-  }
-  if (!value.password) {
-    errors.password = 'Password is required!';
-  }
-  return errors;
-};
-
-function mapStateToProps({ auth_message }) {
-  return {
-    auth_message
-  };
-};
-
-export default compose(withRouter, connect(mapStateToProps, { userLogin }), reduxForm({ validate, form: 'value' }))(LoginForm);
+export default Form.create({ name: 'login' })(LoginForm);

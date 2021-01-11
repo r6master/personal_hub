@@ -1,0 +1,188 @@
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.DragIcon {
+  animation: fadeIn 0.6s;
+  font-size: 1.5em;
+  cursor: move;
+}
+
+.DragIconContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 0.5em;
+}
+
+.ActionContainer {
+  animation: fadeIn 0.6s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ActionAddBtn {
+  margin: 0 1em 0 1em;
+}
+
+.ActionCheckbox {
+  margin-right: 0.5em;
+}
+
+.ActionBtns,
+.CheckContainer,
+.RadioContainer {
+  display: flex;
+  align-items: center;
+  margin-left: 0.5em;
+}
+
+.RadioContainer {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.AttachRemoveIcon {
+  color: red;
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
+}
+
+.UploadForm {
+  display: flex;
+}
+
+.StepContainer {
+  margin-bottom: 1em;
+}
+
+.StepDetailContainer {
+  height: 85vh;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  border-radius: 0.5em;
+}
+
+.StepListContainer {
+  height: 85vh;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  margin-bottom: 1em;
+  animation: fadeIn 0.6s;
+}
+
+.StepHeaderContainer {
+  width: 100%;
+  padding: 0.5em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.StepTitleContainer {
+  display: flex;
+}
+
+.StepDetailCol {
+  position: sticky;
+  top: 5em;
+  animation: fadeIn 0.6s;
+}
+
+.StepDetail {
+  cursor: pointer;
+  padding: 1em;
+}
+
+.TaskListContainer {
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  margin: 0.3em 0;
+  padding: 0.5em;
+  border: 1px solid #e8e8e8;
+  border-radius: 0.5em;
+}
+
+.ActiveStepTitle > strong {
+  color: #1890ff;
+}
+
+.ActiveTaskTitle {
+  color: #a2d2ff;
+}
+
+.ActiveStepDetail {
+  border: none;
+  border-top: 0.5em solid #1890ff;
+  transition: all 0.2s ease-in-out;
+}
+
+.ActiveTaskDetail {
+  border-left: 0.3em solid #a2d2ff;
+}
+
+.CancelBtn {
+  margin-left: 0.5em;
+}
+
+.CancelAttachBtn {
+  position: absolute;
+  top: 0.5em;
+  left: 12.5em;
+}
+
+.ActionIcon {
+  width: 3em;
+  margin-right: 0.5em;
+  object-fit: contain;
+}
+
+.AttachRow {
+  margin-top: 0.5em;
+}
+
+.ActionsResultImg {
+  height: 20em;
+  object-fit: contain;
+}
+
+.ToolbarIcon {
+  margin: auto;
+  width: 1rem;
+}
+
+.ToolbarContainer {
+  display: flex;
+}
+
+.TaskTitle,
+.ActiveTaskTitle {
+  margin-left: 1em;
+  font-size: 14px;
+}
+
+.TaskTitle {
+  color: #000000;
+}
+
+.ToolbarBtn {
+  margin-right: 0.2em;
+}
+
+.TaskListItemContainer {
+  display: flex;
+  flex-direction: column;
+}

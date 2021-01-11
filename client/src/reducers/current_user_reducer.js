@@ -1,4 +1,4 @@
-import { FETCH_CURRENT_USER_REQUEST, FETCH_CURRENT_USER_SUCCESS, FETCH_CURRENT_USER_FAIL } from '../actions/types';
+import { FETCH_CURRENT_USER_REQUEST, FETCH_CURRENT_USER_SUCCESS, FETCH_CURRENT_USER_FAIL, CHANGE_USER_PROFILE_URL, DELETE_USER_PROFILE_URL } from '../actions/types';
 
 const INITIAL_STATE = {
   data: '',
@@ -26,6 +26,22 @@ const currentUserReducer = (state = INITIAL_STATE, { type, payload }) => {
         data: '',
         is_fetching: false,
         error_msg: payload
+      };
+    case CHANGE_USER_PROFILE_URL:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          profile_url: payload
+        }
+      };
+    case DELETE_USER_PROFILE_URL:
+      return {
+        ...state,
+        data: {
+          ...state.data,
+          profile_url: null
+        }
       };
     default:
       return state;

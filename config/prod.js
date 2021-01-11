@@ -1,16 +1,19 @@
 module.exports = {
-  user: {
-    database: process.env.USER_DATABASE,
-    db_username: process.env.USER_DB_USERNAME,
-    db_password: process.env.USER_DB_PASSWORD,
-    db_host: process.env.USER_DB_HOST,
-    db_port: process.env.USER_DB_PORT
-  },
-  content: {
-    database: process.env.CONTENT_DATABASE,
-    db_username: process.env.CONTENT_DB_USERNAME,
-    db_password: process.env.CONTENT_DB_PASSWORD,
-    db_host: process.env.CONTENT_DB_HOST,
-    db_port: process.env.CONTENT_DB_PORT
-  }
+  database: process.env.DATABASE,
+  db_username: process.env.DB_USERNAME,
+  db_password: process.env.DB_PASSWORD,
+  db_host: process.env.DB_HOST,
+  db_port: process.env.DB_PORT,
+  sendgrid_api_key: process.env.SENDGRID_API_KEY,
+  client_id: process.env.CLIENT_ID,
+  client_secret: process.env.CLIENT_SECRET,
+  refresh_token: process.env.process.env.REFRESH_TOKEN,
+  firebase_api_key: process.env.FIREBASE_API_KEY,
+  firebase_auth_domain: process.env.FIREBASE_AUTH_DOMAIN,
+  firebase_database_url: process.env.FIREBASE_DATABASE_URL,
+  firebase_project_id: process.env.FIREBASE_PROJECT_ID,
+  firebase_storage_bucket: process.env.FIREBASE_STORAGE_BUCKET,
+  firebase_messaging_sender_id: process.env.FIREBASE_MESSAGING_SENDER_ID,
+  firebase_app_id: process.env.FIREBASE_APP_ID,
+  firebase_measurement_id: process.env.FIREBASE_MEASUREMENT_ID,
 };
