@@ -10,9 +10,6 @@
 
 # production
 /build
-/public/profile/*
-/public/resource/*
-/public/icon/*
 
 # misc
 .DS_Store
@@ -20,7 +17,6 @@
 .env.development.local
 .env.test.local
 .env.production.local
-.env
 
 npm-debug.log*
 yarn-debug.log*

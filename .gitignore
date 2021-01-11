@@ -19,8 +19,7 @@
 .env.production.local
 dev.js
 .vscode
-/resource
-/report
+/files
 
 npm-debug.log*
 yarn-debug.log*
