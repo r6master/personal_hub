@@ -1,34 +1,108 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const macaddress = require('node-macaddress');
-const mobile = require('is-mobile');
 const query = require('../query');
+const fireauth = require('../utils/firebase');
+const admin = require('firebase-admin');
+const serviceAccount = require('../services/intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
+const logger = require('../utils/logger')('auth.js');
 
 module.exports = app => {
-  app.post('/api/login', passport.authenticate('local', { session: false }), (req, res) => {
-    const { id, email, first_name, last_name, role, company_id } = req.user.rows[0];
+  // init firebase app
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+    databaseURL: 'https://intellian-20f4f.firebaseio.com',
+  });
 
-    // Issue token after login
-    jwt.sign({ id, email, first_name, last_name, role, company_id }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
-      if (err) {
-        return res.status(400).send(err);
+  // 로그인
+  app.put(
+    '/api/login',
+    passport.authenticate('local', {
+      session: false,
+    }),
+    async (req, res) => {
+      const {
+        id,
+        email,
+        first_name,
+        last_name,
+        is_email_auth,
+        is_banned,
+      } = req.user;
+      const { module_id, ip_address, mac_address } = req.body;
+
+      if (!is_email_auth) {
+        logger.info(`Email is not verified: ${email}`);
+        return res.status(200).send({ message: 'Email is not verified' });
       }
 
-      macaddress.one((err, mac) => {
-        if (err) {
-          console.log(err);
-        } else {
-          console.log(`MAC ADDRESS: ${mac}, IS MOBILE: ${mobile()}`);
-        }
-      });
+      if (is_banned) {
+        logger.info(`Account is suspended: ${email}`);
+        return res
+          .status(200)
+          .send({ message: 'Your account has been suspended' });
+      }
 
-      return res.status(201).send({ token, iat: new Date().getTime() });
-    });
-  });
+      const module_accessibility = await query.check_module_accessibility(
+        id,
+        module_id
+      );
+
+      if (!module_accessibility.rows[0].check_module_accessibility) {
+        logger.info(`Module is not accessible: ${module_id}`);
+        return res.status(200).send({
+          message: 'Accessible module and connected module does not match',
+        });
+      }
+
+      //fcreate firebase token
+      const additionalClaims = {
+        premiumAccount: true,
+        email,
+        first_name,
+        last_name,
+      };
+
+      admin
+        .auth()
+        .createCustomToken(id, additionalClaims)
+        .then(async function (token) {
+          // Sign in using custom token
+          fireauth.signInWithCustomToken(token).catch(err => logger.error(err));
+
+          // Save log info to db
+          await query.create_user_log({
+            ip_address,
+            mac_address,
+            module_id,
+            user_id: id,
+          });
+          logger.info(
+            `User log saved: ${JSON.stringify({
+              ip_address,
+              mac_address,
+              module_id,
+              user_id: id,
+            })}`
+          );
+          logger.info(`User login: ${JSON.stringify(req.user)}`);
+          // Send token back to client
+          return res.status(200).send({
+            ...req.user,
+            token,
+            iat: new Date().getTime(),
+            message: '',
+          });
+        })
+        .catch(function (err) {
+          logger.error('There was an error while creating custom token');
+          return res.status(400).send(err);
+        });
+    }
+  );
 
   app.post('/api/signup', async (req, res, next) => {
     const { email, password, first_name, last_name } = req.body;
+
     try {
       // Check if email is already in use
       const user = await query.get_user_by_value('email', email);
@@ -38,30 +112,42 @@ module.exports = app => {
         bcrypt.hash(password, 8, async (err, hash) => {
           if (err) {
             return next(err);
-          } else {
-            try {
-              // Create new user into users table
-              const new_user = await query.create_user(email, hash, first_name, last_name, 'VIEWER', null);
-              const { id, role, company_id } = new_user.rows[0];
-
-              // Issue token after signup
-              jwt.sign({ id, email, first_name, last_name, role, company_id }, 'supersecretkey', { expiresIn: '8h' }, (err, token) => {
-                if (err) {
-                  return res.status(400).send(err);
-                } else {
-                  return res.status(201).send({ token, iat: new Date().getTime() });
-                }
-              });
-            } catch (err) {
-              return next(err);
-            }
           }
+
+          let new_user;
+          const domain = email.split('@')[1];
+          const company_data = await query.get_company_id_by_domain(domain);
+
+          if (company_data.rowCount === 0) {
+            new_user = await query.create_user(
+              email,
+              hash,
+              first_name,
+              last_name
+            );
+          } else {
+            new_user = await query.create_user(
+              email,
+              hash,
+              first_name,
+              last_name,
+              company_data.rows[0].company_id
+            );
+          }
+
+          logger.info(`New account created: ${email}`);
+          return res.status(201).send({
+            is_success: true,
+            message: 'New account has been created successfully',
+          });
         });
       } else {
         // Send error if email is already in use
-        const err = new Error('Email is already in use.');
-        err.statusCode = 422;
-        return next(err);
+        logger.info(`Email is already in use: ${email}`);
+        return res.status(201).send({
+          is_success: false,
+          message: 'Email is already in use',
+        });
       }
     } catch (err) {
       return next(err);
@@ -69,24 +155,18 @@ module.exports = app => {
   });
 
   app.get('/api/logout', (req, res) => {
+    logger.info('User logout');
     req.logout();
-    res.status(200).send('You have successfully logged out');
+    res.status(200).send({
+      message: 'You have successfully logged out',
+    });
   });
 
-  app.get('/api/current_user', passport.authenticate('jwt', { session: false }), async (req, res) => {
-    // Find company data with current user's company_id
-    const company = await query.get_company_by_value('id', req.user.company_id);
-    let user_data;
-
-    // If current user's company data is null, set company_name and company_domain to null
-    if (company.rowCount === 0) {
-      user_data = { ...req.user, company_name: null, company_domain: null };
-    } else {
-      const { name, domain } = company.rows[0];
-      user_data = { ...req.user, company_name: name, company_domain: domain };
-    }
-
-    const { password, ...without_password } = user_data;
-    return res.status(200).send(without_password);
-  });
-}
+  app.get(
+    '/api/current_user',
+    passport.authenticate('jwt', {
+      session: false,
+    }),
+    (req, res) => res.status(200).send(req.user)
+  );
+};

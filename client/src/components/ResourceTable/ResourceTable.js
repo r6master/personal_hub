@@ -1,0 +1,590 @@
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { withRouter } from 'react-router-dom';
+import { IconButton, Tooltip } from '@material-ui/core';
+import AddIcon from '@material-ui/icons/Add';
+import MaterialTable, {
+  MTableBody,
+  MTableToolbar,
+  MTableBodyRow,
+} from 'material-table';
+import { Button, Empty, Tabs, notification, Avatar } from 'antd';
+import axios from 'axios';
+import Loader from '../Loader';
+import numberFormatter from '../../utils/numberFormatter';
+import { getBase64Async } from '../../utils/getBase64Async';
+import { authorizeRequest } from '../../utils/token';
+import ResourceCard from './ResourceCard';
+import AddResourceModal from '../Modals/AddResourceModal';
+import MenuIcon from './MenuIcon';
+import {
+  fetchResourceData,
+  fetchResourceList,
+  resetResourceData,
+  resetResourceList,
+} from '../../actions';
+import styles from './ResourceTable.module.css';
+
+const tableStyles = {
+  header: { backgroundColor: '#1890ff', color: '#ffffff' },
+  table: { marginBottom: '1em', boxShadow: 'none' },
+  hiddenHeader: { display: 'none ' },
+};
+const TABPANE = [
+  { tab: 'Model', key: 'model' },
+  { tab: 'Video', key: 'video' },
+  { tab: 'Image', key: 'image' },
+  { tab: 'Audio', key: 'audio' },
+  { tab: 'PDF', key: 'pdf' },
+];
+const COLUMNS = [
+  {
+    title: 'TITLE',
+    field: 'title',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 400,
+      maxWidth: 400,
+    },
+  },
+  {
+    title: 'DESCRIPTION',
+    field: 'description',
+    cellStyle: {
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      minWidth: 150,
+      maxWidth: 150,
+    },
+    searchable: false,
+  },
+  {
+    title: 'CREATOR',
+    render: ({ first_name, last_name, profile_url }) =>
+      profile_url ? (
+        <Tooltip title={`${first_name} ${last_name}`}>
+          <Avatar className={styles.Avatar} src={`/${profile_url}`} size={24} />
+        </Tooltip>
+      ) : (
+        <Tooltip title={`${first_name} ${last_name}`}>
+          <Avatar className={styles.Avatar} size={24}>
+            {first_name[0].toUpperCase()}
+            {last_name[0].toUpperCase()}
+          </Avatar>
+        </Tooltip>
+      ),
+    headerStyle: { textAlign: 'center' },
+    cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
+    searchable: false,
+  },
+  {
+    title: 'SIZE',
+    field: 'size',
+    render: ({ size }) => {
+      const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
+      const sizeInKb = (parseInt(size) / 1024).toFixed(2);
+      if (size) {
+        return (
+          <span>{sizeInKb > 1024 ? `${sizeInMb} MB` : `${sizeInKb} KB`}</span>
+        );
+      } else {
+        return <span>N/A</span>;
+      }
+    },
+    cellStyle: { whiteSpace: 'nowrap' },
+    searchable: false,
+  },
+  {
+    title: 'DOWNLOADS',
+    render: ({ download_count }) => (
+      <span>{numberFormatter(download_count, 1)}</span>
+    ),
+    headerStyle: { textAlign: 'center' },
+    cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
+    searchable: false,
+  },
+  {
+    title: 'LIKES',
+    render: ({ like_count }) => <span>{numberFormatter(like_count, 1)}</span>,
+    headerStyle: { textAlign: 'center' },
+    cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
+    searchable: false,
+  },
+  {
+    title: 'COMMENTS',
+    render: ({ comment_count }) => (
+      <span>{numberFormatter(comment_count, 1)}</span>
+    ),
+    headerStyle: { textAlign: 'center' },
+    cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
+    searchable: false,
+  },
+];
+
+const { TabPane } = Tabs;
+
+class ResourceTable extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      attach: [],
+      isAddResourceModalVisible: false,
+      isSubmitting: false,
+      pageSize: 10,
+      selectedRow: null,
+      selectedResourceType: 'model',
+      thumbnailFile: null,
+      viewMode: 'unordered-list',
+    };
+    this.handleAttachChange = this.handleAttachChange.bind(this);
+    this.handleAttachReset = this.handleAttachReset.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handleRowSelect = this.handleRowSelect.bind(this);
+    this.handleTabChange = this.handleTabChange.bind(this);
+    this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
+    this.handleThumbnailReset = this.handleThumbnailReset.bind(this);
+    this.handleResourceModalOpen = this.handleResourceModalOpen.bind(this);
+    this.handleResourceModalClose = this.handleResourceModalClose.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleDoubleClick = this.handleDoubleClick.bind(this);
+    this.handleImageError = this.handleImageError.bind(this);
+    this.handleViewModeClick = this.handleViewModeClick.bind(this);
+    this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
+    this.handlePageChange = this.handlePageChange.bind(this);
+    this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
+    this.tableRef = React.createRef();
+  }
+
+  componentDidUpdate(prevProps) {
+    // 리소스 새로 추가시 리소스 리스트 재요청
+    if (!prevProps.resources.is_added && this.props.resources.is_added) {
+      this.tableRef.current.onQueryChange();
+    }
+
+    // 리소스 삭제시 리소스 리스트 재요청
+    if (!prevProps.resources.is_deleted && this.props.resources.is_deleted) {
+      this.tableRef.current.onQueryChange();
+      this.handleRowSelect(null);
+    }
+
+    // 리소스 업데이트시 리소스 리스트 재요청
+    if (!prevProps.resources.is_updated && this.props.resources.is_updated) {
+      this.tableRef.current.onQueryChange();
+    }
+
+    // 리소스 좋아요 또는 좋아요 취소시 리소스 리스트 재요청
+    if (
+      prevProps.resource.data.is_liked !== this.props.resource.data.is_liked
+    ) {
+      this.tableRef.current.onQueryChange();
+    }
+  }
+
+  componentWillUnmount() {
+    this.props.resetResourceList();
+  }
+
+  shouldComponentUpdate(nextProps) {
+    // 리소스 그룹 요청시 리소트 테이블 컴포넌트 렌더링 금지
+    if (
+      nextProps.resource_group.is_fetching !==
+      this.props.resource_group.is_fetching
+    ) {
+      return false;
+    }
+
+    // 리소스 요청시 테이블 렌더링 금지
+    if (nextProps.resource.is_fetching !== this.props.resource.is_fetching) {
+      return false;
+    }
+
+    return true;
+  }
+
+  handleRowSelect(index) {
+    this.setState({ selectedRow: index });
+  }
+
+  handleResourceModalOpen() {
+    this.setState({ isAddResourceModalVisible: true });
+  }
+
+  handleResourceModalClose() {
+    this.setState({ isAddResourceModalVisible: false });
+  }
+
+  handleTabChange(type) {
+    this.setState({ selectedResourceType: type });
+    this.handleRowSelect(null);
+    this.props.resetResourceData();
+    this.tableRef.current.state.query.page = 0;
+    this.tableRef.current.onQueryChange();
+  }
+
+  handleAttachChange(attach) {
+    this.setState({ attach });
+  }
+
+  handleAttachReset() {
+    this.setState({ attach: [] });
+  }
+
+  handleThumbnailChange(file) {
+    const { originFileObj } = file[0];
+    this.setState({ thumbnailFile: originFileObj });
+  }
+
+  handleThumbnailReset() {
+    this.setState({ thumbnailFile: null });
+  }
+
+  handleViewModeClick() {
+    this.setState(prevState => {
+      if (prevState.viewMode === 'unordered-list') {
+        return {
+          viewMode: 'table',
+        };
+      } else {
+        return {
+          viewMode: 'unordered-list',
+        };
+      }
+    });
+  }
+
+  handleFormSubmit() {
+    const { form } = this.formRef.props;
+    form.validateFields(async (err, value) => {
+      if (!err) {
+        this.setState({ isSubmitting: true });
+
+        if (this.state.attach.length === 0) {
+          this.setState({ isSubmitting: false });
+          return notification.warning({
+            message: 'At least one file must be selected',
+          });
+        }
+
+        const { id, company_id } = this.props.current_user.data;
+        const { title, description, privacy_level } = value;
+        const { name, originFileObj, size } = this.state.attach[0];
+        const thumbnail_file = this.state.thumbnailFile
+          ? await getBase64Async(this.state.thumbnailFile)
+          : null;
+
+        const formData = {
+          company_id,
+          description,
+          name,
+          privacy_level,
+          size,
+          thumbnail_file,
+          title,
+          blob: await getBase64Async(originFileObj),
+          time_updated: new Date().toUTCString(),
+          type: this.state.selectedResourceType,
+          updator_id: id,
+        };
+        try {
+          let request;
+          if (value.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
+            if (this.props.resource_group.data.length > 0) {
+              request = await axios.post(
+                '/api/resource',
+                formData,
+                authorizeRequest()
+              );
+              await axios.post(
+                '/api/resource_group_info',
+                {
+                  resource_id: request.data.id,
+                  groups: this.props.resource_group.data,
+                },
+                authorizeRequest()
+              );
+            } else {
+              this.setState({ isSubmitting: false });
+              return notification.warning({
+                message: 'You must select at least one group for this resource',
+              });
+            }
+          } else {
+            request = await axios.post(
+              '/api/resource',
+              formData,
+              authorizeRequest()
+            );
+          }
+          this.tableRef.current.onQueryChange();
+          this.props.resetResourceData();
+          this.handleRowSelect(null);
+          this.handleResourceModalClose();
+          notification.success({ message: 'Resource has been added' });
+        } catch (err) {
+          notification.error({ message: 'Resource could not be added' });
+          this.handleResourceModalClose();
+        }
+
+        this.setState({ attach: [], isSubmitting: false });
+      }
+    });
+  }
+
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
+    };
+  }
+
+  async handleRowClick(_e, data) {
+    if (this.state.selectedRow === data.tableData.id) {
+      return;
+    }
+    await this.props.fetchResourceData(data.id);
+    this.handleRowSelect(data.tableData.id);
+  }
+
+  handleDoubleClick(id) {
+    this.props.history.push(`/resource/view/${id}`);
+  }
+
+  handlePageChange() {
+    this.handleRowSelect(null);
+  }
+
+  handleRowsPerPageChange(value) {
+    this.setState({ pageSize: value });
+  }
+
+  handleImageError(e) {
+    e.target.onerror = null;
+    e.target.src = '/icon/image.png';
+    e.target.className = styles.IconImage;
+  }
+
+  async handleTableDataFetch(query) {
+    if (this.tableRef.current.state.data.length - 1 === 0) {
+      if (query.page !== 0) {
+        query.page = query.page - 1;
+      }
+    }
+
+    const request = await this.props.fetchResourceList({
+      type: this.state.selectedResourceType,
+      keyword: query.search,
+      page: query.page,
+      limit: query.pageSize,
+    });
+
+    return {
+      data: request.results,
+      page: parseInt(request.page),
+      limit: parseInt(request.limit),
+      totalCount: parseInt(request.total_count),
+    };
+  }
+
+  getTableOptions() {
+    return {
+      actionsColumnIndex: -1,
+      debounceInterval: 500,
+      draggable: false,
+      emptyRowsWhenPaging: false,
+      headerStyle:
+        this.state.viewMode === 'unordered-list'
+          ? tableStyles.header
+          : tableStyles.hiddenHeader,
+      maxBodyHeight: this.props.height ? this.props.height : '60vh',
+      minBodyHeight: this.props.height ? this.props.height : '60vh',
+      pageSize: this.state.pageSize,
+      pageSizeOptions: [5, 10, 25],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      selectedRow: null,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
+  getTableLocalization() {
+    return {
+      body: {
+        emptyDataSourceMessage: this.props.resources.length === 0 && (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        ),
+      },
+      toolbar: {
+        searchPlaceholder: `Search ${this.state.selectedResourceType}`,
+      },
+      header: { actions: '' },
+    };
+  }
+
+  getTableComponents() {
+    return {
+      OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,
+      Row: props => (
+        <MTableBodyRow
+          {...props}
+          onDoubleClick={() => this.handleDoubleClick(props.data.id)}
+        />
+      ),
+      Body: props => {
+        if (this.state.viewMode === 'unordered-list') {
+          return <MTableBody {...props} />;
+        }
+        if (this.props.resources.data.length === 0) {
+          return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+        }
+        return this.props.resources.data.map(data => (
+          <ResourceCard
+            key={data.id}
+            data={data}
+            selectedRow={this.state.selectedRow}
+            onRowClick={this.handleRowClick}
+            onDoubleClick={this.handleDoubleClick}
+          />
+        ));
+      },
+      Toolbar: props => (
+        <div className={styles.Toolbar}>
+          <MTableToolbar {...props} />
+          <div>
+            <Tooltip title='Add Resource'>
+              <IconButton
+                disabled={
+                  this.props.buttons.find(
+                    ({ feature_id }) => feature_id === 2001
+                  )
+                    ? false
+                    : true
+                }
+                onClick={this.handleResourceModalOpen}
+              >
+                <AddIcon className={styles.AddIcon} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip
+              title={
+                this.state.viewMode === 'unordered-list'
+                  ? 'Card View'
+                  : 'List View'
+              }
+            >
+              <Button
+                className={styles.ViewModeBtn}
+                shape='circle'
+                size='large'
+                icon={
+                  this.state.viewMode === 'unordered-list'
+                    ? 'table'
+                    : 'unordered-list'
+                }
+                onClick={this.handleViewModeClick}
+              />
+            </Tooltip>
+          </div>
+        </div>
+      ),
+    };
+  }
+
+  resourceFormRef = formRef => (this.formRef = formRef);
+
+  renderActions() {
+    return [
+      rowData => {
+        if (rowData.tableData.id === this.state.selectedRow) {
+          return {
+            icon: () => <MenuIcon />,
+            iconProps: { color: 'action' },
+          };
+        }
+      },
+    ];
+  }
+
+  render() {
+    return (
+      <React.Fragment>
+        <Tabs
+          activeKey={this.state.selectedResourceType}
+          animated={false}
+          type='card'
+          onChange={this.handleTabChange}
+        >
+          {TABPANE.map(({ tab, key }) => (
+            <TabPane tab={tab} key={key} />
+          ))}
+        </Tabs>
+        <div className={styles.Container}>
+          <MaterialTable
+            actions={this.renderActions()}
+            columns={COLUMNS}
+            components={this.getTableComponents()}
+            data={this.handleTableDataFetch}
+            localization={this.getTableLocalization()}
+            options={this.getTableOptions()}
+            onChangePage={this.handlePageChange}
+            onChangeRowsPerPage={this.handleRowsPerPageChange}
+            onRowClick={this.handleRowClick}
+            style={tableStyles.table}
+            tableRef={this.tableRef}
+          />
+        </div>
+        {this.state.isAddResourceModalVisible && (
+          <AddResourceModal
+            attach={this.state.attach}
+            isSubmitting={this.state.isSubmitting}
+            isVisible={this.state.isAddResourceModalVisible}
+            onAttachChange={this.handleAttachChange}
+            onAttachReset={this.handleAttachReset}
+            onFormSubmit={this.handleFormSubmit}
+            onResourceModalOpen={this.handleResourceModalOpen}
+            onResourceModalClose={this.handleResourceModalClose}
+            onThumbnailChange={this.handleThumbnailChange}
+            onThumbnailReset={this.handleThumbnailReset}
+            resourceType={this.state.selectedResourceType}
+            wrappedComponentRef={this.resourceFormRef}
+          />
+        )}
+      </React.Fragment>
+    );
+  }
+}
+
+const mapStateToProps = ({
+  current_user,
+  resource,
+  resources,
+  resource_group,
+}) => {
+  return {
+    buttons: current_user.data.menu.buttons,
+    current_user,
+    resource,
+    resources,
+    resource_group,
+  };
+};
+
+export default withRouter(
+  connect(mapStateToProps, {
+    fetchResourceData,
+    fetchResourceList,
+    resetResourceData,
+    resetResourceList,
+  })(ResourceTable)
+);

@@ -1,94 +1,186 @@
 import React, { Component } from 'react';
-import { compose } from 'redux';
-import { withRouter } from 'react-router-dom';
-import { Field, reduxForm } from 'redux-form';
-import { connect } from 'react-redux';
-import { Button, Form } from 'antd';
-import { userSignUp } from '../../actions';
-import FormField from '../FormField/FormField';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+import { Button, Form, Input, Typography, notification } from 'antd';
 import styles from './SignupForm.module.css';
 
+const FIELDS = [
+  { type: 'email', placeholder: 'Email', name: 'email' },
+  { type: 'password', placeholder: 'Password', name: 'password' },
+  { type: 'password', placeholder: 'Repeat password', name: 'repeat-password' },
+  { type: 'text', placeholder: 'First Name', name: 'first_name' },
+  { type: 'text', placeholder: 'Last Name', name: 'last_name' },
+];
+
+const { Text } = Typography;
+
 class SignupForm extends Component {
-  handleFormSubmit = value => {
-    const { email, password, first_name, last_name } = value;
-    const formData = {
-      ...value,
-      email: email.toLowerCase().trim(),
-      password: password.trim(),
-      first_name: first_name.trim(),
-      last_name: last_name.trim()
+  constructor(props) {
+    super(props);
+    this.state = {
+      errorMsg: null,
+      isSubmitting: false,
+      isUploading: false,
+      file: null,
+      imagePreviewUrl: null,
+      uploadProgress: 0,
     };
-    this.props.userSignUp(formData, () => {
-      window.location.href = '/cms/scenario';
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    this.handlePasswordValidation = this.handlePasswordValidation.bind(this);
+    this.resetFieldError = this.resetFieldError.bind(this);
+  }
+
+  componentWillUnmount() {
+    this.setState({ isSubmitting: false });
+  }
+
+  handleFormSubmit(e) {
+    e.preventDefault();
+    this.props.form.validateFields(async (err, value) => {
+      if (!err) {
+        this.setState({ isSubmitting: true });
+        const { email, password, first_name, last_name } = value;
+        const formData = {
+          email: email.toLowerCase().trim(),
+          password: password.trim(),
+          first_name: first_name.trim(),
+          last_name: last_name.trim(),
+        };
+
+        try {
+          const request = await axios.post('/api/signup', formData);
+          if (!request.data.is_success) {
+            return this.setState({
+              errorMsg: request.data.message,
+              isSubmitting: false,
+            });
+          }
+          await axios.post('/api/request_verification', {
+            email: formData.email,
+            first_name: formData.first_name,
+          });
+          this.setState({ isSubmitting: false });
+          if (this.props.isFromModal) {
+            this.props.onUserCreate(formData.email);
+          }
+        } catch (err) {
+          notification.error({
+            message: 'Account could not be created',
+            description:
+              'There was an error while trying to create a new account',
+          });
+        }
+      }
     });
   }
 
-  renderInputItems() {
-    const items = [
-      { name: 'email', type: 'email' },
-      { name: 'password', type: 'password' },
-      { name: 'first_name', type: 'text' },
-      { name: 'last_name', type: 'text' }
-    ];
+  handlePasswordValidation(_rule, value, callback) {
+    if (value && value !== this.props.form.getFieldValue('password')) {
+      callback('Please match the passwords');
+    } else {
+      callback();
+    }
+  }
 
-    return items.map(({ name, type }) => (
-      <Field
+  resetFieldError() {
+    this.setState({ errorMsg: null });
+  }
+
+  renderInputFields() {
+    const { getFieldDecorator, getFieldError } = this.props.form;
+
+    return FIELDS.map(({ type, placeholder, name }) => (
+      <Form.Item
+        hasFeedback
+        help={
+          name === 'email'
+            ? this.state.errorMsg || getFieldError(name)
+            : getFieldError(name)
+        }
         key={name}
-        label={name}
-        name={name}
-        component={FormField}
-        type={type}
-      />
+        validateStatus={
+          name === 'email' && this.state.errorMsg
+            ? 'error'
+            : getFieldError(name)
+            ? 'error'
+            : ''
+        }
+      >
+        {getFieldDecorator(name, {
+          rules: [
+            { required: true, min: name === 'password' && 6, whitespace: true },
+            {
+              validator:
+                name === 'repeat-password' && this.handlePasswordValidation,
+            },
+          ],
+        })(
+          <Input
+            autoComplete='off'
+            className={this.props.isFromModal ? styles.Input : ''}
+            onChange={name === 'email' && this.resetFieldError}
+            onFocus={e => e.target.select()}
+            placeholder={placeholder}
+            type={type}
+          />
+        )}
+      </Form.Item>
     ));
   }
 
-  render() {
-    const { handleSubmit, auth_message: { message } } = this.props;
+  renderLogo() {
     return (
-      <div>
-        <h1>Sign Up</h1>
-        <Form onSubmit={handleSubmit(this.handleFormSubmit)}>
-          {this.renderInputItems()}
-          <p className={styles.ErrorMessage}>{message}</p>
-          <Button
-            type='primary'
-            htmlType='submit'
-            className={styles.SignupButton}
-          >
-            Signup
-        </Button>
+      <React.Fragment>
+        <a href='/'>
+          <img
+            alt='logo'
+            src='/image/intellian-logo.png'
+            className={styles.Logo}
+          />
+        </a>
+        <Text strong className={styles.Header}>
+          Make Workforce Smarter
+        </Text>
+      </React.Fragment>
+    );
+  }
+
+  render() {
+    return (
+      <div className={styles.FormContainer}>
+        {!this.props.isFromModal && this.renderLogo()}
+        <Form onSubmit={this.handleFormSubmit}>
+          <div>
+            {this.renderInputFields()}
+            <div>
+              <Typography>
+                By signing up, I accept the{' '}
+                <Link to='/policy'>
+                  Intellian Cloud Terms of Service and acknowledge the Privacy
+                  Policy
+                </Link>
+                .
+              </Typography>
+            </div>
+            <Form.Item>
+              <Button
+                className={styles.SignupButton}
+                htmlType='submit'
+                icon='user-add'
+                loading={this.state.isSubmitting}
+                type='primary'
+              >
+                Sign Up
+              </Button>
+              <Button icon='close' onClick={this.props.onCancel}>
+                Cancel
+              </Button>
+            </Form.Item>
+          </div>
         </Form>
-        <p>Already have an account? <a href='/'>Log in</a></p>
       </div>
     );
   }
 }
 
-function validate(value) {
-  const errors = {};
-  if (!value.email) {
-    errors.email = 'Email is required!';
-  }
-  if (!value.password) {
-    errors.password = 'Password is required!';
-  }
-  if (!value.first_name) {
-    errors.first_name = 'First name is required!';
-  }
-  if (!value.last_name) {
-    errors.last_name = 'Last name is required!';
-  }
-  if (value.password && value.password.length < 6) {
-    errors.password = 'Password must be at least 6 characters';
-  }
-  return errors;
-};
-
-function mapStateToProps({ auth_message }) {
-  return {
-    auth_message
-  };
-};
-
-
-export default compose(withRouter, connect(mapStateToProps, { userSignUp }), reduxForm({ validate, form: 'value' }))(SignupForm);
+export default Form.create({ name: 'signup' })(SignupForm);

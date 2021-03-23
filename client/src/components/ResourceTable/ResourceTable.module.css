@@ -1,0 +1,72 @@
+.Container {
+  height: 100%;
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow-y: scroll;
+}
+
+.Image,
+.IconImage {
+  width: 100%;
+  height: 16vh;
+  margin: auto;
+}
+
+.Image {
+  object-fit: cover;
+}
+
+.IconImage {
+  object-fit: contain;
+}
+
+.Column {
+  margin: 0.5rem 0;
+}
+
+.SelectedCard,
+.SelectedCard:hover {
+  border: 1px solid #1890ff;
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14),
+    0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+}
+
+.Avatar {
+  font-size: 0.7em !important;
+}
+
+.Toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ViewModeBtn {
+  margin-right: 0.5rem;
+}
+
+.AddIcon {
+  color: #1890ff;
+}
+
+.ActionContainer,
+.ActionButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ActionButton {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.LikeIcon {
+  color: #1890ff;
+}

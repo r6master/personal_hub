@@ -1,0 +1,14 @@
+.ResourceDetailCard {
+  margin-top: 3.5em;
+}
+
+.Row,
+.Col {
+  height: 96%;
+}
+
+.ViewModeBtn {
+  position: absolute;
+  right: 1rem;
+  z-index: 1;
+}

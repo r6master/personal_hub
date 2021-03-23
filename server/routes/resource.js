@@ -1,0 +1,498 @@
+const passport = require('passport');
+const fs = require('fs');
+const unzipper = require('unzipper');
+const { zip } = require('zip-a-folder');
+const query = require('../query');
+const create_file = require('../utils/create_file');
+const create_thumbnail = require('../utils/create_thumbnail');
+const create_resource = require('../utils/create_resource');
+const mv = require('mv');
+const multer = require('multer');
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, './resource');
+  },
+  filename: (_req, file, cb) => {
+    cb(null, file.originalname);
+  },
+});
+// Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
+// 기본으로 1MB 파일 사이즈 limit
+const upload = multer({ storage }).single('file');
+const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const logger = require('../utils/logger')('resource.js');
+
+module.exports = app => {
+  app.get('/api/resources', AUTHENTICATE, async (req, res) => {
+    const { keyword, page, type, limit } = req.query;
+    const { id } = req.user;
+    const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
+    try {
+      const total_count = await query.get_total_resources_count({
+        type,
+        user_id: id,
+        keyword: search_query,
+      });
+      const resources = await query.get_resource_list_by_type({
+        type,
+        page,
+        limit,
+        user_id: id,
+        keyword: search_query,
+      });
+      logger.info(`${type.toUpperCase()} model list requested`);
+      return res.status(200).send({
+        page,
+        limit,
+        results: await Promise.all(
+          resources.rows.map(async resource => {
+            const liked_resource = await query.check_liked_resource(
+              resource.id,
+              req.user.id
+            );
+            const is_liked = liked_resource.rowCount === 0 ? false : true;
+            return {
+              ...resource,
+              is_liked,
+              download_count: parseInt(resource.download_count),
+              like_count: parseInt(resource.like_count),
+              comment_count: parseInt(resource.comment_count),
+            };
+          })
+        ),
+        total_count: total_count.rows[0].total_count,
+      });
+    } catch (err) {
+      logger.error(
+        `Error while fetching ${type.toUpperCase()} model list: ${err}`
+      );
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/resource', AUTHENTICATE, async (req, res) => {
+    try {
+      let resource_data;
+      const { company_id, id, is_system_admin } = req.user;
+      const liked_resource = await query.check_liked_resource(req.query.id, id);
+      const is_liked = liked_resource.rowCount === 0 ? false : true;
+      resource_data = is_system_admin
+        ? await query.get_resource_data_for_admin(req.query.id)
+        : await query.get_resource_data(company_id, id, req.query.id);
+      const data = {
+        ...resource_data.rows[0],
+        is_liked,
+        download_count: parseInt(resource_data.rows[0].download_count),
+        like_count: parseInt(resource_data.rows[0].like_count),
+        comment_count: parseInt(resource_data.rows[0].comment_count),
+      };
+      logger.info(`Resource detail requested: ${req.query.id}`);
+      return res.status(200).send(data);
+    } catch (err) {
+      logger.error(
+        `Error while fetching resource ${req.query.id} detail: ${err}`
+      );
+      return res.status(400).send(err);
+    }
+  });
+
+  app.put('/api/resource', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.modify_resource(req.body);
+      logger.info(`Resource modified: ${req.body.id}`);
+      return res.status(200).send('Content has been modified');
+    } catch (err) {
+      logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
+    const { id, url } = req.body;
+
+    try {
+      logger.info(`Resource deleted: ${id}`);
+      await query.delete_resource(id);
+    } catch (err) {
+      logger.error(`Error while deleting resource: ${err}`);
+      return res.status(400).send(err);
+    }
+
+    const file = `./resource/${url}`;
+    const type = url.split('/')[0];
+    const folder = url.split('/')[1];
+
+    // Check if the file you are trying to delete exists
+    if (!fs.existsSync(file)) {
+      logger.info('Resource data has been removed from the database');
+      return res
+        .status(200)
+        .send({ message: 'Resource data has been removed from the database' });
+    } else {
+      try {
+        fs.unlinkSync(file);
+        fs.rmdirSync(`./resource/${type}/${folder}`, { recursive: true });
+        logger.info(`Resource file deleted: ${id}`);
+        return res.status(200).send({
+          message: `Resource file ${id} has been successfully deleted`,
+        });
+      } catch (err) {
+        logger.error(`Error while deleting resource file: ${err}`);
+        return res.status(400).send(err);
+      }
+    }
+  });
+
+  app.post('/api/resource', AUTHENTICATE, async (req, res) => {
+    const {
+      blob,
+      company_id,
+      description,
+      privacy_level,
+      size,
+      time_updated,
+      thumbnail_file,
+      title,
+      type,
+      updator_id,
+    } = req.body;
+    try {
+      let thumbnail_name;
+      const new_file = create_file(blob);
+      const { file_name, folder, uuid } = new_file;
+
+      if (thumbnail_file) {
+        const new_thumbnail = create_thumbnail(thumbnail_file, folder, uuid);
+        const { file_name } = new_thumbnail;
+        thumbnail_name = file_name;
+      } else {
+        thumbnail_name = null;
+      }
+      const data = {
+        updator_id,
+        time_updated,
+        type,
+        title,
+        description,
+        company_id,
+        privacy_level,
+        folder,
+        uuid,
+        file_name,
+        thumbnail_name,
+        size,
+      };
+      await create_resource(data);
+      logger.info(`Resource created: ${uuid}`);
+      return res.status(201).send({
+        id: uuid,
+        message: 'Resource has been added successfully',
+      });
+    } catch (err) {
+      logger.error(`Error while creating resource: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.post('/api/attachable_resources', AUTHENTICATE, async (req, res) => {
+    try {
+      const { group_id } = req.body;
+      const group_id_string = group_id ? `'${group_id.join("',")}'` : null;
+      const request = await query.get_attachable_resource_list({
+        ...req.body,
+        group_id: group_id_string,
+      });
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/resource_like', AUTHENTICATE, async (req, res) => {
+    const { resource_id } = req.query;
+    try {
+      const request = await query.get_resource_like_count(resource_id);
+      logger.info(`Resource like count requested ${resource_id}`);
+      return res.status(200).send(request.rows[0].like_count);
+    } catch (err) {
+      logger.error(
+        `Error while fetching resource like count ${resource_id}: ${err}`
+      );
+      return res.status(400).send(err);
+    }
+  });
+
+  app.post('/api/resource_like', AUTHENTICATE, async (req, res) => {
+    const { resource_id, user_id } = req.body;
+    try {
+      await query.create_resource_like(resource_id, user_id);
+      logger.info(`Resource liked successfully ${resource_id}`);
+      return res
+        .status(201)
+        .send({ message: 'Resource has been liked successfully' });
+    } catch (err) {
+      logger.error(`Error while liking resource ${resource_id}: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/resource_like', AUTHENTICATE, async (req, res) => {
+    const { resource_id, user_id } = req.body;
+    try {
+      await query.delete_resource_like(resource_id, user_id);
+      logger.info(`Resource unliked successfully ${resource_id}`);
+      return res
+        .status(201)
+        .send({ message: 'Resource has been unliked successfully' });
+    } catch (err) {
+      logger.error(`Error while unliking resource ${resource_id}: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/resource_comments', AUTHENTICATE, async (req, res) => {
+    const { resource_id, limit } = req.query;
+    try {
+      const request = await query.get_comments_by_resource_id(
+        resource_id,
+        limit
+      );
+      const total_count = await query.get_comments_count_by_resource_id(
+        resource_id
+      );
+      const merged_data = request.rows
+        .filter(({ parent_id }) => !parent_id)
+        .map(comment => ({
+          ...comment,
+          children: request.rows.filter(
+            ({ parent_id }) => parent_id === comment.id
+          ),
+        }))
+        .sort(
+          (a, b) => new Date(b.time_commented) - new Date(a.time_commented)
+        );
+      logger.info(`Resource comments requested ${resource_id}`);
+      return res.status(200).send({
+        data: merged_data,
+        total_count: total_count.rows[0].total_count,
+      });
+    } catch (err) {
+      logger.error(
+        `Error while fetching Resource comments ${resource_id}: ${err}`
+      );
+      return res.status(400).send(err);
+    }
+  });
+
+  app.post('/api/resource_comment', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.create_resource_comment({
+        ...req.body,
+        user_id: req.user.id,
+      });
+      logger.info(`Resource comment created ${req.body.resource_id}`);
+      return res
+        .status(201)
+        .send({ message: 'Comment has been successfully created' });
+    } catch (err) {
+      logger.error(`Error while creating comment: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.put('/api/resource_comment', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.update_resource_comment(req.body.comment, req.body.id);
+      logger.info(`Resource comment updated ${req.body.id}`);
+      return res
+        .status(201)
+        .send({ message: 'Comment has been successfully updated' });
+    } catch (err) {
+      logger.error(`Error while updating comment: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.delete('/api/resource_comment', AUTHENTICATE, async (req, res) => {
+    try {
+      await query.delete_resource_comment(req.body.id);
+      logger.info(`Resource comment deleted ${req.body.id}`);
+      return res
+        .status(201)
+        .send({ message: 'Comment has been successfully deleted' });
+    } catch (err) {
+      logger.error(`Error while deleting comment: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/related_arc', async (req, res) => {
+    try {
+      const { resource_id } = req.query;
+      const request = await query.get_related_arc_by_resource_id(resource_id);
+      logger.info(`Related ARC list requested ${resource_id}`);
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      logger.error(`Error while fetching related arc: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  // API FOR ZINNOSTUDIO & ZINNOVIEW
+  app.post('/api/upload_resource', AUTHENTICATE, async (req, res) => {
+    try {
+      upload(req, res, async err => {
+        if (err instanceof multer.MulterError) {
+          logger.error('Multer error while trying to upload');
+          return res
+            .status(400)
+            .send('Multer error has occured while trying to upload');
+        } else if (err) {
+          logger.error(`Unknown error while trying to upload: ${err}`);
+          return res
+            .status(400)
+            .send('Unknown error has occurred while trying to upload');
+        }
+
+        const post_data = JSON.parse(req.body.file);
+        const {
+          company_id,
+          creator_id,
+          description,
+          file_name,
+          group_id,
+          id,
+          privacy_level,
+          thumbnail_name,
+          title,
+          type,
+        } = post_data;
+
+        // check if resource id exists
+        const resource = await query.get_resource_by_id(id);
+
+        if (resource.rowCount === 0) {
+          if (!req.file) {
+            return res.status(200).send({
+              is_success: false,
+              message: 'Resource file must be attached',
+            });
+          }
+
+          const { destination, size, path, originalname } = req.file;
+          const new_dir = `${destination}/${type}/${id}`;
+          const new_path_to_zip_file = `${new_dir}/${originalname}`;
+
+          // create new resource
+          await query.create_resource({
+            company_id,
+            description,
+            file_name,
+            privacy_level,
+            size,
+            thumbnail_name,
+            title,
+            type,
+            uuid: id,
+            folder: type,
+            time_updated: new Date().toUTCString(),
+            updator_id: creator_id,
+          });
+
+          // create resource group if group_id array exists
+          if (group_id) {
+            for (const gr_id of group_id) {
+              await query.create_resource_group(id, gr_id);
+            }
+          }
+
+          // move zip file into new_path_to_zip_file
+          mv(path, new_path_to_zip_file, { mkdirp: true }, err => {
+            if (err) {
+              return res.status(200).send({
+                message: 'There was an error while moving the file',
+                error: err,
+              });
+            } else {
+              if (type.toLowerCase() !== 'model') {
+                // unzip zip file if type is not model
+                const stream = fs
+                  .createReadStream(new_path_to_zip_file)
+                  .pipe(unzipper.Extract({ path: new_dir }));
+                stream.on('close', () => {
+                  // delete original zip file
+                  fs.unlinkSync(new_path_to_zip_file);
+                });
+              }
+            }
+          });
+
+          logger.info('Resource created from zinnoSTUDIO');
+          return res.status(201).send({ is_success: true });
+        } else {
+          // update resource
+          await query.modify_resource({
+            title,
+            description,
+            time_updated: new Date().toUTCString(),
+            privacy_level,
+            id,
+          });
+
+          // delete & create new resource group
+          if (group_id) {
+            await query.delete_resource_group(id);
+            for (const gr_id of group_id) {
+              await query.create_resource_group(id, gr_id);
+            }
+          }
+
+          logger.info('Resource updated from zinnoSTUDIO');
+          return res.status(201).send({ is_success: true });
+        }
+      });
+    } catch (err) {
+      logger.error(`Error while creating/updating resource: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/download_resource', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_resource_folder_path(req.query.id);
+      const folder_to_zip = `./resource/${request.rows[0].url}`;
+      const zip_file_path = `./resource/${req.query.id}.zip`;
+      if (fs.existsSync(folder_to_zip)) {
+        await zip(folder_to_zip, zip_file_path);
+      } else {
+        return res
+          .status(200)
+          .send({ message: 'Error! Target folder not found' });
+      }
+
+      logger.info(`Resource download requested: ${req.query.id}`);
+      return res.status(200).download(zip_file_path, async err => {
+        if (err) {
+          logger.error(`Resource download error: ${err}`);
+        } else {
+          await query.create_resource_download(req.query.id, req.user.id);
+          fs.unlinkSync(zip_file_path);
+        }
+      });
+    } catch (err) {
+      logger.error(`Error while downloading resource ${req.query.id}: ${err}`);
+      return res.status(400).send(err);
+    }
+  });
+
+  app.put('/api/resource_duplicate_check', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_existing_resource_list(
+        req.body.resource_id_array
+      );
+      return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+};

@@ -1,39 +1,35 @@
-import { FETCH_USER_REQUEST, FETCH_USER_SUCCESS, FETCH_USER_FAIL, RESET_USER_DATA } from '../actions/types';
+import { FETCH_USER_DATA_REQUEST, FETCH_USER_DATA_SUCCESS, FETCH_USER_DATA_FAIL } from '../actions/types';
 
 const INITIAL_STATE = {
-  data: [],
+  data: {},
   is_fetching: false,
   error_msg: null
 };
 
-const userReducer = (state = INITIAL_STATE, { type, payload }) => {
+const usersReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
-    case FETCH_USER_REQUEST:
+    case FETCH_USER_DATA_REQUEST:
       return {
         ...state,
-        data: [],
-        is_fetching: payload,
-        error_msg: null
+        is_fetching: payload
       };
-    case FETCH_USER_SUCCESS:
+    case FETCH_USER_DATA_SUCCESS:
       return {
         ...state,
         data: payload,
         is_fetching: false,
         error_msg: null
       };
-    case FETCH_USER_FAIL:
+    case FETCH_USER_DATA_FAIL:
       return {
         ...state,
-        data: [],
+        data: {},
         is_fetching: false,
         error_msg: payload
       };
-    case RESET_USER_DATA:
-      return INITIAL_STATE;
     default:
       return state;
   }
 };
 
-export default userReducer;
+export default usersReducer;

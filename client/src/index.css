@@ -1,0 +1,146 @@
+/* GLOBAL CSS FILE */
+
+.progress-circle .ant-progress-inner {
+  width: 200px !important;
+  height: 200px !important;
+}
+
+.ant-collapse-header {
+  background-color: #1890ff;
+  color: #ffffff !important;
+}
+
+.task-panel .ant-collapse-header {
+  background-color: #e6f7ff;
+  color: #1890ff !important;
+}
+
+.ant-table-thead tr th {
+  background-color: #1890ff;
+  color: #ffffff;
+}
+
+.ant-table-header-column .ant-checkbox-inner {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
+.ant-table-header-column .ant-checkbox-checked .ant-checkbox-inner:after {
+  border-color: #1890ff;
+}
+
+.ant-card-body::-webkit-scrollbar {
+  width: 0.3em;
+}
+
+.ant-input[disabled],
+.ant-input-number-disabled,
+.ant-radio-wrapper-disabled span,
+.ant-select-disabled,
+.ant-select-selection__choice {
+  color: #000000 !important;
+}
+
+.ant-upload-list.ant-upload-list-picture {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.ant-menu-inline-collapsed {
+  width: 100%;
+}
+
+.ant-menu-inline-collapsed > .ant-menu-item,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-item,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title,
+.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
+  padding: 0px 0px !important;
+}
+
+.ant-menu-inline-collapsed > .ant-menu-item .anticon,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-item
+  .anticon,
+.ant-menu-inline-collapsed
+  > .ant-menu-item-group
+  > .ant-menu-item-group-list
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title
+  .anticon,
+.ant-menu-inline-collapsed
+  > .ant-menu-submenu
+  > .ant-menu-submenu-title
+  .anticon {
+  text-align: center;
+  display: block;
+}
+
+.ant-upload-list-item-info .anticon.anticon-delete {
+  color: red;
+}
+
+.ant-select-selection__placeholder {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.ant-layout-sider-zero-width-trigger {
+  top: 0;
+  background-color: #3a4150 !important;
+  color: #ffffff !important;
+}
+
+.ant-layout-content {
+  height: 100%;
+}
+
+.ant-avatar > img {
+  object-fit: contain;
+}
+
+.ant-list-item-meta-title {
+  font-size: 12px !important;
+}
+
+.ant-list-item-meta-description {
+  font-size: 10px !important;
+}
+
+.react-audio-player {
+  width: 100%;
+}
+
+.rdrDateRangeWrapper,
+.rdrMonth {
+  width: 100%;
+}
+
+.ant-form-item-label > label {
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.ant-btn[disabled] {
+  background-color: rgba(217, 217, 217, 0.8) !important;
+}
+
+.ant-menu-item-group-title {
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.ant-card-meta-title,
+.ant-card-meta-description {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 12em;
+}

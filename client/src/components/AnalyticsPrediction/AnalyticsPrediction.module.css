@@ -1,0 +1,28 @@
+.Container {
+  background-color: #ffffff;
+  height: 100%;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  overflow-y: scroll;
+}
+
+.Avatar {
+  margin-left: 1em;
+  font-size: 0.7em !important;
+}
+
+.SelectInput {
+  width: 10rem;
+}
+
+.Toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.WarningIcon {
+  color: red;
+}

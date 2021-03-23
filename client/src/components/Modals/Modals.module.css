@@ -1,0 +1,58 @@
+.FormContainer {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.AddCompanyInput {
+  width: 20em !important;
+}
+
+.GroupList {
+  padding: 0;
+  list-style-position: inside;
+}
+
+.GroupInput {
+  width: 20em;
+}
+
+.ModalBtn {
+  margin-top: 0.5em;
+  margin-right: 0.5em;
+}
+
+.UserRoleDropdown {
+  width: 17em !important;
+}
+
+.UserInput {
+  width: 17em !important;
+  margin-right: 1em;
+}
+
+.ModifyCompanyInput {
+  width: 20em;
+}
+
+.Table {
+  margin: 1em 0;
+}
+
+.GroupBtn {
+  margin-left: 0.5em;
+}
+
+.AddUserInput {
+  width: 25em !important;
+  margin-right: 0.5em;
+}
+
+.AllowedFileTypes {
+  margin-left: 0.5em;
+}
+
+.PreviewContainer {
+  display: flex;
+  flex-direction: column;
+}

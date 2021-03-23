@@ -1,0 +1,134 @@
+.Thumbnail {
+  width: 20em;
+  height: 20em;
+  object-fit: contain;
+}
+
+.Menu {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.24);
+  border-radius: 0.5em;
+  margin-bottom: 1em;
+}
+
+.MentionedContainer {
+  display: flex;
+}
+
+.MentionedText {
+  color: #1890ff;
+  margin-right: 0.3em;
+}
+
+.LoadMoreContainer {
+  display: flex;
+  justify-content: center;
+  margin: 1em 0;
+}
+
+.InputContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.6s;
+  margin-bottom: 0.5em;
+}
+
+.Input,
+.Input > span > input {
+  height: 3em;
+}
+
+.Input {
+  border-radius: 1.5em;
+}
+
+.Input > span > span {
+  border-radius: 1.5em 0 0 1.5em;
+  background-color: #1890ff;
+  color: #ffffff;
+}
+
+.Input > span > input {
+  border-radius: 0 1.5em 1.5em 0;
+}
+
+.InputAvatar {
+  margin-right: 0.5em;
+}
+
+.Container {
+  background-color: #ffffff;
+  height: 100%;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  overflow-y: scroll;
+}
+
+.EnterIcon {
+  transform: scaleX(-1);
+  -moz-transform: scaleX(-1);
+  -webkit-transform: scaleX(-1);
+  -ms-transform: scaleX(-1);
+}
+
+.Image,
+.IconImage {
+  width: 100%;
+  height: 16vh;
+  margin: auto;
+}
+
+.Image {
+  object-fit: contain;
+}
+
+.IconImage {
+  object-fit: contain;
+}
+
+.Column {
+  margin: 0.5rem 0;
+}
+
+.RelatedArcContainer {
+  height: 80vh;
+  overflow-y: scroll;
+}
+
+.CommentsContainer,
+.EmptyContainer {
+  height: 80vh;
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  overflow-y: scroll;
+  animation: fadeIn 0.6s;
+}
+
+.EmptyContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.NoCommentsText {
+  color: rgba(0, 0, 0, 0.25);
+}
+
+.CommenterAvatar {
+  font-size: 0.7em !important;
+  cursor: default;
+}
+
+.CommentContainer {
+  background-color: #f0f4fb;
+  padding: 0.5em;
+  margin-bottom: 0.5em;
+  border-radius: 0.5em;
+}

@@ -1,25 +1,74 @@
 const express = require('express');
 const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const cors = require('cors');
-const PORT = process.env.PORT || 5000;
+const morgan = require('morgan');
+const PORT = process.env.PORT || 5000; // Production 배포시 포트를 3000으로 변경하시오
 const app = express();
 const path = require('path');
-const server = require('http').createServer(app);
+const logger = require('./server/utils/logger')();
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 Minutes
+  max: 100, // 100 login attempts
+});
 
 require('./server/services/passport');
-require('./server/services/socket')(server);
 
-app.use(helmet());
 app.use(cors());
-app.use(express.json());
+app.use(helmet());
+app.use(express.json({ limit: '100mb' }));
+app.use(express.urlencoded({ extended: true, limit: '100mb' }));
+app.use(express.static('report'));
+app.use(express.static('resource'));
+app.use('/api/login', apiLimiter);
+app.use(
+  morgan(':method :url STATUS: :status', {
+    stream: {
+      write: message =>
+        !message.includes('/api/') ? null : logger.info(message),
+    },
+  })
+);
 
+// Import api routes
+require('./server/routes/ai_reports')(app);
+require('./server/routes/assign_guide')(app);
 require('./server/routes/auth')(app);
-require('./server/routes/user')(app);
-require('./server/routes/users')(app);
 require('./server/routes/company')(app);
+require('./server/routes/company_domain')(app);
+require('./server/routes/company_group')(app);
+require('./server/routes/company_invitation')(app);
+require('./server/routes/company_module')(app);
+require('./server/routes/company_role')(app);
+require('./server/routes/discourse_sso')(app);
+require('./server/routes/email_verification')(app);
 require('./server/routes/files')(app);
+require('./server/routes/group_level')(app);
+require('./server/routes/guide')(app);
+require('./server/routes/guide_group')(app);
+require('./server/routes/job')(app);
+require('./server/routes/module')(app);
+require('./server/routes/my')(app);
+require('./server/routes/permission')(app);
+require('./server/routes/privacy_level')(app);
+require('./server/routes/presentation')(app);
+require('./server/routes/profile')(app);
+require('./server/routes/remote')(app);
+require('./server/routes/report')(app);
+require('./server/routes/resource')(app);
+require('./server/routes/resource_group')(app);
+require('./server/routes/reset_password')(app);
+require('./server/routes/role_permission')(app);
+require('./server/routes/step')(app);
+require('./server/routes/tools')(app);
+require('./server/routes/update_password')(app);
+require('./server/routes/usage')(app);
+require('./server/routes/user')(app);
+require('./server/routes/user_group')(app);
+require('./server/routes/user_role')(app);
 
-app.use((err, req, res, next) => {
+app.use((err, _req, res, _next) => {
   // If error code was not provided, default to status code 500
   if (!err.statusCode) {
     err.statusCode = 500;
@@ -27,13 +76,14 @@ app.use((err, req, res, next) => {
   res.status(err.statusCode).send(err.message);
 });
 
+// Production 배포시 line 80과 85를 삭제 혹은 코멘트 처리하시오
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static('client/build'));
-  app.get('*', (req, res) => {
-    res.sendFile(path.resolve('client', 'build', 'index.html'));
-  });
+  app.get('*', (_req, res) =>
+    res.sendFile(path.resolve('client', 'build', 'index.html'))
+  );
 }
 
-server.listen(PORT, () => {
-  console.log(`Server listening on port: ${PORT}`);
+app.listen(PORT, () => {
+  logger.info(`Server listening on port: ${PORT}`);
 });

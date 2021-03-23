@@ -1,0 +1,19 @@
+.SelectInput {
+  width: 12em !important;
+}
+
+.AttachRemoveIcon {
+  cursor: pointer;
+  color: red;
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
+}
+
+.AttachContainer {
+  height: 13em;
+  overflow-y: scroll;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}

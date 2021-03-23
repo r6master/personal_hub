@@ -1,0 +1,312 @@
+.Row {
+  overflow-y: scroll;
+}
+
+.Row,
+.Col {
+  height: 100%;
+}
+
+.TableContainer {
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow-y: scroll;
+}
+
+.TableContainer {
+  height: 99%;
+}
+
+.CommentsContainer,
+.EmptyContainer {
+  height: 80vh;
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  overflow-y: scroll;
+  animation: fadeIn 0.6s;
+}
+
+.EmptyContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.NoCommentsText {
+  color: rgba(0, 0, 0, 0.25);
+}
+
+.InputAvatar {
+  margin-right: 0.5em;
+}
+
+.CommenterAvatar {
+  font-size: 0.7em !important;
+  cursor: default;
+}
+
+.SelectInput {
+  width: 10rem;
+}
+
+.Toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.WarningIcon {
+  color: red;
+}
+
+.Avatar {
+  margin-left: 1em;
+  font-size: 0.7em !important;
+}
+
+.SelectInput {
+  width: 10rem;
+}
+
+.ViewModeBtn {
+  margin: 0 0.5rem;
+}
+
+.Toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.Column {
+  margin: 0.5rem 0;
+}
+
+.Image,
+.IconImage {
+  width: 100%;
+  height: 16vh;
+  margin: auto;
+}
+
+.Image {
+  object-fit: cover;
+}
+
+.IconImage {
+  object-fit: contain;
+}
+
+.SelectedCard,
+.SelectedCard:hover {
+  border: 1px solid #1890ff;
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14),
+    0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+}
+
+.DetailCard {
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  height: 99%;
+}
+
+.DetailContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.Button {
+  margin: 0.5rem 0;
+}
+
+.GuideMenu {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.24);
+  border-radius: 0.5em;
+  margin-bottom: 1em;
+}
+
+.GuideMenuContainer {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1em;
+}
+
+.SaveBtn {
+  margin-right: 0.5em;
+}
+
+.ActionContainer,
+.ActionButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.CardTitleContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ActionButton {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.LikeIcon {
+  color: #1890ff;
+}
+
+.SpinContainer {
+  width: 80%;
+  height: 70%;
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.EnterIcon {
+  transform: scaleX(-1);
+  -moz-transform: scaleX(-1);
+  -webkit-transform: scaleX(-1);
+  -ms-transform: scaleX(-1);
+}
+
+.DisabledAction {
+  cursor: not-allowed !important;
+  pointer-events: none;
+  color: red !important;
+}
+
+.InputContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.6s;
+  margin-bottom: 0.5em;
+}
+
+.Input,
+.Input > span > input {
+  height: 3em;
+}
+
+.Input {
+  border-radius: 1.5em;
+}
+
+.Input > span > span {
+  border-radius: 1.5em 0 0 1.5em;
+  background-color: #1890ff;
+  color: #ffffff;
+}
+
+.Input > span > input {
+  border-radius: 0 1.5em 1.5em 0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.MentionedContainer {
+  display: flex;
+}
+
+.MentionedText {
+  color: #1890ff;
+  margin-right: 0.3em;
+}
+
+.LoadMoreContainer {
+  display: flex;
+  justify-content: center;
+  margin: 1em 0;
+}
+
+.CommentContainer {
+  background-color: #f0f4fb;
+  padding: 0.2em 1em;
+  margin-bottom: 0.5em;
+  border-radius: 0.5em;
+}
+
+.Container {
+  background-color: #ffffff;
+  height: 100%;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  overflow-y: scroll;
+}
+
+.Image,
+.IconImage {
+  width: 100%;
+  height: 16vh;
+  margin: auto;
+}
+
+.Image {
+  object-fit: contain;
+}
+
+.IconImage {
+  object-fit: contain;
+}
+
+.PrivacyLevelInput {
+  display: flex;
+  align-items: center;
+}
+
+.HistoryContainer,
+.AssetListContainer {
+  animation: fadeIn 0.6s;
+  background-color: #f0f4fb;
+  height: 85vh;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  overflow-y: scroll;
+}
+
+.HistoryDetailContainer {
+  display: flex;
+  align-items: center;
+}
+
+.HistoryItemText {
+  font-weight: 200;
+  font-size: 12px;
+}
+
+.Column {
+  margin: 0.5rem 0;
+}
+
+.FolderIcon {
+  color: #1890ff;
+}

@@ -1,0 +1,10 @@
+.Avatar {
+  margin-left: 1em;
+  font-size: 0.7em !important;
+}
+
+.LastAssignedContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

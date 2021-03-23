@@ -1,0 +1,23 @@
+.Row {
+  overflow-y: scroll;
+}
+
+.Row,
+.Col {
+  height: 100%;
+}
+
+.TableContainer {
+  height: 99%;
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow-y: scroll;
+}
+
+.Avatar {
+  font-size: 0.7em !important;
+}
