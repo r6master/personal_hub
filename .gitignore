@@ -9,6 +9,7 @@
 # production
 /build
 /resource
+/logs
 
 # misc
 .DS_Store
