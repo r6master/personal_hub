@@ -9,7 +9,7 @@ module.exports = (blob, parent_folder, parent_uuid) => {
   const file_extension = file_type.split('/')[1];
   const file_name = `${uuid}.${file_extension}`;
   const base64_data = blob.split(';base64,').pop();
-  const new_path = `./resource/${parent_folder}/${parent_uuid}/${file_name}`;
+  const new_path = `${keys.path_resource}/${parent_folder}/${parent_uuid}/${file_name}`;
 
   fs.writeFileSync(new_path, base64_data, 'base64');
 

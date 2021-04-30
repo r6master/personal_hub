@@ -3,17 +3,18 @@
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
 const get_file_type = require('./get_file_type');
+const keys = require('../../config/keys');
 
 module.exports = (blob, is_report_result) => {
   const uuid = uuidv4();
 
   // 이미지가 리포트에 사용되는 이미지면 report폴더에 저장한다
   if (is_report_result) {
-    if (!fs.existsSync(`./report/image/${uuid}`)) {
-      fs.mkdirSync(`./report/image/${uuid}`, { recursive: true });
+    if (!fs.existsSync(`${keys.path_report_image}/${uuid}`)) {
+      fs.mkdirSync(`${keys.path_report_image}/${uuid}`, { recursive: true });
     }
 
-    fs.writeFileSync(`./report/image/${uuid}/${uuid}.jpg`, blob, 'base64');
+    fs.writeFileSync(`${keys.path_report_image}/${uuid}/${uuid}.jpg`, blob, 'base64');
 
     return {
       uuid,
@@ -26,7 +27,7 @@ module.exports = (blob, is_report_result) => {
     const file_name = `${uuid}.${file_extension}`;
     const folder = get_file_type(file_type);
     const base64_data = blob.split(';base64,').pop();
-    const dir = `./resource/${folder}`;
+    const dir = `${keys.path_resource}/${folder}`;
     const new_filename = `${uuid}/${file_name}`;
     const new_path = `${dir}/${new_filename}`;
 

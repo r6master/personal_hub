@@ -6,11 +6,12 @@ const query = require('../query');
 const create_file = require('../utils/create_file');
 const create_thumbnail = require('../utils/create_thumbnail');
 const create_resource = require('../utils/create_resource');
+const keys = require('../../config/keys');
 const mv = require('mv');
 const multer = require('multer');
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    cb(null, './resource');
+    cb(null, keys.path_resource);
   },
   filename: (_req, file, cb) => {
     cb(null, file.originalname);
@@ -118,7 +119,7 @@ module.exports = app => {
       return res.status(400).send(err);
     }
 
-    const file = `./resource/${url}`;
+    const file = `${keys.path_resource}/${url}`;
     const type = url.split('/')[0];
     const folder = url.split('/')[1];
 
@@ -131,7 +132,7 @@ module.exports = app => {
     } else {
       try {
         fs.unlinkSync(file);
-        fs.rmdirSync(`./resource/${type}/${folder}`, { recursive: true });
+        fs.rmdirSync(`${keys.path_resource}/${type}/${folder}`, { recursive: true });
         logger.info(`Resource file deleted: ${id}`);
         return res.status(200).send({
           message: `Resource file ${id} has been successfully deleted`,
@@ -460,8 +461,8 @@ module.exports = app => {
   app.get('/api/download_resource', AUTHENTICATE, async (req, res) => {
     try {
       const request = await query.get_resource_folder_path(req.query.id);
-      const folder_to_zip = `./resource/${request.rows[0].url}`;
-      const zip_file_path = `./resource/${req.query.id}.zip`;
+      const folder_to_zip = `${keys.path_resource}/${request.rows[0].url}`;
+      const zip_file_path = `${keys.path_resource}/${req.query.id}.zip`;
       if (fs.existsSync(folder_to_zip)) {
         await zip(folder_to_zip, zip_file_path);
       } else {

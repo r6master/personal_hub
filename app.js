@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const PORT = process.env.PORT || 5000; // Production 배포시 포트를 3000으로 변경하시오
 const app = express();
 const path = require('path');
+const keys = require('./config/keys');
 const logger = require('./server/utils/logger')();
 
 const apiLimiter = rateLimit({
@@ -19,8 +20,9 @@ app.use(cors());
 app.use(helmet());
 app.use(express.json({ limit: '100mb' }));
 app.use(express.urlencoded({ extended: true, limit: '100mb' }));
-app.use(express.static('report'));
-app.use(express.static('resource'));
+app.use(express.static(keys.path_resource));
+app.use(express.static(keys.path_report_image));
+app.use(express.static(keys.path_report));
 app.use('/api/login', apiLimiter);
 app.use(
   morgan(':method :url STATUS: :status', {
