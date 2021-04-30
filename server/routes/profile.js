@@ -43,8 +43,8 @@ module.exports = app => {
         const folder = `${profile_url.split('/')[0]}/${
           profile_url.split('/')[1]
         }`;
-        fs.unlinkSync(`resource/${profile_url}`);
-        fs.rmdirSync(`resource/${folder}`);
+        fs.unlinkSync(`${keys.path_resource}/${profile_url}`);
+        fs.rmdirSync(`${keys.path_resource}/${folder}`);
       }
 
       await query.update_user_info(

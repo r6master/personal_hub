@@ -5,9 +5,10 @@ const fs = require('fs-extra');
 const query = require('../query');
 const mv = require('mv');
 const multer = require('multer');
+const keys = require('../../config/keys');
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    cb(null, './resource');
+    cb(null, keys.path_resource);
   },
   filename: (_req, file, cb) => {
     cb(null, file.originalname);
@@ -986,7 +987,7 @@ module.exports = app => {
       const request = await query.get_guide_attach(req.query.id);
 
       if (request.rowCount > 0) {
-        const guide_folder = `./resource/${req.query.id}`;
+        const guide_folder = `${keys.path_resource}/${req.query.id}`;
         const guide_resources = request.rows.map(
           ({ resource_id }) => resource_id
         );
@@ -994,7 +995,7 @@ module.exports = app => {
           guide_resources.map(async id => {
             const request = await query.get_resource_folder_path(id);
             return {
-              path: `./resource/${request.rows[0].url}`,
+              path: `${keys.path_resource}/${request.rows[0].url}`,
               id: request.rows[0].id,
               type: request.rows[0].type,
             };

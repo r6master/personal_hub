@@ -3,6 +3,7 @@ const fs = require('fs');
 const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const create_file = require('../utils/create_file');
+const keys = require('../../config/keys');
 const logger = require('../utils/logger')('company.js');
 
 module.exports = app => {
@@ -125,8 +126,8 @@ module.exports = app => {
       // delete original company logo image if logo is changed
       if (is_logo_changed && logo_url) {
         const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
-        fs.unlinkSync(`resource/${logo_url}`);
-        fs.rmdirSync(`resource/${folder}`);
+        fs.unlinkSync(`${keys.path_resource}/${logo_url}`);
+        fs.rmdirSync(`${keys.path_resource}/${folder}`);
       }
 
       await query.update_company_info(
@@ -152,8 +153,8 @@ module.exports = app => {
 
       if (logo_url) {
         const folder = `${logo_url.split('/')[0]}/${logo_url.split('/')[1]}`;
-        fs.unlinkSync(`resource/${logo_url}`);
-        fs.rmdirSync(`resource/${folder}`);
+        fs.unlinkSync(`${keys.path_resource}/${logo_url}`);
+        fs.rmdirSync(`${keys.path_resource}/${folder}`);
       }
 
       await query.delete_company(id);
