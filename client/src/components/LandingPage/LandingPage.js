@@ -63,7 +63,7 @@ class LandingPage extends Component {
             <div className={styles.LogoInputContainer}>
               <img
                 alt='logo'
-                src='/logo/intellian-logo.png'
+                src='/icon/logo_zinnotech.png'
                 className={styles.Logo}
               />
               <Text strong className={styles.Header}>
