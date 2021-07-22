@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const transporter = require('../utils/email_transporter');
 const logger = require('../utils/logger')('email_verification.js');
 const query = require('../query');
+const config = require('../../config/keys');
 
 module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
@@ -100,7 +101,7 @@ module.exports = app => {
             <p>We've received a request to verify your email account.</p>
             <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
             <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-              <a href='http://192.168.55.246/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
+              <a href='${config.server_address}/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
             </button>
             <p>If you didn't ask for verification, you can discard this email.</p>
             <p>Thank you,</p>

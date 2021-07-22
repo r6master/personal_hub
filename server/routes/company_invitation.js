@@ -1,4 +1,5 @@
 const transporter = require('../utils/email_transporter');
+const config = require('../../config/keys');
 const query = require('../query');
 
 module.exports = app => {
@@ -31,7 +32,7 @@ module.exports = app => {
           <p>You have been invited to join ${company_name} from zinnoHUB.</p>
           <p>Click the link below to create your account and get started.</p>
           <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-            <a href='http://192.168.55.246' style='text-decoration: none; color: white'>GO TO ZINNOHUB</a>
+            <a href='${config.server_address}' style='text-decoration: none; color: white'>GO TO ZINNOHUB</a>
           </button>
           <p>If you were not expecting an inivitation from ${company_name}, you can discard this email.</p>
           <p>Thank you,</p>
