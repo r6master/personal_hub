@@ -134,7 +134,7 @@ class SignupForm extends Component {
         <a href='/'>
           <img
             alt='logo'
-            src='/image/intellian-logo.png'
+            src='/icon/logo_zinnotech.png'
             className={styles.Logo}
           />
         </a>

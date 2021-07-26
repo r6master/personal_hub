@@ -16,7 +16,7 @@ module.exports = app => {
           return res.status(200).send(`
             <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
               <div>
-                <img src='/intellian-logo.png' alt='logo' />
+                <img src='/icon/logo_zinnotech.png' alt='logo' />
               </div>
               <div>
                 <p>The link has expired.</p>
@@ -27,7 +27,7 @@ module.exports = app => {
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
-              <img src='/intellian-logo.png' alt='logo' />
+              <img src='/icon/logo_zinnotech.png' alt='logo' />
             </div>
             <p>Enter your new password</p>
             <div>
