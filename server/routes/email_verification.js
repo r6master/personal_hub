@@ -53,7 +53,7 @@ module.exports = app => {
             </div>
             <div>
               <p>Your email ${email} has been successfully verified.</p>
-              <a href='http://192.168.55.246' style='text-decoration: none;'>
+              <a href='${config.server_address}' style='text-decoration: none;'>
                 <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Go to login</button>
               </a>
             </div>
