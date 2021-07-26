@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const transporter = require('../utils/email_transporter');
 const logger = require('../utils/logger')('email_verification.js');
 const query = require('../query');
+const config = require('../../config/keys');
 
 module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
@@ -16,7 +17,7 @@ module.exports = app => {
           return res.status(200).send(`
             <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
               <div>
-                <img src='/intellian-logo.png' alt='logo' />
+                <img src='/icon/logo_zinnotech.png' alt='logo' />
               </div>
               <div>
                 <p>The link has expired.</p>
@@ -33,7 +34,7 @@ module.exports = app => {
           return res.status(200).send(`
             <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
               <div>
-                <img src='/intellian-logo.png' alt='logo' />
+                <img src='/icon/logo_zinnotech.png' alt='logo' />
               </div>
               <div>
                 <p>Your email has already been verified.</p>
@@ -48,11 +49,11 @@ module.exports = app => {
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
-              <img src='/intellian-logo.png' alt='logo' />
+              <img src='/icon/logo_zinnotech.png' alt='logo' />
             </div>
             <div>
               <p>Your email ${email} has been successfully verified.</p>
-              <a href='http://192.168.55.246' style='text-decoration: none;'>
+              <a href='${config.server_address}' style='text-decoration: none;'>
                 <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Go to login</button>
               </a>
             </div>
@@ -100,7 +101,7 @@ module.exports = app => {
             <p>We've received a request to verify your email account.</p>
             <p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
             <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-              <a href='http://192.168.55.246/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
+              <a href='${config.server_address}/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
             </button>
             <p>If you didn't ask for verification, you can discard this email.</p>
             <p>Thank you,</p>

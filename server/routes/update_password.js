@@ -49,11 +49,11 @@ module.exports = app => {
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
-              <img src='/intellian-logo.png' alt='logo' />
+              <img src='/icon/logo_zinnotech.png' alt='logo' />
             </div>
             <div>
               <p>Your password has been updated successfully!</p>
-              <a href='http://192.168.55.246' style='text-decoration: none;'>
+              <a href='${config.server_address}' style='text-decoration: none;'>
                 <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Go to login</button>
               </a>
             </div>

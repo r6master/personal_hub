@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const transporter = require('../utils/email_transporter');
 const logger = require('../utils/logger')('reset_password.js');
 const query = require('../query');
+const config = require('../../config/keys');
 
 module.exports = app => {
   app.get('/api/reset_password', async (req, res) => {
@@ -15,7 +16,7 @@ module.exports = app => {
           return res.status(200).send(`
             <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
               <div>
-                <img src='/intellian-logo.png' alt='logo' />
+                <img src='/icon/logo_zinnotech.png' alt='logo' />
               </div>
               <div>
                 <p>The link has expired.</p>
@@ -26,7 +27,7 @@ module.exports = app => {
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>
             <div>
-              <img src='/intellian-logo.png' alt='logo' />
+              <img src='/icon/logo_zinnotech.png' alt='logo' />
             </div>
             <p>Enter your new password</p>
             <div>
@@ -106,7 +107,7 @@ module.exports = app => {
             html: `
             <p>We've received a request to reset your password.</p>
             <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
-            <a href='http://192.168.55.246/api/reset_password?token=${token}' style='text-decoration: none;'>
+            <a href='${config.server_address}/api/reset_password?token=${token}' style='text-decoration: none;'>
               <button style='padding: 1em; background-color: #ff4f00; border-radius: 0.5em; border: none; color: white'>RESET</button>
             </a>
             <p>If you didn't ask to reset your password, you can discard this email.</p>
