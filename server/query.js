@@ -1803,6 +1803,29 @@ const query = {
     `,
       [guide_id]
     ),
+
+  check_guide_accessiblity:(user_id, guide_id) =>
+      pool.query(
+        `
+        SELECT 
+          CASE WHEN count(id) > 0 THEN true ELSE false END AS is_accessible
+        FROM get_accessible_guide_list($1)
+        WHERE id = $2;
+        `
+      ,
+      [user_id, guide_id]
+      ),
+    check_resource_accessiblity:(user_id, resource_id) =>
+      pool.query(
+        `
+        SELECT 
+          CASE WHEN count(id) > 0 THEN true ELSE false END AS is_accessible
+        FROM get_accessible_resource_list($1)
+        WHERE id = $2;
+        `
+      ,
+      [user_id, resource_id]
+      ),
 };
 
 module.exports = query;

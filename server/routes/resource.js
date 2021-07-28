@@ -24,6 +24,21 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 const logger = require('../utils/logger')('resource.js');
 
 module.exports = app => {
+  app.get('/api/resource_accessiblity', AUTHENTICATE, async (req, res) => {
+    const user_id = req.user.id;
+    const resource_id = req.query.id;
+
+    try {
+      const result = await query.check_resource_accessiblity(user_id, resource_id)
+      const is_accessible = result ? result.rows[0].is_accessible : false
+      logger.info(`Resource accessiblity for user ${user_id} : ${is_accessible}`);
+      return res.status(200).send(is_accessible);
+    } catch (error) {
+      logger.error(`Error while fetching resource accessiblity: ${error}`);
+      return res.status(400).send(error);
+    }
+  });
+
   app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     const { keyword, page, type, limit } = req.query;
     const { id } = req.user;

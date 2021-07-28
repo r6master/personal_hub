@@ -22,6 +22,21 @@ const create_attach = require('../utils/create_attach');
 const logger = require('../utils/logger')('guide.js');
 
 module.exports = app => {
+  app.get('/api/guide_accessiblity', AUTHENTICATE, async (req, res) => {
+    const user_id = req.user.id;
+    const guide_id = req.query.id;
+
+    try {
+      const result = await query.check_guide_accessiblity(user_id, guide_id)
+      const is_accessible = result ? result.rows[0].is_accessible : false
+      logger.info(`Guide accessiblity for user ${user_id} : ${is_accessible}`);
+      return res.status(200).send(is_accessible);
+    } catch (error) {
+      logger.error(`Error while fetching guide accessiblity: ${error}`);
+      return res.status(400).send(error);
+    }
+  });
+
   app.get('/api/guides', AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
     const { keyword, type, privacy_level, page, limit } = req.query;
