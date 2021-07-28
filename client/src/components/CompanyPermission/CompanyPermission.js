@@ -93,6 +93,8 @@ class CompanyPermission extends Component {
     const level1Parent = this.props.permissions.data.filter(
       ({ id }) => id === level2Parent[0]?.parent_id
     );
+
+    
     const allChildFeatures =
       (level2Features && [
         ...level2Features,
@@ -137,6 +139,25 @@ class CompanyPermission extends Component {
       }
     }
   }
+
+  handleIndeterminate(id, permissions, childRows){
+    let dataCount = permissions.filter(permission=>permission.parent_id == id).length;
+    return childRows != null &&  dataCount< childRows.length && dataCount != 0
+  }
+
+  handleChecked(id, permissions, childRows){
+    let isResult = false;
+    let dataCount = permissions.filter(permission=>permission.parent_id == id).length;
+
+    if(childRows == null){
+      isResult = permissions.find(permission => permission.id === id)
+    }
+    else{
+      isResult = permissions.find(permission => permission.id === id) && dataCount != 0
+    }
+    return isResult
+  }
+  
 
   async handlePermissionSave() {
     this.setState({ isSaving: true });
@@ -268,7 +289,7 @@ class CompanyPermission extends Component {
           render: ({ id, name, parent_id, tableData: { childRows } }) => {
             return (
               <Checkbox
-                checked={permissions.find(permission => permission.id === id)}
+                defaultChecked = {false}
                 disabled={
                   this.props.buttons.find(
                     ({ feature_id }) => feature_id === 6232
@@ -286,6 +307,8 @@ class CompanyPermission extends Component {
                     childRows,
                   })
                 }
+                indeterminate= {this.handleIndeterminate(id, permissions,childRows)}
+                checked={this.handleChecked(id, permissions,childRows)}
               />
             );
           },
