@@ -494,13 +494,16 @@ class CompanyRole extends Component {
                   : this.handleDeleteRoleModalOk
               }
               onCancel={this.handleDeleteRoleModalClose}
-              okButtonProps={{
-                ghost: true,
-                icon: 'check',
-                type: is_default ? 'primary' : 'danger',
-                loading: this.state.isDeletingCompanyRole,
-              }}
-              okText={is_default ? 'Ok' : 'Yes'}
+              okButtonProps={
+                is_default ? { style: { display: 'none' } }:
+                {
+                  ghost: true,
+                  icon: 'check',
+                  type: is_default ? 'primary' : 'danger',
+                  loading: this.state.isDeletingCompanyRole,
+                }
+            }
+              okText={'Yes'}
               cancelText={is_default ? 'Close' : 'No'}
               cancelButtonProps={{ icon: 'close' }}
               visible={this.state.isDeleteRoleModalVisible}
