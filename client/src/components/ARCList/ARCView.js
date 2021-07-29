@@ -53,6 +53,27 @@ class ARCView extends Component {
     this.handleImageError = this.handleImageError.bind(this);
   }
 
+  
+
+  async arcAccessibility(guide_id){
+    try {
+      const request = await axios.get(`/api/guide_accessiblity?id=${guide_id}`,authorizeRequest());
+
+      if(!request.data){
+        this.props.history.push(`/arc/list`);
+        notification.warning({
+          message: 'Unable to connect',
+          description: 'You do not have access rights.',
+        });
+      }
+    } catch (err) {
+      notification.error({
+        message: 'Unexpected error',
+        description: 'There was an error while fetching the ARC data',
+      });
+    }
+  }
+
   async componentDidMount() {
     this.props.setGuideMode('VIEW');
     this.setState({ isFetching: true });
@@ -69,6 +90,9 @@ class ARCView extends Component {
     const { id, guide_id } = request;
     const currentGuideId = guide_id || this.props.match.params.id;
     const { is_system_admin, is_company_admin } = this.props.current_user.data;
+
+    this.arcAccessibility(currentGuideId);
+
     if (is_system_admin || is_company_admin || id === currentGuideId) {
       this.setState({ guideNotFound: false, isFetching: false });
     } else {
@@ -440,3 +464,4 @@ export default compose(
   }),
   Form.create({ name: 'guide-modify' })
 )(ARCView);
+

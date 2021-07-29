@@ -1,7 +1,9 @@
+import axios from 'axios';
+import { authorizeRequest } from '../../utils/token';
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useHistory } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { Col, Row, Typography, Menu } from 'antd';
+import { Col, Row, Typography, notification, Menu } from 'antd';
 import {
   fetchResourceData,
   resetResourceCommentsList,
@@ -21,7 +23,7 @@ const ResourceView = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const { data, is_fetching } = useSelector(state => state.resource);
-
+  const history = useHistory();
   const handleMenuChange = ({ key }) => setMenu(key);
 
   // 원본 이미지가 없을시 디폴트 이미지 로고 출력
@@ -72,9 +74,29 @@ const ResourceView = () => {
     );
   };
 
+  const resourceAccessibility =  async resource_id =>{
+    try {
+      const request = await axios.get(`/api/resource_accessiblity?id=${resource_id}`,authorizeRequest());
+
+      if(!request.data){
+        history.push(`/resource/list`);
+        notification.warning({
+          message: 'Unable to connect',
+          description: 'You do not have access rights.',
+        });
+      }
+    } catch (err) {
+      notification.error({
+        message: 'Unexpected error',
+        description: 'There was an error while fetching the Resource data',
+      });
+    }
+  }
+
   useEffect(() => {
     const fetchResource = async () => await dispatch(fetchResourceData(id));
     fetchResource();
+    resourceAccessibility(id);
     return () => {
       dispatch(resetResourceData());
       dispatch(resetResourceCommentsList());
@@ -146,3 +168,4 @@ const ResourceView = () => {
 };
 
 export default ResourceView;
+
