@@ -44,6 +44,25 @@ class GuideView extends Component {
     this.handleBackToList = this.handleBackToList.bind(this);
   }
 
+  async guideAccessibility(guide_id){
+    try {
+      const request = await axios.get(`/api/guide_accessiblity?id=${guide_id}`,authorizeRequest());
+
+      if(!request.data){
+        this.props.history.push(`/guide/list`);
+        notification.warning({
+          message: 'Unable to connect',
+          description: 'You do not have access rights.',
+        });
+      }
+    } catch (err) {
+      notification.error({
+        message: 'Unexpected error',
+        description: 'There was an error while fetching the Guide data',
+      });
+    }
+  }
+
   async componentDidMount() {
     this.props.setGuideMode('VIEW');
     this.setState({ isFetching: true });
@@ -62,6 +81,8 @@ class GuideView extends Component {
     const { id, guide_id } = request;
     const currentGuideId = guide_id || this.props.match.params.id;
     const { is_system_admin, is_company_admin } = this.props.current_user.data;
+
+    this.guideAccessibility(currentGuideId);
 
     // 사용자가 시스템 어드민, 컴퍼니 어드민 또는 접근하려는 가이드 아이디가 일치시 가이드 보여주는 로직
     if (is_system_admin || is_company_admin || id === currentGuideId) {
@@ -432,3 +453,4 @@ export default compose(
   }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);
+
