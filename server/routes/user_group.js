@@ -6,7 +6,7 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 module.exports = app => {
   app.get('/api/user_group', AUTHENTICATE, async (req, res) => {
     try {
-      const user_group = await query.get_user_group_by_group_id(
+      const user_group = await query.get_user_by_group_id(
         req.query.group_id
       );
       return res.status(200).send(user_group.rows);

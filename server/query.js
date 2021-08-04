@@ -203,52 +203,104 @@ const query = {
   `,
       [id]
     ),
-  save_company_group: (company_id, level, name) =>
-    pool.query(
-      'INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)',
-      [company_id, level, name]
-    ),
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
   modify_resource: ({ title, description, time_updated, privacy_level, id }) =>
     pool.query(
       'UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5',
       [title, description, time_updated, privacy_level, id]
     ),
-  delete_company_group: company_id =>
-    pool.query('DELETE FROM company_group WHERE company_id = $1', [company_id]),
-  get_company_group: company_id =>
+  get_group_list: company_id =>
     pool.query(
-      'SELECT * FROM company_group WHERE company_id = $1 ORDER BY level ASC',
+      `
+      WITH RECURSIVE subordinates AS (
+        SELECT id, parent_id, name, level, 0 as parent_level
+        FROM groups
+        WHERE
+          company_id = $1 AND level = 1
+        UNION
+          SELECT
+            subgroup.id,
+            subgroup.parent_id,
+            subgroup.name,
+            subgroup.level,
+            s.level as parent_level
+          FROM
+            groups subgroup
+          INNER JOIN subordinates s ON s.id = subgroup.parent_id
+      ) 
+      SELECT
+        *
+      FROM
+        subordinates
+      ORDER BY level, parent_level, name
+      `,
       [company_id]
     ),
-  get_group_level_1: company_id =>
+  get_group_info: id =>
     pool.query(
-      'SELECT * FROM groups WHERE company_id = $1 AND level = 1 ORDER BY id ASC',
-      [company_id]
+      `SELECT id, name, description
+      FROM groups
+      WHERE id = $1`,
+      [id]
     ),
-  get_group_level_2: l1_id =>
-    pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [
-      l1_id,
-    ]),
-  get_group_level_3: l2_id =>
-    pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [
-      l2_id,
-    ]),
-  get_group_level_4: l3_id =>
-    pool.query('SELECT * FROM groups WHERE parent_id = $1 ORDER BY id ASC', [
-      l3_id,
-    ]),
-  update_group_level: (id, name, description) =>
+  update_group: (id, name, description) =>
     pool.query('UPDATE groups SET name = $2, description = $3 WHERE id = $1', [
       id,
       name,
       description,
     ]),
-  delete_group_level: id =>
+  delete_group: id =>
     pool.query('DELETE FROM groups WHERE id = $1 RETURNING *', [id]),
   create_group: (name, description, parent_id, level, company_id) =>
     pool.query(
       'INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [name, description, parent_id, level, company_id]
+    ),
+  get_product_list: company_id =>
+    pool.query(
+      `
+      WITH RECURSIVE subordinates AS (
+        SELECT id, parent_id, name, level, 0 as parent_level
+        FROM products
+        WHERE
+          company_id = $1 AND level = 1
+        UNION
+          SELECT
+            subproduct.id,
+            subproduct.parent_id,
+            subproduct.name,
+            subproduct.level,
+            s.level as parent_level
+          FROM
+            products subproduct
+          INNER JOIN subordinates s ON s.id = subproduct.parent_id
+      ) 
+      SELECT
+        *
+      FROM
+        subordinates
+      ORDER BY level, parent_level, name
+      `,
+      [company_id]
+    ),
+  get_product_info: id =>
+    pool.query(
+      `SELECT id, name, description
+      FROM products
+      WHERE id = $1`,
+      [id]
+    ),
+  update_product: (id, name, description) =>
+    pool.query('UPDATE products SET name = $2, description = $3 WHERE id = $1', [
+      id,
+      name,
+      description,
+    ]),
+  delete_product: id =>
+    pool.query('DELETE FROM products WHERE id = $1 RETURNING *', [id]),
+  create_product: (name, description, parent_id, level, company_id) =>
+    pool.query(
+      'INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [name, description, parent_id, level, company_id]
     ),
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
@@ -1073,7 +1125,7 @@ const query = {
     pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [
       email,
     ]),
-  get_guide_group_by_group_id: group_id =>
+  get_guide_by_group_id: group_id =>
     pool.query(
       `
     SELECT GD.id, GD.title, GD.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
@@ -1086,7 +1138,20 @@ const query = {
   `,
       [group_id]
     ),
-  get_resource_group_by_group_id: group_id =>
+  get_guide_by_product_id: product_id =>
+    pool.query(
+      `
+    SELECT GD.id, GD.title, GD.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
+    FROM guide_product AS GG
+    LEFT OUTER JOIN guide AS GD
+      ON GD.id = GG.guide_id
+    LEFT OUTER JOIN users AS US
+      ON US.id = GD.creator_id	
+    WHERE GG.product_id = $1;
+    `,
+      [product_id]
+    ),
+  get_resource_by_group_id: group_id =>
     pool.query(
       `
     SELECT RS.id, RS.title, RS.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
@@ -1099,7 +1164,20 @@ const query = {
   `,
       [group_id]
     ),
-  get_user_group_by_group_id: group_id =>
+  get_resource_by_product_id: product_id =>
+    pool.query(
+      `
+    SELECT RS.id, RS.title, RS.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
+    FROM resource_product AS RG
+    LEFT OUTER JOIN resource AS RS
+      ON RS.id = RG.resource_id
+    LEFT OUTER JOIN users AS US
+      ON US.id = RS.updator_id	
+    WHERE RG.product_id = $1;
+    `,
+      [product_id]
+    ),
+  get_user_by_group_id: group_id =>
     pool.query(
       `
     SELECT UG.id, US.id AS user_id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role
