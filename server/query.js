@@ -1177,6 +1177,19 @@ const query = {
     `,
       [product_id]
     ),
+  get_group_by_product_id: product_id =>
+    pool.query(
+      `SELECT
+        GR.id, GR.name, GR.description
+      FROM products AS PD
+      JOIN group_product AS GP
+        ON PD.id = GP.product_id
+      JOIN groups AS GR
+        ON GP.group_id = GR.id
+      WHERE PD.id = $1;
+    `,
+      [product_id]
+    ),
   get_user_by_group_id: group_id =>
     pool.query(
       `
