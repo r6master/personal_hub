@@ -1193,7 +1193,7 @@ const query = {
   get_user_by_group_id: group_id =>
     pool.query(
       `
-    SELECT UG.id, US.id AS user_id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role
+    SELECT UG.id AS group_id, US.id, CONCAT(US.first_name, ' ', US.last_name) AS name, US.email, RL.name as role_name
     FROM user_group AS UG
     LEFT OUTER JOIN users AS US
       ON US.id = UG.user_id
@@ -1210,10 +1210,11 @@ const query = {
       `
       SELECT 
       US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, US.profile_url, US.is_company_admin, US.is_system_admin, US.is_banned,
-      RL.id AS role_id, RL.name AS role_name
+      RL.id AS role_id, RL.name AS role_name,UG.group_id
       FROM users AS US
       LEFT JOIN user_role AS UR ON UR.user_id = US.id
       LEFT JOIN role AS RL ON UR.role_id = RL.id
+      LEFT JOIN user_group AS UG ON UG.user_id = US.id
       WHERE US.company_id = $1
       ORDER BY LOWER(US.first_name) ASC
       `,

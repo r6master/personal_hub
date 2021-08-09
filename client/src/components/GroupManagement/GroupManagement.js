@@ -2,8 +2,11 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
 import axios from 'axios';
+import MaterialTable from 'material-table';
 import {
+  Avatar,
   Button,
+  Empty,
   Card,
   List,
   Icon,
@@ -12,17 +15,16 @@ import {
   Select,
   Typography,
   notification,
+  Tree
 } from 'antd';
 import {
-  addGroup,
-  changeCompanyGroupLevel,
-  deleteGroup,
+  changeUserRole,
   fetchCompanyGroup,
   fetchCompanyList,
-  fetchGroupLevelData,
-  resetGroupLevelData,
-  resetSelectedGroupLevelItem,
-  setGroupLevelItem,
+  fetchGroupData,
+  fetchUsersList,
+  setGroupItem,
+  fetchCompanyRoles
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import AddGroupModal from '../Modals/AddGroupModal';
@@ -33,35 +35,36 @@ import styles from './GroupManagement.module.css';
 
 const { Option } = Select;
 const { Text } = Typography;
+const tableStyle = { marginBottom: '1em', boxShadow: 'none'};
 
 class GroupManagement extends Component {
   constructor(props) {
     super(props);
     this.state = {
       addModalOpen: false,
-      companyGroupLevel: 0,
-      currentlyOpenLevel: null,
       deleteModalOpen: false,
       isFetchingGroupData: false,
-      isFetchingLevelData: false,
       isModifying: false,
       isSubmitting: false,
       selectedCompanyId: null,
-      selectedGroupLevel1Item: null,
-      selectedGroupLevel2Item: null,
-      selectedGroupLevel3Item: null,
-      selectedGroupLevel4Item: null,
       tooltipVisible: false,
       tooltipIndex: null,
+      groupList: null,
+      selectedGroupListItem: null,
+      selectedARCData: [],
+      selectedAssetData: [],
+      selectedRow: null,
+      StrHierarchy: null,
     };
     this.handleAddSuccess = this.handleAddSuccess.bind(this);
-    this.handleDeleteSuccess = this.handleDeleteSuccess.bind(this);
-    this.handleFormSubmit = this.handleFormSubmit.bind(this);
+    //this.handleDeleteSuccess = this.handleDeleteSuccess.bind(this);
     this.handleGroupItemAdd = this.handleGroupItemAdd.bind(this);
-    this.handleOnSelect = this.handleOnSelect.bind(this);
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
     this.handleDeleteModalClose = this.handleDeleteModalClose.bind(this);
     this.handleSelect = this.handleSelect.bind(this);
+    this.handleRowClick = this.handleRowClick.bind(this);
+    this.handleTableData = this.handleTableData.bind(this);
+    this.handleRowStyle = this.handleRowStyle.bind(this);
   }
 
   async componentDidMount() {
@@ -73,32 +76,26 @@ class GroupManagement extends Component {
 
       // 회사 목록이 1개 이상일시 첫번째 회사 선택
       if (request.length > 0) {
-        this.fetchGroupData(request[0].id);
         this.setState({ selectedCompanyId: request[0].id });
+        this.props.fetchCompanyRoles(request[0].id);
+        this.props.fetchUsersList(request[0].id);
       }
     } else {
-      this.fetchGroupData(company_id);
       this.setState({ selectedCompanyId: company_id });
+      this.props.fetchCompanyRoles(company_id);
+      this.props.fetchUsersList(company_id);
     }
   }
 
-  componentDidUpdate(prevProps) {
-    if (
-      prevProps.group_level.level_1_data[0]?.id !==
-      this.props.group_level.level_1_data[0]?.id
-    ) {
-      this.props.setGroupLevelItem({
-        ...this.props.group_level.level_1_data[0],
-      });
-    }
-  }
 
   componentWillUnmount() {
-    this.props.resetSelectedGroupLevelItem();
+    //this.props.resetSelectedGroupItem();
   }
 
   handleSelect(id) {
     this.fetchGroupData(id);
+    this.props.fetchCompanyRoles(id);
+    this.props.fetchUsersList(id);
     this.setState({
       companyGroupLevel: this.props.company_group.data.length,
       isModifying: false,
@@ -109,253 +106,22 @@ class GroupManagement extends Component {
   async fetchGroupData(company_id) {
     this.setState({ isFetchingGroupData: true });
     await this.props.fetchCompanyGroup(company_id);
-    const level1Data = await this.props.fetchGroupLevelData(1, company_id);
-    const level2Data =
-      level1Data.payload.data?.length > 0
-        ? await this.props.fetchGroupLevelData(2, level1Data.payload.data[0].id)
-        : await this.props.fetchGroupLevelData(2, null);
-    const level3Data =
-      level2Data.payload.data?.length > 0
-        ? await this.props.fetchGroupLevelData(3, level2Data.payload.data[0].id)
-        : await this.props.fetchGroupLevelData(3, null);
-    const level4Data =
-      level3Data.payload.data?.length > 0
-        ? await this.props.fetchGroupLevelData(4, level3Data.payload.data[0].id)
-        : await this.props.fetchGroupLevelData(4, null);
+    const Data = await this.props.fetchGroupData(company_id);
     this.setState({
       isFetchingGroupData: false,
-      selectedGroupLevel1Item:
-        level1Data.payload.data?.length > 0
-          ? { ...level1Data.payload.data[0], index: 0 }
-          : null,
-      selectedGroupLevel2Item:
-        level2Data.payload.data?.length > 0
-          ? { ...level2Data.payload.data[0], index: 0 }
-          : null,
-      selectedGroupLevel3Item:
-        level3Data.payload.data?.length > 0
-          ? { ...level3Data.payload.data[0], index: 0 }
-          : null,
-      selectedGroupLevel4Item:
-        level4Data.payload.data?.length > 0
-          ? { ...level4Data.payload.data[0], index: 0 }
-          : null,
+      groupList:
+        Data.payload.data?.length > 0
+          ? { ...Data.payload}
+          : null
     });
   }
 
   async handleAddSuccess(data, level) {
-    await this.props.addGroup(data, level);
-    const lastIndex = [
-      this.props.group_level[`level_${level}_data`].length - 1,
-    ];
-    this.setState({
-      [`selectedGroupLevel${level}Item`]: {
-        ...this.props.group_level[`level_${level}_data`][lastIndex],
-        index: lastIndex[0],
-      },
-      addModalOpen: false,
-    });
-
-    if (level === 1) {
-      this.props.resetGroupLevelData([2, 3, 4]);
-    }
-
-    if (level === 2) {
-      this.props.resetGroupLevelData([3, 4]);
-    }
-
-    if (level === 3) {
-      this.props.resetGroupLevelData([4]);
-    }
-
-    this.props.setGroupLevelItem({
-      ...this.state[`selectedGroupLevel${level}Item`],
-      level,
-    });
-  }
-
-  handleDeleteSuccess(id, level) {
-    if (level === 1) {
-      this.props.resetGroupLevelData([2, 3, 4]);
-      this.setState({
-        selectedGroupLevel1Item: null,
-        selectedGroupLevel2Item: null,
-        selectedGroupLevel3Item: null,
-        selectedGroupLevel4Item: null,
-      });
-    }
-
-    if (level === 2) {
-      this.props.resetGroupLevelData([3, 4]);
-      this.setState({
-        selectedGroupLevel2Item: null,
-        selectedGroupLevel3Item: null,
-        selectedGroupLevel4Item: null,
-      });
-    }
-
-    if (level === 3) {
-      this.props.resetGroupLevelData([4]);
-      this.setState({
-        selectedGroupLevel3Item: null,
-        selectedGroupLevel4Item: null,
-      });
-    }
-
-    if (level === 4) {
-      this.setState({ selectedGroupLevel4Item: null });
-    }
-
-    this.props.deleteGroup(id, level);
-    this.props.resetSelectedGroupLevelItem();
-    this.setState({ deleteModalOpen: false });
-  }
-
-  async handleListClick(index, item, level) {
-    this.setState({
-      isFetchingLevelData: true,
-      [`selectedGroupLevel${level}Item`]: { ...item, index },
-      tooltipVisible: false,
-    });
-
-    if (level === 4) {
-      this.setState({ isFetchingLevelData: false });
-      return this.props.setGroupLevelItem({ ...item, level: 4 });
-    }
-
-    const data = await this.props.fetchGroupLevelData(level + 1, item.id);
-
-    if (level === 1) {
-      const level3Data =
-        data.payload.data.length > 0
-          ? await this.props.fetchGroupLevelData(3, data.payload.data[0].id)
-          : await this.props.fetchGroupLevelData(3, null);
-      const level4Data =
-        level3Data.payload.data.length > 0
-          ? await this.props.fetchGroupLevelData(
-              4,
-              level3Data.payload.data[0].id
-            )
-          : await this.props.fetchGroupLevelData(4, null);
-      this.setState({
-        selectedGroupLevel2Item:
-          data.payload.data.length > 0
-            ? { ...data.payload.data[0], index: 0 }
-            : null,
-        selectedGroupLevel3Item:
-          level3Data.payload.data.length > 0
-            ? { ...level3Data.payload.data[0], index: 0 }
-            : null,
-        selectedGroupLevel4Item:
-          level4Data.payload.data.length > 0
-            ? { ...level4Data.payload.data[0], index: 0 }
-            : null,
-      });
-    }
-
-    if (level === 2) {
-      const level4Data =
-        data.payload.data.length > 0
-          ? await this.props.fetchGroupLevelData(4, data.payload.data[0].id)
-          : await this.props.fetchGroupLevelData(4, null);
-      this.setState({
-        selectedGroupLevel3Item:
-          data.payload.data.length > 0
-            ? { ...data.payload.data[0], index: 0 }
-            : null,
-        selectedGroupLevel4Item:
-          level4Data.payload.data.length > 0
-            ? { ...level4Data.payload.data[0], index: 0 }
-            : null,
-      });
-    }
-
-    if (level === 3) {
-      this.setState({
-        selectedGroupLevel4Item:
-          data.payload.data.length > 0
-            ? { ...data.payload.data[0], index: 0 }
-            : null,
-      });
-    }
-
-    await this.props.setGroupLevelItem({ ...item, level });
-    this.setState({ isFetchingLevelData: false });
-  }
-
-  handleFormSubmit(e) {
-    e.preventDefault();
-    this.props.form.validateFields(async (err, value) => {
-      if (!err) {
-        const { company_id, is_system_admin } = this.props.current_user.data;
-        this.setState({ isSubmitting: true });
-        try {
-          const groupData = Object.entries(value).map(data => ({
-            level: data[0],
-            name: data[1],
-            company_id: is_system_admin
-              ? this.state.selectedCompanyId
-              : company_id,
-          }));
-          const formData = {
-            company_id: is_system_admin
-              ? this.state.selectedCompanyId
-              : company_id,
-            data: groupData,
-          };
-          await axios.put('/api/company_group', formData, authorizeRequest());
-          notification.success({ message: 'Company group has been updated' });
-        } catch (err) {
-          notification.error({ message: 'Company group could not be updated' });
-        }
-        this.setState({ isModifying: false, isSubmitting: false });
-      }
-    });
+    
   }
 
   handleGroupItemAdd() {
-    const { form } = this.formRef.props;
-    const parentLevel = this.state[
-      `selectedGroupLevel${this.state.currentlyOpenLevel - 1}Item`
-    ];
-
-    form.validateFields(async (err, { item_name }) => {
-      if (!err) {
-        this.setState({ isSubmitting: true });
-        const {
-          current_user: {
-            data: { company_id, is_system_admin },
-          },
-        } = this.props;
-        const group_company_id = is_system_admin
-          ? this.state.selectedCompanyId
-          : company_id;
-        try {
-          const request = await axios.post(
-            '/api/group_level',
-            {
-              group_company_id,
-              level: this.state.currentlyOpenLevel,
-              parent_id:
-                this.state.currentlyOpenLevel === 1 ? null : parentLevel.id,
-              name: item_name,
-              description: '',
-            },
-            authorizeRequest()
-          );
-          this.handleAddSuccess(request.data, this.state.currentlyOpenLevel);
-          notification.success({ message: 'Group level item has been added' });
-        } catch (err) {
-          notification.error({ message: 'Group level item cannot be added' });
-        }
-        this.setState({ isSubmitting: false });
-      }
-    });
-  }
-
-  handleOnSelect(value) {
-    this.setState({ companyGroupLevel: value, isModifying: true });
-    this.props.changeCompanyGroupLevel(value);
+    
   }
 
   handleAddModalOpen() {
@@ -368,147 +134,234 @@ class GroupManagement extends Component {
 
   groupItemFormRef = formRef => (this.formRef = formRef);
 
-  renderGroupLevelCard() {
-    const {
-      company_group: { data },
-      form: { getFieldDecorator },
-    } = this.props;
+  renderLoader() {
+    return <Loader height='100%' delay={500} tip='' />;
+  }
 
-    return data.map(({ level, name }, index) => (
-      <div key={index} className={styles.CardContainer}>
-        <div className={styles.CardHeaderContainer}>
-          <Text strong>Level {level}</Text>
-          <div className={styles.CardHeader}>
-            <Text strong>
-              {this.props.group_level[`level_${index + 1}_data`].length} item(s)
-            </Text>
-            <Tooltip
-              title={
-                this.state.tooltipVisible && this.state.tooltipIndex === index
-                  ? 'Please select a parent first'
-                  : ''
-              }
-            >
-              <Button
-                className={styles.AddItemBtn}
+  async handleTableData(group_id){
+    this.props.setGroupItem(this.setState({selectedGroupListItem: group_id}));
+
+    let selectID = null;
+    if(group_id === undefined){
+      this.setState({StrHierarchy: ''});
+    }
+    else{
+      selectID = group_id
+      let tempHieraracy = '';
+      let tempElement = this.state.groupList.data.filter(element => element.id == selectID)[0];
+      tempHieraracy = tempHieraracy + tempElement.name;
+      
+      while(tempElement.parent_id != null){
+        tempElement = this.state.groupList.data.filter(element => element.id == tempElement.parent_id)[0];
+        tempHieraracy = tempElement.name + '>' +  tempHieraracy;
+      }
+      this.setState({StrHierarchy: tempHieraracy});
+    }
+
+    const requestARC = await axios.get(
+      `/api/group_info_guide?group_id=${group_id}`,
+      authorizeRequest()
+    );
+    this.setState({selectedARCData: requestARC.data});
+
+    const requestAsset = await axios.get(
+      `/api/group_info_resource?group_id=${group_id}`,
+      authorizeRequest()
+    );
+
+    this.setState({selectedAssetData: requestAsset.data});
+  }
+
+  getTableColumns() {
+    return [
+      {
+        title: 'NAME',
+        field: 'name',
+        cellStyle: {
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          maxWidth: 150,
+          minWidth: 150,
+        },
+        render: ({ name, profile_url, is_company_admin, is_banned }) => {
+          const firstName = name.split(' ')[0];
+          const lastName = name.split(' ')[1];
+          return (
+            <React.Fragment>
+              <Avatar
+                className={styles.UserAvatar}
+                src={`/${profile_url}`}
+                size={30}
+              >
+                {firstName[0].toUpperCase()}
+                {lastName[0].toUpperCase()}
+              </Avatar>
+              <span>
+                {name}{' '}
+                {is_company_admin && (
+                  <Tooltip title='This user is a company admin'>
+                    <Icon className={styles.CrownIcon} type='crown' />
+                  </Tooltip>
+                )}
+                {is_banned && (
+                  <Tooltip title='This user is banned'>
+                    <Icon className={styles.StopIcon} type='stop' />
+                  </Tooltip>
+                )}
+              </span>
+            </React.Fragment>
+          );
+        },
+      },
+      { title: 'EMAIL', field: 'email', searchable: false },
+      {
+        title: 'ROLE',
+        searchable: false,
+        cellStyle: { whiteSpace: 'nowrap' },
+        render: ({ name, role_name, id,group_id, tableData }) => {
+          if (tableData.id === this.state.selectedRow) {
+            return (
+              <Select
+                className={styles.Input}
                 disabled={
                   this.props.buttons.find(
-                    ({ feature_id }) => feature_id === 6242
+                    ({ feature_id }) => feature_id === 6313
                   )
                     ? false
                     : true
                 }
-                icon='plus'
-                shape='circle'
-                type='primary'
-                onClick={() => {
-                  if (this.state[`selectedGroupLevel${index}Item`] === null) {
-                    this.setState({
-                      tooltipVisible: true,
-                      tooltipIndex: index,
+                defaultValue={role_name || 'No Assigned Role'}
+                onChange={async (value, option) => {
+                  try {
+                    await axios.put(
+                      '/api/user_role',
+                      { id, role_id: value, role_name: option.key },
+                      authorizeRequest()
+                    );
+                    this.props.changeUserRole(id, option.key, value);
+                    notification.success({
+                      message: `Successfully changed ${name}'s role`,
                     });
-                  } else {
-                    this.setState({
-                      addModalOpen: true,
-                      currentlyOpenLevel: index + 1,
-                      tooltipVisible: false,
+                  } catch (err) {
+                    notification.error({
+                      message: 'User role could not be changed',
                     });
                   }
                 }}
-              />
-            </Tooltip>
-          </div>
-        </div>
-        <Form.Item>
-          {getFieldDecorator(`${level}`, {
-            rules: [{ required: true, message: 'Please enter the group name' }],
-            initialValue: name,
-          })(
-            <Input
-              autoComplete='off'
-              disabled={
-                this.props.buttons.find(({ feature_id }) => feature_id === 6243)
-                  ? false
-                  : true
-              }
-              onChange={() => this.setState({ isModifying: true })}
-            />
-          )}
-        </Form.Item>
-        <Card className={styles.GroupCard} hoverable={false}>
-          {this.renderGroupLevelData(index + 1)}
-        </Card>
-      </div>
-    ));
+              >
+                
+                {this.props.company_roles.data.map(({ id, name }) => (
+                  <Option value={id} key={name}>
+                    {name}
+                  </Option>
+                ))}
+              </Select>
+            );
+          } else {
+            return <span>{role_name || 'No Assigned Role'}</span>;
+          }
+        },
+      },
+    ];
   }
 
-  renderGroupLevelData(level) {
-    const isActive = index =>
-      this.state[`selectedGroupLevel${level}Item`]?.index === index;
-
-    return (
-      <List
-        dataSource={this.props.group_level[`level_${level}_data`]}
-        loading={{
-          delay: 500,
-          indicator: <Icon type='loading' />,
-          spinning: this.state.isFetchingLevelData,
-        }}
-        renderItem={(item, index) => (
-          <div className={styles.ListContainer}>
-            <Text
-              className={
-                isActive(index)
-                  ? `${styles.ListItem} ${styles.ActiveItem}`
-                  : styles.ListItem
-              }
-              onClick={() => this.handleListClick(index, item, level)}
-            >
-              {item.name}
-            </Text>
-            {this.renderActions(index, item, level)}
-          </div>
-        )}
-      />
-    );
+  getColumns() {
+    return [
+      { title: 'TITLE', field: 'title' },
+      { title: 'TYPE', field: 'type', searchable: false },
+      { title: 'CREATOR', field: 'creator', searchable: false },
+    ];
   }
 
-  renderActions(index, item, level) {
-    const isActive =
-      this.state[`selectedGroupLevel${level}Item`]?.index === index;
+  getTableLocalization() {
+    return {
+      body: {
+        emptyDataSourceMessage: this.state.selectedGroupListItem == null ||
+        this.props.users.data.filter(
+          user => (user.group_id === this.state.selectedGroupListItem)
+        ).length === 0 && (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        ),
+      },
+      header: { actions: '' },
+    };
+  }
 
-    if (isActive) {
-      return (
-        <div className={styles.ButtonContainer}>
-          <Button
-            ghost
-            disabled={
-              this.props.buttons.find(({ feature_id }) => feature_id === 6244)
-                ? false
-                : true
-            }
-            icon='close'
-            shape='circle'
-            type='danger'
-            onClick={() => {
-              this.props.setGroupLevelItem({ ...item, level });
-              this.setState({
-                currentlyOpenLevel: level,
-                deleteModalOpen: true,
-                tooltipVisible: false,
-                [`selectedGroupLevel${level}Item`]: { ...item, index },
-              });
-            }}
-          />
-        </div>
-      );
+  getTableOptions() {
+    return {
+      actionsColumnIndex: -1,
+      draggable: false,
+      debounceInterval: 500,
+      emptyRowsWhenPaging: false,
+      headerStyle: {
+        backgroundColor: '#1890ff',
+        color: '#ffffff',
+      },
+      maxBodyHeight: '68vh',
+      minBodyHeight: '68vh',
+      pageSize: 10,
+      pageSizeOptions: [5, 10, 25],
+      paginationType: 'normal',
+      rowStyle: this.handleRowStyle,
+      search: true,
+      searchFieldAlignment: 'left',
+      showTitle: false,
+    };
+  }
+
+  handleRowStyle(rowData) {
+    return {
+      backgroundColor:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '#e6f7ff'
+          : '#ffffff',
+      borderLeft:
+        rowData && rowData.tableData.id === this.state.selectedRow
+          ? '0.3em solid #1890ff'
+          : 'none',
+    };
+  }
+  handleRowClick(_e, data) {
+    if (this.state.selectedRow !== data.tableData.id) {
+      this.setState({ selectedRow: data.tableData.id });
     }
-
-    return null;
   }
 
-  renderLoader() {
-    return <Loader height='100%' delay={500} tip='' />;
+  handleCreateTreeNodes (item, parent_id) {
+    if(item == null)
+        return;
+
+    let data = item.data;
+    let parentGroup = data.filter(element => element.parent_id == parent_id);
+    let result = [];
+
+    parentGroup.forEach(element => {
+        result.push({
+            title: element.name,
+            key: element.id,
+            children:this.handleCreateTreeNodes(item, element.id)
+        })
+    });
+
+    return result;
+  }
+
+  renderGroupListTree() {
+    const {
+      groupList
+    } = this.state;
+    return(
+      <Form.Item label={groupList == null ? '':'Group'} className={styles.treeBox}>
+          <Tree
+          showLine={false}
+          switcherIcon={<Icon type="down" />}
+          treeData={this.handleCreateTreeNodes(groupList, null)}
+          onSelect={key=> this.handleTableData(key[0])}
+          >
+          </Tree>
+      </Form.Item>
+  );
   }
 
   renderContent() {
@@ -518,11 +371,9 @@ class GroupManagement extends Component {
       deleteModalOpen,
       isFetchingGroupData,
       isModifying,
-      isSubmitting,
+      isSubmitting
     } = this.state;
-    const parentLevel = this.state[
-      `selectedGroupLevel${currentlyOpenLevel - 1}Item`
-    ];
+    
     return (
       <React.Fragment>
         <CompanyFilterDropdown
@@ -530,55 +381,71 @@ class GroupManagement extends Component {
           fetching={this.props.company_group.is_fetching || isFetchingGroupData}
           onSelect={this.handleSelect}
         />
-        <Form.Item label='Company Group Level'>
-          <Select
-            className={styles.Input}
-            disabled={this.props.company_group.is_fetching}
-            loading={this.props.company_group.is_fetching}
-            value={this.props.company_group.data.length}
-            onSelect={this.handleOnSelect}
-          >
-            <Option value={1}>1</Option>
-            <Option value={2}>2</Option>
-            <Option value={3}>3</Option>
-            <Option value={4}>4</Option>
-          </Select>
-        </Form.Item>
-        <React.Fragment>
-          <Form className={styles.FormContainer}>
-            {this.renderGroupLevelCard()}
-          </Form>
-          <AddGroupModal
-            isSubmitting={this.state.isSubmitting}
-            level={currentlyOpenLevel}
-            parentLevel={parentLevel}
-            onOk={this.handleGroupItemAdd}
-            onCancel={this.handleAddModalOpen}
-            visible={addModalOpen}
-            wrappedComponentRef={this.groupItemFormRef}
-          />
-          <DeleteGroupModal
-            onOk={this.handleDeleteModalClose}
-            onCancel={this.handleDeleteModalClose}
-            onDeleteSuccess={this.handleDeleteSuccess}
-            visible={deleteModalOpen}
-          />
-        </React.Fragment>
         <Button
-          className={styles.SaveBtn}
+          className={styles.AddItemBtn}
           disabled={
-            this.props.buttons.find(({ feature_id }) => feature_id === 6243) &&
-            isModifying
+            this.props.buttons.find(
+              ({ feature_id }) => feature_id === 6242
+            )
               ? false
               : true
           }
-          htmlType='submit'
-          icon={isSubmitting ? 'loading' : 'save'}
-          type='primary'
-          onClick={this.handleFormSubmit}
+          icon='plus'
+          type='test'
+          onClick={() => {
+          }}
         >
-          Save
+        Add Group
         </Button>
+        <div className={styles.contentContainer}>
+          <div> 
+            {this.renderGroupListTree()}
+          </div>
+          {this.state.selectedGroupListItem === null ? null :
+            <div className={styles.tableContainer}>
+              <div>{this.state.StrHierarchy}</div>
+            <Form.Item label={'User'} className={styles.userBox}>
+              <MaterialTable
+                columns={this.getTableColumns()}
+                data={
+                  this.state.selectedGroupListItem != null ? 
+                  this.props.users.data.filter(
+                    user => user.group_id === this.state.selectedGroupListItem
+                  ) : []
+              }
+                isLoading={this.props.is_fetching_users}
+                localization={this.getTableLocalization()}
+                options={this.getTableOptions()}
+                style={tableStyle}
+                onRowClick={this.handleRowClick}
+              />
+            </Form.Item>
+            <Form.Item label={'ARC'} className={styles.arcBox}>
+              <MaterialTable
+                columns={this.getColumns()}
+                data={this.state.selectedARCData}
+                isLoading={this.props.is_fetching_users}
+                localization={this.getTableLocalization()}
+                options={this.getTableOptions()}
+                style={tableStyle}
+                onRowClick={this.handleRowClick}
+              />
+            </Form.Item>
+            <Form.Item label={'Asset'} className={styles.assetBox}>
+              <MaterialTable
+                columns={this.getColumns()}
+                data={this.state.selectedAssetData}
+                isLoading={this.props.is_fetching_users}
+                localization={this.getTableLocalization()}
+                options={this.getTableOptions()}
+                style={tableStyle}
+                onRowClick={this.handleRowClick}
+              />
+            </Form.Item>
+          </div>
+          }
+          
+        </div>
       </React.Fragment>
     );
   }
@@ -600,6 +467,9 @@ function mapStateToProps({
   current_user,
   company_group,
   group_level,
+  company_roles,
+  users,
+  group
 }) {
   return {
     buttons: current_user.data.menu.buttons,
@@ -607,17 +477,18 @@ function mapStateToProps({
     current_user,
     company_group,
     group_level,
+    company_roles,
+    users,
+    group
   };
 }
 
 export default connect(mapStateToProps, {
-  addGroup,
-  changeCompanyGroupLevel,
-  deleteGroup,
   fetchCompanyGroup,
   fetchCompanyList,
-  fetchGroupLevelData,
-  resetGroupLevelData,
-  resetSelectedGroupLevelItem,
-  setGroupLevelItem,
+  fetchGroupData,
+  setGroupItem,
+  fetchUsersList,
+  changeUserRole,
+  fetchCompanyRoles
 })(Form.create({ name: 'company-group' })(GroupManagement));

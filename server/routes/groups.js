@@ -15,7 +15,6 @@ module.exports = app => {
 
     try {
       data = await query.get_group_list(company_id);
-
       return res.status(200).send(data.rows);
     } catch (err) {
       return res.status(400).send(err);

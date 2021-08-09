@@ -172,50 +172,6 @@ export const fetchCompanyGroup = id => async dispatch => {
   }
 };
 
-export const fetchGroupLevelData = (level, id) => async dispatch => {
-  dispatch({
-    type: types.FETCH_GROUP_LEVEL_DATA_REQUEST,
-    payload: { level, fetching: true },
-  });
-  try {
-    if (id === null) {
-      return dispatch({
-        type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS,
-        payload: { level, data: [] },
-      });
-    }
-
-    const request = await axios.get(
-      `/api/group_level?level=${level}&g${level - 1}_id=${id}`,
-      authorizeRequest()
-    );
-    const { data } = request;
-    return dispatch({
-      type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS,
-      payload: { data, level },
-    });
-  } catch (err) {
-    return dispatch({
-      type: types.FETCH_GROUP_LEVEL_DATA_FAIL,
-      payload: { err, level },
-    });
-  }
-};
-
-export const setGroupLevelItem = data => ({
-  type: types.SET_GROUP_LEVEL_ITEM,
-  payload: data,
-});
-
-export const resetSelectedGroupLevelItem = () => ({
-  type: types.RESET_SELECTED_GROUP_LEVEL_ITEM,
-});
-
-export const resetGroupLevelData = level => ({
-  type: types.RESET_GROUP_LEVEL_DATA,
-  payload: level,
-});
-
 export const fetchCompanyModules = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_MODULES_REQUEST, payload: true });
   try {
@@ -1467,4 +1423,37 @@ export const fetchRelatedArc = resource_id => async dispatch => {
 
 export const resetRelatedArc = () => ({
   type: types.RESET_RELATED_ARC,
+});
+
+export const fetchGroupData = (id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_GROUP_DATA_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (id === null) {
+      return dispatch({
+        type: types.FETCH_GROUP_DATA_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/groups?company_id=${id}`,authorizeRequest());
+    const { data } = request;
+    
+    return dispatch({
+      type: types.FETCH_GROUP_DATA_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_GROUP_DATA_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const setGroupItem = data => ({
+  type: types.SET_GROUP_ITEM,
+  payload: data,
 });

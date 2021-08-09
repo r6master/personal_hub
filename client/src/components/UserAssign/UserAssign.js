@@ -11,10 +11,8 @@ import AssignUserModal from '../Modals/AssignUserModal';
 import {
   fetchCompanyList,
   fetchCompanyGroup,
-  fetchGroupLevelData,
   fetchUserGroup,
   removeUserFromGroup,
-  resetGroupLevelData,
   resetSelectedGroupLevelItem,
   setGroupLevelItem,
 } from '../../actions';
@@ -66,11 +64,9 @@ class UserAssign extends Component {
       // 회사 목록이 한개 이상일시 첫번째 회사 아이디 사용
       if (request.length > 0) {
         this.props.fetchCompanyGroup(request[0].id);
-        this.props.fetchGroupLevelData(1, request[0].id);
       }
     } else {
       this.props.fetchCompanyGroup(company_id);
-      this.props.fetchGroupLevelData(1, company_id);
     }
   }
 
@@ -79,10 +75,8 @@ class UserAssign extends Component {
   }
 
   handleCompanyFilterDropdownSelect(id) {
-    this.props.resetGroupLevelData([1, 2, 3, 4]);
     this.props.resetSelectedGroupLevelItem();
     this.props.fetchCompanyGroup(id);
-    this.props.fetchGroupLevelData(1, id);
     this.setState({
       selectedCompanyId: id,
       selectedGroupLevel1Item: null,
@@ -102,35 +96,7 @@ class UserAssign extends Component {
     });
     this.props.setGroupLevelItem({ ...item });
     this.props.fetchUserGroup(id);
-    if (level === 1) {
-      this.setState({
-        selectedGroupLevel2Item: null,
-        selectedGroupLevel3Item: null,
-        selectedGroupLevel4Item: null,
-      });
-      this.props.fetchGroupLevelData(
-        level,
-        this.props.current_user.data.is_system_admin
-          ? this.state.selectedCompanyId
-          : this.props.current_user.data.company_id
-      );
-      this.props.fetchGroupLevelData(level + 1, id);
-      this.props.resetGroupLevelData([3, 4]);
-    } else if (level === 2) {
-      this.setState({
-        selectedGroupLevel3Item: null,
-        selectedGroupLevel4Item: null,
-      });
-      this.props.fetchGroupLevelData(level, item.parent_id);
-      this.props.fetchGroupLevelData(level + 1, id);
-      this.props.resetGroupLevelData([4]);
-    } else if (level === 3) {
-      this.setState({ selectedGroupLevel4Item: null });
-      this.props.fetchGroupLevelData(level, item.parent_id);
-      this.props.fetchGroupLevelData(level + 1, id);
-    } else {
-      return;
-    }
+    
   }
 
   handleAddModalOpen() {
@@ -300,18 +266,7 @@ class UserAssign extends Component {
           fetching={this.props.is_fetching_users}
           onSelect={this.handleCompanyFilterDropdownSelect}
         />
-        <GroupLevelDropdown
-          companyGroup={this.props.company_group}
-          groupLevel={this.props.group_level}
-          onSelect={this.handleGroupDropdownSelect}
-          selectedGroupLevelItem={
-            this.props.group_level.selected_group_level_item
-          }
-          selectedGroupLevel1Item={this.state.selectedGroupLevel1Item}
-          selectedGroupLevel2Item={this.state.selectedGroupLevel2Item}
-          selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
-          selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
-        />
+        
         {this.props.group_level.selected_group_level_item.id &&
           this.renderTable()}
         <Modal
@@ -398,10 +353,6 @@ function mapStateToProps({
 export default connect(mapStateToProps, {
   fetchCompanyList,
   fetchCompanyGroup,
-  fetchGroupLevelData,
   fetchUserGroup,
   removeUserFromGroup,
-  resetGroupLevelData,
-  resetSelectedGroupLevelItem,
-  setGroupLevelItem,
 })(UserAssign);
