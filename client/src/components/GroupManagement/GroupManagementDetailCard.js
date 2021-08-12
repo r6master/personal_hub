@@ -1,9 +1,6 @@
 import axios from 'axios';
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { withRouter } from 'react-router';
+import React, { useState} from 'react';
 import {
-  Breadcrumb,
   Button,
   Card,
   Form,
@@ -11,18 +8,25 @@ import {
   Select,
   Input,
   notification,
+  Avatar,
 } from 'antd';
 import Loader from '../Loader';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
-  fetchGuideGroup,
-  resetGuideGroup,
-  resetGuideData,
-  setDefaultGuidePrivacyLevel,
+  fetchGroupDetailData,
+  fetchGroupData,
+  resetSelectedGroupItem,
+  resetSelectedGroupUserItem,
+  resetSelectedGroupGuideItem,
+  resetSelectedGroupAssetItem,
+  resetGroupDetailData,
+  resetGroupHierarchyData
 } from '../../actions';
-import styles from './ARCList.module.css';
-import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
+import styles from './GroupManagement.module.css';
+import { useHistory } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import DeleteGroupModal from '../Modals/DeleteGroupModal';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -34,440 +38,205 @@ const style = {
   overflowWrap: 'break-word',
 };
 
-class GroupManagementDetailCard extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      deleteGuideModalVisible: false,
-      isModifying: false,
-      isSubmitting: false,
-      isGuideGroupModalVisible: false,
-      isGuideGroupChanged: false,
-      selectedPrivacyLevel: null,
-    };
-    this.handleOnOk = this.handleOnOk.bind(this);
-    this.handleOnCancel = this.handleOnCancel.bind(this);
-    this.handleDeleteModalShow = this.handleDeleteModalShow.bind(this);
-    this.handleViewClick = this.handleViewClick.bind(this);
-    this.handleSubmit = this.handleSubmit.bind(this);
-    this.handleSelectChange = this.handleSelectChange.bind(this);
-    this.handleGuideGroupModalOpen = this.handleGuideGroupModalOpen.bind(this);
-    this.handleGuideGroupModalCancel = this.handleGuideGroupModalCancel.bind(
-      this
-    );
-    this.handleGuideGroupChange = this.handleGuideGroupChange.bind(this);
-  }
+const GroupManagementDetailCard = (props) => {
+  const history = useHistory();
+  const dispatch = useDispatch();
+  const groups = useSelector(state => state.groups);
+  const[isModifying, setIsModifying] = useState(false);
+  const[isSubmitting, setIsSubmitting] = useState(false);
+  const[isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.guide.data.id !== this.props.guide.data.id) {
-      this.props.guide.data.id &&
-        this.props.fetchGuideGroup(this.props.guide.data.id);
-      this.setState({
-        isGuideGroupChanged: false,
-        isModifying: false,
-        selectedPrivacyLevel: this.props.guide.data.privacy_level,
-      });
-    }
-  }
-
-  componentWillUnmount() {
-    this.props.resetGuideData();
-  }
-
-  handleGuideGroupModalOpen() {
-    this.setState({ isGuideGroupModalVisible: true });
-  }
-
-  handleGuideGroupModalCancel() {
-    this.setState({ isGuideGroupModalVisible: false });
-  }
-
-  handleGuideGroupChange() {
-    this.setState({ isGuideGroupChanged: true });
-  }
-
-  handleOnOk() {
-    this.setState({ deleteGuideModalVisible: false });
-    this.props.resetGuideData();
-  }
-
-  handleOnCancel() {
-    this.setState({ deleteGuideModalVisible: false });
-  }
-
-  handleDeleteModalShow() {
-    this.setState({ deleteGuideModalVisible: true });
-  }
-
-  handleViewClick() {
-    this.props.history.push(`/arc/view/${this.props.guide.data.id}`);
-  }
-
-  handleSelectChange(value) {
-    this.setState({ selectedPrivacyLevel: value });
-  }
-
-  async handleSubmit(e) {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    this.setState({ isSubmitting: true });
-    this.props.form.validateFields(async (err, value) => {
-      const { company_id } = this.props.current_user.data;
-      const { type, id: guide_id, creator_id } = this.props.guide.data;
-      const formData = {
-        ...value,
-        creator_id,
-        company_id,
-        type,
-        id: guide_id,
-        privacy_level: this.state.selectedPrivacyLevel,
-        time_created: new Date().toUTCString(),
-      };
+    props.form.validateFields(async (err, value) => {
+      setIsSubmitting(true);
       if (!err) {
+        const id = groups.selected_group_detail.id;
+        const formData = {
+          id: id,
+          name: value.name,
+          description: value.description,
+        };
+
         try {
-          if (
-            this.state.selectedPrivacyLevel ===
-            '224f542f-5389-4417-be6d-75c5b09e0ff5'
-          ) {
-            if (this.props.guide_group.data.length > 0) {
-              await axios.post(
-                '/api/guide_group_info',
-                { guide_id, groups: this.props.guide_group.data },
-                authorizeRequest()
-              );
-            } else {
-              this.setState({
-                isModifying: false,
-                isSubmitting: false,
-                isGuideGroupChanged: false,
-              });
-              return notification.warning({
-                message: 'You must select at least one group for this ARC',
-              });
-            }
-          } else {
-            await axios.delete('/api/guide_group_info', {
-              headers: { Authorization: `Bearer ${fetchToken()}` },
-              data: { guide_id },
-            });
-          }
-          await axios.put('/api/arc', formData, authorizeRequest());
-          this.setState({
-            isModifying: false,
-            isSubmitting: false,
-            isGuideGroupChanged: false,
-          });
-          return notification.success({
-            message: 'ARC successfully modified',
-          });
-        } catch (err) {
-          this.setState({
-            isModifying: false,
-            isSubmitting: false,
-            isGuideGroupChanged: false,
-          });
-          return notification.error({
-            message: 'Changes to ARC detail could not be saved',
-          });
+          const request = await axios.put(
+            '/api/group',
+            formData,
+            authorizeRequest()
+          );
+          
+          dispatch(fetchGroupDetailData(id));
+          dispatch(fetchGroupData(groups.selected_group_company_item));
+          
+          notification.success({ message: 'Group info has been modified' });
+        } catch (error) {
+          notification.error({ message: 'Group info could not be modified' });
         }
+
+        setIsModifying(false);
+        setIsSubmitting(false);
+        props.form.resetFields()
       }
     });
   }
 
-  renderBtns() {
-    const { id } = this.props.current_user.data;
-    const { creator_id } = this.props.guide.data;
-    return (
-      <div>
-        <React.Fragment>
-          {this.state.isModifying ? (
-            <Button
-              block
-              size='large'
-              className={styles.Button}
-              disabled={
-                (this.props.buttons.find(
-                  ({ feature_id }) => feature_id === 1001
-                ) ||
-                  id === creator_id) &&
-                (this.props.form.isFieldsTouched() ||
-                  this.state.isGuideGroupChanged)
-                  ? false
-                  : true
-              }
-              htmlType='submit'
-              icon='save'
-              loading={this.state.isSubmitting}
-              type='primary'
-              onClick={e => this.handleSubmit(e)}
-            >
-              Save
-            </Button>
-          ) : (
-            <Button
-              block
-              size='large'
-              className={styles.Button}
-              disabled={
-                this.props.buttons.find(
-                  ({ feature_id }) => feature_id === 1001
-                ) || id === creator_id
-                  ? false
-                  : true
-              }
-              icon='edit'
-              type='primary'
-              onClick={() => this.setState({ isModifying: true })}
-            >
-              Edit
-            </Button>
-          )}
-        </React.Fragment>
-        <React.Fragment>
-          {this.state.isModifying ? (
-            <Button
-              block
-              size='large'
-              className={styles.Button}
-              icon='close'
-              onClick={() => {
-                this.setState({
-                  isModifying: false,
-                  isGuideGroupChanged: false,
-                  selectedPrivacyLevel: this.props.guide.data.privacy_level,
-                });
-                this.props.form.resetFields();
-              }}
-            >
-              Cancel
-            </Button>
-          ) : (
-            <Button
-              block
-              size='large'
-              className={styles.Button}
-              disabled={
-                this.props.buttons.find(
-                  ({ feature_id }) => feature_id === 1002
-                ) || id === creator_id
-                  ? false
-                  : true
-              }
-              icon='delete'
-              type='danger'
-              onClick={this.handleDeleteModalShow}
-            >
-              Delete
-            </Button>
-          )}
-        </React.Fragment>
-      </div>
-    );
+  const handleEdit = () => {
+    setIsModifying(true);
   }
 
-  renderLoading() {
+  const handleEditCancel = () => {
+    setIsModifying(false);
+    props.form.resetFields();
+  }
+
+  const handleDeleteModalOpen = () => {
+    setIsDeleteModalVisible(true);
+  }
+
+  const handleDeleteModalOk = async() => {
+    const { id } = groups.selected_group_detail;
+    
+    try {
+        await axios.delete('/api/group', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data: { id },
+      });
+      dispatch(fetchGroupData(groups.selected_group_company_item));
+      dispatch(resetSelectedGroupItem());
+      dispatch(resetSelectedGroupUserItem());
+      dispatch(resetSelectedGroupGuideItem());
+      dispatch(resetSelectedGroupAssetItem());
+      dispatch(resetGroupDetailData());
+      dispatch(resetGroupHierarchyData());
+      notification.success({ message: 'Group item has been deleted' });
+    } catch (err) {
+      notification.error({ message: 'Group item cannot be deleted' });
+    }
+    setIsDeleteModalVisible(false);
+
+  }
+  const handleDeleteModalCancel = () => {
+    setIsDeleteModalVisible(false);
+  }
+
+  const renderLoading = () => {
     return <Loader delay={1000} height='100%' tip='' />;
   }
-
-  renderDefaultMessage() {
+  const renderDefaultMessage = () => {
     return <Typography>Select a row for detail</Typography>;
   }
-
-  getPrivacyLevel(privacy_level) {
-    if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
-      return <span>PUBLIC</span>;
-    } else if (privacy_level === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') {
-      return <span>COMPANY</span>;
-    } else if (privacy_level === 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6') {
-      return <span>PRIVATE</span>;
-    } else {
-      return <span>GROUP</span>;
-    }
-  }
-
-  renderGuideGroupList() {
-    if (this.props.guide_group.data.length > 0) {
-      return (
-        <Form.Item label='Assigned Group'>
-          {this.props.guide_group.data.map(
-            ({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
-              <Breadcrumb key={group_id} separator='>'>
-                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-              </Breadcrumb>
-            )
-          )}
-        </Form.Item>
-      );
-    }
-
-    return null;
-  }
-
-  renderGuideDetail(data) {
-    const { getFieldDecorator } = this.props.form;
+  const renderGroupDetail = (data) => {
     return (
-      <Form onSubmit={this.handleSubmit}>
-        <Form.Item label='Title'>
-          {getFieldDecorator('title', {
-            initialValue: data.title,
-            rules: this.state.isModifying
-              ? [{ required: true, message: 'Title is required' }]
+      <Form onSubmit={handleSubmit}>
+        <Form.Item label='Name'>
+        {props.form.getFieldDecorator('name', {
+            initialValue: data.name,
+            rules: isModifying
+              ? [{ required: true, message: 'Name is required' }]
               : [],
           })(
             <Input
               autoComplete='off'
-              disabled={!this.state.isModifying}
+              disabled={!isModifying}
               type='text'
             />
           )}
         </Form.Item>
         <Form.Item label='Description'>
-          {getFieldDecorator('description', {
-            initialValue: data.description,
-          })(
-            <TextArea
-              autoSize
-              autoComplete='off'
-              disabled={!this.state.isModifying}
-              type='text'
-            />
-          )}
-        </Form.Item>
-        <Form.Item label='Privacy Level'>
-          <div className={styles.PrivacyLevelInput}>
-            {getFieldDecorator('privacy_level', {
-              initialValue: data.privacy_level,
+          {props.form.getFieldDecorator('description', {
+              initialValue: data.description,
             })(
-              <Select
-                disabled={!this.state.isModifying}
-                onChange={this.handleSelectChange}
-              >
-                <Option
-                  key='PUBLIC'
-                  value='1f2e980f-c997-47f8-b018-435ab980e5d8'
-                >
-                  PUBLIC
-                </Option>
-                <Option
-                  key='COMPANY'
-                  value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
-                  disabled={
-                    this.props.current_user.data.company_id ? false : true
-                  }
-                >
-                  COMPANY
-                </Option>
-                <Option
-                  key='GROUP'
-                  value='224f542f-5389-4417-be6d-75c5b09e0ff5'
-                  disabled={
-                    this.props.current_user.data.company_id ? false : true
-                  }
-                >
-                  GROUP
-                </Option>
-                <Option
-                  key='PRIVATE'
-                  value='dfd897b5-2b88-4a49-8086-cf7d3a01cab6'
-                >
-                  PRIVATE
-                </Option>
-              </Select>
-            )}
-            {this.state.selectedPrivacyLevel ===
-              '224f542f-5389-4417-be6d-75c5b09e0ff5' && (
-              <Button
-                className={styles.GroupBtn}
-                disabled={!this.state.isModifying}
-                icon='more'
-                shape='circle'
-                size='small'
-                onClick={this.handleGuideGroupModalOpen}
+              <TextArea
+                autoSize
+                autoComplete='off'
+                disabled={!isModifying}
+                type='text'
               />
             )}
-          </div>
         </Form.Item>
-        {this.renderGuideGroupList()}
-        <AssignGuideGroupModal
-          visible={this.state.isGuideGroupModalVisible}
-          onCancel={this.handleGuideGroupModalCancel}
-          onGuideGroupChange={this.handleGuideGroupChange}
-        />
-
-        <Typography>
-          <Text strong>Type: </Text>
-          {data.type}
-        </Typography>
-        <Typography>
-          <Text strong>Creator: </Text>
-          {data.first_name} {data.last_name}
-        </Typography>
-        <Typography>
-          <Text strong>Steps: </Text>
-          {data.step_count || 0}
-        </Typography>
-        <Typography>
-          <Text strong>Time Created: </Text>
-          {data.time_created}
-        </Typography>
-        <Typography>
-          <Text strong>Time Updated: </Text>
-          {data.time_updated}
-        </Typography>
-        <Typography>
-          <Text strong>Downloads: </Text>
-          {data.download_count || 0}
-        </Typography>
-        <Typography>
-          <Text strong>Likes: </Text>
-          {data.like_count || 0}
-        </Typography>
-        <Typography>
-          <Text strong>Comments: </Text>
-          {data.comment_count || 0}
-        </Typography>
       </Form>
     );
   }
 
-  render() {
-    const { data, is_fetching } = this.props.guide;
+  const renderBtns = () => {
     return (
-      <React.Fragment>
-        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
-          {is_fetching && this.renderLoading()}
-          {!is_fetching && !data.id && this.renderDefaultMessage()}
-          <div className={styles.DetailContainer}>
-            {!is_fetching && data.id && this.renderGuideDetail(data)}
-            {!is_fetching && data.id && this.renderBtns()}
-          </div>
-        </Card>
-        <DeleteGuideModal
-          visible={this.state.deleteGuideModalVisible}
-          onOk={this.handleOnOk}
-          onCancel={this.handleOnCancel}
-        />
-      </React.Fragment>
+      <div>
+        {isModifying ? (
+          <Button
+            block
+            className={styles.Button}
+            disabled={
+              !props.form.isFieldsTouched()
+            }
+            htmlType='submit'
+            icon='save'
+            loading={isSubmitting}
+            size='large'
+            type='primary'
+            onClick={handleSubmit}
+          >
+            Save
+          </Button>
+        ) : (
+          <Button
+            block
+            className={styles.Button}
+            icon='edit'
+            size='large'
+            type='primary'
+            onClick={handleEdit}
+          >
+            Edit
+          </Button>
+        )}
+        {isModifying ? (
+          <Button
+            block
+            className={styles.Button}
+            icon='close'
+            size='large'
+            onClick={handleEditCancel}
+          >
+            Cancel
+          </Button>
+        ) : (
+          <Button
+            block
+            className={styles.Button}
+            icon='delete'
+            size='large'
+            type='danger'
+            onClick={handleDeleteModalOpen}
+          >
+            Delete
+          </Button>
+        )}
+      </div>
     );
   }
-}
 
-function mapStateToProps({ current_user, guide, guide_group }) {
-  return {
-    buttons: current_user.data.menu.buttons,
-    current_user,
-    guide,
-    guide_group,
-  };
+  return(
+    <React.Fragment>
+        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
+          <div className={styles.DetailContainer}>
+            {groups.is_fetching_group_detail && groups.selected_group_detail === null && renderLoading()}
+            {!groups.is_fetching_group_detail && groups.selected_group_detail === null && renderDefaultMessage()}
+            {!groups.is_fetching_group_detail && groups.selected_group_detail !== null  && renderGroupDetail(groups.selected_group_detail)}
+            {!groups.is_fetching_group_detail && groups.selected_group_detail !== null && renderBtns()}
+          </div>
+        </Card>
+        {
+          !groups.is_fetching_group_detail && groups.selected_group_detail ?
+          <DeleteGroupModal
+          onCancel={handleDeleteModalCancel}
+          onOk={handleDeleteModalOk}
+          visible={isDeleteModalVisible}
+        />
+        :
+        null
+        }
+        
+      </React.Fragment>
+  )
 }
-
-export default withRouter(
-  connect(mapStateToProps, {
-    fetchGuideGroup,
-    resetGuideGroup,
-    resetGuideData,
-    setDefaultGuidePrivacyLevel,
-  })(Form.create({ name: 'modify-arc' })(GroupManagementDetailCard))
-);
+export default Form.create({ name: 'modify-group' })(GroupManagementDetailCard);

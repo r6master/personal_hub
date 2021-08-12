@@ -72,7 +72,6 @@ const rootReducer = combineReducers({
   current_user: currentUserReducer,
   daily_progress: dailyProgressReducer,
   daily_reports: dailyReportsReducer,
-  group: groupReducer,
   guide: guideReducer,
   guides: guidesReducer,
   guide_group: guideGroupReducer,
@@ -100,7 +99,7 @@ const rootReducer = combineReducers({
   user: userReducer,
   user_group: userGroupReducer,
   users: usersReducer,
-  group: groupReducer,
+  groups: groupReducer,
 });
 
 export default rootReducer;

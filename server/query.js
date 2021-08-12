@@ -238,7 +238,7 @@ const query = {
     ),
   get_group_info: id =>
     pool.query(
-      `SELECT id, name, description
+      `SELECT id, name, description,level
       FROM groups
       WHERE id = $1`,
       [id]
@@ -1184,6 +1184,23 @@ const query = {
     `,
       [product_id]
     ),
+  get_hierarchy_by_group_id: group_id =>
+  pool.query(
+    `WITH RECURSIVE rec AS (
+            SELECT id, parent_id, name, 0 AS level
+            FROM groups
+            WHERE id = $1
+        UNION ALL
+            SELECT e.id, e.parent_id, e.name, rec.level + 1 AS level
+            FROM groups e
+            JOIN rec ON e.id = rec.parent_id
+      )
+      SELECT
+      STRING_AGG(name,' > ' ORDER BY level DESC) AS path
+      FROM rec;
+  `,
+    [group_id]
+  ),
   get_user_by_group_id: group_id =>
     pool.query(
       `

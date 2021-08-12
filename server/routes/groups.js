@@ -119,4 +119,15 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/group_hierarchy', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_hierarchy_by_group_id(
+        req.query.group_id
+      );
+      return res.status(200).send(request.rows[0].path);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
