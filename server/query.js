@@ -238,7 +238,7 @@ const query = {
     ),
   get_group_info: id =>
     pool.query(
-      `SELECT id, name, description,level
+      `SELECT id, name, description,level, parent_id
       FROM groups
       WHERE id = $1`,
       [id]

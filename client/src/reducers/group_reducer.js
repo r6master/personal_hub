@@ -259,9 +259,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case DELETE_GROUP:
         return {
             ...state,
-            [`data`]: state[
-            `data`
-            ].filter(data => data.id !== payload.id),
+            [`data`]: [],
         };
 
         case SET_GROUP_COMPANY_ITEM:

@@ -16,12 +16,11 @@ import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
   fetchGroupDetailData,
   fetchGroupData,
-  resetSelectedGroupItem,
-  resetSelectedGroupUserItem,
-  resetSelectedGroupGuideItem,
-  resetSelectedGroupAssetItem,
-  resetGroupDetailData,
-  resetGroupHierarchyData
+  setGroupItem,
+  fetchGroupHierarchyData,
+  fetchGroupUserData,
+  fetchGroupGuideData,
+  fetchGroupAssetData
 } from '../../actions';
 import styles from './GroupManagement.module.css';
 import { useHistory } from 'react-router-dom';
@@ -94,7 +93,7 @@ const GroupManagementDetailCard = (props) => {
   }
 
   const handleDeleteModalOk = async() => {
-    const { id } = groups.selected_group_detail;
+    const { id, parent_id } = groups.selected_group_detail;
     
     try {
         await axios.delete('/api/group', {
@@ -102,12 +101,14 @@ const GroupManagementDetailCard = (props) => {
         data: { id },
       });
       dispatch(fetchGroupData(groups.selected_group_company_item));
-      dispatch(resetSelectedGroupItem());
-      dispatch(resetSelectedGroupUserItem());
-      dispatch(resetSelectedGroupGuideItem());
-      dispatch(resetSelectedGroupAssetItem());
-      dispatch(resetGroupDetailData());
-      dispatch(resetGroupHierarchyData());
+      dispatch(setGroupItem(parent_id));
+      dispatch(fetchGroupHierarchyData(parent_id));
+      dispatch(fetchGroupUserData(parent_id));
+      dispatch(fetchGroupGuideData(parent_id));
+      dispatch(fetchGroupAssetData(parent_id));
+      dispatch(fetchGroupDetailData(parent_id));
+
+      
       notification.success({ message: 'Group item has been deleted' });
     } catch (err) {
       notification.error({ message: 'Group item cannot be deleted' });

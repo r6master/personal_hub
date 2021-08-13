@@ -28,6 +28,7 @@ import {
   resetSelectedGroupAssetItem,
   resetGroupDetailData,
   resetGroupHierarchyData,
+  deleteGroup
 
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
@@ -77,7 +78,13 @@ class GroupManagement extends Component {
 
 
   componentWillUnmount() {
-    //this.props.resetSelectedGroupItem();
+    this.props.deleteGroup();
+    this.props.resetSelectedGroupItem();
+    this.props.resetSelectedGroupUserItem();
+    this.props.resetSelectedGroupGuideItem();
+    this.props.resetSelectedGroupAssetItem();
+    this.props.resetGroupDetailData();
+    this.props.resetGroupHierarchyData();
   }
 
   handleAddModalOpen() {
@@ -91,7 +98,7 @@ class GroupManagement extends Component {
   groupItemFormRef = formRef => (this.formRef = formRef);
 
   handleSelect(id) {
-    this.props.fetchGroupData(id);
+    this.fetchGroupData(id);
     this.props.fetchCompanyRoles(id);
     this.props.setGroupCompanyItem(id);
     this.setState({
@@ -111,6 +118,15 @@ class GroupManagement extends Component {
           ? { ...Data.payload}
           : null
     });
+
+    const data = Data.payload.data;
+    if(data.length == 0){
+      this.handleTableData(null);
+    }
+    else{
+      //console.log(data[0].id)
+      this.handleTableData(data[0].id);
+    }
   }
 
   async handleAddSuccess(data, level) {
@@ -177,9 +193,11 @@ class GroupManagement extends Component {
 }
 
   handleCreateTreeNodes (data, parent_id) {
-    if(data == null)
-        return;
-
+    if(data == null){
+      this.handleTableData(null);
+      return;
+    }
+    
     let parentGroup = data.filter(element => element.parent_id === parent_id);
     let result = [];
     
@@ -223,14 +241,16 @@ class GroupManagement extends Component {
                 fetching={this.props.company_group.is_fetching || isFetchingGroupData}
                 onSelect={this.handleSelect}
               />
-              <Button
-                className={styles.AddItemBtn}
-                icon='plus'
-                type='test'
-                onClick={this.handleAddModalOpen}
-              >
-              Add Group
-              </Button>
+              <div>
+                <Button
+                  className={styles.AddItemBtn}
+                  icon='plus'
+                  type='test'
+                  onClick={this.handleAddModalOpen}
+                >
+                Add Group
+                </Button>
+              </div>
               <div className={styles.contentContainer}>
                 <div> 
                   {this.renderGroupListTree()}
@@ -246,7 +266,7 @@ class GroupManagement extends Component {
           </div>
         </Col>
         <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
-          <GroupManagementDetailCard />
+          <GroupManagementDetailCard handleDefaultData={this.handleTableData}/>
         </Col>
       </Row>
     );
@@ -307,4 +327,5 @@ export default connect(mapStateToProps, {
   resetSelectedGroupAssetItem,
   resetGroupDetailData,
   resetGroupHierarchyData,
+  deleteGroup
 })(Form.create({ name: 'company-group' })(GroupManagement));
