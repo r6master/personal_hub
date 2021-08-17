@@ -704,6 +704,10 @@ export const fetchUserGroup = group_id => async dispatch => {
   }
 };
 
+export const resetUserGroup = () => ({
+  type: types.RESET_USER_GROUP,
+});
+
 export const fetchCompanyRoles = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_ROLES_REQUEST, payload: true });
   try {
@@ -931,11 +935,6 @@ export const setGuideMode = type => ({
 export const addGroup = (data, level) => ({
   type: types.ADD_GROUP,
   payload: { data, level },
-});
-
-export const deleteGroup = (id, level) => ({
-  type: types.DELETE_GROUP,
-  payload: { id, level },
 });
 
 export const fetchAssignableGuideList = company_id => async dispatch => {
@@ -1635,7 +1634,7 @@ export const setGroupCompanyItem = data => ({
   payload: data,
 });
 
-export const resetGroupCompanyData = data => ({
+export const resetGroupCompanyItem = data => ({
   type: types.RESET_GROUP_COMPANY_ITEM,
   payload: data,
 });

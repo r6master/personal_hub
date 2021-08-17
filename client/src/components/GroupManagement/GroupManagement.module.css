@@ -166,3 +166,7 @@
   display: flex;
   align-items: center;
 }
+
+.treeBox{
+  width: 150px;
+}

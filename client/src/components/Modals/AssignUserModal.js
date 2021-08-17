@@ -48,7 +48,7 @@ class AssignUserModal extends Component {
     try {
       const formData = {
         email: this.state.email,
-        group_id: this.props.group_level.selected_group_level_item.id,
+        group_id: this.props.groups.selected_group_item,
       };
       const request = await axios.post(
         '/api/user_group',
@@ -117,10 +117,10 @@ class AssignUserModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user, group_level, users }) {
+function mapStateToProps({ current_user, groups, users }) {
   return {
     current_user,
-    group_level,
+    groups,
     users,
   };
 }

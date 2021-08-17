@@ -4,6 +4,7 @@ import {
   FETCH_USER_GROUP_FAIL,
   ADD_USER_TO_GROUP,
   REMOVE_USER_FROM_GROUP,
+  RESET_USER_GROUP
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -34,6 +35,11 @@ function userGroupReducer(state = INITIAL_STATE, { type, payload }) {
         data: [],
         is_fetching: false,
         error_msg: payload,
+      };
+    case RESET_USER_GROUP:
+      return {
+        ...state,
+        data: [],
       };
     case ADD_USER_TO_GROUP:
       return {

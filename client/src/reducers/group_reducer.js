@@ -6,7 +6,6 @@ import {
     RESET_SELECTED_GROUP_ITEM,
     RESET_GROUP_DATA,
     ADD_GROUP,
-    DELETE_GROUP,
     FETCH_GROUP_USER_DATA_REQUEST,
     FETCH_GROUP_USER_DATA_SUCCESS,
     FETCH_GROUP_USER_DATA_FAIL,
@@ -90,12 +89,9 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
             selected_group_item: '',
         };
         case RESET_GROUP_DATA:
-        const newStateObj = payload
-            .map(n => ({ [`data`]: [] }))
-            .reduce((acc, curr) => ({ ...acc, ...curr }), {});
         return {
             ...state,
-            ...newStateObj,
+            ['data']: [],
         };
         
         case FETCH_GROUP_USER_DATA_REQUEST:
@@ -212,14 +208,14 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
       case CHANGE_GROUP_USER_ROLE:
       return {
         ...state,
-        selected_group_user_data: state.selected_group_user_data.map(user => {
-          if (user.id === payload.user_id) {
+        selected_group_user_data: state.selected_group_user_data.map(element => {
+          if (element.user_id === payload.user_id) {
             return {
-              ...user,
+              ...element,
               role_name: payload.role_name,
             };
           } else {
-            return user;
+            return element;
           }
         }),
       };
@@ -255,11 +251,6 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
             ...state[`data`],
             payload.data,
             ],
-        };
-        case DELETE_GROUP:
-        return {
-            ...state,
-            [`data`]: [],
         };
 
         case SET_GROUP_COMPANY_ITEM:

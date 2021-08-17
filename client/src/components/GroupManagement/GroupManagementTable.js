@@ -143,7 +143,7 @@ const GroupManagementTable = () => {
             title: 'ROLE',
             searchable: false,
             cellStyle: { whiteSpace: 'nowrap' },
-            render: ({ name, role_name, id,group_id, tableData }) => {
+            render: ({ name, role_name, user_id, tableData }) => {
               if (tableData.id === groups.selected_group_user_item) {
                 return (
                   <Select
@@ -160,10 +160,10 @@ const GroupManagementTable = () => {
                       try {
                         await axios.put(
                           '/api/user_role',
-                          { id, role_id: value, role_name: option.key },
+                          { id:user_id, role_id: value, role_name: option.key },
                           authorizeRequest()
                         );
-                        dispatch(changeGroupUserRole(id, option.key, value));
+                        dispatch(changeGroupUserRole(user_id, option.key));
                         notification.success({
                           message: `Successfully changed ${name}'s role`,
                         });
@@ -198,17 +198,41 @@ const GroupManagementTable = () => {
         ];
     }
     
-    const getTableLocalization = () => {
+    const getUserTableLocalization = () => {
         return {
           body: {
-            emptyDataSourceMessage: groups.selected_group_user_item == null ||
-            groups.selected_group_user_data.length === 0 && (
+            emptyDataSourceMessage: groups.selected_group_user_item === null ||
+            groups.selected_group_user_data.length === 0 ? (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-            ),
+            ) : null,
           },
           header: { actions: '' },
         };
     }
+
+    const getGuideTableLocalization = () => {
+      return {
+        body: {
+          emptyDataSourceMessage: groups.selected_group_guide_item === null ||
+          groups.selected_group_guide_item.length === 0 ? (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+          ) : null,
+        },
+        header: { actions: '' },
+      };
+  }
+
+  const getAssetTableLocalization = () => {
+    return {
+      body: {
+        emptyDataSourceMessage: groups.selected_group_asset_item === null ||
+        groups.selected_group_asset_data.length === 0 ? (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        ) : null,
+      },
+      header: { actions: '' },
+    };
+}
     
     const getUserTableOptions = () => {
         return {
@@ -284,7 +308,7 @@ const GroupManagementTable = () => {
             <MaterialTable
             columns={getTableColumns()}
             data={groups.selected_group_user_data}
-            localization={getTableLocalization()}
+            localization={getUserTableLocalization()}
             options={getUserTableOptions()}
             style={tableStyle}
             onRowClick={handleUserRowClick}
@@ -294,7 +318,7 @@ const GroupManagementTable = () => {
             <MaterialTable
             columns={getColumns()}
             data={groups.selected_group_guide_data}
-            localization={getTableLocalization()}
+            localization={getGuideTableLocalization()}
             options={getGuideTableOptions()}
             style={tableStyle}
             components={{
@@ -312,7 +336,7 @@ const GroupManagementTable = () => {
             <MaterialTable
             columns={getColumns()}
             data={groups.selected_group_asset_data}
-            localization={getTableLocalization()}
+            localization={getAssetTableLocalization()}
             options={getAssetTableOptions()}
             style={tableStyle}
             components={{

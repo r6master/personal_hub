@@ -7,7 +7,8 @@ import {
   notification,
   Tree,
   Row,
-  Col
+  Col,
+  Typography
 } from 'antd';
 import {
   fetchCompanyGroup,
@@ -20,7 +21,7 @@ import {
   fetchGroupAssetData,
   fetchGroupDetailData,
   setGroupCompanyItem,
-  resetGroupCompanyData,
+  resetGroupCompanyItem,
   fetchGroupHierarchyData,
   resetSelectedGroupItem,
   resetSelectedGroupUserItem,
@@ -28,7 +29,8 @@ import {
   resetSelectedGroupAssetItem,
   resetGroupDetailData,
   resetGroupHierarchyData,
-  deleteGroup
+  resetGroupData,
+  resetUserGroup
 
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
@@ -37,8 +39,11 @@ import Loader from '../Loader';
 import styles from './GroupManagement.module.css';
 import GroupManagementTable from './GroupManagementTable';
 import GroupManagementDetailCard from './GroupManagementDetailCard';
+import GroupTree from './GroupTree';
 import AddGroupModal from '../Modals/AddGroupModal';
 import axios from 'axios';
+
+const { Title } = Typography;
 
 class GroupManagement extends Component {
   constructor(props) {
@@ -56,6 +61,7 @@ class GroupManagement extends Component {
     this.handleSelect = this.handleSelect.bind(this);
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
     this.handleAddModalOpen = this.handleAddModalOpen.bind(this);
+    this.handleTableData = this.handleTableData.bind(this);
   }
 
   async componentDidMount() {
@@ -67,24 +73,24 @@ class GroupManagement extends Component {
 
       // 회사 목록이 1개 이상일시 첫번째 회사 선택
       if (request.length > 0) {
-        this.props.setGroupCompanyItem(request[0].id);
-        this.props.fetchCompanyRoles(request[0].id);
+        this.handleSelect(request[0].id);
       }
     } else {
-      this.props.setGroupCompanyItem(company_id);
-      this.props.fetchCompanyRoles(company_id);
+      this.handleSelect(company_id);
     }
   }
 
 
   componentWillUnmount() {
-    this.props.deleteGroup();
+    this.props.resetGroupData();
     this.props.resetSelectedGroupItem();
     this.props.resetSelectedGroupUserItem();
     this.props.resetSelectedGroupGuideItem();
     this.props.resetSelectedGroupAssetItem();
     this.props.resetGroupDetailData();
     this.props.resetGroupHierarchyData();
+    this.props.resetGroupCompanyItem();
+    this.props.resetUserGroup();
   }
 
   handleAddModalOpen() {
@@ -102,7 +108,6 @@ class GroupManagement extends Component {
     this.props.fetchCompanyRoles(id);
     this.props.setGroupCompanyItem(id);
     this.setState({
-      companyGroupLevel: this.props.company_group.data.length,
       isModifying: false,
     });
   }
@@ -113,10 +118,6 @@ class GroupManagement extends Component {
     const Data = await this.props.fetchGroupData(company_id);
     this.setState({
       isFetchingGroupData: false,
-      groupList:
-        Data.payload.data?.length > 0
-          ? { ...Data.payload}
-          : null
     });
 
     const data = Data.payload.data;
@@ -124,7 +125,6 @@ class GroupManagement extends Component {
       this.handleTableData(null);
     }
     else{
-      //console.log(data[0].id)
       this.handleTableData(data[0].id);
     }
   }
@@ -174,7 +174,7 @@ class GroupManagement extends Component {
   }
 
   async handleTableData (group_id) {
-    if(group_id === undefined){
+    if(group_id === undefined || group_id === null){
       this.props.resetSelectedGroupItem();
       this.props.resetSelectedGroupUserItem();
       this.props.resetSelectedGroupGuideItem();
@@ -190,40 +190,6 @@ class GroupManagement extends Component {
       this.props.fetchGroupAssetData(group_id);
       this.props.fetchGroupDetailData(group_id);
     }
-}
-
-  handleCreateTreeNodes (data, parent_id) {
-    if(data == null){
-      this.handleTableData(null);
-      return;
-    }
-    
-    let parentGroup = data.filter(element => element.parent_id === parent_id);
-    let result = [];
-    
-    parentGroup.forEach(element => {
-        result.push({
-            title: element.name,
-            key: element.id,
-            children:this.handleCreateTreeNodes(data, element.id)
-        })
-    });
-
-    return result;
-  }
-
-  renderGroupListTree() {
-    return(
-      <Form.Item label={this.props.groups.data == null ? '':'Group'} className={styles.treeBox}>
-          <Tree
-          showLine={false}
-          switcherIcon={<Icon type="down" />}
-          treeData={this.handleCreateTreeNodes(this.props.groups.data, null)}
-          onSelect={key=> this.handleTableData(key[0])}
-          >
-          </Tree>
-      </Form.Item>
-  );
   }
 
   renderContent() {
@@ -253,11 +219,13 @@ class GroupManagement extends Component {
               </div>
               <div className={styles.contentContainer}>
                 <div> 
-                  {this.renderGroupListTree()}
+                  <GroupTree onSelect={this.handleTableData}></GroupTree>
                 </div>
                 {this.props.groups.selected_group_detail === null ? null :
                   <div className={styles.tableContainer}>
-                    <div>{this.props.groups.selected_group_hierarchy}</div>
+                    <Form.Item label= 'Group Info'>
+                    {this.props.groups.selected_group_hierarchy}
+                    </Form.Item>
                     <GroupManagementTable/>
                 </div>
                 }
@@ -319,7 +287,7 @@ export default connect(mapStateToProps, {
   fetchGroupAssetData,
   fetchGroupDetailData,
   setGroupCompanyItem,
-  resetGroupCompanyData,
+  resetGroupCompanyItem,
   fetchGroupHierarchyData,
   resetSelectedGroupItem,
   resetSelectedGroupUserItem,
@@ -327,5 +295,6 @@ export default connect(mapStateToProps, {
   resetSelectedGroupAssetItem,
   resetGroupDetailData,
   resetGroupHierarchyData,
-  deleteGroup
+  resetGroupData,
+  resetUserGroup
 })(Form.create({ name: 'company-group' })(GroupManagement));
