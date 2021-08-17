@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { Input, Form, Modal, Typography } from 'antd';
+import { connect } from 'react-redux';
 import styles from './Modals.module.css';
 
 const { Text } = Typography;
@@ -7,6 +8,7 @@ const { Text } = Typography;
 class AddGroupModal extends Component {
   render() {
     const { getFieldDecorator } = this.props.form;
+    const path = this.props.groups.selected_group_hierarchy || '';
 
     return (
       <Modal
@@ -21,23 +23,28 @@ class AddGroupModal extends Component {
       >
         <div>
           <Typography>
-            <Text strong>Level:</Text> {this.props.level}
+            <Text strong>Hierarchy:</Text> {path}
           </Typography>
-          {this.props.parentLevel ? (
-            <ul className={styles.GroupList}>
-              <Text strong>Parent:</Text> {this.props.parentLevel.name}
-            </ul>
-          ) : null}
           <Form>
-            <Form.Item>
-              {getFieldDecorator('item_name', {
-                rules: [{ required: true, message: 'Item name is required' }],
+            <Form.Item label='Name'>
+              {getFieldDecorator('name', {
+                rules: [{ required: true, message: 'name is required' }],
               })(
                 <Input
                   autoFocus
                   autoComplete='off'
                   className={styles.GroupInput}
-                  placeholder='Enter an item name'
+                  placeholder='Enter an name'
+                />
+              )}
+            </Form.Item>
+            <Form.Item label='Description'>
+              {getFieldDecorator('description', {})(
+                <Input
+                  autoFocus
+                  autoComplete='off'
+                  className={styles.GroupInput}
+                  placeholder='Enter an description'
                 />
               )}
             </Form.Item>
@@ -48,4 +55,10 @@ class AddGroupModal extends Component {
   }
 }
 
-export default Form.create({ name: 'add-group-modal' })(AddGroupModal);
+function mapStateToProps({ groups }) {
+  return {
+    groups,
+  };
+}
+
+export default connect(mapStateToProps)(Form.create({ name: 'add-group-modal' })(AddGroupModal));

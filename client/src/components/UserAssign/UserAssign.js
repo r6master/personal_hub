@@ -1,25 +1,32 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Empty, Modal, Typography, notification } from 'antd';
+import { Empty, Modal, Typography, notification, Form } from 'antd';
 import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable from 'material-table';
 import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import GroupLevelDropdown from '../GroupLevelDropdown';
 import AssignUserModal from '../Modals/AssignUserModal';
 import {
   fetchCompanyList,
   fetchCompanyGroup,
-  fetchGroupLevelData,
   fetchUserGroup,
   removeUserFromGroup,
-  resetGroupLevelData,
-  resetSelectedGroupLevelItem,
-  setGroupLevelItem,
+  setGroupCompanyItem,
+  resetGroupCompanyItem,
+  fetchGroupData,
+  resetSelectedGroupItem,
+  resetGroupDetailData,
+  resetGroupHierarchyData,
+  resetGroupData,
+  resetUserGroup,
+  setGroupItem,
+  fetchGroupHierarchyData,
+  fetchGroupDetailData
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import styles from './UserAssign.module.css';
+import GroupTree from '../GroupManagement/GroupTree';
 
 const { Title } = Typography;
 
@@ -32,10 +39,6 @@ class UserAssign extends Component {
       isDeleteModalVisible: false,
       isSubmitting: false,
       selectedCompanyId: null,
-      selectedGroupLevel1Item: null,
-      selectedGroupLevel2Item: null,
-      selectedGroupLevel3Item: null,
-      selectedGroupLevel4Item: null,
       selectedRow: null,
       selectedUserData: {},
     };
@@ -47,13 +50,13 @@ class UserAssign extends Component {
     this.handleCompanyFilterDropdownSelect = this.handleCompanyFilterDropdownSelect.bind(
       this
     );
-    this.handleGroupDropdownSelect = this.handleGroupDropdownSelect.bind(this);
     this.handleMenuOpen = this.handleMenuOpen.bind(this);
     this.handleMenuClose = this.handleMenuClose.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.handleRowStyle = this.handleRowStyle.bind(this);
     this.handleUserDetail = this.handleUserDetail.bind(this);
     this.handleRemoveUser = this.handleRemoveUser.bind(this);
+    this.handleTableData = this.handleTableData.bind(this);
   }
 
   async componentDidMount() {
@@ -65,72 +68,59 @@ class UserAssign extends Component {
 
       // 회사 목록이 한개 이상일시 첫번째 회사 아이디 사용
       if (request.length > 0) {
-        this.props.fetchCompanyGroup(request[0].id);
-        this.props.fetchGroupLevelData(1, request[0].id);
+        this.handleCompanyFilterDropdownSelect(request[0].id)
       }
     } else {
-      this.props.fetchCompanyGroup(company_id);
-      this.props.fetchGroupLevelData(1, company_id);
+      this.handleCompanyFilterDropdownSelect(company_id)
     }
   }
 
   componentWillUnmount() {
-    this.props.resetSelectedGroupLevelItem();
+    this.props.resetGroupCompanyItem();
+    this.props.resetGroupData();
+    this.handleTableData(null);
+  }
+
+  async fetchGroupData(company_id) {
+    const request = await this.props.fetchGroupData(company_id);
+    const data = request.payload.data;
+
+    if(data.length == 0){
+      this.handleTableData(null);
+    }
+    else{
+      this.handleTableData(data[0].id);
+    }
+  }
+
+  async handleTableData (group_id) {
+    if(group_id === undefined || group_id === null){
+      this.props.resetSelectedGroupItem();
+      this.props.resetGroupDetailData();
+      this.props.resetGroupHierarchyData();
+      this.props.resetUserGroup();
+    }
+    else{
+      this.props.setGroupItem(group_id);
+      this.props.fetchGroupHierarchyData(group_id);
+      this.props.fetchGroupDetailData(group_id);
+      this.props.fetchUserGroup(group_id);
+    }
   }
 
   handleCompanyFilterDropdownSelect(id) {
-    this.props.resetGroupLevelData([1, 2, 3, 4]);
-    this.props.resetSelectedGroupLevelItem();
     this.props.fetchCompanyGroup(id);
-    this.props.fetchGroupLevelData(1, id);
+    this.props.setGroupCompanyItem(id);
+    this.fetchGroupData(id);
     this.setState({
       selectedCompanyId: id,
-      selectedGroupLevel1Item: null,
-      selectedGroupLevel2Item: null,
-      selectedGroupLevel3Item: null,
-      selectedGroupLevel4Item: null,
       selectedRow: null,
       selectedUserData: {},
     });
   }
 
-  handleGroupDropdownSelect(id, level, item) {
-    this.setState({
-      [`selectedGroupLevel${level}Item`]: item,
-      selectedRow: null,
-      selectedUserData: {},
-    });
-    this.props.setGroupLevelItem({ ...item });
-    this.props.fetchUserGroup(id);
-    if (level === 1) {
-      this.setState({
-        selectedGroupLevel2Item: null,
-        selectedGroupLevel3Item: null,
-        selectedGroupLevel4Item: null,
-      });
-      this.props.fetchGroupLevelData(
-        level,
-        this.props.current_user.data.is_system_admin
-          ? this.state.selectedCompanyId
-          : this.props.current_user.data.company_id
-      );
-      this.props.fetchGroupLevelData(level + 1, id);
-      this.props.resetGroupLevelData([3, 4]);
-    } else if (level === 2) {
-      this.setState({
-        selectedGroupLevel3Item: null,
-        selectedGroupLevel4Item: null,
-      });
-      this.props.fetchGroupLevelData(level, item.parent_id);
-      this.props.fetchGroupLevelData(level + 1, id);
-      this.props.resetGroupLevelData([4]);
-    } else if (level === 3) {
-      this.setState({ selectedGroupLevel4Item: null });
-      this.props.fetchGroupLevelData(level, item.parent_id);
-      this.props.fetchGroupLevelData(level + 1, id);
-    } else {
-      return;
-    }
+  async handleAddSuccess(data, level) {
+    
   }
 
   handleAddModalOpen() {
@@ -214,7 +204,7 @@ class UserAssign extends Component {
       {
         disabled: this.props.buttons.find(
           ({ feature_id }) => feature_id === 6322
-        )
+        ) && this.props.groups.selected_group_item !== null
           ? false
           : true,
         icon: 'add',
@@ -300,20 +290,16 @@ class UserAssign extends Component {
           fetching={this.props.is_fetching_users}
           onSelect={this.handleCompanyFilterDropdownSelect}
         />
-        <GroupLevelDropdown
-          companyGroup={this.props.company_group}
-          groupLevel={this.props.group_level}
-          onSelect={this.handleGroupDropdownSelect}
-          selectedGroupLevelItem={
-            this.props.group_level.selected_group_level_item
-          }
-          selectedGroupLevel1Item={this.state.selectedGroupLevel1Item}
-          selectedGroupLevel2Item={this.state.selectedGroupLevel2Item}
-          selectedGroupLevel3Item={this.state.selectedGroupLevel3Item}
-          selectedGroupLevel4Item={this.state.selectedGroupLevel4Item}
-        />
-        {this.props.group_level.selected_group_level_item.id &&
-          this.renderTable()}
+        <div className={styles.contentContainer}>
+          <GroupTree onSelect = {this.handleTableData}/>
+          <div className={styles.tableContainer}>
+            <Form.Item label= 'Group Info'>
+            {this.props.groups.selected_group_hierarchy}
+            </Form.Item>
+            {this.renderTable()}
+          </div>
+        </div>
+        
         <Modal
           onOk={this.handleDeleteModalOk}
           onCancel={this.handleDeleteModalCancel}
@@ -378,7 +364,7 @@ function mapStateToProps({
   company_group,
   company_roles,
   current_user,
-  group_level,
+  groups,
   users,
   user_group,
 }) {
@@ -387,7 +373,7 @@ function mapStateToProps({
     company_group,
     company_roles,
     current_user,
-    group_level,
+    groups,
     buttons: current_user.data.menu.buttons,
     data: user_group.data.filter(data => data.user_id !== current_user.data.id),
     is_fetching_user_group_role: user_group.is_fetching,
@@ -398,10 +384,17 @@ function mapStateToProps({
 export default connect(mapStateToProps, {
   fetchCompanyList,
   fetchCompanyGroup,
-  fetchGroupLevelData,
   fetchUserGroup,
   removeUserFromGroup,
-  resetGroupLevelData,
-  resetSelectedGroupLevelItem,
-  setGroupLevelItem,
+  setGroupCompanyItem,
+  resetGroupCompanyItem,
+  fetchGroupData,
+  resetSelectedGroupItem,
+  resetGroupDetailData,
+  resetGroupHierarchyData,
+  resetGroupData,
+  resetUserGroup,
+  setGroupItem,
+  fetchGroupHierarchyData,
+  fetchGroupDetailData
 })(UserAssign);

@@ -1,36 +1,46 @@
 const passport = require('passport');
 const query = require('../query');
-const logger = require('../utils/logger')('group_level.js');
+const logger = require('../utils/logger')('groups.js');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
-  app.get('/api/group_level', AUTHENTICATE, async (req, res) => {
+  app.get('/api/groups', AUTHENTICATE, async (req, res) => {
     let data;
-    const { level } = req.query;
-    const parentId = req.query[`g${level - 1}_id`];
-
+    const { company_id } = req.query;
+    
+    //FIXME : USER PERMISSION SHOULD BE CHECKED BY MIDDLEWARE
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
       return res.status(401).send('Unauthorized Route');
     }
 
-    if (!parentId) {
-      return res.status(400).send('You must speicify the parent id');
-    }
-
     try {
-      if (level === 1) {
-        data = await query.get_group_level_1(parentId);
-      } else {
-        data = await query[`get_group_level_${level}`](parentId);
-      }
-
+      data = await query.get_group_list(company_id);
       return res.status(200).send(data.rows);
     } catch (err) {
       return res.status(400).send(err);
     }
   });
 
-  app.post('/api/group_level', AUTHENTICATE, async (req, res) => {
+  app.get('/api/group', AUTHENTICATE, async (req, res) => {
+    let data;
+    const { id } = req.query;
+    
+    //FIXME : USER PERMISSION SHOULD BE CHECKED BY MIDDLEWARE
+    if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
+      return res.status(401).send('Unauthorized Route');
+    }
+
+    try {
+      data = await query.get_group_info(id);
+
+      return res.status(200).send(data.rows[0]);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+
+  app.post('/api/group', AUTHENTICATE, async (req, res) => {
     const { group_company_id, level, parent_id, name, description } = req.body;
 
     try {
@@ -49,11 +59,11 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/group_level', AUTHENTICATE, async (req, res) => {
+  app.put('/api/group', AUTHENTICATE, async (req, res) => {
     const { id, name, description } = req.body;
 
     try {
-      await query.update_group_level(id, name, description);
+      await query.update_group(id, name, description);
       logger.info(`Group info updated: ${JSON.stringify(req.body)}`);
       return res
         .status(201)
@@ -64,9 +74,9 @@ module.exports = app => {
     }
   });
 
-  app.delete('/api/group_level', AUTHENTICATE, async (req, res) => {
+  app.delete('/api/group', AUTHENTICATE, async (req, res) => {
     try {
-      await query.delete_group_level(req.body.id);
+      await query.delete_group(req.body.id);
       logger.info(`Group item deleted: ${req.body.id}`);
       return res
         .status(201)
@@ -79,7 +89,7 @@ module.exports = app => {
 
   app.get('/api/group_info_guide', AUTHENTICATE, async (req, res) => {
     try {
-      const request = await query.get_guide_group_by_group_id(
+      const request = await query.get_guide_by_group_id(
         req.query.group_id
       );
       return res.status(200).send(request.rows);
@@ -90,7 +100,7 @@ module.exports = app => {
 
   app.get('/api/group_info_resource', AUTHENTICATE, async (req, res) => {
     try {
-      const request = await query.get_resource_group_by_group_id(
+      const request = await query.get_resource_by_group_id(
         req.query.group_id
       );
       return res.status(200).send(request.rows);
@@ -101,10 +111,21 @@ module.exports = app => {
 
   app.get('/api/group_info_user', AUTHENTICATE, async (req, res) => {
     try {
-      const request = await query.get_user_group_by_group_id(
+      const request = await query.get_user_by_group_id(
         req.query.group_id
       );
       return res.status(200).send(request.rows);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
+
+  app.get('/api/group_hierarchy', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_hierarchy_by_group_id(
+        req.query.group_id
+      );
+      return res.status(200).send(request.rows[0].path);
     } catch (err) {
       return res.status(400).send(err);
     }

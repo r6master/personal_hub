@@ -67,7 +67,7 @@ const usersReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
               ...user,
               is_company_admin:
-                payload.role_name === 'Company Admin' ? true : false,
+              payload.role_name === 'Company Admin' ? true : false,
               role_name: payload.role_name,
               role_id: payload.role_id,
             };

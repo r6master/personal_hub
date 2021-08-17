@@ -26,7 +26,6 @@ const CompanyPermission = lazy(() => import('./CompanyPermission'));
 const CompanyRole = lazy(() => import('./CompanyRole'));
 const CompanyUsage = lazy(() => import('./Usage/CompanyUsage'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
-const GroupInfo = lazy(() => import('./GroupInfo'));
 const GroupManagement = lazy(() => import('./GroupManagement'));
 const GuideCreate = lazy(() => import('./GuideCreate'));
 const GuideList = lazy(() => import('./GuideList'));
@@ -206,11 +205,6 @@ class App extends Component {
                   path='/guide/view/:id'
                   component={GuideView}
                   featureID={3100}
-                />
-                <PrivateRouteWithModule
-                  path='/group/info'
-                  component={GroupInfo}
-                  featureID={6250}
                 />
                 <PrivateRouteWithModule
                   path='/group/management'

@@ -172,50 +172,6 @@ export const fetchCompanyGroup = id => async dispatch => {
   }
 };
 
-export const fetchGroupLevelData = (level, id) => async dispatch => {
-  dispatch({
-    type: types.FETCH_GROUP_LEVEL_DATA_REQUEST,
-    payload: { level, fetching: true },
-  });
-  try {
-    if (id === null) {
-      return dispatch({
-        type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS,
-        payload: { level, data: [] },
-      });
-    }
-
-    const request = await axios.get(
-      `/api/group_level?level=${level}&g${level - 1}_id=${id}`,
-      authorizeRequest()
-    );
-    const { data } = request;
-    return dispatch({
-      type: types.FETCH_GROUP_LEVEL_DATA_SUCCESS,
-      payload: { data, level },
-    });
-  } catch (err) {
-    return dispatch({
-      type: types.FETCH_GROUP_LEVEL_DATA_FAIL,
-      payload: { err, level },
-    });
-  }
-};
-
-export const setGroupLevelItem = data => ({
-  type: types.SET_GROUP_LEVEL_ITEM,
-  payload: data,
-});
-
-export const resetSelectedGroupLevelItem = () => ({
-  type: types.RESET_SELECTED_GROUP_LEVEL_ITEM,
-});
-
-export const resetGroupLevelData = level => ({
-  type: types.RESET_GROUP_LEVEL_DATA,
-  payload: level,
-});
-
 export const fetchCompanyModules = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_MODULES_REQUEST, payload: true });
   try {
@@ -748,6 +704,10 @@ export const fetchUserGroup = group_id => async dispatch => {
   }
 };
 
+export const resetUserGroup = () => ({
+  type: types.RESET_USER_GROUP,
+});
+
 export const fetchCompanyRoles = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_ROLES_REQUEST, payload: true });
   try {
@@ -975,11 +935,6 @@ export const setGuideMode = type => ({
 export const addGroup = (data, level) => ({
   type: types.ADD_GROUP,
   payload: { data, level },
-});
-
-export const deleteGroup = (id, level) => ({
-  type: types.DELETE_GROUP,
-  payload: { id, level },
 });
 
 export const fetchAssignableGuideList = company_id => async dispatch => {
@@ -1467,4 +1422,249 @@ export const fetchRelatedArc = resource_id => async dispatch => {
 
 export const resetRelatedArc = () => ({
   type: types.RESET_RELATED_ARC,
+});
+
+
+export const fetchGroupData = (id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_GROUP_DATA_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (id === null) {
+      return dispatch({
+        type: types.FETCH_GROUP_DATA_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/groups?company_id=${id}`,authorizeRequest());
+    const { data } = request;
+    
+    return dispatch({
+      type: types.FETCH_GROUP_DATA_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_GROUP_DATA_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const setGroupItem = data => ({
+  type: types.SET_GROUP_ITEM,
+  payload: data,
+});
+
+export const resetGroupData = data => ({
+  type: types.RESET_GROUP_DATA,
+  payload: data,
+});
+
+export const resetSelectedGroupItem = () => ({
+  type: types.RESET_SELECTED_GROUP_ITEM,
+});
+
+export const fetchGroupUserData = (id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_GROUP_USER_DATA_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (id === null) {
+      return dispatch({
+        type: types.FETCH_GROUP_USER_DATA_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/group_info_user?group_id=${id}`,authorizeRequest());
+    const { data } = request;
+    
+    return dispatch({
+      type: types.FETCH_GROUP_USER_DATA_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_GROUP_USER_DATA_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const setGroupUserItem = data => ({
+  type: types.SET_GROUP_USER_ITEM,
+  payload: data,
+});
+
+export const resetGroupUserData = data => ({
+  type: types.RESET_GROUP_USER_DATA,
+  payload: data,
+});
+
+export const resetSelectedGroupUserItem = () => ({
+  type: types.RESET_SELECTED_GROUP_USER_ITEM,
+});
+
+export const fetchGroupGuideData = (id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_GROUP_GUIDE_DATA_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (id === null) {
+      return dispatch({
+        type: types.FETCH_GROUP_GUIDE_DATA_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/group_info_guide?group_id=${id}`,authorizeRequest());
+    const { data } = request;
+    
+    return dispatch({
+      type: types.FETCH_GROUP_GUIDE_DATA_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_GROUP_GUIDE_DATA_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const setGroupGuideItem = data => ({
+  type: types.SET_GROUP_GUIDE_ITEM,
+  payload: data,
+});
+
+export const resetGroupGuideData = data => ({
+  type: types.RESET_GROUP_GUIDE_DATA,
+  payload: data,
+});
+
+export const resetSelectedGroupGuideItem = () => ({
+  type: types.RESET_SELECTED_GROUP_GUIDE_ITEM,
+});
+
+export const fetchGroupAssetData = (id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_GROUP_ASSET_DATA_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (id === null) {
+      return dispatch({
+        type: types.FETCH_GROUP_ASSET_DATA_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/group_info_resource?group_id=${id}`,authorizeRequest());
+    const { data } = request;
+    
+    return dispatch({
+      type: types.FETCH_GROUP_ASSET_DATA_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_GROUP_ASSET_DATA_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const setGroupAssetItem = data => ({
+  type: types.SET_GROUP_ASSET_ITEM,
+  payload: data,
+});
+
+export const resetGroupAssetData = data => ({
+  type: types.RESET_GROUP_ASSET_DATA,
+  payload: data,
+});
+
+export const resetSelectedGroupAssetItem = () => ({
+  type: types.RESET_SELECTED_GROUP_ASSET_ITEM,
+});
+
+export const changeGroupUserRole = (user_id, role_name) => ({
+  type: types.CHANGE_GROUP_USER_ROLE,
+  payload: { user_id, role_name },
+});
+
+export const fetchGroupDetailData = (id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_GROUP_DETAIL_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (id === null) {
+      return dispatch({
+        type: types.FETCH_GROUP_DETAIL_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/group?id=${id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_GROUP_DETAIL_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_GROUP_DETAIL_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetGroupDetailData = () => ({
+  type: types.RESET_GROUP_DETAIL,
+});
+
+export const setGroupCompanyItem = data => ({
+  type: types.SET_GROUP_COMPANY_ITEM,
+  payload: data,
+});
+
+export const resetGroupCompanyItem = data => ({
+  type: types.RESET_GROUP_COMPANY_ITEM,
+  payload: data,
+});
+
+export const fetchGroupHierarchyData = (id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_GROUP_HIERARCHY_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (id === null) {
+      return dispatch({
+        type: types.FETCH_GROUP_HIERARCHY_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/group_hierarchy?group_id=${id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_GROUP_HIERARCHY_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_GROUP_HIERARCHY_FAIL,
+      payload: { err },
+    });
+  }
+};
+export const resetGroupHierarchyData = () => ({
+  type: types.RESET_GROUP_HIERARCHY,
 });

@@ -4,7 +4,7 @@
   "description": "CMS",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js",
+    "start": "NODE_ENV=production PORT=80 pm2 start app.js -i 0",
     "server": "nodemon --watch app.js --watch ./server",
     "client": "npm start --prefix client",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
