@@ -201,10 +201,8 @@ const GroupManagementTable = () => {
     const getUserTableLocalization = () => {
         return {
           body: {
-            emptyDataSourceMessage: groups.selected_group_user_item === null ||
-            groups.selected_group_user_data.length === 0 ? (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-            ) : null,
+            emptyDataSourceMessage: (groups.selected_group_user_item === null ||
+            groups.selected_group_user_data.length === 0) && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />,
           },
           header: { actions: '' },
         };
@@ -216,7 +214,7 @@ const GroupManagementTable = () => {
           emptyDataSourceMessage: groups.selected_group_guide_item === null ||
           groups.selected_group_guide_item.length === 0 ? (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-          ) : null,
+          ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />,
         },
         header: { actions: '' },
       };

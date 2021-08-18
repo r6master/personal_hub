@@ -74,6 +74,10 @@ class Sidebar extends Component {
       selectedMenu = 'Setting';
       selectedMenuId = 6000;
     }
+    if (pathname.includes('/product/')) {
+      selectedMenu = 'Setting';
+      selectedMenuId = 6000;
+    }
     if (pathname.includes('/user/')) {
       selectedMenu = 'Setting';
       selectedMenuId = 6000;

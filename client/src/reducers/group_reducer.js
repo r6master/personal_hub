@@ -282,13 +282,14 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
             [`is_fetching_group_hierarchy`]: false,
             error_msg: payload.err,
         };
-        default:
-        return state;
-      case RESET_GROUP_HIERARCHY:
+     case RESET_GROUP_HIERARCHY:
         return {
             ...state,
             ['selected_group_hierarchy']: null,
         };
+     default:
+        return state;
+      
     }
 }
   

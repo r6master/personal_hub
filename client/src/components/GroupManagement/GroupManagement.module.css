@@ -1,123 +1,19 @@
-.FormContainer {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.ListItem {
-  cursor: pointer;
-  padding: 0.8rem;
-  width: 100%;
-}
-
-.ListContainer {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-
-.ButtonContainer {
-  margin-left: 0.5rem;
-  display: flex;
-  align-items: center;
-}
-
-.ActiveItem {
-  background-color: #1890ff;
-  color: #ffffff;
-  font-weight: bold;
-  width: 100%;
-  border-radius: 0.5em;
-}
-
-.CardHeaderContainer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.GroupCard {
-  width: 20rem;
-  height: 15rem;
-  overflow-y: scroll;
-  background-color: #f0f4fb;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-}
-
-.GroupCard::-webkit-scrollbar {
-  -webkit-appearance: none;
-}
-
-.GroupCard::-webkit-scrollbar:vertical {
-  width: 11px;
-}
-
-.GroupCard::-webkit-scrollbar:horizontal {
-  height: 11px;
-}
-
-.GroupCard::-webkit-scrollbar-thumb {
-  border-radius: 8px;
-  border: 2px solid #f0f4fb;
-  background-color: rgba(0, 0, 0, 0.5);
-}
-
-.GroupCard::-webkit-scrollbar-track {
-  background-color: #f0f4fb;
-  border-radius: 8px;
-}
-
-.NoGroupResult {
-  margin: auto;
-}
-
-.CardContainer {
-  margin: 1em 1.3em 1em 0;
-}
-
-.CardHeader {
-  display: flex;
-  align-items: center;
-}
-
 .AddItemBtn {
   margin-left: 0.3em;
   width: 150px;
   height: 30px;
 }
-
-.SaveBtn {
-  margin: 1em 0;
-}
-
 .Container {
-  /* background-color: #ffffff; */
   height: 100%;
-  /* padding: 0.5em 0.8em; */
   border-radius: 0.5em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-  /* overflow-y: scroll; */
 }
-
-.CrownIcon {
-  color: #1890ff !important;
-  margin-right: 0.3em;
-}
-
-.StopIcon {
-  color: red !important;
-  font-size: 0.75rem;
-}
-
-.Input {
-  width: 100%;
-}
-
-.contentContainer{
+.ListContainer{
   margin: 5px;
   display: flex;
   flex-direction: row;
 }
-.tableContainer{
+.TableContainer{
   flex-grow: 2;
   flex-direction: column;
   margin-left: 30px;
@@ -131,7 +27,8 @@
   height: 100%;
 }
 
-.TableContainer {
+.ContentContainer {
+  height: 99%;
   background-color: #ffffff;
   padding: 0.5em 0.8em;
   border-radius: 0.5em;
@@ -139,10 +36,6 @@
   display: flex;
   flex-direction: column;
   overflow-y: scroll;
-}
-
-.TableContainer {
-  height: 99%;
 }
 
 .DetailCard {
@@ -160,13 +53,4 @@
 
 .Button {
   margin: 0.5rem 0;
-}
-
-.PrivacyLevelInput {
-  display: flex;
-  align-items: center;
-}
-
-.treeBox{
-  width: 150px;
 }

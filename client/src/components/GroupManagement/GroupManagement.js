@@ -2,10 +2,8 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import {
   Button,
-  Icon,
   Form,
   notification,
-  Tree,
   Row,
   Col,
   Typography
@@ -39,7 +37,7 @@ import Loader from '../Loader';
 import styles from './GroupManagement.module.css';
 import GroupManagementTable from './GroupManagementTable';
 import GroupManagementDetailCard from './GroupManagementDetailCard';
-import GroupTree from './GroupTree';
+import CustomTree from '../Util/CustomTree';
 import AddGroupModal from '../Modals/AddGroupModal';
 import axios from 'axios';
 
@@ -56,7 +54,6 @@ class GroupManagement extends Component {
       tooltipVisible: false,
       tooltipIndex: null,
     };
-    this.handleAddSuccess = this.handleAddSuccess.bind(this);
     this.handleGroupItemAdd = this.handleGroupItemAdd.bind(this);
     this.handleSelect = this.handleSelect.bind(this);
     this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
@@ -129,10 +126,6 @@ class GroupManagement extends Component {
     }
   }
 
-  async handleAddSuccess(data, level) {
-    
-  }
-
   handleGroupItemAdd() {
     const { form } = this.formRef.props;
     form.validateFields(async (err, { name, description }) => {
@@ -200,7 +193,7 @@ class GroupManagement extends Component {
     return (
       <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
-          <div className={styles.TableContainer}>
+          <div className={styles.ContentContainer}>
             <React.Fragment>
               <CompanyFilterDropdown
                 companyList={this.props.companies.data}
@@ -217,12 +210,19 @@ class GroupManagement extends Component {
                 Add Group
                 </Button>
               </div>
-              <div className={styles.contentContainer}>
+              <div className={styles.ListContainer}>
                 <div> 
-                  <GroupTree onSelect={this.handleTableData}></GroupTree>
+                  {
+                    this.props.groups.length !== 0 &&
+                    <CustomTree 
+                    itemName = 'Group'
+                    item = {this.props.groups.data}
+                    onSelect={this.handleTableData}
+                    />
+                  }
                 </div>
                 {this.props.groups.selected_group_detail === null ? null :
-                  <div className={styles.tableContainer}>
+                  <div className={styles.TableContainer}>
                     <Form.Item label= 'Group Info'>
                     {this.props.groups.selected_group_hierarchy}
                     </Form.Item>

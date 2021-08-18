@@ -26,7 +26,7 @@ import {
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import styles from './UserAssign.module.css';
-import GroupTree from '../GroupManagement/GroupTree';
+import CustomTree from '../Util/CustomTree';
 
 const { Title } = Typography;
 
@@ -291,7 +291,14 @@ class UserAssign extends Component {
           onSelect={this.handleCompanyFilterDropdownSelect}
         />
         <div className={styles.contentContainer}>
-          <GroupTree onSelect = {this.handleTableData}/>
+          {
+            this.props.groups.length !== 0 &&
+            <CustomTree 
+            itemName = 'Group'
+            item = {this.props.groups.data}
+            onSelect={this.handleTableData}
+            />
+          }
           <div className={styles.tableContainer}>
             <Form.Item label= 'Group Info'>
             {this.props.groups.selected_group_hierarchy}

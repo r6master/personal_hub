@@ -48,6 +48,7 @@ const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./UserList'));
+const ProductManagement = lazy(() => import('./ProductManagement'));
 
 const styles = {
   layout: { height: '100vh' },
@@ -210,6 +211,11 @@ class App extends Component {
                   path='/group/management'
                   component={GroupManagement}
                   featureID={6240}
+                />
+                <PrivateRouteWithModule
+                  path='/product/management'
+                  component={ProductManagement}
+                  featureID={6245}
                 />
                 <PrivateRouteWithModule
                   path='/job/assign'

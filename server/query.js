@@ -285,7 +285,7 @@ const query = {
     ),
   get_product_info: id =>
     pool.query(
-      `SELECT id, name, description
+      `SELECT id, name, description, level, parent_id
       FROM products
       WHERE id = $1`,
       [id]
@@ -1929,6 +1929,23 @@ const query = {
       ,
       [user_id, resource_id]
       ),
+    get_hierarchy_by_product_id: product_id =>
+    pool.query(
+      `WITH RECURSIVE rec AS (
+              SELECT id, parent_id, name, 0 AS level
+              FROM products
+              WHERE id = $1
+          UNION ALL
+              SELECT e.id, e.parent_id, e.name, rec.level + 1 AS level
+              FROM products e
+              JOIN rec ON e.id = rec.parent_id
+        )
+        SELECT
+        STRING_AGG(name,' > ' ORDER BY level DESC) AS path
+        FROM rec;
+    `,
+      [product_id]
+    ),
 };
 
 module.exports = query;

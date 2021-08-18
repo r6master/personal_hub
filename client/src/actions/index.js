@@ -1668,3 +1668,198 @@ export const fetchGroupHierarchyData = (id) => async dispatch => {
 export const resetGroupHierarchyData = () => ({
   type: types.RESET_GROUP_HIERARCHY,
 });
+
+export const fetchProductData = (company_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_DATA_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (company_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_DATA_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/products?company_id=${company_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_DATA_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_DATA_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductData = () => ({
+  type: types.RESET_PRODUCT_DATA,
+});
+
+export const setProductCompanyItem = data => ({
+  type: types.SET_PRODUCT_COMPANY_ID,
+  payload: data,
+});
+
+export const resetProductCompanyItem = () => ({
+  type: types.RESET_PRODUCT_COMPANY_ID,
+});
+
+export const fetchProductItemData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_ITEM_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product?id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_ITEM_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductItem = () => ({
+  type: types.RESET_PRODUCT_ITEM,
+});
+
+export const fetchProductHierarchyData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_HIERARCHY_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_HIERARCHY_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_hierarchy?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_HIERARCHY_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_HIERARCHY_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductHierarchy = () => ({
+  type: types.RESET_PRODUCT_HIERARCHY,
+});
+
+export const fetchProductGroupData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_GROUP_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_GROUP_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_info_group?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_GROUP_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_GROUP_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductGroup = () => ({
+  type: types.RESET_PRODUCT_GROUP,
+});
+
+export const fetchProductGuideData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_GUIDE_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_GUIDE_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_info_guide?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_GUIDE_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_GUIDE_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductGuide = () => ({
+  type: types.RESET_PRODUCT_GUIDE,
+});
+
+export const fetchProductAssetData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_ASSET_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_ASSET_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_info_resource?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_ASSET_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_ASSET_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductAsset = () => ({
+  type: types.RESET_PRODUCT_ASSET,
+});

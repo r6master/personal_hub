@@ -122,4 +122,15 @@ module.exports = app => {
       return res.status(400).send(err);
     }
   });
+
+  app.get('/api/product_hierarchy', AUTHENTICATE, async (req, res) => {
+    try {
+      const request = await query.get_hierarchy_by_product_id(
+        req.query.product_id
+      );
+      return res.status(200).send(request.rows[0].path);
+    } catch (err) {
+      return res.status(400).send(err);
+    }
+  });
 };
