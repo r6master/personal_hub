@@ -12,7 +12,7 @@ import {
   Typography,
   notification,
 } from 'antd';
-import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
@@ -24,6 +24,7 @@ import {
   resetResourceGroup,
   resetUpdateResource,
   updateResource,
+  changeResourceGroup
 } from '../../actions';
 import styles from './ResourceDetailCard.module.css';
 
@@ -46,6 +47,7 @@ class ResourceDetailCard extends Component {
       isModifying: false,
       isResourceGroupModalVisible: false,
       selectedPrivacyLevel: null,
+      groupPath:''
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -56,6 +58,7 @@ class ResourceDetailCard extends Component {
     this.onResourceGroupChange = this.onResourceGroupChange.bind(this);
     this.handleSelectChange = this.handleSelectChange.bind(this);
     this.handleModalView = this.handleModalView.bind(this);
+    this.handleGroupPath = this.handleGroupPath.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -66,6 +69,7 @@ class ResourceDetailCard extends Component {
       this.setState({
         isModifying: false,
         selectedPrivacyLevel: this.props.resource.data.privacy_level,
+        groupPath:''
       });
     }
   }
@@ -152,23 +156,35 @@ class ResourceDetailCard extends Component {
     return <Typography>Select a row for detail</Typography>;
   }
 
-  renderResourceGroupList() {
-    if (this.props.resource_group.data.length > 0) {
-      return (
-        <Form.Item label='Assigned Group'>
-          {this.props.resource_group.data.map(
-            ({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
-              <Breadcrumb key={group_id} separator='>'>
-                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-              </Breadcrumb>
-            )
-          )}
-        </Form.Item>
+  async handleGroupPath(){
+    let path = ''
+    for(let i=0; i < this.props.resource_group.data.length; i++ ){
+      const request = await axios.get(
+        `/api/group_hierarchy?group_id=${this.props.resource_group.data[i]}`,
+        authorizeRequest()
       );
+      path= request.data + '\n' + path
+      this.setState({groupPath: path})
     }
+  }
+
+  renderResourceGroupList() {
+    if(this.state.groupPath === '')
+      this.handleGroupPath();
+    return (
+      <Form.Item label='Assigned Group'>
+        <Typography>
+        {this.state.groupPath.split("\n").map((line) => {
+            return (
+              <span>
+                {line}
+                <br />
+              </span>
+            );
+          })}
+        </Typography>
+      </Form.Item>
+    );
 
     return null;
   }
@@ -431,10 +447,14 @@ class ResourceDetailCard extends Component {
           onOk={this.handleOnOk}
           onCancel={this.handleOnCancel}
         />
-        <AssignResourceGroupModal
+        <AssignGroupModal
           visible={this.state.isResourceGroupModalVisible}
           onCancel={this.onResourceGroupModalCancel}
-          onResourceGroupChange={this.onResourceGroupChange}
+          onGroupChange={this.onResourceGroupChange}
+          handleGroupPath={this.handleGroupPath}
+          item={this.props.resource_group}
+          onfetchGroup={this.props.fetchResourceGroup}
+          onChangeGroup={this.props.changeResourceGroup}
         />
       </React.Fragment>
     );
@@ -457,5 +477,6 @@ export default withRouter(
     resetResourceGroup,
     resetUpdateResource,
     updateResource,
+    changeResourceGroup
   })(Form.create({ name: 'modify-resource' })(ResourceDetailCard))
 );

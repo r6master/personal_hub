@@ -12,8 +12,8 @@ import {
 } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
-import { resetResourceGroup } from '../../actions';
-import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
+import { resetResourceGroup, fetchResourceGroup,changeResourceGroup } from '../../actions';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 import styles from './Modals.module.css';
 
 const { TextArea } = Input;
@@ -251,22 +251,27 @@ class AddResourceModal extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-        <AssignResourceGroupModal
-          isAddingResource={true}
+        <AssignGroupModal
           visible={this.state.isResourceGroupModalVisible}
           onCancel={this.handleResourceGroupModalCancel}
+          onGroupChange={null}
+          handleGroupPath={null}
+          item={this.props.resource_group}
+          onfetchGroup={this.props.fetchResourceGroup}
+          onChangeGroup={this.props.changeResourceGroup}
         />
       </Modal>
     );
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user,resource_group }) {
   return {
     current_user,
+    resource_group
   };
 }
 
-export default connect(mapStateToProps, { resetResourceGroup })(
+export default connect(mapStateToProps, { resetResourceGroup,fetchResourceGroup,changeResourceGroup })(
   Form.create({ name: 'add-resource' })(AddResourceModal)
 );

@@ -1,14 +1,17 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Breadcrumb, Card, Form, Icon, Radio, Select } from 'antd';
-import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
+import { Button, Typography, Card, Form, Icon, Radio, Select } from 'antd';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 import {
   changeGuideInput,
   fetchGuideGroup,
   resetGuideGroup,
   setDefaultGuidePrivacyLevel,
+  changeGuideGroup
 } from '../../actions';
 import styles from './GuideSummary.module.css';
+import { authorizeRequest } from '../../utils/token';
+import axios from 'axios';
 
 const { Option } = Select;
 
@@ -18,6 +21,7 @@ class Settings extends Component {
     this.state = {
       isGroupBtnVisible: false,
       isGuideGroupModalVisible: false,
+      groupPath:''
     };
     this.onGuideGroupModalOpen = this.onGuideGroupModalOpen.bind(this);
     this.onGuideGroupModalCancel = this.onGuideGroupModalCancel.bind(this);
@@ -25,6 +29,7 @@ class Settings extends Component {
     this.handleGuidePrivacyLevelChange = this.handleGuidePrivacyLevelChange.bind(
       this
     );
+    this.handleGroupPath = this.handleGroupPath.bind(this);
   }
 
   componentDidMount() {
@@ -67,23 +72,35 @@ class Settings extends Component {
     this.props.changeGuideInput(value, 'privacy_level');
   }
 
-  renderGuideGroupList() {
-    if (this.props.guide_group.data.length > 0) {
-      return (
-        <Form.Item label='Assigned Group'>
-          {this.props.guide_group.data.map(
-            ({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
-              <Breadcrumb key={group_id} separator='>'>
-                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-              </Breadcrumb>
-            )
-          )}
-        </Form.Item>
+  async handleGroupPath(){
+    let path = ''
+    for(let i=0; i < this.props.guide_group.data.length; i++ ){
+      const request = await axios.get(
+        `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
+        authorizeRequest()
       );
+      path= request.data + '\n' + path
+      this.setState({groupPath: path})
     }
+  }
+
+  renderGuideGroupList() {
+    if(this.state.groupPath === '')
+      this.handleGroupPath();
+    return (
+      <Form.Item label='Assigned Group'>
+        <Typography>
+        {this.state.groupPath.split("\n").map((line) => {
+            return (
+              <span>
+                {line}
+                <br />
+              </span>
+            );
+          })}
+        </Typography>
+      </Form.Item>
+    );
 
     return null;
   }
@@ -155,9 +172,14 @@ class Settings extends Component {
           )}
         </Form.Item>
         {this.renderGuideGroupList()}
-        <AssignGuideGroupModal
+        <AssignGroupModal
           visible={this.state.isGuideGroupModalVisible}
           onCancel={this.onGuideGroupModalCancel}
+          onGroupChange={null}
+          handleGroupPath={this.handleGroupPath}
+          item={this.props.guide_group}
+          onfetchGroup={this.props.fetchGuideGroup}
+          onChangeGroup={this.props.changeGuideGroup}
         />
       </Card>
     );
@@ -187,4 +209,5 @@ export default connect(mapStateToProps, {
   fetchGuideGroup,
   resetGuideGroup,
   setDefaultGuidePrivacyLevel,
+  changeGuideGroup
 })(Settings);

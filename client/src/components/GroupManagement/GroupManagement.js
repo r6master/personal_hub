@@ -117,8 +117,8 @@ class GroupManagement extends Component {
       isFetchingGroupData: false,
     });
 
-    const data = Data.payload.data;
-    if(data.length == 0){
+    const data = Data.payload;
+    if(data.length === 0){
       this.handleTableData(null);
     }
     else{
@@ -216,7 +216,7 @@ class GroupManagement extends Component {
                     this.props.groups.length !== 0 &&
                     <CustomTree 
                     itemName = 'Group'
-                    item = {this.props.groups.data}
+                    item = {this.props.groups.tree_data}
                     onSelect={this.handleTableData}
                     />
                   }

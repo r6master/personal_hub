@@ -1,7 +1,14 @@
-import { FETCH_GUIDE_GROUP_REQUEST, FETCH_GUIDE_GROUP_SUCCESS, FETCH_GUIDE_GROUP_FAIL, CHANGE_GUIDE_GROUP, RESET_GUIDE_GROUP } from '../actions/types';
+import { 
+  FETCH_GUIDE_GROUP_REQUEST, 
+  FETCH_GUIDE_GROUP_SUCCESS, 
+  FETCH_GUIDE_GROUP_FAIL, 
+  CHANGE_GUIDE_GROUP, 
+  RESET_GUIDE_GROUP,
+ } from '../actions/types';
 
 const INITIAL_STATE = {
   data: [],
+  path: [],
   is_fetching: null,
   error_msg: null
 };
@@ -33,7 +40,10 @@ function guideGroupReducer(state = INITIAL_STATE, { type, payload }) {
         data: payload
       };
     case RESET_GUIDE_GROUP:
-      return INITIAL_STATE;
+      return {
+        ...state,
+        data: []
+      };
     default:
       return state;
   }

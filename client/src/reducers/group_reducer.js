@@ -38,7 +38,7 @@ import {
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    data: [],
+    tree_data: [],
     selected_group_user_data: [],
     selected_group_guide_data: [],
     selected_group_asset_data: [],
@@ -69,7 +69,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             [`is_fetching_data`]: false,
-            ['data']: payload.data,
+            ['tree_data']: payload,
             error_msg: null,
         };
         case FETCH_GROUP_DATA_FAIL:
@@ -91,7 +91,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case RESET_GROUP_DATA:
         return {
             ...state,
-            ['data']: [],
+            ['tree_data']: [],
         };
         
         case FETCH_GROUP_USER_DATA_REQUEST:

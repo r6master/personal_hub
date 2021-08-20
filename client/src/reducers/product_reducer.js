@@ -28,7 +28,7 @@ import {
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    data: [],
+    tree_data: [],
     selected_product_item: null,
     selected_product_company_id: null,
     selected_product_hierarchy: null,
@@ -55,7 +55,7 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             [`is_fetching_data`]: false,
-            ['data']: payload.data,
+            ['tree_data']: payload.data,
             error_msg: null,
         };
         case FETCH_PRODUCT_DATA_FAIL:
@@ -67,7 +67,7 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         case RESET_PRODUCT_DATA:
         return {
             ...state,
-            [`data`]: [],
+            [`tree_data`]: [],
         };
         case SET_PRODUCT_COMPANY_ID:
         return {

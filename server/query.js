@@ -1197,7 +1197,8 @@ const query = {
       )
       SELECT
       STRING_AGG(name,' > ' ORDER BY level DESC) AS path
-      FROM rec;
+      FROM rec
+      order by path;
   `,
     [group_id]
   ),
@@ -1245,16 +1246,8 @@ const query = {
     pool.query(
       `
     SELECT 
-      GG.guide_id, GG.group_id,
-      G1.name AS g1_name,
-      G2.name AS g2_name,
-      G3.name AS g3_name,
-      G4.name AS g4_name
+      GG.group_id
     FROM guide_group AS GG
-    LEFT OUTER JOIN groups AS G4 ON G4.id = GG.group_id
-    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
-    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
-    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
     WHERE GG.guide_id = $1
   `,
       [guide_id]
@@ -1280,16 +1273,8 @@ const query = {
     pool.query(
       `
     SELECT 
-      RG.resource_id, RG.group_id,
-      G1.name AS g1_name,
-      G2.name AS g2_name,
-      G3.name AS g3_name,
-      G4.name AS g4_name
+      RG.group_id
     FROM resource_group AS RG
-    LEFT OUTER JOIN groups AS G4 ON G4.id = RG.group_id
-    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
-    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
-    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
     WHERE RG.resource_id = $1
   `,
       [resource_id]

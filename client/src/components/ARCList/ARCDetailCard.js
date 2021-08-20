@@ -3,7 +3,6 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import {
-  Breadcrumb,
   Button,
   Card,
   Form,
@@ -20,9 +19,10 @@ import {
   resetGuideGroup,
   resetGuideData,
   setDefaultGuidePrivacyLevel,
+  changeGuideGroup
 } from '../../actions';
 import styles from './ARCList.module.css';
-import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -44,6 +44,7 @@ class ARCDetailCard extends Component {
       isGuideGroupModalVisible: false,
       isGuideGroupChanged: false,
       selectedPrivacyLevel: null,
+      groupPath:''
     };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
@@ -56,16 +57,18 @@ class ARCDetailCard extends Component {
       this
     );
     this.handleGuideGroupChange = this.handleGuideGroupChange.bind(this);
+    this.handleGroupPath = this.handleGroupPath.bind(this);
   }
 
   componentDidUpdate(prevProps) {
     if (prevProps.guide.data.id !== this.props.guide.data.id) {
       this.props.guide.data.id &&
-        this.props.fetchGuideGroup(this.props.guide.data.id);
+        this.props.fetchGuideGroup(this.props.guide.data.id)
       this.setState({
         isGuideGroupChanged: false,
         isModifying: false,
         selectedPrivacyLevel: this.props.guide.data.privacy_level,
+        groupPath:''
       });
     }
   }
@@ -284,23 +287,35 @@ class ARCDetailCard extends Component {
     }
   }
 
-  renderGuideGroupList() {
-    if (this.props.guide_group.data.length > 0) {
-      return (
-        <Form.Item label='Assigned Group'>
-          {this.props.guide_group.data.map(
-            ({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
-              <Breadcrumb key={group_id} separator='>'>
-                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-              </Breadcrumb>
-            )
-          )}
-        </Form.Item>
+  async handleGroupPath(){
+    let path = ''
+    for(let i=0; i < this.props.guide_group.data.length; i++ ){
+      const request = await axios.get(
+        `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
+        authorizeRequest()
       );
+      path= request.data + '\n' + path
+      this.setState({groupPath: path})
     }
+  }
+
+  renderGuideGroupList() {
+    if(this.state.groupPath === '')
+      this.handleGroupPath();
+    return (
+      <Form.Item label='Assigned Group'>
+        <Typography>
+        {this.state.groupPath.split("\n").map((line) => {
+            return (
+              <span>
+                {line}
+                <br />
+              </span>
+            );
+          })}
+        </Typography>
+      </Form.Item>
+    );
 
     return null;
   }
@@ -389,11 +404,15 @@ class ARCDetailCard extends Component {
             )}
           </div>
         </Form.Item>
-        {this.renderGuideGroupList()}
-        <AssignGuideGroupModal
+        {this.props.guide_group.data.length > 0 && this.renderGuideGroupList()}
+        <AssignGroupModal
           visible={this.state.isGuideGroupModalVisible}
           onCancel={this.handleGuideGroupModalCancel}
-          onGuideGroupChange={this.handleGuideGroupChange}
+          onGroupChange={this.handleGuideGroupChange}
+          handleGroupPath={this.handleGroupPath}
+          item={this.props.guide_group}
+          onfetchGroup={this.props.fetchGuideGroup}
+          onChangeGroup={this.props.changeGuideGroup}
         />
 
         <Typography>
@@ -469,5 +488,6 @@ export default withRouter(
     resetGuideGroup,
     resetGuideData,
     setDefaultGuidePrivacyLevel,
+    changeGuideGroup
   })(Form.create({ name: 'modify-arc' })(ARCDetailCard))
 );

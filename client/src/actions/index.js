@@ -871,13 +871,15 @@ export const changeUserRole = (user_id, role_name, role_id) => ({
 });
 
 export const fetchGuideGroup = guide_id => async dispatch => {
+  let result=[]
   dispatch({ type: types.FETCH_GUIDE_GROUP_REQUEST, payload: true });
   try {
     const request = await axios.get(
       `/api/guide_group_info?guide_id=${guide_id}`,
       authorizeRequest()
     );
-    dispatch({ type: types.FETCH_GUIDE_GROUP_SUCCESS, payload: request.data });
+    request.data.forEach(element => result.push(element.group_id))
+    dispatch({ type: types.FETCH_GUIDE_GROUP_SUCCESS, payload: result });
   } catch (err) {
     dispatch({ type: types.FETCH_GUIDE_GROUP_FAIL, payload: err });
   }
@@ -893,15 +895,17 @@ export const resetGuideGroup = () => ({
 });
 
 export const fetchResourceGroup = resource_id => async dispatch => {
+  let result=[]
   dispatch({ type: types.FETCH_RESOURCE_GROUP_REQUEST, payload: true });
   try {
     const request = await axios.get(
       `/api/resource_group_info?resource_id=${resource_id}`,
       authorizeRequest()
     );
+    request.data.forEach(element => result.push(element.group_id))
     dispatch({
       type: types.FETCH_RESOURCE_GROUP_SUCCESS,
-      payload: request.data,
+      payload: result,
     });
   } catch (err) {
     dispatch({ type: types.FETCH_RESOURCE_GROUP_FAIL, payload: err });
@@ -1426,6 +1430,25 @@ export const resetRelatedArc = () => ({
 
 
 export const fetchGroupData = (id) => async dispatch => {
+  const createTreeNodes = (data, parent_id) => {
+    if(data == null){
+      return;
+    }
+    
+    let parentGroup = data.filter(element => element.parent_id === parent_id);
+    let result = [];
+    
+    parentGroup.forEach(element => {
+        result.push({
+            title: element.name,
+            key: element.id,
+            children:createTreeNodes(data, element.id)
+        })
+    });
+
+    return result;
+  }
+
   dispatch({
     type: types.FETCH_GROUP_DATA_REQUEST,
     payload: { fetching: true },
@@ -1443,7 +1466,7 @@ export const fetchGroupData = (id) => async dispatch => {
     
     return dispatch({
       type: types.FETCH_GROUP_DATA_SUCCESS,
-      payload: { data },
+      payload: createTreeNodes(data, null),
     });
   } catch (err) {
     return dispatch({
@@ -1670,6 +1693,24 @@ export const resetGroupHierarchyData = () => ({
 });
 
 export const fetchProductData = (company_id) => async dispatch => {
+  const createTreeNodes = (data, parent_id) => {
+    if(data == null){
+      return;
+    }
+    
+    let parentGroup = data.filter(element => element.parent_id === parent_id);
+    let result = [];
+    
+    parentGroup.forEach(element => {
+        result.push({
+            title: element.name,
+            key: element.id,
+            children:createTreeNodes(data, element.id)
+        })
+    });
+
+    return result;
+  }
   dispatch({
     type: types.FETCH_PRODUCT_DATA_REQUEST,
     payload: { fetching: true },
@@ -1686,7 +1727,7 @@ export const fetchProductData = (company_id) => async dispatch => {
     const { data } = request;
     return dispatch({
       type: types.FETCH_PRODUCT_DATA_SUCCESS,
-      payload: { data },
+      payload: createTreeNodes(data, null),
     });
   } catch (err) {
     return dispatch({

@@ -295,7 +295,7 @@ class UserAssign extends Component {
             this.props.groups.length !== 0 &&
             <CustomTree 
             itemName = 'Group'
-            item = {this.props.groups.data}
+            item = {this.props.groups.tree_data}
             onSelect={this.handleTableData}
             />
           }

@@ -168,7 +168,7 @@ const ProductManagement = () => {
                     products.length !== 0 &&
                     <CustomTree 
                     itemName = 'Product'
-                    item = {products.data}
+                    item = {products.tree_data}
                     onSelect={handleTableData}
                     />
                   }
