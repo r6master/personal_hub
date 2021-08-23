@@ -121,6 +121,13 @@ const ProductManagement = () => {
     const handleSelect = (id) => {
       dispatch(setProductCompanyItem(id));
       dispatch(fetchProductData(id));
+
+      if(products.tree_data.length === 0){
+        handleTableData(null);
+      }
+      else{
+        handleTableData(products.tree_data[0].id);
+      }
     }
 
     const handleTableData =  async(product_id) => {
