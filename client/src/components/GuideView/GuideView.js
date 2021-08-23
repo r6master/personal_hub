@@ -15,6 +15,7 @@ import {
   selectToolbar,
   setGuideMode,
   sortSteps,
+  saveModifyGuide
 } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
@@ -279,6 +280,7 @@ class GuideView extends Component {
       }
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
+      this.props.saveModifyGuide();
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });
@@ -450,6 +452,7 @@ export default compose(
     selectToolbar,
     setGuideMode,
     sortSteps,
+    saveModifyGuide
   }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

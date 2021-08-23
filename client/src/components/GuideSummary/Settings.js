@@ -47,6 +47,10 @@ class Settings extends Component {
     this.props.setDefaultGuidePrivacyLevel(getDefaultPrivacyLevel());
   }
 
+  componentWillUnmount() {
+    this.props.resetGuideGroup();
+  }
+
   onGuideGroupModalOpen() {
     this.setState({ isGuideGroupModalVisible: true });
   }
@@ -60,15 +64,16 @@ class Settings extends Component {
   }
 
   handleGuidePrivacyLevelChange(value) {
+    this.props.resetGuideGroup();
+    this.setState({ groupPath:'' });
     if (value === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
       this.setState({ isGroupBtnVisible: true });
       this.props.guide_mode === 'VIEW' &&
         this.props.fetchGuideGroup(this.props.guide_id);
-    } else {
-      this.setState({ isGroupBtnVisible: false });
-      this.props.resetGuideGroup();
     }
-
+    else{
+      this.setState({ isGroupBtnVisible: false });
+    }
     this.props.changeGuideInput(value, 'privacy_level');
   }
 
@@ -88,6 +93,9 @@ class Settings extends Component {
     if(this.state.groupPath === '')
       this.handleGroupPath();
     return (
+      (this.state.isGroupBtnVisible ||
+        this.props.privacy_level ===
+          '224f542f-5389-4417-be6d-75c5b09e0ff5') && this.state.groupPath != '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").map((line) => {
@@ -177,8 +185,9 @@ class Settings extends Component {
           onCancel={this.onGuideGroupModalCancel}
           onGroupChange={null}
           handleGroupPath={this.handleGroupPath}
-          item={this.props.guide_group}
-          onfetchGroup={this.props.fetchGuideGroup}
+          item={this.props.guide_group.data}
+          onFetchGroup={this.props.fetchGuideGroup}
+          onResetGroup={this.props.resetGuideGroup}
           onChangeGroup={this.props.changeGuideGroup}
         />
       </Card>

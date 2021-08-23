@@ -45,6 +45,9 @@ class AddResourceModal extends Component {
       this
     );
   }
+  componentDidMount() {
+    this.props.resetResourceGroup();
+  }
 
   componentWillUnmount() {
     this.props.onAttachReset();
@@ -256,8 +259,9 @@ class AddResourceModal extends Component {
           onCancel={this.handleResourceGroupModalCancel}
           onGroupChange={null}
           handleGroupPath={null}
-          item={this.props.resource_group}
-          onfetchGroup={this.props.fetchResourceGroup}
+          item={this.props.resource_group.data}
+          onFetchGroup={this.props.fetchResourceGroup}
+          onResetGroup={this.props.resetResourceGroup}
           onChangeGroup={this.props.changeResourceGroup}
         />
       </Modal>

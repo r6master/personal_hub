@@ -178,7 +178,7 @@ const ProductManagement = () => {
                     <Form.Item label= 'Product Info'>
                     {products.selected_product_hierarchy}
                     </Form.Item>
-                    <ProductManagementTable/>
+                    <ProductManagementTable />
                     
                 </div>
                 }

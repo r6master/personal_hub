@@ -19,7 +19,7 @@ import {
   resetGuideGroup,
   resetGuideData,
   setDefaultGuidePrivacyLevel,
-  changeGuideGroup
+  changeGuideGroup,
 } from '../../actions';
 import styles from './ARCList.module.css';
 import AssignGroupModal from '../Modals/AssignGroupModal';
@@ -62,8 +62,9 @@ class ARCDetailCard extends Component {
 
   componentDidUpdate(prevProps) {
     if (prevProps.guide.data.id !== this.props.guide.data.id) {
+      this.props.resetGuideGroup();
       this.props.guide.data.id &&
-        this.props.fetchGuideGroup(this.props.guide.data.id)
+        this.props.fetchGuideGroup(this.props.guide.data.id);
       this.setState({
         isGuideGroupChanged: false,
         isModifying: false,
@@ -75,6 +76,7 @@ class ARCDetailCard extends Component {
 
   componentWillUnmount() {
     this.props.resetGuideData();
+    this.props.resetGuideGroup();
   }
 
   handleGuideGroupModalOpen() {
@@ -148,10 +150,15 @@ class ARCDetailCard extends Component {
               });
             }
           } else {
-            await axios.delete('/api/guide_group_info', {
+            const request = await axios.delete('/api/guide_group_info', {
               headers: { Authorization: `Bearer ${fetchToken()}` },
               data: { guide_id },
             });
+            
+            if(request.status === 200){
+              this.setState({groupPath: ''});
+              this.props.resetGuideGroup();
+            }
           }
           await axios.put('/api/arc', formData, authorizeRequest());
           this.setState({
@@ -303,6 +310,7 @@ class ARCDetailCard extends Component {
     if(this.state.groupPath === '')
       this.handleGroupPath();
     return (
+      this.state.groupPath != '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").map((line) => {
@@ -410,8 +418,9 @@ class ARCDetailCard extends Component {
           onCancel={this.handleGuideGroupModalCancel}
           onGroupChange={this.handleGuideGroupChange}
           handleGroupPath={this.handleGroupPath}
-          item={this.props.guide_group}
-          onfetchGroup={this.props.fetchGuideGroup}
+          item={this.props.guide_group.data}
+          onFetchGroup={this.props.fetchGuideGroup}
+          onResetGroup={this.props.resetGuideGroup}
           onChangeGroup={this.props.changeGuideGroup}
         />
 

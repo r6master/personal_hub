@@ -16,11 +16,6 @@ import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
   fetchGroupDetailData,
   fetchGroupData,
-  setGroupItem,
-  fetchGroupHierarchyData,
-  fetchGroupUserData,
-  fetchGroupGuideData,
-  fetchGroupAssetData
 } from '../../actions';
 import styles from './GroupManagement.module.css';
 import { useHistory } from 'react-router-dom';

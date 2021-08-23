@@ -926,6 +926,11 @@ export const modifyGuide = () => ({
   payload: true,
 });
 
+export const saveModifyGuide = () => ({
+  type: types.SAVE_MODIFY_GUIDE,
+  payload: false,
+});
+
 export const cancelModifyGuide = () => ({
   type: types.CANCEL_MODIFY_GUIDE,
   payload: false,
@@ -1813,6 +1818,7 @@ export const resetProductHierarchy = () => ({
 });
 
 export const fetchProductGroupData = (product_id) => async dispatch => {
+  let result = [];
   dispatch({
     type: types.FETCH_PRODUCT_GROUP_REQUEST,
     payload: { fetching: true },
@@ -1821,15 +1827,18 @@ export const fetchProductGroupData = (product_id) => async dispatch => {
     if (product_id === null) {
       return dispatch({
         type: types.FETCH_PRODUCT_GROUP_SUCCESS,
-        payload: { data: [] },
+        payload: { data: [], key: [] },
       });
     }
     
     const request = await axios.get(`/api/product_info_group?product_id=${product_id}`,authorizeRequest());
     const { data } = request;
+    
+    request.data.forEach(element => result.push(element.group_id))
+
     return dispatch({
       type: types.FETCH_PRODUCT_GROUP_SUCCESS,
-      payload: { data },
+      payload: { data: data, key: result },
     });
   } catch (err) {
     return dispatch({
@@ -1903,4 +1912,18 @@ export const fetchProductAssetData = (product_id) => async dispatch => {
 
 export const resetProductAsset = () => ({
   type: types.RESET_PRODUCT_ASSET,
+});
+
+export const changeProductGroup = (data) => ({
+  type: types.CHANGE_PRODUCT_GROUP,
+  payload: data
+});
+
+export const setCompanyID = (company_id) => ({
+  type: types.SET_COMPANY_ID,
+  payload: company_id,
+});
+
+export const resetCompanyID = () => ({
+  type: types.RESET_COMPANY_ID,
 });

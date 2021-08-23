@@ -1179,11 +1179,19 @@ const query = {
     ),
   get_group_by_product_id: product_id =>
     pool.query(
-      `SELECT id, name, path 
+      `SELECT id, name, path, group_id
       FROM get_product_group_list($1);
     `,
       [product_id]
     ),
+  create_product_group: (product_id, group_id) =>
+    pool.query('INSERT INTO group_product (product_id, group_id) VALUES ($1, $2)', [
+      product_id,
+      group_id,
+    ]),
+  delete_product_group: product_id =>
+  pool.query('DELETE FROM group_product WHERE product_id = $1', [product_id]),
+
   get_hierarchy_by_group_id: group_id =>
   pool.query(
     `WITH RECURSIVE rec AS (

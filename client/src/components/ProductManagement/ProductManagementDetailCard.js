@@ -15,8 +15,7 @@ import { authorizeRequest, fetchToken } from '../../utils/token';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
   fetchProductData,
-  fetchProductItemData,
-  fetchProductHierarchyData
+  fetchProductItemData
 } from '../../actions';
 import styles from './ProductManagement.module.css';
 import { useHistory } from 'react-router-dom';
@@ -65,7 +64,7 @@ const ProductManagementDetailCard = (props) => {
           
           notification.success({ message: 'Product info has been modified' });
         } catch (error) {
-          notification.error({ message: 'GrProductoup info could not be modified' });
+          notification.error({ message: 'Product info could not be modified' });
         }
 
         setIsModifying(false);

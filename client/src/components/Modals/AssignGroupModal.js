@@ -25,8 +25,8 @@ const AssignGroupModal = (props) => {
 
   const handleModalCancel = () => {
     props.onCancel();
-    if (props.guide_mode === 'CREATE') dispatch(resetGuideGroup());
-    if (isModifying) props.onfetchGroup(props.guide_id);
+    if (props.guide_mode === 'CREATE') props.onResetGroup();;
+    if (isModifying) props.onFetchGroup(props.guide_id);
     setIsModifying(false);
   }
 
@@ -44,7 +44,7 @@ const AssignGroupModal = (props) => {
   };
 
   const handleModalOk = () => {
-    if (props.item.data.length > 0) {
+    if (props.item.length > 0) {
       props.onCancel();
 
       if(props.handleGroupPath !== null)
@@ -79,7 +79,7 @@ const AssignGroupModal = (props) => {
           onExpand={onExpand}
           onCheck={onCheck}
           onSelect={onSelect}
-          checkedKeys={props.item.data}
+          checkedKeys={props.item}
         >
         </Tree>
      </Form.Item>

@@ -83,7 +83,7 @@ class UserAssign extends Component {
 
   async fetchGroupData(company_id) {
     const request = await this.props.fetchGroupData(company_id);
-    const data = request.payload.data;
+    const data = request.payload;
 
     if(data.length == 0){
       this.handleTableData(null);

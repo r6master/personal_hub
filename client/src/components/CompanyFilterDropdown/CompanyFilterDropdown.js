@@ -3,6 +3,9 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { Form, Select } from 'antd';
 import styles from './CompanyFilterDropdown.module.css';
+import {
+  setCompanyID
+} from '../../actions';
 
 const { Option } = Select;
 
@@ -13,12 +16,19 @@ class CompanyFilterDropdown extends Component {
     this.onSelect = this.onSelect.bind(this);
   }
 
+  componentDidMount() {
+    if(this.props.groups.selected_group_company_item == null || this.props.groups.selected_group_item == null){
+      this.props.setCompanyID(this.props.companyList[0].id);
+    }
+  }
+
   onFilterSelect(value, option) {
     return option.key.toLowerCase().includes(value);
   }
 
   onSelect(id) {
     if (this.props.onSelect) {
+      this.props.setCompanyID(id);
       return this.props.onSelect(id);
     }
   }
@@ -30,7 +40,7 @@ class CompanyFilterDropdown extends Component {
           showSearch
           showArrow
           className={styles.SelectInput}
-          defaultValue={this.props.companyList[0].name}
+          value={this.props.companies.selected_company_id !== '' ? this.props.companyList.find(element => element.id === this.props.companies.selected_company_id).name : ''}
           disabled={this.props.fetching}
           filterOption={this.onFilterSelect}
           loading={this.props.fetching}
@@ -53,9 +63,11 @@ class CompanyFilterDropdown extends Component {
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user,companies,groups }) {
   return {
     is_system_admin: current_user.data.is_system_admin,
+    companies,
+    groups
   };
 }
 
@@ -69,4 +81,4 @@ CompanyFilterDropdown.propTypes = {
   onSelect: PropTypes.func.isRequired,
 };
 
-export default connect(mapStateToProps, null)(CompanyFilterDropdown);
+export default connect(mapStateToProps, {setCompanyID})(CompanyFilterDropdown);

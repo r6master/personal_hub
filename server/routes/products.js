@@ -110,19 +110,6 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/product_info_group', AUTHENTICATE, async (req, res) => {
-    try {
-      //WIP : QUERY NEEDS TO BE UPDATED
-      const request = await query.get_group_by_product_id(
-        req.query.product_id
-      );
-
-      return res.status(200).send(request.rows);
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
-
   app.get('/api/product_hierarchy', AUTHENTICATE, async (req, res) => {
     try {
       const request = await query.get_hierarchy_by_product_id(

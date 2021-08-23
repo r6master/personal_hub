@@ -47,6 +47,7 @@ require('./server/routes/email_verification')(app);
 require('./server/routes/files')(app);
 require('./server/routes/groups')(app);
 require('./server/routes/products')(app);
+require('./server/routes/product_group')(app);
 require('./server/routes/guide')(app);
 require('./server/routes/guide_group')(app);
 require('./server/routes/job')(app);

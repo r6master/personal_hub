@@ -24,7 +24,8 @@ import {
     FETCH_PRODUCT_ASSET_REQUEST,
     FETCH_PRODUCT_ASSET_SUCCESS,
     FETCH_PRODUCT_ASSET_FAIL,
-    RESET_PRODUCT_ASSET
+    RESET_PRODUCT_ASSET,
+    CHANGE_PRODUCT_GROUP
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -33,6 +34,7 @@ const INITIAL_STATE = {
     selected_product_company_id: null,
     selected_product_hierarchy: null,
     selected_product_group: [],
+    product_group:[],
     selected_product_guide: [],
     selected_product_asset: [],
     is_fetching_data: false,
@@ -55,7 +57,7 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             [`is_fetching_data`]: false,
-            ['tree_data']: payload.data,
+            ['tree_data']: payload,
             error_msg: null,
         };
         case FETCH_PRODUCT_DATA_FAIL:
@@ -137,6 +139,7 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
             ...state,
             [`is_fetching_selected_group`]: false,
             ['selected_product_group']: payload.data,
+            ['product_group']: payload.key,
             error_msg: null,
         };
         case FETCH_PRODUCT_GROUP_FAIL:
@@ -197,6 +200,11 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             [`selected_product_asset`]: [],
+        };
+        case CHANGE_PRODUCT_GROUP:
+        return {
+            ...state,
+            [`product_group`]: payload,
         };
         
         default:

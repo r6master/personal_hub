@@ -28,7 +28,8 @@ import {
   resetGroupDetailData,
   resetGroupHierarchyData,
   resetGroupData,
-  resetUserGroup
+  resetUserGroup,
+  resetCompanyID
 
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
@@ -64,21 +65,27 @@ class GroupManagement extends Component {
   async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
 
-    // 시스템 어드민일시 회사 목록 요청
-    if (is_system_admin) {
-      const request = await this.props.fetchCompanyList();
+    if(this.props.groups.selected_group_company_item !== null){
+      this.handleSelect(this.props.groups.selected_group_company_item);
+    }
+    else{
+      // 시스템 어드민일시 회사 목록 요청
+      if (is_system_admin) {
+        const request = await this.props.fetchCompanyList();
 
-      // 회사 목록이 1개 이상일시 첫번째 회사 선택
-      if (request.length > 0) {
-        this.handleSelect(request[0].id);
+        // 회사 목록이 1개 이상일시 첫번째 회사 선택
+        if (request.length > 0) {
+          this.handleSelect(request[0].id);
+        }
+      } else {
+        this.handleSelect(company_id);
       }
-    } else {
-      this.handleSelect(company_id);
     }
   }
 
 
   componentWillUnmount() {
+    this.props.resetGroupCompanyItem();
     this.props.resetGroupData();
     this.props.resetSelectedGroupItem();
     this.props.resetSelectedGroupUserItem();
@@ -86,7 +93,6 @@ class GroupManagement extends Component {
     this.props.resetSelectedGroupAssetItem();
     this.props.resetGroupDetailData();
     this.props.resetGroupHierarchyData();
-    this.props.resetGroupCompanyItem();
     this.props.resetUserGroup();
   }
 
@@ -122,7 +128,7 @@ class GroupManagement extends Component {
       this.handleTableData(null);
     }
     else{
-      this.handleTableData(data[0].id);
+      this.handleTableData(this.props.groups.selected_group_item);
     }
   }
 
@@ -296,5 +302,6 @@ export default connect(mapStateToProps, {
   resetGroupDetailData,
   resetGroupHierarchyData,
   resetGroupData,
-  resetUserGroup
+  resetUserGroup,
+  resetCompanyID
 })(Form.create({ name: 'company-group' })(GroupManagement));

@@ -64,6 +64,7 @@ class ResourceDetailCard extends Component {
   componentDidUpdate(prevProps) {
     // 다른 리소스를 선택시 리소스 그룹 재요청
     if (prevProps.resource.data.id !== this.props.resource.data.id) {
+      this.props.resetResourceGroup();
       this.props.resource.data.id &&
         this.props.fetchResourceGroup(this.props.resource.data.id);
       this.setState({
@@ -106,10 +107,14 @@ class ResourceDetailCard extends Component {
               });
             }
           } else {
-            await axios.delete('/api/resource_group_info', {
+            const request = await axios.delete('/api/resource_group_info', {
               headers: { Authorization: `Bearer ${fetchToken()}` },
               data: { id },
             });
+            if(request.status === 200){
+              this.setState({groupPath: ''});
+              this.props.resetResourceGroup();
+            }
           }
           await axios.put('/api/resource', formData, authorizeRequest());
           this.props.updateResource();
@@ -172,6 +177,7 @@ class ResourceDetailCard extends Component {
     if(this.state.groupPath === '')
       this.handleGroupPath();
     return (
+      this.state.groupPath != '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").map((line) => {
@@ -452,9 +458,11 @@ class ResourceDetailCard extends Component {
           onCancel={this.onResourceGroupModalCancel}
           onGroupChange={this.onResourceGroupChange}
           handleGroupPath={this.handleGroupPath}
-          item={this.props.resource_group}
-          onfetchGroup={this.props.fetchResourceGroup}
+          item={this.props.resource_group.data}
+          onFetchGroup={this.props.fetchResourceGroup}
+          onResetGroup={this.props.resetResourceGroup}
           onChangeGroup={this.props.changeResourceGroup}
+          
         />
       </React.Fragment>
     );

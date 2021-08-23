@@ -1,26 +1,47 @@
 import React,{useState} from 'react';
 import {
-    Avatar,
+  notification,
     Empty,
-
     Form,
     Select,
+    Modal,
+    Typography
 } from 'antd';
 import MaterialTable, { MTableBodyRow } from 'material-table';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import AssignGroupModal from '../Modals/AssignGroupModal';
+import {
+  fetchProductGroupData,
+  setGroupItem,
+  changeProductGroup,
+  setGroupCompanyItem,
+  setCompanyID
+} from '../../actions';
+import axios from 'axios';
+import { authorizeRequest,fetchToken } from '../../utils/token';
+import styles from './ProductManagement.module.css';
+import { Menu, MenuItem } from '@material-ui/core';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none'};
 const { Option } = Select;
+const { Title } = Typography;
 
 const GroupManagementTable = () => {
     const history = useHistory();
     const dispatch = useDispatch();
     const products = useSelector(state => state.products);
-    const buttons = useSelector(state => state.current_user.data.menu.buttons);
     const[selectedProductGroup, setSelectedProductGroup] = useState(null);
     const[selectedProductGuide, setSelectedProductGuide] = useState(null);
     const[selectedProductAsset, setSelectedProductAsset] = useState(null);
+    const[isAddModalVisible, setIsAddModalVisible] = useState(false);
+
+    const handleGroupDoubleClick = (id) => {
+      dispatch(setGroupCompanyItem(products.selected_product_company_id));
+      dispatch(setGroupItem(id));
+      dispatch(setCompanyID(products.selected_product_company_id))
+      history.push(`/group/management`);
+  };
 
     const handleGuideDoubleClick = (id) => {
         history.push(`/guide/view/${id}`);
@@ -89,7 +110,7 @@ const GroupManagementTable = () => {
 
     const getGroupColumns = () => {
       return [
-        { title: 'TITLE', field: 'title' },
+        { title: 'NAME', field: 'name' },
         { title: 'PATH', field: 'path', searchable: false },
       ];
   }
@@ -203,17 +224,60 @@ const GroupManagementTable = () => {
           showTitle: false,
         };
     }
-    
+
+
+    const handleAddModalOpen = () => {
+      setIsAddModalVisible(true);
+    }
+
+    const renderActions = () => {
+      return [
+        {
+          icon: 'add',
+          iconProps: { style: { color: '#1890ff' } },
+          tooltip: 'Assign Group',
+          isFreeAction: true,
+          onClick: handleAddModalOpen,
+        }
+      ];
+    }
+
+    const fetchGroupData = (product_id) => {
+      dispatch(fetchProductGroupData(product_id));
+    }
+
+    const onGroupChange = async() => {
+      await axios.post(
+        '/api/product_info_group',
+        { product_id: products.selected_product_item.id, groups: products.product_group },
+        authorizeRequest()
+      );
+      dispatch(fetchProductGroupData(products.selected_product_item.id));
+    }
+
+    const onCancelModal = () => {
+      setIsAddModalVisible(false)
+    }
+
     return(
     <div>
         <Form.Item label={'Group'}>
             <MaterialTable
+            actions={renderActions()}
             columns={getGroupColumns()}
             data={products.selected_product_group}
             localization={getGroupTableLocalization()}
             options={getGroupTableOptions()}
             style={tableStyle}
             onRowClick={handleGroupRowClick}
+            components={{
+              Row: props => (
+                  <MTableBodyRow
+                  onDoubleClick={() => handleGroupDoubleClick(props.data.group_id)}
+                  {...props}
+                  />
+              )
+          }}
             />
         </Form.Item>
         <Form.Item label={'Guide'}>
@@ -252,6 +316,16 @@ const GroupManagementTable = () => {
             onRowClick={handleAssetRowClick}
             />
         </Form.Item>
+        <AssignGroupModal
+          visible={isAddModalVisible}
+          onCancel={onCancelModal}
+          onGroupChange={onGroupChange}
+          handleGroupPath={null}
+          item={products.product_group}
+          onFetchGroup={fetchGroupData}
+          onResetGroup={null}
+          onChangeGroup={(data) => dispatch(changeProductGroup(data))}
+        />
     </div>
   );
 }
