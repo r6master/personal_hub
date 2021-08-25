@@ -2,13 +2,16 @@ import React, { Component } from 'react';
 import { Input, Form, Modal, Typography } from 'antd';
 import { connect } from 'react-redux';
 import styles from './Modals.module.css';
+import {
+  fetchGroupHierarchyData
+} from '../../actions';
 
 const { Text } = Typography;
 
 class AddGroupModal extends Component {
   render() {
     const { getFieldDecorator } = this.props.form;
-    const path = this.props.groups.selected_group_hierarchy || '';
+    const path = this.props.groups.selected_group_item !== 'NULL' ? this.props.groups.selected_group_hierarchy : 'ALL';
 
     return (
       <Modal
@@ -41,7 +44,6 @@ class AddGroupModal extends Component {
             <Form.Item label='Description'>
               {getFieldDecorator('description', {})(
                 <Input
-                  autoFocus
                   autoComplete='off'
                   className={styles.GroupInput}
                   placeholder='Enter an description'
@@ -61,4 +63,4 @@ function mapStateToProps({ groups }) {
   };
 }
 
-export default connect(mapStateToProps)(Form.create({ name: 'add-group-modal' })(AddGroupModal));
+export default connect(mapStateToProps,{fetchGroupHierarchyData})(Form.create({ name: 'add-group-modal' })(AddGroupModal));

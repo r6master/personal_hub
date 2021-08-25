@@ -34,8 +34,12 @@ const AssignGroupModal = (props) => {
     
   };
 
-  const onCheck = (checkedKeys) => {
-    props.onChangeGroup(checkedKeys);
+  const onCheck = (checkedKeys,info) => {
+    let result =[];
+    info.checkedNodes.filter(element => element.props.children.length == 0).forEach(element => {
+      result.push(element.key);
+    });
+    props.onChangeGroup(result);
     setIsModifying(true);
   };
 
@@ -44,20 +48,51 @@ const AssignGroupModal = (props) => {
   };
 
   const handleModalOk = () => {
-    if (props.item.length > 0) {
-      props.onCancel();
+    if(props.modalType === 'asset'){
+      if (props.item.length > 0) {
+        props.onCancel();
+  
+        if(props.handleGroupPath !== null)
+          props.handleGroupPath();
+  
+        if(props.onGroupChange !== null)
+           props.onGroupChange();
+  
+      } else {
+        notification.warning({
+          message: 'You must select at least one asset for this guide',
+        });
+      }
+    }
 
+    if(props.modalType === 'product'){
+      props.onCancel();
+  
       if(props.handleGroupPath !== null)
         props.handleGroupPath();
 
       if(props.onGroupChange !== null)
-         props.onGroupChange();
-
-    } else {
-      notification.warning({
-        message: 'You must select at least one group for this guide',
-      });
+        props.onGroupChange();
     }
+
+    if(props.modalType === 'guide'){
+      if (props.item.length > 0) {
+        props.onCancel();
+  
+        if(props.handleGroupPath !== null)
+          props.handleGroupPath();
+  
+        if(props.onGroupChange !== null)
+           props.onGroupChange();
+
+      } else {
+        notification.warning({
+          message: 'You must select at least one group for this guide',
+        });
+      }
+    }
+
+    
   }
 
   return(

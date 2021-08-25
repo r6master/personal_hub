@@ -132,6 +132,7 @@ const GroupManagementDetailCard = (props) => {
               : [],
           })(
             <Input
+              autoFocus
               autoComplete='off'
               disabled={!isModifying}
               type='text'

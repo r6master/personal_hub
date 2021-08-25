@@ -47,7 +47,8 @@ class ResourceDetailCard extends Component {
       isModifying: false,
       isResourceGroupModalVisible: false,
       selectedPrivacyLevel: null,
-      groupPath:''
+      groupPath:'',
+      isGroupPath:false
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -72,6 +73,9 @@ class ResourceDetailCard extends Component {
         selectedPrivacyLevel: this.props.resource.data.privacy_level,
         groupPath:''
       });
+      if( this.props.resource.data.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5'){
+        this.setState({isGroupPath: true})
+      }
     }
   }
 
@@ -138,15 +142,16 @@ class ResourceDetailCard extends Component {
   }
 
   handleSelectChange(value) {
+    this.handleModalView();
     this.setState({ selectedPrivacyLevel: value });
   }
 
   handleModalView() {
-    this.setState({ isResourceGroupModalVisible: true });
+    this.setState({ isResourceGroupModalVisible: true, isGroupPath: false });
   }
 
   onResourceGroupModalCancel() {
-    this.setState({ isResourceGroupModalVisible: false });
+    this.setState({ isResourceGroupModalVisible: false , isGroupPath: true});
   }
 
   onResourceGroupChange() {
@@ -177,10 +182,10 @@ class ResourceDetailCard extends Component {
     if(this.state.groupPath === '')
       this.handleGroupPath();
     return (
-      this.state.groupPath != '' &&
+      this.state.isGroupPath && this.state.groupPath != '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
-        {this.state.groupPath.split("\n").map((line) => {
+        {this.state.groupPath.split("\n").sort().map((line) => {
             return (
               <span>
                 {line}
@@ -197,6 +202,7 @@ class ResourceDetailCard extends Component {
 
   renderResourceDetail(data) {
     const { getFieldDecorator } = this.props.form;
+
     const renderTimeUpdated = () => {
       const { fullDate } = getLocalTime(data.time_updated);
       return (
@@ -462,7 +468,7 @@ class ResourceDetailCard extends Component {
           onFetchGroup={this.props.fetchResourceGroup}
           onResetGroup={this.props.resetResourceGroup}
           onChangeGroup={this.props.changeResourceGroup}
-          
+          modalType='asset'
         />
       </React.Fragment>
     );

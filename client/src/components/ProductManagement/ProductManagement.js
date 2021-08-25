@@ -25,7 +25,13 @@ import {
     fetchProductAssetData,
     resetProductGroup,
     resetProductGuide,
-    resetProductAsset
+    resetProductAsset,
+    setProductExpandedKey,
+    resetProductExpandedKey,
+    setProductID,
+    resetProductID,
+    setProductSelectKey,
+    resetProductSelectKey
   } from '../../actions';
 import CustomTree from '../Util/CustomTree';
 import AddProductModal from '../Modals/AddProductModal';
@@ -46,10 +52,22 @@ const ProductManagement = () => {
     const [formRef, setFormRef] = useState(null);
 
     useEffect(() => {
+      selectDefaultCompany();
+      // returned function will be called on component unmount 
+      return () => {
+        dispatch(resetProductData());
+        dispatch(resetProductCompanyItem());
+        handleTableData(null);
+        dispatch(resetProductExpandedKey());
+        dispatch(resetProductSelectKey());
+      }
+    },[]);
+
+    const selectDefaultCompany = async() => {
       const { company_id, is_system_admin } = current_user.data;
       // 시스템 어드민일시 회사 목록 요청
       if (is_system_admin) {
-      const request = dispatch(fetchCompanyList());
+      const request = await dispatch(fetchCompanyList());
 
       // 회사 목록이 1개 이상일시 첫번째 회사 선택
       if (request.length > 0) {
@@ -58,14 +76,7 @@ const ProductManagement = () => {
       } else {
           handleSelect(company_id);
       }
-
-      // returned function will be called on component unmount 
-      return () => {
-        dispatch(resetProductData());
-        dispatch(resetProductCompanyItem());
-        handleTableData(null);
-      }
-    },[]);
+    }
 
     const saveFormRef = useCallback(node => {
       if (node !== null) {
@@ -85,10 +96,14 @@ const ProductManagement = () => {
       let parent_id = null;
       let level = 1;
 
-      if(products.selected_product_item !== null){
+      if(products.selected_product_item !== null && products.selected_product_id !== 'NULL'){
         parent_id = products.selected_product_item.id;
         level = products.selected_product_item.level + 1;
       }
+
+      let tempExpandedKeys = [];
+      tempExpandedKeys.push(parent_id || 'NULL');
+      dispatch(setProductExpandedKey(tempExpandedKeys));
 
       formRef.validateFields(async (err, values) => {
         if (err) {
@@ -107,7 +122,8 @@ const ProductManagement = () => {
             },
             authorizeRequest()
           );
-          
+
+          handleTableData(request.data.id);
           notification.success({ message: 'Product item has been added' });
           dispatch(fetchProductData(products.selected_product_company_id));
         } catch (err) {
@@ -118,32 +134,51 @@ const ProductManagement = () => {
       });
     }
 
-    const handleSelect = (id) => {
-      dispatch(setProductCompanyItem(id));
-      dispatch(fetchProductData(id));
-
-      if(products.tree_data.length === 0){
+    const fetchProduct = async(company_id) => {
+      const Data = await dispatch(fetchProductData(company_id));
+  
+      const data = Data.payload;
+      if(data[0].children.length === 0){
         handleTableData(null);
       }
       else{
-        handleTableData(products.tree_data[0].id);
+        handleTableData(data[0].children[0].key);
+        dispatch(setProductExpandedKey(['NULL']));
       }
     }
 
+    const handleSelect = (id) => {
+      dispatch(setProductCompanyItem(id));
+      fetchProduct(id);
+    }
+
     const handleTableData =  async(product_id) => {
-      if(product_id === undefined || product_id === null){
+      if(product_id === null ){
         dispatch(resetProductItem());
         dispatch(resetProductHierarchy());
         dispatch(resetProductGroup());
         dispatch(resetProductGuide());
         dispatch(resetProductAsset());
+        dispatch(resetProductID());
       }
-      else{
+      else if(product_id !== undefined ){
+        let selectedkey = []
+        selectedkey.push(product_id);
+        dispatch(setProductSelectKey(selectedkey));
+        if(products.selected_product_item !== null && products.selected_product_item.id === product_id)
+        return;
+
+        if(product_id === 'NULL'){
+         dispatch(setProductID(product_id));
+          return;
+        }
+
         dispatch(fetchProductItemData(product_id));
         dispatch(fetchProductHierarchyData(product_id));
         dispatch(fetchProductGroupData(product_id));
         dispatch(fetchProductGuideData(product_id));
         dispatch(fetchProductAssetData(product_id));
+        dispatch(setProductID(product_id));
       }
     }
     
@@ -177,7 +212,12 @@ const ProductManagement = () => {
                     itemName = 'Product'
                     item = {products.tree_data}
                     onSelect={handleTableData}
+                    expandedKeysValue = {products.selected_expanded_keys}
+                    onExpandedKey={(keys) => dispatch(setProductExpandedKey(keys))}
+                    onResetExpandedKey={() => dispatch(resetProductExpandedKey())}
+                    selectedKey={products.selected_key}
                     />
+                    
                   }
                 </div>
                 {products.selected_product_item === null ? null :

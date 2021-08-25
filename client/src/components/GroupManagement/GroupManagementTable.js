@@ -101,6 +101,7 @@ const GroupManagementTable = () => {
           {
             title: 'NAME',
             field: 'name',
+            defaultSort: 'asc',
             cellStyle: {
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -192,7 +193,7 @@ const GroupManagementTable = () => {
     
     const getColumns = () => {
         return [
-          { title: 'TITLE', field: 'title' },
+          { title: 'TITLE', field: 'title', defaultSort: 'asc' },
           { title: 'TYPE', field: 'type', searchable: false },
           { title: 'CREATOR', field: 'creator', searchable: false },
         ];
@@ -251,6 +252,7 @@ const GroupManagementTable = () => {
           search: true,
           searchFieldAlignment: 'left',
           showTitle: false,
+
         };
     }
     

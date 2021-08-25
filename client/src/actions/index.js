@@ -1451,8 +1451,9 @@ export const fetchGroupData = (id) => async dispatch => {
         })
     });
 
-    return result;
-  }
+    return result
+  };
+  
 
   dispatch({
     type: types.FETCH_GROUP_DATA_REQUEST,
@@ -1471,7 +1472,11 @@ export const fetchGroupData = (id) => async dispatch => {
     
     return dispatch({
       type: types.FETCH_GROUP_DATA_SUCCESS,
-      payload: createTreeNodes(data, null),
+      payload: [{
+        title: 'ALL',
+        key: 'NULL',
+        children:createTreeNodes(data, null),
+      }]
     });
   } catch (err) {
     return dispatch({
@@ -1696,6 +1701,21 @@ export const fetchGroupHierarchyData = (id) => async dispatch => {
 export const resetGroupHierarchyData = () => ({
   type: types.RESET_GROUP_HIERARCHY,
 });
+export const setGroupExpandedKey = (data) => ({
+  type: types.SET_GROUP_EXPANDED_KEY,
+  payload: data
+});
+export const resetGroupExpandedKey = () => ({
+  type: types.RESET_GROUP_EXPANDED_KEY,
+});
+
+export const setGroupSelectKey = (data) => ({
+  type: types.SET_GROUP_SELECT_KEY,
+  payload: data
+});
+export const resetGroupSelectKey = () => ({
+  type: types.RESET_GROUP_SELECT_KEY,
+});
 
 export const fetchProductData = (company_id) => async dispatch => {
   const createTreeNodes = (data, parent_id) => {
@@ -1732,7 +1752,11 @@ export const fetchProductData = (company_id) => async dispatch => {
     const { data } = request;
     return dispatch({
       type: types.FETCH_PRODUCT_DATA_SUCCESS,
-      payload: createTreeNodes(data, null),
+      payload: [{
+        title: 'ALL',
+        key: 'NULL',
+        children:createTreeNodes(data, null),
+      }]
     });
   } catch (err) {
     return dispatch({
@@ -1761,10 +1785,17 @@ export const fetchProductItemData = (product_id) => async dispatch => {
     payload: { fetching: true },
   });
   try {
-    if (product_id === null) {
+    if (product_id === 'null') {
       return dispatch({
         type: types.FETCH_PRODUCT_ITEM_SUCCESS,
         payload: { data: [] },
+      });
+    }
+
+    if (product_id === 'NULL') {
+      return dispatch({
+        type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+        payload: { data: ['NULL'] },
       });
     }
     
@@ -1926,4 +1957,27 @@ export const setCompanyID = (company_id) => ({
 
 export const resetCompanyID = () => ({
   type: types.RESET_COMPANY_ID,
+});
+
+export const setProductExpandedKey = (data) => ({
+  type: types.SET_PRODUCT_EXPANDED_KEY,
+  payload: data
+});
+export const resetProductExpandedKey = () => ({
+  type: types.RESET_PRODUCT_EXPANDED_KEY,
+});
+
+export const setProductID = (data) => ({
+  type: types.SET_PRODUCT_ID,
+  payload: data
+});
+export const resetProductID = () => ({
+  type: types.RESET_PRODUCT_ID,
+});
+export const setProductSelectKey = (data) => ({
+  type: types.SET_PRODUCT_SELECT_KEY,
+  payload: data
+});
+export const resetProductSelectKey = () => ({
+  type: types.RESET_PRODUCT_SELECT_KEY,
 });

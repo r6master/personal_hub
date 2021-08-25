@@ -189,7 +189,7 @@ class AddResourceModal extends Component {
               <Select
                 className={styles.AddCompanyInput}
                 onChange={value =>
-                  this.setState({ selectedPrivacyLevel: value })
+                  this.setState({ selectedPrivacyLevel: value, isResourceGroupModalVisible: true })
                 }
               >
                 <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>
@@ -263,6 +263,7 @@ class AddResourceModal extends Component {
           onFetchGroup={this.props.fetchResourceGroup}
           onResetGroup={this.props.resetResourceGroup}
           onChangeGroup={this.props.changeResourceGroup}
+          modalType='asset'
         />
       </Modal>
     );

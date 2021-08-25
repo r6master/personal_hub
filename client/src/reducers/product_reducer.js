@@ -25,16 +25,25 @@ import {
     FETCH_PRODUCT_ASSET_SUCCESS,
     FETCH_PRODUCT_ASSET_FAIL,
     RESET_PRODUCT_ASSET,
-    CHANGE_PRODUCT_GROUP
+    CHANGE_PRODUCT_GROUP,
+    SET_PRODUCT_EXPANDED_KEY,
+    RESET_PRODUCT_EXPANDED_KEY,
+    SET_PRODUCT_ID,
+    RESET_PRODUCT_ID,
+    SET_PRODUCT_SELECT_KEY,
+    RESET_PRODUCT_SELECT_KEY
 } from '../actions/types';
 
 const INITIAL_STATE = {
     tree_data: [],
+    selected_product_id: null,
     selected_product_item: null,
     selected_product_company_id: null,
     selected_product_hierarchy: null,
     selected_product_group: [],
+    selected_expanded_keys:[],
     product_group:[],
+    selected_key:[],
     selected_product_guide: [],
     selected_product_asset: [],
     is_fetching_data: false,
@@ -206,7 +215,36 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
             ...state,
             [`product_group`]: payload,
         };
-        
+        case SET_PRODUCT_EXPANDED_KEY:
+        return {
+            ...state,
+            ['selected_expanded_keys']: payload,
+        };
+        case RESET_PRODUCT_EXPANDED_KEY:
+        return {
+            ...state,
+            ['selected_expanded_keys']: [],
+        };
+        case SET_PRODUCT_ID:
+        return {
+            ...state,
+            ['selected_product_id']: payload,
+        };
+        case RESET_PRODUCT_ID:
+        return {
+            ...state,
+            ['selected_product_id']: [],
+        };
+        case SET_PRODUCT_SELECT_KEY:
+        return {
+            ...state,
+            ['selected_key']: payload,
+        };
+         case RESET_PRODUCT_SELECT_KEY:
+        return {
+            ...state,
+            ['selected_key']: [],
+        };
         default:
         return state;
     }

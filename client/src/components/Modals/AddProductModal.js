@@ -22,7 +22,7 @@ const AddProductModal = (props) => {
       >
         <div>
           <Typography>
-            <Text strong>Hierarchy:</Text> {products.selected_product_hierarchy}
+            <Text strong>Hierarchy:</Text> {products.selected_product_id !== 'NULL' ? products.selected_product_hierarchy : 'ALL'}
           </Typography>
           <Form>
             <Form.Item label='Name'>
@@ -40,7 +40,6 @@ const AddProductModal = (props) => {
             <Form.Item label='Description'>
               {getFieldDecorator('description', {})(
                 <Input
-                  autoFocus
                   autoComplete='off'
                   className={styles.ProductInput}
                   placeholder='Enter an description'

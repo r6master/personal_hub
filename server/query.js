@@ -300,7 +300,7 @@ const query = {
     pool.query('DELETE FROM products WHERE id = $1 RETURNING *', [id]),
   create_product: (name, description, parent_id, level, company_id) =>
     pool.query(
-      'INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      'INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, company_id, name, description,parent_id,level',
       [name, description, parent_id, level, company_id]
     ),
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),

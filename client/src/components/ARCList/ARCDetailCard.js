@@ -44,6 +44,7 @@ class ARCDetailCard extends Component {
       isGuideGroupModalVisible: false,
       isGuideGroupChanged: false,
       selectedPrivacyLevel: null,
+      isGroupPath: false,
       groupPath:''
     };
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -71,6 +72,13 @@ class ARCDetailCard extends Component {
         selectedPrivacyLevel: this.props.guide.data.privacy_level,
         groupPath:''
       });
+
+      if(this.props.guide.data.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5'){
+        this.setState({
+          isGroupPath: true
+        });
+  
+      }
     }
   }
 
@@ -80,11 +88,11 @@ class ARCDetailCard extends Component {
   }
 
   handleGuideGroupModalOpen() {
-    this.setState({ isGuideGroupModalVisible: true });
+    this.setState({ isGuideGroupModalVisible: true, isGroupPath: false });
   }
 
   handleGuideGroupModalCancel() {
-    this.setState({ isGuideGroupModalVisible: false });
+    this.setState({ isGuideGroupModalVisible: false, isGroupPath: true });
   }
 
   handleGuideGroupChange() {
@@ -109,6 +117,10 @@ class ARCDetailCard extends Component {
   }
 
   handleSelectChange(value) {
+    if ( value ==='224f542f-5389-4417-be6d-75c5b09e0ff5')
+    {
+      this.handleGuideGroupModalOpen();
+    }
     this.setState({ selectedPrivacyLevel: value });
   }
 
@@ -290,6 +302,7 @@ class ARCDetailCard extends Component {
     } else if (privacy_level === 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6') {
       return <span>PRIVATE</span>;
     } else {
+      this.setState({isGroupPath: true})
       return <span>GROUP</span>;
     }
   }
@@ -310,10 +323,10 @@ class ARCDetailCard extends Component {
     if(this.state.groupPath === '')
       this.handleGroupPath();
     return (
-      this.state.groupPath != '' &&
+      this.state.isGroupPath && this.state.groupPath != '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
-        {this.state.groupPath.split("\n").map((line) => {
+        {this.state.groupPath.split("\n").sort().map((line) => {
             return (
               <span>
                 {line}
@@ -422,6 +435,7 @@ class ARCDetailCard extends Component {
           onFetchGroup={this.props.fetchGuideGroup}
           onResetGroup={this.props.resetGuideGroup}
           onChangeGroup={this.props.changeGuideGroup}
+          modalType='guide'
         />
 
         <Typography>

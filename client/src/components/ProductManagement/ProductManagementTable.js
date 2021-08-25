@@ -110,14 +110,14 @@ const GroupManagementTable = () => {
 
     const getGroupColumns = () => {
       return [
-        { title: 'NAME', field: 'name' },
+        { title: 'NAME', field: 'name', defaultSort: 'asc' },
         { title: 'PATH', field: 'path', searchable: false },
       ];
   }
     
     const getColumns = () => {
         return [
-          { title: 'TITLE', field: 'title' },
+          { title: 'TITLE', field: 'title', defaultSort: 'asc' },
           { title: 'TYPE', field: 'type', searchable: false },
           { title: 'CREATOR', field: 'creator', searchable: false },
         ];
@@ -176,6 +176,7 @@ const GroupManagementTable = () => {
           search: true,
           searchFieldAlignment: 'left',
           showTitle: false,
+          sorting: true
         };
     }
     
@@ -233,7 +234,7 @@ const GroupManagementTable = () => {
     const renderActions = () => {
       return [
         {
-          icon: 'add',
+          icon: 'edit',
           iconProps: { style: { color: '#1890ff' } },
           tooltip: 'Assign Group',
           isFreeAction: true,
@@ -325,6 +326,7 @@ const GroupManagementTable = () => {
           onFetchGroup={fetchGroupData}
           onResetGroup={null}
           onChangeGroup={(data) => dispatch(changeProductGroup(data))}
+          modalType='product'
         />
     </div>
   );

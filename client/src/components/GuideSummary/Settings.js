@@ -67,6 +67,7 @@ class Settings extends Component {
     this.props.resetGuideGroup();
     this.setState({ groupPath:'' });
     if (value === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
+      this.onGuideGroupModalOpen();
       this.setState({ isGroupBtnVisible: true });
       this.props.guide_mode === 'VIEW' &&
         this.props.fetchGuideGroup(this.props.guide_id);
@@ -98,7 +99,7 @@ class Settings extends Component {
           '224f542f-5389-4417-be6d-75c5b09e0ff5') && this.state.groupPath != '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
-        {this.state.groupPath.split("\n").map((line) => {
+        {this.state.groupPath.split("\n").sort().map((line) => {
             return (
               <span>
                 {line}
@@ -189,6 +190,7 @@ class Settings extends Component {
           onFetchGroup={this.props.fetchGuideGroup}
           onResetGroup={this.props.resetGuideGroup}
           onChangeGroup={this.props.changeGuideGroup}
+          modalType='guide'
         />
       </Card>
     );

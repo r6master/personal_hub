@@ -29,11 +29,15 @@ import {
   resetGroupHierarchyData,
   resetGroupData,
   resetUserGroup,
-  resetCompanyID
+  resetCompanyID,
+  setGroupExpandedKey,
+  resetGroupExpandedKey,
+  setGroupSelectKey,
+  resetGroupSelectKey
 
 } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
-import CompanyFilterDropdown from '../CompanyFilterDropdown';
+import CompanyFilterDropdownGroup from '../CompanyFilterDropdown/CompanyFilterDropdownGroup';
 import Loader from '../Loader';
 import styles from './GroupManagement.module.css';
 import GroupManagementTable from './GroupManagementTable';
@@ -53,7 +57,7 @@ class GroupManagement extends Component {
       isModifying: false,
       isSubmitting: false,
       tooltipVisible: false,
-      tooltipIndex: null,
+      tooltipIndex: null
     };
     this.handleGroupItemAdd = this.handleGroupItemAdd.bind(this);
     this.handleSelect = this.handleSelect.bind(this);
@@ -64,9 +68,8 @@ class GroupManagement extends Component {
 
   async componentDidMount() {
     const { company_id, is_system_admin } = this.props.current_user.data;
-
     if(this.props.groups.selected_group_company_item !== null){
-      this.handleSelect(this.props.groups.selected_group_company_item);
+      this.pageMoveSelect(this.props.groups.selected_group_company_item);
     }
     else{
       // 시스템 어드민일시 회사 목록 요청
@@ -94,6 +97,7 @@ class GroupManagement extends Component {
     this.props.resetGroupDetailData();
     this.props.resetGroupHierarchyData();
     this.props.resetUserGroup();
+    this.props.resetGroupSelectKey();
   }
 
   handleAddModalOpen() {
@@ -107,6 +111,8 @@ class GroupManagement extends Component {
   groupItemFormRef = formRef => (this.formRef = formRef);
 
   handleSelect(id) {
+    this.handleTableData(null);
+    this.props.resetSelectedGroupItem();
     this.fetchGroupData(id);
     this.props.fetchCompanyRoles(id);
     this.props.setGroupCompanyItem(id);
@@ -115,20 +121,41 @@ class GroupManagement extends Component {
     });
   }
 
-  async fetchGroupData(company_id) {
-    this.setState({ isFetchingGroupData: true });
-    await this.props.fetchCompanyGroup(company_id);
-    const Data = await this.props.fetchGroupData(company_id);
-    this.setState({
-      isFetchingGroupData: false,
-    });
+  pageMoveSelect(id) {
+    this.handleTableData(null);
+    this.fetchGroupData(id);
+    this.props.fetchCompanyRoles(id);
+    this.props.setGroupCompanyItem(id);
+    this.props.resetGroupExpandedKey();
 
+    let tempExpandedKeys = [];
+    tempExpandedKeys.push(this.props.groups.selected_group_item);
+    this.props.setGroupExpandedKey(tempExpandedKeys);
+
+    this.setState({
+      isModifying: false,
+    });
+  }
+
+  
+
+  async fetchGroupData(company_id) {
+    const Data = await this.props.fetchGroupData(company_id);
     const data = Data.payload;
-    if(data.length === 0){
+    if(data[0].children.length === 0){
       this.handleTableData(null);
     }
     else{
-      this.handleTableData(this.props.groups.selected_group_item);
+      if(this.props.groups.selected_group_item !== ''){
+        const group_id = this.props.groups.selected_group_item;
+        this.props.resetSelectedGroupItem();
+        this.handleTableData(group_id);
+      }
+      else{
+        this.handleTableData(data[0].children[0].key);
+        this.props.setGroupExpandedKey(['NULL']);
+      }
+        
     }
   }
 
@@ -138,10 +165,14 @@ class GroupManagement extends Component {
       this.setState({ isSubmitting: true });
       let parent_id = null;
       let level = 1;
-      if(this.props.groups.selected_group_detail !== null){
+      if(this.props.groups.selected_group_item !== null && this.props.groups.selected_group_detail !== null &&  this.props.groups.selected_group_item !== 'NULL'){
         parent_id = this.props.groups.selected_group_detail.id;
         level = this.props.groups.selected_group_detail.level + 1;
       }
+
+      let tempExpandedKeys = [];
+      tempExpandedKeys.push(parent_id || 'NULL');
+      this.props.setGroupExpandedKey(tempExpandedKeys);
         
       if (!err) {
         try {
@@ -156,6 +187,8 @@ class GroupManagement extends Component {
             },
             authorizeRequest()
           );
+
+          this.handleTableData(request.data.id);
           
           notification.success({ message: 'Group item has been added' });
           this.props.fetchGroupData(this.props.groups.selected_group_company_item);
@@ -163,8 +196,7 @@ class GroupManagement extends Component {
           notification.error({ message: 'Group item cannot be added' });
         }
       }
-      this.setState({ isSubmitting: false });
-      this.setState({ addModalOpen: false });
+      this.setState({ isSubmitting: false, addModalOpen: false });
     });
   }
 
@@ -173,15 +205,25 @@ class GroupManagement extends Component {
   }
 
   async handleTableData (group_id) {
-    if(group_id === undefined || group_id === null){
-      this.props.resetSelectedGroupItem();
+    if(group_id === null){
       this.props.resetSelectedGroupUserItem();
       this.props.resetSelectedGroupGuideItem();
       this.props.resetSelectedGroupAssetItem();
       this.props.resetGroupDetailData();
       this.props.resetGroupHierarchyData();
     }
-    else{
+    else if(group_id !== undefined){
+      let selectedkey = []
+      selectedkey.push(group_id);
+      this.props.setGroupSelectKey(selectedkey);
+
+      if(this.props.groups.selected_group_item === group_id)
+        return;
+
+      if(group_id === 'NULL'){
+        this.props.setGroupItem(group_id);
+        return;
+      }
       this.props.setGroupItem(group_id);
       this.props.fetchGroupHierarchyData(group_id);
       this.props.fetchGroupUserData(group_id);
@@ -195,13 +237,16 @@ class GroupManagement extends Component {
     const {
       isFetchingGroupData,
     } = this.state;
+
+    const selectKey = [];
+    selectKey.push(this.props.groups.selected_group_item);
     
     return (
       <Row className={styles.Row} gutter={14}>
         <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
           <div className={styles.ContentContainer}>
             <React.Fragment>
-              <CompanyFilterDropdown
+              <CompanyFilterDropdownGroup
                 companyList={this.props.companies.data}
                 fetching={this.props.company_group.is_fetching || isFetchingGroupData}
                 onSelect={this.handleSelect}
@@ -220,12 +265,18 @@ class GroupManagement extends Component {
                 <div> 
                   {
                     this.props.groups.length !== 0 &&
-                    <CustomTree 
+                    <CustomTree
                     itemName = 'Group'
                     item = {this.props.groups.tree_data}
                     onSelect={this.handleTableData}
+                    expandedKeysValue = {this.props.groups.selected_expanded_keys}
+                    onExpandedKey={this.props.setGroupExpandedKey}
+                    onResetExpandedKey={this.props.resetGroupExpandedKey}
+                    selectedKey={this.props.groups.selected_key}
                     />
                   }
+                  
+                  
                 </div>
                 {this.props.groups.selected_group_detail === null ? null :
                   <div className={styles.TableContainer}>
@@ -303,5 +354,9 @@ export default connect(mapStateToProps, {
   resetGroupHierarchyData,
   resetGroupData,
   resetUserGroup,
-  resetCompanyID
+  resetCompanyID,
+  setGroupExpandedKey,
+  resetGroupExpandedKey,
+  setGroupSelectKey,
+  resetGroupSelectKey
 })(Form.create({ name: 'company-group' })(GroupManagement));

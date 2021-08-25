@@ -9,7 +9,7 @@ const DeleteProductModal = (props) => {
     const products = useSelector(state => state.products);
 
     const { name } = products.selected_product_item;
-    const path = products.selected_group_hierarchy || '';
+    const path = products.selected_product_hierarchy || '';
 
     return(
         <Modal
