@@ -38,9 +38,9 @@ class Settings extends Component {
         return this.props.privacy_level;
       } else {
         if (this.props.current_user.data.company_id) {
-          return 'b51529fa-4f5c-4e3f-96a7-347c3bdff769';
+          return process.env.REACT_APP_PRIVACY_LEVEL_COMPANY;
         } else {
-          return '1f2e980f-c997-47f8-b018-435ab980e5d8';
+          return process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC;
         }
       }
     };
@@ -66,7 +66,7 @@ class Settings extends Component {
   handleGuidePrivacyLevelChange(value) {
     this.props.resetGuideGroup();
     this.setState({ groupPath:'' });
-    if (value === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
+    if (value === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
       this.onGuideGroupModalOpen();
       this.setState({ isGroupBtnVisible: true });
       this.props.guide_mode === 'VIEW' &&
@@ -96,7 +96,7 @@ class Settings extends Component {
     return (
       (this.state.isGroupBtnVisible ||
         this.props.privacy_level ===
-          '224f542f-5389-4417-be6d-75c5b09e0ff5') && this.state.groupPath != '' &&
+        process.env.REACT_APP_PRIVACY_LEVEL_GROUP) && this.state.groupPath != '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").sort().map((line) => {
@@ -148,26 +148,26 @@ class Settings extends Component {
             onChange={this.handleGuidePrivacyLevelChange}
             value={this.props.privacy_level}
           >
-            <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>PUBLIC</Option>
+            <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}>PUBLIC</Option>
             <Option
               disabled={this.props.current_user.data.company_id ? false : true}
-              value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+              value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
             >
               COMPANY
             </Option>
             <Option
               disabled={this.props.current_user.data.company_id ? false : true}
-              value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+              value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
             >
               GROUP
             </Option>
-            <Option value='dfd897b5-2b88-4a49-8086-cf7d3a01cab6'>
+            <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}>
               PRIVATE
             </Option>
           </Select>
           {(this.state.isGroupBtnVisible ||
             this.props.privacy_level ===
-              '224f542f-5389-4417-be6d-75c5b09e0ff5') && (
+            process.env.REACT_APP_PRIVACY_LEVEL_GROUP) && (
             <Button
               className={styles.GroupBtn}
               disabled={

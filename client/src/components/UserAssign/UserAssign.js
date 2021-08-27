@@ -26,7 +26,10 @@ import {
   setGroupExpandedKey,
   resetGroupExpandedKey,
   setGroupSelectKey,
-  resetGroupSelectKey
+  resetGroupSelectKey,
+  setAssignUserCompany,
+  resetAssignUserCompany,
+  resetAssignUserData
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import styles from './UserAssign.module.css';
@@ -84,13 +87,15 @@ class UserAssign extends Component {
     this.props.resetGroupData();
     this.handleTableData(null);
     this.props.resetGroupSelectKey();
+    this.props.resetAssignUserCompany();
   }
 
   async fetchGroupData(company_id) {
     const request = await this.props.fetchGroupData(company_id);
     const data = request.payload;
+    this.props.setAssignUserCompany(company_id);
 
-    if(data.length == 0){
+    if(data[0].children.length == 0){
       this.handleTableData(null);
     }
     else{
@@ -145,6 +150,7 @@ class UserAssign extends Component {
   }
 
   handleAddModalCancel() {
+    this.props.resetAssignUserData();
     this.setState({ isAddModalVisible: false });
   }
 
@@ -429,5 +435,8 @@ export default connect(mapStateToProps, {
   setGroupExpandedKey,
   resetGroupExpandedKey,
   setGroupSelectKey,
-  resetGroupSelectKey
+  resetGroupSelectKey,
+  setAssignUserCompany,
+  resetAssignUserCompany,
+  resetAssignUserData
 })(UserAssign);

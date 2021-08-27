@@ -146,9 +146,9 @@ const query = {
       GROUP BY resource_id
     ) AS RC
     ON RS.id = RC.resource_id
-    WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
-      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
+    WHERE (RS.privacy_level = ` + process.env.privacy_level_public +
+    `OR (RS.privacy_level = ` + process.env.privacy_level_company + `AND RS.company_id = $1)
+      OR (RS.privacy_level = ` + process.env.privacy_level_private + ` AND 
             RS.id IN (
               SELECT
                 distinct(resource_id)
@@ -1938,6 +1938,33 @@ const query = {
         FROM rec;
     `,
       [product_id]
+    ),
+    get_assign_user_list_by_company_id: (company_id, email) =>{
+      let strEmail = '';
+      if(email !== 'null'){
+        strEmail = " and lower(split_part(US.email,'@',1)) LIKE lower('%" + email + "%')";
+      }
+      return pool.query(
+        `
+        SELECT
+        US.id, US.email
+        FROM users AS US
+        WHERE US.company_id = $1` + strEmail +
+        `ORDER BY LOWER(US.first_name) ASC`
+        ,
+        [company_id]
+      )
+    },
+    get_assign_user_list_by_email: email =>
+    pool.query(
+      `
+      SELECT
+      US.id, US.email
+      FROM users AS US
+      WHERE US.email = $1
+      ORDER BY LOWER(US.first_name) ASC
+    `,
+      [email]
     ),
 };
 

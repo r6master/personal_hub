@@ -63,10 +63,10 @@ const ResourceView = () => {
 
   const renderPrivacyLevel = id => {
     let privacyLevel;
-    if (id === '1f2e980f-c997-47f8-b018-435ab980e5d8') privacyLevel = 'Public';
-    if (id === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') privacyLevel = 'Company';
-    if (id === '224f542f-5389-4417-be6d-75c5b09e0ff5') privacyLevel = 'Group';
-    if (id === 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6') privacyLevel = 'Private';
+    if (id === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) privacyLevel = 'Public';
+    if (id === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) privacyLevel = 'Company';
+    if (id === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) privacyLevel = 'Group';
+    if (id === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) privacyLevel = 'Private';
     return (
       <Typography>
         <Text strong>Privacy Level: </Text> {privacyLevel}

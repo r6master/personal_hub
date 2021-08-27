@@ -1981,3 +1981,48 @@ export const setProductSelectKey = (data) => ({
 export const resetProductSelectKey = () => ({
   type: types.RESET_PRODUCT_SELECT_KEY,
 });
+
+export const fetchAssignUserCompanyUsers = (company_id,email) => async dispatch => {
+  dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/assign_user_company_users?company_id=${company_id}&email=` + email,
+      authorizeRequest()
+    );
+    const { data } = request;
+    dispatch({
+      type: types.FETCH_ASSIGN_USER_COMPANY_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_FAIL, payload: err });
+  }
+};
+
+export const fetchAssignUserDomainUser = (email) => async dispatch => {
+  dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/assign_user_domain_user?email=${email}`,
+      authorizeRequest()
+    );
+    const { data } = request;
+    dispatch({
+      type: types.FETCH_ASSIGN_USER_DOMAIN_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_FAIL, payload: err });
+  }
+};
+
+export const setAssignUserCompany = (company_id) => ({
+  type: types.SET_ASSIGN_USER_COMPANY,
+  payload: company_id
+});
+export const resetAssignUserCompany = () => ({
+  type: types.RESET_ASSIGN_USER_COMPANY,
+});
+export const resetAssignUserData = () => ({
+  type: types.RESET_ASSIGNED_USERS_DATA,
+});

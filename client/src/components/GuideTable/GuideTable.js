@@ -83,11 +83,11 @@ const columns = [
     cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
     searchable: false,
     render: ({ privacy_level }) => {
-      if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
+      if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) {
         return <span>PUBLIC</span>;
-      } else if (privacy_level === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') {
+      } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) {
         return <span>COMPANY</span>;
-      } else if (privacy_level === 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6') {
+      } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) {
         return <span>PRIVATE</span>;
       } else {
         return <span>GROUP</span>;
@@ -320,16 +320,16 @@ class GuideTable extends Component {
               onSelect={this.handlePrivacyLevelSelect}
             >
               <Option value={null}>ALL</Option>
-              <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>
+              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}>
                 PUBLIC
               </Option>
-              <Option value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'>
+              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}>
                 COMPANY
               </Option>
-              <Option value='224f542f-5389-4417-be6d-75c5b09e0ff5'>
+              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}>
                 GROUP
               </Option>
-              <Option value='dfd897b5-2b88-4a49-8086-cf7d3a01cab6'>
+              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}>
                 PRIVATE
               </Option>
             </Select>

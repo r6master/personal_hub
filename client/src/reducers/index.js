@@ -45,6 +45,7 @@ import userGroupReducer from './user_group_reducer';
 import usersReducer from './users_reducer';
 import groupReducer from './group_reducer';
 import productReducer from './product_reducer';
+import assignUserReducer from './assign_group_reducer';
 
 // combine all the reducers into on rootReducer
 
@@ -102,6 +103,7 @@ const rootReducer = combineReducers({
   users: usersReducer,
   groups: groupReducer,
   products: productReducer,
+  assignUsers: assignUserReducer,
 });
 
 export default rootReducer;

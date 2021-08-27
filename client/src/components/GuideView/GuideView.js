@@ -259,7 +259,7 @@ class GuideView extends Component {
     };
 
     try {
-      if (privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
+      if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
         if (this.props.guide_group.data.length > 0) {
           await axios.post(
             '/api/guide_group_info',

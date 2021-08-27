@@ -73,7 +73,7 @@ class ResourceDetailCard extends Component {
         selectedPrivacyLevel: this.props.resource.data.privacy_level,
         groupPath:''
       });
-      if( this.props.resource.data.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5'){
+      if( this.props.resource.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP){
         this.setState({isGroupPath: true})
       }
     }
@@ -97,7 +97,7 @@ class ResourceDetailCard extends Component {
 
       if (!err) {
         try {
-          if (value.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
+          if (value.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
             if (this.props.resource_group.data.length > 0) {
               await axios.post(
                 '/api/resource_group_info',
@@ -276,13 +276,13 @@ class ResourceDetailCard extends Component {
                 >
                   <Option
                     key='PUBLIC'
-                    value='1f2e980f-c997-47f8-b018-435ab980e5d8'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}
                   >
                     PUBLIC
                   </Option>
                   <Option
                     key='COMPANY'
-                    value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
                     disabled={
                       this.props.current_user.data.company_id ? false : true
                     }
@@ -291,7 +291,7 @@ class ResourceDetailCard extends Component {
                   </Option>
                   <Option
                     key='GROUP'
-                    value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
                     disabled={
                       this.props.current_user.data.company_id ? false : true
                     }
@@ -300,14 +300,14 @@ class ResourceDetailCard extends Component {
                   </Option>
                   <Option
                     key='PRIVATE'
-                    value='dfd897b5-2b88-4a49-8086-cf7d3a01cab6'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}
                   >
                     PRIVATE
                   </Option>
                 </Select>
               )}
               {this.state.selectedPrivacyLevel ===
-                '224f542f-5389-4417-be6d-75c5b09e0ff5' && (
+                process.env.REACT_APP_PRIVACY_LEVEL_GROUP && (
                 <Button
                   className={styles.GroupBtn}
                   disabled={!this.state.isModifying}

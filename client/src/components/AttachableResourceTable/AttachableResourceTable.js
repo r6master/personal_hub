@@ -134,11 +134,11 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
 
   useEffect(() => {
     function getPrivacyLevel() {
-      if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
+      if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) {
         return 'PUBLIC';
-      } else if (privacy_level === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') {
+      } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) {
         return 'COMPANY';
-      } else if (privacy_level === 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6') {
+      } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) {
         return 'PRIVATE';
       } else {
         return 'GROUP';
