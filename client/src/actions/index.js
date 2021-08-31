@@ -871,13 +871,15 @@ export const changeUserRole = (user_id, role_name, role_id) => ({
 });
 
 export const fetchGuideGroup = guide_id => async dispatch => {
+  let result=[]
   dispatch({ type: types.FETCH_GUIDE_GROUP_REQUEST, payload: true });
   try {
     const request = await axios.get(
       `/api/guide_group_info?guide_id=${guide_id}`,
       authorizeRequest()
     );
-    dispatch({ type: types.FETCH_GUIDE_GROUP_SUCCESS, payload: request.data });
+    request.data.forEach(element => result.push(element.group_id))
+    dispatch({ type: types.FETCH_GUIDE_GROUP_SUCCESS, payload: result });
   } catch (err) {
     dispatch({ type: types.FETCH_GUIDE_GROUP_FAIL, payload: err });
   }
@@ -893,15 +895,17 @@ export const resetGuideGroup = () => ({
 });
 
 export const fetchResourceGroup = resource_id => async dispatch => {
+  let result=[]
   dispatch({ type: types.FETCH_RESOURCE_GROUP_REQUEST, payload: true });
   try {
     const request = await axios.get(
       `/api/resource_group_info?resource_id=${resource_id}`,
       authorizeRequest()
     );
+    request.data.forEach(element => result.push(element.group_id))
     dispatch({
       type: types.FETCH_RESOURCE_GROUP_SUCCESS,
-      payload: request.data,
+      payload: result,
     });
   } catch (err) {
     dispatch({ type: types.FETCH_RESOURCE_GROUP_FAIL, payload: err });
@@ -920,6 +924,11 @@ export const resetResourceGroup = () => ({
 export const modifyGuide = () => ({
   type: types.MODIFY_GUIDE,
   payload: true,
+});
+
+export const saveModifyGuide = () => ({
+  type: types.SAVE_MODIFY_GUIDE,
+  payload: false,
 });
 
 export const cancelModifyGuide = () => ({
@@ -1426,6 +1435,26 @@ export const resetRelatedArc = () => ({
 
 
 export const fetchGroupData = (id) => async dispatch => {
+  const createTreeNodes = (data, parent_id) => {
+    if(data == null){
+      return;
+    }
+    
+    let parentGroup = data.filter(element => element.parent_id === parent_id);
+    let result = [];
+    
+    parentGroup.forEach(element => {
+        result.push({
+            title: element.name,
+            key: element.id,
+            children:createTreeNodes(data, element.id)
+        })
+    });
+
+    return result
+  };
+  
+
   dispatch({
     type: types.FETCH_GROUP_DATA_REQUEST,
     payload: { fetching: true },
@@ -1443,7 +1472,11 @@ export const fetchGroupData = (id) => async dispatch => {
     
     return dispatch({
       type: types.FETCH_GROUP_DATA_SUCCESS,
-      payload: { data },
+      payload: [{
+        title: 'ALL',
+        key: 'NULL',
+        children:createTreeNodes(data, null),
+      }]
     });
   } catch (err) {
     return dispatch({
@@ -1667,4 +1700,329 @@ export const fetchGroupHierarchyData = (id) => async dispatch => {
 };
 export const resetGroupHierarchyData = () => ({
   type: types.RESET_GROUP_HIERARCHY,
+});
+export const setGroupExpandedKey = (data) => ({
+  type: types.SET_GROUP_EXPANDED_KEY,
+  payload: data
+});
+export const resetGroupExpandedKey = () => ({
+  type: types.RESET_GROUP_EXPANDED_KEY,
+});
+
+export const setGroupSelectKey = (data) => ({
+  type: types.SET_GROUP_SELECT_KEY,
+  payload: data
+});
+export const resetGroupSelectKey = () => ({
+  type: types.RESET_GROUP_SELECT_KEY,
+});
+
+export const fetchProductData = (company_id) => async dispatch => {
+  const createTreeNodes = (data, parent_id) => {
+    if(data == null){
+      return;
+    }
+    
+    let parentGroup = data.filter(element => element.parent_id === parent_id);
+    let result = [];
+    
+    parentGroup.forEach(element => {
+        result.push({
+            title: element.name,
+            key: element.id,
+            children:createTreeNodes(data, element.id)
+        })
+    });
+
+    return result;
+  }
+  dispatch({
+    type: types.FETCH_PRODUCT_DATA_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (company_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_DATA_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/products?company_id=${company_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_DATA_SUCCESS,
+      payload: [{
+        title: 'ALL',
+        key: 'NULL',
+        children:createTreeNodes(data, null),
+      }]
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_DATA_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductData = () => ({
+  type: types.RESET_PRODUCT_DATA,
+});
+
+export const setProductCompanyItem = data => ({
+  type: types.SET_PRODUCT_COMPANY_ID,
+  payload: data,
+});
+
+export const resetProductCompanyItem = () => ({
+  type: types.RESET_PRODUCT_COMPANY_ID,
+});
+
+export const fetchProductItemData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_ITEM_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === 'null') {
+      return dispatch({
+        type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+
+    if (product_id === 'NULL') {
+      return dispatch({
+        type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+        payload: { data: ['NULL'] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product?id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_ITEM_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductItem = () => ({
+  type: types.RESET_PRODUCT_ITEM,
+});
+
+export const fetchProductHierarchyData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_HIERARCHY_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_HIERARCHY_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_hierarchy?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_HIERARCHY_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_HIERARCHY_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductHierarchy = () => ({
+  type: types.RESET_PRODUCT_HIERARCHY,
+});
+
+export const fetchProductGroupData = (product_id) => async dispatch => {
+  let result = [];
+  dispatch({
+    type: types.FETCH_PRODUCT_GROUP_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_GROUP_SUCCESS,
+        payload: { data: [], key: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_info_group?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    
+    request.data.forEach(element => result.push(element.group_id))
+
+    return dispatch({
+      type: types.FETCH_PRODUCT_GROUP_SUCCESS,
+      payload: { data: data, key: result },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_GROUP_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductGroup = () => ({
+  type: types.RESET_PRODUCT_GROUP,
+});
+
+export const fetchProductGuideData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_GUIDE_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_GUIDE_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_info_guide?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_GUIDE_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_GUIDE_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductGuide = () => ({
+  type: types.RESET_PRODUCT_GUIDE,
+});
+
+export const fetchProductAssetData = (product_id) => async dispatch => {
+  dispatch({
+    type: types.FETCH_PRODUCT_ASSET_REQUEST,
+    payload: { fetching: true },
+  });
+  try {
+    if (product_id === null) {
+      return dispatch({
+        type: types.FETCH_PRODUCT_ASSET_SUCCESS,
+        payload: { data: [] },
+      });
+    }
+    
+    const request = await axios.get(`/api/product_info_resource?product_id=${product_id}`,authorizeRequest());
+    const { data } = request;
+    return dispatch({
+      type: types.FETCH_PRODUCT_ASSET_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    return dispatch({
+      type: types.FETCH_PRODUCT_ASSET_FAIL,
+      payload: { err },
+    });
+  }
+};
+
+export const resetProductAsset = () => ({
+  type: types.RESET_PRODUCT_ASSET,
+});
+
+export const changeProductGroup = (data) => ({
+  type: types.CHANGE_PRODUCT_GROUP,
+  payload: data
+});
+
+export const setCompanyID = (company_id) => ({
+  type: types.SET_COMPANY_ID,
+  payload: company_id,
+});
+
+export const resetCompanyID = () => ({
+  type: types.RESET_COMPANY_ID,
+});
+
+export const setProductExpandedKey = (data) => ({
+  type: types.SET_PRODUCT_EXPANDED_KEY,
+  payload: data
+});
+export const resetProductExpandedKey = () => ({
+  type: types.RESET_PRODUCT_EXPANDED_KEY,
+});
+
+export const setProductID = (data) => ({
+  type: types.SET_PRODUCT_ID,
+  payload: data
+});
+export const resetProductID = () => ({
+  type: types.RESET_PRODUCT_ID,
+});
+export const setProductSelectKey = (data) => ({
+  type: types.SET_PRODUCT_SELECT_KEY,
+  payload: data
+});
+export const resetProductSelectKey = () => ({
+  type: types.RESET_PRODUCT_SELECT_KEY,
+});
+
+export const fetchAssignUserCompanyUsers = (company_id,email) => async dispatch => {
+  dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/assign_user_company_users?company_id=${company_id}&email=` + email,
+      authorizeRequest()
+    );
+    const { data } = request;
+    dispatch({
+      type: types.FETCH_ASSIGN_USER_COMPANY_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_FAIL, payload: err });
+  }
+};
+
+export const fetchAssignUserDomainUser = (email) => async dispatch => {
+  dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_REQUEST, payload: true });
+  try {
+    const request = await axios.get(
+      `/api/assign_user_domain_user?email=${email}`,
+      authorizeRequest()
+    );
+    const { data } = request;
+    dispatch({
+      type: types.FETCH_ASSIGN_USER_DOMAIN_SUCCESS,
+      payload: { data },
+    });
+  } catch (err) {
+    dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_FAIL, payload: err });
+  }
+};
+
+export const setAssignUserCompany = (company_id) => ({
+  type: types.SET_ASSIGN_USER_COMPANY,
+  payload: company_id
+});
+export const resetAssignUserCompany = () => ({
+  type: types.RESET_ASSIGN_USER_COMPANY,
+});
+export const resetAssignUserData = () => ({
+  type: types.RESET_ASSIGNED_USERS_DATA,
 });

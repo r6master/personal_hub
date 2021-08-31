@@ -34,11 +34,15 @@ import {
     FETCH_GROUP_HIERARCHY_REQUEST,
     FETCH_GROUP_HIERARCHY_SUCCESS,
     FETCH_GROUP_HIERARCHY_FAIL,
-    RESET_GROUP_HIERARCHY
+    RESET_GROUP_HIERARCHY,
+    SET_GROUP_EXPANDED_KEY,
+    RESET_GROUP_EXPANDED_KEY,
+    SET_GROUP_SELECT_KEY,
+    RESET_GROUP_SELECT_KEY
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    data: [],
+    tree_data: [],
     selected_group_user_data: [],
     selected_group_guide_data: [],
     selected_group_asset_data: [],
@@ -49,6 +53,8 @@ const INITIAL_STATE = {
     selected_group_user_item: null,
     selected_group_guide_item: null,
     selected_group_asset_item: null,
+    selected_expanded_keys:[],
+    selected_key:[],
     is_fetching_data: false,
     is_fetching_user_data: false,
     is_fetching_guide_data: false,
@@ -69,7 +75,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             [`is_fetching_data`]: false,
-            ['data']: payload.data,
+            ['tree_data']: payload,
             error_msg: null,
         };
         case FETCH_GROUP_DATA_FAIL:
@@ -91,7 +97,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case RESET_GROUP_DATA:
         return {
             ...state,
-            ['data']: [],
+            ['tree_data']: [],
         };
         
         case FETCH_GROUP_USER_DATA_REQUEST:
@@ -282,13 +288,34 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
             [`is_fetching_group_hierarchy`]: false,
             error_msg: payload.err,
         };
-        default:
-        return state;
-      case RESET_GROUP_HIERARCHY:
+     case RESET_GROUP_HIERARCHY:
         return {
             ...state,
             ['selected_group_hierarchy']: null,
         };
+    case SET_GROUP_EXPANDED_KEY:
+        return {
+            ...state,
+            ['selected_expanded_keys']: payload,
+        };
+    case RESET_GROUP_EXPANDED_KEY:
+        return {
+            ...state,
+            ['selected_expanded_keys']: [],
+        };
+    case SET_GROUP_SELECT_KEY:
+        return {
+            ...state,
+            ['selected_key']: payload,
+        };
+    case RESET_GROUP_SELECT_KEY:
+        return {
+            ...state,
+            ['selected_key']: [],
+        };
+     default:
+        return state;
+      
     }
 }
   

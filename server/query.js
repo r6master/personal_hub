@@ -146,9 +146,9 @@ const query = {
       GROUP BY resource_id
     ) AS RC
     ON RS.id = RC.resource_id
-    WHERE (RS.privacy_level = '1f2e980f-c997-47f8-b018-435ab980e5d8'
-      OR (RS.privacy_level = 'b51529fa-4f5c-4e3f-96a7-347c3bdff769' AND RS.company_id = $1)
-      OR (RS.privacy_level = '224f542f-5389-4417-be6d-75c5b09e0ff5' AND 
+    WHERE (RS.privacy_level = ` + process.env.privacy_level_public +
+    `OR (RS.privacy_level = ` + process.env.privacy_level_company + `AND RS.company_id = $1)
+      OR (RS.privacy_level = ` + process.env.privacy_level_private + ` AND 
             RS.id IN (
               SELECT
                 distinct(resource_id)
@@ -285,7 +285,7 @@ const query = {
     ),
   get_product_info: id =>
     pool.query(
-      `SELECT id, name, description
+      `SELECT id, name, description, level, parent_id
       FROM products
       WHERE id = $1`,
       [id]
@@ -300,7 +300,7 @@ const query = {
     pool.query('DELETE FROM products WHERE id = $1 RETURNING *', [id]),
   create_product: (name, description, parent_id, level, company_id) =>
     pool.query(
-      'INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      'INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, company_id, name, description,parent_id,level',
       [name, description, parent_id, level, company_id]
     ),
   get_privacy_level: () => pool.query('SELECT * FROM privacy_level'),
@@ -1179,11 +1179,19 @@ const query = {
     ),
   get_group_by_product_id: product_id =>
     pool.query(
-      `SELECT id, name, path 
+      `SELECT id, name, path, group_id
       FROM get_product_group_list($1);
     `,
       [product_id]
     ),
+  create_product_group: (product_id, group_id) =>
+    pool.query('INSERT INTO group_product (product_id, group_id) VALUES ($1, $2)', [
+      product_id,
+      group_id,
+    ]),
+  delete_product_group: product_id =>
+  pool.query('DELETE FROM group_product WHERE product_id = $1', [product_id]),
+
   get_hierarchy_by_group_id: group_id =>
   pool.query(
     `WITH RECURSIVE rec AS (
@@ -1197,7 +1205,8 @@ const query = {
       )
       SELECT
       STRING_AGG(name,' > ' ORDER BY level DESC) AS path
-      FROM rec;
+      FROM rec
+      order by path;
   `,
     [group_id]
   ),
@@ -1245,16 +1254,8 @@ const query = {
     pool.query(
       `
     SELECT 
-      GG.guide_id, GG.group_id,
-      G1.name AS g1_name,
-      G2.name AS g2_name,
-      G3.name AS g3_name,
-      G4.name AS g4_name
+      GG.group_id
     FROM guide_group AS GG
-    LEFT OUTER JOIN groups AS G4 ON G4.id = GG.group_id
-    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
-    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
-    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
     WHERE GG.guide_id = $1
   `,
       [guide_id]
@@ -1280,16 +1281,8 @@ const query = {
     pool.query(
       `
     SELECT 
-      RG.resource_id, RG.group_id,
-      G1.name AS g1_name,
-      G2.name AS g2_name,
-      G3.name AS g3_name,
-      G4.name AS g4_name
+      RG.group_id
     FROM resource_group AS RG
-    LEFT OUTER JOIN groups AS G4 ON G4.id = RG.group_id
-    LEFT OUTER JOIN groups AS G3 ON G3.id = G4.parent_id
-    LEFT OUTER JOIN groups AS G2 ON G2.id = G3.parent_id
-    LEFT OUTER JOIN groups AS G1 ON G1.id = G2.parent_id
     WHERE RG.resource_id = $1
   `,
       [resource_id]
@@ -1929,6 +1922,50 @@ const query = {
       ,
       [user_id, resource_id]
       ),
+    get_hierarchy_by_product_id: product_id =>
+    pool.query(
+      `WITH RECURSIVE rec AS (
+              SELECT id, parent_id, name, 0 AS level
+              FROM products
+              WHERE id = $1
+          UNION ALL
+              SELECT e.id, e.parent_id, e.name, rec.level + 1 AS level
+              FROM products e
+              JOIN rec ON e.id = rec.parent_id
+        )
+        SELECT
+        STRING_AGG(name,' > ' ORDER BY level DESC) AS path
+        FROM rec;
+    `,
+      [product_id]
+    ),
+    get_assign_user_list_by_company_id: (company_id, email) =>{
+      let strEmail = '';
+      if(email !== 'null'){
+        strEmail = " and lower(split_part(US.email,'@',1)) LIKE lower('%" + email + "%')";
+      }
+      return pool.query(
+        `
+        SELECT
+        US.id, US.email
+        FROM users AS US
+        WHERE US.company_id = $1` + strEmail +
+        `ORDER BY LOWER(US.first_name) ASC`
+        ,
+        [company_id]
+      )
+    },
+    get_assign_user_list_by_email: email =>
+    pool.query(
+      `
+      SELECT
+      US.id, US.email
+      FROM users AS US
+      WHERE US.email = $1
+      ORDER BY LOWER(US.first_name) ASC
+    `,
+      [email]
+    ),
 };
 
 module.exports = query;

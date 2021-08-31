@@ -3,7 +3,6 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import {
-  Breadcrumb,
   Button,
   Card,
   Form,
@@ -20,9 +19,10 @@ import {
   resetGuideGroup,
   resetGuideData,
   setDefaultGuidePrivacyLevel,
+  changeGuideGroup,
 } from '../../actions';
 import styles from './ARCList.module.css';
-import AssignGuideGroupModal from '../Modals/AssignGuideGroupModal';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -44,6 +44,8 @@ class ARCDetailCard extends Component {
       isGuideGroupModalVisible: false,
       isGuideGroupChanged: false,
       selectedPrivacyLevel: null,
+      isGroupPath: false,
+      groupPath:''
     };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
@@ -56,30 +58,41 @@ class ARCDetailCard extends Component {
       this
     );
     this.handleGuideGroupChange = this.handleGuideGroupChange.bind(this);
+    this.handleGroupPath = this.handleGroupPath.bind(this);
   }
 
   componentDidUpdate(prevProps) {
     if (prevProps.guide.data.id !== this.props.guide.data.id) {
+      this.props.resetGuideGroup();
       this.props.guide.data.id &&
         this.props.fetchGuideGroup(this.props.guide.data.id);
       this.setState({
         isGuideGroupChanged: false,
         isModifying: false,
         selectedPrivacyLevel: this.props.guide.data.privacy_level,
+        groupPath:''
       });
+
+      if(this.props.guide.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP){
+        this.setState({
+          isGroupPath: true
+        });
+  
+      }
     }
   }
 
   componentWillUnmount() {
     this.props.resetGuideData();
+    this.props.resetGuideGroup();
   }
 
   handleGuideGroupModalOpen() {
-    this.setState({ isGuideGroupModalVisible: true });
+    this.setState({ isGuideGroupModalVisible: true, isGroupPath: false });
   }
 
   handleGuideGroupModalCancel() {
-    this.setState({ isGuideGroupModalVisible: false });
+    this.setState({ isGuideGroupModalVisible: false, isGroupPath: true });
   }
 
   handleGuideGroupChange() {
@@ -104,6 +117,10 @@ class ARCDetailCard extends Component {
   }
 
   handleSelectChange(value) {
+    if ( value ===process.env.REACT_APP_PRIVACY_LEVEL_GROUP)
+    {
+      this.handleGuideGroupModalOpen();
+    }
     this.setState({ selectedPrivacyLevel: value });
   }
 
@@ -126,7 +143,7 @@ class ARCDetailCard extends Component {
         try {
           if (
             this.state.selectedPrivacyLevel ===
-            '224f542f-5389-4417-be6d-75c5b09e0ff5'
+            process.env.REACT_APP_PRIVACY_LEVEL_GROUP
           ) {
             if (this.props.guide_group.data.length > 0) {
               await axios.post(
@@ -145,10 +162,15 @@ class ARCDetailCard extends Component {
               });
             }
           } else {
-            await axios.delete('/api/guide_group_info', {
+            const request = await axios.delete('/api/guide_group_info', {
               headers: { Authorization: `Bearer ${fetchToken()}` },
               data: { guide_id },
             });
+            
+            if(request.status === 200){
+              this.setState({groupPath: ''});
+              this.props.resetGuideGroup();
+            }
           }
           await axios.put('/api/arc', formData, authorizeRequest());
           this.setState({
@@ -273,34 +295,48 @@ class ARCDetailCard extends Component {
   }
 
   getPrivacyLevel(privacy_level) {
-    if (privacy_level === '1f2e980f-c997-47f8-b018-435ab980e5d8') {
+    if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) {
       return <span>PUBLIC</span>;
-    } else if (privacy_level === 'b51529fa-4f5c-4e3f-96a7-347c3bdff769') {
+    } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) {
       return <span>COMPANY</span>;
-    } else if (privacy_level === 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6') {
+    } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) {
       return <span>PRIVATE</span>;
     } else {
+      this.setState({isGroupPath: true})
       return <span>GROUP</span>;
     }
   }
 
-  renderGuideGroupList() {
-    if (this.props.guide_group.data.length > 0) {
-      return (
-        <Form.Item label='Assigned Group'>
-          {this.props.guide_group.data.map(
-            ({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
-              <Breadcrumb key={group_id} separator='>'>
-                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-              </Breadcrumb>
-            )
-          )}
-        </Form.Item>
+  async handleGroupPath(){
+    let path = ''
+    for(let i=0; i < this.props.guide_group.data.length; i++ ){
+      const request = await axios.get(
+        `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
+        authorizeRequest()
       );
+      path= request.data + '\n' + path
+      this.setState({groupPath: path})
     }
+  }
+
+  renderGuideGroupList() {
+    if(this.state.groupPath === '')
+      this.handleGroupPath();
+    return (
+      this.state.isGroupPath && this.state.groupPath != '' &&
+      <Form.Item label='Assigned Group'>
+        <Typography>
+        {this.state.groupPath.split("\n").sort().map((line) => {
+            return (
+              <span>
+                {line}
+                <br />
+              </span>
+            );
+          })}
+        </Typography>
+      </Form.Item>
+    );
 
     return null;
   }
@@ -346,13 +382,13 @@ class ARCDetailCard extends Component {
               >
                 <Option
                   key='PUBLIC'
-                  value='1f2e980f-c997-47f8-b018-435ab980e5d8'
+                  value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}
                 >
                   PUBLIC
                 </Option>
                 <Option
                   key='COMPANY'
-                  value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                  value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
                   disabled={
                     this.props.current_user.data.company_id ? false : true
                   }
@@ -361,7 +397,7 @@ class ARCDetailCard extends Component {
                 </Option>
                 <Option
                   key='GROUP'
-                  value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+                  value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
                   disabled={
                     this.props.current_user.data.company_id ? false : true
                   }
@@ -370,14 +406,14 @@ class ARCDetailCard extends Component {
                 </Option>
                 <Option
                   key='PRIVATE'
-                  value='dfd897b5-2b88-4a49-8086-cf7d3a01cab6'
+                  value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}
                 >
                   PRIVATE
                 </Option>
               </Select>
             )}
             {this.state.selectedPrivacyLevel ===
-              '224f542f-5389-4417-be6d-75c5b09e0ff5' && (
+              process.env.REACT_APP_PRIVACY_LEVEL_GROUP && (
               <Button
                 className={styles.GroupBtn}
                 disabled={!this.state.isModifying}
@@ -389,11 +425,17 @@ class ARCDetailCard extends Component {
             )}
           </div>
         </Form.Item>
-        {this.renderGuideGroupList()}
-        <AssignGuideGroupModal
+        {this.props.guide_group.data.length > 0 && this.renderGuideGroupList()}
+        <AssignGroupModal
           visible={this.state.isGuideGroupModalVisible}
           onCancel={this.handleGuideGroupModalCancel}
-          onGuideGroupChange={this.handleGuideGroupChange}
+          onGroupChange={this.handleGuideGroupChange}
+          handleGroupPath={this.handleGroupPath}
+          item={this.props.guide_group.data}
+          onFetchGroup={this.props.fetchGuideGroup}
+          onResetGroup={this.props.resetGuideGroup}
+          onChangeGroup={this.props.changeGuideGroup}
+          modalType='guide'
         />
 
         <Typography>
@@ -469,5 +511,6 @@ export default withRouter(
     resetGuideGroup,
     resetGuideData,
     setDefaultGuidePrivacyLevel,
+    changeGuideGroup
   })(Form.create({ name: 'modify-arc' })(ARCDetailCard))
 );

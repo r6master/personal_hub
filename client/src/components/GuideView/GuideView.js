@@ -15,6 +15,7 @@ import {
   selectToolbar,
   setGuideMode,
   sortSteps,
+  saveModifyGuide
 } from '../../actions';
 import arrayMove from 'array-move';
 import Loader from '../Loader';
@@ -258,7 +259,7 @@ class GuideView extends Component {
     };
 
     try {
-      if (privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
+      if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
         if (this.props.guide_group.data.length > 0) {
           await axios.post(
             '/api/guide_group_info',
@@ -279,6 +280,7 @@ class GuideView extends Component {
       }
       await axios.put('/api/guide', formData, authorizeRequest());
       this.setState({ isSubmitting: false });
+      this.props.saveModifyGuide();
       return notification.success({ message: 'Guide successfully modified' });
     } catch (err) {
       this.setState({ isSubmitting: false });
@@ -450,6 +452,7 @@ export default compose(
     selectToolbar,
     setGuideMode,
     sortSteps,
+    saveModifyGuide
   }),
   Form.create({ name: 'guide-modify' })
 )(GuideView);

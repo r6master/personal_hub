@@ -53,10 +53,10 @@ module.exports = app => {
 
     if (!privacy_level) {
       logger.info(
-        `Privacy level must be one of the following: "NULL", "b51529fa-4f5c-4e3f-96a7-347c3bdff769", "1f2e980f-c997-47f8-b018-435ab980e5d8", "224f542f-5389-4417-be6d-75c5b09e0ff5", "dfd897b5-2b88-4a49-8086-cf7d3a01cab6"`
+        `Privacy level must be one of the following: "NULL",` +  process.env.privacy_level_company + `, ` + process.env.privacy_level_public + `, ` + process.env.privacy_level_private+ `, ` + process.env.privacy_level_group
       );
       return res.status(200).send({
-        message: `Privacy level must be one of the following: "NULL", "b51529fa-4f5c-4e3f-96a7-347c3bdff769", "1f2e980f-c997-47f8-b018-435ab980e5d8", "224f542f-5389-4417-be6d-75c5b09e0ff5", "dfd897b5-2b88-4a49-8086-cf7d3a01cab6"`,
+        message: `Privacy level must be one of the following: "NULL", "` + process.env.privacy_level_company + `", "` + process.env.privacy_level_public + `", "` + process.env.privacy_level_private + `", ` + process.env.privacy_level_group,
       });
     }
 

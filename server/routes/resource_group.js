@@ -16,7 +16,7 @@ module.exports = app => {
     const { resource_id, groups } = req.body;
     try {
       await query.delete_resource_group(resource_id);
-      groups.forEach(async ({ group_id }) => await query.create_resource_group(resource_id, group_id));
+      groups.forEach(async (element) => await query.create_resource_group(resource_id, element));
       return res.status(201).send({ message: 'Resource group has changed succesfully' });
     } catch (err) {
       return res.status(400).send(err);

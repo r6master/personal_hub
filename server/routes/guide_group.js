@@ -20,8 +20,8 @@ module.exports = app => {
     try {
       await query.delete_guide_group(guide_id);
       groups.forEach(
-        async ({ group_id }) =>
-          await query.create_guide_group(guide_id, group_id)
+        async (element) =>
+          await query.create_guide_group(guide_id, element)
       );
       return res
         .status(201)

@@ -12,8 +12,8 @@ import {
 } from 'antd';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from './AttachModal';
-import { resetResourceGroup } from '../../actions';
-import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
+import { resetResourceGroup, fetchResourceGroup,changeResourceGroup } from '../../actions';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 import styles from './Modals.module.css';
 
 const { TextArea } = Input;
@@ -44,6 +44,9 @@ class AddResourceModal extends Component {
     this.handleThumbnailPreviewClick = this.handleThumbnailPreviewClick.bind(
       this
     );
+  }
+  componentDidMount() {
+    this.props.resetResourceGroup();
   }
 
   componentWillUnmount() {
@@ -180,23 +183,23 @@ class AddResourceModal extends Component {
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
               initialValue: this.props.current_user.data.company_id
-                ? 'b51529fa-4f5c-4e3f-96a7-347c3bdff769'
-                : '1f2e980f-c997-47f8-b018-435ab980e5d8',
+                ? process.env.REACT_APP_PRIVACY_LEVEL_COMPANY
+                : process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC,
             })(
               <Select
                 className={styles.AddCompanyInput}
                 onChange={value =>
-                  this.setState({ selectedPrivacyLevel: value })
+                  this.setState({ selectedPrivacyLevel: value, isResourceGroupModalVisible: true })
                 }
               >
-                <Option value='1f2e980f-c997-47f8-b018-435ab980e5d8'>
+                <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}>
                   PUBLIC
                 </Option>
                 <Option
                   disabled={
                     this.props.current_user.data.company_id ? false : true
                   }
-                  value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                  value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
                 >
                   COMPANY
                 </Option>
@@ -204,17 +207,17 @@ class AddResourceModal extends Component {
                   disabled={
                     this.props.current_user.data.company_id ? false : true
                   }
-                  value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+                  value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
                 >
                   GROUP
                 </Option>
-                <Option value='dfd897b5-2b88-4a49-8086-cf7d3a01cab6'>
+                <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}>
                   PRIVATE
                 </Option>
               </Select>
             )}
             {this.state.selectedPrivacyLevel ===
-              '224f542f-5389-4417-be6d-75c5b09e0ff5' && (
+              process.env.REACT_APP_PRIVACY_LEVEL_GROUP && (
               <Button
                 className={styles.GroupBtn}
                 icon='more'
@@ -251,22 +254,29 @@ class AddResourceModal extends Component {
           type={this.state.previewType}
           url={this.state.previewUrl}
         />
-        <AssignResourceGroupModal
-          isAddingResource={true}
+        <AssignGroupModal
           visible={this.state.isResourceGroupModalVisible}
           onCancel={this.handleResourceGroupModalCancel}
+          onGroupChange={null}
+          handleGroupPath={null}
+          item={this.props.resource_group.data}
+          onFetchGroup={this.props.fetchResourceGroup}
+          onResetGroup={this.props.resetResourceGroup}
+          onChangeGroup={this.props.changeResourceGroup}
+          modalType='asset'
         />
       </Modal>
     );
   }
 }
 
-function mapStateToProps({ current_user }) {
+function mapStateToProps({ current_user,resource_group }) {
   return {
     current_user,
+    resource_group
   };
 }
 
-export default connect(mapStateToProps, { resetResourceGroup })(
+export default connect(mapStateToProps, { resetResourceGroup,fetchResourceGroup,changeResourceGroup })(
   Form.create({ name: 'add-resource' })(AddResourceModal)
 );

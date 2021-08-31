@@ -101,6 +101,7 @@ const GroupManagementTable = () => {
           {
             title: 'NAME',
             field: 'name',
+            defaultSort: 'asc',
             cellStyle: {
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -192,7 +193,7 @@ const GroupManagementTable = () => {
     
     const getColumns = () => {
         return [
-          { title: 'TITLE', field: 'title' },
+          { title: 'TITLE', field: 'title', defaultSort: 'asc' },
           { title: 'TYPE', field: 'type', searchable: false },
           { title: 'CREATOR', field: 'creator', searchable: false },
         ];
@@ -201,10 +202,8 @@ const GroupManagementTable = () => {
     const getUserTableLocalization = () => {
         return {
           body: {
-            emptyDataSourceMessage: groups.selected_group_user_item === null ||
-            groups.selected_group_user_data.length === 0 ? (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-            ) : null,
+            emptyDataSourceMessage: (groups.selected_group_user_item === null ||
+            groups.selected_group_user_data.length === 0) && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />,
           },
           header: { actions: '' },
         };
@@ -216,7 +215,7 @@ const GroupManagementTable = () => {
           emptyDataSourceMessage: groups.selected_group_guide_item === null ||
           groups.selected_group_guide_item.length === 0 ? (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-          ) : null,
+          ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />,
         },
         header: { actions: '' },
       };
@@ -253,6 +252,7 @@ const GroupManagementTable = () => {
           search: true,
           searchFieldAlignment: 'left',
           showTitle: false,
+
         };
     }
     

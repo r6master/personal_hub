@@ -47,6 +47,7 @@ require('./server/routes/email_verification')(app);
 require('./server/routes/files')(app);
 require('./server/routes/groups')(app);
 require('./server/routes/products')(app);
+require('./server/routes/product_group')(app);
 require('./server/routes/guide')(app);
 require('./server/routes/guide_group')(app);
 require('./server/routes/job')(app);
@@ -69,6 +70,7 @@ require('./server/routes/usage')(app);
 require('./server/routes/user')(app);
 require('./server/routes/user_group')(app);
 require('./server/routes/user_role')(app);
+require('./server/routes/assign_user')(app);
 
 app.use((err, _req, res, _next) => {
   // If error code was not provided, default to status code 500

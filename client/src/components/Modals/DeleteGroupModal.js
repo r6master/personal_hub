@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Icon, Modal, Typography, notification, Form } from 'antd';
-import styles from './Modals.module.css';
+import {  Modal, Typography,  Form } from 'antd';
 
 const { Text } = Typography;
 

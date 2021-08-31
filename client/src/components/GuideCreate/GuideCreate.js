@@ -200,7 +200,7 @@ class GuideCreate extends Component {
     try {
       if (
         this.props.guide.data.privacy_level ===
-        '224f542f-5389-4417-be6d-75c5b09e0ff5'
+        process.env.REACT_APP_PRIVACY_LEVEL_GROUP
       ) {
         if (this.props.guide_group.data.length > 0) {
           const request = await axios.post(

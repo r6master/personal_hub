@@ -22,11 +22,18 @@ import {
   resetUserGroup,
   setGroupItem,
   fetchGroupHierarchyData,
-  fetchGroupDetailData
+  fetchGroupDetailData,
+  setGroupExpandedKey,
+  resetGroupExpandedKey,
+  setGroupSelectKey,
+  resetGroupSelectKey,
+  setAssignUserCompany,
+  resetAssignUserCompany,
+  resetAssignUserData
 } from '../../actions';
 import { fetchToken } from '../../utils/token';
 import styles from './UserAssign.module.css';
-import GroupTree from '../GroupManagement/GroupTree';
+import CustomTree from '../Util/CustomTree';
 
 const { Title } = Typography;
 
@@ -79,28 +86,43 @@ class UserAssign extends Component {
     this.props.resetGroupCompanyItem();
     this.props.resetGroupData();
     this.handleTableData(null);
+    this.props.resetGroupSelectKey();
+    this.props.resetAssignUserCompany();
   }
 
   async fetchGroupData(company_id) {
     const request = await this.props.fetchGroupData(company_id);
-    const data = request.payload.data;
+    const data = request.payload;
+    this.props.setAssignUserCompany(company_id);
 
-    if(data.length == 0){
+    if(data[0].children.length == 0){
       this.handleTableData(null);
     }
     else{
-      this.handleTableData(data[0].id);
+      this.handleTableData(data[0].children[0].key);
+      this.props.setGroupExpandedKey(['NULL']);
     }
   }
 
   async handleTableData (group_id) {
-    if(group_id === undefined || group_id === null){
+    if(group_id === null){
       this.props.resetSelectedGroupItem();
       this.props.resetGroupDetailData();
       this.props.resetGroupHierarchyData();
       this.props.resetUserGroup();
     }
-    else{
+    else if(group_id !== undefined){
+      let selectedkey = []
+      selectedkey.push(group_id);
+      this.props.setGroupSelectKey(selectedkey);
+
+      if(this.props.groups.selected_group_item === group_id)
+        return;
+
+      if(group_id === 'NULL'){
+        this.props.setGroupItem(group_id);
+        return;
+      }
       this.props.setGroupItem(group_id);
       this.props.fetchGroupHierarchyData(group_id);
       this.props.fetchGroupDetailData(group_id);
@@ -128,6 +150,7 @@ class UserAssign extends Component {
   }
 
   handleAddModalCancel() {
+    this.props.resetAssignUserData();
     this.setState({ isAddModalVisible: false });
   }
 
@@ -238,6 +261,7 @@ class UserAssign extends Component {
           {
             title: 'NAME',
             field: 'name',
+            defaultSort: 'asc',
             cellStyle: {
               whiteSpace: 'nowrap',
               minWidth: 450,
@@ -291,7 +315,18 @@ class UserAssign extends Component {
           onSelect={this.handleCompanyFilterDropdownSelect}
         />
         <div className={styles.contentContainer}>
-          <GroupTree onSelect = {this.handleTableData}/>
+          {
+            this.props.groups.length !== 0 &&
+            <CustomTree 
+            itemName = 'Group'
+            item = {this.props.groups.tree_data}
+            onSelect={this.handleTableData}
+            expandedKeysValue = {this.props.groups.selected_expanded_keys}
+            onExpandedKey={this.props.setGroupExpandedKey}
+            onResetExpandedKey={this.props.resetGroupExpandedKey}
+            selectedKey={this.props.groups.selected_key}
+            />
+          }
           <div className={styles.tableContainer}>
             <Form.Item label= 'Group Info'>
             {this.props.groups.selected_group_hierarchy}
@@ -396,5 +431,12 @@ export default connect(mapStateToProps, {
   resetUserGroup,
   setGroupItem,
   fetchGroupHierarchyData,
-  fetchGroupDetailData
+  fetchGroupDetailData,
+  setGroupExpandedKey,
+  resetGroupExpandedKey,
+  setGroupSelectKey,
+  resetGroupSelectKey,
+  setAssignUserCompany,
+  resetAssignUserCompany,
+  resetAssignUserData
 })(UserAssign);

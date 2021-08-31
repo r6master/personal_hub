@@ -12,7 +12,7 @@ import {
   Typography,
   notification,
 } from 'antd';
-import AssignResourceGroupModal from '../Modals/AssignResourceGroupModal';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
 import Preview from '../Preview';
@@ -24,6 +24,7 @@ import {
   resetResourceGroup,
   resetUpdateResource,
   updateResource,
+  changeResourceGroup
 } from '../../actions';
 import styles from './ResourceDetailCard.module.css';
 
@@ -46,6 +47,8 @@ class ResourceDetailCard extends Component {
       isModifying: false,
       isResourceGroupModalVisible: false,
       selectedPrivacyLevel: null,
+      groupPath:'',
+      isGroupPath:false
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
@@ -56,17 +59,23 @@ class ResourceDetailCard extends Component {
     this.onResourceGroupChange = this.onResourceGroupChange.bind(this);
     this.handleSelectChange = this.handleSelectChange.bind(this);
     this.handleModalView = this.handleModalView.bind(this);
+    this.handleGroupPath = this.handleGroupPath.bind(this);
   }
 
   componentDidUpdate(prevProps) {
     // 다른 리소스를 선택시 리소스 그룹 재요청
     if (prevProps.resource.data.id !== this.props.resource.data.id) {
+      this.props.resetResourceGroup();
       this.props.resource.data.id &&
         this.props.fetchResourceGroup(this.props.resource.data.id);
       this.setState({
         isModifying: false,
         selectedPrivacyLevel: this.props.resource.data.privacy_level,
+        groupPath:''
       });
+      if( this.props.resource.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP){
+        this.setState({isGroupPath: true})
+      }
     }
   }
 
@@ -88,7 +97,7 @@ class ResourceDetailCard extends Component {
 
       if (!err) {
         try {
-          if (value.privacy_level === '224f542f-5389-4417-be6d-75c5b09e0ff5') {
+          if (value.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
             if (this.props.resource_group.data.length > 0) {
               await axios.post(
                 '/api/resource_group_info',
@@ -102,10 +111,14 @@ class ResourceDetailCard extends Component {
               });
             }
           } else {
-            await axios.delete('/api/resource_group_info', {
+            const request = await axios.delete('/api/resource_group_info', {
               headers: { Authorization: `Bearer ${fetchToken()}` },
               data: { id },
             });
+            if(request.status === 200){
+              this.setState({groupPath: ''});
+              this.props.resetResourceGroup();
+            }
           }
           await axios.put('/api/resource', formData, authorizeRequest());
           this.props.updateResource();
@@ -129,15 +142,16 @@ class ResourceDetailCard extends Component {
   }
 
   handleSelectChange(value) {
+    this.handleModalView();
     this.setState({ selectedPrivacyLevel: value });
   }
 
   handleModalView() {
-    this.setState({ isResourceGroupModalVisible: true });
+    this.setState({ isResourceGroupModalVisible: true, isGroupPath: false });
   }
 
   onResourceGroupModalCancel() {
-    this.setState({ isResourceGroupModalVisible: false });
+    this.setState({ isResourceGroupModalVisible: false , isGroupPath: true});
   }
 
   onResourceGroupChange() {
@@ -152,29 +166,43 @@ class ResourceDetailCard extends Component {
     return <Typography>Select a row for detail</Typography>;
   }
 
-  renderResourceGroupList() {
-    if (this.props.resource_group.data.length > 0) {
-      return (
-        <Form.Item label='Assigned Group'>
-          {this.props.resource_group.data.map(
-            ({ group_id, g1_name, g2_name, g3_name, g4_name }) => (
-              <Breadcrumb key={group_id} separator='>'>
-                <Breadcrumb.Item>{g1_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g2_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g3_name}</Breadcrumb.Item>
-                <Breadcrumb.Item>{g4_name}</Breadcrumb.Item>
-              </Breadcrumb>
-            )
-          )}
-        </Form.Item>
+  async handleGroupPath(){
+    let path = ''
+    for(let i=0; i < this.props.resource_group.data.length; i++ ){
+      const request = await axios.get(
+        `/api/group_hierarchy?group_id=${this.props.resource_group.data[i]}`,
+        authorizeRequest()
       );
+      path= request.data + '\n' + path
+      this.setState({groupPath: path})
     }
+  }
+
+  renderResourceGroupList() {
+    if(this.state.groupPath === '')
+      this.handleGroupPath();
+    return (
+      this.state.isGroupPath && this.state.groupPath != '' &&
+      <Form.Item label='Assigned Group'>
+        <Typography>
+        {this.state.groupPath.split("\n").sort().map((line) => {
+            return (
+              <span>
+                {line}
+                <br />
+              </span>
+            );
+          })}
+        </Typography>
+      </Form.Item>
+    );
 
     return null;
   }
 
   renderResourceDetail(data) {
     const { getFieldDecorator } = this.props.form;
+
     const renderTimeUpdated = () => {
       const { fullDate } = getLocalTime(data.time_updated);
       return (
@@ -248,13 +276,13 @@ class ResourceDetailCard extends Component {
                 >
                   <Option
                     key='PUBLIC'
-                    value='1f2e980f-c997-47f8-b018-435ab980e5d8'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}
                   >
                     PUBLIC
                   </Option>
                   <Option
                     key='COMPANY'
-                    value='b51529fa-4f5c-4e3f-96a7-347c3bdff769'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
                     disabled={
                       this.props.current_user.data.company_id ? false : true
                     }
@@ -263,7 +291,7 @@ class ResourceDetailCard extends Component {
                   </Option>
                   <Option
                     key='GROUP'
-                    value='224f542f-5389-4417-be6d-75c5b09e0ff5'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
                     disabled={
                       this.props.current_user.data.company_id ? false : true
                     }
@@ -272,14 +300,14 @@ class ResourceDetailCard extends Component {
                   </Option>
                   <Option
                     key='PRIVATE'
-                    value='dfd897b5-2b88-4a49-8086-cf7d3a01cab6'
+                    value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}
                   >
                     PRIVATE
                   </Option>
                 </Select>
               )}
               {this.state.selectedPrivacyLevel ===
-                '224f542f-5389-4417-be6d-75c5b09e0ff5' && (
+                process.env.REACT_APP_PRIVACY_LEVEL_GROUP && (
                 <Button
                   className={styles.GroupBtn}
                   disabled={!this.state.isModifying}
@@ -431,10 +459,16 @@ class ResourceDetailCard extends Component {
           onOk={this.handleOnOk}
           onCancel={this.handleOnCancel}
         />
-        <AssignResourceGroupModal
+        <AssignGroupModal
           visible={this.state.isResourceGroupModalVisible}
           onCancel={this.onResourceGroupModalCancel}
-          onResourceGroupChange={this.onResourceGroupChange}
+          onGroupChange={this.onResourceGroupChange}
+          handleGroupPath={this.handleGroupPath}
+          item={this.props.resource_group.data}
+          onFetchGroup={this.props.fetchResourceGroup}
+          onResetGroup={this.props.resetResourceGroup}
+          onChangeGroup={this.props.changeResourceGroup}
+          modalType='asset'
         />
       </React.Fragment>
     );
@@ -457,5 +491,6 @@ export default withRouter(
     resetResourceGroup,
     resetUpdateResource,
     updateResource,
+    changeResourceGroup
   })(Form.create({ name: 'modify-resource' })(ResourceDetailCard))
 );

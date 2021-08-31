@@ -16,11 +16,6 @@ import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
   fetchGroupDetailData,
   fetchGroupData,
-  setGroupItem,
-  fetchGroupHierarchyData,
-  fetchGroupUserData,
-  fetchGroupGuideData,
-  fetchGroupAssetData
 } from '../../actions';
 import styles from './GroupManagement.module.css';
 import { useHistory } from 'react-router-dom';
@@ -101,13 +96,13 @@ const GroupManagementDetailCard = (props) => {
         data: { id },
       });
       dispatch(fetchGroupData(groups.selected_group_company_item));
-      dispatch(setGroupItem(parent_id));
-      dispatch(fetchGroupHierarchyData(parent_id));
-      dispatch(fetchGroupUserData(parent_id));
-      dispatch(fetchGroupGuideData(parent_id));
-      dispatch(fetchGroupAssetData(parent_id));
-      dispatch(fetchGroupDetailData(parent_id));
 
+      if(parent_id !== null){
+        props.handleDefaultData(parent_id);
+      }
+      else{
+        props.handleDefaultData(null);
+      }
       
       notification.success({ message: 'Group item has been deleted' });
     } catch (err) {
@@ -137,6 +132,7 @@ const GroupManagementDetailCard = (props) => {
               : [],
           })(
             <Input
+              autoFocus
               autoComplete='off'
               disabled={!isModifying}
               type='text'
