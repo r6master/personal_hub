@@ -12,7 +12,7 @@ module.exports = {
         },
         {
             name: "zinnoHUB-Client",
-            script: "./npm run build --prefix client",
+            script: "npm start --prefix client",
             watch: ["client", "config"],
             // Delay between restart
             watch_delay: 1000,
