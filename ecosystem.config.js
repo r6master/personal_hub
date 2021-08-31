@@ -4,7 +4,7 @@ module.exports = {
             script: "./app.js",
             watch: ["server", "config"],
             // Delay between restart
-            watch_delay: 1000,
+            watch_delay: 60000,
             ignore_watch: ["logs/", "node_modules"],
             watch_options: {
                 "followSymlinks": false
@@ -15,7 +15,7 @@ module.exports = {
             script: "npm start --prefix client",
             watch: ["client", "config"],
             // Delay between restart
-            watch_delay: 1000,
+            watch_delay: 60000,
             ignore_watch: ["logs/", "client/node_modules", "client/public/icon"],
             watch_options: {
                 "followSymlinks": false
