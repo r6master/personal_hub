@@ -1,13 +1,25 @@
 module.exports = {
-  apps : [{
-    name: "app",
-    script: "./app.js",
-    watch: ["server", "client", "config"],
-    // Delay between restart
-    watch_delay: 1000,
-    ignore_watch : ["logs/", "node_modules", "client/node_modules", "client/public/icon"],
-    watch_options: {
-        "followSymlinks": false
-    }
-  }]
+    apps: [{
+            name: "zinnoHUB-Server",
+            script: "./app.js",
+            watch: ["server", "config"],
+            // Delay between restart
+            watch_delay: 1000,
+            ignore_watch: ["logs/", "node_modules"],
+            watch_options: {
+                "followSymlinks": false
+            }
+        },
+        {
+            name: "zinnoHUB-Client",
+            script: "./npm run build --prefix client",
+            watch: ["client", "config"],
+            // Delay between restart
+            watch_delay: 1000,
+            ignore_watch: ["logs/", "client/node_modules", "client/public/icon"],
+            watch_options: {
+                "followSymlinks": false
+            }
+        }
+    ]
 }
