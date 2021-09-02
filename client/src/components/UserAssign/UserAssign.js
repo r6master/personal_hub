@@ -95,7 +95,7 @@ class UserAssign extends Component {
     const data = request.payload;
     this.props.setAssignUserCompany(company_id);
 
-    if(data[0].children.length == 0){
+    if(data[0].children.length === 0){
       this.handleTableData(null);
     }
     else{

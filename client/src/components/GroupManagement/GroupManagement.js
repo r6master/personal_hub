@@ -5,8 +5,7 @@ import {
   Form,
   notification,
   Row,
-  Col,
-  Typography
+  Col
 } from 'antd';
 import {
   fetchCompanyGroup,
@@ -45,8 +44,6 @@ import GroupManagementDetailCard from './GroupManagementDetailCard';
 import CustomTree from '../Util/CustomTree';
 import AddGroupModal from '../Modals/AddGroupModal';
 import axios from 'axios';
-
-const { Title } = Typography;
 
 class GroupManagement extends Component {
   constructor(props) {

@@ -4,7 +4,6 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import {
   Button,
-  Breadcrumb,
   Card,
   Form,
   Input,
@@ -182,7 +181,7 @@ class ResourceDetailCard extends Component {
     if(this.state.groupPath === '')
       this.handleGroupPath();
     return (
-      this.state.isGroupPath && this.state.groupPath != '' &&
+      this.state.isGroupPath && this.state.groupPath !== '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").sort().map((line) => {
@@ -196,8 +195,6 @@ class ResourceDetailCard extends Component {
         </Typography>
       </Form.Item>
     );
-
-    return null;
   }
 
   renderResourceDetail(data) {

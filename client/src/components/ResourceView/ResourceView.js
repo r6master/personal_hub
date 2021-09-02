@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { authorizeRequest } from '../../utils/token';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Col, Row, Typography, notification, Menu } from 'antd';
@@ -74,7 +74,7 @@ const ResourceView = () => {
     );
   };
 
-  const resourceAccessibility =  async resource_id =>{
+  const resourceAccessibility =  useCallback(async resource_id =>{
     try {
       const request = await axios.get(`/api/resource_accessiblity?id=${resource_id}`,authorizeRequest());
 
@@ -91,18 +91,21 @@ const ResourceView = () => {
         description: 'There was an error while fetching the Resource data',
       });
     }
-  }
+  },[history])
 
   useEffect(() => {
     const fetchResource = async () => await dispatch(fetchResourceData(id));
     fetchResource();
     resourceAccessibility(id);
+  }, [id, dispatch,resourceAccessibility]);
+
+  useEffect(() => {
     return () => {
       dispatch(resetResourceData());
       dispatch(resetResourceCommentsList());
       dispatch(resetRelatedArc());
     };
-  }, [id, dispatch]);
+  }, [dispatch]);
 
   if (is_fetching) {
     return (

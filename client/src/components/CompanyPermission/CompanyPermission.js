@@ -141,19 +141,19 @@ class CompanyPermission extends Component {
   }
 
   handleIndeterminate(id, permissions, childRows){
-    let dataCount = permissions.filter(permission=>permission.parent_id == id).length;
-    return childRows != null &&  dataCount< childRows.length && dataCount != 0
+    let dataCount = permissions.filter(permission=>permission.parent_id === id).length;
+    return childRows !== null &&  dataCount< childRows.length && dataCount !== 0
   }
 
   handleChecked(id, permissions, childRows){
     let isResult = false;
-    let dataCount = permissions.filter(permission=>permission.parent_id == id).length;
+    let dataCount = permissions.filter(permission=>permission.parent_id === id).length;
 
-    if(childRows == null){
+    if(childRows === null){
       isResult = permissions.find(permission => permission.id === id)
     }
     else{
-      isResult = permissions.find(permission => permission.id === id) && dataCount != 0
+      isResult = permissions.find(permission => permission.id === id) && dataCount !== 0
     }
     return isResult
   }

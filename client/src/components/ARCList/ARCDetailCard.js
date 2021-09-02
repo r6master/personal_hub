@@ -323,7 +323,7 @@ class ARCDetailCard extends Component {
     if(this.state.groupPath === '')
       this.handleGroupPath();
     return (
-      this.state.isGroupPath && this.state.groupPath != '' &&
+      this.state.isGroupPath && this.state.groupPath !== '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").sort().map((line) => {
@@ -337,8 +337,6 @@ class ARCDetailCard extends Component {
         </Typography>
       </Form.Item>
     );
-
-    return null;
   }
 
   renderGuideDetail(data) {

@@ -1,5 +1,4 @@
-import React, { Component,useEffect,useState,useCallback } from 'react';
-import { useHistory } from 'react-router-dom';
+import React, { useEffect,useState,useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from './ProductManagement.module.css';
 import {
@@ -41,7 +40,6 @@ import ProductManagementDetailCard from './ProductManagementDetailCard';
 import ProductManagementTable from './ProductManagementTable';
 
 const ProductManagement = () => {
-    const history = useHistory();
     const dispatch = useDispatch();
     const products = useSelector(state => state.products);
     const companies = useSelector(state => state.companies);
@@ -53,17 +51,20 @@ const ProductManagement = () => {
 
     useEffect(() => {
       selectDefaultCompany();
+    },[selectDefaultCompany]);
+
+    useEffect(() => {
       // returned function will be called on component unmount 
       return () => {
+        handleTableData(null);
         dispatch(resetProductData());
         dispatch(resetProductCompanyItem());
-        handleTableData(null);
         dispatch(resetProductExpandedKey());
         dispatch(resetProductSelectKey());
       }
-    },[]);
-
-    const selectDefaultCompany = async() => {
+    },[dispatch,handleTableData]);
+    
+    const selectDefaultCompany = useCallback(async() => {
       const { company_id, is_system_admin } = current_user.data;
       // 시스템 어드민일시 회사 목록 요청
       if (is_system_admin) {
@@ -76,7 +77,7 @@ const ProductManagement = () => {
       } else {
           handleSelect(company_id);
       }
-    }
+    },[dispatch,current_user.data,handleSelect])
 
     const saveFormRef = useCallback(node => {
       if (node !== null) {
@@ -111,6 +112,7 @@ const ProductManagement = () => {
         }
 
         try {
+          setIsSubmitting(true);
           const request = await axios.post(
             '/api/product',
             {
@@ -122,7 +124,7 @@ const ProductManagement = () => {
             },
             authorizeRequest()
           );
-
+          
           handleTableData(request.data.id);
           notification.success({ message: 'Product item has been added' });
           dispatch(fetchProductData(products.selected_product_company_id));
@@ -130,11 +132,12 @@ const ProductManagement = () => {
           notification.error({ message: 'Product item cannot be added' });
         }
         formRef.resetFields();
+        setIsSubmitting(false);
         setIsAddModalOpen(false);
       });
     }
 
-    const fetchProduct = async(company_id) => {
+    const fetchProduct = useCallback(async(company_id) => {
       const Data = await dispatch(fetchProductData(company_id));
   
       const data = Data.payload;
@@ -145,14 +148,14 @@ const ProductManagement = () => {
         handleTableData(data[0].children[0].key);
         dispatch(setProductExpandedKey(['NULL']));
       }
-    }
+    },[dispatch,handleTableData])
 
-    const handleSelect = (id) => {
+    const handleSelect = useCallback((id) => {
       dispatch(setProductCompanyItem(id));
       fetchProduct(id);
-    }
+    },[dispatch,fetchProduct]);
 
-    const handleTableData =  async(product_id) => {
+    const handleTableData =  useCallback(async(product_id) => {
       if(product_id === null ){
         dispatch(resetProductItem());
         dispatch(resetProductHierarchy());
@@ -180,7 +183,7 @@ const ProductManagement = () => {
         dispatch(fetchProductAssetData(product_id));
         dispatch(setProductID(product_id));
       }
-    }
+    },[dispatch,products.selected_product_item]);
     
     return(
         <Row className={styles.Row} gutter={14}>
