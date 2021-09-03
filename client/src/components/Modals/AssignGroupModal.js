@@ -7,7 +7,6 @@ import {
 } from 'antd';
 import {
   fetchGroupData,
-  resetGuideGroup,
 } from '../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -21,7 +20,7 @@ const AssignGroupModal = (props) => {
   useEffect(() => {
     const { company_id } = current_user.data;
     dispatch(fetchGroupData(company_id));
-  },[]);
+  },[current_user.data, dispatch]);
 
   const handleModalCancel = () => {
     props.onCancel();
@@ -36,7 +35,7 @@ const AssignGroupModal = (props) => {
 
   const onCheck = (checkedKeys,info) => {
     let result =[];
-    info.checkedNodes.filter(element => element.props.children.length == 0).forEach(element => {
+    info.checkedNodes.filter(element => element.props.children.length === 0).forEach(element => {
       result.push(element.key);
     });
     props.onChangeGroup(result);

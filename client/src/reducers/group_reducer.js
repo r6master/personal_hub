@@ -69,25 +69,25 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case FETCH_GROUP_DATA_REQUEST:
         return {
             ...state,
-            [`is_fetching_data`]: payload.fetching,
+            is_fetching_data: payload.fetching,
         };
         case FETCH_GROUP_DATA_SUCCESS:
         return {
             ...state,
-            [`is_fetching_data`]: false,
-            ['tree_data']: payload,
+            is_fetching_data: false,
+            tree_data: payload,
             error_msg: null,
         };
         case FETCH_GROUP_DATA_FAIL:
         return {
             ...state,
-            [`is_fetching_data`]: false,
+            is_fetching_data: false,
             error_msg: payload.err,
         };
         case SET_GROUP_ITEM:
         return {
             ...state,
-            [`selected_group_item`]: payload,
+            selected_group_item: payload,
         };
         case RESET_SELECTED_GROUP_ITEM:
         return {
@@ -97,25 +97,25 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case RESET_GROUP_DATA:
         return {
             ...state,
-            ['tree_data']: [],
+            tree_data: [],
         };
         
         case FETCH_GROUP_USER_DATA_REQUEST:
         return {
             ...state,
-            [`is_fetching_user_data`]: payload.fetching,
+            is_fetching_user_data: payload.fetching,
         };
         case FETCH_GROUP_USER_DATA_SUCCESS:
         return {
             ...state,
-            [`is_fetching_user_data`]: false,
-            ['selected_group_user_data']: payload.data,
+            is_fetching_user_data: false,
+            selected_group_user_data: payload.data,
             error_msg: null,
         };
         case FETCH_GROUP_USER_DATA_FAIL:
         return {
             ...state,
-            [`is_fetching_user_data`]: false,
+            is_fetching_user_data: false,
             error_msg: payload.err,
         };
         case SET_GROUP_USER_ITEM:
@@ -130,7 +130,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         };
         case RESET_GROUP_USER_DATA:
         const newStateUserObj = payload
-            .map(n => ({ [`selected_group_user_data`]: [] }))
+            .map(n => ({ selected_group_user_data: [] }))
             .reduce((acc, curr) => ({ ...acc, ...curr }), {});
         return {
             ...state,
@@ -140,19 +140,19 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case FETCH_GROUP_GUIDE_DATA_REQUEST:
         return {
             ...state,
-            [`is_fetching_guide_data`]: payload.fetching,
+            is_fetching_guide_data: payload.fetching,
         };
         case FETCH_GROUP_GUIDE_DATA_SUCCESS:
         return {
             ...state,
-            [`is_fetching_guide_data`]: false,
-            ['selected_group_guide_data']: payload.data,
+            is_fetching_guide_data: false,
+            selected_group_guide_data: payload.data,
             error_msg: null,
         };
         case FETCH_GROUP_GUIDE_DATA_FAIL:
         return {
             ...state,
-            [`is_fetching_guide_data`]: false,
+            is_fetching_guide_data: false,
             error_msg: payload.err,
         };
         case SET_GROUP_GUIDE_ITEM:
@@ -167,7 +167,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         };
         case RESET_GROUP_GUIDE_DATA:
         const newStateGuideObj = payload
-            .map(n => ({ [`selected_group_guide_data`]: [] }))
+            .map(n => ({ selected_group_guide_data: [] }))
             .reduce((acc, curr) => ({ ...acc, ...curr }), {});
         return {
             ...state,
@@ -177,19 +177,19 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case FETCH_GROUP_ASSET_DATA_REQUEST:
         return {
             ...state,
-            [`is_fetching_asset_data`]: payload.fetching,
+            is_fetching_asset_data: payload.fetching,
         };
         case FETCH_GROUP_ASSET_DATA_SUCCESS:
         return {
             ...state,
-            [`is_fetching_asset_data`]: false,
-            ['selected_group_asset_data']: payload.data,
+            is_fetching_asset_data: false,
+            selected_group_asset_data: payload.data,
             error_msg: null,
         };
         case FETCH_GROUP_ASSET_DATA_FAIL:
         return {
             ...state,
-            [`is_fetching_asset_data`]: false,
+            is_fetching_asset_data: false,
             error_msg: payload.err,
         };
         case SET_GROUP_ASSET_ITEM:
@@ -204,7 +204,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         };
         case RESET_GROUP_ASSET_DATA:
         const newStateAssetObj = payload
-            .map(n => ({ [`selected_group_asset_data`]: [] }))
+            .map(n => ({ selected_group_asset_data: [] }))
             .reduce((acc, curr) => ({ ...acc, ...curr }), {});
         return {
             ...state,
@@ -229,32 +229,32 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
       case FETCH_GROUP_DETAIL_REQUEST:
         return {
             ...state,
-            [`is_fetching_group_detail`]: payload.fetching,
+            is_fetching_group_detail: payload.fetching,
         };
       case FETCH_GROUP_DETAIL_SUCCESS:
         return {
             ...state,
-            [`is_fetching_group_detail`]: false,
-            ['selected_group_detail']: payload.data,
+            is_fetching_group_detail: false,
+            selected_group_detail: payload.data,
             error_msg: null,
         };
       case FETCH_GROUP_DETAIL_FAIL:
         return {
             ...state,
-            [`is_fetching_group_detail`]: false,
+            is_fetching_group_detail: false,
             error_msg: payload.err,
         };
       case RESET_GROUP_DETAIL:
         return {
             ...state,
-            ['selected_group_detail']: null,
+            selected_group_detail: null,
         };
 
         case ADD_GROUP:
         return {
             ...state,
-            [`data`]: [
-            ...state[`data`],
+            tree_data: [
+            ...state,
             payload.data,
             ],
         };
@@ -273,45 +273,45 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         case FETCH_GROUP_HIERARCHY_REQUEST:
         return {
             ...state,
-            [`is_fetching_group_hierarchy`]: payload.fetching,
+            is_fetching_group_hierarchy: payload.fetching,
         };
       case FETCH_GROUP_HIERARCHY_SUCCESS:
         return {
             ...state,
-            [`is_fetching_group_hierarchy`]: false,
-            ['selected_group_hierarchy']: payload.data,
+            is_fetching_group_hierarchy: false,
+            selected_group_hierarchy: payload.data,
             error_msg: null,
         };
       case FETCH_GROUP_HIERARCHY_FAIL:
         return {
             ...state,
-            [`is_fetching_group_hierarchy`]: false,
+            is_fetching_group_hierarchy: false,
             error_msg: payload.err,
         };
      case RESET_GROUP_HIERARCHY:
         return {
             ...state,
-            ['selected_group_hierarchy']: null,
+            selected_group_hierarchy: null,
         };
     case SET_GROUP_EXPANDED_KEY:
         return {
             ...state,
-            ['selected_expanded_keys']: payload,
+            selected_expanded_keys: payload,
         };
     case RESET_GROUP_EXPANDED_KEY:
         return {
             ...state,
-            ['selected_expanded_keys']: [],
+            selected_expanded_keys: [],
         };
     case SET_GROUP_SELECT_KEY:
         return {
             ...state,
-            ['selected_key']: payload,
+            selected_key: payload,
         };
     case RESET_GROUP_SELECT_KEY:
         return {
             ...state,
-            ['selected_key']: [],
+            selected_key: [],
         };
      default:
         return state;

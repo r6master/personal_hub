@@ -1,12 +1,11 @@
-import React, { Component } from 'react';
+import React from 'react';
 import { Input, Form, Modal, Typography } from 'antd';
 import styles from './Modals.module.css';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
 const { Text } = Typography;
 
 const AddProductModal = (props) => {
-    const dispatch = useDispatch();
     const products = useSelector(state => state.products);
     const { getFieldDecorator } = props.form;
     return(

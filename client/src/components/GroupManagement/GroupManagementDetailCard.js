@@ -5,25 +5,19 @@ import {
   Card,
   Form,
   Typography,
-  Select,
   Input,
   notification,
-  Avatar,
 } from 'antd';
 import Loader from '../Loader';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
   fetchGroupDetailData,
   fetchGroupData,
 } from '../../actions';
 import styles from './GroupManagement.module.css';
-import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import DeleteGroupModal from '../Modals/DeleteGroupModal';
 
-const { Text } = Typography;
-const { Option } = Select;
 const { TextArea } = Input;
 
 const style = {
@@ -33,7 +27,6 @@ const style = {
 };
 
 const GroupManagementDetailCard = (props) => {
-  const history = useHistory();
   const dispatch = useDispatch();
   const groups = useSelector(state => state.groups);
   const[isModifying, setIsModifying] = useState(false);
@@ -53,7 +46,7 @@ const GroupManagementDetailCard = (props) => {
         };
 
         try {
-          const request = await axios.put(
+          await axios.put(
             '/api/group',
             formData,
             authorizeRequest()

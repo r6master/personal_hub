@@ -5,25 +5,19 @@ import {
   Card,
   Form,
   Typography,
-  Select,
   Input,
   notification,
-  Avatar,
 } from 'antd';
 import Loader from '../Loader';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
   fetchProductData,
   fetchProductItemData
 } from '../../actions';
 import styles from './ProductManagement.module.css';
-import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import DeleteProductModal from '../Modals/DeleteProductModal';
 
-const { Text } = Typography;
-const { Option } = Select;
 const { TextArea } = Input;
 
 const style = {
@@ -33,7 +27,6 @@ const style = {
 };
 
 const ProductManagementDetailCard = (props) => {
-  const history = useHistory();
   const dispatch = useDispatch();
   const products = useSelector(state => state.products);
   const[isModifying, setIsModifying] = useState(false);
@@ -53,7 +46,7 @@ const ProductManagementDetailCard = (props) => {
         };
 
         try {
-          const request = await axios.put(
+           await axios.put(
             '/api/product',
             formData,
             authorizeRequest()

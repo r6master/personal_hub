@@ -1,11 +1,7 @@
 import React,{useState} from 'react';
 import {
-  notification,
     Empty,
     Form,
-    Select,
-    Modal,
-    Typography
 } from 'antd';
 import MaterialTable, { MTableBodyRow } from 'material-table';
 import { useHistory } from 'react-router-dom';
@@ -19,13 +15,9 @@ import {
   setCompanyID
 } from '../../actions';
 import axios from 'axios';
-import { authorizeRequest,fetchToken } from '../../utils/token';
-import styles from './ProductManagement.module.css';
-import { Menu, MenuItem } from '@material-ui/core';
+import { authorizeRequest } from '../../utils/token';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none'};
-const { Option } = Select;
-const { Title } = Typography;
 
 const GroupManagementTable = () => {
     const history = useHistory();

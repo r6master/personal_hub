@@ -64,7 +64,7 @@ function companyRolesReducer(state = INITIAL_STATE, { type, payload }) {
         data: state.data.filter(({ id }) => id !== payload),
       };
     case CHANGE_COMPANY_ROLE_FIELD:
-      if(payload.value == true)
+      if(payload.value === true)
       {
         return {
           ...state,
