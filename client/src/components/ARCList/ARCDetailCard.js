@@ -409,6 +409,7 @@ class ARCDetailCard extends Component {
         <div className={styles.UploadBox}>
           <Upload
             name="avatar"
+            accept='.jpg, .png, .jpeg'
             showUploadList={true}
             listType="picture-card"
             disabled={!this.state.isModifying}

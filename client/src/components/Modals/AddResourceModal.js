@@ -235,7 +235,7 @@ class AddResourceModal extends Component {
             )}
           </Form.Item>
         </Form>
-        {this.props.resourceType !== 'image' && (
+        {this.props.resourceType === 'model' && (
           <Upload
             accept='.jpg, .png, .jpeg'
             action='/api/file'
@@ -246,6 +246,9 @@ class AddResourceModal extends Component {
             previewFile={this.handleThumbnailPreview}
           >
             <Button icon='upload'>Select a thumbnail</Button>
+            <Text className={styles.AllowedFileTypes} type='secondary'>
+              (.jpg, .png, .jpeg)
+            </Text>
           </Upload>
         )}
         <AttachModal
