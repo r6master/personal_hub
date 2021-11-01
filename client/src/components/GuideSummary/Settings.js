@@ -96,7 +96,7 @@ class Settings extends Component {
     return (
       (this.state.isGroupBtnVisible ||
         this.props.privacy_level ===
-        process.env.REACT_APP_PRIVACY_LEVEL_GROUP) && this.state.groupPath != '' &&
+        process.env.REACT_APP_PRIVACY_LEVEL_GROUP) && this.state.groupPath !== '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").sort().map((line) => {
@@ -110,8 +110,6 @@ class Settings extends Component {
         </Typography>
       </Form.Item>
     );
-
-    return null;
   }
 
   render() {

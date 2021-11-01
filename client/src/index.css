@@ -50,36 +50,17 @@
   width: 100%;
 }
 
-.ant-menu-inline-collapsed > .ant-menu-item,
-.ant-menu-inline-collapsed
-  > .ant-menu-item-group
-  > .ant-menu-item-group-list
-  > .ant-menu-item,
-.ant-menu-inline-collapsed
-  > .ant-menu-item-group
-  > .ant-menu-item-group-list
-  > .ant-menu-submenu
-  > .ant-menu-submenu-title,
-.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
+.ant-menu-inline-collapsed>.ant-menu-item,
+.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-item,
+.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-submenu>.ant-menu-submenu-title,
+.ant-menu-inline-collapsed>.ant-menu-submenu>.ant-menu-submenu-title {
   padding: 0px 0px !important;
 }
 
-.ant-menu-inline-collapsed > .ant-menu-item .anticon,
-.ant-menu-inline-collapsed
-  > .ant-menu-item-group
-  > .ant-menu-item-group-list
-  > .ant-menu-item
-  .anticon,
-.ant-menu-inline-collapsed
-  > .ant-menu-item-group
-  > .ant-menu-item-group-list
-  > .ant-menu-submenu
-  > .ant-menu-submenu-title
-  .anticon,
-.ant-menu-inline-collapsed
-  > .ant-menu-submenu
-  > .ant-menu-submenu-title
-  .anticon {
+.ant-menu-inline-collapsed>.ant-menu-item .anticon,
+.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-item .anticon,
+.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-submenu>.ant-menu-submenu-title .anticon,
+.ant-menu-inline-collapsed>.ant-menu-submenu>.ant-menu-submenu-title .anticon {
   text-align: center;
   display: block;
 }
@@ -102,7 +83,7 @@
   height: 100%;
 }
 
-.ant-avatar > img {
+.ant-avatar>img {
   object-fit: contain;
 }
 
@@ -123,7 +104,7 @@
   width: 100%;
 }
 
-.ant-form-item-label > label {
+.ant-form-item-label>label {
   font-weight: 600;
   color: rgba(0, 0, 0, 0.65);
 }
@@ -143,4 +124,37 @@
   overflow: hidden;
   text-overflow: ellipsis;
   width: 12em;
+}
+
+.avatar-uploader>.ant-upload {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-uploader > .ant-upload-list-picture-card{
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-uploader > .ant-upload-list-picture-card .ant-upload-list-item{
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
 }

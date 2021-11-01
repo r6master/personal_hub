@@ -1,7 +1,7 @@
-import axios from 'axios';
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { withRouter } from 'react-router';
+import axios from "axios";
+import React, { Component } from "react";
+import { connect } from "react-redux";
+import { withRouter } from "react-router";
 import {
   Button,
   Card,
@@ -10,28 +10,33 @@ import {
   Select,
   Input,
   notification,
-} from 'antd';
-import Loader from '../Loader';
-import { authorizeRequest, fetchToken } from '../../utils/token';
-import DeleteGuideModal from '../Modals/DeleteGuideModal';
+  Upload,
+  Icon,
+} from "antd";
+import Loader from "../Loader";
+import { authorizeRequest, fetchToken } from "../../utils/token";
+import DeleteGuideModal from "../Modals/DeleteGuideModal";
 import {
   fetchGuideGroup,
   resetGuideGroup,
   resetGuideData,
   setDefaultGuidePrivacyLevel,
   changeGuideGroup,
-} from '../../actions';
-import styles from './ARCList.module.css';
-import AssignGroupModal from '../Modals/AssignGroupModal';
+  fetchGuideData
+} from "../../actions";
+import styles from "./ARCList.module.css";
+import AssignGroupModal from "../Modals/AssignGroupModal";
+import { getBase64Async } from "../../utils/getBase64Async";
+import AttachModal from "../Modals/AttachModal";
 
 const { Text } = Typography;
 const { Option } = Select;
 const { TextArea } = Input;
 
 const style = {
-  height: '90%',
-  overflowY: 'scroll',
-  overflowWrap: 'break-word',
+  height: "90%",
+  overflowY: "scroll",
+  overflowWrap: "break-word",
 };
 
 class ARCDetailCard extends Component {
@@ -45,7 +50,10 @@ class ARCDetailCard extends Component {
       isGuideGroupChanged: false,
       selectedPrivacyLevel: null,
       isGroupPath: false,
-      groupPath:''
+      groupPath: "",
+      previewModalVisible: false,
+      previewType: null,
+      previewUrl: null,
     };
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
@@ -54,11 +62,16 @@ class ARCDetailCard extends Component {
     this.handleSubmit = this.handleSubmit.bind(this);
     this.handleSelectChange = this.handleSelectChange.bind(this);
     this.handleGuideGroupModalOpen = this.handleGuideGroupModalOpen.bind(this);
-    this.handleGuideGroupModalCancel = this.handleGuideGroupModalCancel.bind(
-      this
-    );
+    this.handleGuideGroupModalCancel =
+      this.handleGuideGroupModalCancel.bind(this);
     this.handleGuideGroupChange = this.handleGuideGroupChange.bind(this);
     this.handleGroupPath = this.handleGroupPath.bind(this);
+    this.handleThumbnailPreview = this.handleThumbnailPreview.bind(this);
+    this.handleThumbnailPreviewClick =
+      this.handleThumbnailPreviewClick.bind(this);
+    this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
+    this.handlePreviewClick = this.handlePreviewClick.bind(this);
+    this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
   }
 
   componentDidUpdate(prevProps) {
@@ -70,14 +83,17 @@ class ARCDetailCard extends Component {
         isGuideGroupChanged: false,
         isModifying: false,
         selectedPrivacyLevel: this.props.guide.data.privacy_level,
-        groupPath:''
+        groupPath: "",
+        previewUrl : this.props.guide.data.thumbnail,
       });
 
-      if(this.props.guide.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP){
+      if (
+        this.props.guide.data.privacy_level ===
+        process.env.REACT_APP_PRIVACY_LEVEL_GROUP
+      ) {
         this.setState({
-          isGroupPath: true
+          isGroupPath: true,
         });
-  
       }
     }
   }
@@ -85,6 +101,42 @@ class ARCDetailCard extends Component {
   componentWillUnmount() {
     this.props.resetGuideData();
     this.props.resetGuideGroup();
+  }
+
+  handleThumbnailChange = (info) => {
+    this.setState({ isGuideGroupChanged: true });
+    
+    if (info.fileList.length === 0) {
+      this.setState({ previewUrl: null });
+      return;
+    }
+  };
+
+  async handleThumbnailPreview(file) {
+    const preview = await getBase64Async(file);
+    file.thumbUrl = preview;
+    this.setState({ previewUrl: preview });
+    return preview;
+  }
+
+  handleThumbnailPreviewClick({ originFileObj, type }) {
+    this.setState({
+      previewModalVisible: true,
+      previewType: type,
+      previewUrl: originFileObj.thumbUrl,
+    });
+  }
+
+  handlePreviewModalCancel() {
+    this.setState({ previewModalVisible: false });
+  }
+
+  handlePreviewClick({ originFileObj, type }) {
+    this.setState({
+      previewModalVisible: true,
+      previewType: type,
+      previewUrl: originFileObj.thumbUrl,
+    });
   }
 
   handleGuideGroupModalOpen() {
@@ -117,8 +169,7 @@ class ARCDetailCard extends Component {
   }
 
   handleSelectChange(value) {
-    if ( value ===process.env.REACT_APP_PRIVACY_LEVEL_GROUP)
-    {
+    if (value === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
       this.handleGuideGroupModalOpen();
     }
     this.setState({ selectedPrivacyLevel: value });
@@ -137,6 +188,7 @@ class ARCDetailCard extends Component {
         type,
         id: guide_id,
         privacy_level: this.state.selectedPrivacyLevel,
+        thumbnail:this.state.previewUrl,
         time_created: new Date().toUTCString(),
       };
       if (!err) {
@@ -147,7 +199,7 @@ class ARCDetailCard extends Component {
           ) {
             if (this.props.guide_group.data.length > 0) {
               await axios.post(
-                '/api/guide_group_info',
+                "/api/guide_group_info",
                 { guide_id, groups: this.props.guide_group.data },
                 authorizeRequest()
               );
@@ -158,29 +210,30 @@ class ARCDetailCard extends Component {
                 isGuideGroupChanged: false,
               });
               return notification.warning({
-                message: 'You must select at least one group for this ARC',
+                message: "You must select at least one group for this ARC",
               });
             }
           } else {
-            const request = await axios.delete('/api/guide_group_info', {
+            const request = await axios.delete("/api/guide_group_info", {
               headers: { Authorization: `Bearer ${fetchToken()}` },
               data: { guide_id },
             });
-            
-            if(request.status === 200){
-              this.setState({groupPath: ''});
+
+            if (request.status === 200) {
+              this.setState({ groupPath: "" });
               this.props.resetGuideGroup();
             }
           }
-          await axios.put('/api/arc', formData, authorizeRequest());
+          await axios.put("/api/arc", formData, authorizeRequest());
           this.setState({
             isModifying: false,
             isSubmitting: false,
             isGuideGroupChanged: false,
           });
           return notification.success({
-            message: 'ARC successfully modified',
+            message: "ARC successfully modified",
           });
+          this.props.fetchGuideData(guide_id);
         } catch (err) {
           this.setState({
             isModifying: false,
@@ -188,7 +241,7 @@ class ARCDetailCard extends Component {
             isGuideGroupChanged: false,
           });
           return notification.error({
-            message: 'Changes to ARC detail could not be saved',
+            message: "Changes to ARC detail could not be saved",
           });
         }
       }
@@ -204,7 +257,7 @@ class ARCDetailCard extends Component {
           {this.state.isModifying ? (
             <Button
               block
-              size='large'
+              size="large"
               className={styles.Button}
               disabled={
                 (this.props.buttons.find(
@@ -216,18 +269,18 @@ class ARCDetailCard extends Component {
                   ? false
                   : true
               }
-              htmlType='submit'
-              icon='save'
+              htmlType="submit"
+              icon="save"
               loading={this.state.isSubmitting}
-              type='primary'
-              onClick={e => this.handleSubmit(e)}
+              type="primary"
+              onClick={(e) => this.handleSubmit(e)}
             >
               Save
             </Button>
           ) : (
             <Button
               block
-              size='large'
+              size="large"
               className={styles.Button}
               disabled={
                 this.props.buttons.find(
@@ -236,8 +289,8 @@ class ARCDetailCard extends Component {
                   ? false
                   : true
               }
-              icon='edit'
-              type='primary'
+              icon="edit"
+              type="primary"
               onClick={() => this.setState({ isModifying: true })}
             >
               Edit
@@ -248,9 +301,9 @@ class ARCDetailCard extends Component {
           {this.state.isModifying ? (
             <Button
               block
-              size='large'
+              size="large"
               className={styles.Button}
-              icon='close'
+              icon="close"
               onClick={() => {
                 this.setState({
                   isModifying: false,
@@ -265,7 +318,7 @@ class ARCDetailCard extends Component {
           ) : (
             <Button
               block
-              size='large'
+              size="large"
               className={styles.Button}
               disabled={
                 this.props.buttons.find(
@@ -274,8 +327,8 @@ class ARCDetailCard extends Component {
                   ? false
                   : true
               }
-              icon='delete'
-              type='danger'
+              icon="delete"
+              type="danger"
               onClick={this.handleDeleteModalShow}
             >
               Delete
@@ -287,7 +340,7 @@ class ARCDetailCard extends Component {
   }
 
   renderLoading() {
-    return <Loader delay={1000} height='100%' tip='' />;
+    return <Loader delay={1000} height="100%" tip="" />;
   }
 
   renderDefaultMessage() {
@@ -302,76 +355,110 @@ class ARCDetailCard extends Component {
     } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) {
       return <span>PRIVATE</span>;
     } else {
-      this.setState({isGroupPath: true})
+      this.setState({ isGroupPath: true });
       return <span>GROUP</span>;
     }
   }
 
-  async handleGroupPath(){
-    let path = ''
-    for(let i=0; i < this.props.guide_group.data.length; i++ ){
+  async handleGroupPath() {
+    let path = "";
+    for (let i = 0; i < this.props.guide_group.data.length; i++) {
       const request = await axios.get(
         `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
         authorizeRequest()
       );
-      path= request.data + '\n' + path
-      this.setState({groupPath: path})
+      path = request.data + "\n" + path;
+      this.setState({ groupPath: path });
     }
   }
 
   renderGuideGroupList() {
-    if(this.state.groupPath === '')
-      this.handleGroupPath();
+    if (this.state.groupPath === "") this.handleGroupPath();
     return (
-      this.state.isGroupPath && this.state.groupPath !== '' &&
-      <Form.Item label='Assigned Group'>
-        <Typography>
-        {this.state.groupPath.split("\n").sort().map((line) => {
-            return (
-              <span>
-                {line}
-                <br />
-              </span>
-            );
-          })}
-        </Typography>
-      </Form.Item>
+      this.state.isGroupPath &&
+      this.state.groupPath !== "" && (
+        <Form.Item label="Assigned Group">
+          <Typography>
+            {this.state.groupPath
+              .split("\n")
+              .sort()
+              .map((line) => {
+                return (
+                  <span>
+                    {line}
+                    <br />
+                  </span>
+                );
+              })}
+          </Typography>
+        </Form.Item>
+      )
     );
   }
 
   renderGuideDetail(data) {
     const { getFieldDecorator } = this.props.form;
+    const uploadButton = (
+      <div>
+        <Icon type="plus" />
+        <div className="ant-upload-text">Upload</div>
+      </div>
+    );
     return (
       <Form onSubmit={this.handleSubmit}>
-        <Form.Item label='Title'>
-          {getFieldDecorator('title', {
+        <div className={styles.UploadBox}>
+          <Upload
+            name="avatar"
+            accept='.jpg, .png, .jpeg'
+            showUploadList={true}
+            listType="picture-card"
+            disabled={!this.state.isModifying}
+            className="avatar-uploader"
+            beforeUpload={() => false}
+            onChange={this.handleThumbnailChange}
+            onPreview={this.handleThumbnailPreviewClick}
+            previewFile={this.handleThumbnailPreview}
+          >
+            {this.state.previewUrl !== null ? (
+              <img
+                src={this.state.previewUrl}
+                alt="avatar"
+                style={{ width: "100%" }}
+              />
+            ) : (
+              uploadButton
+            )}
+          </Upload>
+        </div>
+        <Form.Item label="Title">
+          {getFieldDecorator("title", {
             initialValue: data.title,
             rules: this.state.isModifying
-              ? [{ required: true, message: 'Title is required' }]
+              ? [{ required: true, message: "Title is required" }]
               : [],
           })(
             <Input
-              autoComplete='off'
+              autoComplete="off"
               disabled={!this.state.isModifying}
-              type='text'
+              type="text"
             />
           )}
         </Form.Item>
-        <Form.Item label='Description'>
-          {getFieldDecorator('description', {
+        <Form.Item label="Description">
+          {getFieldDecorator("description", {
             initialValue: data.description,
           })(
             <TextArea
               autoSize
-              autoComplete='off'
+              autoComplete="off"
               disabled={!this.state.isModifying}
-              type='text'
+              type="text"
             />
           )}
         </Form.Item>
-        <Form.Item label='Privacy Level'>
+        <Form.Item label="Privacy Level">
           <div className={styles.PrivacyLevelInput}>
-            {getFieldDecorator('privacy_level', {
+            {getFieldDecorator("privacy_level", {
               initialValue: data.privacy_level,
             })(
               <Select
@@ -379,13 +466,13 @@ class ARCDetailCard extends Component {
                 onChange={this.handleSelectChange}
               >
                 <Option
-                  key='PUBLIC'
+                  key="PUBLIC"
                   value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}
                 >
                   PUBLIC
                 </Option>
                 <Option
-                  key='COMPANY'
+                  key="COMPANY"
                   value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
                   disabled={
                     this.props.current_user.data.company_id ? false : true
@@ -394,7 +481,7 @@ class ARCDetailCard extends Component {
                   COMPANY
                 </Option>
                 <Option
-                  key='GROUP'
+                  key="GROUP"
                   value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
                   disabled={
                     this.props.current_user.data.company_id ? false : true
@@ -403,7 +490,7 @@ class ARCDetailCard extends Component {
                   GROUP
                 </Option>
                 <Option
-                  key='PRIVATE'
+                  key="PRIVATE"
                   value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}
                 >
                   PRIVATE
@@ -415,9 +502,9 @@ class ARCDetailCard extends Component {
               <Button
                 className={styles.GroupBtn}
                 disabled={!this.state.isModifying}
-                icon='more'
-                shape='circle'
-                size='small'
+                icon="more"
+                shape="circle"
+                size="small"
                 onClick={this.handleGuideGroupModalOpen}
               />
             )}
@@ -433,7 +520,7 @@ class ARCDetailCard extends Component {
           onFetchGroup={this.props.fetchGuideGroup}
           onResetGroup={this.props.resetGuideGroup}
           onChangeGroup={this.props.changeGuideGroup}
-          modalType='guide'
+          modalType="guide"
         />
 
         <Typography>
@@ -476,7 +563,7 @@ class ARCDetailCard extends Component {
     const { data, is_fetching } = this.props.guide;
     return (
       <React.Fragment>
-        <Card bodyStyle={style} className={styles.DetailCard} title='Detail'>
+        <Card bodyStyle={style} className={styles.DetailCard} title="Detail">
           {is_fetching && this.renderLoading()}
           {!is_fetching && !data.id && this.renderDefaultMessage()}
           <div className={styles.DetailContainer}>
@@ -488,6 +575,12 @@ class ARCDetailCard extends Component {
           visible={this.state.deleteGuideModalVisible}
           onOk={this.handleOnOk}
           onCancel={this.handleOnCancel}
+        />
+        <AttachModal
+          handleOnCancel={this.handlePreviewModalCancel}
+          isVisible={this.state.previewModalVisible}
+          type={this.state.previewType}
+          url={this.state.previewUrl}
         />
       </React.Fragment>
     );
@@ -509,6 +602,7 @@ export default withRouter(
     resetGuideGroup,
     resetGuideData,
     setDefaultGuidePrivacyLevel,
-    changeGuideGroup
-  })(Form.create({ name: 'modify-arc' })(ARCDetailCard))
+    changeGuideGroup,
+    fetchGuideData
+  })(Form.create({ name: "modify-arc" })(ARCDetailCard))
 );

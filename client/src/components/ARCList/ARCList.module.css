@@ -310,3 +310,11 @@
 .FolderIcon {
   color: #1890ff;
 }
+
+.UploadBox{
+  max-width: 300px;
+  width: 100%;
+  position: relative;
+  padding-top: 50%; /* 1:1 비율 */
+  margin: auto;
+}

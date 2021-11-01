@@ -1,1080 +1,1209 @@
 const passport = require('passport');
+const {
+    blobToBase64
+} = require("../utils/convert_module");
+
 const unzipper = require('unzipper');
-const { zip } = require('zip-a-folder');
+const {
+    zip
+} = require('zip-a-folder');
 const fs = require('fs-extra');
 const query = require('../query');
 const mv = require('mv');
 const multer = require('multer');
 const keys = require('../../config/keys');
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, keys.path_resource);
-  },
-  filename: (_req, file, cb) => {
-    cb(null, file.originalname);
-  },
+    destination: (_req, _file, cb) => {
+        cb(null, keys.path_resource);
+    },
+    filename: (_req, file, cb) => {
+        cb(null, file.originalname);
+    },
 });
 // Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
 // 기본으로 1MB 파일 사이즈 limit
-const upload = multer({ storage }).array('files');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const upload = multer({
+    storage
+}).array('files');
+const AUTHENTICATE = passport.authenticate('jwt', {
+    session: false
+});
 const create_attach = require('../utils/create_attach');
+const create_thumbnail = require('../utils/create_thumbnail');
 const logger = require('../utils/logger')('guide.js');
 
 module.exports = app => {
-  app.get('/api/guide_accessiblity', AUTHENTICATE, async (req, res) => {
-    const user_id = req.user.id;
-    const guide_id = req.query.id;
+    app.get('/api/guide_accessiblity', AUTHENTICATE, async (req, res) => {
+        const user_id = req.user.id;
+        const guide_id = req.query.id;
 
-    try {
-      const result = await query.check_guide_accessiblity(user_id, guide_id)
-      const is_accessible = result ? result.rows[0].is_accessible : false
-      logger.info(`Guide accessiblity for user ${user_id} : ${is_accessible}`);
-      return res.status(200).send(is_accessible);
-    } catch (error) {
-      logger.error(`Error while fetching guide accessiblity: ${error}`);
-      return res.status(400).send(error);
-    }
-  });
+        try {
+            const result = await query.check_guide_accessiblity(user_id, guide_id)
+            const is_accessible = result ? result.rows[0].is_accessible : false
+            logger.info(`Guide accessiblity for user ${user_id} : ${is_accessible}`);
+            return res.status(200).send(is_accessible);
+        } catch (error) {
+            logger.error(`Error while fetching guide accessiblity: ${error}`);
+            return res.status(400).send(error);
+        }
+    });
 
-  app.get('/api/guides', AUTHENTICATE, async (req, res) => {
-    const { id } = req.user;
-    const { keyword, type, privacy_level, page, limit } = req.query;
-    const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
+    app.get('/api/guides', AUTHENTICATE, async (req, res) => {
+        const {
+            id
+        } = req.user;
+        const {
+            keyword,
+            type,
+            privacy_level,
+            page,
+            limit
+        } = req.query;
+        const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
 
-    if (!type) {
-      logger.info(
-        '`Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`'
-      );
-      return res.status(200).send({
-        message: `Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`,
-      });
-    }
+        if (!type) {
+            logger.info(
+                '`Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`'
+            );
+            return res.status(200).send({
+                message: `Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`,
+            });
+        }
 
-    if (!privacy_level) {
-      logger.info(
-        `Privacy level must be one of the following: "NULL",` +  process.env.privacy_level_company + `, ` + process.env.privacy_level_public + `, ` + process.env.privacy_level_private+ `, ` + process.env.privacy_level_group
-      );
-      return res.status(200).send({
-        message: `Privacy level must be one of the following: "NULL", "` + process.env.privacy_level_company + `", "` + process.env.privacy_level_public + `", "` + process.env.privacy_level_private + `", ` + process.env.privacy_level_group,
-      });
-    }
+        if (!privacy_level) {
+            logger.info(
+                `Privacy level must be one of the following: "NULL",` + process.env.privacy_level_company + `, ` + process.env.privacy_level_public + `, ` + process.env.privacy_level_private + `, ` + process.env.privacy_level_group
+            );
+            return res.status(200).send({
+                message: `Privacy level must be one of the following: "NULL", "` + process.env.privacy_level_company + `", "` + process.env.privacy_level_public + `", "` + process.env.privacy_level_private + `", ` + process.env.privacy_level_group,
+            });
+        }
 
-    try {
-      let total_count;
-      let guides_list;
-      if (type.toUpperCase() === 'AR') {
-        total_count = await query.get_ar_guides_count({
-          type: 'AR',
-          privacy_level,
-          user_id: id,
-          keyword: search_query,
-        });
-        guides_list = await query.get_ar_guides_list({
-          type: 'AR',
-          privacy_level,
-          page,
-          limit,
-          user_id: id,
-          keyword: search_query,
-        });
-      } else {
-        total_count = await query.get_guides_count({
-          type,
-          privacy_level,
-          user_id: id,
-          keyword: search_query,
-        });
-        guides_list = await query.get_guides_list({
-          type,
-          privacy_level,
-          page,
-          limit,
-          user_id: id,
-          keyword: search_query,
-        });
-      }
-      logger.info('Guide list requested');
-      return res.status(200).send({
-        page,
-        limit,
-        results: await Promise.all(
-          guides_list.rows.map(async guide => {
+        try {
+            let total_count;
+            let guides_list;
+            if (type.toUpperCase() === 'AR') {
+                total_count = await query.get_ar_guides_count({
+                    type: 'AR',
+                    privacy_level,
+                    user_id: id,
+                    keyword: search_query,
+                });
+                guides_list = await query.get_ar_guides_list({
+                    type: 'AR',
+                    privacy_level,
+                    page,
+                    limit,
+                    user_id: id,
+                    keyword: search_query,
+                });
+            } else {
+                total_count = await query.get_guides_count({
+                    type,
+                    privacy_level,
+                    user_id: id,
+                    keyword: search_query,
+                });
+                guides_list = await query.get_guides_list({
+                    type,
+                    privacy_level,
+                    page,
+                    limit,
+                    user_id: id,
+                    keyword: search_query,
+                });
+            }
+            logger.info('Guide list requested');
+            return res.status(200).send({
+                page,
+                limit,
+                results: await Promise.all(
+                    guides_list.rows.map(async guide => {
+                        const liked_guide = await query.check_liked_guide(
+                            guide.id,
+                            req.user.id
+                        );
+                        const is_liked = liked_guide.rowCount === 0 ? false : true;
+                        return {
+                            ...guide,
+                            is_liked,
+                            download_count: parseInt(guide.download_count),
+                            like_count: parseInt(guide.like_count),
+                            comment_count: parseInt(guide.comment_count),
+                        };
+                    })
+                ),
+                total_count: total_count.rows[0].total_count,
+            });
+        } catch (err) {
+            logger.error(`Error while fetching guides list: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/guide', AUTHENTICATE, async (req, res) => {
+        try {
+            const guide_detail = await query.get_guide_detail(req.query.id);
+            const guide_attaches = await query.get_guide_attach(req.query.id);
+            const warning = await query.get_warning(req.query.id);
+            const warning_attaches = await query.get_warning_attach(req.query.id);
+            const tools = await query.get_guide_tool(req.query.id);
+            const steps_and_tasks = await query.get_steps_and_tasks(req.query.id);
             const liked_guide = await query.check_liked_guide(
-              guide.id,
-              req.user.id
+                req.query.id,
+                req.user.id
             );
             const is_liked = liked_guide.rowCount === 0 ? false : true;
-            return {
-              ...guide,
-              is_liked,
-              download_count: parseInt(guide.download_count),
-              like_count: parseInt(guide.like_count),
-              comment_count: parseInt(guide.comment_count),
-            };
-          })
-        ),
-        total_count: total_count.rows[0].total_count,
-      });
-    } catch (err) {
-      logger.error(`Error while fetching guides list: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
 
-  app.get('/api/guide', AUTHENTICATE, async (req, res) => {
-    try {
-      const guide_detail = await query.get_guide_detail(req.query.id);
-      const guide_attaches = await query.get_guide_attach(req.query.id);
-      const warning = await query.get_warning(req.query.id);
-      const warning_attaches = await query.get_warning_attach(req.query.id);
-      const tools = await query.get_guide_tool(req.query.id);
-      const steps_and_tasks = await query.get_steps_and_tasks(req.query.id);
-      const liked_guide = await query.check_liked_guide(
-        req.query.id,
-        req.user.id
-      );
-      const is_liked = liked_guide.rowCount === 0 ? false : true;
-
-      const merged_steps = steps_and_tasks.rows.reduce((acc, curr) => {
-        const duplicate = acc.find(({ id }) => id === curr.step_id);
-        if (duplicate) {
-          duplicate.tasks.push({
-            description: curr.task_description,
-            id: curr.task_id,
-            is_mandatory: curr.is_mandatory,
-            sequence: curr.task_sequence,
-            title: curr.task_title,
-            type: curr.task_type,
-          });
-          return acc;
-        } else {
-          return acc.concat({
-            description: curr.step_description,
-            expected_time: curr.expected_time,
-            id: curr.step_id,
-            sequence: curr.step_sequence,
-            title: curr.step_title,
-            tasks: curr.task_sequence
-              ? [
-                  {
-                    description: curr.task_description,
-                    id: curr.task_id,
-                    is_mandatory: curr.is_mandatory,
-                    sequence: curr.task_sequence,
-                    title: curr.task_title,
-                    type: curr.task_type || 'NONE',
-                  },
-                ]
-              : [],
-          });
-        }
-      }, []);
-
-      const data = {
-        ...guide_detail.rows[0],
-        is_liked,
-        download_count: parseInt(guide_detail.rows[0].download_count),
-        like_count: parseInt(guide_detail.rows[0].like_count),
-        comment_count: parseInt(guide_detail.rows[0].comment_count),
-        attaches: guide_attaches.rows.map(attach => ({
-          ...attach,
-          uid: attach.resource_id,
-        })),
-        steps: await Promise.all(
-          merged_steps.map(async step => {
-            const step_attaches = await query.get_step_attach(step.id);
-            return {
-              ...step,
-              attaches: step_attaches.rows.map(attach => ({
-                ...attach,
-                type: attach.type,
-                uid: attach.resource_id || attach.guide_id,
-                url: attach.guide_id ? '/icon/model.png' : attach.url,
-              })),
-              tasks: await Promise.all(
-                step.tasks.map(async task => {
-                  const task_actions = await query.get_task_action_for_checklist(
-                    task.id
-                  );
-                  const task_attaches = await query.get_task_attach(task.id);
-                  return {
-                    ...task,
-                    actions: task_actions.rows,
-                    attaches: task_attaches.rows.map(attach => ({
-                      ...attach,
-                      type: attach.type,
-                      uid: attach.resource_id || attach.guide_id,
-                      url: attach.guide_id ? '/icon/model.png' : attach.url,
-                    })),
-                  };
-                })
-              ),
-            };
-          })
-        ),
-        tools: tools.rows.map(
-          ({ tool_id, guide_id, title, tool_type, url }) => ({
-            guide_id,
-            title,
-            id: tool_id,
-            type: tool_type ? tool_type : 'Etc',
-            url: tool_id ? url : 'image/etc/etc.png',
-          })
-        ),
-        warning: {
-          ...warning.rows[0],
-          attaches: warning_attaches.rows.map(attach => ({
-            ...attach,
-            uid: attach.resource_id,
-          })),
-        },
-      };
-
-      logger.info(`Guide detail requested: ${req.query.id}`);
-      return res.status(200).send(data);
-    } catch (err) {
-      logger.error(`Error while fetching guide detail: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.post('/api/guide', AUTHENTICATE, async (req, res) => {
-    try {
-      const new_guide = await query.create_guide(req.body);
-      const guide_history = await query.create_guide_history({
-        title: new_guide.rows[0].title,
-        guide_id: new_guide.rows[0].id,
-        action: 'add',
-        version: null,
-        comment: null,
-        updated_by: new_guide.rows[0].creator_id,
-        time_updated: new Date().toUTCString(),
-      });
-      const new_warning = await query.create_warning(
-        new_guide.rows[0].id,
-        req.body.warning_description
-      );
-
-      create_attach({
-        attaches_array: req.body.attaches,
-        attach_type: 'guide',
-        id: new_guide.rows[0].id,
-        guide_history_id: guide_history.rows[0].id,
-      });
-      create_attach({
-        attaches_array: req.body.warning_attach,
-        attach_type: 'warning',
-        id: new_warning.rows[0].id,
-      });
-
-      req.body.tools.forEach(
-        async ({ id, title }) =>
-          await query.create_guide_tool(new_guide.rows[0].id, id, title)
-      );
-      req.body.steps.forEach(
-        async ({
-          attaches,
-          description,
-          expected_time,
-          sequence,
-          step_index,
-          tasks,
-          title,
-        }) => {
-          const new_step = await query.create_step(
-            new_guide.rows[0].id,
-            title,
-            description,
-            sequence,
-            expected_time
-          );
-          create_attach({
-            attaches_array: attaches,
-            attach_type: 'step',
-            id: new_step.rows[0].id,
-          });
-          tasks.forEach(
-            async ({
-              actions,
-              attaches,
-              description,
-              is_mandatory,
-              sequence,
-              title,
-              type,
-            }) => {
-              const new_task = await query.create_task(
-                new_step.rows[0].id,
-                type,
-                title,
-                description,
-                sequence,
-                step_index,
-                is_mandatory
-              );
-              create_attach({
-                attaches_array: attaches,
-                attach_type: 'task',
-                id: new_task.rows[0].id,
-              });
-              actions.forEach(async ({ description, sequence, title }) => {
-                await query.create_task_action(
-                  new_task.rows[0].id,
-                  title,
-                  description,
-                  sequence
-                );
-              });
-            }
-          );
-        }
-      );
-
-      logger.info(`Guide created: ${JSON.stringify(new_guide.rows[0])}`);
-      return res.status(201).send(new_guide.rows[0]);
-    } catch (err) {
-      logger.error(`Error while creating a new guide: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.put('/api/guide', AUTHENTICATE, async (req, res) => {
-    try {
-      await query.modify_guide(req.body);
-      await query.modify_warning(req.body.id, req.body.warning_description);
-      await query.delete_guide_attach(req.body.id);
-      await query.delete_warning_attach(req.body.warning_id);
-      await query.delete_step(req.body.id);
-      await query.delete_guide_tool(req.body.id);
-
-      const guide_history = await query.create_guide_history({
-        guide_id: req.body.id,
-        title: req.body.title,
-        action: 'update',
-        version: null,
-        comment: null,
-        updated_by: req.body.creator_id,
-        time_updated: new Date().toUTCString(),
-      });
-
-      create_attach({
-        attaches_array: req.body.attaches,
-        attach_type: 'guide',
-        id: req.body.id,
-        guide_history_id: guide_history.rows[0].id,
-      });
-      create_attach({
-        attaches_array: req.body.warning_attach,
-        attach_type: 'warning',
-        id: req.body.warning_id,
-      });
-
-      req.body.tools.forEach(
-        async ({ id, title }) =>
-          await query.create_guide_tool(req.body.id, id, title)
-      );
-      req.body.steps.forEach(
-        async ({
-          attaches,
-          description,
-          expected_time,
-          sequence,
-          tasks,
-          title,
-        }) => {
-          const new_step = await query.create_step(
-            req.body.id,
-            title,
-            description,
-            sequence,
-            expected_time
-          );
-          create_attach({
-            attaches_array: attaches,
-            attach_type: 'step',
-            id: new_step.rows[0].id,
-          });
-          tasks.forEach(
-            async ({
-              actions,
-              attaches,
-              description,
-              is_mandatory,
-              sequence,
-              title,
-              type,
-            }) => {
-              const new_task = await query.create_task(
-                new_step.rows[0].id,
-                type,
-                title,
-                description,
-                sequence,
-                is_mandatory
-              );
-              create_attach({
-                attaches_array: attaches,
-                attach_type: 'task',
-                id: new_task.rows[0].id,
-              });
-              actions.forEach(async ({ description, sequence, title }) => {
-                await query.create_task_action(
-                  new_task.rows[0].id,
-                  title,
-                  description,
-                  sequence
-                );
-              });
-            }
-          );
-        }
-      );
-
-      logger.info(`Guide modified: ${req.body.id}`);
-      return res.status(200).send({
-        message: 'Guide successfully modified',
-      });
-    } catch (err) {
-      logger.error(`Error while modifiying guide: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.delete('/api/guide', AUTHENTICATE, async (req, res) => {
-    const { id } = req.body.data;
-
-    try {
-      await query.delete_guide(id);
-      logger.info(`Guide deleted: ${id}`);
-      return res.status(200).send({
-        message: 'Guide successfully deleted',
-      });
-    } catch (err) {
-      logger.error(`Error while deleting guide: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/ar_guide_info', AUTHENTICATE, async (req, res) => {
-    try {
-      const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
-      logger.info('AR guide list requested');
-      return res.status(200).send(ar_guide_data.rows[0]);
-    } catch (err) {
-      logger.error(`Error whiling fetching ar guides list: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/attachable_guide', AUTHENTICATE, async (req, res) => {
-    try {
-      const { privacy_level, company_id, group_id } = req.query;
-      const attachable_guide = await query.get_attachable_guide(
-        privacy_level,
-        company_id,
-        group_id
-      );
-      logger.info('Attachable guides list requested');
-      return res.status(200).send(attachable_guide.rows);
-    } catch (err) {
-      logger.error(`Error while fetching attachable guides list: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/guide_like', AUTHENTICATE, async (req, res) => {
-    const { guide_id } = req.query;
-    try {
-      const request = await query.get_arc_guide_like_count(guide_id);
-      logger.info(`ARC like count requested ${guide_id}`);
-      return res.status(200).send(request.rows[0].like_count);
-    } catch (err) {
-      logger.error(`Error while fetching ARC like count ${guide_id}: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.post('/api/guide_like', AUTHENTICATE, async (req, res) => {
-    const { guide_id, user_id } = req.body;
-    try {
-      await query.create_guide_like(guide_id, user_id);
-      logger.info(`ARC liked successfully ${guide_id}`);
-      return res
-        .status(201)
-        .send({ message: 'ARC has been liked successfully' });
-    } catch (err) {
-      logger.error(`Error while liking ARC ${guide_id}: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.delete('/api/guide_like', AUTHENTICATE, async (req, res) => {
-    const { guide_id, user_id } = req.body;
-    try {
-      await query.delete_guide_like(guide_id, user_id);
-      logger.info(`ARC unliked successfully ${guide_id}`);
-      return res
-        .status(201)
-        .send({ message: 'ARC has been unliked successfully' });
-    } catch (err) {
-      logger.error(`Error while unliking ARC ${guide_id}: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/guide_comments', AUTHENTICATE, async (req, res) => {
-    const { guide_id, limit } = req.query;
-    try {
-      const request = await query.get_comments_by_guide_id(guide_id, limit);
-      const total_count = await query.get_comments_count_by_guide_id(guide_id);
-      const merged_data = request.rows
-        .filter(({ parent_id }) => !parent_id)
-        .map(comment => ({
-          ...comment,
-          children: request.rows.filter(
-            ({ parent_id }) => parent_id === comment.id
-          ),
-        }))
-        .sort(
-          (a, b) => new Date(b.time_commented) - new Date(a.time_commented)
-        );
-      logger.info(`ARC comments requested ${guide_id}`);
-      return res.status(200).send({
-        data: merged_data,
-        total_count: total_count.rows[0].total_count,
-      });
-    } catch (err) {
-      logger.error(`Error while fetching ARC comments ${guide_id}: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.post('/api/guide_comment', AUTHENTICATE, async (req, res) => {
-    try {
-      await query.create_guide_comment({ ...req.body, user_id: req.user.id });
-      logger.info(`ARC comment created ${req.body.guide_id}`);
-      return res
-        .status(201)
-        .send({ message: 'Comment has been successfully created' });
-    } catch (err) {
-      logger.error(`Error while creating comment: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.put('/api/guide_comment', AUTHENTICATE, async (req, res) => {
-    try {
-      await query.update_guide_comment(req.body.comment, req.body.id);
-      logger.info(`ARC comment updated ${req.body.id}`);
-      return res
-        .status(201)
-        .send({ message: 'Comment has been successfully updated' });
-    } catch (err) {
-      logger.error(`Error while updating comment: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.delete('/api/guide_comment', AUTHENTICATE, async (req, res) => {
-    try {
-      await query.delete_guide_comment(req.body.id);
-      logger.info(`ARC comment deleted ${req.body.id}`);
-      return res
-        .status(201)
-        .send({ message: 'Comment has been successfully deleted' });
-    } catch (err) {
-      logger.error(`Error while deleting comment: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.put('/api/arc', AUTHENTICATE, async (req, res) => {
-    try {
-      await query.modify_guide(req.body);
-
-      await query.create_guide_history({
-        guide_id: req.body.id,
-        title: req.body.title,
-        action: 'update',
-        version: null,
-        comment: null,
-        updated_by: req.body.creator_id,
-        time_updated: new Date().toUTCString(),
-      });
-
-      logger.info(`ARC modified: ${req.body.id}`);
-      return res.status(200).send({
-        message: 'ARC successfully modified',
-      });
-    } catch (err) {
-      logger.error(`Error while modifiying ARC: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/guide_history', AUTHENTICATE, async (req, res) => {
-    try {
-      const request = await query.get_guide_history(req.query.guide_id);
-      logger.info(`ARC history requested: ${req.query.guide_id}`);
-      return res.status(200).send(request.rows);
-    } catch (err) {
-      logger.error(`Error while fetching ARC history ${guide_id}: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
-
-  app.get('/api/arc_asset_list', AUTHENTICATE, async (req, res) => {
-    try {
-      const request = await query.get_arc_asset_list(req.query.guide_id);
-      logger.info(`ARC asset list requested: ${req.query.guide_id}`);
-      return res.status(200).send(request.rows);
-    } catch (err) {
-      logger.error(
-        `Error while fetching ARC asset list ${req.query.guide_id}: ${err}`
-      );
-      return res.status(400).send(err);
-    }
-  });
-
-  // API FOR ZINNOSTUDIO & ZINNOVIEW
-  app.post('/api/publish_guide', AUTHENTICATE, async (req, res) => {
-    upload(req, res, async err => {
-      if (err instanceof multer.MulterError) {
-        logger.error('Multer error while trying to upload');
-        return res
-          .status(400)
-          .send('Multer error has occured while trying to upload');
-      } else if (err) {
-        logger.error(`Unknown error while trying to upload: ${err}`);
-        return res
-          .status(400)
-          .send('Unknown error has occurred while trying to upload');
-      }
-
-      let resource_id_array = [];
-      let thumbnail_url;
-      const post_data = JSON.parse(req.body.files);
-      const guide_id = post_data.id;
-      const {
-        type,
-        title,
-        description,
-        privacy_level,
-        creator_id,
-        company_id,
-        group_id,
-        resource,
-      } = post_data;
-
-      try {
-        // check if id exists in guide table
-        const guide = await query.get_guide_by_id(guide_id);
-
-        // create new guide
-        if (guide.rowCount === 0) {
-          await query.create_guide_from_zinnostudio({
-            guide_id,
-            type,
-            title,
-            description,
-            privacy_level,
-            creator_id,
-            company_id,
-            time_created: new Date().toUTCString(),
-            thumbnail_url: null,
-          });
-
-          // create guide_history
-          const guide_history = await query.create_guide_history({
-            guide_id,
-            title,
-            action: 'add',
-            version: null,
-            comment: null,
-            updated_by: creator_id,
-            time_updated: new Date().toUTCString(),
-          });
-
-          // create guide group if group_id array exists
-          if (group_id) {
-            for (const gr_id of group_id) {
-              await query.create_guide_group(guide_id, gr_id);
-            }
-          }
-
-          // handle resource & file create logic if resource array is not null
-          if (resource) {
-            for (const data of resource) {
-              const {
-                company_id,
-                creator_id,
-                description,
-                file_name,
-                group_id,
-                privacy_level,
-                thumbnail_name,
-                title,
-                type,
-              } = data;
-              const resource_id = data.id;
-              const resource_file = req.files.find(
-                ({ filename }) => filename.split('.zip')[0] === resource_id
-              );
-
-              if (resource_file) {
-                // create new resource
-                await query.create_resource({
-                  company_id,
-                  description,
-                  file_name,
-                  privacy_level,
-                  thumbnail_name,
-                  title,
-                  type,
-                  uuid: resource_id,
-                  folder: type,
-                  size: resource_file.size,
-                  time_updated: new Date().toUTCString(),
-                  updator_id: creator_id,
-                });
-                const new_dir = `${resource_file.destination}/${type}/${resource_id}`;
-                const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
-
-                // push resource id to resource_id_array
-                resource_id_array.push({ id: resource_id });
-
-                // add thumbnail_url to guide table if type is ar
-                if (type.toLowerCase() === 'ar' && thumbnail_name) {
-                  // update guide table thumbnail_url
-                  await query.update_guide_thumbnail_url(
-                    guide_id,
-                    `ar/${resource_id}/${thumbnail_name}`
-                  );
-                }
-
-                // create resource group if group_id array exists
-                if (group_id) {
-                  for (const gr_id of group_id) {
-                    await query.create_resource_group(resource_id, gr_id);
-                  }
-                }
-
-                // create guide_attach
-                await query.create_guide_attach(
-                  guide_id,
-                  resource_id,
-                  file_name
-                );
-
-                // create guide_attach_history
-                await query.create_guide_attach_history(
-                  guide_history.rows[0].id,
-                  resource_id
-                );
-
-                // move zip file into new_path_to_zip_file
-                mv(
-                  resource_file.path,
-                  new_path_to_zip_file,
-                  { mkdirp: true },
-                  err => {
-                    if (err) {
-                      return res.status(200).send({
-                        message: 'There was an error while moving the file',
-                        error: err,
-                      });
-                    } else {
-                      if (type.toLowerCase() !== 'model') {
-                        // unzip zip file if type is not model
-                        const stream = fs
-                          .createReadStream(new_path_to_zip_file)
-                          .pipe(unzipper.Extract({ path: new_dir }));
-                        stream.on('close', () => {
-                          // delete original zip file
-                          fs.unlinkSync(new_path_to_zip_file);
-                        });
-                      }
-                    }
-                  }
-                );
-              }
-            }
-          }
-
-          logger.info('Guide created from zinnoSTUDIO');
-          return res.status(200).send({
-            is_success: true,
-            id: guide_id,
-            resource_id: resource_id_array,
-          });
-        } else {
-          // update guide
-          await query.modify_guide({
-            id: guide_id,
-            type,
-            title,
-            description,
-            privacy_level,
-            creator_id,
-            company_id,
-            thumbnail_url,
-          });
-
-          // create guide_history
-          const guide_history = await query.create_guide_history({
-            guide_id,
-            title,
-            action: 'update',
-            version: null,
-            comment: null,
-            updated_by: creator_id,
-            time_updated: new Date().toUTCString(),
-          });
-
-          // delete old guide_group if group_id is null
-          if (!group_id) {
-            await query.delete_guide_group(guide_id);
-          } else {
-            // delete old guide_group & create new guide_group
-            await query.delete_guide_group(guide_id);
-            for (const gr_id of group_id) {
-              await query.create_guide_group(guide_id, gr_id);
-            }
-          }
-
-          if (resource) {
-            for (const data of resource) {
-              const {
-                company_id,
-                creator_id,
-                description,
-                file_name,
-                group_id,
-                privacy_level,
-                thumbnail_name,
-                title,
-                type,
-              } = data;
-              const resource_id = data.id;
-              const resource_file = req.files.find(
-                ({ filename }) => filename.split('.zip')[0] === resource_id
-              );
-              const new_dir = `${resource_file.destination}/${type}/${resource_id}`;
-              const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
-
-              // check if id exists in resource table
-              const resource_data = await query.get_resource_by_id(resource_id);
-
-              if (resource_data.rowCount === 0) {
-                // create new resource
-                await query.create_resource({
-                  company_id,
-                  description,
-                  file_name,
-                  privacy_level,
-                  thumbnail_name,
-                  title,
-                  type,
-                  uuid: resource_id,
-                  folder: type,
-                  size: resource_file.size,
-                  time_updated: new Date().toUTCString(),
-                  updator_id: creator_id,
-                });
-
-                // push resource id to resource_id_array
-                resource_id_array.push({ id: resource_id });
-
-                // add thumbnail_url to guide table if type is ar
-                if (type.toLowerCase() === 'ar' && thumbnail_name) {
-                  // update guide table thumbnail_url
-                  await query.update_guide_thumbnail_url(
-                    guide_id,
-                    `ar/${resource_id}/${thumbnail_name}`
-                  );
-                }
-
-                // create resource group if group_id array exists
-                if (group_id) {
-                  for (const gr_id of group_id) {
-                    await query.create_resource_group(resource_id, gr_id);
-                  }
-                }
-
-                // create guide_attach
-                await query.create_guide_attach(
-                  guide_id,
-                  resource_id,
-                  file_name
-                );
-
-                // create guide_attach_history
-                await query.create_guide_attach_history(
-                  guide_history.rows[0].id,
-                  resource_id
-                );
-              } else {
-                // update resource
-                await query.modify_resource({
-                  title,
-                  description,
-                  privacy_level,
-                  time_updated: new Date().toUTCString(),
-                  id: resource_id,
-                });
-
-                // delete & create new resource group
-                if (group_id) {
-                  await query.delete_resource_group(resource_id);
-                  for (const gr_id of group_id) {
-                    await query.create_resource_group(resource_id, gr_id);
-                  }
-                }
-
-                const guide_attach = await query.get_attached_resource_id(
-                  guide_id
-                );
-                const guide_attach_resource_id_array = guide_attach.rows.map(
-                  ({ attached_resource_id }) => attached_resource_id
-                );
-                const original_resource_id_array = resource.map(({ id }) => id);
-                const resource_id_array_to_delete = guide_attach_resource_id_array.filter(
-                  value => !original_resource_id_array.includes(value)
-                );
-
-                // delete old attached resource
-                for (const id of resource_id_array_to_delete) {
-                  await query.delete_attached_resource(guide_id, id);
-                }
-
-                // create guide_attach_history
-                await query.create_guide_attach_history(
-                  guide_history.rows[0].id,
-                  resource_id
-                );
-              }
-
-              // move zip file into new_path_to_zip_file
-              mv(
-                resource_file.path,
-                new_path_to_zip_file,
-                { mkdirp: true },
-                err => {
-                  if (err) {
-                    return res.status(200).send({
-                      message: 'There was an error while moving the file',
-                      error: err,
+            const merged_steps = steps_and_tasks.rows.reduce((acc, curr) => {
+                const duplicate = acc.find(({
+                    id
+                }) => id === curr.step_id);
+                if (duplicate) {
+                    duplicate.tasks.push({
+                        description: curr.task_description,
+                        id: curr.task_id,
+                        is_mandatory: curr.is_mandatory,
+                        sequence: curr.task_sequence,
+                        title: curr.task_title,
+                        type: curr.task_type,
                     });
-                  } else {
-                    if (type.toLowerCase() !== 'model') {
-                      // unzip zip file if type is not model
-                      const stream = fs
-                        .createReadStream(new_path_to_zip_file)
-                        .pipe(unzipper.Extract({ path: new_dir }));
-                      stream.on('close', () => {
-                        // delete original zip file
-                        fs.unlinkSync(new_path_to_zip_file);
-                      });
-                    }
-                  }
+                    return acc;
+                } else {
+                    return acc.concat({
+                        description: curr.step_description,
+                        expected_time: curr.expected_time,
+                        id: curr.step_id,
+                        sequence: curr.step_sequence,
+                        title: curr.step_title,
+                        tasks: curr.task_sequence ? [{
+                            description: curr.task_description,
+                            id: curr.task_id,
+                            is_mandatory: curr.is_mandatory,
+                            sequence: curr.task_sequence,
+                            title: curr.task_title,
+                            type: curr.task_type || 'NONE',
+                        }, ] : [],
+                    });
                 }
-              );
-            }
-          }
+            }, []);
 
-          logger.info('Guide updated from zinnoSTUDIO');
-          return res.status(200).send({
-            is_success: true,
-            id: guide_id,
-            resource_id: resource_id_array,
-          });
-        }
-      } catch (err) {
-        logger.error(`Error while trying to create/update guide: ${err}`);
-        return res.status(200).send({ is_success: false });
-      }
-    });
-  });
-
-  app.get('/api/download_guide', AUTHENTICATE, async (req, res) => {
-    try {
-      const request = await query.get_guide_attach(req.query.id);
-
-      if (request.rowCount > 0) {
-        const guide_folder = `${keys.path_resource}/${req.query.id}`;
-        const guide_resources = request.rows.map(
-          ({ resource_id }) => resource_id
-        );
-        const data = await Promise.all(
-          guide_resources.map(async id => {
-            const request = await query.get_resource_folder_path(id);
-            return {
-              path: `${keys.path_resource}/${request.rows[0].url}`,
-              id: request.rows[0].id,
-              type: request.rows[0].type,
+            const data = {
+                ...guide_detail.rows[0],
+                thumbnail: blobToBase64(`${keys.path_resource}/${guide_detail.rows[0].thumbnail_url}`),
+                is_liked,
+                download_count: parseInt(guide_detail.rows[0].download_count),
+                like_count: parseInt(guide_detail.rows[0].like_count),
+                comment_count: parseInt(guide_detail.rows[0].comment_count),
+                attaches: guide_attaches.rows.map(attach => ({
+                    ...attach,
+                    uid: attach.resource_id,
+                })),
+                steps: await Promise.all(
+                    merged_steps.map(async step => {
+                        const step_attaches = await query.get_step_attach(step.id);
+                        return {
+                            ...step,
+                            attaches: step_attaches.rows.map(attach => ({
+                                ...attach,
+                                type: attach.type,
+                                uid: attach.resource_id || attach.guide_id,
+                                url: attach.guide_id ? '/icon/model.png' : attach.url,
+                            })),
+                            tasks: await Promise.all(
+                                step.tasks.map(async task => {
+                                    const task_actions = await query.get_task_action_for_checklist(
+                                        task.id
+                                    );
+                                    const task_attaches = await query.get_task_attach(task.id);
+                                    return {
+                                        ...task,
+                                        actions: task_actions.rows,
+                                        attaches: task_attaches.rows.map(attach => ({
+                                            ...attach,
+                                            type: attach.type,
+                                            uid: attach.resource_id || attach.guide_id,
+                                            url: attach.guide_id ? '/icon/model.png' : attach.url,
+                                        })),
+                                    };
+                                })
+                            ),
+                        };
+                    })
+                ),
+                tools: tools.rows.map(
+                    ({
+                        tool_id,
+                        guide_id,
+                        title,
+                        tool_type,
+                        url
+                    }) => ({
+                        guide_id,
+                        title,
+                        id: tool_id,
+                        type: tool_type ? tool_type : 'Etc',
+                        url: tool_id ? url : 'image/etc/etc.png',
+                    })
+                ),
+                warning: {
+                    ...warning.rows[0],
+                    attaches: warning_attaches.rows.map(attach => ({
+                        ...attach,
+                        uid: attach.resource_id,
+                    })),
+                },
             };
-          })
-        );
 
-        // create temporary folder
-        fs.mkdirSync(guide_folder);
+            logger.info(`Guide detail requested: ${req.query.id}`);
+            return res.status(200).send(data);
+        } catch (err) {
+            logger.error(`Error while fetching guide detail: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
 
-        for (const file of data) {
-          if (file.type === 'model') {
-            // copy folder to temporary folder
-            fs.copySync(file.path, guide_folder);
-          } else {
-            // zip resource folder
-            await zip(file.path, `${guide_folder}/${file.id}.zip`);
-          }
+    app.post('/api/guide', AUTHENTICATE, async (req, res) => {
+        try {
+            const new_guide = await query.create_guide(req.body);
+            const guide_history = await query.create_guide_history({
+                title: new_guide.rows[0].title,
+                guide_id: new_guide.rows[0].id,
+                action: 'add',
+                version: null,
+                comment: null,
+                updated_by: new_guide.rows[0].creator_id,
+                time_updated: new Date().toUTCString(),
+            });
+            const new_warning = await query.create_warning(
+                new_guide.rows[0].id,
+                req.body.warning_description
+            );
+
+            create_attach({
+                attaches_array: req.body.attaches,
+                attach_type: 'guide',
+                id: new_guide.rows[0].id,
+                guide_history_id: guide_history.rows[0].id,
+            });
+            create_attach({
+                attaches_array: req.body.warning_attach,
+                attach_type: 'warning',
+                id: new_warning.rows[0].id,
+            });
+
+            req.body.tools.forEach(
+                async ({
+                        id,
+                        title
+                    }) =>
+                    await query.create_guide_tool(new_guide.rows[0].id, id, title)
+            );
+            req.body.steps.forEach(
+                async ({
+                    attaches,
+                    description,
+                    expected_time,
+                    sequence,
+                    step_index,
+                    tasks,
+                    title,
+                }) => {
+                    const new_step = await query.create_step(
+                        new_guide.rows[0].id,
+                        title,
+                        description,
+                        sequence,
+                        expected_time
+                    );
+                    create_attach({
+                        attaches_array: attaches,
+                        attach_type: 'step',
+                        id: new_step.rows[0].id,
+                    });
+                    tasks.forEach(
+                        async ({
+                            actions,
+                            attaches,
+                            description,
+                            is_mandatory,
+                            sequence,
+                            title,
+                            type,
+                        }) => {
+                            const new_task = await query.create_task(
+                                new_step.rows[0].id,
+                                type,
+                                title,
+                                description,
+                                sequence,
+                                step_index,
+                                is_mandatory
+                            );
+                            create_attach({
+                                attaches_array: attaches,
+                                attach_type: 'task',
+                                id: new_task.rows[0].id,
+                            });
+                            actions.forEach(async ({
+                                description,
+                                sequence,
+                                title
+                            }) => {
+                                await query.create_task_action(
+                                    new_task.rows[0].id,
+                                    title,
+                                    description,
+                                    sequence
+                                );
+                            });
+                        }
+                    );
+                }
+            );
+
+            logger.info(`Guide created: ${JSON.stringify(new_guide.rows[0])}`);
+            return res.status(201).send(new_guide.rows[0]);
+        } catch (err) {
+            logger.error(`Error while creating a new guide: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.put('/api/guide', AUTHENTICATE, async (req, res) => {
+        try {
+            await query.modify_guide(req.body);
+            await query.modify_warning(req.body.id, req.body.warning_description);
+            await query.delete_guide_attach(req.body.id);
+            await query.delete_warning_attach(req.body.warning_id);
+            await query.delete_step(req.body.id);
+            await query.delete_guide_tool(req.body.id);
+
+            const guide_history = await query.create_guide_history({
+                guide_id: req.body.id,
+                title: req.body.title,
+                action: 'update',
+                version: null,
+                comment: null,
+                updated_by: req.body.creator_id,
+                time_updated: new Date().toUTCString(),
+            });
+
+            create_attach({
+                attaches_array: req.body.attaches,
+                attach_type: 'guide',
+                id: req.body.id,
+                guide_history_id: guide_history.rows[0].id,
+            });
+            create_attach({
+                attaches_array: req.body.warning_attach,
+                attach_type: 'warning',
+                id: req.body.warning_id,
+            });
+
+            req.body.tools.forEach(
+                async ({
+                        id,
+                        title
+                    }) =>
+                    await query.create_guide_tool(req.body.id, id, title)
+            );
+            req.body.steps.forEach(
+                async ({
+                    attaches,
+                    description,
+                    expected_time,
+                    sequence,
+                    tasks,
+                    title,
+                }) => {
+                    const new_step = await query.create_step(
+                        req.body.id,
+                        title,
+                        description,
+                        sequence,
+                        expected_time
+                    );
+                    create_attach({
+                        attaches_array: attaches,
+                        attach_type: 'step',
+                        id: new_step.rows[0].id,
+                    });
+                    tasks.forEach(
+                        async ({
+                            actions,
+                            attaches,
+                            description,
+                            is_mandatory,
+                            sequence,
+                            title,
+                            type,
+                        }) => {
+                            const new_task = await query.create_task(
+                                new_step.rows[0].id,
+                                type,
+                                title,
+                                description,
+                                sequence,
+                                is_mandatory
+                            );
+                            create_attach({
+                                attaches_array: attaches,
+                                attach_type: 'task',
+                                id: new_task.rows[0].id,
+                            });
+                            actions.forEach(async ({
+                                description,
+                                sequence,
+                                title
+                            }) => {
+                                await query.create_task_action(
+                                    new_task.rows[0].id,
+                                    title,
+                                    description,
+                                    sequence
+                                );
+                            });
+                        }
+                    );
+                }
+            );
+
+            logger.info(`Guide modified: ${req.body.id}`);
+            return res.status(200).send({
+                message: 'Guide successfully modified',
+            });
+        } catch (err) {
+            logger.error(`Error while modifiying guide: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.delete('/api/guide', AUTHENTICATE, async (req, res) => {
+        const {
+            id,
+            thumbnail_url
+        } = req.body.data;
+
+        const type = thumbnail_url.split('/')[0];
+
+        if (type === 'ar') {
+            const file = `${keys.path_resource}/${thumbnail_url}`;
+            const folder = thumbnail_url.split('/')[1];
+            // Check if the file you are trying to delete exists
+            if (!fs.existsSync(file)) {
+                logger.info('Guide data has been removed from the database');
+                res
+            } else {
+                try {
+                    fs.unlinkSync(file);
+                    fs.rmdirSync(`${keys.path_resource}/${type}/${folder}`, {
+                        recursive: true
+                    });
+                    logger.info(`Guide file deleted: ${id}`);
+                } catch (err) {
+                    logger.error(`Error while deleting guide file: ${err}`);
+                    return res.status(400).send(err);
+                }
+            }
         }
 
-        // zip temporary folder
-        await zip(guide_folder, `${guide_folder}.zip`);
-        logger.info(`Guide download: ${req.query.id}`);
-        return res.status(200).download(`${guide_folder}.zip`, async err => {
-          if (err) {
-            logger.error(`Download error: ${err}`);
-          } else {
-            // create guide_download
-            await query.create_guide_download(req.query.id, req.user.id);
-            // remove temporary folder & zip file
-            fs.unlinkSync(`${guide_folder}.zip`);
-            fs.rmdirSync(guide_folder, { recursive: true });
-          }
+        try {
+            await query.delete_guide(id);
+            logger.info(`Guide deleted: ${id}`);
+            return res.status(200).send({
+                message: 'Guide successfully deleted',
+            });
+        } catch (err) {
+            logger.error(`Error while deleting guide: ${err}`);
+            return res.status(400).send(err);
+        }
+
+    });
+
+    app.get('/api/ar_guide_info', AUTHENTICATE, async (req, res) => {
+        try {
+            const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
+            logger.info('AR guide list requested');
+            return res.status(200).send(ar_guide_data.rows[0]);
+        } catch (err) {
+            logger.error(`Error whiling fetching ar guides list: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/attachable_guide', AUTHENTICATE, async (req, res) => {
+        try {
+            const {
+                privacy_level,
+                company_id,
+                group_id
+            } = req.query;
+            const attachable_guide = await query.get_attachable_guide(
+                privacy_level,
+                company_id,
+                group_id
+            );
+            logger.info('Attachable guides list requested');
+            return res.status(200).send(attachable_guide.rows);
+        } catch (err) {
+            logger.error(`Error while fetching attachable guides list: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/guide_like', AUTHENTICATE, async (req, res) => {
+        const {
+            guide_id
+        } = req.query;
+        try {
+            const request = await query.get_arc_guide_like_count(guide_id);
+            logger.info(`ARC like count requested ${guide_id}`);
+            return res.status(200).send(request.rows[0].like_count);
+        } catch (err) {
+            logger.error(`Error while fetching ARC like count ${guide_id}: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.post('/api/guide_like', AUTHENTICATE, async (req, res) => {
+        const {
+            guide_id,
+            user_id
+        } = req.body;
+        try {
+            await query.create_guide_like(guide_id, user_id);
+            logger.info(`ARC liked successfully ${guide_id}`);
+            return res
+                .status(201)
+                .send({
+                    message: 'ARC has been liked successfully'
+                });
+        } catch (err) {
+            logger.error(`Error while liking ARC ${guide_id}: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.delete('/api/guide_like', AUTHENTICATE, async (req, res) => {
+        const {
+            guide_id,
+            user_id
+        } = req.body;
+        try {
+            await query.delete_guide_like(guide_id, user_id);
+            logger.info(`ARC unliked successfully ${guide_id}`);
+            return res
+                .status(201)
+                .send({
+                    message: 'ARC has been unliked successfully'
+                });
+        } catch (err) {
+            logger.error(`Error while unliking ARC ${guide_id}: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/guide_comments', AUTHENTICATE, async (req, res) => {
+        const {
+            guide_id,
+            limit
+        } = req.query;
+        try {
+            const request = await query.get_comments_by_guide_id(guide_id, limit);
+            const total_count = await query.get_comments_count_by_guide_id(guide_id);
+            const merged_data = request.rows
+                .filter(({
+                    parent_id
+                }) => !parent_id)
+                .map(comment => ({
+                    ...comment,
+                    children: request.rows.filter(
+                        ({
+                            parent_id
+                        }) => parent_id === comment.id
+                    ),
+                }))
+                .sort(
+                    (a, b) => new Date(b.time_commented) - new Date(a.time_commented)
+                );
+            logger.info(`ARC comments requested ${guide_id}`);
+            return res.status(200).send({
+                data: merged_data,
+                total_count: total_count.rows[0].total_count,
+            });
+        } catch (err) {
+            logger.error(`Error while fetching ARC comments ${guide_id}: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.post('/api/guide_comment', AUTHENTICATE, async (req, res) => {
+        try {
+            await query.create_guide_comment({
+                ...req.body,
+                user_id: req.user.id
+            });
+            logger.info(`ARC comment created ${req.body.guide_id}`);
+            return res
+                .status(201)
+                .send({
+                    message: 'Comment has been successfully created'
+                });
+        } catch (err) {
+            logger.error(`Error while creating comment: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.put('/api/guide_comment', AUTHENTICATE, async (req, res) => {
+        try {
+            await query.update_guide_comment(req.body.comment, req.body.id);
+            logger.info(`ARC comment updated ${req.body.id}`);
+            return res
+                .status(201)
+                .send({
+                    message: 'Comment has been successfully updated'
+                });
+        } catch (err) {
+            logger.error(`Error while updating comment: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.delete('/api/guide_comment', AUTHENTICATE, async (req, res) => {
+        try {
+            await query.delete_guide_comment(req.body.id);
+            logger.info(`ARC comment deleted ${req.body.id}`);
+            return res
+                .status(201)
+                .send({
+                    message: 'Comment has been successfully deleted'
+                });
+        } catch (err) {
+            logger.error(`Error while deleting comment: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.put('/api/arc', AUTHENTICATE, async (req, res) => {
+        try {
+            const ar_modify = await query.modify_guide(req.body);
+            const file_name = await create_thumbnail(req.body.thumbnail, 'ar', req.body.id);
+            await query.update_guide_thumbnail_url(req.body.id, `${file_name.parent_folder}/${file_name.uuid}/${file_name.file_name}`);
+
+            await query.create_guide_history({
+                guide_id: req.body.id,
+                title: req.body.title,
+                action: 'update',
+                version: null,
+                comment: null,
+                updated_by: req.body.creator_id,
+                time_updated: new Date().toUTCString(),
+            });
+
+            logger.info(`ARC modified: ${req.body.id}`);
+            return res.status(200).send({
+                message: 'ARC successfully modified',
+            });
+        } catch (err) {
+            logger.error(`Error while modifiying ARC: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/guide_history', AUTHENTICATE, async (req, res) => {
+        try {
+            const request = await query.get_guide_history(req.query.guide_id);
+            logger.info(`ARC history requested: ${req.query.guide_id}`);
+            return res.status(200).send(request.rows);
+        } catch (err) {
+            logger.error(`Error while fetching ARC history ${guide_id}: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/arc_asset_list', AUTHENTICATE, async (req, res) => {
+        try {
+            const request = await query.get_arc_asset_list(req.query.guide_id);
+            logger.info(`ARC asset list requested: ${req.query.guide_id}`);
+            return res.status(200).send(request.rows);
+        } catch (err) {
+            logger.error(
+                `Error while fetching ARC asset list ${req.query.guide_id}: ${err}`
+            );
+            return res.status(400).send(err);
+        }
+    });
+
+    // API FOR ZINNOSTUDIO & ZINNOVIEW
+    app.post('/api/publish_guide', AUTHENTICATE, async (req, res) => {
+        upload(req, res, async err => {
+            if (err instanceof multer.MulterError) {
+                logger.error('Multer error while trying to upload');
+                return res
+                    .status(400)
+                    .send('Multer error has occured while trying to upload');
+            } else if (err) {
+                logger.error(`Unknown error while trying to upload: ${err}`);
+                return res
+                    .status(400)
+                    .send('Unknown error has occurred while trying to upload');
+            }
+
+            let resource_id_array = [];
+            let thumbnail_url;
+            const post_data = JSON.parse(req.body.files);
+            const guide_id = post_data.id;
+            const {
+                type,
+                title,
+                description,
+                privacy_level,
+                creator_id,
+                company_id,
+                group_id,
+                resource,
+            } = post_data;
+
+            try {
+                // check if id exists in guide table
+                const guide = await query.get_guide_by_id(guide_id);
+
+                // create new guide
+                if (guide.rowCount === 0) {
+                    await query.create_guide_from_zinnostudio({
+                        guide_id,
+                        type,
+                        title,
+                        description,
+                        privacy_level,
+                        creator_id,
+                        company_id,
+                        time_created: new Date().toUTCString(),
+                        thumbnail_url: null,
+                    });
+
+                    // create guide_history
+                    const guide_history = await query.create_guide_history({
+                        guide_id,
+                        title,
+                        action: 'add',
+                        version: null,
+                        comment: null,
+                        updated_by: creator_id,
+                        time_updated: new Date().toUTCString(),
+                    });
+
+                    // create guide group if group_id array exists
+                    if (group_id) {
+                        for (const gr_id of group_id) {
+                            await query.create_guide_group(guide_id, gr_id);
+                        }
+                    }
+
+                    // handle resource & file create logic if resource array is not null
+                    if (resource) {
+                        for (const data of resource) {
+                            const {
+                                company_id,
+                                creator_id,
+                                description,
+                                file_name,
+                                group_id,
+                                privacy_level,
+                                thumbnail_name,
+                                title,
+                                type,
+                            } = data;
+                            const resource_id = data.id;
+                            const resource_file = req.files.find(
+                                ({
+                                    filename
+                                }) => filename.split('.zip')[0] === resource_id
+                            );
+
+                            if (resource_file) {
+                                // create new resource
+                                await query.create_resource({
+                                    company_id,
+                                    description,
+                                    file_name,
+                                    privacy_level,
+                                    thumbnail_name,
+                                    title,
+                                    type,
+                                    uuid: resource_id,
+                                    folder: type,
+                                    size: resource_file.size,
+                                    time_updated: new Date().toUTCString(),
+                                    updator_id: creator_id,
+                                });
+                                const new_dir = `${resource_file.destination}/${type}/${resource_id}`;
+                                const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
+
+                                // push resource id to resource_id_array
+                                resource_id_array.push({
+                                    id: resource_id
+                                });
+
+                                // add thumbnail_url to guide table if type is ar
+                                if (type.toLowerCase() === 'ar' && thumbnail_name) {
+                                    // update guide table thumbnail_url
+                                    await query.update_guide_thumbnail_url(
+                                        guide_id,
+                                        `ar/${resource_id}/${thumbnail_name}`
+                                    );
+                                }
+
+                                // create resource group if group_id array exists
+                                if (group_id) {
+                                    for (const gr_id of group_id) {
+                                        await query.create_resource_group(resource_id, gr_id);
+                                    }
+                                }
+
+                                // create guide_attach
+                                await query.create_guide_attach(
+                                    guide_id,
+                                    resource_id,
+                                    file_name
+                                );
+
+                                // create guide_attach_history
+                                await query.create_guide_attach_history(
+                                    guide_history.rows[0].id,
+                                    resource_id
+                                );
+
+                                // move zip file into new_path_to_zip_file
+                                mv(
+                                    resource_file.path,
+                                    new_path_to_zip_file, {
+                                        mkdirp: true
+                                    },
+                                    err => {
+                                        if (err) {
+                                            return res.status(200).send({
+                                                message: 'There was an error while moving the file',
+                                                error: err,
+                                            });
+                                        } else {
+                                            if (type.toLowerCase() !== 'model') {
+                                                // unzip zip file if type is not model
+                                                const stream = fs
+                                                    .createReadStream(new_path_to_zip_file)
+                                                    .pipe(unzipper.Extract({
+                                                        path: new_dir
+                                                    }));
+                                                stream.on('close', () => {
+                                                    // delete original zip file
+                                                    fs.unlinkSync(new_path_to_zip_file);
+                                                });
+                                            }
+                                        }
+                                    }
+                                );
+                            }
+                        }
+                    }
+
+                    logger.info('Guide created from zinnoSTUDIO');
+                    return res.status(200).send({
+                        is_success: true,
+                        id: guide_id,
+                        resource_id: resource_id_array,
+                    });
+                } else {
+                    // update guide
+                    await query.modify_guide({
+                        id: guide_id,
+                        type,
+                        title,
+                        description,
+                        privacy_level,
+                        creator_id,
+                        company_id,
+                        thumbnail_url,
+                    });
+
+                    // create guide_history
+                    const guide_history = await query.create_guide_history({
+                        guide_id,
+                        title,
+                        action: 'update',
+                        version: null,
+                        comment: null,
+                        updated_by: creator_id,
+                        time_updated: new Date().toUTCString(),
+                    });
+
+                    // delete old guide_group if group_id is null
+                    if (!group_id) {
+                        await query.delete_guide_group(guide_id);
+                    } else {
+                        // delete old guide_group & create new guide_group
+                        await query.delete_guide_group(guide_id);
+                        for (const gr_id of group_id) {
+                            await query.create_guide_group(guide_id, gr_id);
+                        }
+                    }
+
+                    if (resource) {
+                        for (const data of resource) {
+                            const {
+                                company_id,
+                                creator_id,
+                                description,
+                                file_name,
+                                group_id,
+                                privacy_level,
+                                thumbnail_name,
+                                title,
+                                type,
+                            } = data;
+                            const resource_id = data.id;
+                            const resource_file = req.files.find(
+                                ({
+                                    filename
+                                }) => filename.split('.zip')[0] === resource_id
+                            );
+                            const new_dir = `${resource_file.destination}/${type}/${resource_id}`;
+                            const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
+
+                            // check if id exists in resource table
+                            const resource_data = await query.get_resource_by_id(resource_id);
+
+                            if (resource_data.rowCount === 0) {
+                                // create new resource
+                                await query.create_resource({
+                                    company_id,
+                                    description,
+                                    file_name,
+                                    privacy_level,
+                                    thumbnail_name,
+                                    title,
+                                    type,
+                                    uuid: resource_id,
+                                    folder: type,
+                                    size: resource_file.size,
+                                    time_updated: new Date().toUTCString(),
+                                    updator_id: creator_id,
+                                });
+
+                                // push resource id to resource_id_array
+                                resource_id_array.push({
+                                    id: resource_id
+                                });
+
+                                // add thumbnail_url to guide table if type is ar
+                                if (type.toLowerCase() === 'ar' && thumbnail_name) {
+                                    // update guide table thumbnail_url
+                                    await query.update_guide_thumbnail_url(
+                                        guide_id,
+                                        `ar/${resource_id}/${thumbnail_name}`
+                                    );
+                                }
+
+                                // create resource group if group_id array exists
+                                if (group_id) {
+                                    for (const gr_id of group_id) {
+                                        await query.create_resource_group(resource_id, gr_id);
+                                    }
+                                }
+
+                                // create guide_attach
+                                await query.create_guide_attach(
+                                    guide_id,
+                                    resource_id,
+                                    file_name
+                                );
+
+                                // create guide_attach_history
+                                await query.create_guide_attach_history(
+                                    guide_history.rows[0].id,
+                                    resource_id
+                                );
+                            } else {
+                                // update resource
+                                await query.modify_resource({
+                                    title,
+                                    description,
+                                    privacy_level,
+                                    time_updated: new Date().toUTCString(),
+                                    id: resource_id,
+                                });
+
+                                // delete & create new resource group
+                                if (group_id) {
+                                    await query.delete_resource_group(resource_id);
+                                    for (const gr_id of group_id) {
+                                        await query.create_resource_group(resource_id, gr_id);
+                                    }
+                                }
+
+                                const guide_attach = await query.get_attached_resource_id(
+                                    guide_id
+                                );
+                                const guide_attach_resource_id_array = guide_attach.rows.map(
+                                    ({
+                                        attached_resource_id
+                                    }) => attached_resource_id
+                                );
+                                const original_resource_id_array = resource.map(({
+                                    id
+                                }) => id);
+                                const resource_id_array_to_delete = guide_attach_resource_id_array.filter(
+                                    value => !original_resource_id_array.includes(value)
+                                );
+
+                                // delete old attached resource
+                                for (const id of resource_id_array_to_delete) {
+                                    await query.delete_attached_resource(guide_id, id);
+                                }
+
+                                // create guide_attach_history
+                                await query.create_guide_attach_history(
+                                    guide_history.rows[0].id,
+                                    resource_id
+                                );
+                            }
+
+                            // move zip file into new_path_to_zip_file
+                            mv(
+                                resource_file.path,
+                                new_path_to_zip_file, {
+                                    mkdirp: true
+                                },
+                                err => {
+                                    if (err) {
+                                        return res.status(200).send({
+                                            message: 'There was an error while moving the file',
+                                            error: err,
+                                        });
+                                    } else {
+                                        if (type.toLowerCase() !== 'model') {
+                                            // unzip zip file if type is not model
+                                            const stream = fs
+                                                .createReadStream(new_path_to_zip_file)
+                                                .pipe(unzipper.Extract({
+                                                    path: new_dir
+                                                }));
+                                            stream.on('close', () => {
+                                                // delete original zip file
+                                                fs.unlinkSync(new_path_to_zip_file);
+                                            });
+                                        }
+                                    }
+                                }
+                            );
+                        }
+                    }
+
+                    logger.info('Guide updated from zinnoSTUDIO');
+                    return res.status(200).send({
+                        is_success: true,
+                        id: guide_id,
+                        resource_id: resource_id_array,
+                    });
+                }
+            } catch (err) {
+                logger.error(`Error while trying to create/update guide: ${err}`);
+                return res.status(200).send({
+                    is_success: false
+                });
+            }
         });
-      } else {
-        logger.error(
-          'Requested guide does not contain any resource(s) to download'
-        );
-        return res.status(200).send({
-          message:
-            'Requested guide does not contain any resource(s) to download',
-        });
-      }
-    } catch (err) {
-      return res.status(400).send(err);
-    }
-  });
+    });
 
-  app.get('/api/guide_accessible_user', AUTHENTICATE, async (req, res) => {
-    const { guide_id, keyword } = req.query;
+    app.get('/api/download_guide', AUTHENTICATE, async (req, res) => {
+        try {
+            const request = await query.get_guide_attach(req.query.id);
 
-    if (!guide_id) {
-      return res.status(200).send({ message: 'Guide ID is required' });
-    }
+            if (request.rowCount > 0) {
+                const guide_folder = `${keys.path_resource}/${req.query.id}`;
+                const guide_resources = request.rows.map(
+                    ({
+                        resource_id
+                    }) => resource_id
+                );
+                const data = await Promise.all(
+                    guide_resources.map(async id => {
+                        const request = await query.get_resource_folder_path(id);
+                        return {
+                            path: `${keys.path_resource}/${request.rows[0].url}`,
+                            id: request.rows[0].id,
+                            type: request.rows[0].type,
+                        };
+                    })
+                );
 
-    try {
-      const users_list = await query.get_accessible_user_list(guide_id);
-      const result = users_list.rows.filter(({ first_name }) =>
-        first_name.toLowerCase().includes(keyword)
-      );
-      logger.info('Guide accessible users list requested');
-      return res.status(200).send(result);
-    } catch (err) {
-      logger.error(`Error while fetching guide accessible users list: ${err}`);
-      return res.status(400).send(err);
-    }
-  });
+                // create temporary folder
+                fs.mkdirSync(guide_folder);
+
+                for (const file of data) {
+                    if (file.type === 'model') {
+                        // copy folder to temporary folder
+                        fs.copySync(file.path, guide_folder);
+                    } else {
+                        // zip resource folder
+                        await zip(file.path, `${guide_folder}/${file.id}.zip`);
+                    }
+                }
+
+                // zip temporary folder
+                await zip(guide_folder, `${guide_folder}.zip`);
+                logger.info(`Guide download: ${req.query.id}`);
+                return res.status(200).download(`${guide_folder}.zip`, async err => {
+                    if (err) {
+                        logger.error(`Download error: ${err}`);
+                    } else {
+                        // create guide_download
+                        await query.create_guide_download(req.query.id, req.user.id);
+                        // remove temporary folder & zip file
+                        fs.unlinkSync(`${guide_folder}.zip`);
+                        fs.rmdirSync(guide_folder, {
+                            recursive: true
+                        });
+                    }
+                });
+            } else {
+                logger.error(
+                    'Requested guide does not contain any resource(s) to download'
+                );
+                return res.status(200).send({
+                    message: 'Requested guide does not contain any resource(s) to download',
+                });
+            }
+        } catch (err) {
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/guide_accessible_user', AUTHENTICATE, async (req, res) => {
+        const {
+            guide_id,
+            keyword
+        } = req.query;
+
+        if (!guide_id) {
+            return res.status(200).send({
+                message: 'Guide ID is required'
+            });
+        }
+
+        try {
+            const users_list = await query.get_accessible_user_list(guide_id);
+            const result = users_list.rows.filter(({
+                    first_name
+                }) =>
+                first_name.toLowerCase().includes(keyword)
+            );
+            logger.info('Guide accessible users list requested');
+            return res.status(200).send(result);
+        } catch (err) {
+            logger.error(`Error while fetching guide accessible users list: ${err}`);
+            return res.status(400).send(err);
+        }
+    });
 };
