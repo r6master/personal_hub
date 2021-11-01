@@ -26,6 +26,7 @@ import {
   resetUpdateResource,
   updateResource,
   changeResourceGroup,
+  fetchResourceData
 } from "../../actions";
 import styles from "./ResourceDetailCard.module.css";
 import "../../index.css";
@@ -85,6 +86,7 @@ class ResourceDetailCard extends Component {
         isModifying: false,
         selectedPrivacyLevel: this.props.resource.data.privacy_level,
         groupPath: "",
+        previewUrl : this.props.resource.data.thumbnail,
       });
       if (
         this.props.resource.data.privacy_level ===
@@ -147,10 +149,11 @@ class ResourceDetailCard extends Component {
     e.preventDefault();
     this.setState({ isSubmitting: true });
     this.props.form.validateFields(async (err, value) => {
-      const { id } = this.props.resource.data;
+      const { id, thumbnail_url } = this.props.resource.data;
       const formData = {
         ...value,
         id,
+        thumbnail:this.state.previewUrl,
         time_updated: new Date().toUTCString(),
       };
 
@@ -185,6 +188,7 @@ class ResourceDetailCard extends Component {
           this.props.updateResource();
           notification.success({ message: "Resource successfully updated" });
           this.props.resetUpdateResource();
+          this.props.fetchResourceData(id);
         } catch (err) {
           notification.error({ message: "Resource could not be modified" });
         }
@@ -590,5 +594,6 @@ export default withRouter(
     resetUpdateResource,
     updateResource,
     changeResourceGroup,
+    fetchResourceData
   })(Form.create({ name: "modify-resource" })(ResourceDetailCard))
 );

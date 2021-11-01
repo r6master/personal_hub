@@ -22,6 +22,7 @@ import {
   resetGuideData,
   setDefaultGuidePrivacyLevel,
   changeGuideGroup,
+  fetchGuideData
 } from "../../actions";
 import styles from "./ARCList.module.css";
 import AssignGroupModal from "../Modals/AssignGroupModal";
@@ -83,6 +84,7 @@ class ARCDetailCard extends Component {
         isModifying: false,
         selectedPrivacyLevel: this.props.guide.data.privacy_level,
         groupPath: "",
+        previewUrl : this.props.guide.data.thumbnail,
       });
 
       if (
@@ -186,6 +188,7 @@ class ARCDetailCard extends Component {
         type,
         id: guide_id,
         privacy_level: this.state.selectedPrivacyLevel,
+        thumbnail:this.state.previewUrl,
         time_created: new Date().toUTCString(),
       };
       if (!err) {
@@ -230,6 +233,7 @@ class ARCDetailCard extends Component {
           return notification.success({
             message: "ARC successfully modified",
           });
+          this.props.fetchGuideData(guide_id);
         } catch (err) {
           this.setState({
             isModifying: false,
@@ -409,8 +413,6 @@ class ARCDetailCard extends Component {
             listType="picture-card"
             disabled={!this.state.isModifying}
             className="avatar-uploader"
-            accept=".jpg, .png, .jpeg"
-            action="/api/file"
             beforeUpload={() => false}
             onChange={this.handleThumbnailChange}
             onPreview={this.handleThumbnailPreviewClick}
@@ -600,5 +602,6 @@ export default withRouter(
     resetGuideData,
     setDefaultGuidePrivacyLevel,
     changeGuideGroup,
+    fetchGuideData
   })(Form.create({ name: "modify-arc" })(ARCDetailCard))
 );

@@ -206,7 +206,7 @@ const query = {
   delete_resource: id => pool.query('DELETE FROM resource WHERE id = $1', [id]),
   modify_resource: ({ title, description, time_updated, privacy_level, id }) =>
     pool.query(
-      'UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5',
+      'UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5 RETURNING id, folder, thumbnail_name',
       [title, description, time_updated, privacy_level, id]
     ),
   get_group_list: company_id =>
@@ -406,7 +406,6 @@ const query = {
       [task_id, title, description, sequence]
     ),
   create_resource: ({
-    uuid,
     updator_id,
     time_updated,
     type,
@@ -414,15 +413,13 @@ const query = {
     description,
     company_id,
     privacy_level,
-    folder,
     file_name,
-    thumbnail_name,
     size,
+    folder
   }) =>
     pool.query(
-      'INSERT INTO resource (id, updator_id, time_updated, type, title, description, company_id, privacy_level, folder, file_name, thumbnail_name, size) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT (id) DO UPDATE SET updator_id = $2, time_updated = $3, type = $4, title = $5, description = $6, company_id = $7, privacy_level = $8, folder = $9, file_name = $10, thumbnail_name = $11, size = $12 RETURNING *',
+      'INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, file_name, size, folder) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO UPDATE SET updator_id = $1, time_updated = $2, type = $3, title = $4, description = $5, company_id = $6, privacy_level = $7, file_name = $8, size = $9, folder = $10 RETURNING *',
       [
-        uuid,
         updator_id,
         time_updated,
         type,
@@ -430,10 +427,9 @@ const query = {
         description,
         company_id,
         privacy_level,
-        folder,
         file_name,
-        thumbnail_name,
         size,
+        folder
       ]
     ),
   create_guide_attach: (guide_id, attached_resource_id, title) =>
@@ -490,7 +486,7 @@ const query = {
     id,
   }) =>
     pool.query(
-      'UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, company_id = $5, privacy_level = $6, thumbnail_url = $7 WHERE id = $8',
+      'UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, company_id = $5, privacy_level = $6, thumbnail_url = $7 WHERE id = $8 returning id',
       [
         type,
         title,
@@ -751,7 +747,7 @@ const query = {
     pool.query(
       `
       SELECT
-      GD.id, max(GD.type) AS type, GD.title, GD.description, GD.time_created, GD.privacy_level, GD.company_id,
+      GD.id, max(GD.type) AS type, GD.title, GD.description, GD.time_created, GD.privacy_level, GD.company_id, max(GD.thumbnail_url) AS thumbnail_url,
         max(US.first_name) AS first_name, max(US.last_name) AS last_name, US.id AS creator_id,
         max(GH.version) AS version, max(GH.time_updated) AS time_updated,
         max(ST.guide_time) guide_time, max(ST.step_count) AS step_count,
@@ -1966,6 +1962,12 @@ const query = {
     `,
       [email]
     ),
+    update_resource_thumbnail_name: (resource_id, folder, thumbnail_name) =>
+    pool.query('UPDATE resource SET folder=$2, thumbnail_name = $3 WHERE id = $1', [
+      resource_id,
+      folder,
+      thumbnail_name,
+    ]),
 };
 
 module.exports = query;
