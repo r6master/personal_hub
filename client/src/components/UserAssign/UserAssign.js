@@ -9,7 +9,6 @@ import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import AssignUserModal from '../Modals/AssignUserModal';
 import {
   fetchCompanyList,
-  fetchCompanyGroup,
   fetchUserGroup,
   removeUserFromGroup,
   setGroupCompanyItem,
@@ -131,7 +130,6 @@ class UserAssign extends Component {
   }
 
   handleCompanyFilterDropdownSelect(id) {
-    this.props.fetchCompanyGroup(id);
     this.props.setGroupCompanyItem(id);
     this.fetchGroupData(id);
     this.setState({
@@ -418,7 +416,6 @@ function mapStateToProps({
 
 export default connect(mapStateToProps, {
   fetchCompanyList,
-  fetchCompanyGroup,
   fetchUserGroup,
   removeUserFromGroup,
   setGroupCompanyItem,
