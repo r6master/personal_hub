@@ -132,3 +132,36 @@
   margin-bottom: 0.5em;
   border-radius: 0.5em;
 }
+
+.pdfFrame {
+  border: solid 3px;
+  border-color: #f0f4fb;
+  margin-top: 30px;
+  margin-bottom: 10px;
+  max-height: 900px;
+  overflow: auto;
+}
+
+.pdfContentsFrame{
+  display: flex;
+  flex-direction: row;
+}
+
+.pdfNextButton{
+  margin-left: 5px;
+}
+
+.pdfPrevButton{
+  margin-left: auto;
+}
+
+
+.all-page-container {
+  height: 100%;
+  max-height: 900px;
+  overflow: auto;
+}
+
+.all-page-container::-webkit-scrollbar {
+  display: none; /* for Chrome, Safari, and Opera */
+}

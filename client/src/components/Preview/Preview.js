@@ -1,7 +1,6 @@
 import React from 'react';
 import { Icon, Typography } from 'antd';
 import ReactAudioPlayer from 'react-audio-player';
-import PDFViewer from 'pdf-viewer-reactjs';
 
 const { Text } = Typography;
 const style = { width: '100%', height: '100%', objectFit: 'contain' };
@@ -31,10 +30,6 @@ const Preview = ({ type, url, width }) => {
         <source src={src} type='video/mp4' />
       </video>
     );
-  }
-
-  if (type.includes('pdf')) {
-    return <PDFViewer document={{ url: src }} />;
   }
 
   if (type.includes('audio')) {
