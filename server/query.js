@@ -146,9 +146,9 @@ const query = {
       GROUP BY resource_id
     ) AS RC
     ON RS.id = RC.resource_id
-    WHERE (RS.privacy_level = ` + process.env.privacy_level_public +
-    `OR (RS.privacy_level = ` + process.env.privacy_level_company + `AND RS.company_id = $1)
-      OR (RS.privacy_level = ` + process.env.privacy_level_private + ` AND 
+    WHERE (RS.privacy_level = ` + keys.privacy_level_public +
+    `OR (RS.privacy_level = ` + keys.privacy_level_company + `AND RS.company_id = $1)
+      OR (RS.privacy_level = ` + keys.privacy_level_private + ` AND 
             RS.id IN (
               SELECT
                 distinct(resource_id)
@@ -406,6 +406,7 @@ const query = {
       [task_id, title, description, sequence]
     ),
   create_resource: ({
+    uuid,
     updator_id,
     time_updated,
     type,
@@ -418,8 +419,9 @@ const query = {
     folder
   }) =>
     pool.query(
-      'INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, file_name, size, folder) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO UPDATE SET updator_id = $1, time_updated = $2, type = $3, title = $4, description = $5, company_id = $6, privacy_level = $7, file_name = $8, size = $9, folder = $10 RETURNING *',
+      'INSERT INTO resource (id, updator_id, time_updated, type, title, description, company_id, privacy_level, file_name, size, folder) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO UPDATE SET updator_id = $2, time_updated = $3, type = $4, title = $5, description = $6, company_id = $7, privacy_level = $8, file_name = $9, size = $10, folder = $11 RETURNING *',
       [
+        uuid,
         updator_id,
         time_updated,
         type,

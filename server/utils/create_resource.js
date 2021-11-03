@@ -2,8 +2,10 @@
 
 const query = require('../query');
 const get_file_type = require('./get_file_type');
+const create_file = require('./create_file');
 
 module.exports = async ({
+  blob,
   updator_id,
   time_updated,
   type,
@@ -15,7 +17,9 @@ module.exports = async ({
   size
 }) => {
   const file_type = get_file_type(type);
+  const file = create_file(blob,false);
   const data = {
+    uuid: file.uuid,
     updator_id,
     time_updated,
     title,

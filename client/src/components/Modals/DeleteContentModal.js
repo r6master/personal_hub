@@ -21,7 +21,7 @@ class DeleteContentModal extends Component {
       this.setState({ isDeleting: true });
       await axios.delete('/api/resource', {
         headers: { Authorization: `Bearer ${fetchToken()}` },
-        data: { id: data.id, url: data.thumbnail_url },
+        data: { id: data.id, url:data.url },
       });
       this.setState({ isDeleting: false });
       this.props.onOk();

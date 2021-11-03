@@ -275,7 +275,7 @@ class App extends Component {
                   featureID={2100}
                 />
                 <PrivateRouteWithModule
-                  path='/resource/view/:id'
+                  path='/resource/view/id=:id&type=:type'
                   component={ResourceView}
                   featureID={2100}
                 />

@@ -53,7 +53,7 @@ module.exports = app => {
             keyword,
             page,
             type,
-            limit
+            limit,
         } = req.query;
         const {
             id
@@ -108,7 +108,7 @@ module.exports = app => {
             const {
                 company_id,
                 id,
-                is_system_admin
+                is_system_admin,
             } = req.user;
             const liked_resource = await query.check_liked_resource(req.query.id, id);
             const is_liked = liked_resource.rowCount === 0 ? false : true;
@@ -117,13 +117,41 @@ module.exports = app => {
                 await query.get_resource_data(company_id, id, req.query.id);
             const data = {
                 ...resource_data.rows[0],
-                thumbnail: blobToBase64(`${keys.path_resource}/${resource_data.rows[0].thumbnail_url}`),
                 is_liked,
                 download_count: parseInt(resource_data.rows[0].download_count),
                 like_count: parseInt(resource_data.rows[0].like_count),
                 comment_count: parseInt(resource_data.rows[0].comment_count),
             };
+
+            if(resource_data.rows[0].thumbnail_url !== null){
+                data['thumbnail'] = blobToBase64(`${keys.path_resource}/${resource_data.rows[0].thumbnail_url}`);
+            }
+
             logger.info(`Resource detail requested: ${req.query.id}`);
+            return res.status(200).send(data);
+        } catch (err) {
+            logger.error(
+                `Error while fetching resource ${req.query.id} detail: ${err}`
+            );
+            return res.status(400).send(err);
+        }
+    });
+
+    app.get('/api/resource_pdf', AUTHENTICATE, async (req, res) => {
+        try {
+            let resource_data;
+            const {
+                company_id,
+                id,
+                is_system_admin,
+            } = req.user;
+            resource_data = is_system_admin ?
+                await query.get_resource_data_for_admin(req.query.id) :
+                await query.get_resource_data(company_id, id, req.query.id);
+
+            let data = blobToBase64(`${keys.path_resource}/${resource_data.rows[0].url + resource_data.rows[0].id + '.pdf'}`)
+
+            logger.info(`Resource pdf requested: ${req.query.id}`);
             return res.status(200).send(data);
         } catch (err) {
             logger.error(
@@ -164,7 +192,7 @@ module.exports = app => {
             try {
                 const type = url.split('/')[0];
                 const folder = url.split('/')[1];
-                fs.unlinkSync(file);
+                
                 fs.rmdirSync(`${keys.path_resource}/${type}/${folder}`, {
                     recursive: true
                 });
@@ -206,6 +234,7 @@ module.exports = app => {
         try {
 
             const data = {
+                blob,
                 updator_id,
                 time_updated,
                 type,
@@ -222,7 +251,6 @@ module.exports = app => {
                 const file_name = await create_thumbnail(thumbnail_file, type, resource.rows[0].id);
                 await query.update_resource_thumbnail_name(resource.rows[0].id, file_name.parent_folder, file_name.file_name);
             }
-
 
             logger.info(`Resource created: ${resource.rows[0].id}`);
             return res.status(201).send({

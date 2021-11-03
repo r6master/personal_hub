@@ -355,8 +355,8 @@ class ResourceTable extends Component {
     this.handleRowSelect(data.tableData.id);
   }
 
-  handleDoubleClick(id) {
-    this.props.history.push(`/resource/view/${id}`);
+  handleDoubleClick(id,type) {
+    this.props.history.push(`/resource/view/id=${id}&type=${type}`);
   }
 
   handlePageChange() {
@@ -438,7 +438,7 @@ class ResourceTable extends Component {
       Row: props => (
         <MTableBodyRow
           {...props}
-          onDoubleClick={() => this.handleDoubleClick(props.data.id)}
+          onDoubleClick={() => this.handleDoubleClick(props.data.id,props.data.type)}
         />
       ),
       Body: props => {
