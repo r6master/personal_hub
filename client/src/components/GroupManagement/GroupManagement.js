@@ -8,7 +8,6 @@ import {
   Col
 } from 'antd';
 import {
-  fetchCompanyGroup,
   fetchCompanyList,
   fetchGroupData,
   setGroupItem,
@@ -331,7 +330,6 @@ function mapStateToProps({
 }
 
 export default connect(mapStateToProps, {
-  fetchCompanyGroup,
   fetchCompanyList,
   fetchGroupData,
   setGroupItem,
