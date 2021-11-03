@@ -17,7 +17,6 @@ import Loader from '../Loader';
 import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import {
   changeUserRole,
-  fetchCompanyGroup,
   fetchCompanyList,
   fetchCompanyRoles,
   fetchUsersList,
@@ -25,6 +24,7 @@ import {
   resetUsersList,
   updateIsBanned,
   updateIsCompanyAdmin,
+  addCompanyList
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import styles from './UserList.module.css';
@@ -87,18 +87,17 @@ class UserList extends Component {
     // 시스템 어드민일시 회사 목록 요청
     if (is_system_admin) {
       const request = await this.props.fetchCompanyList();
+      this.props.addCompanyList({name : 'No Company', id: 'null'});
 
       // 회사 목록이 1개 이상일시 첫번째 회사 아이디 사용
       if (request.length > 0) {
         this.props.fetchUsersList(request[0].id);
         this.props.fetchCompanyRoles(request[0].id);
-        this.props.fetchCompanyGroup(request[0].id);
         this.setState({ selectedCompanyId: request[0].id });
       }
     } else {
       this.props.fetchUsersList(company_id);
       this.props.fetchCompanyRoles(company_id);
-      this.props.fetchCompanyGroup(company_id);
       this.setState({ selectedCompanyId: company_id });
     }
   }
@@ -109,8 +108,10 @@ class UserList extends Component {
 
   handleSelect(id) {
     this.props.fetchUsersList(id);
-    this.props.fetchCompanyRoles(id);
-    this.props.fetchCompanyGroup(id);
+
+    if(id !== 'null')
+      this.props.fetchCompanyRoles(id);
+
     this.setState({ selectedRow: null, selectedCompanyId: id });
   }
 
@@ -574,7 +575,6 @@ function mapStateToProps({ companies, company_roles, current_user, users }) {
 
 export default connect(mapStateToProps, {
   changeUserRole,
-  fetchCompanyGroup,
   fetchCompanyList,
   fetchCompanyRoles,
   fetchUsersList,
@@ -582,4 +582,5 @@ export default connect(mapStateToProps, {
   resetUsersList,
   updateIsBanned,
   updateIsCompanyAdmin,
+  addCompanyList
 })(UserList);

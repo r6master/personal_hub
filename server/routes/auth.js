@@ -30,11 +30,13 @@ module.exports = app => {
       } = req.user;
       const { module_id, ip_address, mac_address } = req.body;
 
+      //1. email authenticate check
       if (!is_email_auth) {
         logger.info(`Email is not verified: ${email}`);
         return res.status(200).send({ message: 'Email is not verified' });
       }
 
+      //2. banned check
       if (is_banned) {
         logger.info(`Account is suspended: ${email}`);
         return res
@@ -46,13 +48,6 @@ module.exports = app => {
         id,
         module_id
       );
-
-      if (!module_accessibility.rows[0].check_module_accessibility) {
-        logger.info(`Module is not accessible: ${module_id}`);
-        return res.status(200).send({
-          message: 'Accessible module and connected module does not match',
-        });
-      }
 
       //fcreate firebase token
       const additionalClaims = {

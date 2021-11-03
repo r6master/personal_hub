@@ -97,6 +97,11 @@ export const resetCompanyList = () => ({
   type: types.RESET_COMPANY_LIST,
 });
 
+export const addCompanyList = (data) => ({
+  type: types.ADD_COMPANY_LIST,
+  payload: data,
+});
+
 export const fetchCompanyData = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
   try {
@@ -129,7 +134,7 @@ export const fetchUsersList = company_id => async dispatch => {
   dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
   let request;
   try {
-    if (company_id) {
+    if (company_id || company_id === 'null') {
       request = await axios.get(
         `/api/users?company_id=${company_id}`,
         authorizeRequest()
@@ -155,22 +160,22 @@ export const selectModule = (name, id) => ({
   },
 });
 
-export const fetchCompanyGroup = id => async dispatch => {
-  dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
-  try {
-    const request = await axios.get(
-      `/api/company_group?id=${id}`,
-      authorizeRequest()
-    );
-    const { data } = request;
-    dispatch({
-      type: types.FETCH_COMPANY_GROUP_SUCCESS,
-      payload: { data, id },
-    });
-  } catch (err) {
-    dispatch({ type: types.FETCH_COMPANY_GROUP_FAIL, payload: err });
-  }
-};
+// export const fetchCompanyGroup = id => async dispatch => {
+//   dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
+//   try {
+//     const request = await axios.get(
+//       `/api/company_group?id=${id}`,
+//       authorizeRequest()
+//     );
+//     const { data } = request;
+//     dispatch({
+//       type: types.FETCH_COMPANY_GROUP_SUCCESS,
+//       payload: { data, id },
+//     });
+//   } catch (err) {
+//     dispatch({ type: types.FETCH_COMPANY_GROUP_FAIL, payload: err });
+//   }
+// };
 
 export const fetchCompanyModules = company_id => async dispatch => {
   dispatch({ type: types.FETCH_COMPANY_MODULES_REQUEST, payload: true });

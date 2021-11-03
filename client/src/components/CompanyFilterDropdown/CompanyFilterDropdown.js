@@ -1,8 +1,8 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
-import { Form, Select } from 'antd';
-import styles from './CompanyFilterDropdown.module.css';
+import React, { Component } from "react";
+import PropTypes from "prop-types";
+import { connect } from "react-redux";
+import { Form, Select } from "antd";
+import styles from "./CompanyFilterDropdown.module.css";
 
 const { Option } = Select;
 
@@ -25,7 +25,7 @@ class CompanyFilterDropdown extends Component {
 
   renderDropdown() {
     return (
-      <Form.Item label='Company'>
+      <Form.Item label="Company">
         <Select
           showSearch
           showArrow
@@ -35,7 +35,7 @@ class CompanyFilterDropdown extends Component {
           filterOption={this.onFilterSelect}
           loading={this.props.fetching}
           notFoundContent={null}
-          placeholder='Select a company'
+          placeholder="Select a company"
           onSelect={this.onSelect}
         >
           {this.props.companyList.map(({ id, name }) => (
@@ -61,7 +61,7 @@ function mapStateToProps({ current_user }) {
 
 CompanyFilterDropdown.defaultProps = {
   companyList: [],
-  onSelect: () => console.error('Missing onSelect method'),
+  onSelect: () => console.error("Missing onSelect method"),
 };
 
 CompanyFilterDropdown.propTypes = {
