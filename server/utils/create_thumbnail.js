@@ -1,35 +1,27 @@
-// 썸네일을 생성해주는 로직
+// 물리파일을 저장하고 폴더이름, 파일이름, uuid 를 리턴해준다
 
-const fs = require('fs');
-const {
-    v4: uuidv4
-} = require('uuid');
-const keys = require('../../config/keys');
+const fs = require("fs");
+const { v4: uuidv4 } = require("uuid");
+const keys = require("../../config/keys");
 
-module.exports = async (blob, parent_folder, parent_uuid) => {
-    let uuid = parent_uuid;
-    if (parent_uuid === null) {
-        uuid = uuidv4();
-    }
+module.exports = (blob, id, type) => {
+  const uuid = uuidv4();
+  const folder = type;
+  const file_type = blob.split(";base64")[0].split(":")[1];
+  const file_extension = file_type.split("/")[1];
+  const file_name = `${uuid}.${file_extension}`;
+  const base64_data = blob.split(";base64,").pop();
+  const dir = `${keys.path_resource}/${folder}`;
+  const new_filename = `${id}/${file_name}`;
+  const new_path = `${dir}/${new_filename}`;
 
-    const file_type = blob.split(';base64')[0].split(':')[1];
-    const file_extension = file_type.split('/')[1];
-    const file_name = `${uuid}.${file_extension}`;
-    const base64_data = blob.split(';base64,').pop();
-    const new_path = `${keys.path_resource}/${parent_folder}/${parent_uuid}`;
+  if (!fs.existsSync(`${dir}/${id}`)) {
+    fs.mkdirSync(`${dir}/${id}`, {
+      recursive: true,
+    });
+  }
 
+  fs.writeFileSync(new_path, base64_data, "base64");
 
-    if (!fs.existsSync(`${new_path}`)) {
-        fs.mkdirSync(`${new_path}`, {
-            recursive: true
-        });
-    }
-
-    fs.writeFileSync(`${new_path}/${file_name}`, base64_data, 'base64',{encoding:'utf8',flag:'w'});
-
-    return {
-      parent_folder: parent_folder,
-      uuid: uuid,
-      file_name: file_name
-    };
+  return file_name;
 };

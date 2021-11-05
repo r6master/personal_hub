@@ -84,7 +84,7 @@ class ARCDetailCard extends Component {
         isModifying: false,
         selectedPrivacyLevel: this.props.guide.data.privacy_level,
         groupPath: "",
-        previewUrl : this.props.guide.data.thumbnail,
+        previewUrl : `/${this.props.guide.data.thumbnail_url}`,
       });
 
       if (
@@ -180,7 +180,7 @@ class ARCDetailCard extends Component {
     this.setState({ isSubmitting: true });
     this.props.form.validateFields(async (err, value) => {
       const { company_id } = this.props.current_user.data;
-      const { type, id: guide_id, creator_id } = this.props.guide.data;
+      const { type, id: guide_id, creator_id, thumbnail_url } = this.props.guide.data;
       const formData = {
         ...value,
         creator_id,
@@ -190,7 +190,9 @@ class ARCDetailCard extends Component {
         privacy_level: this.state.selectedPrivacyLevel,
         thumbnail:this.state.previewUrl,
         time_created: new Date().toUTCString(),
+        thumbnail_url
       };
+      console.log(thumbnail_url)
       if (!err) {
         try {
           if (

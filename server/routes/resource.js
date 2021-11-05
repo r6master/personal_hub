@@ -123,10 +123,6 @@ module.exports = app => {
                 comment_count: parseInt(resource_data.rows[0].comment_count),
             };
 
-            if(resource_data.rows[0].thumbnail_url !== null){
-                data['thumbnail'] = blobToBase64(`${keys.path_resource}/${resource_data.rows[0].thumbnail_url}`);
-            }
-
             logger.info(`Resource detail requested: ${req.query.id}`);
             return res.status(200).send(data);
         } catch (err) {
@@ -163,12 +159,51 @@ module.exports = app => {
 
     app.put('/api/resource', AUTHENTICATE, async (req, res) => {
         try {
-            const resource_modify = await query.modify_resource(req.body);
+            const {
+                title,
+                description,
+                time_updated,
+                privacy_level,
+                thumbnail,
+                thumbnail_url,
+                id,
+                type
+            } = req.body;
 
-            if (resource_modify.rows[0].folder === 'model') {
-                const file_name = await create_thumbnail(req.body.thumbnail, resource_modify.rows[0].folder, req.body.id);
-                await query.update_resource_thumbnail_name(req.body.id, file_name.parent_folder, file_name.file_name);
+            let thumbnail_name = null;
+
+            if (type === 'model') {
+                if (thumbnail !== null) {
+                    // Check if the file you are trying to delete exists
+                    if (fs.existsSync(`${keys.path_resource}/${thumbnail_url}`)) {
+                        try {
+                            const type = thumbnail_url.split('/')[0];
+                            const folder = thumbnail_url.split('/')[1];
+
+                            fs.unlinkSync(`${keys.path_resource}/${thumbnail_url}`, {
+                                recursive: true
+                            });
+                            logger.info(`Resource thumbnail file deleted: ${id}`);
+
+                        } catch (err) {
+                            logger.error(`Error while deleting resource thumbnail file: ${err}`);
+                            return res.status(400).send(err);
+                        }
+                    }
+                    thumbnail_name = await create_thumbnail(thumbnail, req.body.id, type);
+                }
             }
+
+            const data ={
+                title,
+                description,
+                time_updated,
+                privacy_level,
+                thumbnail_name,
+                id
+            };
+
+            const resource_modify = await query.modify_resource(data);
 
             logger.info(`Resource modified: ${req.body.id}`);
             return res.status(200).send('Content has been modified');
@@ -192,7 +227,7 @@ module.exports = app => {
             try {
                 const type = url.split('/')[0];
                 const folder = url.split('/')[1];
-                
+
                 fs.rmdirSync(`${keys.path_resource}/${type}/${folder}`, {
                     recursive: true
                 });
@@ -244,14 +279,9 @@ module.exports = app => {
                 privacy_level,
                 file_name,
                 size,
+                thumbnail_file
             };
             const resource = await create_resource(data);
-
-            if (type === 'model') {
-                const file_name = await create_thumbnail(thumbnail_file, type, resource.rows[0].id);
-                await query.update_resource_thumbnail_name(resource.rows[0].id, file_name.parent_folder, file_name.file_name);
-            }
-
             logger.info(`Resource created: ${resource.rows[0].id}`);
             return res.status(201).send({
                 id: resource.rows[0].id,

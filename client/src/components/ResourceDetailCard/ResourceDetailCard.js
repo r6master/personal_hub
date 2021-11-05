@@ -26,13 +26,13 @@ import {
   resetUpdateResource,
   updateResource,
   changeResourceGroup,
-  fetchResourceData
+  fetchResourceData,
 } from "../../actions";
 import styles from "./ResourceDetailCard.module.css";
 import "../../index.css";
 import "antd/dist/antd.css";
-import { getBase64Async } from '../../utils/getBase64Async';
-import AttachModal from '../Modals/AttachModal';
+import { getBase64Async } from "../../utils/getBase64Async";
+import AttachModal from "../Modals/AttachModal";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -58,11 +58,13 @@ class ResourceDetailCard extends Component {
       previewModalVisible: false,
       previewType: null,
       previewUrl: null,
+      thumbnail: null,
     };
     this.onFormSubmit = this.onFormSubmit.bind(this);
     this.handleOnOk = this.handleOnOk.bind(this);
     this.handleOnCancel = this.handleOnCancel.bind(this);
-    this.onResourceGroupModalCancel = this.onResourceGroupModalCancel.bind(this);
+    this.onResourceGroupModalCancel =
+      this.onResourceGroupModalCancel.bind(this);
     this.onResourceGroupChange = this.onResourceGroupChange.bind(this);
     this.handleSelectChange = this.handleSelectChange.bind(this);
     this.handleModalView = this.handleModalView.bind(this);
@@ -70,7 +72,8 @@ class ResourceDetailCard extends Component {
     this.handleMouseEnter = this.handleMouseEnter.bind(this);
     this.handleMouseLeave = this.handleMouseLeave.bind(this);
     this.handleThumbnailPreview = this.handleThumbnailPreview.bind(this);
-    this.handleThumbnailPreviewClick = this.handleThumbnailPreviewClick.bind(this);
+    this.handleThumbnailPreviewClick =
+      this.handleThumbnailPreviewClick.bind(this);
     this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
     this.handlePreviewClick = this.handlePreviewClick.bind(this);
     this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
@@ -86,7 +89,10 @@ class ResourceDetailCard extends Component {
         isModifying: false,
         selectedPrivacyLevel: this.props.resource.data.privacy_level,
         groupPath: "",
-        previewUrl : this.props.resource.data.thumbnail,
+        previewUrl:
+          this.props.resource.data.type === "image"
+            ? `/${this.props.resource.data.url}`
+            : `/${this.props.resource.data.thumbnail_url}`,
       });
       if (
         this.props.resource.data.privacy_level ===
@@ -110,8 +116,8 @@ class ResourceDetailCard extends Component {
     this.setState({ isHovering: false });
   }
 
-  handleThumbnailChange = info => {
-    this.setState({isResourceGroupChanged: true});
+  handleThumbnailChange = (info) => {
+    this.setState({ isResourceGroupChanged: true });
     if (info.fileList.length === 0) {
       this.setState({ previewUrl: null });
       return;
@@ -149,11 +155,13 @@ class ResourceDetailCard extends Component {
     e.preventDefault();
     this.setState({ isSubmitting: true });
     this.props.form.validateFields(async (err, value) => {
-      const { id, thumbnail_url } = this.props.resource.data;
+      const { id, thumbnail_url, type } = this.props.resource.data;
       const formData = {
         ...value,
         id,
-        thumbnail:this.state.previewUrl,
+        type,
+        thumbnail_url,
+        thumbnail: this.state.previewUrl,
         time_updated: new Date().toUTCString(),
       };
 
@@ -311,19 +319,27 @@ class ResourceDetailCard extends Component {
           <div className={styles.UploadBox}>
             <Upload
               name="avatar"
-              accept='.jpg, .png, .jpeg'
+              accept=".jpg, .png, .jpeg"
               showUploadList={true}
               listType="picture-card"
-              disabled = {!this.state.isModifying}
+              disabled={!this.state.isModifying}
               className="avatar-uploader"
-              accept='.jpg, .png, .jpeg'
-              action='/api/file'
+              accept=".jpg, .png, .jpeg"
+              action="/api/file"
               beforeUpload={() => false}
               onChange={this.handleThumbnailChange}
               onPreview={this.handleThumbnailPreviewClick}
               previewFile={this.handleThumbnailPreview}
             >
-              {this.state.previewUrl !== null ? <img src={this.state.previewUrl} alt="avatar" style={{ width: '100%' }} /> : uploadButton}
+              {this.state.previewUrl !== null ? (
+                <img
+                  src={this.state.previewUrl}
+                  alt="avatar"
+                  style={{ width: "100%" }}
+                />
+              ) : (
+                uploadButton
+              )}
             </Upload>
           </div>
         )}
@@ -595,6 +611,6 @@ export default withRouter(
     resetUpdateResource,
     updateResource,
     changeResourceGroup,
-    fetchResourceData
+    fetchResourceData,
   })(Form.create({ name: "modify-resource" })(ResourceDetailCard))
 );

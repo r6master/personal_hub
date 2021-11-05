@@ -1,17 +1,17 @@
-const passport = require('passport');
+const passport = require("passport");
 const {
     blobToBase64
 } = require("../utils/convert_module");
 
-const unzipper = require('unzipper');
+const unzipper = require("unzipper");
 const {
     zip
-} = require('zip-a-folder');
-const fs = require('fs-extra');
-const query = require('../query');
-const mv = require('mv');
-const multer = require('multer');
-const keys = require('../../config/keys');
+} = require("zip-a-folder");
+const fs = require("fs-extra");
+const query = require("../query");
+const mv = require("mv");
+const multer = require("multer");
+const keys = require("../../config/keys");
 const storage = multer.diskStorage({
     destination: (_req, _file, cb) => {
         cb(null, keys.path_resource);
@@ -23,23 +23,23 @@ const storage = multer.diskStorage({
 // Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
 // 기본으로 1MB 파일 사이즈 limit
 const upload = multer({
-    storage
-}).array('files');
-const AUTHENTICATE = passport.authenticate('jwt', {
-    session: false
+    storage,
+}).array("files");
+const AUTHENTICATE = passport.authenticate("jwt", {
+    session: false,
 });
-const create_attach = require('../utils/create_attach');
-const create_thumbnail = require('../utils/create_thumbnail');
-const logger = require('../utils/logger')('guide.js');
+const create_attach = require("../utils/create_attach");
+const create_thumbnail = require("../utils/create_thumbnail");
+const logger = require("../utils/logger")("guide.js");
 
-module.exports = app => {
-    app.get('/api/guide_accessiblity', AUTHENTICATE, async (req, res) => {
+module.exports = (app) => {
+    app.get("/api/guide_accessiblity", AUTHENTICATE, async (req, res) => {
         const user_id = req.user.id;
         const guide_id = req.query.id;
 
         try {
-            const result = await query.check_guide_accessiblity(user_id, guide_id)
-            const is_accessible = result ? result.rows[0].is_accessible : false
+            const result = await query.check_guide_accessiblity(user_id, guide_id);
+            const is_accessible = result ? result.rows[0].is_accessible : false;
             logger.info(`Guide accessiblity for user ${user_id} : ${is_accessible}`);
             return res.status(200).send(is_accessible);
         } catch (error) {
@@ -48,7 +48,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/guides', AUTHENTICATE, async (req, res) => {
+    app.get("/api/guides", AUTHENTICATE, async (req, res) => {
         const {
             id
         } = req.user;
@@ -59,7 +59,7 @@ module.exports = app => {
             page,
             limit
         } = req.query;
-        const search_query = keyword ? `%${keyword.toLowerCase()}%` : '';
+        const search_query = keyword ? `%${keyword.toLowerCase()}%` : "";
 
         if (!type) {
             logger.info(
@@ -72,25 +72,39 @@ module.exports = app => {
 
         if (!privacy_level) {
             logger.info(
-                `Privacy level must be one of the following: "NULL",` + keys.privacy_level_company + `, ` + keys.privacy_level_public + `, ` + keys.privacy_level_private + `, ` + keys.privacy_level_group
+                `Privacy level must be one of the following: "NULL",` +
+                keys.privacy_level_company +
+                `, ` +
+                keys.privacy_level_public +
+                `, ` +
+                keys.privacy_level_private +
+                `, ` +
+                keys.privacy_level_group
             );
             return res.status(200).send({
-                message: `Privacy level must be one of the following: "NULL", "` + keys.privacy_level_company + `", "` + keys.privacy_level_public + `", "` + keys.privacy_level_private + `", ` + keys.privacy_level_group,
+                message: `Privacy level must be one of the following: "NULL", "` +
+                    keys.privacy_level_company +
+                    `", "` +
+                    keys.privacy_level_public +
+                    `", "` +
+                    keys.privacy_level_private +
+                    `", ` +
+                    keys.privacy_level_group,
             });
         }
 
         try {
             let total_count;
             let guides_list;
-            if (type.toUpperCase() === 'AR') {
+            if (type.toUpperCase() === "AR") {
                 total_count = await query.get_ar_guides_count({
-                    type: 'AR',
+                    type: "AR",
                     privacy_level,
                     user_id: id,
                     keyword: search_query,
                 });
                 guides_list = await query.get_ar_guides_list({
-                    type: 'AR',
+                    type: "AR",
                     privacy_level,
                     page,
                     limit,
@@ -113,12 +127,12 @@ module.exports = app => {
                     keyword: search_query,
                 });
             }
-            logger.info('Guide list requested');
+            logger.info("Guide list requested");
             return res.status(200).send({
                 page,
                 limit,
                 results: await Promise.all(
-                    guides_list.rows.map(async guide => {
+                    guides_list.rows.map(async (guide) => {
                         const liked_guide = await query.check_liked_guide(
                             guide.id,
                             req.user.id
@@ -141,7 +155,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/guide', AUTHENTICATE, async (req, res) => {
+    app.get("/api/guide", AUTHENTICATE, async (req, res) => {
         try {
             const guide_detail = await query.get_guide_detail(req.query.id);
             const guide_attaches = await query.get_guide_attach(req.query.id);
@@ -182,7 +196,7 @@ module.exports = app => {
                             is_mandatory: curr.is_mandatory,
                             sequence: curr.task_sequence,
                             title: curr.task_title,
-                            type: curr.task_type || 'NONE',
+                            type: curr.task_type || "NONE",
                         }, ] : [],
                     });
                 }
@@ -190,40 +204,38 @@ module.exports = app => {
 
             const data = {
                 ...guide_detail.rows[0],
-                thumbnail: blobToBase64(`${keys.path_resource}/${guide_detail.rows[0].thumbnail_url}`),
                 is_liked,
                 download_count: parseInt(guide_detail.rows[0].download_count),
                 like_count: parseInt(guide_detail.rows[0].like_count),
                 comment_count: parseInt(guide_detail.rows[0].comment_count),
-                attaches: guide_attaches.rows.map(attach => ({
+                attaches: guide_attaches.rows.map((attach) => ({
                     ...attach,
                     uid: attach.resource_id,
                 })),
                 steps: await Promise.all(
-                    merged_steps.map(async step => {
+                    merged_steps.map(async (step) => {
                         const step_attaches = await query.get_step_attach(step.id);
                         return {
                             ...step,
-                            attaches: step_attaches.rows.map(attach => ({
+                            attaches: step_attaches.rows.map((attach) => ({
                                 ...attach,
                                 type: attach.type,
                                 uid: attach.resource_id || attach.guide_id,
-                                url: attach.guide_id ? '/icon/model.png' : attach.url,
+                                url: attach.guide_id ? "/icon/model.png" : attach.url,
                             })),
                             tasks: await Promise.all(
-                                step.tasks.map(async task => {
-                                    const task_actions = await query.get_task_action_for_checklist(
-                                        task.id
-                                    );
+                                step.tasks.map(async (task) => {
+                                    const task_actions =
+                                        await query.get_task_action_for_checklist(task.id);
                                     const task_attaches = await query.get_task_attach(task.id);
                                     return {
                                         ...task,
                                         actions: task_actions.rows,
-                                        attaches: task_attaches.rows.map(attach => ({
+                                        attaches: task_attaches.rows.map((attach) => ({
                                             ...attach,
                                             type: attach.type,
                                             uid: attach.resource_id || attach.guide_id,
-                                            url: attach.guide_id ? '/icon/model.png' : attach.url,
+                                            url: attach.guide_id ? "/icon/model.png" : attach.url,
                                         })),
                                     };
                                 })
@@ -242,13 +254,13 @@ module.exports = app => {
                         guide_id,
                         title,
                         id: tool_id,
-                        type: tool_type ? tool_type : 'Etc',
-                        url: tool_id ? url : 'image/etc/etc.png',
+                        type: tool_type ? tool_type : "Etc",
+                        url: tool_id ? url : "image/etc/etc.png",
                     })
                 ),
                 warning: {
                     ...warning.rows[0],
-                    attaches: warning_attaches.rows.map(attach => ({
+                    attaches: warning_attaches.rows.map((attach) => ({
                         ...attach,
                         uid: attach.resource_id,
                     })),
@@ -263,13 +275,13 @@ module.exports = app => {
         }
     });
 
-    app.post('/api/guide', AUTHENTICATE, async (req, res) => {
+    app.post("/api/guide", AUTHENTICATE, async (req, res) => {
         try {
             const new_guide = await query.create_guide(req.body);
             const guide_history = await query.create_guide_history({
                 title: new_guide.rows[0].title,
                 guide_id: new_guide.rows[0].id,
-                action: 'add',
+                action: "add",
                 version: null,
                 comment: null,
                 updated_by: new_guide.rows[0].creator_id,
@@ -282,13 +294,13 @@ module.exports = app => {
 
             create_attach({
                 attaches_array: req.body.attaches,
-                attach_type: 'guide',
+                attach_type: "guide",
                 id: new_guide.rows[0].id,
                 guide_history_id: guide_history.rows[0].id,
             });
             create_attach({
                 attaches_array: req.body.warning_attach,
-                attach_type: 'warning',
+                attach_type: "warning",
                 id: new_warning.rows[0].id,
             });
 
@@ -318,7 +330,7 @@ module.exports = app => {
                     );
                     create_attach({
                         attaches_array: attaches,
-                        attach_type: 'step',
+                        attach_type: "step",
                         id: new_step.rows[0].id,
                     });
                     tasks.forEach(
@@ -342,7 +354,7 @@ module.exports = app => {
                             );
                             create_attach({
                                 attaches_array: attaches,
-                                attach_type: 'task',
+                                attach_type: "task",
                                 id: new_task.rows[0].id,
                             });
                             actions.forEach(async ({
@@ -370,7 +382,7 @@ module.exports = app => {
         }
     });
 
-    app.put('/api/guide', AUTHENTICATE, async (req, res) => {
+    app.put("/api/guide", AUTHENTICATE, async (req, res) => {
         try {
             await query.modify_guide(req.body);
             await query.modify_warning(req.body.id, req.body.warning_description);
@@ -382,7 +394,7 @@ module.exports = app => {
             const guide_history = await query.create_guide_history({
                 guide_id: req.body.id,
                 title: req.body.title,
-                action: 'update',
+                action: "update",
                 version: null,
                 comment: null,
                 updated_by: req.body.creator_id,
@@ -391,13 +403,13 @@ module.exports = app => {
 
             create_attach({
                 attaches_array: req.body.attaches,
-                attach_type: 'guide',
+                attach_type: "guide",
                 id: req.body.id,
                 guide_history_id: guide_history.rows[0].id,
             });
             create_attach({
                 attaches_array: req.body.warning_attach,
-                attach_type: 'warning',
+                attach_type: "warning",
                 id: req.body.warning_id,
             });
 
@@ -426,7 +438,7 @@ module.exports = app => {
                     );
                     create_attach({
                         attaches_array: attaches,
-                        attach_type: 'step',
+                        attach_type: "step",
                         id: new_step.rows[0].id,
                     });
                     tasks.forEach(
@@ -449,7 +461,7 @@ module.exports = app => {
                             );
                             create_attach({
                                 attaches_array: attaches,
-                                attach_type: 'task',
+                                attach_type: "task",
                                 id: new_task.rows[0].id,
                             });
                             actions.forEach(async ({
@@ -471,7 +483,7 @@ module.exports = app => {
 
             logger.info(`Guide modified: ${req.body.id}`);
             return res.status(200).send({
-                message: 'Guide successfully modified',
+                message: "Guide successfully modified",
             });
         } catch (err) {
             logger.error(`Error while modifiying guide: ${err}`);
@@ -479,26 +491,26 @@ module.exports = app => {
         }
     });
 
-    app.delete('/api/guide', AUTHENTICATE, async (req, res) => {
+    app.delete("/api/guide", AUTHENTICATE, async (req, res) => {
         const {
             id,
             thumbnail_url
         } = req.body.data;
 
-        const type = thumbnail_url.split('/')[0];
+        const type = thumbnail_url.split("/")[0];
 
-        if (type === 'ar') {
+        if (type === "ar") {
             const file = `${keys.path_resource}/${thumbnail_url}`;
-            const folder = thumbnail_url.split('/')[1];
+            const folder = thumbnail_url.split("/")[1];
             // Check if the file you are trying to delete exists
             if (!fs.existsSync(file)) {
-                logger.info('Guide data has been removed from the database');
-                res
+                logger.info("Guide data has been removed from the database");
+                res;
             } else {
                 try {
                     fs.unlinkSync(file);
                     fs.rmdirSync(`${keys.path_resource}/${type}/${folder}`, {
-                        recursive: true
+                        recursive: true,
                     });
                     logger.info(`Guide file deleted: ${id}`);
                 } catch (err) {
@@ -512,19 +524,18 @@ module.exports = app => {
             await query.delete_guide(id);
             logger.info(`Guide deleted: ${id}`);
             return res.status(200).send({
-                message: 'Guide successfully deleted',
+                message: "Guide successfully deleted",
             });
         } catch (err) {
             logger.error(`Error while deleting guide: ${err}`);
             return res.status(400).send(err);
         }
-
     });
 
-    app.get('/api/ar_guide_info', AUTHENTICATE, async (req, res) => {
+    app.get("/api/ar_guide_info", AUTHENTICATE, async (req, res) => {
         try {
             const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
-            logger.info('AR guide list requested');
+            logger.info("AR guide list requested");
             return res.status(200).send(ar_guide_data.rows[0]);
         } catch (err) {
             logger.error(`Error whiling fetching ar guides list: ${err}`);
@@ -532,7 +543,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/attachable_guide', AUTHENTICATE, async (req, res) => {
+    app.get("/api/attachable_guide", AUTHENTICATE, async (req, res) => {
         try {
             const {
                 privacy_level,
@@ -544,7 +555,7 @@ module.exports = app => {
                 company_id,
                 group_id
             );
-            logger.info('Attachable guides list requested');
+            logger.info("Attachable guides list requested");
             return res.status(200).send(attachable_guide.rows);
         } catch (err) {
             logger.error(`Error while fetching attachable guides list: ${err}`);
@@ -552,7 +563,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/guide_like', AUTHENTICATE, async (req, res) => {
+    app.get("/api/guide_like", AUTHENTICATE, async (req, res) => {
         const {
             guide_id
         } = req.query;
@@ -566,7 +577,7 @@ module.exports = app => {
         }
     });
 
-    app.post('/api/guide_like', AUTHENTICATE, async (req, res) => {
+    app.post("/api/guide_like", AUTHENTICATE, async (req, res) => {
         const {
             guide_id,
             user_id
@@ -574,18 +585,16 @@ module.exports = app => {
         try {
             await query.create_guide_like(guide_id, user_id);
             logger.info(`ARC liked successfully ${guide_id}`);
-            return res
-                .status(201)
-                .send({
-                    message: 'ARC has been liked successfully'
-                });
+            return res.status(201).send({
+                message: "ARC has been liked successfully",
+            });
         } catch (err) {
             logger.error(`Error while liking ARC ${guide_id}: ${err}`);
             return res.status(400).send(err);
         }
     });
 
-    app.delete('/api/guide_like', AUTHENTICATE, async (req, res) => {
+    app.delete("/api/guide_like", AUTHENTICATE, async (req, res) => {
         const {
             guide_id,
             user_id
@@ -593,18 +602,16 @@ module.exports = app => {
         try {
             await query.delete_guide_like(guide_id, user_id);
             logger.info(`ARC unliked successfully ${guide_id}`);
-            return res
-                .status(201)
-                .send({
-                    message: 'ARC has been unliked successfully'
-                });
+            return res.status(201).send({
+                message: "ARC has been unliked successfully",
+            });
         } catch (err) {
             logger.error(`Error while unliking ARC ${guide_id}: ${err}`);
             return res.status(400).send(err);
         }
     });
 
-    app.get('/api/guide_comments', AUTHENTICATE, async (req, res) => {
+    app.get("/api/guide_comments", AUTHENTICATE, async (req, res) => {
         const {
             guide_id,
             limit
@@ -616,7 +623,7 @@ module.exports = app => {
                 .filter(({
                     parent_id
                 }) => !parent_id)
-                .map(comment => ({
+                .map((comment) => ({
                     ...comment,
                     children: request.rows.filter(
                         ({
@@ -638,64 +645,100 @@ module.exports = app => {
         }
     });
 
-    app.post('/api/guide_comment', AUTHENTICATE, async (req, res) => {
+    app.post("/api/guide_comment", AUTHENTICATE, async (req, res) => {
         try {
             await query.create_guide_comment({
                 ...req.body,
-                user_id: req.user.id
+                user_id: req.user.id,
             });
             logger.info(`ARC comment created ${req.body.guide_id}`);
-            return res
-                .status(201)
-                .send({
-                    message: 'Comment has been successfully created'
-                });
+            return res.status(201).send({
+                message: "Comment has been successfully created",
+            });
         } catch (err) {
             logger.error(`Error while creating comment: ${err}`);
             return res.status(400).send(err);
         }
     });
 
-    app.put('/api/guide_comment', AUTHENTICATE, async (req, res) => {
+    app.put("/api/guide_comment", AUTHENTICATE, async (req, res) => {
         try {
             await query.update_guide_comment(req.body.comment, req.body.id);
             logger.info(`ARC comment updated ${req.body.id}`);
-            return res
-                .status(201)
-                .send({
-                    message: 'Comment has been successfully updated'
-                });
+            return res.status(201).send({
+                message: "Comment has been successfully updated",
+            });
         } catch (err) {
             logger.error(`Error while updating comment: ${err}`);
             return res.status(400).send(err);
         }
     });
 
-    app.delete('/api/guide_comment', AUTHENTICATE, async (req, res) => {
+    app.delete("/api/guide_comment", AUTHENTICATE, async (req, res) => {
         try {
             await query.delete_guide_comment(req.body.id);
             logger.info(`ARC comment deleted ${req.body.id}`);
-            return res
-                .status(201)
-                .send({
-                    message: 'Comment has been successfully deleted'
-                });
+            return res.status(201).send({
+                message: "Comment has been successfully deleted",
+            });
         } catch (err) {
             logger.error(`Error while deleting comment: ${err}`);
             return res.status(400).send(err);
         }
     });
 
-    app.put('/api/arc', AUTHENTICATE, async (req, res) => {
+    app.put("/api/arc", AUTHENTICATE, async (req, res) => {
         try {
-            const ar_modify = await query.modify_guide(req.body);
-            const file_name = await create_thumbnail(req.body.thumbnail, 'ar', req.body.id);
-            await query.update_guide_thumbnail_url(req.body.id, `${file_name.parent_folder}/${file_name.uuid}/${file_name.file_name}`);
+            const {
+                type,
+                title,
+                description,
+                creator_id,
+                company_id,
+                privacy_level,
+                thumbnail_url,
+                id,
+                thumbnail
+            } = req.body;
+
+            let thumbnail_path = null;
+
+            if (thumbnail !== null) {
+                // Check if the file you are trying to delete exists
+                if (fs.existsSync(`${keys.path_resource}/${thumbnail_url}`)) {
+                    try {
+                        fs.unlinkSync(`${keys.path_resource}/${thumbnail_url}`, {
+                            recursive: true,
+                        });
+                        logger.info(`Resource thumbnail file deleted: ${id}`);
+                    } catch (err) {
+                        logger.error(
+                            `Error while deleting resource thumbnail file: ${err}`
+                        );
+                        return res.status(400).send(err);
+                    }
+                }
+
+                thumbnail_path = `ar/${id}/${create_thumbnail(thumbnail, id, "ar")}`;
+            }
+
+            data = {
+                type,
+                title,
+                description,
+                creator_id,
+                company_id,
+                privacy_level,
+                id,
+                thumbnail_path
+            }
+
+            const ar_modify = await query.modify_guide(data);
 
             await query.create_guide_history({
                 guide_id: req.body.id,
                 title: req.body.title,
-                action: 'update',
+                action: "update",
                 version: null,
                 comment: null,
                 updated_by: req.body.creator_id,
@@ -704,7 +747,7 @@ module.exports = app => {
 
             logger.info(`ARC modified: ${req.body.id}`);
             return res.status(200).send({
-                message: 'ARC successfully modified',
+                message: "ARC successfully modified",
             });
         } catch (err) {
             logger.error(`Error while modifiying ARC: ${err}`);
@@ -712,7 +755,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/guide_history', AUTHENTICATE, async (req, res) => {
+    app.get("/api/guide_history", AUTHENTICATE, async (req, res) => {
         try {
             const request = await query.get_guide_history(req.query.guide_id);
             logger.info(`ARC history requested: ${req.query.guide_id}`);
@@ -723,7 +766,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/arc_asset_list', AUTHENTICATE, async (req, res) => {
+    app.get("/api/arc_asset_list", AUTHENTICATE, async (req, res) => {
         try {
             const request = await query.get_arc_asset_list(req.query.guide_id);
             logger.info(`ARC asset list requested: ${req.query.guide_id}`);
@@ -737,18 +780,18 @@ module.exports = app => {
     });
 
     // API FOR ZINNOSTUDIO & ZINNOVIEW
-    app.post('/api/publish_guide', AUTHENTICATE, async (req, res) => {
-        upload(req, res, async err => {
+    app.post("/api/publish_guide", AUTHENTICATE, async (req, res) => {
+        upload(req, res, async (err) => {
             if (err instanceof multer.MulterError) {
-                logger.error('Multer error while trying to upload');
+                logger.error("Multer error while trying to upload");
                 return res
                     .status(400)
-                    .send('Multer error has occured while trying to upload');
+                    .send("Multer error has occured while trying to upload");
             } else if (err) {
                 logger.error(`Unknown error while trying to upload: ${err}`);
                 return res
                     .status(400)
-                    .send('Unknown error has occurred while trying to upload');
+                    .send("Unknown error has occurred while trying to upload");
             }
 
             let resource_id_array = [];
@@ -788,7 +831,7 @@ module.exports = app => {
                     const guide_history = await query.create_guide_history({
                         guide_id,
                         title,
-                        action: 'add',
+                        action: "add",
                         version: null,
                         comment: null,
                         updated_by: creator_id,
@@ -820,7 +863,7 @@ module.exports = app => {
                             const resource_file = req.files.find(
                                 ({
                                     filename
-                                }) => filename.split('.zip')[0] === resource_id
+                                }) => filename.split(".zip")[0] === resource_id
                             );
 
                             if (resource_file) {
@@ -844,11 +887,11 @@ module.exports = app => {
 
                                 // push resource id to resource_id_array
                                 resource_id_array.push({
-                                    id: resource_id
+                                    id: resource_id,
                                 });
 
                                 // add thumbnail_url to guide table if type is ar
-                                if (type.toLowerCase() === 'ar' && thumbnail_name) {
+                                if (type.toLowerCase() === "ar" && thumbnail_name) {
                                     // update guide table thumbnail_url
                                     await query.update_guide_thumbnail_url(
                                         guide_id,
@@ -880,23 +923,25 @@ module.exports = app => {
                                 mv(
                                     resource_file.path,
                                     new_path_to_zip_file, {
-                                        mkdirp: true
+                                        mkdirp: true,
                                     },
-                                    err => {
+                                    (err) => {
                                         if (err) {
                                             return res.status(200).send({
-                                                message: 'There was an error while moving the file',
+                                                message: "There was an error while moving the file",
                                                 error: err,
                                             });
                                         } else {
-                                            if (type.toLowerCase() !== 'model') {
+                                            if (type.toLowerCase() !== "model") {
                                                 // unzip zip file if type is not model
                                                 const stream = fs
                                                     .createReadStream(new_path_to_zip_file)
-                                                    .pipe(unzipper.Extract({
-                                                        path: new_dir
-                                                    }));
-                                                stream.on('close', () => {
+                                                    .pipe(
+                                                        unzipper.Extract({
+                                                            path: new_dir,
+                                                        })
+                                                    );
+                                                stream.on("close", () => {
                                                     // delete original zip file
                                                     fs.unlinkSync(new_path_to_zip_file);
                                                 });
@@ -908,7 +953,7 @@ module.exports = app => {
                         }
                     }
 
-                    logger.info('Guide created from zinnoSTUDIO');
+                    logger.info("Guide created from zinnoSTUDIO");
                     return res.status(200).send({
                         is_success: true,
                         id: guide_id,
@@ -931,7 +976,7 @@ module.exports = app => {
                     const guide_history = await query.create_guide_history({
                         guide_id,
                         title,
-                        action: 'update',
+                        action: "update",
                         version: null,
                         comment: null,
                         updated_by: creator_id,
@@ -966,7 +1011,7 @@ module.exports = app => {
                             const resource_file = req.files.find(
                                 ({
                                     filename
-                                }) => filename.split('.zip')[0] === resource_id
+                                }) => filename.split(".zip")[0] === resource_id
                             );
                             const new_dir = `${resource_file.destination}/${type}/${resource_id}`;
                             const new_path_to_zip_file = `${new_dir}/${resource_file.originalname}`;
@@ -993,11 +1038,11 @@ module.exports = app => {
 
                                 // push resource id to resource_id_array
                                 resource_id_array.push({
-                                    id: resource_id
+                                    id: resource_id,
                                 });
 
                                 // add thumbnail_url to guide table if type is ar
-                                if (type.toLowerCase() === 'ar' && thumbnail_name) {
+                                if (type.toLowerCase() === "ar" && thumbnail_name) {
                                     // update guide table thumbnail_url
                                     await query.update_guide_thumbnail_url(
                                         guide_id,
@@ -1053,9 +1098,10 @@ module.exports = app => {
                                 const original_resource_id_array = resource.map(({
                                     id
                                 }) => id);
-                                const resource_id_array_to_delete = guide_attach_resource_id_array.filter(
-                                    value => !original_resource_id_array.includes(value)
-                                );
+                                const resource_id_array_to_delete =
+                                    guide_attach_resource_id_array.filter(
+                                        (value) => !original_resource_id_array.includes(value)
+                                    );
 
                                 // delete old attached resource
                                 for (const id of resource_id_array_to_delete) {
@@ -1073,23 +1119,25 @@ module.exports = app => {
                             mv(
                                 resource_file.path,
                                 new_path_to_zip_file, {
-                                    mkdirp: true
+                                    mkdirp: true,
                                 },
-                                err => {
+                                (err) => {
                                     if (err) {
                                         return res.status(200).send({
-                                            message: 'There was an error while moving the file',
+                                            message: "There was an error while moving the file",
                                             error: err,
                                         });
                                     } else {
-                                        if (type.toLowerCase() !== 'model') {
+                                        if (type.toLowerCase() !== "model") {
                                             // unzip zip file if type is not model
                                             const stream = fs
                                                 .createReadStream(new_path_to_zip_file)
-                                                .pipe(unzipper.Extract({
-                                                    path: new_dir
-                                                }));
-                                            stream.on('close', () => {
+                                                .pipe(
+                                                    unzipper.Extract({
+                                                        path: new_dir,
+                                                    })
+                                                );
+                                            stream.on("close", () => {
                                                 // delete original zip file
                                                 fs.unlinkSync(new_path_to_zip_file);
                                             });
@@ -1100,7 +1148,7 @@ module.exports = app => {
                         }
                     }
 
-                    logger.info('Guide updated from zinnoSTUDIO');
+                    logger.info("Guide updated from zinnoSTUDIO");
                     return res.status(200).send({
                         is_success: true,
                         id: guide_id,
@@ -1110,13 +1158,13 @@ module.exports = app => {
             } catch (err) {
                 logger.error(`Error while trying to create/update guide: ${err}`);
                 return res.status(200).send({
-                    is_success: false
+                    is_success: false,
                 });
             }
         });
     });
 
-    app.get('/api/download_guide', AUTHENTICATE, async (req, res) => {
+    app.get("/api/download_guide", AUTHENTICATE, async (req, res) => {
         try {
             const request = await query.get_guide_attach(req.query.id);
 
@@ -1128,7 +1176,7 @@ module.exports = app => {
                     }) => resource_id
                 );
                 const data = await Promise.all(
-                    guide_resources.map(async id => {
+                    guide_resources.map(async (id) => {
                         const request = await query.get_resource_folder_path(id);
                         return {
                             path: `${keys.path_resource}/${request.rows[0].url}`,
@@ -1142,7 +1190,7 @@ module.exports = app => {
                 fs.mkdirSync(guide_folder);
 
                 for (const file of data) {
-                    if (file.type === 'model') {
+                    if (file.type === "model") {
                         // copy folder to temporary folder
                         fs.copySync(file.path, guide_folder);
                     } else {
@@ -1154,7 +1202,7 @@ module.exports = app => {
                 // zip temporary folder
                 await zip(guide_folder, `${guide_folder}.zip`);
                 logger.info(`Guide download: ${req.query.id}`);
-                return res.status(200).download(`${guide_folder}.zip`, async err => {
+                return res.status(200).download(`${guide_folder}.zip`, async (err) => {
                     if (err) {
                         logger.error(`Download error: ${err}`);
                     } else {
@@ -1163,16 +1211,16 @@ module.exports = app => {
                         // remove temporary folder & zip file
                         fs.unlinkSync(`${guide_folder}.zip`);
                         fs.rmdirSync(guide_folder, {
-                            recursive: true
+                            recursive: true,
                         });
                     }
                 });
             } else {
                 logger.error(
-                    'Requested guide does not contain any resource(s) to download'
+                    "Requested guide does not contain any resource(s) to download"
                 );
                 return res.status(200).send({
-                    message: 'Requested guide does not contain any resource(s) to download',
+                    message: "Requested guide does not contain any resource(s) to download",
                 });
             }
         } catch (err) {
@@ -1180,7 +1228,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/guide_accessible_user', AUTHENTICATE, async (req, res) => {
+    app.get("/api/guide_accessible_user", AUTHENTICATE, async (req, res) => {
         const {
             guide_id,
             keyword
@@ -1188,7 +1236,7 @@ module.exports = app => {
 
         if (!guide_id) {
             return res.status(200).send({
-                message: 'Guide ID is required'
+                message: "Guide ID is required",
             });
         }
 
@@ -1199,7 +1247,7 @@ module.exports = app => {
                 }) =>
                 first_name.toLowerCase().includes(keyword)
             );
-            logger.info('Guide accessible users list requested');
+            logger.info("Guide accessible users list requested");
             return res.status(200).send(result);
         } catch (err) {
             logger.error(`Error while fetching guide accessible users list: ${err}`);
