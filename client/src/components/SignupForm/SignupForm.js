@@ -148,7 +148,7 @@ class SignupForm extends Component {
   render() {
     return (
       <div className={styles.FormContainer}>
-        {!this.props.isFromModal && this.renderLogo()}
+        {/* {!this.props.isFromModal && this.renderLogo()} */}
         <Form onSubmit={this.handleFormSubmit}>
           <div>
             {this.renderInputFields()}
