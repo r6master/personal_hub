@@ -228,11 +228,12 @@ const query = {
             description,
             time_updated,
             privacy_level,
+            thumbnail_name,
             id
         }) =>
         pool.query(
-            'UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4 WHERE id = $5 RETURNING id, folder, thumbnail_name',
-            [title, description, time_updated, privacy_level, id]
+            'UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4, thumbnail_name=$6 WHERE id = $5 RETURNING id, folder, thumbnail_name',
+            [title, description, time_updated, privacy_level, id, thumbnail_name]
         ),
     get_group_list: company_id =>
         pool.query(
@@ -431,6 +432,7 @@ const query = {
             [task_id, title, description, sequence]
         ),
     create_resource: ({
+            uuid,
             updator_id,
             time_updated,
             type,
@@ -440,11 +442,13 @@ const query = {
             privacy_level,
             file_name,
             size,
-            folder
+            folder,
+            thumbnail_name
         }) =>
         pool.query(
-            'INSERT INTO resource (updator_id, time_updated, type, title, description, company_id, privacy_level, file_name, size, folder) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO UPDATE SET updator_id = $1, time_updated = $2, type = $3, title = $4, description = $5, company_id = $6, privacy_level = $7, file_name = $8, size = $9, folder = $10 RETURNING *',
+            'INSERT INTO resource (id, updator_id, time_updated, type, title, description, company_id, privacy_level, file_name, size, folder, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT (id) DO UPDATE SET updator_id = $2, time_updated = $3, type = $4, title = $5, description = $6, company_id = $7, privacy_level = $8, file_name = $9, size = $10, folder = $11, thumbnail_name=$12 RETURNING *',
             [
+                uuid,
                 updator_id,
                 time_updated,
                 type,
@@ -454,7 +458,8 @@ const query = {
                 privacy_level,
                 file_name,
                 size,
-                folder
+                folder,
+                thumbnail_name
             ]
         ),
     create_guide_attach: (guide_id, attached_resource_id, title) =>
@@ -507,7 +512,7 @@ const query = {
             creator_id,
             company_id,
             privacy_level,
-            thumbnail_url,
+            thumbnail_path,
             id,
         }) =>
         pool.query(
@@ -519,7 +524,7 @@ const query = {
                 creator_id,
                 company_id,
                 privacy_level,
-                thumbnail_url,
+                thumbnail_path,
                 id,
             ]
         ),

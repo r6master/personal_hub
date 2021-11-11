@@ -113,34 +113,30 @@ const ResourceView = () => {
     [history]
   );
 
-  const resourcePdf = useCallback(
-    async () => {
-      try {
-        const request = await axios.get(
-          `/api/resource_pdf?id=${id}`,
-          authorizeRequest()
-        );
-        setPdf(request.data)
-      } catch (err) {
-        notification.error({
-          message: "Unexpected error",
-          description: "There was an error while fetching the Resource data",
-        });
-      }
-    },
-    [history]
-  );
+  const resourcePdf = useCallback(async () => {
+    try {
+      const request = await axios.get(
+        `/api/resource_pdf?id=${id}`,
+        authorizeRequest()
+      );
+      setPdf(request.data);
+    } catch (err) {
+      notification.error({
+        message: "Unexpected error",
+        description: "There was an error while fetching the Resource data",
+      });
+    }
+  }, [history]);
 
   useEffect(() => {
     const fetchResource = async () => await dispatch(fetchResourceData(id));
     fetchResource();
     resourceAccessibility(id);
 
-    if(type === 'pdf'){
-      resourcePdf()
+    if (type === "pdf") {
+      resourcePdf();
     }
-    
-  }, [id, dispatch, resourceAccessibility,resourcePdf]);
+  }, [id, dispatch, resourceAccessibility, resourcePdf]);
 
   useEffect(() => {
     return () => {
@@ -173,19 +169,26 @@ const ResourceView = () => {
     <Row gutter={14} className={styles.Container}>
       <Col xl={12} lg={12} md={12} sm={24} xs={24}>
         {data.type !== "pdf" ? (
-          <img
-            className={styles.Thumbnail}
-            src={`/${data.thumbnail_url}`}
-            alt="thumbnail"
-            width={500}
-            onError={handleImageError}
-          />
+          data.type !== "image" ? (
+            <img
+              className={styles.Thumbnail}
+              src={`/${data.thumbnail_url}`}
+              alt="thumbnail"
+              width={500}
+              onError={handleImageError}
+            />
+          ) : (
+            <img
+              className={styles.Thumbnail}
+              src={`/${data.url}`}
+              alt="thumbnail"
+              width={500}
+              onError={handleImageError}
+            />
+          )
         ) : (
           <div className={styles.pdfFrame}>
-            <Document
-              file={pdf}
-              onLoadSuccess={onDocumentLoadSuccess}
-            >
+            <Document file={`/${data.url}`} onLoadSuccess={onDocumentLoadSuccess}>
               {Array.from(new Array(numPages), (el, index) => (
                 <Page key={`page_${index + 1}`} pageNumber={index + 1} />
               ))}
