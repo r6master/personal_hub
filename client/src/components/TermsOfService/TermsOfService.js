@@ -3,13 +3,10 @@ import { Typography, Button } from 'antd';
 import styles from './TermsOfService.module.css';
 import { useHistory } from 'react-router-dom';
 import {
-  sendMessageToCSharp,
-  addMessageTypeListener
+  sendMessageToCSharp
 } from '../../utils/vuplex';
 
 const { Text, Title } = Typography;
-
-
 
 
 const TermsOfService = () => {
@@ -17,8 +14,11 @@ const TermsOfService = () => {
   const [senderType, setSenderType] = useState();
 
   function addMessageListener() {
-    sendMessageToCSharp('type', addMessageTypeListener());
-    setSenderType(addMessageTypeListener());
+    window.vuplex.addEventListener('message', function(event) {
+      let json = event.data;
+      sendMessageToCSharp('type', 'JSON received: ' + JSON.parse(json).type);
+      setSenderType(JSON.parse(json).type);
+    });
   }
 
   useEffect(() => {
