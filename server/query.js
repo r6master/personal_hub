@@ -165,7 +165,7 @@ const query = {
             ) AS RC
             ON RS.id = RC.resource_id
             WHERE (RS.privacy_level = '` + keys.privacy_level_public +
-            `' OR (RS.privacy_level = '` + keys.privacy_level_company+`' ` + company_sql + ` OR (RS.privacy_level = '` + keys.privacy_level_private + `' AND 
+            `' OR (RS.privacy_level = '` + keys.privacy_level_company + `' ` + company_sql + ` OR (RS.privacy_level = '` + keys.privacy_level_private + `' AND 
                     RS.id IN (
                       SELECT
                         distinct(resource_id)
@@ -1279,13 +1279,13 @@ const query = {
             [group_id]
         ),
     get_user_list_by_company_id: company_id => {
-      let whereQuery = `US.company_id = '${company_id}' `;
+            let whereQuery = `US.company_id = '${company_id}' `;
 
-      if(company_id === 'null'){
-        whereQuery = `US.company_id is null `;
-      }
-      return pool.query(
-            `
+            if (company_id === 'null') {
+                whereQuery = `US.company_id is null `;
+            }
+            return pool.query(
+                `
             SELECT 
             US.id, US.email, CONCAT(US.first_name, ' ', US.last_name) AS name, US.profile_url, US.is_company_admin, US.is_system_admin, US.is_banned,
             RL.id AS role_id, RL.name AS role_name,UG.group_id
@@ -1296,9 +1296,9 @@ const query = {
             WHERE ` + whereQuery + `
             ORDER BY LOWER(US.first_name) ASC
             `
-      )
+            )
 
-    }
+        }
 
         ,
     get_all_users_list: () =>
@@ -2053,6 +2053,35 @@ const query = {
             folder,
             thumbnail_name,
         ]),
+    create_space: (title, address, password, is_public, time_start) =>
+        pool.query(`INSERT INTO space
+                            (title,
+                            address,
+                            "password",
+                            is_public,
+                            time_start)
+                    VALUES     ($1,
+                                $2,
+                                $3,
+                                $4,
+                                $5)
+                    RETURNING id`,
+            [
+                title, address, password, is_public, time_start
+            ]),
+    insert_user: (space_id, user_id, is_owner, has_control) =>
+        pool.query(`INSERT INTO space_users
+                            (space_id,
+                            user_id,
+                            is_owner,
+                            has_control)
+                    VALUES ($1,
+                            $2,
+                            $3,
+                            $4)`,
+            [
+                space_id, user_id, is_owner, has_control
+            ]),
 };
 
 module.exports = query;
