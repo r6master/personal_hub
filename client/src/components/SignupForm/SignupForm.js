@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Button, Form, Input, Typography, notification } from 'antd';
 import styles from './SignupForm.module.css';
 import { sendMessageToCSharp } from '../../utils/vuplex';
+import EmailVerificationModal from '../Modals/EmailVerificationModal';
 
 const FIELDS = [
     { type: 'email', placeholder: 'Email', name: 'email' },
@@ -25,11 +26,14 @@ class SignupForm extends Component {
             file: null,
             imagePreviewUrl: null,
             uploadProgress: 0,
+            verificationModalVisible: false,
+            unVerifiedEmail: null,
         };
         this.handleFormSubmit = this.handleFormSubmit.bind(this);
         this.handlePasswordValidation = this.handlePasswordValidation.bind(this);
         this.resetFieldError = this.resetFieldError.bind(this);
         this.onCancel = this.onCancel.bind(this);
+        this.handleEmailModalClose = this.handleEmailModalClose.bind(this);
     }
 
     componentWillUnmount() {
@@ -42,6 +46,11 @@ class SignupForm extends Component {
         } else {
             this.props.onCancel();
         }
+    }
+
+    handleEmailModalClose() {
+        sendMessageToCSharp('signup', 'closed');
+        this.setState({ verificationModalVisible: false });
     }
 
     handleFormSubmit(e) {
@@ -73,6 +82,8 @@ class SignupForm extends Component {
                     if (this.props.isFromModal) {
                         this.props.onUserCreate(formData.email);
                     }
+                    this.setState({ verificationModalVisible: true });
+                    
                 } catch (err) {
                     notification.error({
                         message: 'Account could not be created',
@@ -182,6 +193,12 @@ class SignupForm extends Component {
                         </Form.Item>
                     </div>
                 </Form>
+                {window.vuplex && <EmailVerificationModal
+                    isVisible={this.state.verificationModalVisible}
+                    unVerifiedEmail={this.state.unVerifiedEmail}
+                    onCancel={this.handleEmailModalClose}
+                />}
+                
             </div>
         );
     }

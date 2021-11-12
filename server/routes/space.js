@@ -59,7 +59,7 @@ module.exports = app => {
 
                 const address = uuidv4();
                 const space = await query.create_space(title, address, hash, is_public, time_start);
-                await query.insert_user(space.rows[0].id, id, true, true);
+                await query.insert_user(space.rows[0].id, id, null, true, true);
 
                 logger.info(`Space created: ${address}`);
                 return res.status(200).send({
@@ -92,22 +92,38 @@ module.exports = app => {
                 password
             } = req.query;
 
-            // 1. space password 비교
-            const match = await bcrypt.compare(password, user.rows[0].password);
+            // 1. address에 해당하는 space 호출
+            const space = await get_space_by_address(address);
 
-            // 2-1. space 화면 전환 요청
+            // 2. space password 비교
+            const match = await bcrypt.compare(password, space.rows[0].password);
+
+            // 3-1. space 화면 전환 요청
             if (match) {
-                logger.info(`Space join: ${address}`);
+                // 4. return된 유저가 없을때
+                const user = await query.insert_user(space.rows[0].id, id, new Date().getTime(), false, false);
+
+                if(user.rows.length > 0) {
+                    logger.info(`Space join: ${address}`);
+                    return res.status(200).send({
+                        is_success: true,
+                        title: space.rows[0].title
+                    });
+                }
+                else{
+                    return res.status(200).send({
+                        is_success: false,
+                        message: 'Could not enter'
+                    });
+                }  
+            }
+            else{
+                // 3-2. 비밀번호 확인
                 return res.status(200).send({
-                    is_success: true
+                    is_success: false,
+                    message: 'Password is incorrect'
                 });
             }
-
-            // 2-2. 비밀번호 확인
-            const err = {
-                message: 'Password is incorrect',
-            };
-            return res.status(400).send(err);
         } catch (err) {
             return res.status(400).send(err);
         }
