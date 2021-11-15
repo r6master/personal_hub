@@ -1,4 +1,7 @@
 const {
+    IdTokenClient
+} = require("google-gax/node_modules/google-auth-library");
+const {
     Pool
 } = require("pg");
 const keys = require("../config/keys");
@@ -195,38 +198,38 @@ const query = {
     get_resource_data_for_admin: (id) =>
         pool.query(
             `
-    SELECT 
-      RS.id, RS.title, RS.description, RS.privacy_level,
-      CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
-      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
-      CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
-      CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-      US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
-    FROM resource AS RS
-    JOIN users AS US
-      ON RS.updator_id = US.id
-      LEFT OUTER JOIN (
-        SELECT resource_id, count(id) AS download_count
-            FROM resource_down_history
-            GROUP BY resource_id
-      ) AS DL
-      ON RS.id = DL.resource_id
-      LEFT OUTER JOIN (
-        SELECT resource_id, count(id) AS like_count
-        FROM resource_like
-        GROUP BY resource_id
-      ) AS RL
-      ON RS.id = RL.resource_id
-    LEFT OUTER JOIN (
-      SELECT resource_id, count(id) AS comment_count
-      FROM resource_comment
-      GROUP BY resource_id
-    ) AS RC
-    ON RS.id = RC.resource_id
-    WHERE RS.id = $1
-    GROUP BY RS.id, US.id
-  `,
+                SELECT 
+                RS.id, RS.title, RS.description, RS.privacy_level,
+                CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+                CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+                CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
+                CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
+                CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
+                US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
+                FROM resource AS RS
+                JOIN users AS US
+                ON RS.updator_id = US.id
+                LEFT OUTER JOIN (
+                    SELECT resource_id, count(id) AS download_count
+                        FROM resource_down_history
+                        GROUP BY resource_id
+                ) AS DL
+                ON RS.id = DL.resource_id
+                LEFT OUTER JOIN (
+                    SELECT resource_id, count(id) AS like_count
+                    FROM resource_like
+                    GROUP BY resource_id
+                ) AS RL
+                ON RS.id = RL.resource_id
+                LEFT OUTER JOIN (
+                SELECT resource_id, count(id) AS comment_count
+                FROM resource_comment
+                GROUP BY resource_id
+                ) AS RC
+                ON RS.id = RC.resource_id
+                WHERE RS.id = $1
+                GROUP BY RS.id, US.id
+            `,
             [id]
         ),
     delete_resource: (id) =>
@@ -2079,23 +2082,9 @@ const query = {
                     RETURNING id`,
             [title, address, password, is_public, time_start]
         ),
-    insert_admin_user: (space_id, user_id, is_owner, has_control) =>
-        pool.query(
-            `INSERT INTO space_users
-                            (space_id,
-                            user_id,
-                            is_owner,
-                            has_control)
-                    VALUES ($1,
-                            $2,
-                            $3,
-                            $4)`,
-            [space_id, user_id, is_owner, has_control]
-        ),
-
     insert_user: (space_id, user_id, time_entry, is_owner, has_control) =>
         pool.query(
-            `INSERT INTO space_user
+            `INSERT INTO space_users
                         (
                             space_id,
                             user_id,
@@ -2103,7 +2092,7 @@ const query = {
                         )
                         VALUES
                         (
-                            $1,$2,$3
+                            $1, $2, $3
                         )
             on conflict
                         (
@@ -2111,22 +2100,151 @@ const query = {
                             user_id
                         )
             DO UPDATE
-            set    time_entry = now(), is_owner = $4, has_control = $5
-            RETURNING *`,
+            set    time_entry = $3, is_owner = $4, has_control = $5
+            RETURNING space_id, user_id, time_entry, is_owner, has_control`,
             [space_id, user_id, time_entry, is_owner, has_control]
+        ),
+
+    exit_user: (space_id, user_id) =>
+        pool.query(
+            `UPDATE space_users
+            SET    time_exit = Now()
+            WHERE  space_id = $1
+                   AND user_id = $2 
+            RETURNING time_exit`,
+            [space_id, user_id]
         ),
 
     get_space_by_address: (address) =>
         pool.query(
             `SELECT id,
-                            title,
-                            address,
-                            password,
-                            is_public,
-                            time_start
-                    FROM   space
-                    WHERE  address = $1 `,
+                        title,
+                        address,
+                        password,
+                        is_public,
+                        time_start
+                FROM   space
+                WHERE  address = $1`,
             [address]
+        ),
+
+
+    get_spaces_by_user_id: (user_id) =>
+        pool.query(
+            `SELECT s.id,
+                    s.title,
+                    s.is_public,
+                    s.time_create,
+                    s.time_start,
+                    s.address
+            FROM   space AS s
+                    LEFT OUTER JOIN space_users AS su
+                                ON s.id = su.space_id
+            WHERE  s.is_public IS TRUE
+                    OR su.user_id = $1 `,
+            [user_id]
+        ),
+
+    get_space_by_space_id: (space_id) =>
+        pool.query(
+            `SELECT s.id,
+                    s.title,
+                    u.email,
+                    CASE
+                    WHEN( s."password" != NULL )THEN true
+                    ELSE false
+                    END AS is_password,
+                    s.time_create,
+                    s.time_start,
+                    s.address
+            FROM   space AS s
+                    INNER JOIN space_users AS su
+                            ON s.id = su.space_id
+                    INNER JOIN users AS u
+                            ON su.user_id = u.id
+            WHERE  s.id = $1 `,
+            [space_id]
+        ),
+
+    get_space_entry_users_by_space_id: (space_id) =>
+        pool.query(
+            `SELECT su.user_id,
+                    su.time_entry,
+                    u.email,
+                    u.first_name,
+                    u.last_name,
+                    su.is_owner,
+                    su.has_control
+            FROM   space_users AS su
+                    INNER JOIN users AS u
+                            ON su.user_id = u.id
+            WHERE  su.space_id = $1
+                    AND ( su.time_exit IS NULL
+                        OR su.time_entry > su.time_exit)`,
+            [space_id]
+        ),
+
+
+    get_space_add_contents_by_space_id: (space_id) =>
+        pool.query(
+            `SELECT sc.id,
+                    sc.space_id,
+                    sc.user_id,
+                    sc.resource_id,
+                    r.title,
+                    r.description,
+                    r.privacy_level,
+                    Concat(r.folder, '/', r.id, '/', r.file_name) AS url
+            FROM   space_contents AS sc
+                    INNER JOIN resource AS r
+                            ON sc.resource_id = r.id
+            WHERE  sc.space_id = $1
+                    AND ( sc.time_finish IS NULL
+                        OR sc.time_start > sc.time_finish ) `,
+            [space_id]
+        ),
+
+    add_space_content: (space_id, user_id, resource_id) =>
+        pool.query(
+            `INSERT INTO space_contents
+            (
+                space_id,
+                user_id,
+                resource_id,
+                time_start
+            )
+            VALUES
+            (
+                $1,
+                $2,
+                $3,
+                Now()
+            )
+            returning space_id, user_id, resource_id, time_start`,
+            [space_id, user_id, resource_id]
+        ),
+    remove_space_content: (space_content_id) =>
+        pool.query(
+            `UPDATE space_contents
+            SET    time_finish = Now()
+            WHERE  id = $1
+            returning time_finish`,
+            [space_content_id]
+        ),
+
+    update_space: (space_id, title, password) =>
+        pool.query(
+            `UPDATE space
+            SET    title = $2, password = $3
+            WHERE  id = $1 `,
+            [space_id, title, password]
+        ),
+
+    delete_space: (space_id) =>
+        pool.query(
+            `DELETE FROM space
+            WHERE  id = $1 `,
+            [space_id]
         ),
 };
 
