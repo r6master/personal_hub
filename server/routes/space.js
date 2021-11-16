@@ -4,7 +4,7 @@ const AUTHENTICATE = passport.authenticate('jwt', {
     session: false
 });
 const keys = require('../../config/keys');
-const logger = require('../utils/logger')('company.js');
+const logger = require('../utils/logger')('space.js');
 const {
     closeRoom,
     banUser
@@ -13,17 +13,26 @@ const {
     v4: uuidv4
 } = require('uuid');
 const bcrypt = require('bcryptjs');
+const {
+    randomString
+} = require('../utils/random_string');
+const transporter = require('../utils/email_transporter');
+
+const config = require('../../config/keys');
 
 module.exports = app => {
     app.get('/api/spaces', AUTHENTICATE, async (req, res) => {
         try {
             // 1. user 접속 정보
             const {
-                id
+                id,
+                company_id,
+                is_company_admin,
+                is_system_admin
             } = req.user;
 
             // 2. space list 조회get_space_by_id
-            const spaces = await query.get_spaces_by_user_id(id);
+            const spaces = await query.get_spaces_by_user_id(id, is_company_admin, is_system_admin, company_id);
             return res.status(200).send(spaces.rows);
         } catch (err) {
             return res.status(400).send(err);
@@ -33,6 +42,13 @@ module.exports = app => {
     app.get('/api/space', AUTHENTICATE, async (req, res) => {
         try {
             // 1. 파라미터
+            const {
+                id,
+                is_company_admin,
+                is_system_admin,
+                company_id
+            } = req.user;
+
             const {
                 space_id
             } = req.query;
@@ -49,7 +65,10 @@ module.exports = app => {
             return res.status(200).send({
                 space: space.rows[0],
                 users: users.rows,
-                contents: contents.rows
+                contents: contents.rows,
+                is_delete: (is_company_admin && company_id == space.rows[0].company_id)
+                || is_system_admin 
+                || (space.rows[0].user_id == id)
             });
         } catch (err) {
             return res.status(400).send(err);
@@ -60,12 +79,40 @@ module.exports = app => {
         try {
             // 1. 초대보낼 user list
             const {
-                users
+                email
+            } = req.user;
+
+            const {
+                users,
+                address
             } = req.body;
 
 
-            //2. user 초대
-            return res.status(200).send();
+            //2-1. email 초대
+            users.forEach(async element => {
+                const mail_options = {
+                    from: 'noreply@zinnotech.com',
+                    to: element.email,
+                    subject: 'zEMV Space invitation',
+                    html: `
+                    <p>We invite you to that space.</p>
+                    <p>Press this button to move to that space.</p>
+                    <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
+                      <a href='${config.server_address}/api/space_join?address=${address}' style='text-decoration: none; color: white'>Invite User</a>
+                    </button>
+                    <p>Thank you,</p>
+                    <p>FROM ${email}</p>
+                  `,
+                  };
+                  await transporter.sendMail(mail_options);
+                  logger.info(`Verification email sent: ${element.email}`);
+            });
+
+            //2-2. in-app 초대
+            //2-3. push 초대
+            return res.status(200).send({
+                is_success: true
+            });
         } catch (err) {
             return res.status(400).send(err);
         }
@@ -93,7 +140,7 @@ module.exports = app => {
                 }
 
                 // 4. 방 주소 생성
-                const address = uuidv4();
+                const address = randomString();;
 
                 // 5. space 생성 정보 저장
                 const space = await query.create_space(title, address, hash, is_public, time_start);
@@ -158,7 +205,7 @@ module.exports = app => {
             // 3-1. space 화면 전환 요청
             if (match) {
                 // 4. return된 유저가 없을때
-                const user = await query.insert_user(space.rows[0].id, id, new Date(Date.now()).toISOString(), false, false);
+                const user = await query.insert_user(space.rows[0].id, id, new Date(Date.now()).toUTCString(), false, false);
 
                 if (user.rows.length > 0) {
                     logger.info(`Space join: ${address}`);
@@ -194,8 +241,16 @@ module.exports = app => {
                 space_id
             } = req.body;
 
-            // 2. 종료 시간 DB 데이터 저장
-            const user = await query.exit_user(space_id, id)
+            // 2. 나가기 시간 DB 데이터 저장
+            const user = await query.exit_user(space_id, id);
+
+            // 3. space에 사용자가 있는지 확인
+            const user_count = await query.get_users_count_by_space_id(space_id);
+
+            // 3-1. space에 사용자가 없다면 space 종료
+            if (user_count.rows[0].user_count <= 0)
+                await query.finish_space(space_id);
+
             return res.status(200).send({
                 is_success: true,
                 message: user.rows[0].time_exit
@@ -260,7 +315,7 @@ module.exports = app => {
             //2. space 제거
             closeRoom(address);
             //3. space 정보 DB 제거
-            await query.delete_space(space_id);
+            await query.finish_space(space_id);
 
             return res.status(200).send({
                 is_success: true

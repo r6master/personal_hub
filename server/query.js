@@ -1,7 +1,4 @@
 const {
-    IdTokenClient
-} = require("google-gax/node_modules/google-auth-library");
-const {
     Pool
 } = require("pg");
 const keys = require("../config/keys");
@@ -2129,8 +2126,16 @@ const query = {
         ),
 
 
-    get_spaces_by_user_id: (user_id) =>
-        pool.query(
+    get_spaces_by_user_id: (user_id, is_company_admin, is_system_admin, company_id) => {
+        let where = `AND s.is_public IS TRUE OR su.user_id = '${user_id}'`;
+
+        if (is_company_admin)
+            where = `AND s.is_public IS TRUE OR u.company_id = '${company_id}'`;
+
+        if (is_system_admin)
+            where = ``;
+
+        return pool.query(
             `SELECT s.id,
                     s.title,
                     s.is_public,
@@ -2139,12 +2144,13 @@ const query = {
                     s.address
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
-                                ON s.id = su.space_id
-            WHERE  s.is_public IS TRUE
-                    OR su.user_id = $1 `,
+                        ON s.id = su.space_id
+                    LEFT OUTER JOIN users AS u
+                        ON su.user_id = u.id
+            WHERE  1=1 AND s.time_finish IS NULL ` + where,
             [user_id]
-        ),
-
+        )
+    },
     get_space_by_space_id: (space_id) =>
         pool.query(
             `SELECT s.id,
@@ -2156,7 +2162,9 @@ const query = {
                     END AS is_password,
                     s.time_create,
                     s.time_start,
-                    s.address
+                    s.address,
+                    su.user_id,
+                    u.company_id
             FROM   space AS s
                     INNER JOIN space_users AS su
                             ON s.id = su.space_id
@@ -2199,8 +2207,17 @@ const query = {
                     INNER JOIN resource AS r
                             ON sc.resource_id = r.id
             WHERE  sc.space_id = $1
-                    AND ( sc.time_finish IS NULL
-                        OR sc.time_start > sc.time_finish ) `,
+                    AND sc.time_finish IS NULL `,
+            [space_id]
+        ),
+
+    get_users_count_by_space_id: (space_id) =>
+        pool.query(
+            `SELECT Count(id) as user_count
+            FROM   space_users AS su
+            WHERE  su.space_id = $1
+                   AND ( su.time_exit IS NULL
+                          OR su.time_entry > su.time_exit )`,
             [space_id]
         ),
 
@@ -2240,9 +2257,10 @@ const query = {
             [space_id, title, password]
         ),
 
-    delete_space: (space_id) =>
+    finish_space: (space_id) =>
         pool.query(
-            `DELETE FROM space
+            `UPDATE space
+            SET    time_finish = now()
             WHERE  id = $1 `,
             [space_id]
         ),
