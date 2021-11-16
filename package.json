@@ -38,6 +38,7 @@
     "passport-local": "^1.0.0",
     "pg": "^8.1.0",
     "sendmail": "^1.6.1",
+    "socket.io": "^4.3.2",
     "unzipper": "^0.10.11",
     "uuid": "^7.0.3",
     "winston": "^3.3.3",

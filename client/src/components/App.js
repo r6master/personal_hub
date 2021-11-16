@@ -44,6 +44,7 @@ const ReportView = lazy(() => import('./ReportView'));
 const ResourcesList = lazy(() => import('./ResourceList'));
 const ResourceView = lazy(() => import('./ResourceView'));
 const SignupForm = lazy(() => import('./SignupForm'));
+const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
@@ -288,6 +289,18 @@ class App extends Component {
                       return <Redirect to='/' />;
                     } else {
                       return <SignupForm {...props} />;
+                    }
+                  }}
+                />
+                <Route
+                  exact
+                  path='/resetpassword'
+                  render={props => {
+                    // 접속된 사용자가 있을시 / path 로 강제이동
+                    if (this.props.current_user.data) {
+                      return <Redirect to='/' />;
+                    } else {
+                      return <ResetPasswordForm {...props} />;
                     }
                   }}
                 />
