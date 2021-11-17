@@ -2143,17 +2143,21 @@ const query = {
         return pool.query(
             `SELECT s.id,
                     s.title,
+                    su.user_id,
                     s.is_public,
                     s.time_create,
                     s.time_start,
-                    s.address
+                    s.address,
+                    CASE
+                    WHEN( s."password" != NULL )THEN true
+                    ELSE false
+                    END AS is_password
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                         ON s.id = su.space_id
                     LEFT OUTER JOIN users AS u
                         ON su.user_id = u.id
-            WHERE  1=1 AND s.time_finish IS NULL ` + where,
-            [user_id]
+            WHERE  1=1 AND s.time_finish IS NULL ` + where
         )
     },
     get_space_by_space_id: (space_id) =>
@@ -2225,6 +2229,18 @@ const query = {
                           OR su.time_entry > su.time_exit )`,
             [space_id]
         ),
+
+    get_use_contents_list_by_space_id: (space_id) =>
+        pool.query(
+            `SELECT DISTINCT r."type"
+            FROM space_contents as sc
+            inner join resource as r
+            on sc.resource_id = r.id
+            where space_id = $1`,
+            [space_id]
+        ),
+
+    
 
     add_space_content: (space_id, user_id, resource_id) =>
         pool.query(
