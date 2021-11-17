@@ -130,7 +130,7 @@ const query = {
         let company_sql = ``;
 
         if (company_id !== null) {
-            company_sql = `AND RS.company_id = ${company_id})`;
+            company_sql = `AND RS.company_id = '${company_id}'`;
         }
 
         return pool.query(
