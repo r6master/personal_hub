@@ -33,7 +33,24 @@ module.exports = app => {
 
             // 2. space list 조회get_space_by_id
             const spaces = await query.get_spaces_by_user_id(id, is_company_admin, is_system_admin, company_id);
-            return res.status(200).send(spaces.rows);
+
+            let result_spaces = [];
+            for (let i = 0; i < spaces.rowCount; i++) {
+                // 3. space entry user list 조회
+                const users = await query.get_space_entry_users_by_space_id(spaces.rows[i].id);
+                // 4. content_types
+                const content_types = await query.get_use_contents_list_by_space_id(spaces.rows[i].id);
+                result_spaces.push({
+                    ...spaces.rows[i],
+                    entry_users: users.rows,
+                    content_types: content_types.rows
+                });
+            }
+
+            return res.status(200).send({
+                is_success: true,
+                space: result_spaces
+            });
         } catch (err) {
             return res.status(400).send(err);
         }
@@ -66,9 +83,9 @@ module.exports = app => {
                 space: space.rows[0],
                 users: users.rows,
                 contents: contents.rows,
-                is_delete: (is_company_admin && company_id == space.rows[0].company_id)
-                || is_system_admin 
-                || (space.rows[0].user_id == id)
+                is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
+                    is_system_admin ||
+                    (space.rows[0].user_id == id)
             });
         } catch (err) {
             return res.status(400).send(err);
@@ -103,9 +120,9 @@ module.exports = app => {
                     <p>Thank you,</p>
                     <p>FROM ${email}</p>
                   `,
-                  };
-                  await transporter.sendMail(mail_options);
-                  logger.info(`Verification email sent: ${element.email}`);
+                };
+                await transporter.sendMail(mail_options);
+                logger.info(`Verification email sent: ${element.email}`);
             });
 
             //2-2. in-app 초대
