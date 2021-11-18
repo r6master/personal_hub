@@ -8,12 +8,15 @@ const {
     zip
 } = require('zip-a-folder');
 const query = require('../query');
+const storage2 = require('../utils/storage');
+
 const create_file = require('../utils/create_file');
 const create_thumbnail = require('../utils/create_thumbnail');
 const create_resource = require('../utils/create_resource');
 const keys = require('../../config/keys');
 const mv = require('mv');
 const multer = require('multer');
+const { storage_v1beta2 } = require('googleapis');
 const storage = multer.diskStorage({
     destination: (_req, _file, cb) => {
         cb(null, keys.path_resource);
@@ -261,17 +264,26 @@ module.exports = app => {
             size,
             time_updated,
             thumbnail_file,
-            file_name,
             title,
             type,
             updator_id,
         } = req.body;
         try {
+            // 1. upload file
+            const { uuid, folder, file_name } = await storage2.uploadFile(blob, null);
 
+            // 2. upload thumbnail
+            let thumbnail_name = null;
+            if(thumbnail_file) {
+                const result = await storage_v1beta2.uploadFile(thumbnail_file, uuid);
+                thumbnail_name = result.file_name
+            }
+
+            // 3. save meta data
+            //create data
             const data = {
-                blob,
+                uuid,
                 updator_id,
-                time_updated,
                 type,
                 title,
                 description,
@@ -279,9 +291,11 @@ module.exports = app => {
                 privacy_level,
                 file_name,
                 size,
-                thumbnail_file
-            };
-            const resource = await create_resource(data);
+                folder,
+                thumbnail_name
+              };
+
+            const resource = await query.create_resource(data);
             logger.info(`Resource created: ${resource.rows[0].id}`);
             return res.status(201).send({
                 id: resource.rows[0].id,

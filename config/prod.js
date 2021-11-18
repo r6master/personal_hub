@@ -1,4 +1,5 @@
 module.exports = {
+    storage_type : 'CLOUD', // (LOCAL || CLOUD)
     database: 'hubProdVer', //'intellian',
     db_username: 'taehunchoi', //'taehun',
     db_password: 'vivazinno', //'darklord',
