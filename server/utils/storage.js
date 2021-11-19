@@ -1,6 +1,7 @@
 const config = require("../../config/keys");
 const localStorage = require('./storage_local');
 const cloudStorage = require('./storage_gcp');
+const get_file_type = require('./get_file_type');
 
 const { v4: uuidv4 } = require('uuid');
 
@@ -8,31 +9,54 @@ const logger = require('./logger')('storage.js');
 
 // init
 
+function extractPathData(resourceType, blob, uuid, isThumbnail) {
+    // let path;
+    let typeFolder;
+    let fileType;
+    let fileExtension;
+    let fileName;
+    let base64Data;
 
-// file upload
-async function uploadFile(blob, uuid) {
-    // create uuid if not presented
-    if (!uuid) {
-        uuid = uuidv4();
-        logger.log(`uuid is created for contents : ${uuid}`)
-    }
+    try {
+        // create uuid if not presented
+        if (!uuid) {
+            uuid = uuidv4();
+            logger.info(`uuid is created for contents : ${uuid}`)
+        }
+        
+        fileType = blob.split(";base64")[0].split(":")[1];
+        fileExtension = fileType.split("/")[1];
+        fileName = `${uuid}.${fileExtension}`;
+        base64Data = blob.split(';base64,').pop();
+        
+        if (!isThumbnail) {
+            typeFolder = get_file_type(fileType);
+            
+        } else {
+            typeFolder = resourceType;
+        }
 
-    let error, folder, file_name;
-
-    if (config.storage_type === 'CLOUD') {
-
-    } else {
-        const result = localStorage.uploadFile(blob, uuid);
-        folder = result.folder;
-        file_name = result.file_name
-    }
-
-    if (!result.error) {
-        return { uuid, folder, file_name }
-    } else {
-        return error;
+        return { folder: typeFolder, uuid, fileName, data : base64Data};
+    } catch(e) {
+        logger.error(`extracting from blob : ${e.message}`);
+        Error(e);
     }
 }
+
+
+// file upload
+async function uploadFile(extractedFile) {
+    try {
+        if (config.storage_type === 'CLOUD') {
+            await cloudStorage.uploadFile(extractedFile);
+        } else {
+            await localStorage.uploadFile(extractedFile);
+        }
+    } catch (error) {
+        Error(error);
+    }
+}
+
 
 // file download
 async function downloadFile(file) {
@@ -40,13 +64,22 @@ async function downloadFile(file) {
 }
 
 // file delete
-async function deleteFile(file) {
-    
+async function deleteFile(url) {
+    try {
+        if (config.storage_type === 'CLOUD') {
+            await cloudStorage.deleteFile(url);
+        } else {
+            await localStorage.deleteFile(url);
+        }
+    } catch (error) {
+        Error(error);
+    }
 }
 
 
 
 module.exports = {
+    extractPathData,
     uploadFile,
     downloadFile,
     deleteFile

@@ -1,8 +1,5 @@
 const {Storage} = require('@google-cloud/storage');
-const { reject } = require('async');
-
-const { v4: uuidv4 } = require('uuid');
-const get_file_type = require('./get_file_type');
+const logger = require('./logger')('storage_gcp.js');
 
 // Instantiate a storage client
 const storage = new Storage();
@@ -70,35 +67,17 @@ function downloadFile(file_name) {
     })
 }
 
-function uploadFile(blob, thumbnailInfo) {
+function uploadFile(extractedFile) {
     return new Promise((resolve, reject)=>{
-        if (!blob) {
+        if (!extractedFile.data) {
             resolve(null);
         }
-    
-        const uuid = uuidv4();
-        let dir;
-        let sub_dir;
-        
-        const file_type = blob.split(';base64')[0].split(':')[1];
-        const file_extension = file_type.split('/')[1];
-        const file_name = `${uuid}.${file_extension}`;
 
-        if(thumbnailInfo) {
-            dir = thumbnailInfo.dir;
-            sub_dir = thumbnailInfo.uuid;
-        } else {
-            dir = get_file_type(file_type);
-            sub_dir = uuid;
-        }
- 
-        const target_path = `${sub_dir}/${file_name}`;
-        const final_path = `${dir}/${target_path}`;
-        
-        const base64EncodedString = blob.replace(/^data:\w+\/\w+;base64,/, '')
-        const fileBuffer = Buffer.from(base64EncodedString, 'base64')
-    
-        const cloud_blob = bucket.file(final_path);
+        const dir = `${extractedFile.folder}/${extractedFile.uuid}`;
+        const path = `${dir}/${extractedFile.fileName}`;
+
+        const fileBuffer = Buffer.from(extractedFile.data, 'base64');
+        const cloud_blob = bucket.file(path);
         const blob_stream = cloud_blob.createWriteStream();
     
     
@@ -106,14 +85,14 @@ function uploadFile(blob, thumbnailInfo) {
         blob_stream.end(fileBuffer);
     
         blob_stream.on('finish', () => {
-            const url = attachCloudUrl(final_path);
-            console.log(`upload finished : ${url}`)
+            const url = attachCloudUrl(path);
+            logger.info(`file successfully uploaded : ${path}`);
     
-            resolve({url, uuid, dir, file_name});
+            resolve();
         });
           
         blob_stream.on('error', error => {
-            console.log(error);
+            logger.error(error);
     
             reject(error);
         });
