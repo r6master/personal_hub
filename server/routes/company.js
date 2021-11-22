@@ -35,9 +35,9 @@ module.exports = app => {
           };
         })
       );
-      return res.status(200).send(merged_company_with_users_count);
+      return res.status(200).send({is_success:true, companies:merged_company_with_users_count});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err});
     }
   });
 
@@ -54,9 +54,9 @@ module.exports = app => {
           name: domain,
         })),
       };
-      return res.status(200).send(merged_data);
+      return res.status(200).send({is_success: true, company:merged_data});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success: false, message:err});
     }
   });
 

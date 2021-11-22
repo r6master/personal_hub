@@ -31,28 +31,47 @@ module.exports = app => {
                 is_system_admin
             } = req.user;
 
-            // 2. space list 조회get_space_by_id
-            const spaces = await query.get_spaces_by_user_id(id, is_company_admin, is_system_admin, company_id);
+            // 2. 검색조건
+            const {
+                is_paging,
+                view_count,
+                current_page,
+                keywords,
+            } = req.query;
+
+            // 3. space list 조회get_space_by_id
+            const spaces = await query.get_spaces(id, is_company_admin, is_system_admin, company_id, is_paging, view_count, current_page, keywords);
+            const spaces_count = await query.get_spaces_count(id, is_company_admin, is_system_admin, company_id, is_paging, view_count, current_page, keywords);
 
             let result_spaces = [];
             for (let i = 0; i < spaces.rowCount; i++) {
-                // 3. space entry user list 조회
+                // 4. space entry user list 조회
                 const users = await query.get_space_entry_users_by_space_id(spaces.rows[i].id);
-                // 4. content_types
-                const content_types = await query.get_use_contents_list_by_space_id(spaces.rows[i].id);
+                // 5. content_types
+                const contents = await query.get_space_add_contents_by_space_id(spaces.rows[i].id);
                 result_spaces.push({
                     ...spaces.rows[i],
-                    entry_users: users.rows,
-                    content_types: content_types.rows
+                    space_entry_users: users.rows,
+                    contents: contents.rows,
+                    is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
+                        is_system_admin ||
+                        (spaces.rows[i].user_id == id)
                 });
             }
 
             return res.status(200).send({
                 is_success: true,
-                space: result_spaces
+                spaces: result_spaces,
+                message: '',
+                total_count: spaces_count.rows[0].total_count,
+                current_page: current_page,
+                view_count: view_count
             });
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -80,15 +99,155 @@ module.exports = app => {
             const contents = await query.get_space_add_contents_by_space_id(space_id);
 
             return res.status(200).send({
+                is_success: true,
                 space: space.rows[0],
                 users: users.rows,
                 contents: contents.rows,
                 is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
                     is_system_admin ||
-                    (space.rows[0].user_id == id)
+                    (space.rows[0].user_id == id),
+                message: ''
             });
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
+        }
+    });
+
+    app.post('/api/space', AUTHENTICATE, async (req, res) => {
+        try {
+            // 1. user 접속 정보
+            const {
+                id
+            } = req.user;
+
+            //2. 생성할 방 정보 
+            const {
+                title,
+                password,
+                is_public,
+                time_start
+            } = req.body;
+
+            // 3. 비밀번호 암호화
+            bcrypt.hash(password, 8, async (err, hash) => {
+                if (err) {
+                    return res.status(200).send({
+                        is_success: false,
+                        message: err
+                    });
+                }
+
+                // 4. 방 주소 생성
+                const address = randomString();;
+
+                // 5. space 생성 정보 저장
+                const space = await query.create_space(title, address, hash, is_public, new Date().toUTCString() ,time_start);
+
+                // 6. space 생성 user 정보 저장
+                await query.insert_user(space.rows[0].id, id, null, true, true);
+
+                logger.info(`Space created: ${address}`);
+                return res.status(201).send({
+                    is_success: true,
+                    address: address,
+                    message: ''
+                });
+            });
+
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
+        }
+    });
+
+    app.put('/api/space', AUTHENTICATE, async (req, res) => {
+        try {
+            //1. space 수정 정보 확인
+            const {
+                space_id,
+                title,
+                password
+            } = req.body;
+
+            // 2. 비밀번호 암호화
+            bcrypt.hash(password, 8, async (err, hash) => {
+                if (err) {
+                    return res.status(200).send({
+                        is_success: false,
+                        message: err
+                    });
+                }
+                // 3. space 정보 DB 저장
+                await query.update_space(space_id, title, hash)
+                return res.status(201).send({
+                    is_success: true,
+                    message: ''
+                });
+            });
+
+        } catch (err) {
+            return res.status(200).send({
+                is_success: true,
+                message: err
+            });
+        }
+    });
+
+    app.delete('/api/space', AUTHENTICATE, async (req, res) => {
+        try {
+            //1. space 정보
+            const {
+                space_id,
+                address
+            } = req.query;
+            //2. space 제거
+            closeRoom(address);
+            //3. space 정보 DB 제거
+            await query.finish_space(space_id);
+
+            return res.status(201).send({
+                is_success: true,
+                message: ''
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
+        }
+    });
+
+    app.post('/api/space_content_add', AUTHENTICATE, async (req, res) => {
+        try {
+            // 1. 추가할 contents 정보
+            const {
+                id
+            } = req.user;
+
+            const {
+                space_id,
+                resource_id
+            } = req.body;
+
+            // 2. 화면 동기화
+
+            // 3. DB 데이터 저장
+            const space_content = await query.add_space_content(space_id, id, resource_id)
+            return res.status(201).send({
+                is_success: true,
+                space_contents: space_content.rows,
+                message: ''
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
         }
     });
 
@@ -127,78 +286,15 @@ module.exports = app => {
 
             //2-2. in-app 초대
             //2-3. push 초대
-            return res.status(200).send({
-                is_success: true
-            });
-        } catch (err) {
-            return res.status(400).send(err);
-        }
-    });
-
-    app.post('/api/space', AUTHENTICATE, async (req, res) => {
-        try {
-            // 1. user 접속 정보
-            const {
-                id
-            } = req.user;
-
-            //2. 생성할 방 정보 
-            const {
-                title,
-                password,
-                is_public,
-                time_start
-            } = req.body;
-
-            // 3. 비밀번호 암호화
-            bcrypt.hash(password, 8, async (err, hash) => {
-                if (err) {
-                    return res.status(400).send(err);
-                }
-
-                // 4. 방 주소 생성
-                const address = randomString();;
-
-                // 5. space 생성 정보 저장
-                const space = await query.create_space(title, address, hash, is_public, time_start);
-
-                // 6. space 생성 user 정보 저장
-                await query.insert_user(space.rows[0].id, id, null, true, true);
-
-                logger.info(`Space created: ${address}`);
-                return res.status(200).send({
-                    is_success: true,
-                    address: address
-                });
-            });
-
-        } catch (err) {
-            return res.status(400).send(err);
-        }
-    });
-
-    app.post('/api/space_content_add', AUTHENTICATE, async (req, res) => {
-        try {
-            // 1. 추가할 contents 정보
-            const {
-                id
-            } = req.user;
-
-            const {
-                space_id,
-                resource_id
-            } = req.body;
-
-            // 2. 화면 동기화
-
-            // 3. DB 데이터 저장
-            const space_content = await query.add_space_content(space_id, id, resource_id)
-            return res.status(200).send({
+            return res.status(201).send({
                 is_success: true,
-                space_content: space_content.rows
+                message: ''
             });
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
         }
     });
 
@@ -226,9 +322,10 @@ module.exports = app => {
 
                 if (user.rows.length > 0) {
                     logger.info(`Space join: ${address}`);
-                    return res.status(200).send({
+                    return res.status(201).send({
                         is_success: true,
-                        title: space.rows[0].title
+                        title: space.rows[0].title,
+                        message: ''
                     });
                 } else {
                     return res.status(200).send({
@@ -244,7 +341,10 @@ module.exports = app => {
                 });
             }
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
         }
     });
 
@@ -268,12 +368,15 @@ module.exports = app => {
             if (user_count.rows[0].user_count <= 0)
                 await query.finish_space(space_id);
 
-            return res.status(200).send({
+            return res.status(201).send({
                 is_success: true,
                 message: user.rows[0].time_exit
             });
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
         }
     });
 
@@ -287,58 +390,15 @@ module.exports = app => {
             //2. 화면 동기화
             //3. contents 제거 시간 저장
             const content = await query.remove_space_content(space_content_id);
-            return res.status(200).send({
+            return res.status(201).send({
                 is_success: true,
                 message: content.rows[0].time_finish
             });
         } catch (err) {
-            return res.status(400).send(err);
-        }
-    });
-
-    app.put('/api/space_modify', AUTHENTICATE, async (req, res) => {
-        try {
-            //1. space 수정 정보 확인
-            const {
-                space_id,
-                title,
-                password
-            } = req.body;
-
-            // 2. 비밀번호 암호화
-            bcrypt.hash(password, 8, async (err, hash) => {
-                if (err) {
-                    return res.status(400).send(err);
-                }
-                // 3. space 정보 DB 저장
-                await query.update_space(space_id, title, hash)
-                return res.status(200).send({
-                    is_success: true
-                });
-            });
-
-        } catch (err) {
-            return res.status(400).send(err);
-        }
-    });
-
-    app.delete('/api/space_delete', AUTHENTICATE, async (req, res) => {
-        try {
-            //1. space 정보
-            const {
-                space_id,
-                address
-            } = req.query;
-            //2. space 제거
-            closeRoom(address);
-            //3. space 정보 DB 제거
-            await query.finish_space(space_id);
-
             return res.status(200).send({
-                is_success: true
+                is_success: false,
+                message: err
             });
-        } catch (err) {
-            return res.status(400).send(err);
         }
     });
 
@@ -348,7 +408,7 @@ module.exports = app => {
             const {
                 space_id,
                 user_id
-            } = req.query;
+            } = req.body;
 
             //2. space user ban
             banUser(space_id, user_id);
@@ -356,19 +416,29 @@ module.exports = app => {
             //3. space user DB update
             await query.exit_user(space_id, user_id);
 
-            return res.status(200).send({
-                is_success: true
+            return res.status(201).send({
+                is_success: true,
+                message: ''
             });
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
         }
     });
 
     app.put('/api/space_mute_user', AUTHENTICATE, async (req, res) => {
         try {
-            return res.status(200).send();
+            return res.status(200).send({
+                is_success: true,
+                message: ''
+            });
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err
+            });
         }
     });
 };

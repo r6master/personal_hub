@@ -33,7 +33,7 @@ module.exports = app => {
       //1. email authenticate check
       if (!is_email_auth) {
         logger.info(`Email is not verified: ${email}`);
-        return res.status(200).send({ message: 'Email is not verified' });
+        return res.status(200).send({ is_success:false, message: 'Email is not verified' });
       }
 
       //2. banned check
@@ -41,7 +41,7 @@ module.exports = app => {
         logger.info(`Account is suspended: ${email}`);
         return res
           .status(200)
-          .send({ message: 'Your account has been suspended' });
+          .send({ is_success:false, message: 'Your account has been suspended' });
       }
 
       const module_accessibility = await query.check_module_accessibility(
@@ -82,6 +82,7 @@ module.exports = app => {
           logger.info(`User login: ${JSON.stringify(req.user)}`);
           // Send token back to client
           return res.status(200).send({
+            is_success:true,
             ...req.user,
             token,
             iat: new Date().getTime(),
@@ -90,7 +91,7 @@ module.exports = app => {
         })
         .catch(function (err) {
           logger.error('There was an error while creating custom token');
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message: err});
         });
     }
   );
@@ -139,7 +140,7 @@ module.exports = app => {
       } else {
         // Send error if email is already in use
         logger.info(`Email is already in use: ${email}`);
-        return res.status(201).send({
+        return res.status(200).send({
           is_success: false,
           message: 'Email is already in use',
         });
@@ -153,6 +154,7 @@ module.exports = app => {
     logger.info('User logout');
     req.logout();
     res.status(200).send({
+      is_success,
       message: 'You have successfully logged out',
     });
   });
@@ -162,6 +164,6 @@ module.exports = app => {
     passport.authenticate('jwt', {
       session: false,
     }),
-    (req, res) => res.status(200).send(req.user)
+    (req, res) => res.status(200).send({ is_success:true, user: req.user})
   );
 };

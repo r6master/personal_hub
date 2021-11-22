@@ -8,7 +8,7 @@ module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
     const { token } = req.query;
     if (!token) {
-      return res.status(200).send({ message: 'Error: No token was given' });
+      return res.status(200).send({ is_success:false, message: 'Error: No token was given' });
     }
     try {
       jwt.verify(token, 'supersecretkey', async (err, decoded) => {
@@ -62,7 +62,7 @@ module.exports = app => {
       });
     } catch (err) {
       logger.error(`Error while verifiying email: ${err}`);
-      return res.status(400).send(err);
+      return res.status(400).send({is_success:false, message:err});
     }
   });
 
@@ -91,7 +91,7 @@ module.exports = app => {
       'supersecretkey',
       { expiresIn: '1h' },
       async (err, token) => {
-        if (err) return res.status(400).send(err);
+        if (err) return res.status(200).send({is_success:false, message:err});
         try {
           const mail_options = {
             from: 'noreply@zinnotech.com',
@@ -112,10 +112,10 @@ module.exports = app => {
           logger.info(`Verification email sent: ${email}`);
           return res
             .status(200)
-            .send({ message: 'Verification email successfully sent' });
+            .send({ is_success:true, message: 'Verification email successfully sent' });
         } catch (err) {
           logger.error(`Error while sending verification email: ${err}`);
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message:err});
         }
       }
     );

@@ -68,27 +68,31 @@ class SignupForm extends Component {
 
                 try {
                     const request = await axios.post('/api/signup', formData);
-                    if (!request.data.is_success) {
+                    const { is_success, message } = request.data;
+
+                    if(is_success){
+                        await axios.post('/api/request_verification', {
+                            email: formData.email,
+                            first_name: formData.first_name,
+                        });
+                        this.setState({ isSubmitting: false });
+                        if (this.props.isFromModal) {
+                            this.props.onUserCreate(formData.email);
+                        }
+                        this.setState({ verificationModalVisible: true });
+                    }
+                    else{
+                        notification.error({
+                            message: 'Account could not be created',
+                            description: 'There was an error while trying to create a new account',
+                        });
                         return this.setState({
-                            errorMsg: request.data.message,
+                            errorMsg: message,
                             isSubmitting: false,
                         });
                     }
-                    await axios.post('/api/request_verification', {
-                        email: formData.email,
-                        first_name: formData.first_name,
-                    });
-                    this.setState({ isSubmitting: false });
-                    if (this.props.isFromModal) {
-                        this.props.onUserCreate(formData.email);
-                    }
-                    this.setState({ verificationModalVisible: true });
-                    
                 } catch (err) {
-                    notification.error({
-                        message: 'Account could not be created',
-                        description: 'There was an error while trying to create a new account',
-                    });
+                    this.setState({ isSubmitting: false });
                 }
             }
         });

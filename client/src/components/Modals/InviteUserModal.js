@@ -32,31 +32,28 @@ class AssignUserModal extends Component {
       });
     }
 
-    try {
-      const formData = {
-        email: this.state.email,
-        company_id: this.props.current_user.data.is_system_admin
-          ? this.props.selectedCompanyId
-          : this.props.current_user.data.company_id,
-      };
-      const request = await axios.post(
-        '/api/company_invitation',
-        formData,
-        authorizeRequest()
-      );
-      if (request.data.status === 'error') {
-        this.setState({ isSubmitting: false });
-        return notification.warning({ message: request.data.message });
-      } else {
-        notification.success({
-          message: 'Invitation email has been sent successfully',
-        });
-      }
-    } catch (err) {
-      notification.error({
-        message: 'Invitation could not be sent due to an unexpected error',
+    const formData = {
+      email: this.state.email,
+      company_id: this.props.current_user.data.is_system_admin
+        ? this.props.selectedCompanyId
+        : this.props.current_user.data.company_id,
+    };
+    const request = await axios.post(
+      '/api/company_invitation',
+      formData,
+      authorizeRequest()
+    );
+    const{is_success, message} = request.data
+    if(is_success){
+      notification.success({
+        message: 'Invitation email has been sent successfully',
       });
     }
+    else{
+      this.setState({ isSubmitting: false });
+      return notification.warning({ message: request.data.message });
+    }
+    
     this.setState({ isSubmitting: false, email: '' });
     this.props.onCancel();
   }

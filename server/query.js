@@ -2068,21 +2068,23 @@ const query = {
             "UPDATE resource SET folder=$2, thumbnail_name = $3 WHERE id = $1",
             [resource_id, folder, thumbnail_name]
         ),
-    create_space: (title, address, password, is_public, time_start) =>
+    create_space: (title, address, password, is_public,time_create, time_start) =>
         pool.query(
             `INSERT INTO space
                             (title,
                             address,
                             "password",
                             is_public,
+                            time_create,
                             time_start)
                     VALUES     ($1,
                                 $2,
                                 $3,
                                 $4,
-                                $5)
+                                $5,
+                                $6)
                     RETURNING id`,
-            [title, address, password, is_public, time_start]
+            [title, address, password, is_public,time_create, time_start]
         ),
     insert_user: (space_id, user_id, time_entry, is_owner, has_control) =>
         pool.query(
@@ -2090,11 +2092,13 @@ const query = {
                         (
                             space_id,
                             user_id,
-                            time_entry
+                            time_entry,
+                            is_owner,
+                            has_control
                         )
                         VALUES
                         (
-                            $1, $2, $3
+                            $1, $2, $3, $4, $5
                         )
             on conflict
                         (
@@ -2131,8 +2135,10 @@ const query = {
         ),
 
 
-    get_spaces_by_user_id: (user_id, is_company_admin, is_system_admin, company_id) => {
-        let where = `AND s.is_public IS TRUE OR su.user_id = '${user_id}'`;
+    get_spaces: (id, is_company_admin, is_system_admin, company_id, is_paging, view_count, current_page, keywords) => {
+        let where = `AND s.is_public IS TRUE OR su.user_id = '${id}'`;
+        let pagingQuery = ``;
+        let searchQuery = ``;
 
         if (is_company_admin)
             where = `AND s.is_public IS TRUE OR u.company_id = '${company_id}'`;
@@ -2140,16 +2146,36 @@ const query = {
         if (is_system_admin)
             where = ``;
 
+        if (is_paging)
+            pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
+
+        if (keywords) {
+            keywords = JSON.parse(keywords);
+            keywords.forEach(element => {
+                if (element.keyword) {
+                    searchQuery += ` OR s.title LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                }
+
+
+                if (element.time_start) {
+                    searchQuery += ` AND to_char(s.time_start,'YYYYMMDDHH24') = to_char('${element.value}' :: timestamp,'YYYYMMDDHH24')`;
+                }
+            })
+
+
+        }
+
         return pool.query(
             `SELECT s.id,
                     s.title,
-                    su.user_id,
+                    u.email,
                     s.is_public,
                     s.time_create,
                     s.time_start,
                     s.address,
                     CASE
-                    WHEN( s."password" != NULL )THEN true
+                    WHEN( s."password" != NULL ) THEN true
                     ELSE false
                     END AS is_password
             FROM   space AS s
@@ -2157,7 +2183,59 @@ const query = {
                         ON s.id = su.space_id
                     LEFT OUTER JOIN users AS u
                         ON su.user_id = u.id
-            WHERE  1=1 AND s.time_finish IS NULL ` + where
+            WHERE  1=1 AND s.time_finish IS NULL ` + where +
+            searchQuery +
+            ` ORDER BY s.title ASC ` + pagingQuery
+        )
+    },
+    get_spaces_count: (id, is_company_admin, is_system_admin, company_id, is_paging, view_count, current_page, keywords) => {
+        let where = `AND s.is_public IS TRUE OR su.user_id = '${id}'`;
+        let pagingQuery = ``;
+        let searchQuery = ``;
+
+        if (is_company_admin)
+            where = `AND s.is_public IS TRUE OR u.company_id = '${company_id}'`;
+
+        if (is_system_admin)
+            where = ``;
+
+        if (is_paging)
+            pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
+
+        if (keywords) {
+            keywords = JSON.parse(keywords);
+            keywords.forEach(element => {
+                if (element.keyword) {
+                    searchQuery += ` OR s.title LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                }
+
+
+                if (element.time_start) {
+                    searchQuery += ` AND to_char(s.time_start,'YYYYMMDDHH24') = to_char('${element.value}' :: timestamp,'YYYYMMDDHH24')`;
+                }
+            })
+
+
+        }
+        console.log(`SELECT count(s.id) as total_count
+        FROM   space AS s
+                LEFT OUTER JOIN space_users AS su
+                    ON s.id = su.space_id
+                LEFT OUTER JOIN users AS u
+                    ON su.user_id = u.id
+        WHERE  1=1 AND s.time_finish IS NULL ` + where +
+        searchQuery +
+        ` ORDER BY s.title ASC ` + pagingQuery)
+        return pool.query(
+            `SELECT count(s.id) as total_count
+            FROM   space AS s
+                    LEFT OUTER JOIN space_users AS su
+                        ON s.id = su.space_id
+                    LEFT OUTER JOIN users AS u
+                        ON su.user_id = u.id
+            WHERE  1=1 AND s.time_finish IS NULL ` + where +
+            searchQuery
         )
     },
     get_space_by_space_id: (space_id) =>
@@ -2229,18 +2307,6 @@ const query = {
                           OR su.time_entry > su.time_exit )`,
             [space_id]
         ),
-
-    get_use_contents_list_by_space_id: (space_id) =>
-        pool.query(
-            `SELECT DISTINCT r."type"
-            FROM space_contents as sc
-            inner join resource as r
-            on sc.resource_id = r.id
-            where space_id = $1`,
-            [space_id]
-        ),
-
-    
 
     add_space_content: (space_id, user_id, resource_id) =>
         pool.query(

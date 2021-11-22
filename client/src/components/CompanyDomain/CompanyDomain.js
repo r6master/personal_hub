@@ -78,28 +78,26 @@ class CompanyDomain extends Component {
     this.props.form.validateFields(async (err, value) => {
       this.setState({ isSubmitting: true });
       if (!err) {
-        try {
-          const formData = {
-            ...value,
-            company_id: this.state.selectedCompanyId,
-          };
-          const request = await axios.post(
-            '/api/company_domain',
-            formData,
-            authorizeRequest()
-          );
-          if (request.data.message) {
-            notification.error({
-              message: 'Domain could not be added',
-              description: request.data.message,
-            });
-          } else {
-            this.props.form.resetFields();
-            this.props.addDomain({ ...formData, id: request.data.id });
-            notification.success({ message: 'Domain has been added' });
-          }
-        } catch (err) {
-          notification.error({ message: 'Domain could not be added' });
+        const formData = {
+          ...value,
+          company_id: this.state.selectedCompanyId,
+        };
+        const request = await axios.post(
+          '/api/company_domain',
+          formData,
+          authorizeRequest()
+        );
+        const {is_success, message, company_domain} = request.data
+        if(is_success){
+          this.props.form.resetFields();
+          this.props.addDomain({ ...formData, id: company_domain.id });
+          notification.success({ message: 'Domain has been added' });
+        }
+        else{
+          notification.error({
+            message: 'Domain could not be added',
+            description: message,
+          });
         }
       }
       this.setState({ isSubmitting: false });
@@ -108,16 +106,18 @@ class CompanyDomain extends Component {
 
   async handleModalOk() {
     this.setState({ isSubmitting: true });
-    try {
-      await axios.delete('/api/company_domain', {
-        headers: { Authorization: `Bearer ${fetchToken()}` },
-        data: { id: this.state.id },
-      });
+    const request = await axios.delete('/api/company_domain', {
+      headers: { Authorization: `Bearer ${fetchToken()}` },
+      data: { id: this.state.id },
+    });
+    const {is_success, message} = request.data;
+    if(is_success){
       this.props.deleteDomain(this.state.id);
       notification.success({
         message: 'Selected domain has been successfully deleted',
       });
-    } catch (err) {
+    }
+    else{
       notification.error({
         message: 'Domain delete error',
         description:
