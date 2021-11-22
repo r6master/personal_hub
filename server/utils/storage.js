@@ -76,11 +76,27 @@ async function deleteFile(url) {
     }
 }
 
+// convert resource url to real storage address
+async function convertResourceAddress(url) {
+    try {
+        if (config.storage_type === 'CLOUD') {
+            // attach google object storage address
+            url = await cloudStorage.generateV4ReadSignedUrl(url);
+        } else {
+            //attach / for local storage address
+            url += '/' + url;
+        }
+    } catch (e) {
+        logger.error(e.message);
+    }
 
+    return url
+}
 
 module.exports = {
     extractPathData,
     uploadFile,
     downloadFile,
-    deleteFile
+    deleteFile,
+    convertResourceAddress
 }

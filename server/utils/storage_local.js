@@ -15,7 +15,7 @@ async function uploadFile (extractedFile) {
         logger.info(`file successfully uploaded : ${path}`);
     } catch (e) {
         e.message = `file i/o error : ${e.message}`;
-        Error(e);
+        throw new Error(e);
     }
 }
 
@@ -37,7 +37,7 @@ async function deleteFile(url) {
 
         } catch (e) {
             logger.error(`Error while deleting resource file: ${e.message}`);
-            Error(e);
+            throw new Error(e);
         }
     }
 }

@@ -1,4 +1,5 @@
 const {Storage} = require('@google-cloud/storage');
+const { exceptions } = require('winston');
 const logger = require('./logger')('storage_gcp.js');
 
 // Instantiate a storage client
@@ -25,20 +26,6 @@ function attachCloudUrl(url) {
     }
 
     return attached_url;
-}
-
-function detachCloudUrl(url) {
-    let detachedUrl;
-    let removedUrl = `https://storage.googleapis.com/${bucket_name}/`
-
-    // attach storage address
-    if (url && url.length > 0){
-        detachedUrl = url.substring(removedUrl.length, url.length);
-    } else {
-        detachedUrl = url;
-    }
-
-    return detachedUrl;
 }
 
 async function generateV4ReadSignedUrl(file_name) {
@@ -100,13 +87,28 @@ function uploadFile(extractedFile) {
 }
 
 async function deleteFile(url) {
-    let file_name
-    if (url.startsWith('http')) {
-        file_name = detachCloudUrl(url);
-    } else {
-        file_name = url;
+    try {
+        const typeFolder = url.split('/')[0];
+        const uuid = url.split('/')[1];
+    
+        const prefix = {
+            prefix: `${typeFolder}/${uuid}`
+        };
+         
+        // 1. get file lists
+        const [files] = await bucket.getFiles(prefix);
+
+        // 2. delete files, primise/map wait untill all files are deleted
+        await Promise.all(
+            files.map(async (file) => {
+                await bucket.file(file.name).delete();
+                logger.info(`resource deleted : ${file.name}`);    
+            })
+        )
+    } catch (e) {
+        logger.error(e.message);
+        throw new Error(e);
     }
-    await bucket.file(file_name).delete();
 }
 
 

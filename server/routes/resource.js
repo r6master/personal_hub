@@ -124,6 +124,10 @@ module.exports = app => {
                 comment_count: parseInt(resource_data.rows[0].comment_count),
             };
 
+            // convert resource's url to real address
+            data.url = await storage.convertResourceAddress(data.url);
+            data.thumbnail_url = await storage.convertResourceAddress(data.thumbnail_url);
+    
             logger.info(`Resource detail requested: ${req.query.id}`);
             return res.status(200).send(data);
         } catch (err) {
@@ -201,15 +205,17 @@ module.exports = app => {
 
     app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
         const {
-            id,
-            url
+            id
         } = req.body;
 
         try {
-            // 1. delete from storage
-            await storage.deleteFile(url);
+            // 1. get resource's original location
+            const resource_data = await query.get_resource_data_for_admin(id);
 
-            // 2. delete fro db
+            // 2. delete from storage
+            await storage.deleteFile(resource_data.rows[0].url);
+
+            // 3. delete fro db
             await query.delete_resource(id);
 
             return res.status(200).send({
