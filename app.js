@@ -28,8 +28,6 @@ app.use(helmet());
 app.use(express.json({ limit: '100mb' }));
 app.use(express.urlencoded({ extended: true, limit: '100mb' }));
 app.use(express.static(keys.path_resource));
-app.use(express.static(keys.path_report_image));
-app.use(express.static(keys.path_report));
 app.use('/api/login', apiLimiter);
 app.use(
   morgan(':method :url STATUS: :status', {
