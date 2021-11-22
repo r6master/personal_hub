@@ -1,16 +1,12 @@
 const {Storage} = require('@google-cloud/storage');
 const { exceptions } = require('winston');
+const config = require("../../config/keys");
+
 const logger = require('./logger')('storage_gcp.js');
 
 // Instantiate a storage client
 const storage = new Storage();
-let bucket_name;
-
-if (process.env.NODE_ENV === 'production') {
-    bucket_name = process.env.GCLOUD_STORAGE_BUCKET;
-} else {
-    bucket_name = process.env.GCLOUD_STORAGE_DEV_BUCKET;
-}
+const bucket_name = config.GCLOUD_STORAGE_BUCKET;
 
 // A bucket is a container for objects (files).
 const bucket = storage.bucket(bucket_name);
