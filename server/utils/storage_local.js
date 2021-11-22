@@ -1,0 +1,47 @@
+const config = require("../../config/keys");
+const fs = require('fs');
+const logger = require('./logger')('storage_local.js');
+
+async function uploadFile (extractedFile) {
+    try {
+        const dir = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}`;
+        const path = `${dir}/${extractedFile.fileName}`;
+
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+        fs.writeFileSync(path, extractedFile.data, 'base64');
+
+        logger.info(`file successfully uploaded : ${path}`);
+    } catch (e) {
+        e.message = `file i/o error : ${e.message}`;
+        throw new Error(e);
+    }
+}
+
+async function deleteFile(url) {
+    const typeFolder = url.split('/')[0];
+    const uuid = url.split('/')[1];
+
+    const dir  = `${config.path_resource}/${typeFolder}/${uuid}`;
+
+    // Check if the file you are trying to delete exists
+    if (!fs.existsSync(dir)) {
+        logger.info('Dir is already deleted');
+    } else {
+        try {
+            fs.rmdirSync(dir, {
+                recursive: true
+            });
+            logger.info(`Resource deleted: ${dir}`);
+
+        } catch (e) {
+            logger.error(`Error while deleting resource file: ${e.message}`);
+            throw new Error(e);
+        }
+    }
+}
+module.exports = {
+    uploadFile,
+    deleteFile
+}
