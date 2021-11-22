@@ -97,5 +97,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 app.listen(PORT, () => {
+  logger.info(`Storeage mode is set to : ${keys.storage_type}`);
   logger.info(`Server listening on port: ${PORT}`);
 });
+
