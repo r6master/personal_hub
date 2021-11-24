@@ -91,7 +91,7 @@ module.exports = app => {
         })
         .catch(function (err) {
           logger.error('There was an error while creating custom token');
-          return res.status(200).send({is_success:false, message: err});
+          return res.status(200).send({is_success:false, message: err.message});
         });
     }
   );

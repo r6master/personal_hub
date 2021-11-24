@@ -220,8 +220,8 @@ class ARCDetailCard extends Component {
               headers: { Authorization: `Bearer ${fetchToken()}` },
               data: { guide_id },
             });
-
-            if (request.status === 200) {
+            const{is_success} = request.data;
+            if(is_success){
               this.setState({ groupPath: "" });
               this.props.resetGuideGroup();
             }
@@ -369,7 +369,7 @@ class ARCDetailCard extends Component {
         `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
         authorizeRequest()
       );
-      path = request.data + "\n" + path;
+      path = request.data.path + "\n" + path;
       this.setState({ groupPath: path });
     }
   }

@@ -20,12 +20,13 @@ module.exports = app => {
             );
             return res.status(200).send({
                 is_success: true,
-                company_modules: company_modules.rows
+                company_modules: company_modules.rows,
+                message:''
             });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err
+                message: err.message
             });
         }
     });
@@ -85,7 +86,7 @@ module.exports = app => {
             logger.error(`Error while creating company modules: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err
+                message: err.message
             });
         }
     });

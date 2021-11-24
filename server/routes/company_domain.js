@@ -21,12 +21,13 @@ module.exports = app => {
             );
             return res.status(200).send({
                 is_success: true,
-                company_domain: domain.rows
+                company_domain: domain.rows,
+                message:''
             });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err
+                message: err.message
             });
         }
     });
@@ -49,21 +50,23 @@ module.exports = app => {
                 logger.info(`Company domain created: ${domain}`);
                 data = {
                     is_success: true,
-                    company_domain: new_domain.rows[0]
+                    company_domain: new_domain.rows[0],
+                    message:''
                 };
+                return res.status(201).send(data);
             } else {
                 logger.info(`Invalid domain: ${domain}`);
                 data = {
                     is_success: false,
                     message: 'The domain you have entered is either already taken or is a public domain. Please choose a different domain name',
                 };
+                return res.status(200).send(data);
             }
-            return res.status(201).send(data);
         } catch (err) {
             logger.error(`Error while creating company domain: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err
+                message: err.message
             });
         }
     });

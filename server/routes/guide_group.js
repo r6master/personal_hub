@@ -8,9 +8,9 @@ module.exports = app => {
       const guide_group = await query.get_guide_group_by_guide_id(
         req.query.guide_id
       );
-      return res.status(200).send(guide_group.rows);
+      return res.status(200).send({is_success:true, groups:guide_group.rows});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -25,9 +25,9 @@ module.exports = app => {
       );
       return res
         .status(201)
-        .send({ message: 'Guide group has changed succesfully' });
+        .send({is_success:true, message: 'Guide group has changed succesfully' });
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -36,9 +36,9 @@ module.exports = app => {
       await query.delete_guide_group(req.body.guide_id);
       return res
         .status(200)
-        .send({ message: 'Guide group has been deleted successfully' });
+        .send({is_success:true, message: 'Guide group has been deleted successfully' });
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

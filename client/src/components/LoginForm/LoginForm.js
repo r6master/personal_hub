@@ -47,39 +47,35 @@ class LoginForm extends Component {
                     ip_address: ipAddress.data,
                     mac_address: null,
                 };
-                try {
-                    const request = await axios.put('/api/login', formData);
-                    const { is_success, message, token } = request.data;
-                    if (is_success) {
-                        localStorage.setItem('__ZINNOHUB_TOKEN__', token);
-                        window.location.href = '/';
-                    } else {
-                        if (message === 'Email is not verified') {
-                            this.setState({
-                                isVerificationModalVisible: true,
-                                unVerifiedEmail: email,
-                            });
-                        } else if (message === 'Your account has been suspended') {
-                            this.setState({
-                                isSuspendedModalVisible: true,
-                            });
-                        } else if (
-                            message === 'Accessible module and connected module does not match'
-                        ) {
-                            this.setState({
-                                isNoModuleModalVisible: true,
-                            });
-                        }
-                        if (message.includes('Email')) {
-                            this.setState({ emailError: message });
-                        } else {
-                            this.setState({ passwordError: message });
-                        }
+                const request = await axios.put('/api/login', formData);
+                const { is_success, message, token } = request.data;
+                if (is_success) {
+                    localStorage.setItem('__ZINNOHUB_TOKEN__', token);
+                    window.location.href = '/';
+                } else {
+                    if (message === 'Email is not verified') {
+                        this.setState({
+                            isVerificationModalVisible: true,
+                            unVerifiedEmail: email,
+                        });
+                    } else if (message === 'Your account has been suspended') {
+                        this.setState({
+                            isSuspendedModalVisible: true,
+                        });
+                    } else if (
+                        message === 'Accessible module and connected module does not match'
+                    ) {
+                        this.setState({
+                            isNoModuleModalVisible: true,
+                        });
                     }
-                    this.setState({ isSubmitting: false });
-                } catch (err) {
-                    this.setState({ isSubmitting: false });
+                    if (message.includes('Email')) {
+                        this.setState({ emailError: message });
+                    } else {
+                        this.setState({ passwordError: message });
+                    }
                 }
+                this.setState({ isSubmitting: false });
             }
         });
     }

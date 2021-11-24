@@ -82,7 +82,7 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_data: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case SET_GROUP_ITEM:
         return {
@@ -109,14 +109,14 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_user_data: false,
-            selected_group_user_data: payload.data,
+            selected_group_user_data: payload,
             error_msg: null,
         };
         case FETCH_GROUP_USER_DATA_FAIL:
         return {
             ...state,
             is_fetching_user_data: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case SET_GROUP_USER_ITEM:
         return {
@@ -146,14 +146,14 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_guide_data: false,
-            selected_group_guide_data: payload.data,
+            selected_group_guide_data: payload,
             error_msg: null,
         };
         case FETCH_GROUP_GUIDE_DATA_FAIL:
         return {
             ...state,
             is_fetching_guide_data: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case SET_GROUP_GUIDE_ITEM:
         return {
@@ -183,14 +183,14 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_asset_data: false,
-            selected_group_asset_data: payload.data,
+            selected_group_asset_data: payload,
             error_msg: null,
         };
         case FETCH_GROUP_ASSET_DATA_FAIL:
         return {
             ...state,
             is_fetching_asset_data: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case SET_GROUP_ASSET_ITEM:
         return {
@@ -235,14 +235,14 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_group_detail: false,
-            selected_group_detail: payload.data,
+            selected_group_detail: payload,
             error_msg: null,
         };
       case FETCH_GROUP_DETAIL_FAIL:
         return {
             ...state,
             is_fetching_group_detail: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
       case RESET_GROUP_DETAIL:
         return {
@@ -279,14 +279,14 @@ function groupReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_group_hierarchy: false,
-            selected_group_hierarchy: payload.data,
+            selected_group_hierarchy: payload,
             error_msg: null,
         };
       case FETCH_GROUP_HIERARCHY_FAIL:
         return {
             ...state,
             is_fetching_group_hierarchy: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
      case RESET_GROUP_HIERARCHY:
         return {

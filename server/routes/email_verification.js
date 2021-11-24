@@ -62,7 +62,7 @@ module.exports = app => {
       });
     } catch (err) {
       logger.error(`Error while verifiying email: ${err}`);
-      return res.status(400).send({is_success:false, message:err});
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -115,7 +115,7 @@ module.exports = app => {
             .send({ is_success:true, message: 'Verification email successfully sent' });
         } catch (err) {
           logger.error(`Error while sending verification email: ${err}`);
-          return res.status(200).send({is_success:false, message:err});
+          return res.status(200).send({is_success:false, message:err.message});
         }
       }
     );

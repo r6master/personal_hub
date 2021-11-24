@@ -174,7 +174,7 @@ class CompanyRole extends Component {
             company_id: this.state.selectedCompanyId,
           };
           const request = await this.props.addCompanyRole(formData);
-          const { is_success, message, description } = request;
+          const { is_success, message, description } = request.data;
           const notificationType = is_success ? 'success' : 'error';
           notification[notificationType]({ message, description });
           is_success &&

@@ -11,9 +11,9 @@ module.exports = app => {
             req.query.product_id
           );
     
-          return res.status(200).send(request.rows);
+          return res.status(200).send({is_success:true, groups:request.row, message:''});
         } catch (err) {
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message:err.message});
         }
       });
 
@@ -28,9 +28,9 @@ module.exports = app => {
           );
           return res
             .status(201)
-            .send({ message: 'Product group has changed successfully' });
+            .send({is_success:true, message: 'Product group has changed successfully' });
         } catch (err) {
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message:err.message});
         }
       });
   };

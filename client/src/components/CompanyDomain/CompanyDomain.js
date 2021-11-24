@@ -110,7 +110,7 @@ class CompanyDomain extends Component {
       headers: { Authorization: `Bearer ${fetchToken()}` },
       data: { id: this.state.id },
     });
-    const {is_success, message} = request.data;
+    const {is_success} = request.data;
     if(is_success){
       this.props.deleteDomain(this.state.id);
       notification.success({

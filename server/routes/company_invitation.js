@@ -44,7 +44,7 @@ module.exports = app => {
         .status(200)
         .send({ is_success:true, message: 'Invitation email successfully sent'});
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err});
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

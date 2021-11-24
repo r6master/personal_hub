@@ -15,12 +15,13 @@ module.exports = app => {
             );
             return res.status(200).send({
                 is_success: true,
-                company_roles: company_roles.rows
+                company_roles: company_roles.rows,
+                message: ''
             });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err
+                message: err.message
             });
         }
     });
@@ -37,9 +38,9 @@ module.exports = app => {
             const company_role = await query.get_company_roles_for_managers(
                 req.query.company_id
             );
-            return res.status(200).send({is_success:true, company_role:company_role.rows});
+            return res.status(200).send({is_success:true, company_role:company_role.rows, message:''});
         } catch (err) {
-            return res.status(200).send({is_success:false, message:err});
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -79,11 +80,11 @@ module.exports = app => {
                 is_success: true,
                 message: 'New role added',
                 description: 'New role has been successfully added',
-                result: new_company_role.rows[0],
+                result: new_company_role.rows[0]
             });
         } catch (err) {
             logger.error(`Error while creating company role: ${err}`);
-            return res.status(200).send({is_success:false, message: err});
+            return res.status(200).send({is_success:false, message: err.message});
         }
     });
 
@@ -133,7 +134,7 @@ module.exports = app => {
             });
         } catch (err) {
             logger.error(`Error while modifying company role: ${err}`);
-            return res.status(200).send({is_success:false, message:err});
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 

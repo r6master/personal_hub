@@ -2153,13 +2153,13 @@ const query = {
             keywords = JSON.parse(keywords);
             keywords.forEach(element => {
                 if (element.keyword) {
-                    searchQuery += ` OR s.title LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                    searchQuery += ` AND( s.title LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%')`;
                 }
 
 
                 if (element.time_start) {
-                    searchQuery += ` AND to_char(s.time_start,'YYYYMMDDHH24') = to_char('${element.value}' :: timestamp,'YYYYMMDDHH24')`;
+                    searchQuery += ` AND (s.time_start AT TIME ZONE 'UTC') BETWEEN ('${element.time_start}'  AT TIME ZONE 'UTC') AND ('${element.time_start}'  AT TIME ZONE 'UTC') + interval '1 day'  - interval '1 US'`;
                 }
             })
 
@@ -2174,16 +2174,18 @@ const query = {
                     s.time_create,
                     s.time_start,
                     s.address,
+                    u.company_id,
+                    u.id as user_id,
                     CASE
-                    WHEN( s."password" != NULL ) THEN true
-                    ELSE false
+                    WHEN( s.password = '' or s."password" is NULL )THEN false
+                    ELSE true
                     END AS is_password
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                         ON s.id = su.space_id
                     LEFT OUTER JOIN users AS u
                         ON su.user_id = u.id
-            WHERE  1=1 AND s.time_finish IS NULL ` + where +
+            WHERE  ( 1=1 AND s.time_finish IS NULL ` + where +' )' +
             searchQuery +
             ` ORDER BY s.title ASC ` + pagingQuery
         )
@@ -2206,27 +2208,17 @@ const query = {
             keywords = JSON.parse(keywords);
             keywords.forEach(element => {
                 if (element.keyword) {
-                    searchQuery += ` OR s.title LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                    searchQuery += ` AND ( s.title LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%')`;
                 }
 
-
                 if (element.time_start) {
-                    searchQuery += ` AND to_char(s.time_start,'YYYYMMDDHH24') = to_char('${element.value}' :: timestamp,'YYYYMMDDHH24')`;
+                    searchQuery += ` AND (s.time_start AT TIME ZONE 'UTC') BETWEEN ('${element.time_start}'  AT TIME ZONE 'UTC') AND ('${element.time_start}'  AT TIME ZONE 'UTC') + interval '1 day'  - interval '1 US'`;
                 }
             })
 
 
         }
-        console.log(`SELECT count(s.id) as total_count
-        FROM   space AS s
-                LEFT OUTER JOIN space_users AS su
-                    ON s.id = su.space_id
-                LEFT OUTER JOIN users AS u
-                    ON su.user_id = u.id
-        WHERE  1=1 AND s.time_finish IS NULL ` + where +
-        searchQuery +
-        ` ORDER BY s.title ASC ` + pagingQuery)
         return pool.query(
             `SELECT count(s.id) as total_count
             FROM   space AS s
@@ -2234,18 +2226,18 @@ const query = {
                         ON s.id = su.space_id
                     LEFT OUTER JOIN users AS u
                         ON su.user_id = u.id
-            WHERE  1=1 AND s.time_finish IS NULL ` + where +
+            WHERE  (1=1 AND s.time_finish IS NULL ` + where + ')'+
             searchQuery
         )
     },
-    get_space_by_space_id: (space_id) =>
-        pool.query(
+    get_space_by_space_id: (space_id) =>{
+        return pool.query(
             `SELECT s.id,
                     s.title,
                     u.email,
                     CASE
-                    WHEN( s."password" != NULL )THEN true
-                    ELSE false
+                    WHEN( s.password = '' or s."password" is NULL )THEN false
+                    ELSE true
                     END AS is_password,
                     s.time_create,
                     s.time_start,
@@ -2259,7 +2251,9 @@ const query = {
                             ON su.user_id = u.id
             WHERE  s.id = $1 `,
             [space_id]
-        ),
+        )
+    }
+        ,
 
     get_space_entry_users_by_space_id: (space_id) =>
         pool.query(

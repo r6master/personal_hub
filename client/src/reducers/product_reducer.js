@@ -73,7 +73,7 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_data: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case RESET_PRODUCT_DATA:
         return {
@@ -99,14 +99,14 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_selected_item: false,
-            selected_product_item: payload.data,
+            selected_product_item: payload,
             error_msg: null,
         };
         case FETCH_PRODUCT_ITEM_FAIL:
         return {
             ...state,
             is_fetching_selected_item: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case RESET_PRODUCT_ITEM:
         return {
@@ -123,14 +123,14 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_selected_hierarchy: false,
-            selected_product_hierarchy: payload.data,
+            selected_product_hierarchy: payload,
             error_msg: null,
         };
         case FETCH_PRODUCT_HIERARCHY_FAIL:
         return {
             ...state,
             is_fetching_selected_hierarchy: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case RESET_PRODUCT_HIERARCHY:
         return {
@@ -155,7 +155,7 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_selected_group: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case RESET_PRODUCT_GROUP:
         return {
@@ -172,14 +172,14 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_selected_guide: false,
-            selected_product_guide: payload.data,
+            selected_product_guide: payload,
             error_msg: null,
         };
         case FETCH_PRODUCT_GUIDE_FAIL:
         return {
             ...state,
             is_fetching_selected_guide: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case RESET_PRODUCT_GUIDE:
         return {
@@ -196,14 +196,14 @@ function productReducer(state = INITIAL_STATE, { type, payload }) {
         return {
             ...state,
             is_fetching_selected_asset: false,
-            selected_product_asset: payload.data,
+            selected_product_asset: payload,
             error_msg: null,
         };
         case FETCH_PRODUCT_ASSET_FAIL:
         return {
             ...state,
             is_fetching_selected_asset: false,
-            error_msg: payload.err,
+            error_msg: payload,
         };
         case RESET_PRODUCT_ASSET:
         return {

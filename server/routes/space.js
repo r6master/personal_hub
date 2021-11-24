@@ -6,6 +6,7 @@ const AUTHENTICATE = passport.authenticate('jwt', {
 const keys = require('../../config/keys');
 const logger = require('../utils/logger')('space.js');
 const {
+    syncRoom,
     closeRoom,
     banUser
 } = require('../utils/soket_server');
@@ -43,6 +44,8 @@ module.exports = app => {
             const spaces = await query.get_spaces(id, is_company_admin, is_system_admin, company_id, is_paging, view_count, current_page, keywords);
             const spaces_count = await query.get_spaces_count(id, is_company_admin, is_system_admin, company_id, is_paging, view_count, current_page, keywords);
 
+            
+
             let result_spaces = [];
             for (let i = 0; i < spaces.rowCount; i++) {
                 // 4. space entry user list 조회
@@ -53,11 +56,13 @@ module.exports = app => {
                     ...spaces.rows[i],
                     space_entry_users: users.rows,
                     contents: contents.rows,
-                    is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
+                    is_delete: ((is_company_admin && (company_id == spaces.rows[i].company_id) )||
                         is_system_admin ||
-                        (spaces.rows[i].user_id == id)
+                        (spaces.rows[i].user_id == id))
                 });
             }
+            
+
 
             return res.status(200).send({
                 is_success: true,

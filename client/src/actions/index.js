@@ -10,18 +10,19 @@ export const fetchResourceList =
     ({ keyword, type, page, limit }) =>
     async dispatch => {
         dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
-        try {
-            const request = await axios.get(
-                `/api/resources?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
-                authorizeRequest(),
-            );
+        const request = await axios.get(
+            `/api/resources?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
+            authorizeRequest(),
+        );
+        const { is_success, resources, message } = request.data;
+        if (is_success) {
             dispatch({
                 type: types.FETCH_RESOURCE_LIST_SUCCESS,
-                payload: request.data,
+                payload: resources,
             });
-            return request.data;
-        } catch (err) {
-            dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: err });
+            return resources;
+        } else {
+            dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: message });
         }
     };
 
@@ -31,12 +32,12 @@ export const resetResourceList = () => ({
 
 export const fetchResourceData = id => async dispatch => {
     dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
-    try {
-        const request = await axios.get(`/api/resource?id=${id}`, authorizeRequest());
-        const { data } = request;
-        return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: data });
-    } catch (err) {
-        return dispatch({ type: types.FETCH_RESOURCE_DATA_FAIL, payload: err });
+    const request = await axios.get(`/api/resource?id=${id}`, authorizeRequest());
+    const { is_success, resource, message } = request.data;
+    if (is_success) {
+        return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: resource });
+    } else {
+        return dispatch({ type: types.FETCH_RESOURCE_DATA_FAIL, payload: message });
     }
 };
 
@@ -78,7 +79,7 @@ export const fetchCurrentUserData = () => async dispatch => {
 export const fetchCompanyList = () => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
     const request = await axios.get('/api/companies', authorizeRequest());
-    const { is_success, companies, message } = request;
+    const { is_success, companies, message } = request.data;
     if (is_success) {
         dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: companies });
         return companies;
@@ -99,7 +100,7 @@ export const addCompanyList = data => ({
 export const fetchCompanyData = company_id => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
     const request = await axios.get(`/api/company?id=${company_id}`, authorizeRequest());
-    const { is_success, company, message } = request;
+    const { is_success, company, message } = request.data;
     if (is_success) {
         dispatch({ type: types.FETCH_COMPANY_DATA_SUCCESS, payload: company });
     } else {
@@ -148,23 +149,6 @@ export const selectModule = (name, id) => ({
     },
 });
 
-// export const fetchCompanyGroup = id => async dispatch => {
-//   dispatch({ type: types.FETCH_COMPANY_GROUP_REQUEST, payload: true });
-//   try {
-//     const request = await axios.get(
-//       `/api/company_group?id=${id}`,
-//       authorizeRequest()
-//     );
-//     const { data } = request;
-//     dispatch({
-//       type: types.FETCH_COMPANY_GROUP_SUCCESS,
-//       payload: { data, id },
-//     });
-//   } catch (err) {
-//     dispatch({ type: types.FETCH_COMPANY_GROUP_FAIL, payload: err });
-//   }
-// };
-
 export const fetchCompanyModules = company_id => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_MODULES_REQUEST, payload: true });
     const request = await axios.get(
@@ -184,11 +168,12 @@ export const fetchCompanyModules = company_id => async dispatch => {
 
 export const fetchModules = () => async dispatch => {
     dispatch({ type: types.FETCH_MODULES_REQUEST, payload: true });
-    try {
-        const request = await axios.get('/api/modules', authorizeRequest());
-        dispatch({ type: types.FETCH_MODULES_SUCCESS, payload: request.data });
-    } catch (err) {
-        dispatch({ type: types.FETCH_MODULES_FAIL, payload: err });
+    const request = await axios.get('/api/modules', authorizeRequest());
+    const { is_success, modules, message } = request.data;
+    if (is_success) {
+        dispatch({ type: types.FETCH_MODULES_SUCCESS, payload: modules });
+    } else {
+        dispatch({ type: types.FETCH_MODULES_FAIL, payload: message });
     }
 };
 
@@ -698,13 +683,11 @@ export const fetchCompanyRoles = company_id => async dispatch => {
 
 export const addCompanyRole = formData => async dispatch => {
     const request = await axios.post('/api/company_role', formData, authorizeRequest());
-    const { is_success, message, company_role } = request.data;
+    const { is_success, result } = request.data;
     if (is_success) {
-        dispatch({ type: types.ADD_COMPANY_ROLE, payload: company_role.result });
-        return company_role;
-    } else {
-        return message;
+        dispatch({ type: types.ADD_COMPANY_ROLE, payload: result });
     }
+    return request;
 };
 
 export const deleteCompanyRole = (role_id, company_id) => async dispatch => {
@@ -735,14 +718,12 @@ export const resetCompanyRoles = () => ({
 
 export const fetchPermissions = company_id => async dispatch => {
     dispatch({ type: types.FETCH_PERMISSIONS_REQUEST, payload: true });
-    try {
-        const request = await axios.get(
-            `/api/permission?company_id=${company_id}`,
-            authorizeRequest(),
-        );
-        dispatch({ type: types.FETCH_PERMISSIONS_SUCCESS, payload: request.data });
-    } catch (err) {
-        dispatch({ type: types.FETCH_PERMISSIONS_FAIL, payload: err });
+    const request = await axios.get(`/api/permission?company_id=${company_id}`, authorizeRequest());
+    const { is_success, message, permissions } = request.data;
+    if (is_success) {
+        dispatch({ type: types.FETCH_PERMISSIONS_SUCCESS, payload: permissions });
+    } else {
+        dispatch({ type: types.FETCH_PERMISSIONS_FAIL, payload: message });
     }
 };
 
@@ -752,17 +733,18 @@ export const resetPermissions = () => ({
 
 export const fetchRolePermissions = company_id => async dispatch => {
     dispatch({ type: types.FETCH_ROLE_PERMISSIONS_REQUEST, payload: true });
-    try {
-        const request = await axios.get(
-            `/api/role_permissions?company_id=${company_id}`,
-            authorizeRequest(),
-        );
+    const request = await axios.get(
+        `/api/role_permissions?company_id=${company_id}`,
+        authorizeRequest(),
+    );
+    const { is_success, message, role_permissions } = request.data;
+    if (is_success) {
         dispatch({
             type: types.FETCH_ROLE_PERMISSIONS_SUCCESS,
-            payload: request.data,
+            payload: role_permissions,
         });
-    } catch (err) {
-        dispatch({ type: types.FETCH_ROLE_PERMISSIONS_FAIL, payload: err });
+    } else {
+        dispatch({ type: types.FETCH_ROLE_PERMISSIONS_FAIL, payload: message });
     }
 };
 
@@ -834,15 +816,16 @@ export const changeUserRole = (user_id, role_name, role_id) => ({
 export const fetchGuideGroup = guide_id => async dispatch => {
     let result = [];
     dispatch({ type: types.FETCH_GUIDE_GROUP_REQUEST, payload: true });
-    try {
-        const request = await axios.get(
-            `/api/guide_group_info?guide_id=${guide_id}`,
-            authorizeRequest(),
-        );
-        request.data.forEach(element => result.push(element.group_id));
+    const request = await axios.get(
+        `/api/guide_group_info?guide_id=${guide_id}`,
+        authorizeRequest(),
+    );
+    const { is_success, groups, message } = request.data;
+    if (is_success) {
+        groups.forEach(element => result.push(element.group_id));
         dispatch({ type: types.FETCH_GUIDE_GROUP_SUCCESS, payload: result });
-    } catch (err) {
-        dispatch({ type: types.FETCH_GUIDE_GROUP_FAIL, payload: err });
+    } else {
+        dispatch({ type: types.FETCH_GUIDE_GROUP_FAIL, payload: message });
     }
 };
 
@@ -1150,16 +1133,17 @@ export const fetchAttachableResourcesList = data => async dispatch => {
         type: types.FETCH_ATTACHABLE_RESOURCES_LIST_REQUEST,
         payload: true,
     });
-    try {
-        const request = await axios.post('/api/attachable_resources', data, authorizeRequest());
+    const request = await axios.post('/api/attachable_resources', data, authorizeRequest());
+    const { is_success, resources, message } = request.data;
+    if (is_success) {
         dispatch({
             type: types.FETCH_ATTACHABLE_RESOURCES_LIST_SUCCESS,
-            payload: request.data,
+            payload: resources,
         });
-    } catch (err) {
+    } else {
         dispatch({
             type: types.FETCH_ATTACHABLE_RESOURCES_LIST_FAIL,
-            payload: err,
+            payload: message,
         });
     }
 };
@@ -1326,38 +1310,47 @@ export const resetResourceCommentsList = () => ({
 
 export const likeResource = data => async dispatch => {
     dispatch({ type: types.LIKE_RESOURCE_REQUEST, payload: data.resource_id });
-    try {
-        await axios.post('/api/resource_like', data, authorizeRequest());
-        const request = await axios.get(
+    const request1 = await axios.post('/api/resource_like', data, authorizeRequest());
+    if(request1.data.is_success){
+        const request2 = await axios.get(
             `/api/resource_like?resource_id=${data.resource_id}`,
             authorizeRequest(),
         );
-        dispatch({
-            type: types.LIKE_RESOURCE_SUCCESS,
-            payload: { resource_id: data.resource_id, like_count: request.data },
-        });
-    } catch (err) {
-        dispatch({ type: types.LIKE_RESOURCE_FAIL, payload: err });
+        if (request2.data.is_success) {
+            dispatch({
+                type: types.LIKE_RESOURCE_SUCCESS,
+                payload: { resource_id: data.resource_id, like_count: request2.data.like_count },
+            });
+        } else {
+            dispatch({ type: types.LIKE_RESOURCE_FAIL, payload: request2.data.message });
+        }
+    }
+    else{
+        dispatch({ type: types.LIKE_RESOURCE_FAIL, payload: request1.data.message });
     }
 };
 
 export const unlikeResource = data => async dispatch => {
     dispatch({ type: types.UNLIKE_RESOURCE_REQUEST, payload: data.resource_id });
-    try {
-        await axios.delete('/api/resource_like', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data,
-        });
-        const request = await axios.get(
+    const request1 = await axios.delete('/api/resource_like', {
+        headers: { Authorization: `Bearer ${fetchToken()}` },
+        data,
+    });
+    if (request1.data.is_success) {
+        const request2 = await axios.get(
             `/api/resource_like?resource_id=${data.resource_id}`,
             authorizeRequest(),
         );
-        dispatch({
-            type: types.UNLIKE_RESOURCE_SUCCESS,
-            payload: { resource_id: data.resource_id, like_count: request.data },
-        });
-    } catch (err) {
-        dispatch({ type: types.UNLIKE_RESOURCE_FAIL, payload: err });
+        if (request2.data.is_success) {
+            dispatch({
+                type: types.UNLIKE_RESOURCE_SUCCESS,
+                payload: { resource_id: data.resource_id, like_count: request2.data.like_count },
+            });
+        } else {
+            dispatch({ type: types.UNLIKE_RESOURCE_FAIL, payload: request2.data.message });
+        }
+    } else {
+        dispatch({ type: types.UNLIKE_RESOURCE_FAIL, payload: request1.data.message });
     }
 };
 
@@ -1404,31 +1397,30 @@ export const fetchGroupData = id => async dispatch => {
         type: types.FETCH_GROUP_DATA_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (id === null) {
-            return dispatch({
-                type: types.FETCH_GROUP_DATA_SUCCESS,
-                payload: { data: [] },
-            });
-        }
+    if (id === null) {
+        return dispatch({
+            type: types.FETCH_GROUP_DATA_SUCCESS,
+            payload: { data: [] },
+        });
+    }
 
-        const request = await axios.get(`/api/groups?company_id=${id}`, authorizeRequest());
-        const { data } = request;
-
+    const request = await axios.get(`/api/groups?company_id=${id}`, authorizeRequest());
+    const { is_success, groups, message } = request.data;
+    if (is_success) {
         return dispatch({
             type: types.FETCH_GROUP_DATA_SUCCESS,
             payload: [
                 {
                     title: 'ALL',
                     key: 'NULL',
-                    children: createTreeNodes(data, null),
+                    children: createTreeNodes(groups, null),
                 },
             ],
         });
-    } catch (err) {
+    } else {
         return dispatch({
             type: types.FETCH_GROUP_DATA_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1452,25 +1444,24 @@ export const fetchGroupUserData = id => async dispatch => {
         type: types.FETCH_GROUP_USER_DATA_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (id === null) {
-            return dispatch({
-                type: types.FETCH_GROUP_USER_DATA_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(`/api/group_info_user?group_id=${id}`, authorizeRequest());
-        const { data } = request;
-
+    if (id === null) {
         return dispatch({
             type: types.FETCH_GROUP_USER_DATA_SUCCESS,
-            payload: { data },
+            payload: [],
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(`/api/group_info_user?group_id=${id}`, authorizeRequest());
+    const { is_success, users, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_GROUP_USER_DATA_SUCCESS,
+            payload: users,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_GROUP_USER_DATA_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1494,25 +1485,24 @@ export const fetchGroupGuideData = id => async dispatch => {
         type: types.FETCH_GROUP_GUIDE_DATA_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (id === null) {
-            return dispatch({
-                type: types.FETCH_GROUP_GUIDE_DATA_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(`/api/group_info_guide?group_id=${id}`, authorizeRequest());
-        const { data } = request;
-
+    if (id === null) {
         return dispatch({
             type: types.FETCH_GROUP_GUIDE_DATA_SUCCESS,
-            payload: { data },
+            payload: [],
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(`/api/group_info_guide?group_id=${id}`, authorizeRequest());
+    const { is_success, guides, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_GROUP_GUIDE_DATA_SUCCESS,
+            payload: guides,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_GROUP_GUIDE_DATA_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1536,28 +1526,24 @@ export const fetchGroupAssetData = id => async dispatch => {
         type: types.FETCH_GROUP_ASSET_DATA_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (id === null) {
-            return dispatch({
-                type: types.FETCH_GROUP_ASSET_DATA_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(
-            `/api/group_info_resource?group_id=${id}`,
-            authorizeRequest(),
-        );
-        const { data } = request;
-
+    if (id === null) {
         return dispatch({
             type: types.FETCH_GROUP_ASSET_DATA_SUCCESS,
-            payload: { data },
+            payload: [],
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(`/api/group_info_resource?group_id=${id}`, authorizeRequest());
+    const { is_success, resources, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_GROUP_ASSET_DATA_SUCCESS,
+            payload: resources,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_GROUP_ASSET_DATA_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1586,24 +1572,24 @@ export const fetchGroupDetailData = id => async dispatch => {
         type: types.FETCH_GROUP_DETAIL_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (id === null) {
-            return dispatch({
-                type: types.FETCH_GROUP_DETAIL_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(`/api/group?id=${id}`, authorizeRequest());
-        const { data } = request;
+    if (id === null) {
         return dispatch({
             type: types.FETCH_GROUP_DETAIL_SUCCESS,
-            payload: { data },
+            payload: { data: [] },
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(`/api/group?id=${id}`, authorizeRequest());
+    const { is_success, group, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_GROUP_DETAIL_SUCCESS,
+            payload: group,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_GROUP_DETAIL_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1627,24 +1613,24 @@ export const fetchGroupHierarchyData = id => async dispatch => {
         type: types.FETCH_GROUP_HIERARCHY_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (id === null) {
-            return dispatch({
-                type: types.FETCH_GROUP_HIERARCHY_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(`/api/group_hierarchy?group_id=${id}`, authorizeRequest());
-        const { data } = request;
+    if (id === null) {
         return dispatch({
             type: types.FETCH_GROUP_HIERARCHY_SUCCESS,
-            payload: { data },
+            payload: '',
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(`/api/group_hierarchy?group_id=${id}`, authorizeRequest());
+    const { is_success, message, path } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_GROUP_HIERARCHY_SUCCESS,
+            payload: path,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_GROUP_HIERARCHY_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1690,33 +1676,30 @@ export const fetchProductData = company_id => async dispatch => {
         type: types.FETCH_PRODUCT_DATA_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (company_id === null) {
-            return dispatch({
-                type: types.FETCH_PRODUCT_DATA_SUCCESS,
-                payload: { data: [] },
-            });
-        }
+    if (company_id === null) {
+        return dispatch({
+            type: types.FETCH_PRODUCT_DATA_SUCCESS,
+            payload: {},
+        });
+    }
 
-        const request = await axios.get(
-            `/api/products?company_id=${company_id}`,
-            authorizeRequest(),
-        );
-        const { data } = request;
+    const request = await axios.get(`/api/products?company_id=${company_id}`, authorizeRequest());
+    const { is_success, message, products } = request.data;
+    if (is_success) {
         return dispatch({
             type: types.FETCH_PRODUCT_DATA_SUCCESS,
             payload: [
                 {
                     title: 'ALL',
                     key: 'NULL',
-                    children: createTreeNodes(data, null),
+                    children: createTreeNodes(products, null),
                 },
             ],
         });
-    } catch (err) {
+    } else {
         return dispatch({
             type: types.FETCH_PRODUCT_DATA_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1739,31 +1722,31 @@ export const fetchProductItemData = product_id => async dispatch => {
         type: types.FETCH_PRODUCT_ITEM_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (product_id === 'null') {
-            return dispatch({
-                type: types.FETCH_PRODUCT_ITEM_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        if (product_id === 'NULL') {
-            return dispatch({
-                type: types.FETCH_PRODUCT_ITEM_SUCCESS,
-                payload: { data: ['NULL'] },
-            });
-        }
-
-        const request = await axios.get(`/api/product?id=${product_id}`, authorizeRequest());
-        const { data } = request;
+    if (product_id === 'null') {
         return dispatch({
             type: types.FETCH_PRODUCT_ITEM_SUCCESS,
-            payload: { data },
+            payload: {},
         });
-    } catch (err) {
+    }
+
+    if (product_id === 'NULL') {
+        return dispatch({
+            type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+            payload: {},
+        });
+    }
+
+    const request = await axios.get(`/api/product?id=${product_id}`, authorizeRequest());
+    const { is_success, product, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_PRODUCT_ITEM_SUCCESS,
+            payload: product,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_PRODUCT_ITEM_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1777,27 +1760,27 @@ export const fetchProductHierarchyData = product_id => async dispatch => {
         type: types.FETCH_PRODUCT_HIERARCHY_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (product_id === null) {
-            return dispatch({
-                type: types.FETCH_PRODUCT_HIERARCHY_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(
-            `/api/product_hierarchy?product_id=${product_id}`,
-            authorizeRequest(),
-        );
-        const { data } = request;
+    if (product_id === null) {
         return dispatch({
             type: types.FETCH_PRODUCT_HIERARCHY_SUCCESS,
-            payload: { data },
+            payload: '',
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(
+        `/api/product_hierarchy?product_id=${product_id}`,
+        authorizeRequest(),
+    );
+    const { is_success, path, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_PRODUCT_HIERARCHY_SUCCESS,
+            payload: path,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_PRODUCT_HIERARCHY_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1812,30 +1795,29 @@ export const fetchProductGroupData = product_id => async dispatch => {
         type: types.FETCH_PRODUCT_GROUP_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (product_id === null) {
-            return dispatch({
-                type: types.FETCH_PRODUCT_GROUP_SUCCESS,
-                payload: { data: [], key: [] },
-            });
-        }
+    if (product_id === null) {
+        return dispatch({
+            type: types.FETCH_PRODUCT_GROUP_SUCCESS,
+            payload: { data: [], key: [] },
+        });
+    }
 
-        const request = await axios.get(
-            `/api/product_info_group?product_id=${product_id}`,
-            authorizeRequest(),
-        );
-        const { data } = request;
-
-        request.data.forEach(element => result.push(element.group_id));
+    const request = await axios.get(
+        `/api/product_info_group?product_id=${product_id}`,
+        authorizeRequest(),
+    );
+    const { is_success, groups, message } = request.data;
+    if (is_success) {
+        groups.forEach(element => result.push(element.group_id));
 
         return dispatch({
             type: types.FETCH_PRODUCT_GROUP_SUCCESS,
-            payload: { data: data, key: result },
+            payload: { data: groups, key: result },
         });
-    } catch (err) {
+    } else {
         return dispatch({
             type: types.FETCH_PRODUCT_GROUP_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1849,27 +1831,27 @@ export const fetchProductGuideData = product_id => async dispatch => {
         type: types.FETCH_PRODUCT_GUIDE_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (product_id === null) {
-            return dispatch({
-                type: types.FETCH_PRODUCT_GUIDE_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(
-            `/api/product_info_guide?product_id=${product_id}`,
-            authorizeRequest(),
-        );
-        const { data } = request;
+    if (product_id === null) {
         return dispatch({
             type: types.FETCH_PRODUCT_GUIDE_SUCCESS,
-            payload: { data },
+            payload: {},
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(
+        `/api/product_info_guide?product_id=${product_id}`,
+        authorizeRequest(),
+    );
+    const { is_success, guides, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_PRODUCT_GUIDE_SUCCESS,
+            payload: guides,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_PRODUCT_GUIDE_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };
@@ -1883,27 +1865,27 @@ export const fetchProductAssetData = product_id => async dispatch => {
         type: types.FETCH_PRODUCT_ASSET_REQUEST,
         payload: { fetching: true },
     });
-    try {
-        if (product_id === null) {
-            return dispatch({
-                type: types.FETCH_PRODUCT_ASSET_SUCCESS,
-                payload: { data: [] },
-            });
-        }
-
-        const request = await axios.get(
-            `/api/product_info_resource?product_id=${product_id}`,
-            authorizeRequest(),
-        );
-        const { data } = request;
+    if (product_id === null) {
         return dispatch({
             type: types.FETCH_PRODUCT_ASSET_SUCCESS,
-            payload: { data },
+            payload: [],
         });
-    } catch (err) {
+    }
+
+    const request = await axios.get(
+        `/api/product_info_resource?product_id=${product_id}`,
+        authorizeRequest(),
+    );
+    const { is_success, resources, message } = request.data;
+    if (is_success) {
+        return dispatch({
+            type: types.FETCH_PRODUCT_ASSET_SUCCESS,
+            payload: resources,
+        });
+    } else {
         return dispatch({
             type: types.FETCH_PRODUCT_ASSET_FAIL,
-            payload: { err },
+            payload: message,
         });
     }
 };

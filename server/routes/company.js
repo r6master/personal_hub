@@ -35,7 +35,7 @@ module.exports = app => {
           };
         })
       );
-      return res.status(200).send({is_success:true, companies:merged_company_with_users_count});
+      return res.status(200).send({is_success:true, companies:merged_company_with_users_count, message:''});
     } catch (err) {
       return res.status(200).send({is_success:false, message:err});
     }
@@ -54,7 +54,7 @@ module.exports = app => {
           name: domain,
         })),
       };
-      return res.status(200).send({is_success: true, company:merged_data});
+      return res.status(200).send({is_success: true, company:merged_data, message:''});
     } catch (err) {
       return res.status(200).send({is_success: false, message:err});
     }
@@ -72,7 +72,7 @@ module.exports = app => {
       if (company.rowCount > 0) {
         return res
           .status(200)
-          .send({ message: 'Error: Company with that name already exists' });
+          .send({ is_success:false, message: 'Error: Company with that name already exists' });
       }
 
       if (blob) {
@@ -87,10 +87,10 @@ module.exports = app => {
       await query.init_company_setting(new_company.rows[0].id);
       await query.save_company_group(new_company.rows[0].id, 1, '');
       logger.info(`Company created: ${new_company.rows[0].id}`);
-      return res.status(201).send({ message: 'Company has been created' });
+      return res.status(201).send({ is_success:true, message: 'Company has been created' });
     } catch (err) {
       logger.error(`Error while creating new company: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:message.err});
     }
   });
 
@@ -138,12 +138,13 @@ module.exports = app => {
       );
       logger.info(`Company modified: ${company_id}`);
       return res.status(200).send({
-        id: company_id,
+        is_success: true,
+        company_id: company_id,
         message: 'Company info has been modified',
       });
     } catch (err) {
       logger.error(`Error while modifiying company ${company_id}: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -163,10 +164,10 @@ module.exports = app => {
       logger.info(`Company deleted: ${id}`);
       return res
         .status(201)
-        .send({ message: `Company ID: ${id} has been deleted` });
+        .send({is_success:true, message: `Company ID: ${id} has been deleted` });
     } catch (err) {
       logger.error(`Error while deleting company ${id}: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

@@ -41,7 +41,7 @@ module.exports = app => {
             } catch (err) {
                 return res.status(200).send({
                     is_success: false,
-                    message: err
+                    message: err.message
                 });
             }
         }

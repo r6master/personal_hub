@@ -41,10 +41,10 @@ module.exports = app => {
             const result = await query.check_resource_accessiblity(user_id, resource_id)
             const is_accessible = result ? result.rows[0].is_accessible : false
             logger.info(`Resource accessiblity for user ${user_id} : ${is_accessible}`);
-            return res.status(200).send(is_accessible);
+            return res.status(200).send({is_success:true, is_accessible:is_accessible, message:''});
         } catch (error) {
             logger.error(`Error while fetching resource accessiblity: ${error}`);
-            return res.status(400).send(error);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -74,31 +74,35 @@ module.exports = app => {
             });
             logger.info(`${type.toUpperCase()} model list requested`);
             return res.status(200).send({
-                page,
-                limit,
-                results: await Promise.all(
-                    resources.rows.map(async resource => {
-                        const liked_resource = await query.check_liked_resource(
-                            resource.id,
-                            req.user.id
-                        );
-                        const is_liked = liked_resource.rowCount === 0 ? false : true;
-                        return {
-                            ...resource,
-                            is_liked,
-                            download_count: parseInt(resource.download_count),
-                            like_count: parseInt(resource.like_count),
-                            comment_count: parseInt(resource.comment_count),
-                        };
-                    })
-                ),
-                total_count: total_count.rows[0].total_count,
+                is_success:true,
+                resources:{
+                    page,
+                    limit,
+                    results: await Promise.all(
+                        resources.rows.map(async resource => {
+                            const liked_resource = await query.check_liked_resource(
+                                resource.id,
+                                req.user.id
+                            );
+                            const is_liked = liked_resource.rowCount === 0 ? false : true;
+                            return {
+                                ...resource,
+                                is_liked,
+                                download_count: parseInt(resource.download_count),
+                                like_count: parseInt(resource.like_count),
+                                comment_count: parseInt(resource.comment_count),
+                            };
+                        })
+                    ),
+                    total_count: total_count.rows[0].total_count,
+                },
+                message:''
             });
         } catch (err) {
             logger.error(
                 `Error while fetching ${type.toUpperCase()} model list: ${err}`
             );
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -124,12 +128,12 @@ module.exports = app => {
             };
 
             logger.info(`Resource detail requested: ${req.query.id}`);
-            return res.status(200).send(data);
+            return res.status(200).send({is_success:true, resource:data, message:''});
         } catch (err) {
             logger.error(
                 `Error while fetching resource ${req.query.id} detail: ${err}`
             );
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -148,12 +152,12 @@ module.exports = app => {
             let data = blobToBase64(`${keys.path_resource}/${resource_data.rows[0].url + resource_data.rows[0].id + '.pdf'}`)
 
             logger.info(`Resource pdf requested: ${req.query.id}`);
-            return res.status(200).send(data);
+            return res.status(200).send({is_success:true, pdf:data, message:''});
         } catch (err) {
             logger.error(
                 `Error while fetching resource ${req.query.id} detail: ${err}`
             );
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -187,7 +191,7 @@ module.exports = app => {
 
                         } catch (err) {
                             logger.error(`Error while deleting resource thumbnail file: ${err}`);
-                            return res.status(400).send(err);
+                            return res.status(200).send({is_success:false, message:err.message});
                         }
                     }
                     thumbnail_name = await create_thumbnail(thumbnail, req.body.id, type);
@@ -206,10 +210,10 @@ module.exports = app => {
             const resource_modify = await query.modify_resource(data);
 
             logger.info(`Resource modified: ${req.body.id}`);
-            return res.status(200).send('Content has been modified');
+            return res.status(201).send({is_success:true, message:'Content has been modified'});
         } catch (err) {
             logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -235,7 +239,7 @@ module.exports = app => {
 
             } catch (err) {
                 logger.error(`Error while deleting resource file: ${err}`);
-                return res.status(400).send(err);
+                return res.status(200).send({is_success:false, message:err.message});
             }
         }
 
@@ -243,11 +247,12 @@ module.exports = app => {
             logger.info(`Resource deleted: ${id}`);
             await query.delete_resource(id);
             return res.status(200).send({
+                is_success:true,
                 message: `Resource file ${id} has been successfully deleted`,
             });
         } catch (err) {
             logger.error(`Error while deleting resource: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
 
     });
@@ -284,12 +289,13 @@ module.exports = app => {
             const resource = await create_resource(data);
             logger.info(`Resource created: ${resource.rows[0].id}`);
             return res.status(201).send({
+                is_success:true,
                 id: resource.rows[0].id,
                 message: 'Resource has been added successfully',
             });
         } catch (err) {
             logger.error(`Error while creating resource: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -303,9 +309,9 @@ module.exports = app => {
                 ...req.body,
                 group_id: group_id_string,
             });
-            return res.status(200).send(request.rows);
+            return res.status(200).send({is_success:true, resources:request.rows, message:''});
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -316,12 +322,12 @@ module.exports = app => {
         try {
             const request = await query.get_resource_like_count(resource_id);
             logger.info(`Resource like count requested ${resource_id}`);
-            return res.status(200).send(request.rows[0].like_count);
+            return res.status(200).send({is_success:true, like_count:request.rows[0].like_count});
         } catch (err) {
             logger.error(
                 `Error while fetching resource like count ${resource_id}: ${err}`
             );
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -336,11 +342,12 @@ module.exports = app => {
             return res
                 .status(201)
                 .send({
+                    is_success:true,
                     message: 'Resource has been liked successfully'
                 });
         } catch (err) {
             logger.error(`Error while liking resource ${resource_id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -355,11 +362,12 @@ module.exports = app => {
             return res
                 .status(201)
                 .send({
+                    is_success:true,
                     message: 'Resource has been unliked successfully'
                 });
         } catch (err) {
             logger.error(`Error while unliking resource ${resource_id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
