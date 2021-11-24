@@ -8,13 +8,14 @@ const {
     zip
 } = require('zip-a-folder');
 const query = require('../query');
-const create_file = require('../utils/create_file');
-const create_thumbnail = require('../utils/create_thumbnail');
-const create_resource = require('../utils/create_resource');
+const storage = require('../utils/storage');
+
 const keys = require('../../config/keys');
 const mv = require('mv');
 const multer = require('multer');
-const storage = multer.diskStorage({
+const { storage_v1beta2 } = require('googleapis');
+
+const multerStorage = multer.diskStorage({
     destination: (_req, _file, cb) => {
         cb(null, keys.path_resource);
     },
@@ -25,7 +26,7 @@ const storage = multer.diskStorage({
 // Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
 // 기본으로 1MB 파일 사이즈 limit
 const upload = multer({
-    storage
+    multerStorage
 }).single('file');
 const AUTHENTICATE = passport.authenticate('jwt', {
     session: false
@@ -127,6 +128,10 @@ module.exports = app => {
                 comment_count: parseInt(resource_data.rows[0].comment_count),
             };
 
+            // convert resource's url to real address
+            data.url = await storage.convertResourceAddress(data.url);
+            data.thumbnail_url = await storage.convertResourceAddress(data.thumbnail_url);
+    
             logger.info(`Resource detail requested: ${req.query.id}`);
             return res.status(200).send({is_success:true, resource:data, message:''});
         } catch (err) {
@@ -174,30 +179,15 @@ module.exports = app => {
                 type
             } = req.body;
 
+            // 1. update thumbnail
             let thumbnail_name = null;
-
-            if (type === 'model') {
-                if (thumbnail !== null) {
-                    // Check if the file you are trying to delete exists
-                    if (fs.existsSync(`${keys.path_resource}/${thumbnail_url}`)) {
-                        try {
-                            const type = thumbnail_url.split('/')[0];
-                            const folder = thumbnail_url.split('/')[1];
-
-                            fs.unlinkSync(`${keys.path_resource}/${thumbnail_url}`, {
-                                recursive: true
-                            });
-                            logger.info(`Resource thumbnail file deleted: ${id}`);
-
-                        } catch (err) {
-                            logger.error(`Error while deleting resource thumbnail file: ${err}`);
-                            return res.status(200).send({is_success:false, message:err.message});
-                        }
-                    }
-                    thumbnail_name = await create_thumbnail(thumbnail, req.body.id, type);
-                }
+            if(thumbnail) {
+                const extractedThumbnailFile = storage.extractPathData(type, thumbnail, id, true);
+                await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_name = extractedThumbnailFile.fileName
             }
 
+            // 2. update data
             const data ={
                 title,
                 description,
@@ -219,33 +209,19 @@ module.exports = app => {
 
     app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
         const {
-            id,
-            url
+            id
         } = req.body;
 
-        const file = `${keys.path_resource}/${url}`;
-        // Check if the file you are trying to delete exists
-        if (!fs.existsSync(file)) {
-            logger.info('Resource data has been removed from the database');
-        } else {
-            try {
-                const type = url.split('/')[0];
-                const folder = url.split('/')[1];
-
-                fs.rmdirSync(`${keys.path_resource}/${type}/${folder}`, {
-                    recursive: true
-                });
-                logger.info(`Resource file deleted: ${id}`);
-
-            } catch (err) {
-                logger.error(`Error while deleting resource file: ${err}`);
-                return res.status(200).send({is_success:false, message:err.message});
-            }
-        }
-
         try {
-            logger.info(`Resource deleted: ${id}`);
+            // 1. get resource's original location
+            const resource_data = await query.get_resource_data_for_admin(id);
+
+            // 2. delete from storage
+            await storage.deleteFile(resource_data.rows[0].url);
+
+            // 3. delete fro db
             await query.delete_resource(id);
+
             return res.status(200).send({
                 is_success:true,
                 message: `Resource file ${id} has been successfully deleted`,
@@ -254,7 +230,6 @@ module.exports = app => {
             logger.error(`Error while deleting resource: ${err}`);
             return res.status(200).send({is_success:false, message:err.message});
         }
-
     });
 
     app.post('/api/resource', AUTHENTICATE, async (req, res) => {
@@ -264,29 +239,41 @@ module.exports = app => {
             description,
             privacy_level,
             size,
-            time_updated,
             thumbnail_file,
-            file_name,
             title,
             type,
             updator_id,
         } = req.body;
         try {
+            // 1. upload file
+            const extractedFile = storage.extractPathData(type, blob, null, false);
+            await storage.uploadFile(extractedFile);
 
+            // 2. upload thumbnail
+            let thumbnail_name = null;
+            if(thumbnail_file) {
+                const extractedThumbnailFile = storage.extractPathData(type, thumbnail_file, extractedFile.uuid, true);
+                await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_name = extractedThumbnailFile.fileName
+            }
+
+            // 3. save meta data
+            //create data
             const data = {
-                blob,
+                uuid: extractedFile.uuid,
                 updator_id,
-                time_updated,
                 type,
                 title,
                 description,
                 company_id,
                 privacy_level,
-                file_name,
+                file_name : extractedFile.fileName,
                 size,
-                thumbnail_file
-            };
-            const resource = await create_resource(data);
+                folder: extractedFile.folder,
+                thumbnail_name
+              };
+
+            const resource = await query.create_resource(data);
             logger.info(`Resource created: ${resource.rows[0].id}`);
             return res.status(201).send({
                 is_success:true,

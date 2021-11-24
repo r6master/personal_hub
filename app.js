@@ -3,11 +3,18 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 const morgan = require('morgan');
+
+// env secret key management
+const dotenv = require('dotenv');
 const PORT = process.env.PORT || 5000; // Production 배포시 포트를 3000으로 변경하시오.
+
 const app = express();
 const path = require('path');
 const keys = require('./config/keys');
 const logger = require('./server/utils/logger')();
+
+//get environment from .env
+dotenv.config();
 
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 Minutes
@@ -26,8 +33,6 @@ app.use(express.urlencoded({
     limit: '100mb'
 }));
 app.use(express.static(keys.path_resource));
-app.use(express.static(keys.path_report_image));
-app.use(express.static(keys.path_report));
 app.use('/api/login', apiLimiter);
 app.use(
     morgan(':method :url STATUS: :status', {
@@ -98,5 +103,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 app.listen(PORT, () => {
-    logger.info(`Server listening on port: ${PORT}`);
+  logger.info(`Storeage mode is set to : ${keys.storage_type}`);
+  logger.info(`Server listening on port: ${PORT}`);
 });
+

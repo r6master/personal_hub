@@ -441,7 +441,6 @@ const query = {
     create_resource: ({
             uuid,
             updator_id,
-            time_updated,
             type,
             title,
             description,
@@ -453,11 +452,10 @@ const query = {
             thumbnail_name
         }) =>
         pool.query(
-            'INSERT INTO resource (id, updator_id, time_updated, type, title, description, company_id, privacy_level, file_name, size, folder, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT (id) DO UPDATE SET updator_id = $2, time_updated = $3, type = $4, title = $5, description = $6, company_id = $7, privacy_level = $8, file_name = $9, size = $10, folder = $11, thumbnail_name=$12 RETURNING *',
+            'INSERT INTO resource (id, updator_id, type, title, description, company_id, privacy_level, file_name, size, folder, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO UPDATE SET updator_id = $2, type = $3, title = $4, description = $5, company_id = $6, privacy_level = $7, file_name = $8, size = $9, folder = $10, thumbnail_name=$11 RETURNING *',
             [
                 uuid,
                 updator_id,
-                time_updated,
                 type,
                 title,
                 description,
