@@ -56,10 +56,10 @@ module.exports = app => {
         new_profile_url
       );
       logger.info(`Profile updated: ${id}`);
-      return res.status(201).send({ message: 'Profile has been updated' });
+      return res.status(201).send({is_success:true, message: 'Profile has been updated' });
     } catch (err) {
       logger.error(`Error while updating profile: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -88,7 +88,7 @@ module.exports = app => {
       }
     } catch (err) {
       logger.error(`Error while deleting profile: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

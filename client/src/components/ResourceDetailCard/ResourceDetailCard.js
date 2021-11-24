@@ -171,7 +171,8 @@ class ResourceDetailCard extends Component {
                         headers: { Authorization: `Bearer ${fetchToken()}` },
                         data: { id },
                     });
-                    if (request.status === 200) {
+                    const { is_success } = request.data;
+                    if (is_success) {
                         this.setState({ groupPath: '' });
                         this.props.resetResourceGroup();
                     }

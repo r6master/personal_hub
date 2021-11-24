@@ -11,9 +11,9 @@ module.exports = app => {
   app.get('/api/my_report', AUTHENTICATE, async (req, res) => {
     try {
       const reports_list = await query.get_reports_list(req.user.id);
-      return res.status(200).send(reports_list.rows);
+      return res.status(200).send({is_success:true, reports:reports_list.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -23,9 +23,9 @@ module.exports = app => {
         req.user.id,
         req.query.company_id
       );
-      return res.status(200).send(reports_list.rows);
+      return res.status(200).send({is_success:true, reports:reports_list.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -137,9 +137,9 @@ module.exports = app => {
         },
       };
 
-      return res.status(200).send({ guide: guide_data, report: report_data });
+      return res.status(200).send({ is_success:true, guide: guide_data, report: report_data, message:'' });
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -149,9 +149,9 @@ module.exports = app => {
         req.user.id,
         req.query.id
       );
-      return res.status(200).send(request.rows);
+      return res.status(200).send({is_success:true, times:request.rows});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -220,16 +220,16 @@ module.exports = app => {
           prediction_false,
         });
         logger.info(request.data.message);
-        return res.status(201).send({ message: request.data.message });
+        return res.status(201).send({is_success:true, message: request.data.message });
       } else {
         logger.info(request.data.message);
         return res
           .status(201)
-          .send({ success: false, message: request.data.message });
+          .send({ is_success: false, message: request.data.message });
       }
     } catch (err) {
       logger.error(`Error while creating report: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -237,10 +237,10 @@ module.exports = app => {
     try {
       const data = await get_daily_report_data({ ...req.body });
       logger.info(`Daily report created: ${JSON.stringify(data)}`);
-      return res.status(200).send(data);
+      return res.status(200).send({is_success:true, report:data, message:''});
     } catch (err) {
       logger.error(`Error while creating daily report: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -248,19 +248,19 @@ module.exports = app => {
     try {
       const data = await get_daily_progress_data({ ...req.body });
       logger.info(`Daily progress created: ${JSON.stringify(data)}`);
-      return res.status(200).send(data);
+      return res.status(200).send({is_success:true, progress:data, message:''});
     } catch (err) {
       logger.error(`Error while creating daily progress: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
   app.get('/api/abnormal_reports', AUTHENTICATE, async (req, res) => {
     try {
       const data = await query.get_abnormal_reports(req.query.company_id);
-      return res.status(200).send(data.rows);
+      return res.status(200).send({is_success:true, reports:data.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

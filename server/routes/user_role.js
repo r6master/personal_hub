@@ -8,7 +8,7 @@ module.exports = app => {
     const { id, role_name, role_id } = req.body;
 
     if (!req.body.id) {
-      return res.status(200).send({ message: 'You must provide user id' });
+      return res.status(200).send({is_success:false, message: 'You must provide user id' });
     }
 
     try {
@@ -26,10 +26,10 @@ module.exports = app => {
       }
 
       logger.info(`User role updated: ${JSON.stringify(req.body)}`);
-      return res.status(201).send({ message: 'User role has been changed' });
+      return res.status(201).send({is_success:true, message: 'User role has been changed' });
     } catch (err) {
       logger.error(`Error while updating user role: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

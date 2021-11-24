@@ -8,9 +8,9 @@ module.exports = app => {
   app.get('/api/ai_learn_reports', AUTHENTICATE, async (req, res) => {
     try {
       const data = await query.get_ai_learn_reports(req.query.company_id);
-      return res.status(200).send(data.rows);
+      return res.status(200).send({is_success:true, reports:data.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -54,12 +54,11 @@ module.exports = app => {
       csv.unshift(header.join(','));
       csv = csv.join('\r\n');
       // CSV 변환 로직 끝
-
       logger.info(`Report template download requested: ${req.query.guide_id}`);
-      return res.status(200).send(csv);
+      return res.status(200).send({is_success:true, csv:csv, message:''});
     } catch (err) {
       logger.error(`Error while downloading template: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -103,7 +102,7 @@ module.exports = app => {
           }
           logger.info(`AI learn data sent: ${guide_id}`);
           return res.status(201).send({
-            success: true,
+            is_success: true,
             data: {
               first_name,
               last_name,
@@ -111,21 +110,22 @@ module.exports = app => {
               time_learn,
               id: guide_id,
             },
+            message:''
           });
         } catch (err) {
           logger.error(`Error while sending AI learn data: ${err}`);
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message:err.message});
         }
       } else {
         logger.error('No response from the AI server');
-        return res.status(201).send({
-          success: false,
+        return res.status(200).send({
+          is_success: false,
           message: 'AI Data could not be sent to the server',
         });
       }
     } catch (err) {
       logger.error(`No response from the AI server: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -140,20 +140,20 @@ module.exports = app => {
         if (request.data.success) {
           await query.delete_guide_ai_learn(guide_id);
           logger.info(`AI data reset requested: ${guide_id}`);
-          return res.status(201).send({ success: true, id: guide_id });
+          return res.status(201).send({ is_success: true, id: guide_id, message:'' });
         } else {
           logger.error(`Error while resetting AI data : ${err}`);
           return res
-            .status(201)
-            .send({ success: false, message: 'AI Data could not be reset' });
+            .status(200)
+            .send({ is_success: false, message: 'AI Data could not be reset' });
         }
       } catch (err) {
         logger.error(`Error while resetting AI data : ${err}`);
-        return res.status(400).send(err);
+        return res.status(200).send({is_success:false, message:err.message});
       }
     } catch (err) {
       logger.error(`No response from the AI server: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };
