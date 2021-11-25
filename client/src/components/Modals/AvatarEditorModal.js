@@ -1,99 +1,117 @@
 import React, { Component } from 'react';
-import AvatarEditor from 'react-avatar-edit';
-import { Modal, notification, Typography } from 'antd';
+import AvatarEditor from 'react-avatar-editor';
+import { Modal, notification, Typography, Upload} from 'antd';
 import styles from './Modals.module.css';
+import { styled } from '@mui/material/styles';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import PhotoCamera from '@mui/icons-material/PhotoCamera';
 
+const Input = styled('input')({
+  display: 'none',
+});
 const profileCancelButtonProps = { icon: 'close', type: 'danger' };
 const profileOkButtonProps = { icon: 'check' };
 const profileHiddenOkButtonProps = { style: { display: 'none' } };
-const borderStyle = { border: '0.15rem dashed #1890ff', textAlign: 'center' };
 
 const { Text } = Typography;
 
 class AvatarEditorModal extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      preview: null,
-      src: null,
-    };
-    this.handleBeforeFileLoad = this.handleBeforeFileLoad.bind(this);
-    this.handleCrop = this.handleCrop.bind(this);
-    this.handleEditorClose = this.handleEditorClose.bind(this);
-    this.handleCancel = this.handleCancel.bind(this);
-    this.handleOk = this.handleOk.bind(this);
-  }
-
-  handleCancel() {
-    this.props.onCancel();
-    this.setState({ preview: null });
-  }
-
-  handleEditorClose() {
-    this.setState({ preview: null });
-  }
-
-  handleCrop(preview) {
-    this.setState({ preview });
-  }
-
-  handleBeforeFileLoad(e) {
-    const fileSizeInMb = e.target.files[0].size / 1024 / 1024;
-    if (fileSizeInMb > 2) {
-      notification.error({
-        message: 'Image cannot be selected',
-        description: 'Image size must be smaller than 2MB',
-      });
-      e.target.value = '';
+    constructor(props) {
+        super(props);
+        this.state = {
+            image: '',
+            allowZoomOut: false,
+            position: { x: 0.5, y: 0.5 },
+            scale: 1,
+            rotate: 0,
+            borderRadius: 50,
+            preview: null,
+            width: 330,
+            height: 330,
+        };
+        this.handleCancel = this.handleCancel.bind(this);
+        this.handleOk = this.handleOk.bind(this);
     }
-  }
 
-  handleOk() {
-    this.props.onOk(this.state.preview);
-    this.setState({ preview: null });
-  }
+    handleCancel() {
+        this.props.onCancel();
+        this.setState({ preview: null });
+    }
 
-  renderPreview() {
-    return (
-      <div className={styles.PreviewContainer}>
-        <Text strong>Preview:</Text>
-        <img src={this.state.preview} alt='Preview' width={200} height={200} />
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <Modal
-        centered
-        destroyOnClose
-        closable={false}
-        cancelText={this.state.preview ? 'Cancel' : 'Close'}
-        cancelButtonProps={profileCancelButtonProps}
-        onCancel={this.handleCancel}
-        okText='Select'
-        onOk={this.handleOk}
-        okButtonProps={
-          this.state.preview ? profileOkButtonProps : profileHiddenOkButtonProps
+    handleOk() {
+        if (this.editor) {
+            // This returns a HTMLCanvasElement, it can be made into a data URL or a blob,
+            // drawn on another canvas, or added to the DOM.
+            const img = this.editor.getImageScaledToCanvas().toDataURL();
+            this.props.onOk(img);
         }
-        title='Select & Crop Image'
-        visible={this.props.visible}
-      >
-        <AvatarEditor
-          borderStyle={borderStyle}
-          width={460}
-          height={300}
-          imageWidth={460}
-          label='Click to select an image'
-          onCrop={this.handleCrop}
-          onClose={this.handleEditorClose}
-          onBeforeFileLoad={this.handleBeforeFileLoad}
-          src={this.state.src}
-        />
-        {this.state.preview && this.renderPreview()}
-      </Modal>
-    );
-  }
+    }
+
+    handleNewImage = e => {
+        this.setState({ image: e.target.files[0] });
+    };
+    handleScale = e => {
+        const scale = parseFloat(e.target.value);
+        this.setState({ scale });
+    };
+    handlePositionChange = position => {
+        this.setState({ position });
+    };
+    setEditorRef = editor => (this.editor = editor);
+
+    render() {
+        return (
+            <Modal
+                centered
+                destroyOnClose
+                closable={false}
+                cancelText={this.state.image ? 'Cancel' : 'Close'}
+                cancelButtonProps={profileCancelButtonProps}
+                onCancel={this.handleCancel}
+                okText="Select"
+                onOk={this.handleOk}
+                okButtonProps={this.state.image ? profileOkButtonProps : profileHiddenOkButtonProps}
+                title="Select & Crop Image"
+                visible={this.props.visible}
+            >
+                <div>
+                    <div>
+                        <AvatarEditor
+                            ref={this.setEditorRef}
+                            scale={parseFloat(this.state.scale)}
+                            width={this.state.width}
+                            height={this.state.height}
+                            position={this.state.position}
+                            onPositionChange={this.handlePositionChange}
+                            rotate={parseFloat(this.state.rotate)}
+                            borderRadius={this.state.width / (100 / this.state.borderRadius)}
+                            image={this.state.image}
+                            color={[255, 255, 255, 0.6]}
+                            className="editor-canvas"
+                        />
+                    </div>
+                    <Input accept="image/*" id="icon-button-file" type="file" />
+                    <IconButton color="primary" aria-label="upload picture" component="span">
+                        <PhotoCamera />
+                    </IconButton>
+                    <label>
+                        <input name="upload-img-input" type="file" onChange={this.handleNewImage} />
+                    </label>
+                    <Text>Zoom</Text>
+                    <input
+                        name="scale"
+                        type="range"
+                        onChange={this.handleScale}
+                        min={this.state.allowZoomOut ? '0.1' : '1'}
+                        max="2"
+                        step="0.01"
+                        defaultValue="1"
+                    />
+                </div>
+            </Modal>
+        );
+    }
 }
 
 export default AvatarEditorModal;

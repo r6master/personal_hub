@@ -50,6 +50,7 @@ const UserAssign = lazy(() => import('./UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./UserList'));
 const ProductManagement = lazy(() => import('./ProductManagement'));
+const Lobby = lazy(() => import('./Space'));
 
 const styles = {
   layout: { height: '100vh' },
@@ -318,6 +319,11 @@ class App extends Component {
                   path='/user/:id'
                   component={UserDetail}
                   featureID={6310}
+                />
+                <PrivateRouteWithModule
+                  path='/space/lobby'
+                  component={Lobby}
+                  featureID={9100}
                 />
                 {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                 <Route exact path='*' render={() => <Redirect to='/' />} />
