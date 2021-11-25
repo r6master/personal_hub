@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import AvatarEditor from 'react-avatar-editor';
-import { Modal, notification, Typography, Upload} from 'antd';
+import { Modal, notification, Typography, Upload } from 'antd';
 import styles from './Modals.module.css';
 import { styled } from '@mui/material/styles';
 import Button from '@mui/material/Button';
@@ -8,7 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
 
 const Input = styled('input')({
-  display: 'none',
+    display: 'none',
 });
 const profileCancelButtonProps = { icon: 'close', type: 'danger' };
 const profileOkButtonProps = { icon: 'check' };
@@ -91,12 +91,11 @@ class AvatarEditorModal extends Component {
                             className="editor-canvas"
                         />
                     </div>
-                    <Input accept="image/*" id="icon-button-file" type="file" />
-                    <IconButton color="primary" aria-label="upload picture" component="span">
-                        <PhotoCamera />
-                    </IconButton>
-                    <label>
-                        <input name="upload-img-input" type="file" onChange={this.handleNewImage} />
+                    <label htmlFor="icon-button-file">
+                        <Input accept="image/*" id="icon-button-file" type="file"  onChange={this.handleNewImage} />
+                        <IconButton color="primary" aria-label="upload picture" component="span">
+                            <PhotoCamera />
+                        </IconButton>
                     </label>
                     <Text>Zoom</Text>
                     <input
