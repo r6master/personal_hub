@@ -127,12 +127,14 @@ module.exports = (app) => {
 
             return res.status(200).send({
                 is_success: true,
-                space: space.rows[0],
-                users: users.rows,
-                contents: contents.rows,
-                is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
-                    is_system_admin ||
-                    space.rows[0].user_id == id,
+                space: {
+                    ...space.rows[0],
+                    space_entry_users: users.rows,
+                    contents: contents.rows,
+                    is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
+                        is_system_admin ||
+                        space.rows[0].user_id == id
+                },
                 message: "",
             });
         } catch (err) {
@@ -158,38 +160,45 @@ module.exports = (app) => {
                 time_start
             } = req.body;
 
-            // 3. 비밀번호 암호화
-            bcrypt.hash(password, 8, async (err, hash) => {
-                if (err) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: err.message,
-                    });
-                }
+            let hashPassword = '';
 
-                // 4. 방 주소 생성
-                const address = randomString();
+            if (password) {
+                // 3. 비밀번호 암호화
+                bcrypt.hash(password, 8, async (err, hash) => {
+                    if (err) {
+                        return res.status(200).send({
+                            is_success: false,
+                            message: err.message,
+                        });
+                    }
 
-                // 5. space 생성 정보 저장
-                const space = await query.create_space(
-                    title,
-                    address,
-                    hash,
-                    is_public,
-                    new Date().toUTCString(),
-                    time_start
-                );
-
-                // 6. space 생성 user 정보 저장
-                await query.insert_user(space.rows[0].id, id, null, true, true);
-
-                logger.info(`Space created: ${address}`);
-                return res.status(201).send({
-                    is_success: true,
-                    address: address,
-                    message: "",
+                    hashPassword = hash;
                 });
+            }
+
+            // 4. 방 주소 생성
+            const address = randomString();
+
+            // 5. space 생성 정보 저장
+            const space = await query.create_space(
+                title,
+                address,
+                hashPassword,
+                is_public,
+                new Date().toUTCString(),
+                time_start
+            );
+
+            // 6. space 생성 user 정보 저장
+            await query.insert_user(space.rows[0].id, id, null, true, true);
+
+            logger.info(`Space created: ${address}`);
+            return res.status(201).send({
+                is_success: true,
+                address: address,
+                message: "",
             });
+
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
@@ -343,7 +352,10 @@ module.exports = (app) => {
     app.put("/api/space_join", AUTHENTICATE, async (req, res) => {
         try {
             const {
-                id
+                id,
+                company_id,
+                is_company_admin,
+                is_system_admin
             } = req.user;
 
             const {
@@ -355,56 +367,59 @@ module.exports = (app) => {
             const space = await query.get_space_by_address(address);
 
             // 2. space password 비교
-            const match = await bcrypt.compare(password, space.rows[0].password);
-
-            // 3-1. space 화면 전환 요청
-            if (match) {
-                // 4. return된 유저가 없을때
-                const user = await query.insert_user(
-                    space.rows[0].id,
-                    id,
-                    new Date(Date.now()).toUTCString(),
-                    false,
-                    false
-                );
-
-                const users = await query.get_space_entry_users_by_space_id(
-                    space.rows[0].id
-                );
-                const contents = await query.get_space_add_contents_by_space_id(
-                    space.rows[0].id
-                );
-
-                if (user.rows.length > 0) {
-                    logger.info(`Space join: ${address}`);
-                    return res.status(201).send({
-                        is_success: true,
-                        space: {
-                            id: space.rows[0].id,
-                            title: space.rows[0].title,
-                            address: space.rows[0].address,
-                            description: space.rows[0].description,
-                            is_password: space.rows[0].is_password,
-                            is_public: space.rows[0].is_public,
-                            time_start: space.rows[0].time_start
-                        },
-                        users: users.rows,
-                        contents: contents.rows,
-                        message: "",
-                    });
-                } else {
+            if(space.rows[0].password !== '' && space.rows[0].password !== null && space.rows[0].password !== undefined){
+                const match = await bcrypt.compare(password, space.rows[0].password);
+                if (!match) {
                     return res.status(200).send({
                         is_success: false,
-                        message: "Could not enter",
+                        message: "Password is incorrect",
                     });
                 }
+            }
+            // 4. return된 유저가 없을때
+            const user = await query.insert_user(
+                space.rows[0].id,
+                id,
+                new Date(Date.now()).toUTCString(),
+                false,
+                false
+            );
+
+            const users = await query.get_space_entry_users_by_space_id(
+                space.rows[0].id
+            );
+            const contents = await query.get_space_add_contents_by_space_id(
+                space.rows[0].id
+            );
+
+            if (user.rows.length > 0) {
+                logger.info(`Space join: ${address}`);
+                return res.status(201).send({
+                    is_success: true,
+                    space: {
+                        id: space.rows[0].id,
+                        title: space.rows[0].title,
+                        address: space.rows[0].address,
+                        email: space.rows[0].email,
+                        description: space.rows[0].description,
+                        is_password: space.rows[0].is_password,
+                        is_public: space.rows[0].is_public,
+                        time_start: space.rows[0].time_start,
+                        space_entry_users: users.rows,
+                        contents: contents.rows,
+                        is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
+                            is_system_admin ||
+                            space.rows[0].user_id == id
+                    },
+                    message: "",
+                });
             } else {
-                // 3-2. 비밀번호 확인
                 return res.status(200).send({
                     is_success: false,
-                    message: "Password is incorrect",
+                    message: "Could not enter",
                 });
             }
+
         } catch (err) {
             return res.status(200).send({
                 is_success: false,

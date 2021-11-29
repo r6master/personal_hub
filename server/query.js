@@ -2128,19 +2128,24 @@ const query = {
 
     get_space_by_address: (address) =>
         pool.query(
-            `SELECT id,
-                        title,
-                        address,
-                        password,
-                        description,
-                        CASE
-                          WHEN( password = '' or "password" is NULL )THEN false
-                          ELSE true
-                        END AS is_password,
-                        is_public,
-                        time_start
-                FROM   space
-                WHERE  address = $1`,
+            `SELECT s.id,
+            s.title,
+            u.email,
+            CASE
+            WHEN( s.password = '' or s."password" is NULL )THEN false
+            ELSE true
+            END AS is_password,
+            s.time_create,
+            s.time_start,
+            s.address,
+            su.user_id,
+            u.company_id
+    FROM   space AS s
+            INNER JOIN space_users AS su
+                    ON s.id = su.space_id
+            INNER JOIN users AS u
+                    ON su.user_id = u.id
+                WHERE  s.address = $1`,
             [address]
         ),
 
