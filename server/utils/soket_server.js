@@ -23,10 +23,10 @@ const httpProxy = require("http-proxy");
 
 httpProxy
     .createProxyServer({
-        target: "http://localhost:4100",
+        target: "http://localhost:4000",
         ws: true,
     })
-    .listen(4000);
+    .listen(4100);
 
 // space 참가
 io.on("connection", async (socket) => {
@@ -125,6 +125,6 @@ exports.transferControlUser = (address, giver, receiver) => {
     });
 };
 
-httpServer.listen(4100, () => {
+httpServer.listen(4000, () => {
     logger.info(`Server listening on port: 4000`);
 });
