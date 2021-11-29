@@ -9,9 +9,9 @@ module.exports = app => {
       const user_group = await query.get_user_by_group_id(
         req.query.group_id
       );
-      return res.status(200).send(user_group.rows);
+      return res.status(200).send({is_success:true, users:user_group.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -22,6 +22,7 @@ module.exports = app => {
       if (user_data.rowCount !== 1) {
         logger.info(`Email not found: ${email}`);
         return res.status(200).send({
+          is_success:false,
           message: 'Error! User associated with that email is not found',
         });
       }
@@ -31,6 +32,7 @@ module.exports = app => {
       if (is_duplicate.rowCount === 1) {
         logger.info(`User already in the group: ${email}`);
         return res.status(200).send({
+          is_success:false,
           message:
             'Error! The user associated with that email is already in the group',
         });
@@ -43,10 +45,10 @@ module.exports = app => {
         new_user_group.rows[0].id
       );
       logger.info(`User assigned: ${JSON.stringify(req.body)}`);
-      return res.status(201).send(new_data.rows[0]);
+      return res.status(201).send({is_success:true, users:new_data.rows[0], message:''});
     } catch (err) {
       logger.error(`Error while assigning user: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -56,10 +58,10 @@ module.exports = app => {
       logger.info(`User removed: ${req.body.id}`);
       return res
         .status(200)
-        .send({ message: 'User has been removed from the group' });
+        .send({is_success:true, message: 'User has been removed from the group' });
     } catch (err) {
       logger.error(`Error while removing user: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

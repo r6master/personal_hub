@@ -8,9 +8,9 @@ module.exports = app => {
     try {
       const { company_id } = req.query;
       const data = await query.get_assignable_guides_list(company_id);
-      return res.status(200).send(data.rows);
+      return res.status(200).send({is_success:true, guides:data.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -18,9 +18,9 @@ module.exports = app => {
     const { id } = req.query;
     try {
       const data = await query.get_assignable_guide_detail(id);
-      return res.status(200).send(data.rows[0]);
+      return res.status(200).send({is_success:true, guide:data.rows[0], message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -28,9 +28,9 @@ module.exports = app => {
     const { id } = req.query;
     try {
       const data = await query.get_assigned_guide_users(id);
-      return res.status(200).send(data.rows);
+      return res.status(200).send({is_success:true, users:data.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -43,7 +43,7 @@ module.exports = app => {
       if (existing_user.rowCount === 0) {
         return res
           .status(200)
-          .send({ message: 'User associated with that email is not found' });
+          .send({is_success:false, message: 'User associated with that email is not found' });
       }
 
       const { id, first_name, last_name } = existing_user.rows[0];
@@ -55,7 +55,7 @@ module.exports = app => {
       if (duplicate_user.rowCount === 1) {
         return res
           .status(200)
-          .send({ message: 'Guide is already assigned to that user' });
+          .send({is_success:false, message: 'Guide is already assigned to that user' });
       }
 
       const request = await query.assign_user_to_guide(
@@ -75,10 +75,10 @@ module.exports = app => {
       };
 
       logger.info(`Guide assiged to user: ${id}`);
-      return res.status(201).send(data);
+      return res.status(201).send({is_success:true, guide:data, message:''});
     } catch (err) {
       logger.error(`Error while assigning guide to user ${id}: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -88,10 +88,10 @@ module.exports = app => {
       const string_to_bool = is_multiple_report === 'true';
       const request = await query.edit_is_multiple_report(id, string_to_bool);
       logger.info(`Assigned guide modified: ${id}`);
-      return res.status(200).send(request.rows[0]);
+      return res.status(200).send({is_success:true, guide:request.rows[0], message:''});
     } catch (err) {
       logger.error(`Error while modifying assigned guide ${id}: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -101,10 +101,10 @@ module.exports = app => {
       logger.info(`Assigned guide removed: ${req.body.id}`);
       return res
         .status(200)
-        .send({ message: 'Guide has been removed from the user' });
+        .send({is_success:true, message: 'Guide has been removed from the user' });
     } catch (err) {
       logger.error(`Error while removing assigned guide: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

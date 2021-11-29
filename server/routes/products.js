@@ -10,15 +10,15 @@ module.exports = app => {
     
     //FIXME : USER PERMISSION SHOULD BE CHECKED BY MIDDLEWARE
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
+      return res.status(200).send({is_success:false, message:'Unauthorized Route'});
     }
 
     try {
       data = await query.get_product_list(company_id);
 
-      return res.status(200).send(data.rows);
+      return res.status(200).send({is_success:true, products:data.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -28,18 +28,17 @@ module.exports = app => {
     
     //FIXME : USER PERMISSION SHOULD BE CHECKED BY MIDDLEWARE
     if (req.user.role === 'VIEWER' || req.user.role === 'CREATOR') {
-      return res.status(401).send('Unauthorized Route');
+      return res.status(200).send({is_success:true, message:'Unauthorized Route'});
     }
 
     try {
       data = await query.get_product_info(id);
 
-      return res.status(200).send(data.rows[0]);
+      return res.status(200).send({is_success:false, product:data.rows[0], message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:true, message:err.message});
     }
   });
-
 
   app.post('/api/product', AUTHENTICATE, async (req, res) => {
     const { product_company_id, level, parent_id, name, description } = req.body;
@@ -53,10 +52,10 @@ module.exports = app => {
         product_company_id
       );
       logger.info(`product item created: ${JSON.stringify(data.rows[0])}`);
-      return res.status(201).send(data.rows[0]);
+      return res.status(201).send({is_success:true, product:data.rows[0], message:''});
     } catch (err) {
       logger.error(`Error while creating product item: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -68,10 +67,10 @@ module.exports = app => {
       logger.info(`product info updated: ${JSON.stringify(req.body)}`);
       return res
         .status(201)
-        .send({ message: 'product info has been successfully updated' });
+        .send({is_success:true, message: 'product info has been successfully updated' });
     } catch (err) {
       logger.error(`Error while updating product item: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:true, message:err.message});
     }
   });
 
@@ -81,10 +80,10 @@ module.exports = app => {
       logger.info(`product item deleted: ${req.body.id}`);
       return res
         .status(201)
-        .send({ message: 'product item has been deleted successfully' });
+        .send({is_success:true, message: 'product item has been deleted successfully' });
     } catch (err) {
       logger.error(`Error while deleting product item: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -93,9 +92,9 @@ module.exports = app => {
       const request = await query.get_guide_by_product_id(
         req.query.product_id
       );
-      return res.status(200).send(request.rows);
+      return res.status(200).send({is_success:true, guides:request.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -104,9 +103,9 @@ module.exports = app => {
       const request = await query.get_resource_by_product_id(
         req.query.product_id
       );
-      return res.status(200).send(request.rows);
+      return res.status(200).send({is_success:true, resources:request.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -115,9 +114,9 @@ module.exports = app => {
       const request = await query.get_hierarchy_by_product_id(
         req.query.product_id
       );
-      return res.status(200).send(request.rows[0].path);
+      return res.status(200).send({is_success:true, path:request.rows[0].path, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

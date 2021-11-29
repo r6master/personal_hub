@@ -85,7 +85,7 @@ class Settings extends Component {
         `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
         authorizeRequest()
       );
-      path= request.data + '\n' + path
+      path= request.data.path + '\n' + path
       this.setState({groupPath: path})
     }
   }

@@ -41,10 +41,18 @@ module.exports = (app) => {
             const result = await query.check_guide_accessiblity(user_id, guide_id);
             const is_accessible = result ? result.rows[0].is_accessible : false;
             logger.info(`Guide accessiblity for user ${user_id} : ${is_accessible}`);
-            return res.status(200).send(is_accessible);
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    is_accessible: is_accessible
+                });
         } catch (error) {
             logger.error(`Error while fetching guide accessiblity: ${error}`);
-            return res.status(400).send(error);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -66,6 +74,7 @@ module.exports = (app) => {
                 '`Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`'
             );
             return res.status(200).send({
+                is_success: false,
                 message: `Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`,
             });
         }
@@ -82,6 +91,7 @@ module.exports = (app) => {
                 keys.privacy_level_group
             );
             return res.status(200).send({
+                is_success: false,
                 message: `Privacy level must be one of the following: "NULL", "` +
                     keys.privacy_level_company +
                     `", "` +
@@ -129,29 +139,36 @@ module.exports = (app) => {
             }
             logger.info("Guide list requested");
             return res.status(200).send({
-                page,
-                limit,
-                results: await Promise.all(
-                    guides_list.rows.map(async (guide) => {
-                        const liked_guide = await query.check_liked_guide(
-                            guide.id,
-                            req.user.id
-                        );
-                        const is_liked = liked_guide.rowCount === 0 ? false : true;
-                        return {
-                            ...guide,
-                            is_liked,
-                            download_count: parseInt(guide.download_count),
-                            like_count: parseInt(guide.like_count),
-                            comment_count: parseInt(guide.comment_count),
-                        };
-                    })
-                ),
-                total_count: total_count.rows[0].total_count,
+                is_success: true,
+                guides: {
+                    page,
+                    limit,
+                    results: await Promise.all(
+                        guides_list.rows.map(async (guide) => {
+                            const liked_guide = await query.check_liked_guide(
+                                guide.id,
+                                req.user.id
+                            );
+                            const is_liked = liked_guide.rowCount === 0 ? false : true;
+                            return {
+                                ...guide,
+                                is_liked,
+                                download_count: parseInt(guide.download_count),
+                                like_count: parseInt(guide.like_count),
+                                comment_count: parseInt(guide.comment_count),
+                            };
+                        })
+                    ),
+                    total_count: total_count.rows[0].total_count,
+                },
+                message: "",
             });
         } catch (err) {
             logger.error(`Error while fetching guides list: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -190,14 +207,16 @@ module.exports = (app) => {
                         id: curr.step_id,
                         sequence: curr.step_sequence,
                         title: curr.step_title,
-                        tasks: curr.task_sequence ? [{
-                            description: curr.task_description,
-                            id: curr.task_id,
-                            is_mandatory: curr.is_mandatory,
-                            sequence: curr.task_sequence,
-                            title: curr.task_title,
-                            type: curr.task_type || "NONE",
-                        }, ] : [],
+                        tasks: curr.task_sequence ?
+                            [{
+                                description: curr.task_description,
+                                id: curr.task_id,
+                                is_mandatory: curr.is_mandatory,
+                                sequence: curr.task_sequence,
+                                title: curr.task_title,
+                                type: curr.task_type || "NONE",
+                            }, ] :
+                            [],
                     });
                 }
             }, []);
@@ -268,10 +287,19 @@ module.exports = (app) => {
             };
 
             logger.info(`Guide detail requested: ${req.query.id}`);
-            return res.status(200).send(data);
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    guide: data,
+                    message: ""
+                });
         } catch (err) {
             logger.error(`Error while fetching guide detail: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -375,10 +403,19 @@ module.exports = (app) => {
             );
 
             logger.info(`Guide created: ${JSON.stringify(new_guide.rows[0])}`);
-            return res.status(201).send(new_guide.rows[0]);
+            return res
+                .status(201)
+                .send({
+                    is_success: true,
+                    guide: new_guide.rows[0],
+                    message: ""
+                });
         } catch (err) {
             logger.error(`Error while creating a new guide: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -483,11 +520,15 @@ module.exports = (app) => {
 
             logger.info(`Guide modified: ${req.body.id}`);
             return res.status(200).send({
+                is_success: true,
                 message: "Guide successfully modified",
             });
         } catch (err) {
             logger.error(`Error while modifiying guide: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -515,7 +556,7 @@ module.exports = (app) => {
                     logger.info(`Guide file deleted: ${id}`);
                 } catch (err) {
                     logger.error(`Error while deleting guide file: ${err}`);
-                    return res.status(400).send(err);
+                    return res.status(200).send({is_success:false, message:err.message});
                 }
             }
         }
@@ -524,11 +565,12 @@ module.exports = (app) => {
             await query.delete_guide(id);
             logger.info(`Guide deleted: ${id}`);
             return res.status(200).send({
+                is_success:ture,
                 message: "Guide successfully deleted",
             });
         } catch (err) {
             logger.error(`Error while deleting guide: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -536,10 +578,10 @@ module.exports = (app) => {
         try {
             const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
             logger.info("AR guide list requested");
-            return res.status(200).send(ar_guide_data.rows[0]);
+            return res.status(200).send({is_success:true, guide:ar_guide_data.rows[0], message:''});
         } catch (err) {
             logger.error(`Error whiling fetching ar guides list: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -556,10 +598,10 @@ module.exports = (app) => {
                 group_id
             );
             logger.info("Attachable guides list requested");
-            return res.status(200).send(attachable_guide.rows);
+            return res.status(200).send({is_success:true, guides:attachable_guide.rows, message:''});
         } catch (err) {
             logger.error(`Error while fetching attachable guides list: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -570,10 +612,10 @@ module.exports = (app) => {
         try {
             const request = await query.get_arc_guide_like_count(guide_id);
             logger.info(`ARC like count requested ${guide_id}`);
-            return res.status(200).send(request.rows[0].like_count);
+            return res.status(200).send({is_success:ture, like_count:request.rows[0].like_count, message:''});
         } catch (err) {
             logger.error(`Error while fetching ARC like count ${guide_id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -586,11 +628,12 @@ module.exports = (app) => {
             await query.create_guide_like(guide_id, user_id);
             logger.info(`ARC liked successfully ${guide_id}`);
             return res.status(201).send({
+                is_success:true,
                 message: "ARC has been liked successfully",
             });
         } catch (err) {
             logger.error(`Error while liking ARC ${guide_id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -603,11 +646,12 @@ module.exports = (app) => {
             await query.delete_guide_like(guide_id, user_id);
             logger.info(`ARC unliked successfully ${guide_id}`);
             return res.status(201).send({
+                is_success:true,
                 message: "ARC has been unliked successfully",
             });
         } catch (err) {
             logger.error(`Error while unliking ARC ${guide_id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -635,13 +679,13 @@ module.exports = (app) => {
                     (a, b) => new Date(b.time_commented) - new Date(a.time_commented)
                 );
             logger.info(`ARC comments requested ${guide_id}`);
-            return res.status(200).send({
+            return res.status(200).send({is_success:true, comments:{
                 data: merged_data,
                 total_count: total_count.rows[0].total_count,
-            });
+            },message:''});
         } catch (err) {
             logger.error(`Error while fetching ARC comments ${guide_id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -653,11 +697,12 @@ module.exports = (app) => {
             });
             logger.info(`ARC comment created ${req.body.guide_id}`);
             return res.status(201).send({
+                is_success:true,
                 message: "Comment has been successfully created",
             });
         } catch (err) {
             logger.error(`Error while creating comment: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -666,11 +711,12 @@ module.exports = (app) => {
             await query.update_guide_comment(req.body.comment, req.body.id);
             logger.info(`ARC comment updated ${req.body.id}`);
             return res.status(201).send({
+                is_success:true,
                 message: "Comment has been successfully updated",
             });
         } catch (err) {
             logger.error(`Error while updating comment: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -679,11 +725,12 @@ module.exports = (app) => {
             await query.delete_guide_comment(req.body.id);
             logger.info(`ARC comment deleted ${req.body.id}`);
             return res.status(201).send({
+                is_success:ture,
                 message: "Comment has been successfully deleted",
             });
         } catch (err) {
             logger.error(`Error while deleting comment: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -698,7 +745,7 @@ module.exports = (app) => {
                 privacy_level,
                 thumbnail_url,
                 id,
-                thumbnail
+                thumbnail,
             } = req.body;
 
             let thumbnail_path = null;
@@ -730,8 +777,8 @@ module.exports = (app) => {
                 company_id,
                 privacy_level,
                 id,
-                thumbnail_path
-            }
+                thumbnail_path,
+            };
 
             const ar_modify = await query.modify_guide(data);
 
@@ -747,11 +794,12 @@ module.exports = (app) => {
 
             logger.info(`ARC modified: ${req.body.id}`);
             return res.status(200).send({
+                is_success:true,
                 message: "ARC successfully modified",
             });
         } catch (err) {
             logger.error(`Error while modifiying ARC: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -759,10 +807,10 @@ module.exports = (app) => {
         try {
             const request = await query.get_guide_history(req.query.guide_id);
             logger.info(`ARC history requested: ${req.query.guide_id}`);
-            return res.status(200).send(request.rows);
+            return res.status(200).send({is_success:true, guide_history:request.rows, message:''});
         } catch (err) {
             logger.error(`Error while fetching ARC history ${guide_id}: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -770,12 +818,12 @@ module.exports = (app) => {
         try {
             const request = await query.get_arc_asset_list(req.query.guide_id);
             logger.info(`ARC asset list requested: ${req.query.guide_id}`);
-            return res.status(200).send(request.rows);
+            return res.status(200).send({is_success:true, arc_asset_list:request.rows, message:''});
         } catch (err) {
             logger.error(
                 `Error while fetching ARC asset list ${req.query.guide_id}: ${err}`
             );
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -785,13 +833,13 @@ module.exports = (app) => {
             if (err instanceof multer.MulterError) {
                 logger.error("Multer error while trying to upload");
                 return res
-                    .status(400)
-                    .send("Multer error has occured while trying to upload");
+                    .status(200)
+                    .send({is_success:false, message:"Multer error has occured while trying to upload"});
             } else if (err) {
                 logger.error(`Unknown error while trying to upload: ${err}`);
                 return res
-                    .status(400)
-                    .send("Unknown error has occurred while trying to upload");
+                    .status(200)
+                    .send({is_success:false, message:"Unknown error has occurred while trying to upload"});
             }
 
             let resource_id_array = [];
@@ -928,6 +976,7 @@ module.exports = (app) => {
                                     (err) => {
                                         if (err) {
                                             return res.status(200).send({
+                                                is_success:false,
                                                 message: "There was an error while moving the file",
                                                 error: err,
                                             });
@@ -1124,6 +1173,7 @@ module.exports = (app) => {
                                 (err) => {
                                     if (err) {
                                         return res.status(200).send({
+                                            is_success:false,
                                             message: "There was an error while moving the file",
                                             error: err,
                                         });
@@ -1159,6 +1209,7 @@ module.exports = (app) => {
                 logger.error(`Error while trying to create/update guide: ${err}`);
                 return res.status(200).send({
                     is_success: false,
+                    message:err.message
                 });
             }
         });
@@ -1220,11 +1271,12 @@ module.exports = (app) => {
                     "Requested guide does not contain any resource(s) to download"
                 );
                 return res.status(200).send({
+                    is_success:false,
                     message: "Requested guide does not contain any resource(s) to download",
                 });
             }
         } catch (err) {
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 
@@ -1236,6 +1288,7 @@ module.exports = (app) => {
 
         if (!guide_id) {
             return res.status(200).send({
+                is_success:false,
                 message: "Guide ID is required",
             });
         }
@@ -1248,10 +1301,10 @@ module.exports = (app) => {
                 first_name.toLowerCase().includes(keyword)
             );
             logger.info("Guide accessible users list requested");
-            return res.status(200).send(result);
+            return res.status(200).send({is_success:true, users:result, message:''});
         } catch (err) {
             logger.error(`Error while fetching guide accessible users list: ${err}`);
-            return res.status(400).send(err);
+            return res.status(200).send({is_success:false, message:err.message});
         }
     });
 };

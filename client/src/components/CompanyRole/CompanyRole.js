@@ -174,7 +174,7 @@ class CompanyRole extends Component {
             company_id: this.state.selectedCompanyId,
           };
           const request = await this.props.addCompanyRole(formData);
-          const { is_success, message, description } = request;
+          const { is_success, message, description } = request.data;
           const notificationType = is_success ? 'success' : 'error';
           notification[notificationType]({ message, description });
           is_success &&
@@ -192,23 +192,15 @@ class CompanyRole extends Component {
 
   async handleCompanyRoleSave() {
     this.setState({ isSavingCompanyRoleInfo: true });
-    try {
-      const request = await axios.put(
-        '/api/company_role',
-        { data: this.props.company_roles.data },
-        authorizeRequest()
-      );
-      const { is_success, message, description } = request.data;
-      const notificationType = is_success ? 'success' : 'error';
-      notification[notificationType]({ message, description });
-      is_success && this.setState({ isModifyingCompanyRoleInfo: false });
-    } catch (err) {
-      notification.error({
-        message: 'Role could not be modified',
-        description:
-          'There was an error while trying to modify role information',
-      });
-    }
+    const request = await axios.put(
+      '/api/company_role',
+      { data: this.props.company_roles.data },
+      authorizeRequest()
+    );
+    const { is_success, message, description } = request.data;
+    const notificationType = is_success ? 'success' : 'error';
+    notification[notificationType]({ message, description });
+    is_success && this.setState({ isModifyingCompanyRoleInfo: false });
     this.setState({ isSavingCompanyRoleInfo: false });
   }
 

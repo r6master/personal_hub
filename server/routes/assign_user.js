@@ -9,9 +9,9 @@ module.exports = app => {
     try {
       let users;
       users = await query.get_assign_user_list_by_company_id(req.query.company_id, req.query.email);
-      return res.status(200).send(users.rows);
+      return res.status(200).send({is_success:true, users:users.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -20,9 +20,9 @@ module.exports = app => {
     try {
       let users;
       users = await query.get_assign_user_list_by_email(req.query.email);
-      return res.status(200).send(users.rows);
+      return res.status(200).send({is_success:true, users:users.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

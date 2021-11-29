@@ -11,13 +11,13 @@ module.exports = app => {
     if (company_data.rowCount === 0) {
       return res
         .status(200)
-        .send({ message: 'Company is not found', status: 'error' });
+        .send({ is_success:false, message: 'Company is not found'});
     }
 
     if (user_data.rowCount > 0) {
       return res.status(200).send({
-        message: 'User associated with that email is already in our system',
-        status: 'error',
+        is_success:false,
+        message: 'User associated with that email is already in our system'
       });
     }
 
@@ -42,9 +42,9 @@ module.exports = app => {
       await transporter.sendMail(mail_options);
       return res
         .status(200)
-        .send({ message: 'Invitation email successfully sent', status: 'ok' });
+        .send({ is_success:true, message: 'Invitation email successfully sent'});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

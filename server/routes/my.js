@@ -20,9 +20,9 @@ module.exports = app => {
 
       data = request.rows;
 
-      return res.status(200).send({ results: data, total_count: data.length });
+      return res.status(200).send({is_success:true, guides:{ results: data, total_count: data.length }, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -40,10 +40,10 @@ module.exports = app => {
         await query.delete_favorite_guide(guide_id, user_id);
         return res
           .status(200)
-          .send({ message: 'Guide has been deleted from favorite' });
+          .send({is_success:true, message: 'Guide has been deleted from favorite' });
       }
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

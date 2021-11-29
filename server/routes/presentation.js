@@ -18,8 +18,8 @@ module.exports = app => {
         controller_name: null,
         time_create: Date.now(),
       })
-      .then(docRef => res.status(201).send(docRef.id))
-      .catch(err => res.status(400).send(err));
+      .then(docRef => res.status(201).send({is_success:true, id:docRef.id, message:''}))
+      .catch(err => res.status(200).send({is_success:false, message:err.message}));
   });
 
   app.put('/api/presentation_start', AUTHENTICATE, async (req, res) => {
@@ -28,9 +28,9 @@ module.exports = app => {
         .collection('presentation')
         .doc(req.body.presentation_id);
       await presentation_ref.update({ time_start: Date.now() });
-      return res.status(200).send('success');
+      return res.status(200).send({is_success:true, message:''});
     } catch (error) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -40,9 +40,9 @@ module.exports = app => {
         .collection('presentation')
         .doc(req.body.presentation_id);
       await presentation_ref.update({ time_finish: Date.now() });
-      return res.status(200).send('success');
+      return res.status(200).send({is_success:true, message:''});
     } catch (error) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -88,9 +88,9 @@ module.exports = app => {
 
         await transporter.sendMail(mail_options);
       });
-      return res.status(200).send('success');
+      return res.status(200).send({is_success:true, message:''});
     } catch (err) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -126,9 +126,9 @@ module.exports = app => {
           name: user_name,
         });
       }
-      return res.status(200).send('success');
+      return res.status(200).send({is_success:true, message:''});
     } catch (err) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -145,9 +145,9 @@ module.exports = app => {
         time_join: Date.now(),
       });
       await presentation_ref.collection('waiting').doc(user_id).delete();
-      return res.status(200).send('success');
+      return res.status(200).send({is_success:true, message:''});
     } catch (err) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -161,9 +161,9 @@ module.exports = app => {
         .collection(node_type.toLowerCase())
         .doc(user_id)
         .delete();
-      return res.status(200).send('success');
+        return res.status(200).send({is_success:true, message:''});
     } catch (err) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -177,9 +177,9 @@ module.exports = app => {
         controller_id: user_id,
         controller_name: user_name,
       });
-      return res.status(200).send('success');
+      return res.status(200).send({is_success:true, message:''});
     } catch (err) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -198,9 +198,9 @@ module.exports = app => {
         const documents = await presentation_ref.collection('attendee').get();
         documents.forEach(doc => doc.ref.update({ is_mute: true }));
       }
-      return res.status(200).send('success');
+      return res.status(200).send({is_success:true, message:''});
     } catch (err) {
-      return res.status(400).send('fail');
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

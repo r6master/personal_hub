@@ -21,7 +21,7 @@ module.exports = app => {
     const { type_id } = req.query;
 
     if (!type_id) {
-      return res.status(400).send('Please specify the type id');
+      return res.status(200).send({is_success:false, message:'Please specify the type id'});
     }
 
     try {
@@ -29,15 +29,15 @@ module.exports = app => {
         const scenario_data = req.user.is_admin
           ? await query.get_all_scenario_list()
           : await query.get_accessible_scenario_per_user(req.user.id);
-        return res.status(200).send(scenario_data.rows);
+        return res.status(200).send({is_success:true, files: scenario_data.rows, message:''});
       }
 
       if (type_id === 'resources') {
         const resource_data = await query.get_all_resource_list();
-        return res.status(200).send(resource_data.rows);
+        return res.status(200).send({is_success:true, files: resource_data.rows, message:''});
       }
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -45,7 +45,7 @@ module.exports = app => {
     const { id, type } = req.query;
 
     if (!id || !type) {
-      return res.status(400).send('Please specify the type id and file id');
+      return res.status(200).send({is_success:false, message:'Please specify the type id and file id'});
     }
 
     try {
@@ -54,16 +54,16 @@ module.exports = app => {
           ? await query.get_all_scenario_list()
           : await query.get_accessible_scenario_per_user(req.user.id);
         const data = scenario_data.rows.find(scenario => scenario.id === id);
-        return res.status(200).send(data);
+        return res.status(200).send({is_success:true, file:data, message:''});
       }
 
       if (type === 'resource') {
         const resource_data = await query.get_all_resource_list();
         const data = resource_data.rows.find(resource => resource.id === id);
-        return res.status(200).send(data);
+        return res.status(200).send({is_success:true, file:data, message:''});
       }
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -74,17 +74,17 @@ module.exports = app => {
       // Send error if something goes wrong during uploading process
       if (err instanceof multer.MulterError) {
         return res
-          .status(400)
-          .send('Multer error has occured while trying to upload');
+          .status(200)
+          .send({is_success:false, message:'Multer error has occured while trying to upload'});
       } else if (err) {
         return res
-          .status(400)
-          .send('Unknown error has occurred while trying to upload');
+          .status(200)
+          .send({is_success:false, message:'Unknown error has occurred while trying to upload'});
       }
 
       // Send error if files have not been selected
       if (req.files === undefined || req.files.length === 0) {
-        return res.status(400).send('You must select a file to upload');
+        return res.status(200).send({is_success:false, message:'You must select a file to upload'});
       }
 
       const scenario_promise = [];
@@ -230,9 +230,9 @@ module.exports = app => {
                   fn(id, company_id, l1_id, l2_id, l3_id, l4_id)
               )
             ));
-          return res.status(201).send(true);
+          return res.status(201).send({is_success:true, message:''});
         } catch (err) {
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message:err.message});
         }
       } else {
         try {
@@ -242,9 +242,9 @@ module.exports = app => {
                 fn(id, type_name, name, type_id, description)
             )
           );
-          return res.status(201).send(true);
+          return res.status(201).send({is_success:true, message:''});
         } catch (err) {
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message:err.message});
         }
       }
     });
@@ -255,14 +255,14 @@ module.exports = app => {
 
     if (!id) {
       return res
-        .status(400)
-        .send('Please specify the id of the file you want to delete');
+        .status(200)
+        .send({is_success:false, message:'Please specify the id of the file you want to delete'});
     }
 
     if (!type_id) {
       return res
-        .status(400)
-        .send('Please specify the type id of the file you want to delete');
+        .status(200)
+        .send({is_success:false, message:'Please specify the type id of the file you want to delete'});
     }
 
     const file_type =
@@ -277,28 +277,28 @@ module.exports = app => {
         await query.delete_scenario_auth(id, company_id);
         await query.delete_scenario(id);
       } catch (err) {
-        return res.status(400).send(err);
+        return res.status(200).send({is_success:false, message:err.message});
       }
     } else {
       try {
         await query.delete_scenario_resource('resource_id', id);
         await query.delete_resource(id);
       } catch (err) {
-        return res.status(400).send(err);
+        return res.status(200).send({is_success:false, message:err.message});
       }
     }
 
     // Check if the folder you are trying to delete exists
     if (!fs.existsSync(folder)) {
-      return res.status(200).send('Content has been removed from the database');
+      return res.status(200).send({is_success:true, message:'Content has been removed from the database'});
     } else {
       try {
         const file = fs.readdirSync(folder, 'utf-8');
         fs.unlinkSync(`${folder}/${file[0]}`);
         fs.rmdirSync(folder);
-        return res.status(200).send(`${id} has been successfully deleted`);
+        return res.status(200).send({is_success:true, message:`${id} has been successfully deleted`});
       } catch (err) {
-        return res.status(400).send(err);
+        return res.status(200).send({is_success:false, message:err.message});
       }
     }
   });
@@ -308,14 +308,14 @@ module.exports = app => {
 
     if (!type_id) {
       return res
-        .status(400)
-        .send('Please specify the type id of the file you want to download');
+        .status(200)
+        .send({is_success:false, message:'Please specify the type id of the file you want to download'});
     }
 
     if (!id) {
       return res
-        .status(400)
-        .send('Please specify the id of the file you want to download');
+        .status(200)
+        .send({is_success:false, message:'Please specify the id of the file you want to download'});
     }
 
     const folder = `./files/${type_id}/${id}`;
@@ -325,15 +325,15 @@ module.exports = app => {
 
       if (file.length === 0) {
         return res
-          .status(400)
-          .send('No file(s) to download inside this folder');
+          .status(200)
+          .send({is_success:false, message:'No file(s) to download inside this folder'});
       }
 
       const path = `${folder}/${file.filter(file => file.includes('.zip'))[0]}`;
 
-      return res.status(200).download(path);
+      return res.status(200).download({is_success:true, path:path, message:''});
     } catch (err) {
-      return res.status(400).send('No physical file on server to download');
+      return res.status(200).send({is_success:false, message:'No physical file on server to download'});
     }
   });
 };

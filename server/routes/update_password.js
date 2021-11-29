@@ -24,17 +24,18 @@ module.exports = app => {
           await query.update_user_password(hash, id);
           return res
             .status(200)
-            .send({ message: 'Password has been successfully updated' });
+            .send({ is_success:true, message: 'Password has been successfully updated' });
         });
       } else {
         logger.info('The current password you entered is incorrect');
         return res.status(200).send({
+          is_success:false,
           message: 'Error: The current password you entered is incorrect',
         });
       }
     } catch (err) {
       logger.error(`Error while updating password: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -62,7 +63,7 @@ module.exports = app => {
       });
     } catch (err) {
       logger.error(`Error while updating password: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };
