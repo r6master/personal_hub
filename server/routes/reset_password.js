@@ -8,7 +8,7 @@ module.exports = app => {
   app.get('/api/reset_password', async (req, res) => {
     const { token } = req.query;
     if (!token)
-      return res.status(200).send({ message: 'Error: No token was given' });
+      return res.status(200).send({is_success:false, message: 'Error: No token was given' });
     try {
       jwt.verify(token, 'supersecretkey', (err, decoded) => {
         if (err) {
@@ -74,7 +74,7 @@ module.exports = app => {
       });
     } catch (err) {
       logger.error(`Error while resetting password: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -83,13 +83,13 @@ module.exports = app => {
     const valid_email = await query.get_user_by_value('email', email);
 
     if (valid_email.rowCount === 0)
-      return res.status(200).send({ message: 'Error: Email not found' });
+      return res.status(200).send({is_success:false, message: 'Error: Email not found' });
     if (
       valid_email.rows[0].first_name.toLowerCase() !== first_name.toLowerCase()
     )
       return res
         .status(200)
-        .send({ message: 'Error: First name does not match' });
+        .send({is_success:false, message: 'Error: First name does not match' });
 
     const { id } = valid_email.rows[0];
 
@@ -119,10 +119,10 @@ module.exports = app => {
           await transporter.sendMail(mail_options);
           return res
             .status(200)
-            .send({ message: 'Password reset email successfully sent' });
+            .send({is_success:true, message: 'Password reset email successfully sent' });
         } catch (err) {
           logger.error(`Error while sending reset password email: ${err}`);
-          return res.status(400).send(err);
+          return res.status(200).send({is_success:false, message:err.message});
         }
       }
     );

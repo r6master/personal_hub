@@ -47,10 +47,18 @@ class ResetPasswordForm extends Component {
                     this.props.onCancel();
                 }
                 this.setState({ isSubmitting: false });
-                return notification.success({
-                    message: 'Password reset email has been sent to your email',
-                    description: 'Please check your inbox and/or spam folder',
-                });
+
+                if(request.data.is_success){
+                    return notification.success({
+                        message: 'Password reset email has been sent to your email',
+                        description: 'Please check your inbox and/or spam folder',
+                    });
+                }
+                else{
+                    return notification.error({
+                        message: request.data.message,
+                    });
+                }
             }
             this.setState({ isSubmitting: false });
         });

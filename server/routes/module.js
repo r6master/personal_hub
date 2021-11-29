@@ -6,9 +6,9 @@ module.exports = app => {
   app.get('/api/modules', AUTHENTICATE, async (_req, res) => {
     try {
       const modules = await query.get_modules();
-      return res.status(200).send(modules.rows);
+      return res.status(200).send({is_success:true, modules: modules.rows});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

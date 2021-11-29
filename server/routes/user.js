@@ -13,9 +13,9 @@ module.exports = app => {
       } else {
         users = await query.get_all_users_list();
       }
-      return res.status(200).send(users.rows);
+      return res.status(200).send({is_success:true, users:users.rows, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -27,27 +27,27 @@ module.exports = app => {
       const group_roles = await query.get_user_group_and_role(id);
       const { password, ...without_password } = user.rows[0];
       const data = { ...without_password, group_roles: group_roles.rows };
-      return res.status(200).send(data);
+      return res.status(200).send({is_success:true, user:data, message:''});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
   //Remove user from company
   app.delete('/api/user', AUTHENTICATE, async (req, res) => {
     if (!req.body.id) {
-      return res.status(200).send({ message: 'Please provide user id' });
+      return res.status(200).send({is_success:false, message: 'Please provide user id' });
     }
 
     try {
       await query.remove_user_from_company(req.body.id);
       logger.info(`User removed: ${req.body.id}`);
       return res
-        .status(201)
-        .send({ message: 'User has been removed form the company' });
+        .status(200)
+        .send({is_success:true, message: 'User has been removed form the company' });
     } catch (err) {
       logger.error(`Error while removing user: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -57,10 +57,10 @@ module.exports = app => {
       logger.info(`User suspended: ${req.body.id}`);
       return res
         .status(201)
-        .send({ message: 'User has been successfully banned' });
+        .send({is_success:true, message: 'User has been successfully banned' });
     } catch (err) {
       logger.error(`Error while suspending user: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
@@ -69,11 +69,12 @@ module.exports = app => {
       await query.unban_user(req.body.id);
       logger.info(`User unsuspended: ${req.body.id}`);
       return res.status(201).send({
+        is_success:true,
         message: 'User has been successfully unbanned',
       });
     } catch (err) {
       logger.error(`Error while unsuspending user: ${err}`);
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };

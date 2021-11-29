@@ -6,9 +6,9 @@ module.exports = app => {
   app.get('/api/privacy_level', AUTHENTICATE, async (req, res) => {
     try {
       const data = await query.get_privacy_level();
-      return res.status(200).send(data.rows);
+      return res.status(200).send({is_success:true, privacy_level:data.rows});
     } catch (err) {
-      return res.status(400).send(err);
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 };
