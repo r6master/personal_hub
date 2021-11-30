@@ -1,18 +1,24 @@
-import * as React from 'react';
-import { Card, CardHeader, Typography, CardContent, Link, Button } from '@mui/material';
-import './Space.module.css';
-import { DetailCardHeaderTypographyProps, linkCopy } from './MUIStyle';
+import React, { useState } from 'react';
+import { Card, CardHeader, Typography, CardContent, CardActions, Button } from '@mui/material';
+import { LoadingButton } from '@mui/lab';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import styles from './Space.module.css';
+import { DetailCardHeaderTypographyProps, linkCopy, EditButton, DeleteButton, ActionDetailCard } from './MUIStyle';
 
 export default function RecipeReviewCard() {
-    const ariaLabel = { 'aria-label': 'description' };
+    const [loading, setLoading] = useState(false);
+    const handleClick = () => {
+        setLoading(true);
+    };
     return (
-        <Card className='DetailCard'>
+        <Card className={styles.DetailCard}>
             <CardHeader
-                className='DetailCardHeader'
+                className={styles.DetailCardHeader}
                 titleTypographyProps={DetailCardHeaderTypographyProps}
                 title="Detail"
             />
-            <CardContent>
+            <CardContent style={ActionDetailCard}>
                 <article>
                     <Typography variant="subtitle2">Title</Typography>
                     <Typography variant="caption">aaaaa</Typography>
@@ -42,6 +48,30 @@ export default function RecipeReviewCard() {
                     <Button style={linkCopy}>https://emvhub.zinnotech.com</Button>
                 </article>
             </CardContent>
+            <CardActions>
+                <LoadingButton
+                    onClick={handleClick}
+                    loading={loading}
+                    loadingPosition="start"
+                    startIcon={<EditIcon />}
+                    variant="contained"
+                    style={EditButton}
+                >
+                    Edit
+                </LoadingButton>
+            </CardActions>
+            <CardActions>
+                <LoadingButton
+                    onClick={handleClick}
+                    loading={loading}
+                    loadingPosition="start"
+                    startIcon={<DeleteIcon />}
+                    variant="contained"
+                    style={DeleteButton}
+                >
+                    DELETE
+                </LoadingButton>
+            </CardActions>
         </Card>
     );
 }

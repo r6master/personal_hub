@@ -13,11 +13,23 @@ export const linkCopy = {
     padding:0
 };
 
-
 export const DetailCardHeaderTypographyProps = {
     fontSize: 16,
     'font-weight': '500',
     color: 'rgba(0, 0, 0, 0.85)',
+};
+
+export const EditButton = {
+    width: '100%',
+};
+export const DeleteButton = {
+    width: '100%',
+    "background-color": "#ff4d4f",
+};
+export const ActionDetailCard = {
+    "display": "flex",
+"flex-direction": "column",
+"height": "100%",
 };
 
 export const BootstrapInput = styled(InputBase)(({
