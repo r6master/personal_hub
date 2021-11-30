@@ -11,22 +11,12 @@ const httpServer = createServer(app);
 const io = new Server();
 const onlineUser = [];
 const query = require("../query");
-const bcrypt = require("bcryptjs");
 
 io.attach(httpServer, {
     pingInterval: 10000,
     pingTimeout: 10000,
     cookie: false,
 });
-
-const httpProxy = require("http-proxy");
-
-httpProxy
-    .createProxyServer({
-        target: "http://localhost:4000",
-        ws: true,
-    })
-    .listen(4100);
 
 // space 참가
 io.on("connection", async (socket) => {
