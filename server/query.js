@@ -2291,7 +2291,10 @@ const query = {
                     u.first_name,
                     u.last_name,
                     su.is_owner,
-                    su.has_control
+                    su.has_control,
+                    u.is_company_admin,
+                    u.is_system_admin,
+                    u.company_id
             FROM   space_users AS su
                     INNER JOIN users AS u
                             ON su.user_id = u.id
