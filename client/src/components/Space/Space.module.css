@@ -50,3 +50,8 @@
   display: flex;
   flex-direction: column;
 }
+
+.LinkCopy {
+  color: rgba(0, 0, 0, 0.85);
+  textTransform: 'lowercase';
+}
