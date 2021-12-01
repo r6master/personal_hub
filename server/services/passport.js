@@ -5,6 +5,7 @@ const ExtractJwt = require('passport-jwt').ExtractJwt;
 const bcrypt = require('bcryptjs');
 const query = require('../query');
 const serviceAccount = require('./intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
+const storage = require("../utils/storage");
 
 const jwt_options = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -30,6 +31,10 @@ passport.use(
       } else {
         // Set req.user to user_data. Any routes that use passport.authenticate('jwt') middleware can now have access to req.user object
         req.user = user.rows[0];
+
+        // convert resource's url to real address
+        req.user.profile_url = await storage.convertResourceAddress(req.user.profile_url);
+
 
         let group_roles;
 

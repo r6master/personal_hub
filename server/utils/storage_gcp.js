@@ -1,6 +1,7 @@
 const {Storage} = require('@google-cloud/storage');
 const { exceptions } = require('winston');
 const config = require("../../config/keys");
+const path = require('path');
 
 const logger = require('./logger')('storage_gcp.js');
 
@@ -38,12 +39,13 @@ async function generateV4ReadSignedUrl(file_name) {
     return url;
   }
 
-function downloadFile(file_name) {
+function downloadFile(url) {
     return new Promise(async (resolve, reject)=>{
         try {
             // Downloads the file
-            const file = await bucket.file(file_name)
-            resolve(file);
+            const file = await bucket.file(url).download();
+            const data = file.toString('base64');     
+            resolve(data);
         } catch (error) {
             reject("Could not download the file. " + error);
         }

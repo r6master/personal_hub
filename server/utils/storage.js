@@ -9,7 +9,7 @@ const logger = require('./logger')('storage.js');
 
 // init
 
-function extractPathData(resourceType, blob, uuid, isThumbnail) {
+function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
     // let path;
     let typeFolder;
     let fileType;
@@ -25,8 +25,14 @@ function extractPathData(resourceType, blob, uuid, isThumbnail) {
         }
         
         fileType = blob.split(";base64")[0].split(":")[1];
-        fileExtension = fileType.split("/")[1];
+        if (originalName) {
+            fileExtension = originalName.split('.').pop();
+        } else {
+            fileExtension = fileType.split("/")[1];
+        }
+
         fileName = `${uuid}.${fileExtension}`;
+        
         base64Data = blob.split(';base64,').pop();
         
         if (!isThumbnail) {
@@ -59,8 +65,21 @@ async function uploadFile(extractedFile) {
 
 
 // file download
-async function downloadFile(file) {
-    
+async function downloadFile(url) {
+    let file;
+    try {
+        if (config.storage_type === 'CLOUD') {
+            file = await cloudStorage.downloadFile(url);
+        } else {
+            file = await localStorage.downloadFile(url);
+        }
+
+        //attach base64 encoding info
+
+        return file;
+    } catch (error) {
+        Error(error);
+    }
 }
 
 // file delete
@@ -78,6 +97,9 @@ async function deleteFile(url) {
 
 // convert resource url to real storage address
 async function convertResourceAddress(url) {
+    if (!url) {
+        return null;
+    }
     try {
         if (config.storage_type === 'CLOUD') {
             // attach google object storage address

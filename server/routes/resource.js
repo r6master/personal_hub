@@ -184,11 +184,10 @@ module.exports = (app) => {
                 await query.get_resource_data_for_admin(req.query.id) :
                 await query.get_resource_data(company_id, id, req.query.id);
 
-            let data = blobToBase64(
-                `${keys.path_resource}/${
-          resource_data.rows[0].url + resource_data.rows[0].id + ".pdf"
-        }`
+            let data1 = blobToBase64(
+                `${keys.path_resource}/pdf/0feaae35-7906-404c-b7b4-06d03dd6930a/0feaae35-7906-404c-b7b4-06d03dd6930a.pdf`
             );
+            const data = await storage.downloadFile(resource_data.rows[0].url);
 
             logger.info(`Resource pdf requested: ${req.query.id}`);
             return res.status(200).send({
@@ -227,6 +226,7 @@ module.exports = (app) => {
                     type,
                     thumbnail,
                     id,
+                    null,
                     true
                 );
                 await storage.uploadFile(extractedThumbnailFile);
@@ -295,6 +295,7 @@ module.exports = (app) => {
             company_id,
             description,
             privacy_level,
+            name,
             size,
             thumbnail_file,
             title,
@@ -303,7 +304,7 @@ module.exports = (app) => {
         } = req.body;
         try {
             // 1. upload file
-            const extractedFile = storage.extractPathData(type, blob, null, false);
+            const extractedFile = storage.extractPathData(type, blob, null, name, false);
             await storage.uploadFile(extractedFile);
 
             // 2. upload thumbnail
@@ -313,6 +314,7 @@ module.exports = (app) => {
                     type,
                     thumbnail_file,
                     extractedFile.uuid,
+                    null,
                     true
                 );
                 await storage.uploadFile(extractedThumbnailFile);
