@@ -31,6 +31,7 @@ async function generateV4ReadSignedUrl(file_name) {
       version: 'v4',
       action: 'read',
       expires: Date.now() + 15 * 60 * 1000, // 15 minutes
+      virtualHostedStyle: true
     };
   
     // Get a v4 signed URL for reading the file
