@@ -167,7 +167,7 @@ module.exports = (app) => {
                 message: err.message
             });
         }
-    });
+    }); 
 
     app.get("/api/resource_pdf", AUTHENTICATE, async (req, res) => {
         try {
@@ -561,11 +561,26 @@ module.exports = (app) => {
         }
     });
 
+    app.post("/api/publish_3da", AUTHENTICATE, async (req, res) => {
+        try {
+
+        } catch (e) {
+            const message = `3DA publish error: ${e.message}`
+            logger.error(message);
+            
+            return res.status(200).send({
+                is_success: false,
+                message: message
+            });
+        }
+    });
+
     // API FOR ZINNOSTUDIO & ZINNOVIEW
     app.post("/api/upload_resource", AUTHENTICATE, async (req, res) => {
         try {
             upload(req, res, async (err) => {
                 if (err instanceof multer.MulterError) {
+                    const message = `Upload Error : ${err.message}`;
                     logger.error("Multer error while trying to upload");
                     return res
                         .status(200)

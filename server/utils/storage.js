@@ -2,12 +2,25 @@ const config = require("../../config/keys");
 const localStorage = require('./storage_local');
 const cloudStorage = require('./storage_gcp');
 const get_file_type = require('./get_file_type');
+const multer = require("multer");
 
 const { v4: uuidv4 } = require('uuid');
 
 const logger = require('./logger')('storage.js');
 
-// init
+//init
+let multerStorage
+if (config.storage_type === 'CLOUD') {
+    
+} else {
+    multerStorage = config.path_resource + '/';
+}
+multerStorage = config.path_resource + '/';
+
+
+const upload = multer({
+    dest : multerStorage
+})
 
 function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
     // let path;
@@ -45,7 +58,7 @@ function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
         return { folder: typeFolder, uuid, fileName, data : base64Data};
     } catch(e) {
         logger.error(`extracting from blob : ${e.message}`);
-        Error(e);
+        throw new Error(e);
     }
 }
 
@@ -63,6 +76,14 @@ async function uploadFile(extractedFile) {
     }
 }
 
+// 3da upload (multiple files)
+async function publish3da(req, res, next) {
+    try {
+        upload.single('file');
+    } catch (error) {
+        throw new Error(error);
+    }
+}
 
 // file download
 async function downloadFile(url) {
@@ -74,11 +95,11 @@ async function downloadFile(url) {
             file = await localStorage.downloadFile(url);
         }
 
-        //attach base64 encoding info
+        //FIXME : add attach base64 encoding info if needed
 
         return file;
     } catch (error) {
-        Error(error);
+        throw new Error(error);
     }
 }
 
@@ -91,7 +112,7 @@ async function deleteFile(url) {
             await localStorage.deleteFile(url);
         }
     } catch (error) {
-        Error(error);
+        throw new Error(error);
     }
 }
 
