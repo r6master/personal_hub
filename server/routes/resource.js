@@ -1,7 +1,4 @@
 const passport = require("passport");
-const {
-    blobToBase64
-} = require("../utils/convert_module");
 const fs = require("fs");
 const unzipper = require("unzipper");
 const {
@@ -184,9 +181,6 @@ module.exports = (app) => {
                 await query.get_resource_data_for_admin(req.query.id) :
                 await query.get_resource_data(company_id, id, req.query.id);
 
-            let data1 = blobToBase64(
-                `${keys.path_resource}/pdf/0feaae35-7906-404c-b7b4-06d03dd6930a/0feaae35-7906-404c-b7b4-06d03dd6930a.pdf`
-            );
             const data = await storage.downloadFile(resource_data.rows[0].url);
 
             logger.info(`Resource pdf requested: ${req.query.id}`);

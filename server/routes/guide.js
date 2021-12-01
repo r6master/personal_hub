@@ -1,8 +1,4 @@
 const passport = require("passport");
-const {
-    blobToBase64
-} = require("../utils/convert_module");
-
 const unzipper = require("unzipper");
 const {
     zip
