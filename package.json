@@ -39,6 +39,8 @@
     "passport-jwt": "^4.0.0",
     "passport-local": "^1.0.0",
     "pg": "^8.1.0",
+    "react": "^17.0.2",
+    "react-copy-to-clipboard": "^5.0.4",
     "sendmail": "^1.6.1",
     "socket.io": "^4.3.2",
     "unzipper": "^0.10.11",

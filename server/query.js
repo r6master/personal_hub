@@ -2188,17 +2188,8 @@ const query = {
         return pool.query(
             `SELECT s.id,
                     s.title,
-                    u.email,
-                    s.is_public,
-                    s.time_create,
-                    s.time_start,
                     s.address,
-                    u.company_id,
-                    u.id as user_id,
-                    CASE
-                    WHEN( s.password = '' or s."password" is NULL )THEN false
-                    ELSE true
-                    END AS is_password
+                    s.description
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                         ON s.id = su.space_id
@@ -2273,7 +2264,8 @@ const query = {
                     s.time_start,
                     s.address,
                     su.user_id,
-                    u.company_id
+                    u.company_id,
+                    s.description
             FROM   space AS s
                     INNER JOIN space_users AS su
                             ON s.id = su.space_id
@@ -2291,7 +2283,8 @@ const query = {
                     u.first_name,
                     u.last_name,
                     su.is_owner,
-                    su.has_control
+                    su.has_control,
+                    u.profile_url
             FROM   space_users AS su
                     INNER JOIN users AS u
                             ON su.user_id = u.id

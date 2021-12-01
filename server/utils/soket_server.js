@@ -73,7 +73,7 @@ io.on("connection", async (socket) => {
         io.in(socket.id).socketsLeave(address);
         io.sockets.in(address).emit("command", {
             type:'exit',
-            id: onlineUser[idx].user_id,
+            user_id: onlineUser[idx].user_id,
         });
         onlineUser.splice(idx, 1);
     });

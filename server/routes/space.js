@@ -64,30 +64,10 @@ module.exports = (app) => {
                 keywords
             );
 
-            let result_spaces = [];
-            for (let i = 0; i < spaces.rowCount; i++) {
-                // 4. space entry user list 조회
-                const users = await query.get_space_entry_users_by_space_id(
-                    spaces.rows[i].id
-                );
-                // 5. content_types
-                const contents = await query.get_space_add_contents_by_space_id(
-                    spaces.rows[i].id
-                );
-                result_spaces.push({
-                    ...spaces.rows[i],
-                    space_entry_users: users.rows,
-                    contents: contents.rows,
-                    is_delete: (is_company_admin && company_id == spaces.rows[i].company_id) ||
-                        is_system_admin ||
-                        spaces.rows[i].user_id == id,
-                });
-            }
-
             return res.status(200).send({
                 is_success: true,
                 spaces: {
-                    spaces: result_spaces,
+                    spaces: spaces.rows[0],
                     total_count: spaces_count.rows[0].total_count,
                     current_page: current_page,
                     view_count: view_count

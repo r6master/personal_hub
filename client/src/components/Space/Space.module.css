@@ -50,3 +50,12 @@
   display: flex;
   flex-direction: column;
 }
+
+.contentsBox {
+  height: 6.250em;
+  overflow-y: auto;
+}
+
+.AvatarBox {
+  float: left;
+}

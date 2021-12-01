@@ -6,30 +6,38 @@ import {
     InputBase
 } from '@mui/material';
 
-export const linkCopy = {
+export const linkCopyStyle = {
     textTransform: 'lowercase',
     color: 'rgba(0, 0, 0, 0.85)',
     'font-size': '0.75rem',
-    padding:0
+    padding: 0,
 };
 
-export const DetailCardHeaderTypographyProps = {
+export const DetailCardHeaderTypographyPropsStyle = {
     fontSize: 16,
     'font-weight': '500',
     color: 'rgba(0, 0, 0, 0.85)',
 };
 
-export const EditButton = {
+export const EditButtonStyle = {
     width: '100%',
 };
-export const DeleteButton = {
+export const DeleteButtonStyle = {
     width: '100%',
-    "background-color": "#ff4d4f",
+    'background-color': '#ff4d4f',
 };
-export const ActionDetailCard = {
-    "display": "flex",
-"flex-direction": "column",
-"height": "100%",
+export const ActionDetailCardStyle = {
+    display: 'flex',
+    'flex-direction': 'column',
+    height: '100%',
+};
+
+export const AvatarGroupStyle = {
+    flex: 'left',
+};
+
+export const contentStyle = {
+    "background-color": "rgba(0, 0, 0, 0)",
 };
 
 export const BootstrapInput = styled(InputBase)(({
