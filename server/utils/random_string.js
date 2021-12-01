@@ -1,5 +1,5 @@
 exports.randomString = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXTZabcdefghiklmnopqrstuvwxyz'
+    const chars = 'abcdefghiklmnopqrstuvwxyz'
     const stringLength = 8
     let randomstring = ''
     for (let i = 0; i < stringLength; i++) {
