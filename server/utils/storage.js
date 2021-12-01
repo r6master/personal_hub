@@ -2,14 +2,27 @@ const config = require("../../config/keys");
 const localStorage = require('./storage_local');
 const cloudStorage = require('./storage_gcp');
 const get_file_type = require('./get_file_type');
+const multer = require("multer");
 
 const { v4: uuidv4 } = require('uuid');
 
 const logger = require('./logger')('storage.js');
 
-// init
+//init
+let multerStorage
+if (config.storage_type === 'CLOUD') {
+    
+} else {
+    multerStorage = config.path_resource + '/';
+}
+multerStorage = config.path_resource + '/';
 
-function extractPathData(resourceType, blob, uuid, isThumbnail) {
+
+const upload = multer({
+    dest : multerStorage
+})
+
+function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
     // let path;
     let typeFolder;
     let fileType;
@@ -25,8 +38,14 @@ function extractPathData(resourceType, blob, uuid, isThumbnail) {
         }
         
         fileType = blob.split(";base64")[0].split(":")[1];
-        fileExtension = fileType.split("/")[1];
+        if (originalName) {
+            fileExtension = originalName.split('.').pop();
+        } else {
+            fileExtension = fileType.split("/")[1];
+        }
+
         fileName = `${uuid}.${fileExtension}`;
+        
         base64Data = blob.split(';base64,').pop();
         
         if (!isThumbnail) {
@@ -39,7 +58,7 @@ function extractPathData(resourceType, blob, uuid, isThumbnail) {
         return { folder: typeFolder, uuid, fileName, data : base64Data};
     } catch(e) {
         logger.error(`extracting from blob : ${e.message}`);
-        Error(e);
+        throw new Error(e);
     }
 }
 
@@ -57,10 +76,31 @@ async function uploadFile(extractedFile) {
     }
 }
 
+// 3da upload (multiple files)
+async function publish3da(req, res, next) {
+    try {
+        upload.single('file');
+    } catch (error) {
+        throw new Error(error);
+    }
+}
 
 // file download
-async function downloadFile(file) {
-    
+async function downloadFile(url) {
+    let file;
+    try {
+        if (config.storage_type === 'CLOUD') {
+            file = await cloudStorage.downloadFile(url);
+        } else {
+            file = await localStorage.downloadFile(url);
+        }
+
+        //FIXME : add attach base64 encoding info if needed
+
+        return file;
+    } catch (error) {
+        throw new Error(error);
+    }
 }
 
 // file delete
@@ -72,12 +112,15 @@ async function deleteFile(url) {
             await localStorage.deleteFile(url);
         }
     } catch (error) {
-        Error(error);
+        throw new Error(error);
     }
 }
 
 // convert resource url to real storage address
 async function convertResourceAddress(url) {
+    if (!url) {
+        return null;
+    }
     try {
         if (config.storage_type === 'CLOUD') {
             // attach google object storage address

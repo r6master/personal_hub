@@ -184,7 +184,7 @@ class Sidebar extends Component {
                     {this.props.current_user.data.profile_url ? (
                       <Avatar
                         className={styles.UserAvatarWithSrc}
-                        src={`/${this.props.current_user.data.profile_url}`}
+                        src={`${this.props.current_user.data.profile_url}`}
                         size={30}
                       />
                     ) : (

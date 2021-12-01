@@ -56,7 +56,7 @@ class Profile extends Component {
         // 사용자의 profile image가 있을시 이미지 설정
         if (this.props.current_user.data.profile_url) {
             this.setState({
-                profileUrl: `/${this.props.current_user.data.profile_url}`,
+                profileUrl: `${this.props.current_user.data.profile_url}`,
             });
         } else {
             this.setState({ profileUrl: null });

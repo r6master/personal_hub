@@ -162,7 +162,7 @@ const ResourceView = () => {
                     data.type !== 'image' ? (
                         <img
                             className={styles.Thumbnail}
-                            src={`/${data.thumbnail_url}`}
+                            src={`${data.thumbnail_url}`}
                             alt="thumbnail"
                             width={500}
                             onError={handleImageError}
@@ -170,7 +170,7 @@ const ResourceView = () => {
                     ) : (
                         <img
                             className={styles.Thumbnail}
-                            src={`/${data.url}`}
+                            src={`${data.url}`}
                             alt="thumbnail"
                             width={500}
                             onError={handleImageError}
@@ -178,7 +178,7 @@ const ResourceView = () => {
                     )
                 ) : (
                     <div className={styles.pdfFrame}>
-                        <Document file={`/${data.url}`} onLoadSuccess={onDocumentLoadSuccess}>
+                        <Document file={`${data.url}`} onLoadSuccess={onDocumentLoadSuccess}>
                             {Array.from(new Array(numPages), (el, index) => (
                                 <Page key={`page_${index + 1}`} pageNumber={index + 1} />
                             ))}

@@ -12,7 +12,7 @@ const handleImageError = e => {
 };
 
 const Preview = ({ type, url, width }) => {
-  const src = url.includes('data:') ? url : `/${url}`;
+  const src = url.includes('data:') ? url : `${url}`;
   if (type.includes('image')) {
     return (
       <img

@@ -13,7 +13,7 @@ const pool = new Pool({
 const query = {
     get_user_by_value: (key, value) =>
         pool.query(
-            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
+            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
             [value]
         ),
     get_company_id_by_domain: (domain) =>
