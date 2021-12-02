@@ -43,42 +43,40 @@ const ProductManagement = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [formRef, setFormRef] = useState(null);
 
-    const handleTableData = useCallback(
-        async product_id => {
-            if (product_id === null) {
-                dispatch(resetProductItem());
-                dispatch(resetProductHierarchy());
-                dispatch(resetProductGroup());
-                dispatch(resetProductGuide());
-                dispatch(resetProductAsset());
-                dispatch(resetProductID());
-            } else if (product_id !== undefined) {
-                let selectedkey = [];
-                selectedkey.push(product_id);
-                dispatch(setProductSelectKey(selectedkey));
-                if (
-                    products.selected_product_item !== null &&
-                    products.selected_product_item.id === product_id
-                )
-                    return;
+    const handleTableData = async product_id => {
+        if (product_id === null) {
+            dispatch(resetProductItem());
+            dispatch(resetProductHierarchy());
+            dispatch(resetProductGroup());
+            dispatch(resetProductGuide());
+            dispatch(resetProductAsset());
+            dispatch(resetProductID());
+        } else if (product_id !== undefined) {
+            let selectedkey = [];
+            selectedkey.push(product_id);
+            dispatch(setProductSelectKey(selectedkey));
+            if (
+                products.selected_product_item !== null &&
+                products.selected_product_item.id === product_id
+            )
+                return;
 
-                if (product_id === 'NULL') {
-                    dispatch(setProductID(product_id));
-                    return;
-                }
-
-                dispatch(fetchProductItemData(product_id));
-                dispatch(fetchProductHierarchyData(product_id));
-                dispatch(fetchProductGroupData(product_id));
-                dispatch(fetchProductGuideData(product_id));
-                dispatch(fetchProductAssetData(product_id));
+            if (product_id === 'NULL') {
                 dispatch(setProductID(product_id));
+                return;
             }
-        },
-        [dispatch, products.selected_product_item],
-    );
+
+            dispatch(fetchProductItemData(product_id));
+            dispatch(fetchProductHierarchyData(product_id));
+            dispatch(fetchProductGroupData(product_id));
+            dispatch(fetchProductGuideData(product_id));
+            dispatch(fetchProductAssetData(product_id));
+            dispatch(setProductID(product_id));
+        }
+    };
 
     useEffect(() => {
+        selectDefaultCompany();
         // returned function will be called on component unmount
         return () => {
             handleTableData(null);
@@ -87,7 +85,7 @@ const ProductManagement = () => {
             dispatch(resetProductExpandedKey());
             dispatch(resetProductSelectKey());
         };
-    }, [dispatch, handleTableData]);
+    }, [dispatch]);
 
     const fetchProduct = useCallback(
         async company_id => {
@@ -112,7 +110,7 @@ const ProductManagement = () => {
         [dispatch, fetchProduct],
     );
 
-    const selectDefaultCompany = useCallback(async () => {
+    const selectDefaultCompany = async () => {
         const { company_id, is_system_admin } = current_user.data;
         // 시스템 어드민일시 회사 목록 요청
         if (is_system_admin) {
@@ -125,17 +123,13 @@ const ProductManagement = () => {
         } else {
             handleSelect(company_id);
         }
-    }, [dispatch, current_user.data, handleSelect]);
+    };
 
     const saveFormRef = useCallback(node => {
         if (node !== null) {
             setFormRef(node);
         }
     }, []);
-
-    useEffect(() => {
-        selectDefaultCompany();
-    }, [selectDefaultCompany]);
 
     const handleAddModalOpen = () => {
         setIsAddModalOpen(true);
@@ -201,14 +195,16 @@ const ProductManagement = () => {
                             />
                         )}
                         <div>
-                            <Button
-                                className={styles.AddItemBtn}
-                                icon="plus"
-                                type="test"
-                                onClick={handleAddModalOpen}
-                            >
-                                Add Product
-                            </Button>
+                            {current_user.data.is_system_admin && (
+                                <Button
+                                    className={styles.AddItemBtn}
+                                    icon="plus"
+                                    type="test"
+                                    onClick={handleAddModalOpen}
+                                >
+                                    Add Product
+                                </Button>
+                            )}
                         </div>
                         <div className={styles.ListContainer}>
                             <div>

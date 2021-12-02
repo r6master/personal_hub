@@ -67,7 +67,7 @@ module.exports = (app) => {
             return res.status(200).send({
                 is_success: true,
                 spaces: {
-                    spaces: spaces.rows[0],
+                    spaces: spaces.rows,
                     total_count: spaces_count.rows[0].total_count,
                     current_page: current_page,
                     view_count: view_count
@@ -77,7 +77,8 @@ module.exports = (app) => {
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: '에러',
+                message: err.message
             });
         }
     });
@@ -137,7 +138,8 @@ module.exports = (app) => {
                 title,
                 password,
                 is_public,
-                time_start
+                time_start,
+                description
             } = req.body;
 
             let hashPassword = '';
@@ -166,7 +168,8 @@ module.exports = (app) => {
                 hashPassword,
                 is_public,
                 new Date().toUTCString(),
-                time_start
+                time_start,
+                description
             );
 
             // 6. space 생성 user 정보 저장
@@ -339,12 +342,19 @@ module.exports = (app) => {
             } = req.user;
 
             const {
+                space_id,
                 address,
                 password
             } = req.body;
 
+            let space =null;
             // 1. address에 해당하는 space 호출
-            const space = await query.get_space_by_address(address);
+            if(JSON.parse(address)!== null){
+                space = await query.get_space_by_address(address);
+            }
+            else{
+                space = await query.get_space_by_space_id(space_id);
+            }
 
             // 2. space password 비교
             if(space.rows[0].password !== '' && space.rows[0].password !== null && space.rows[0].password !== undefined){

@@ -2072,7 +2072,8 @@ const query = {
             password,
             is_public,
             time_create,
-            time_start
+            time_start,
+            description
         ) =>
         pool.query(
             `INSERT INTO space
@@ -2081,15 +2082,17 @@ const query = {
                             "password",
                             is_public,
                             time_create,
-                            time_start)
+                            time_start,
+                            description)
                     VALUES     ($1,
                                 $2,
                                 $3,
                                 $4,
                                 $5,
-                                $6)
+                                $6,
+                                $7)
                     RETURNING id`,
-            [title, address, password, is_public, time_create, time_start]
+            [title, address, password, is_public, time_create, time_start, description]
         ),
     insert_user: (space_id, user_id, time_entry, is_owner, has_control) =>
         pool.query(
@@ -2168,7 +2171,7 @@ const query = {
 
         if (is_system_admin) where = ``;
 
-        if (is_paging)
+        if (JSON.parse(is_paging))
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
         if (keywords) {
@@ -2189,7 +2192,9 @@ const query = {
             `SELECT s.id,
                     s.title,
                     s.address,
-                    s.description
+                    s.description,
+                    s.is_public,
+                    s.time_start
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                         ON s.id = su.space_id
