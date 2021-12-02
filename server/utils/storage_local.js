@@ -19,6 +19,13 @@ async function uploadFile (extractedFile) {
     }
 }
 
+async function downloadFile(url) {
+    if (fs.existsSync(url)) {
+        return fs.readFileSync(file, 'base64');
+    }
+    return  null;
+}
+
 async function deleteFile(url) {
     const typeFolder = url.split('/')[0];
     const uuid = url.split('/')[1];
@@ -43,5 +50,6 @@ async function deleteFile(url) {
 }
 module.exports = {
     uploadFile,
+    downloadFile,
     deleteFile
 }

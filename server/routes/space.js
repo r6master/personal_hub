@@ -11,7 +11,7 @@ const {
     muteUser,
     banUser,
     transferControlUser,
-    syncRoom,
+    sendMessage,
 } = require("../utils/soket_server");
 const {
     v4: uuidv4
@@ -215,7 +215,7 @@ module.exports = (app) => {
                     hash,
                     description
                 );
-                editRoom(space.rows[0].address, space.rows[0]);
+                editRoom(space_id, space.rows[0]);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
@@ -233,11 +233,10 @@ module.exports = (app) => {
         try {
             //1. space 정보
             const {
-                space_id,
-                address
+                space_id
             } = req.query;
             //2. space 제거
-            closeRoom(address);
+            closeRoom(space_id);
             //3. space 정보 DB 제거
             await query.finish_space(space_id);
 
@@ -335,10 +334,7 @@ module.exports = (app) => {
     app.put("/api/space_join", AUTHENTICATE, async (req, res) => {
         try {
             const {
-                id,
-                company_id,
-                is_company_admin,
-                is_system_admin
+                id
             } = req.user;
 
             const {
@@ -368,48 +364,16 @@ module.exports = (app) => {
             }
             // 4. return된 유저가 없을때
             const user = await query.insert_user(
-                space.rows[0].id,
+                space_id,
                 id,
                 new Date(Date.now()).toUTCString(),
                 false,
                 false
             );
-
-            const users = await query.get_space_entry_users_by_space_id(
-                space.rows[0].id
-            );
-            const contents = await query.get_space_add_contents_by_space_id(
-                space.rows[0].id
-            );
-
-            if (user.rows.length > 0) {
-                logger.info(`Space join: ${address}`);
-                return res.status(201).send({
-                    is_success: true,
-                    space: {
-                        id: space.rows[0].id,
-                        title: space.rows[0].title,
-                        address: space.rows[0].address,
-                        email: space.rows[0].email,
-                        description: space.rows[0].description,
-                        is_password: space.rows[0].is_password,
-                        is_public: space.rows[0].is_public,
-                        time_start: space.rows[0].time_start,
-                        space_entry_users: users.rows,
-                        contents: contents.rows,
-                        is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
-                            is_system_admin ||
-                            space.rows[0].user_id == id
-                    },
-                    message: "",
-                });
-            } else {
-                return res.status(200).send({
-                    is_success: false,
-                    message: "Could not enter",
-                });
-            }
-
+            return res.status(201).send({
+                is_success: true,
+                message: ""
+            });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
@@ -529,7 +493,7 @@ module.exports = (app) => {
             //2-2. space user mute 권한확인
             if (user.rows[0].has_control || id == user_id) {
                 const space = await query.get_space_by_space_id(space_id);
-                muteUser(space.rows[0].address, user_id, is_mute);
+                muteUser(space_id, user_id, is_mute);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
@@ -592,6 +556,30 @@ module.exports = (app) => {
                     message: "You do not have control.",
                 });
             }
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.put("/api/space_message", AUTHENTICATE, async (req, res) => {
+        try {
+            //1. space_user 정보
+            const {
+                id
+            } = req.user;
+            const {
+                space_id,
+                user_id,
+                message
+            } = req.body;
+            sendMessage(id, space_id, message);
+            return res.status(201).send({
+                is_success: true,
+                message: 'message sent successfully',
+            });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,

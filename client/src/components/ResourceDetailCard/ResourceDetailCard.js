@@ -79,8 +79,8 @@ class ResourceDetailCard extends Component {
                 groupPath: '',
                 previewUrl:
                     this.props.resource.data.type === 'image'
-                        ? `/${this.props.resource.data.url}`
-                        : `/${this.props.resource.data.thumbnail_url}`,
+                        ? `${this.props.resource.data.url}`
+                        : (this.props.resource.data.thumbnail_url ? `${this.props.resource.data.thumbnail_url}` : '/icon/image.png'),
             });
             if (
                 this.props.resource.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP

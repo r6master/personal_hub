@@ -13,7 +13,7 @@ const pool = new Pool({
 const query = {
     get_user_by_value: (key, value) =>
         pool.query(
-            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url,is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
+            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
             [value]
         ),
     get_company_id_by_domain: (domain) =>
@@ -2290,6 +2290,9 @@ const query = {
                     su.is_owner,
                     su.has_control,
                     u.profile_url
+                    u.is_company_admin,
+                    u.is_system_admin,
+                    u.company_id
             FROM   space_users AS su
                     INNER JOIN users AS u
                             ON su.user_id = u.id

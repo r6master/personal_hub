@@ -1,7 +1,4 @@
 const passport = require("passport");
-const {
-    blobToBase64
-} = require("../utils/convert_module");
 const fs = require("fs");
 const unzipper = require("unzipper");
 const {
@@ -170,7 +167,7 @@ module.exports = (app) => {
                 message: err.message
             });
         }
-    });
+    }); 
 
     app.get("/api/resource_pdf", AUTHENTICATE, async (req, res) => {
         try {
@@ -184,11 +181,7 @@ module.exports = (app) => {
                 await query.get_resource_data_for_admin(req.query.id) :
                 await query.get_resource_data(company_id, id, req.query.id);
 
-            let data = blobToBase64(
-                `${keys.path_resource}/${
-          resource_data.rows[0].url + resource_data.rows[0].id + ".pdf"
-        }`
-            );
+            const data = await storage.downloadFile(resource_data.rows[0].url);
 
             logger.info(`Resource pdf requested: ${req.query.id}`);
             return res.status(200).send({
@@ -227,6 +220,7 @@ module.exports = (app) => {
                     type,
                     thumbnail,
                     id,
+                    null,
                     true
                 );
                 await storage.uploadFile(extractedThumbnailFile);
@@ -295,6 +289,7 @@ module.exports = (app) => {
             company_id,
             description,
             privacy_level,
+            name,
             size,
             thumbnail_file,
             title,
@@ -303,7 +298,7 @@ module.exports = (app) => {
         } = req.body;
         try {
             // 1. upload file
-            const extractedFile = storage.extractPathData(type, blob, null, false);
+            const extractedFile = storage.extractPathData(type, blob, null, name, false);
             await storage.uploadFile(extractedFile);
 
             // 2. upload thumbnail
@@ -313,6 +308,7 @@ module.exports = (app) => {
                     type,
                     thumbnail_file,
                     extractedFile.uuid,
+                    null,
                     true
                 );
                 await storage.uploadFile(extractedThumbnailFile);
@@ -565,11 +561,26 @@ module.exports = (app) => {
         }
     });
 
+    app.post("/api/publish_3da", AUTHENTICATE, async (req, res) => {
+        try {
+
+        } catch (e) {
+            const message = `3DA publish error: ${e.message}`
+            logger.error(message);
+            
+            return res.status(200).send({
+                is_success: false,
+                message: message
+            });
+        }
+    });
+
     // API FOR ZINNOSTUDIO & ZINNOVIEW
     app.post("/api/upload_resource", AUTHENTICATE, async (req, res) => {
         try {
             upload(req, res, async (err) => {
                 if (err instanceof multer.MulterError) {
+                    const message = `Upload Error : ${err.message}`;
                     logger.error("Multer error while trying to upload");
                     return res
                         .status(200)
