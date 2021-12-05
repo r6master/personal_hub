@@ -2092,31 +2092,41 @@ const query = {
                                 $6,
                                 $7)
                     RETURNING id`,
-            [title, address, password, is_public, time_create, time_start, description]
+            [
+                title,
+                address,
+                password,
+                is_public,
+                time_create,
+                time_start,
+                description,
+            ]
         ),
-    insert_user: (space_id, user_id, time_entry, is_owner, has_control) =>
+    insert_user: (space_id, user_id, time_entry, has_control) =>
         pool.query(
             `INSERT INTO space_users
                         (
                             space_id,
                             user_id,
                             time_entry,
-                            is_owner,
                             has_control
                         )
                         VALUES
                         (
-                            $1, $2, $3, $4, $5
+                            $1, $2, $3, $4
                         )
-            on conflict
-                        (
-                            space_id,
-                            user_id
-                        )
-            DO UPDATE
-            set    time_entry = $3, is_owner = $4, has_control = $5
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
-            [space_id, user_id, time_entry, is_owner, has_control]
+            [space_id, user_id, time_entry, has_control]
+        ),
+
+    update_user: (space_id, user_id, time_entry, has_control) =>
+        pool.query(
+            `UPDATE space_users SET 
+            time_entry =$3,
+            has_control = $4
+            WHERE space_id = $1 and user_id= $2
+            RETURNING space_id, user_id, time_entry, is_owner, has_control`,
+            [space_id, user_id, time_entry, has_control]
         ),
 
     exit_user: (space_id, user_id) =>
@@ -2132,22 +2142,8 @@ const query = {
     get_space_by_address: (address) =>
         pool.query(
             `SELECT s.id,
-            s.title,
-            u.email,
-            CASE
-            WHEN( s.password = '' or s."password" is NULL )THEN false
-            ELSE true
-            END AS is_password,
-            s.time_create,
-            s.time_start,
-            s.address,
-            su.user_id,
-            u.company_id
+            s.password
     FROM   space AS s
-            INNER JOIN space_users AS su
-                    ON s.id = su.space_id
-            INNER JOIN users AS u
-                    ON su.user_id = u.id
                 WHERE  s.address = $1`,
             [address]
         ),
@@ -2162,12 +2158,12 @@ const query = {
         current_page,
         keywords
     ) => {
-        let where = `AND s.is_public IS TRUE OR su.user_id = '${id}'`;
+        let where = `AND (s.is_public IS TRUE OR su.user_id = '${id}')`;
         let pagingQuery = ``;
         let searchQuery = ``;
 
         if (is_company_admin)
-            where = `AND s.is_public IS TRUE OR u.company_id = '${company_id}'`;
+            where = `AND (s.is_public IS TRUE OR u.company_id = '${company_id}')`;
 
         if (is_system_admin) where = ``;
 
@@ -2270,11 +2266,13 @@ const query = {
                     s.address,
                     su.user_id,
                     u.company_id,
-                    s.description
+                    s.description,
+                    s.is_public,
+                    s.thumbnail_url
             FROM   space AS s
-                    INNER JOIN space_users AS su
+                    LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
-                    INNER JOIN users AS u
+                    LEFT OUTER JOIN users AS u
                             ON su.user_id = u.id
             WHERE  s.id = $1 `,
             [space_id]
@@ -2289,7 +2287,7 @@ const query = {
                     u.last_name,
                     su.is_owner,
                     su.has_control,
-                    u.profile_url
+                    u.profile_url,
                     u.is_company_admin,
                     u.is_system_admin,
                     u.company_id
@@ -2358,15 +2356,37 @@ const query = {
             [space_content_id]
         ),
 
-    update_space: (space_id, title, password, description) =>
-        pool.query(
+    update_space: (
+        space_id,
+        title,
+        password,
+        description,
+        time_start,
+        is_change_password,
+        is_public
+    ) => {
+        let setTime = "";
+        if (time_start !== null) {
+            setTime += ` ,time_start = '${time_start}' :: timestamp `;
+        }
+
+        if (is_change_password) {
+            if (password === null) setTime += ` ,password = ${password} `;
+            else setTime += ` ,password = '${password}' `;
+        }
+
+        if (is_public !== null) {
+            setTime += ` ,is_public = ${is_public} `;
+        }
+
+        return pool.query(
             `UPDATE space
-            SET    title = $2, password = $3, description = $4
+            SET    title = $2, description = $3 ${setTime}
             WHERE  id = $1
             RETURNING id, address, title, description`,
-            [space_id, title, password, description]
-        ),
-
+            [space_id, title, description]
+        );
+    },
     finish_space: (space_id) =>
         pool.query(
             `UPDATE space
@@ -2391,6 +2411,15 @@ const query = {
             WHERE  user_id = $1 
             RETURNING user_id, has_control`,
             [has_control, user_id]
+        );
+    },
+    get_space_user_by_space_id: (space_id) => {
+        return pool.query(
+            `SELECT space_id,
+                    user_id
+            FROM space_users
+            WHERE space_id = $1`,
+            [space_id]
         );
     },
 };
