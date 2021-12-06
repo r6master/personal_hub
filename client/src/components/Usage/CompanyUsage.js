@@ -1,93 +1,119 @@
-import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Progress, Typography } from 'antd';
-import {
-  fetchCompanyList,
-  fetchSystemUsageData,
-  resetSystemUsageData,
-} from '../../actions';
-import CompanyFilterDropdown from '../CompanyFilterDropdown';
-import Loader from '../Loader';
-import styles from './Usage.module.css';
+import React, { useEffect, useState } from "react"
+import { useDispatch, useSelector } from "react-redux"
+import { fetchCompanyList, fetchSystemUsageData } from "../../actions";
+import CompanyFilterDropdown from "../CompanyFilterDropdown";
+import Typography from '@mui/material/Typography';
+import Loader from "../Loader";
+import { BorderLinearProgress, BorderLinearProgressRed, UsageLabel, UsagePercent } from "./UsageStyles";
+import styles from './Usage.module.css'
+import { TextField } from "@mui/material";
+import AdapterDateFns from '@mui/lab/AdapterDateFns';
+import LocalizationProvider from '@mui/lab/LocalizationProvider';
+import DesktopDatePicker from '@mui/lab/DesktopDatePicker';
 
-const { Text } = Typography;
+
+// mock data
+const systemUsage = {
+    storage:{current: Math.floor(Math.random()*100),max:10},
+    streaming:{current: Math.floor(Math.random()*100),max:100},
+    guide:{current:20,max:100},
+    user:{current: 100,max:100},
+}
+const companyList =[
+    "Bowman","SNU"
+]
 
 const CompanyUsage = () => {
-  const dispatch = useDispatch();
+    // const [value, setValue] = useState(new Date())
+    const [value, setValue] = useState(null)
+    const handleChange = (newValue) => {
+        setValue(newValue);
+      };
 
-  const companyList = useSelector(state => state.companies.data);
-  const currentUser = useSelector(state => state.current_user.data);
-  const systemUsage = useSelector(state => state.system_usage.data);
+    const dispatch = useDispatch();
 
-  const handleSelect = id => dispatch(fetchSystemUsageData(id, null));
 
-  useEffect(() => {
-    async function fetchData() {
-      if (!currentUser) return;
-      if (currentUser.is_system_admin) {
-        const request = await dispatch(fetchCompanyList());
-        if (request.length > 0) {
-          await dispatch(fetchSystemUsageData(request[0].id, null));
-        }
-      } else {
-        await dispatch(fetchSystemUsageData(currentUser.company_id, null));
-      }
+const companyList = useSelector(state => state.companies.data);
+const currentUser = useSelector(state => state.current_user.data);
+// const systemUsage = useSelector(state => state.system_usage.data);
+
+const handleSelect = id => dispatch(fetchSystemUsageData(id,null))
+
+useEffect(()=>{
+    const fetchData = async () => {
+        if(!currentUser) return;
+        if(currentUser.is_system_admin){
+            const request = await dispatch(fetchCompanyList())
+            
+        } 
     }
-    fetchData();
-    return () => dispatch(resetSystemUsageData());
-  }, [dispatch, currentUser]);
+    fetchData()
 
-  return (
+},[dispatch,currentUser])
+
+// useEffect(()=>{
+//     console.log("usage",systemUsage)
+//     console.log('user',currentUser)
+// },[systemUsage])
+
+return (
     <div className={styles.Container}>
-      {currentUser.is_system_admin && !companyList.length ? (
-        <Loader delay={1000} height='100%' tip='' />
-      ) : (
-        <React.Fragment>
-          <CompanyFilterDropdown
-            companyList={companyList}
-            onSelect={handleSelect}
-          />
-          {Object.keys(systemUsage).map((item, index) => {
-            const getLabel = () => {
-              if (item === 'count_guide') {
-                return `Guide: ${systemUsage[item]}`;
-              } else if (item === 'count_user') {
-                return `User: ${systemUsage[item]}`;
-              } else {
-                return `Storage: ${(
-                  systemUsage.count_storage /
-                  (1024 * 1024)
-                ).toFixed(2)} mb`;
-              }
-            };
-            const getPercentage = () => {
-              if (item === 'count_guide') {
-                return (systemUsage[item] / 100) * 100;
-              } else if (item === 'count_user') {
-                return systemUsage[item] ? 100 : 0;
-              } else {
-                return (systemUsage[item] / 100000000) * 100;
-              }
-            };
-            return (
-              <div className={styles.ProgressContainer} key={index}>
-                <Text strong>{getLabel()}</Text>
-                <Progress
-                  percent={getPercentage()}
-                  format={percent =>
-                    item === 'count_user' ? null : `${percent.toFixed(0)}%`
+        {currentUser.is_system_admin && !companyList.length ? (
+           <Loader delay={1000} height='100%' tip=''/> 
+        ): (
+            <>
+            <CompanyFilterDropdown companyList={companyList} onSelect={handleSelect}/>
+            {Object.keys(systemUsage).map((item,index)=>{
+                const getLabel = () => {
+                    if (item === 'storage') {
+                      return `Storage`;
+                    } else if (item === 'streaming') {
+                      return `Streaming`;
+                    } else if (item === 'guide'){
+                        return `Guide`
+                    }else {
+                      return `User`
                   }
-                  status='normal'
-                  strokeColor='#1890ff'
-                  strokeWidth={40}
-                />
-              </div>
-            );
-          })}
-        </React.Fragment>
-      )}
-    </div>
-  );
-};
+                };
+                const getPercentage = () => {
+                    if(item === 'storage'){
+                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current/10}GB of 10GB) used`);
+                    } else if (item === 'streaming'){
+                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}min of 100min) used`);
+                    } else if (item === 'guide'){
+                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}ea of 100ea) used`);
+                    } else {
+                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}ea of 100ea) used`);
+                    }
+                }
+                return (<div className={styles.ProgressContainer} key={index}>
+                    <Typography variant='subtitle1' style={UsageLabel}>{getLabel()}</Typography>
+                    {systemUsage[item].current < 80 ? <BorderLinearProgress variant="determinate" value={systemUsage[item].current}/> 
+                    :<BorderLinearProgressRed variant="determinate" value={systemUsage[item].current} />
+                }
+                   <Typography variant='caption' style={UsagePercent}>{getPercentage()}</Typography>
+                </div>)
+            })}
 
-export default CompanyUsage;
+            
+<LocalizationProvider dateAdapter={AdapterDateFns}>
+  <DesktopDatePicker
+    label="Date"
+    views={['year', 'month']}
+    value={value}
+    // inputFormat='yyyy-mm'
+    onChange={(newValue) => {
+      setValue(newValue);
+    }}
+    renderInput={(params) => <TextField {...params} />}
+  />
+</LocalizationProvider>            
+            </>
+        )}
+    </div>
+)
+
+}
+
+export default CompanyUsage
+
