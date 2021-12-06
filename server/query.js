@@ -1765,6 +1765,113 @@ const query = {
             guide_id,
             thumbnail_url,
         ]),
+    get_storage_usage_by_company: (company_id) =>
+        pool.query(`
+        SELECT SUM(RS.size) / 1000000 AS current, MAX(PL.max_storage) AS max
+        FROM resource AS RS
+        JOIN plan_company AS PC
+            ON RS.company_id = PC.company_id
+        JOIN plan AS PL
+            ON PC.plan_id = PL.id
+        WHERE RS.company_id = $1
+        `, 
+        [company_id]),
+    get_streaming_usage_by_company: (company_id) =>
+        pool.query(`
+        SELECT 
+            MAX(TDU.duration) AS current, MAX(PL.max_streaming) AS max
+        FROM 
+        (
+            SELECT EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60 AS duration, SP.company_id
+            FROM space_stream AS SS
+            JOIN space AS SP
+                ON SS.space_id = SP.id
+            WHERE SP.company_id = $1
+            GROUP BY SP.company_id
+        ) AS TDU
+        JOIN plan_company AS PC
+            ON TDU.company_id = PC.company_id
+        JOIN plan AS PL
+            ON PC.plan_id = PL.id
+        WHERE PC.company_id = $1
+        `, 
+        [company_id]),
+    get_guide_usage_by_company: (company_id) =>
+        pool.query(`
+        SELECT count(GD.id) AS current, MAX(PL.max_guide) AS max
+        FROM guide AS GD
+        JOIN plan_company AS PC
+            ON GD.company_id = PC.company_id
+        JOIN plan AS PL
+            ON PC.plan_id = PL.id
+        WHERE GD.company_id = $1
+        `, 
+        [company_id]),
+    get_user_usage_by_company: (company_id) =>
+        pool.query(`
+        SELECT count(US.id) AS current, MAX(PL.max_user) AS max
+        FROM users AS US
+        JOIN plan_company AS PC
+            ON US.company_id = PC.company_id
+        JOIN plan AS PL
+            ON PC.plan_id = PL.id
+        WHERE US.company_id = $1
+        `, 
+        [company_id]),
+    get_space_stats_by_company: (company_id, year, month) =>
+        pool.query(`
+        SELECT 
+            DATE_TRUNC('day', time_start) AS day, 
+            COUNT(time_start) AS users
+        FROM (
+            SELECT time_start
+            FROM space
+            WHERE company_id = $1
+                AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
+        ) AS TLOG
+        GROUP BY DATE_TRUNC('day', time_start);
+        `, 
+        [company_id, year, month]),
+    get_user_stats_by_company: (company_id, year, month) =>
+        pool.query(`
+        SELECT 
+            DATE_TRUNC('day', time_start) AS day, 
+            COUNT(time_start) AS users
+        FROM (
+            SELECT time_start
+            FROM space
+            WHERE company_id = $1
+                AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
+        ) AS TLOG
+        GROUP BY DATE_TRUNC('day', time_start);
+
+        `, 
+        [company_id, year, month]),
+    get_storage_usage_by_user: (user_id) =>
+        pool.query(`SELECT * FROM get_personal_storage_usage($1)`, 
+        [user_id]),
+    get_streaming_usage_by_user: (user_id) =>
+        pool.query(`SELECT * FROM get_personal_streaming_usage($1)`, 
+        [user_id]),
+    get_storage_guide_by_user: (user_id) =>
+        pool.query(`SELECT * FROM get_personal_guide_usage($1)`, 
+        [user_id]),
+    get_space_stats_by_user: (user_id, year, month) =>
+        pool.query(`
+        SELECT 
+            DATE_TRUNC('day', time_start) AS day, 
+            COUNT(time_start) AS users
+        FROM (
+            SELECT time_start
+            FROM space AS SP
+            JOIN space_user AS SU
+                ON SP.id = SU.space_id
+            WHERE SU.user_id = $1
+                AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
+        ) AS TLOG
+        GROUP BY DATE_TRUNC('day', time_start);
+        `, 
+        [user_id, year, month]),
     get_report_results_for_analytics: (report_id) =>
         pool.query(
             `
