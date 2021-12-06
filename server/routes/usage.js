@@ -38,7 +38,7 @@ module.exports = app => {
     }
   });
 
-  app.get('/api/personal', AUTHENTICATE, async (req, res) => {
+  app.get('/api/personal_usage', AUTHENTICATE, async (req, res) => {
     try {
       const user_id = req.query.user_id;
       const year = req.query.year;
