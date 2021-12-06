@@ -2363,7 +2363,8 @@ const query = {
         description,
         time_start,
         is_change_password,
-        is_public
+        is_public,
+        thumbnail_url
     ) => {
         let setTime = "";
         if (time_start !== null) {
@@ -2374,9 +2375,16 @@ const query = {
             if (password === null) setTime += ` ,password = ${password} `;
             else setTime += ` ,password = '${password}' `;
         }
-
+        
         if (is_public !== null) {
             setTime += ` ,is_public = ${is_public} `;
+        }
+
+        if (thumbnail_url !== null) {
+            setTime += ` ,thumbnail_url = '${thumbnail_url}' `;
+        }
+        else{
+            setTime += ` ,thumbnail_url = null `;
         }
 
         return pool.query(

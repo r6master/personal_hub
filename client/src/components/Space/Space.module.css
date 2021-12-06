@@ -59,3 +59,11 @@
 .AvatarBox {
   float: left;
 }
+
+.ThumbnailImage {
+  width:100%;
+}
+
+.ThumbnailInput {
+  display: none;
+}

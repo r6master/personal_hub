@@ -18,10 +18,11 @@ const bcrypt = require("bcryptjs");
 const { randomString } = require("../utils/random_string");
 const transporter = require("../utils/email_transporter");
 const config = require("../../config/keys");
+const multer = require("multer");
 const {
   storage_v1beta2
 } = require("googleapis");
-
+const storage = require("../utils/storage");
 const multerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
       cb(null, keys.path_resource);
@@ -102,6 +103,11 @@ module.exports = (app) => {
       // 4. space add contents list 조회
       const contents = await query.get_space_add_contents_by_space_id(space_id);
 
+      // 5. convert resource's url to real address
+      space.rows[0].thumbnail_url = await storage.convertResourceAddress(
+        space.rows[0].thumbnail_url
+      );
+
       return res.status(200).send({
         is_success: true,
         space: {
@@ -178,7 +184,7 @@ module.exports = (app) => {
   app.put("/api/space", AUTHENTICATE, async (req, res) => {
     try {
       //1. space 수정 정보 확인
-      const { space_id, title, time_start, description, password, is_change_password, is_public } = req.body;
+      const { space_id, title, time_start, description, password, is_change_password, is_public,thumbnail_file } = req.body;
       const confirmPassword = password === null || password === '' ? '':password
       
       // 2. 비밀번호 암호화
@@ -190,6 +196,25 @@ module.exports = (app) => {
           });
         }
 
+        // 2. upload thumbnail
+        let thumbnail_url = null;
+        if (thumbnail_file) {
+            const extractedThumbnailFile = storage.extractPathData(
+                'image',
+                thumbnail_file,
+                space_id,
+                null,
+                true
+            );
+            await storage.uploadFile(extractedThumbnailFile);
+            thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+        }
+        else{
+          const space = await query.get_space_by_space_id(space_id);
+          if(space.rows[0].thumbnail_url !== null)
+            await storage.deleteFile(space.rows[0].thumbnail_url);
+        }
+
         // 3. space 정보 DB 저장
         const space = await query.update_space(
           space_id,
@@ -198,7 +223,8 @@ module.exports = (app) => {
           description,
           time_start,
           is_change_password,
-          is_public
+          is_public,
+          thumbnail_url
         );
         editRoom(space_id, space.rows[0]);
         return res.status(201).send({
@@ -225,7 +251,7 @@ module.exports = (app) => {
 
       return res.status(201).send({
         is_success: true,
-        message: "",
+        message: "Space successfully deleted",
       });
     } catch (err) {
       return res.status(200).send({

@@ -2062,3 +2062,11 @@ export const fetchSpaceData = space_id => async dispatch => {
         dispatch({ type: types.FETCH_SPACE_FAIL, payload: message });
     }
 };
+
+export const resetSpaceList = () => ({
+    type: types.RESET_SPACES,
+});
+
+export const resetSpace = () => ({
+    type: types.RESET_SPACE,
+});
