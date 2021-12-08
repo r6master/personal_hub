@@ -4,31 +4,31 @@ import { fetchCompanyList, fetchSystemUsageData } from "../../actions";
 import CompanyFilterDropdown from "../CompanyFilterDropdown";
 import Typography from '@mui/material/Typography';
 import Loader from "../Loader";
-import { BorderLinearProgress, BorderLinearProgressRed, UsageLabel, UsagePercent } from "./UsageStyles";
+import { BorderLinearProgress, BorderLinearProgressRed, UsageDatePicker, UsageLabel, UsagePercent } from "./UsageStyles";
 import styles from './Usage.module.css'
 import { TextField } from "@mui/material";
 import AdapterDateFns from '@mui/lab/AdapterDateFns';
 import LocalizationProvider from '@mui/lab/LocalizationProvider';
 import DesktopDatePicker from '@mui/lab/DesktopDatePicker';
+import 'chart.js/auto';
 
+import { getDaysInMonth, getMonth } from "date-fns";
+import UsageBarChart from "./UsageBarChart";
 
 // mock data
 const systemUsage = {
-    storage:{current: Math.floor(Math.random()*100),max:10},
+    storage:{current: (201990338/(1024**3)).toFixed(2) ,max:10},
     streaming:{current: Math.floor(Math.random()*100),max:100},
     guide:{current:20,max:100},
     user:{current: 100,max:100},
 }
-const companyList =[
-    "Bowman","SNU"
-]
 
 const CompanyUsage = () => {
     // const [value, setValue] = useState(new Date())
-    const [value, setValue] = useState(null)
-    const handleChange = (newValue) => {
-        setValue(newValue);
-      };
+    const [date, setDate] = useState(new Date())
+    // const handleChange = (newValue) => {
+    //     setValue(newValue);
+    //   };
 
     const dispatch = useDispatch();
 
@@ -51,10 +51,10 @@ useEffect(()=>{
 
 },[dispatch,currentUser])
 
-// useEffect(()=>{
-//     console.log("usage",systemUsage)
-//     console.log('user',currentUser)
-// },[systemUsage])
+useEffect(()=>{
+    console.log("usage",systemUsage)
+    console.log('user',currentUser)
+},[systemUsage])
 
 return (
     <div className={styles.Container}>
@@ -77,13 +77,13 @@ return (
                 };
                 const getPercentage = () => {
                     if(item === 'storage'){
-                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current/10}GB of 10GB) used`);
+                        return (`${(systemUsage[item].current/10) * 100}% (${systemUsage[item].current}GB of ${systemUsage[item].max}) used`);
                     } else if (item === 'streaming'){
-                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}min of 100min) used`);
+                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}min of ${systemUsage[item].max}) used`);
                     } else if (item === 'guide'){
-                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}ea of 100ea) used`);
+                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}ea of ${systemUsage[item].max}) used`);
                     } else {
-                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}ea of 100ea) used`);
+                        return (`${(systemUsage[item].current/100) * 100}% (${systemUsage[item].current}ea of ${systemUsage[item].max}) used`);
                     }
                 }
                 return (<div className={styles.ProgressContainer} key={index}>
@@ -95,21 +95,30 @@ return (
                 </div>)
             })}
 
-            
-<LocalizationProvider dateAdapter={AdapterDateFns}>
-  <DesktopDatePicker
-    label="Date"
-    views={['year', 'month']}
-    value={value}
-    // inputFormat='yyyy-mm'
-    onChange={(newValue) => {
-      setValue(newValue);
-    }}
-    renderInput={(params) => <TextField {...params} />}
-  />
-</LocalizationProvider>            
+        <div className={styles.ChartContainer}>
+            <div className={styles.ChartHeader}>
+            <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Typography variant='subtitle1' style={UsageLabel}>Space</Typography>
+            <DesktopDatePicker
+                label="Date"
+                views={['month', 'year']}
+                value={date}
+                inputFormat='yyyy-MM'
+                onChange={(newValue) => { 
+                setDate(newValue);
+                
+                }}
+                renderInput={(params) => <TextField {...params} />}
+            />
+            </LocalizationProvider>
+            </div>
+            <div className={styles.Chart}>
+            <UsageBarChart month={getDaysInMonth(date)}/>
+            </div>
+        </div>
             </>
         )}
+        
     </div>
 )
 

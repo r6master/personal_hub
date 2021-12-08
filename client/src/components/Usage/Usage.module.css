@@ -9,7 +9,6 @@
 
 .ProgressContainer {
   display: flex;
-
   align-items: center;
   margin-bottom: 1rem
   ;
@@ -19,4 +18,26 @@
   width: 25%;
   margin-left: .5rem;
   font-size: .9rem;
+}
+
+.ChartContainer{
+  margin-top: 3rem;
+}
+
+.ChartContainer input {
+  padding: 8px 10px;
+  /* border: 1px solid #d9d9d9; */
+}
+
+.ChartHeader{
+  display: flex;
+  align-items: center;
+  
+}
+
+.Chart{
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  
 }
