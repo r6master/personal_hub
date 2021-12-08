@@ -48,6 +48,11 @@ export const BorderLinearProgressRed = styled(LinearProgress)(({ theme }) => ({
     'font-size': '.9rem'
   }
 
+  export const StatInfo = {
+    
+    'margin-left': "1em"
+  }
+
   // export const UsageDatePicker = {
   //   "& fieldset": {
   //     border: "solid 2px #0070D8"
