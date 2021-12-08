@@ -573,28 +573,4 @@ module.exports = (app) => {
             });
         }
     });
-
-    app.put("/api/space_message", AUTHENTICATE, async (req, res) => {
-        try {
-            //1. space_user 정보
-            const {
-                id
-            } = req.user;
-            const {
-                space_id,
-                user_id,
-                message
-            } = req.body;
-            sendMessage(id, space_id, message);
-            return res.status(201).send({
-                is_success: true,
-                message: 'message sent successfully',
-            });
-        } catch (err) {
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
 };

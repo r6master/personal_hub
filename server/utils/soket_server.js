@@ -135,14 +135,6 @@ exports.transferControlUser = (space_id, giver, receiver) => {
     });
 };
 
-exports.sendMessage = (user_id, space_id, message) => {
-    io.sockets.in(space_id).emit("command", {
-        type: 'message',
-        user_id: user_id,
-        message: message,
-    });
-};
-
 httpServer.listen(4000, () => {
     logger.info(`Socket server listening on port: 4000`);
 });
