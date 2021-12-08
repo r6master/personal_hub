@@ -1,10 +1,6 @@
 const express = require("express");
-const {
-    createServer
-} = require("http");
-const {
-    Server
-} = require("socket.io");
+const { createServer } = require("http");
+const { Server } = require("socket.io");
 const logger = require("./logger")();
 const app = express();
 const httpServer = createServer(app);
@@ -141,10 +137,8 @@ exports.takeControlUser = (address, giver, receiver) => {
         giver: giver,
         receiver: receiver
     });
-};
+  };
 
 httpServer.listen(4000, () => {
-    logger.info(`Socket server listening on port: 4000`);
+  logger.info(`Socket server listening on port: 4000`);
 });
-
-

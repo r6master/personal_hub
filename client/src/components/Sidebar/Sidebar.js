@@ -82,6 +82,10 @@ class Sidebar extends Component {
       selectedMenu = 'Setting';
       selectedMenuId = 6000;
     }
+    if (pathname.includes('/space/')) {
+      selectedMenu = 'Space';
+      selectedMenuId = 9000;
+    }
     this.setState({ selectedMenu, selectedMenuId });
     this.props.selectModule(selectedMenu, selectedMenuId);
   }
@@ -112,7 +116,7 @@ class Sidebar extends Component {
       this.props.level2Menus.filter(
         ({ parent_feature_id }) => parent_feature_id === feature_id
       );
-    const topMenu = filterMainMenus(['ARC', 'Asset']);
+    const topMenu = filterMainMenus(['ARC', 'Asset', 'Space']);
     const middleMenu = filterMainMenus(['Guide', 'Job', 'Analytics']);
     const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
     return (
