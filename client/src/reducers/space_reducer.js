@@ -7,11 +7,13 @@ import {
     FETCH_SPACE_SUCCESS,
     FETCH_SPACE_FAIL,
     RESET_SPACE,
+    SET_PAGE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     spaces: null,
     space: null,
+    current_page: 0,
     is_spaces_fetching: false,
     is_space_fetching: false,
     error_msg: null,
@@ -41,7 +43,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_SPACES:
             return {
                 ...state,
-                spaces: [],
+                spaces: null,
             };
         case FETCH_SPACE_REQUEST:
             return {
@@ -65,7 +67,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_SPACE:
             return {
                 ...state,
-                space: {},
+                space: null,
+            };
+        case SET_PAGE:
+            return {
+                ...state,
+                current_page: payload,
             };
         default:
             return state;

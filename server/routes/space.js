@@ -19,16 +19,14 @@ const { randomString } = require("../utils/random_string");
 const transporter = require("../utils/email_transporter");
 const config = require("../../config/keys");
 const multer = require("multer");
-const {
-  storage_v1beta2
-} = require("googleapis");
+const { storage_v1beta2 } = require("googleapis");
 const storage = require("../utils/storage");
 const multerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-      cb(null, keys.path_resource);
+    cb(null, keys.path_resource);
   },
   filename: (_req, file, cb) => {
-      cb(null, file.originalname);
+    cb(null, file.originalname);
   },
 });
 // Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
@@ -36,6 +34,7 @@ const multerStorage = multer.diskStorage({
 const upload = multer({
   multerStorage,
 }).single("file");
+const moment = require("moment");
 
 module.exports = (app) => {
   app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -57,6 +56,13 @@ module.exports = (app) => {
         current_page,
         keywords
       );
+
+      spaces.rows.map(async (element) => {
+        element.thumbnail_url = await storage.convertResourceAddress(
+          element.thumbnail_url
+        );
+      });
+
       const spaces_count = await query.get_spaces_count(
         id,
         is_company_admin,
@@ -72,7 +78,7 @@ module.exports = (app) => {
         is_success: true,
         spaces: {
           spaces: spaces.rows,
-          total_count: spaces_count.rows[0].total_count,
+          total_count: parseInt(spaces_count.rows[0].total_count),
           current_page: current_page,
           view_count: view_count,
         },
@@ -112,6 +118,7 @@ module.exports = (app) => {
         is_success: true,
         space: {
           ...space.rows[0],
+          time_start: moment(space.rows[0].time_start).format(),
           space_entry_users: users.rows,
           contents: contents.rows,
           is_delete:
@@ -135,44 +142,68 @@ module.exports = (app) => {
       const { id } = req.user;
 
       //2. 생성할 방 정보
-      const { title, password, is_public, time_start, description } = req.body;
-      const confirmPassword = password === null || password === '' ? '':password
+      const {
+        title,
+        password,
+        is_public,
+        time_start,
+        description,
+        thumbnail_file,
+      } = req.body;
+      const confirmPassword =
+        password === null || password === "" ? "" : password;
 
-      if (password) {
-        // 3. 비밀번호 암호화
-        bcrypt.hash(confirmPassword, 8, async (err, hash) => {
-          if (err) {
-            return res.status(200).send({
-              is_success: false,
-              message: err.message,
-            });
-          }
-
-          // 4. 방 주소 생성
-          const address = randomString();
-
-          // 5. space 생성 정보 저장
-          const space = await query.create_space(
-            title,
-            address,
-            password !== null? hash : null,
-            is_public,
-            new Date().toUTCString(),
-            time_start,
-            description
-          );
-
-          // 6. space 생성 user 정보 저장
-          await query.insert_user(space.rows[0].id, id, null, true, false);
-
-          logger.info(`Space created: ${address}`);
-          return res.status(201).send({
-            is_success: true,
-            address: address,
-            message: "",
+      // 3. 비밀번호 암호화
+      bcrypt.hash(confirmPassword, 8, async (err, hash) => {
+        if (err) {
+          return res.status(200).send({
+            is_success: false,
+            message: err.message,
           });
+        }
+
+        // 4. 방 주소 생성
+        const address = randomString();
+
+        // 5. space 생성 정보 저장
+        const space = await query.create_space(
+          title,
+          address,
+          password !== null ? hash : null,
+          is_public,
+          new Date().toUTCString(),
+          time_start,
+          description
+        );
+
+        // 2. upload thumbnail
+        let thumbnail_url = null;
+        if (thumbnail_file) {
+          const extractedThumbnailFile = storage.extractPathData(
+            "image",
+            thumbnail_file,
+            space.rows[0].id,
+            null,
+            true
+          );
+          await storage.uploadFile(extractedThumbnailFile);
+          thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+        }
+
+        // thumbnail url 저장
+        if (thumbnail_url !== null)
+          await query.update_space_thumbnail(space.rows[0].id, thumbnail_url);
+
+        // 6. space 생성 user 정보 저장
+        await query.insert_user(space.rows[0].id, id, null, true, false);
+
+        logger.info(`Space created: ${address}`);
+        return res.status(201).send({
+          is_success: true,
+          address: address,
+          message: "Space successfully created",
         });
-      }
+      });
     } catch (err) {
       return res.status(200).send({
         is_success: false,
@@ -184,9 +215,19 @@ module.exports = (app) => {
   app.put("/api/space", AUTHENTICATE, async (req, res) => {
     try {
       //1. space 수정 정보 확인
-      const { space_id, title, time_start, description, password, is_change_password, is_public,thumbnail_file } = req.body;
-      const confirmPassword = password === null || password === '' ? '':password
-      
+      const {
+        space_id,
+        title,
+        time_start,
+        description,
+        password,
+        is_change_password,
+        is_public,
+        thumbnail_file,
+      } = req.body;
+      const confirmPassword =
+        password === null || password === "" ? "" : password;
+
       // 2. 비밀번호 암호화
       bcrypt.hash(confirmPassword, 8, async (err, hash) => {
         if (err) {
@@ -199,19 +240,18 @@ module.exports = (app) => {
         // 2. upload thumbnail
         let thumbnail_url = null;
         if (thumbnail_file) {
-            const extractedThumbnailFile = storage.extractPathData(
-                'image',
-                thumbnail_file,
-                space_id,
-                null,
-                true
-            );
-            await storage.uploadFile(extractedThumbnailFile);
-            thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-        }
-        else{
+          const extractedThumbnailFile = storage.extractPathData(
+            "image",
+            thumbnail_file,
+            space_id,
+            null,
+            true
+          );
+          await storage.uploadFile(extractedThumbnailFile);
+          thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+        } else {
           const space = await query.get_space_by_space_id(space_id);
-          if(space.rows[0].thumbnail_url !== null)
+          if (space.rows[0].thumbnail_url !== null)
             await storage.deleteFile(space.rows[0].thumbnail_url);
         }
 
@@ -219,7 +259,7 @@ module.exports = (app) => {
         const space = await query.update_space(
           space_id,
           title,
-          password !== null? hash : null,
+          password !== null ? hash : null,
           description,
           time_start,
           is_change_password,

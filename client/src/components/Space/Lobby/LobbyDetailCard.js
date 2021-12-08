@@ -10,7 +10,6 @@ import {
     Avatar,
     AvatarGroup,
     Chip,
-    Box,
     TextField,
     FormGroup,
     FormControlLabel,
@@ -40,7 +39,6 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import CloseIcon from '@mui/icons-material/Close';
 import SaveIcon from '@mui/icons-material/Save';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import ContentPasteOffIcon from '@mui/icons-material/ContentPasteOff';
 import styles from '../Space.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../../utils/getBase64Async';
@@ -51,7 +49,6 @@ import {
     DeleteButtonStyle,
     ActionDetailCardStyle,
     SelectedMessageStyle,
-    contentStyle,
     CancelButtonStyle,
     SaveButtonStyle,
     InputDisplayNone,
@@ -59,8 +56,9 @@ import {
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { authorizeRequest } from '../../../utils/token';
-import { fetchSpaceData, resetSpace } from '../../../actions';
+import { fetchSpaceData, resetSpace, fetchSpaceListData } from '../../../actions';
 import DeleteMessage from '../../Modals/DeleteMessage';
+
 const SpaceDetailCard = () => {
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
@@ -77,8 +75,7 @@ const SpaceDetailCard = () => {
     });
 
     useEffect(() => {
-        if(spaces.space !== null)
-            initEditData();
+        if (spaces.space !== null) initEditData();
     }, [spaces.space]);
 
     const initEditData = () => {
@@ -148,12 +145,19 @@ const SpaceDetailCard = () => {
         }
         const request = await axios.put(
             '/api/space',
-            { ...values, space_id: spaces.space.id, thumbnail_file: thumbnail },
+            {
+                ...values,
+                space_id: spaces.space.id,
+                thumbnail_file: thumbnail,
+                time_start: values.time_start,
+            },
             authorizeRequest(),
         );
         const { is_success, message } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
+            const page = spaces.current_page === 0 ? 0 : spaces.current_page - 1;
+            dispatch(fetchSpaceListData(true, 6, page, null));
         } else {
             setNotification({ open: true, message: 'Space could not be modified', type: 'error' });
         }
@@ -162,6 +166,14 @@ const SpaceDetailCard = () => {
         setLoading(false);
         setIsEdit(false);
     };
+
+    const handleOpenDeleteModal = () => {
+        setIsDelete(true);
+    };
+    const handleCloseDeleteModal = () => {
+        setIsDelete(false);
+    };
+
     const handleDeleteClick = async () => {
         setLoading(true);
         const request = await axios.delete(
@@ -170,7 +182,9 @@ const SpaceDetailCard = () => {
         );
         const { is_success, message } = request.data;
         if (is_success) {
+            const page = spaces.current_page === 0 ? 0 : spaces.current_page - 1;
             setNotification({ open: true, message: message, type: 'success' });
+            dispatch(fetchSpaceListData(true, 6, page, null));
             dispatch(resetSpace());
         } else {
             setNotification({ open: true, message: 'Space could not be delete', type: 'error' });
@@ -202,12 +216,12 @@ const SpaceDetailCard = () => {
                             <img src={values.thumbnail_url} className={styles.ThumbnailImage} />
                             <span>
                                 <label htmlFor="icon-button-file">
-                                    <InputDisplayNone
+                                    <Input
                                         accept="image/*"
                                         id="icon-button-file"
                                         type="file"
                                         onChange={handleChangeThumbnail('thumbnail_url')}
-                                        className={styles.ThumbnailInput}
+                                        style={InputDisplayNone}
                                     />
                                     <IconButton
                                         color="primary"
@@ -289,7 +303,7 @@ const SpaceDetailCard = () => {
                                 <FormControl variant="standard">
                                     <LocalizationProvider dateAdapter={AdapterDateFns}>
                                         <DateTimePicker
-                                            label="Date&Time picker"
+                                            label="Start Time"
                                             value={values.time_start}
                                             onChange={handleChangeDateTime('time_start')}
                                             renderInput={params => (
@@ -360,9 +374,9 @@ const SpaceDetailCard = () => {
                         <article>
                             <Typography variant="subtitle2">Users</Typography>
 
-                            <AvatarGroup max={4} className={styles.AvatarBox}>
-                                {spaces.space.space_entry_users.length !== 0 &&
-                                    spaces.space.space_entry_users.map(element => {
+                            {spaces.space.space_entry_users.length !== 0 && (
+                                <AvatarGroup max={4} className={styles.AvatarBox}>
+                                    {spaces.space.space_entry_users.map(element => {
                                         if (element.profile_url === null) {
                                             return (
                                                 <Avatar
@@ -382,39 +396,12 @@ const SpaceDetailCard = () => {
                                             />
                                         );
                                     })}
-                                <Avatar>N</Avatar>
-                                <Avatar>N</Avatar>
-                                <Avatar>N</Avatar>
-                            </AvatarGroup>
+                                </AvatarGroup>
+                            )}
                         </article>
                         <article>
                             <Typography variant="subtitle2">Contents</Typography>
                             <div className={styles.contentsBox}>
-                                <Chip
-                                    style={contentStyle}
-                                    icon={<ViewInArIcon />}
-                                    label="contents1"
-                                />
-                                <Chip
-                                    style={contentStyle}
-                                    icon={<ViewInArIcon />}
-                                    label="contents2"
-                                />
-                                <Chip
-                                    style={contentStyle}
-                                    icon={<ViewInArIcon />}
-                                    label="contents3"
-                                />
-                                <Chip
-                                    style={contentStyle}
-                                    icon={<ViewInArIcon />}
-                                    label="contents4"
-                                />
-                                <Chip
-                                    style={contentStyle}
-                                    icon={<ViewInArIcon />}
-                                    label="contents5"
-                                />
                                 {spaces.space.contents.map(element => {
                                     return <Chip icon={<ViewInArIcon />} label="contents1" />;
                                 })}
@@ -472,7 +459,7 @@ const SpaceDetailCard = () => {
                             </CardActions>
                             <CardActions>
                                 <LoadingButton
-                                    onClick={handleDeleteClick}
+                                    onClick={handleOpenDeleteModal}
                                     loading={loading}
                                     loadingPosition="start"
                                     startIcon={<DeleteIcon />}
@@ -484,25 +471,33 @@ const SpaceDetailCard = () => {
                             </CardActions>
                         </Stack>
                     )}
-                    <Snackbar
-                        open={notification.open}
-                        autoHideDuration={6000}
-                        onClose={handleNotificationClose}
-                        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-                    >
-                        <Alert
-                            onClose={handleNotificationClose}
-                            severity={notification.type}
-                            sx={{ width: '100%' }}
-                        >
-                            {notification.message}
-                        </Alert>
-                    </Snackbar>
-                    <DeleteMessage></DeleteMessage>
+                    <DeleteMessage
+                        visible={isDelete}
+                        title="Delete Space"
+                        message="Are you sure you want to delete the following space? This action is
+                                    irreversible"
+                        deleteObject={spaces.space.title}
+                        onClose={handleCloseDeleteModal}
+                        onDelete={handleDeleteClick}
+                    />
                 </CardContent>
             ) : (
                 <Typography style={SelectedMessageStyle}>Select a row for detail</Typography>
             )}
+            <Snackbar
+                open={notification.open}
+                autoHideDuration={6000}
+                onClose={handleNotificationClose}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <Alert
+                    onClose={handleNotificationClose}
+                    severity={notification.type}
+                    sx={{ width: '100%' }}
+                >
+                    {notification.message}
+                </Alert>
+            </Snackbar>
         </Card>
     );
 };

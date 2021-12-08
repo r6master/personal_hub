@@ -1,6 +1,3 @@
-import { alpha, styled } from '@mui/material/styles';
-import { InputBase, ButtonBase } from '@mui/material';
-
 export const linkCopyStyle = {
     textTransform: 'lowercase',
     color: 'rgba(0, 0, 0, 0.85)',
@@ -47,8 +44,37 @@ export const SelectedMessageStyle = {
     'font-size': '0.813rem',
     'text-align': 'center',
     'margin-top': '10px'
-  }
+}
 
-export const InputDisplayNone = styled('input')({
+export const InputDisplayNone = {
     display: 'none',
-  });
+};
+
+export const ListCardThumbnail = {
+    'width': '100%',
+    'height': '13rem'
+}
+export const JoinButtonStyle = {
+    float: 'right',
+    border: '1px solid #A6A6A6',
+    color: '#8C8C8C',
+};
+export const CreateButtonStyle = {
+    float: 'right',
+    'margin-left': '10px'
+};
+export const EndSpaceButtonStyle = {
+    background: 'red',
+    color: 'white'
+};
+export const SpaceButtonStyle = {
+    background: '#E5E5E5',
+    color: '#000000'
+};
+export const PlusStyle = {
+    background: '#E9E9E9',
+    color: '#8F8F8F'
+};
+export const MyToolStyle = {
+    width:'100%',
+};

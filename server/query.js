@@ -2089,7 +2089,7 @@ const query = {
                                 $3,
                                 $4,
                                 $5,
-                                $6,
+                                $6 :: timestamptz,
                                 $7)
                     RETURNING id`,
             [
@@ -2099,7 +2099,7 @@ const query = {
                 is_public,
                 time_create,
                 time_start,
-                description,
+                description
             ]
         ),
     insert_user: (space_id, user_id, time_entry, has_control) =>
@@ -2170,7 +2170,7 @@ const query = {
         if (JSON.parse(is_paging))
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords) {
+        if (keywords !== 'null') {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {
@@ -2185,12 +2185,13 @@ const query = {
         }
 
         return pool.query(
-            `SELECT s.id,
+            `SELECT distinct s.id,
                     s.title,
                     s.address,
                     s.description,
                     s.is_public,
-                    s.time_start
+                    s.time_start,
+                    s.thumbnail_url
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                         ON s.id = su.space_id
@@ -2226,7 +2227,7 @@ const query = {
         if (is_paging)
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords) {
+        if (keywords !== 'null') {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {
@@ -2368,7 +2369,7 @@ const query = {
     ) => {
         let setTime = "";
         if (time_start !== null) {
-            setTime += ` ,time_start = '${time_start}' :: timestamp `;
+            setTime += ` ,time_start = '${time_start}' :: TIMESTAMPTZ `;
         }
 
         if (is_change_password) {
@@ -2428,6 +2429,17 @@ const query = {
             FROM space_users
             WHERE space_id = $1`,
             [space_id]
+        );
+    },
+    update_space_thumbnail: (
+        space_id,
+        thumbnail_url
+    ) => {
+        return pool.query(
+            `UPDATE space
+            SET    thumbnail_url = $2
+            WHERE  id = $1`,
+            [space_id, thumbnail_url]
         );
     },
 };

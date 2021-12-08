@@ -1,0 +1,244 @@
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import styles from '../Space.module.css';
+import { setPage, resetSpace, fetchSpaceListData } from '../../../actions';
+import SearchIcon from '@mui/icons-material/Search';
+import { Stack, Typography, IconButton, Avatar, InputBase, Button } from '@mui/material';
+import { EndSpaceButtonStyle, SpaceButtonStyle, PlusStyle, MyToolStyle } from '../SpaceStyle';
+import AddIcon from '@mui/icons-material/Add';
+import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
+import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined';
+import VideocamIcon from '@mui/icons-material/Videocam';
+import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
+import PropTypes from 'prop-types';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import Box from '@mui/material/Box';
+
+const Space = props => {
+    const dispatch = useDispatch();
+    const [keyword, setKeyword] = useState();
+    const [isContentsBar, setIsContentsBar] = useState(false);
+    const [value, setValue] = React.useState(0);
+
+    useEffect(() => {
+        // returned function will be called on component unmount
+        return () => {};
+    }, [dispatch]);
+
+    const handleChange = (event, newValue) => {
+        setValue(newValue);
+    };
+
+    const stringToColor = string => {
+        let hash = 0;
+        let i;
+
+        /* eslint-disable no-bitwise */
+        for (i = 0; i < string.length; i += 1) {
+            hash = string.charCodeAt(i) + ((hash << 5) - hash);
+        }
+
+        let color = '#';
+
+        for (i = 0; i < 3; i += 1) {
+            const value = (hash >> (i * 8)) & 0xff;
+            color += `00${value.toString(16)}`.substr(-2);
+        }
+        /* eslint-enable no-bitwise */
+
+        return color;
+    };
+
+    function TabPanel(props) {
+        const { children, value, index, ...other } = props;
+
+        return (
+            <div
+                role="tabpanel"
+                hidden={value !== index}
+                id={`simple-tabpanel-${index}`}
+                aria-labelledby={`simple-tab-${index}`}
+                {...other}
+            >
+                {value === index && (
+                    <Box sx={{ p: 3 }}>
+                        <Typography>{children}</Typography>
+                    </Box>
+                )}
+            </div>
+        );
+    }
+
+    TabPanel.propTypes = {
+        children: PropTypes.node,
+        index: PropTypes.number.isRequired,
+        value: PropTypes.number.isRequired,
+    };
+
+    function a11yProps(index) {
+        return {
+            id: `simple-tab-${index}`,
+            'aria-controls': `simple-tabpanel-${index}`,
+        };
+    }
+
+    const stringAvatar = name => {
+        return {
+            sx: {
+                bgcolor: stringToColor(name),
+            },
+            children: `${name.split(' ')[0][0]}${name.split(' ')[1][0]}`,
+        };
+    };
+    const onChangeSearch = event => {
+        setKeyword(event.target.value);
+    };
+
+    const onClickSearch = () => {};
+    const handleContentsBar = () => {
+        if (isContentsBar) setIsContentsBar(false);
+        else setIsContentsBar(true);
+    };
+
+    return (
+        <div className={styles.SpaceLayout}>
+            <div className={styles.a}>
+                <section>
+                    <Stack
+                        direction="row"
+                        justifyContent="flex-start"
+                        alignItems="center"
+                        spacing={5}
+                    >
+                        <Stack>
+                            <Typography variant="h5">CMS Monitoring</Typography>
+                            <Typography variant="body1">#2100048</Typography>
+                            <Typography variant="body2">@hanta</Typography>
+                        </Stack>
+                        <Stack
+                            direction="row"
+                            justifyContent="flex-start"
+                            alignItems="center"
+                            spacing={0.5}
+                        >
+                            <Avatar {...stringAvatar('Kent Dodds')} />
+                            <Avatar {...stringAvatar('Jed Watson')} />
+                            <Avatar {...stringAvatar('Tim Neutkens')} />
+                            <Avatar alt={'add'} style={PlusStyle}>
+                                <AddIcon />
+                            </Avatar>
+                            {/* {spaces.space.space_entry_users.map(element => {
+                                        if (element.profile_url === null) {
+                                            return (
+                                                <Avatar
+                                                    alt={
+                                                        element.first_name[0] + element.last_name[0]
+                                                    }
+                                                >
+                                                    {element.first_name[0].toUpperCase()}
+                                                    {element.last_name[0].toUpperCase()}
+                                                </Avatar>
+                                            );
+                                        }
+                                        return (
+                                            <Avatar
+                                                alt={element.first_name[0] + element.last_name[0]}
+                                                src={element.profile_url}
+                                            />
+                                        );
+                                    })} */}
+                        </Stack>
+                        <Stack
+                            direction="row"
+                            justifyContent="flex-end"
+                            alignItems="center"
+                            spacing={0.5}
+                            style={MyToolStyle}
+                        >
+                            <IconButton style={SpaceButtonStyle} component="span">
+                                <ChatOutlinedIcon />
+                            </IconButton>
+                            <IconButton style={SpaceButtonStyle} component="span">
+                                <MicNoneOutlinedIcon />
+                            </IconButton>
+                            <IconButton style={SpaceButtonStyle} component="span">
+                                <VideocamIcon />
+                            </IconButton>
+                            <IconButton
+                                style={SpaceButtonStyle}
+                                onClick={handleContentsBar}
+                                component="span"
+                            >
+                                <AttachFileIcon />
+                            </IconButton>
+                            <IconButton
+                                style={EndSpaceButtonStyle}
+                                variant="contained"
+                                component="span"
+                            >
+                                <PhoneDisabledIcon />
+                            </IconButton>
+                        </Stack>
+                    </Stack>
+                </section>
+                <section>
+                    <Stack
+                        direction="row"
+                        justifyContent="flex-start"
+                        alignItems="flex-start"
+                        spacing={1}
+                    >
+                        <Stack
+                            direction="column"
+                            justifyContent="flex-start"
+                            alignItems="flex-start"
+                            spacing={1}
+                        >
+                            <button className={styles.ScreenPlusBox}>AR Screen</button>
+                            <button className={styles.ScreenPlusBox}>
+                                <AddIcon />
+                            </button>
+                        </Stack>
+                        <div className={styles.Screen}></div>
+                    </Stack>
+                </section>
+            </div>
+            {isContentsBar && (
+                <div className={styles.b}>
+                    <div className={styles.SearchBox}>
+                        <InputBase
+                            sx={{ ml: 1, flex: 1 }}
+                            placeholder="Search Space"
+                            inputProps={{ 'aria-label': 'search space' }}
+                            onChange={onChangeSearch}
+                        />
+                        <IconButton sx={{ p: '10px' }} aria-label="search" onClick={onClickSearch}>
+                            <SearchIcon />
+                        </IconButton>
+                    </div>
+
+                    <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+                            <Tab label="Item One" />
+                            <Tab label="Item Two" />
+                            <Tab label="Item Three" />
+                        </Tabs>
+                    </Box>
+                    <TabPanel value={value} index={0}>
+                        Item One
+                    </TabPanel>
+                    <TabPanel value={value} index={1}>
+                        Item Two
+                    </TabPanel>
+                    <TabPanel value={value} index={2}>
+                        Item Three
+                    </TabPanel>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default Space;
