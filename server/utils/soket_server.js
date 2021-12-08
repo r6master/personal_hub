@@ -25,14 +25,14 @@ io.on("connection", async (socket) => {
         user_id
     } = socket.handshake.query;
 
-    // 1. room join
-    socket.join(space_id);
-
-    // 2. address에 해당하는 최신 접속정보 호출
+    // 1. address에 해당하는 최신 접속정보 호출
     const space = await query.get_space_by_space_id(space_id);
     const users = await query.get_space_entry_users_by_space_id(space_id);
     const contents = await query.get_space_add_contents_by_space_id(space_id);
     const current_user = users.rows.find(element => element.user_id === user_id);
+
+    // 2. room join
+    socket.join(space.rows[0].address);
 
     // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
     io.in(socket.id).emit("command", {
@@ -48,8 +48,8 @@ io.on("connection", async (socket) => {
     });
 
 
-    // 2. space 접속한 유저 데이터 동기화(접속자 정보만)
-    io.sockets.in(space_id).emit("command", {
+    // 4. space 접속한 유저 데이터 동기화(접속자 정보만)
+    io.sockets.in(space.rows[0].address).emit("command", {
         type: 'join',
         space_entry_user: current_user
     });
@@ -68,7 +68,7 @@ io.on("connection", async (socket) => {
             message
         } = socket;
 
-        io.sockets.in(space_id).emit("command", {
+        io.sockets.in(space.rows[0].address).emit("command", {
             type: 'message',
             user_id: user_id,
             message: message,
@@ -80,8 +80,8 @@ io.on("connection", async (socket) => {
         const idx = onlineUser.findIndex(
             (element) => element.socket_id == socket.id
         );
-        io.in(socket.id).socketsLeave(space_id);
-        io.sockets.in(space_id).emit("command", {
+        io.in(socket.id).socketsLeave(space.rows[0].address);
+        io.sockets.in(space.rows[0].address).emit("command", {
             type: 'exit',
             id: onlineUser[idx].user_id,
         });
@@ -89,47 +89,55 @@ io.on("connection", async (socket) => {
     });
 });
 
-exports.editRoom = (space_id, space) => {
-    io.sockets.in(space_id).emit("command", {
+exports.editRoom = (address, space) => {
+    io.sockets.in(address).emit("command", {
         type: 'edit_room',
         space: space
     });
 };
 
-exports.syncContents = (space_id, data) => {
-    io.sockets.in(space_id).emit("contents", data);
+exports.syncContents = (address, data) => {
+    io.sockets.in(address).emit("contents", data);
 };
 
-exports.closeRoom = (space_id) => {
-    io.socketsLeave(space_id);
+exports.closeRoom = (address) => {
+    io.socketsLeave(address);
 };
 
-exports.muteUser = (space_id, user_id, is_mute) => {
-    io.sockets.in(space_id).emit("command", {
+exports.muteUser = (address, user_id, is_mute) => {
+    io.sockets.in(address).emit("command", {
         type: 'mute',
         user_id: user_id,
         is_mute: is_mute
     });
 };
 
-exports.banUser = (space_id, user_id) => {
+exports.banUser = (address, user_id) => {
     const socket_id = onlineUser.find(
         (element) => element.space_id == space_id && element.user_id == user_id
     ).socket_id;
     const idx = onlineUser.findIndex(
         (element) => element.space_id == space_id && element.user_id == user_id
     );
-    io.in(socket_id).socketsLeave(space_id);
-    io.sockets.in(space_id).emit("command", {
+    io.in(socket_id).socketsLeave(address);
+    io.sockets.in(address).emit("command", {
         type: 'ban',
         user_id: user_id
     });
     onlineUser.splice(idx, 1);
 };
 
-exports.transferControlUser = (space_id, giver, receiver) => {
-    io.sockets.in(space_id).emit("command", {
+exports.transferControlUser = (address, giver, receiver) => {
+    io.sockets.in(address).emit("command", {
         type: 'transfer_control',
+        giver: giver,
+        receiver: receiver
+    });
+};
+
+exports.takeControlUser = (address, giver, receiver) => {
+    io.sockets.in(address).emit("command", {
+        type: 'take_control',
         giver: giver,
         receiver: receiver
     });

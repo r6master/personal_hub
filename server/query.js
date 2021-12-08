@@ -2380,10 +2380,10 @@ const query = {
                     su.user_id,
                     u.company_id
             FROM   space AS s
-                    INNER JOIN space_users AS su
-                            ON s.id = su.space_id
-                    INNER JOIN users AS u
-                            ON su.user_id = u.id
+            LEFT OUTER JOIN space_users AS su
+                ON s.id = su.space_id
+            LEFT OUTER JOIN users AS u
+                ON su.user_id = u.id
             WHERE  s.id = $1 `,
             [space_id]
         );
@@ -2478,7 +2478,8 @@ const query = {
         pool.query(
             `UPDATE space
             SET    time_finish = now()
-            WHERE  id = $1 `,
+            WHERE  id = $1
+            RETURNING address `,
             [space_id]
         ),
     get_space_user_by_space_id_user_id: (space_id, user_id) => {

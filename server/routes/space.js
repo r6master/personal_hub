@@ -11,7 +11,7 @@ const {
     muteUser,
     banUser,
     transferControlUser,
-    sendMessage,
+    takeControlUser,
 } = require("../utils/soket_server");
 const {
     v4: uuidv4
@@ -232,7 +232,7 @@ module.exports = (app) => {
                     hash,
                     description
                 );
-                editRoom(space_id, space.rows[0]);
+                editRoom(space.rows[0].address, space.rows[0]);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
@@ -252,10 +252,12 @@ module.exports = (app) => {
             const {
                 space_id
             } = req.query;
-            //2. space 제거
-            closeRoom(space_id);
+            
             //3. space 정보 DB 제거
-            await query.finish_space(space_id);
+            const space = await query.finish_space(space_id);
+
+            //2. space 제거
+            closeRoom(space.rows[0].address);
 
             return res.status(201).send({
                 is_success: true,
@@ -503,7 +505,7 @@ module.exports = (app) => {
             //2-2. space user mute 권한확인
             if (user.rows[0].has_control || id == user_id) {
                 const space = await query.get_space_by_space_id(space_id);
-                muteUser(space_id, user_id, is_mute);
+                muteUser(space.rows[0].address, user_id, is_mute);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
@@ -566,6 +568,48 @@ module.exports = (app) => {
                     message: "You do not have control.",
                 });
             }
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.put("/api/space_take_control", AUTHENTICATE, async (req, res) => {
+        try {
+            //1. space_user 정보
+            const {
+                id
+            } = req.user;
+            const {
+                space_id,
+                user_id
+            } = req.body;
+
+            //3. space user DB update
+            const giver = await query.update_space_user_by_has_control_user_id(
+                id,
+                false
+                
+            );
+            const receiver = await query.update_space_user_by_has_control_user_id(
+                user_id,
+                true
+            );
+
+            // 4. space 주소가져오기
+            const space = await query.get_space_by_space_id(space_id);
+            takeControlUser(
+                space.rows[0].address,
+                giver.rows[0],
+                receiver.rows[0]
+            );
+
+            return res.status(201).send({
+                is_success: true,
+                message: "",
+            });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
