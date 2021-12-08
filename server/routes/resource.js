@@ -208,7 +208,6 @@ module.exports = (app) => {
                 time_updated,
                 privacy_level,
                 thumbnail,
-                thumbnail_url,
                 id,
                 type,
             } = req.body;

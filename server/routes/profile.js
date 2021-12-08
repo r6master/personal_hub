@@ -32,7 +32,7 @@ module.exports = app => {
           false
         );
         await storage.uploadFile(extractedThumbnailFile);
-        new_profile_url = await storage.convertResourceAddress(`image/${id}/${extractedThumbnailFile.fileName}`);
+        new_profile_url = `image/${id}/${extractedThumbnailFile.fileName}`;
       }
 
       // set profile_url to null if profile picture is deleted

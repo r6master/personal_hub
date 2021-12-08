@@ -235,14 +235,16 @@ class GroupManagement extends Component {
                                 onSelect={this.handleSelect}
                             />
                             <div>
-                                <Button
-                                    className={styles.AddItemBtn}
-                                    icon="plus"
-                                    type="test"
-                                    onClick={this.handleAddModalOpen}
-                                >
-                                    Add Group
-                                </Button>
+                                {this.props.current_user.data.is_system_admin && (
+                                    <Button
+                                        className={styles.AddItemBtn}
+                                        icon="plus"
+                                        type="test"
+                                        onClick={this.handleAddModalOpen}
+                                    >
+                                        Add Group
+                                    </Button>
+                                )}
                             </div>
                             <div className={styles.ListContainer}>
                                 <div>

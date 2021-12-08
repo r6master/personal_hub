@@ -34,9 +34,9 @@ module.exports = app => {
     try {
       data = await query.get_product_info(id);
 
-      return res.status(200).send({is_success:false, product:data.rows[0], message:''});
+      return res.status(200).send({is_success:true, product:data.rows[0], message:''});
     } catch (err) {
-      return res.status(200).send({is_success:true, message:err.message});
+      return res.status(200).send({is_success:false, message:err.message});
     }
   });
 
