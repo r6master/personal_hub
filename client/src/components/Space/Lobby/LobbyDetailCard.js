@@ -68,6 +68,7 @@ const SpaceDetailCard = () => {
     const [isSave, setIsSave] = useState(true);
     const [values, setValues] = useState(null);
     const [thumbnail, setThumbnail] = useState(null);
+    const [sampleImage, setSampleImage] = useState('/icon/image.png');
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -84,13 +85,32 @@ const SpaceDetailCard = () => {
             description: spaces.space.description,
             password: null,
             is_public: spaces.space.is_public,
-            time_start: spaces.space.time_start,
             showPassword: false,
             is_change_password: false,
             thumbnail_url: spaces.space.thumbnail_url,
         });
         setThumbnail(null);
         setIsSave(true);
+
+        switch (spaces.space.type) {
+            case 'video':
+                setSampleImage(process.env.REACT_APP_VIDEO_SAMPLE);
+                break;
+            case 'image':
+                setSampleImage(process.env.REACT_APP_IMAGE_SAMPLE);
+                break;
+            case 'audio':
+                setSampleImage(process.env.REACT_APP_AUDIO_SAMPLE);
+                break;
+
+            case '3d':
+                setSampleImage(process.env.REACT_APP_3D_SAMPLE);
+                break;
+
+            case '3da':
+                setSampleImage(process.env.REACT_APP_3DA_SAMPLE);
+                break;
+        }
     };
 
     // data edit function start
@@ -295,31 +315,23 @@ const SpaceDetailCard = () => {
                                         />
                                     </FormControl>
                                 )}
-
                                 <FormControlLabel
                                     control={<Checkbox onChange={handleChangeCheck('is_public')} />}
                                     label="Public"
                                 />
-                                <FormControl variant="standard">
-                                    <LocalizationProvider dateAdapter={AdapterDateFns}>
-                                        <DateTimePicker
-                                            label="Start Time"
-                                            value={values.time_start}
-                                            onChange={handleChangeDateTime('time_start')}
-                                            renderInput={params => (
-                                                <TextField variant="standard" {...params} />
-                                            )}
-                                        />
-                                    </LocalizationProvider>
-                                </FormControl>
                             </FormGroup>
                         </Stack>
                     ) : (
                         <Stack>
-                            <img
-                                src={spaces.space.thumbnail_url}
-                                className={styles.ThumnailImage}
-                            />
+                            {spaces.space.thumbnail_url === null ? (
+                                <img alt="attachment" src={sampleImage} />
+                            ) : (
+                                <img
+                                    src={spaces.space.thumbnail_url}
+                                    className={styles.ThumnailImage}
+                                />
+                            )}
+
                             <article>
                                 <Typography variant="subtitle2">Title</Typography>
                                 <Typography variant="caption">{spaces.space.title}</Typography>
@@ -363,14 +375,12 @@ const SpaceDetailCard = () => {
                                 {getLocalTime(spaces.space.time_create).fullDate}
                             </Typography>
                         </article>
-                        {!isEdit && (
-                            <article>
-                                <Typography variant="subtitle2">Started</Typography>
-                                <Typography variant="caption">
-                                    {getLocalTime(spaces.space.time_start).fullDate}
-                                </Typography>
-                            </article>
-                        )}
+                        <article>
+                            <Typography variant="subtitle2">Started</Typography>
+                            <Typography variant="caption">
+                                {getLocalTime(spaces.space.time_start).fullDate}
+                            </Typography>
+                        </article>
                         <article>
                             <Typography variant="subtitle2">Users</Typography>
 

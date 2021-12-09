@@ -74,7 +74,7 @@ const AddSpaceModal = props => {
             return;
         }
 
-        if (values.time_start === null || values.time_start === '') {
+        if (values.time_start === '') {
             setNotification({
                 open: true,
                 message: 'There is no start time',
@@ -130,6 +130,7 @@ const AddSpaceModal = props => {
             showPassword: false,
             is_change_password: false,
             thumbnail_url: null,
+            is_start: false,
         });
         setThumbnail(null);
     };
@@ -195,7 +196,7 @@ const AddSpaceModal = props => {
                 <DialogContent dividers>
                     <Stack>
                         {values.thumbnail_url !== null && (
-                            <img src={values.thumbnail_url} className={styles.ThumbnailImage} />
+                            <img className={styles.CreateThumbnail} src={values.thumbnail_url} />
                         )}
                         <span>
                             <label htmlFor="icon-button-file">
@@ -267,18 +268,24 @@ const AddSpaceModal = props => {
                                     }
                                 />
                             </FormControl>
-                            <FormControl variant="standard">
-                                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                                    <DateTimePicker
-                                        label="Start Time"
-                                        value={values.time_start}
-                                        onChange={handleChangeDateTime('time_start')}
-                                        renderInput={params => (
-                                            <TextField variant="standard" {...params} />
-                                        )}
-                                    />
-                                </LocalizationProvider>
-                            </FormControl>
+                            <FormControlLabel
+                                control={<Checkbox onChange={handleChangeCheck('is_start')} />}
+                                label="Instant Space Start"
+                            />
+                            {values.is_start && (
+                                <FormControl variant="standard">
+                                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                                        <DateTimePicker
+                                            label="Start Time"
+                                            value={values.time_start}
+                                            onChange={handleChangeDateTime('time_start')}
+                                            renderInput={params => (
+                                                <TextField variant="standard" {...params} />
+                                            )}
+                                        />
+                                    </LocalizationProvider>
+                                </FormControl>
+                            )}
                             <FormControlLabel
                                 control={<Checkbox onChange={handleChangeCheck('is_public')} />}
                                 label="Public"

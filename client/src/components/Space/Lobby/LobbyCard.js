@@ -25,6 +25,29 @@ import { fetchSpaceData, resetSpace, fetchSpaceListData } from '../../../actions
 
 const SpaceCard = props => {
     const dispatch = useDispatch();
+    const [sampleImage, setSampleImage] = useState('/icon/image.png');
+    useEffect(() => {
+        switch (props.type) {
+            case 'video':
+                setSampleImage(process.env.REACT_APP_VIDEO_SAMPLE);
+                break;
+            case 'image':
+                setSampleImage(process.env.REACT_APP_IMAGE_SAMPLE);
+                break;
+            case 'audio':
+                setSampleImage(process.env.REACT_APP_AUDIO_SAMPLE);
+                break;
+    
+            case '3d':
+                setSampleImage(process.env.REACT_APP_3D_SAMPLE);
+                break;
+    
+            case '3da':
+                setSampleImage(process.env.REACT_APP_3DA_SAMPLE);
+                break;
+        }
+    }, []);
+    
     return (
         <Card
             className={styles.Card}
@@ -33,11 +56,18 @@ const SpaceCard = props => {
             }}
         >
             <CardActionArea>
-                {props.thumbnail_url !== null && (
+                {props.thumbnail_url !== null ? (
                     <CardMedia
                         component="img"
                         style={ListCardThumbnail}
                         image={props.thumbnail_url}
+                        alt="space thumbnail"
+                    />
+                ) : (
+                    <CardMedia
+                        component="img"
+                        style={ListCardThumbnail}
+                        image={sampleImage}
                         alt="space thumbnail"
                     />
                 )}

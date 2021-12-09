@@ -51,8 +51,7 @@ export const InputDisplayNone = {
 };
 
 export const ListCardThumbnail = {
-    'width': '100%',
-    'height': '13rem'
+    'maxHeight': '13rem'
 }
 export const JoinButtonStyle = {
     float: 'right',
@@ -76,5 +75,5 @@ export const PlusStyle = {
     color: '#8F8F8F'
 };
 export const MyToolStyle = {
-    width:'100%',
+    width: '100%',
 };

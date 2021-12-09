@@ -1766,7 +1766,8 @@ const query = {
             thumbnail_url,
         ]),
     get_storage_usage_by_company: (company_id) =>
-        pool.query(`
+        pool.query(
+            `
         SELECT SUM(RS.size) / 1000000 AS current, MAX(PL.max_storage) AS max
         FROM resource AS RS
         JOIN plan_company AS PC
@@ -1774,10 +1775,12 @@ const query = {
         JOIN plan AS PL
             ON PC.plan_id = PL.id
         WHERE RS.company_id = $1
-        `, 
-        [company_id]),
+        `,
+            [company_id]
+        ),
     get_streaming_usage_by_company: (company_id) =>
-        pool.query(`
+        pool.query(
+            `
         SELECT 
             MAX(TDU.duration) AS current, MAX(PL.max_streaming) AS max
         FROM 
@@ -1794,10 +1797,12 @@ const query = {
         JOIN plan AS PL
             ON PC.plan_id = PL.id
         WHERE PC.company_id = $1
-        `, 
-        [company_id]),
+        `,
+            [company_id]
+        ),
     get_guide_usage_by_company: (company_id) =>
-        pool.query(`
+        pool.query(
+            `
         SELECT count(GD.id) AS current, MAX(PL.max_guide) AS max
         FROM guide AS GD
         JOIN plan_company AS PC
@@ -1805,10 +1810,12 @@ const query = {
         JOIN plan AS PL
             ON PC.plan_id = PL.id
         WHERE GD.company_id = $1
-        `, 
-        [company_id]),
+        `,
+            [company_id]
+        ),
     get_user_usage_by_company: (company_id) =>
-        pool.query(`
+        pool.query(
+            `
         SELECT count(US.id) AS current, MAX(PL.max_user) AS max
         FROM users AS US
         JOIN plan_company AS PC
@@ -1816,10 +1823,12 @@ const query = {
         JOIN plan AS PL
             ON PC.plan_id = PL.id
         WHERE US.company_id = $1
-        `, 
-        [company_id]),
+        `,
+            [company_id]
+        ),
     get_space_stats_by_company: (company_id, year, month) =>
-        pool.query(`
+        pool.query(
+            `
         SELECT 
             DATE_TRUNC('day', time_start) AS day, 
             COUNT(time_start) AS users
@@ -1830,10 +1839,12 @@ const query = {
                 AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
         ) AS TLOG
         GROUP BY DATE_TRUNC('day', time_start);
-        `, 
-        [company_id, year, month]),
+        `,
+            [company_id, year, month]
+        ),
     get_user_stats_by_company: (company_id, year, month) =>
-        pool.query(`
+        pool.query(
+            `
         SELECT 
             DATE_TRUNC('day', time_start) AS day, 
             COUNT(time_start) AS users
@@ -1845,19 +1856,18 @@ const query = {
         ) AS TLOG
         GROUP BY DATE_TRUNC('day', time_start);
 
-        `, 
-        [company_id, year, month]),
+        `,
+            [company_id, year, month]
+        ),
     get_storage_usage_by_user: (user_id) =>
-        pool.query(`SELECT * FROM get_personal_storage_usage($1)`, 
-        [user_id]),
+        pool.query(`SELECT * FROM get_personal_storage_usage($1)`, [user_id]),
     get_streaming_usage_by_user: (user_id) =>
-        pool.query(`SELECT * FROM get_personal_streaming_usage($1)`, 
-        [user_id]),
+        pool.query(`SELECT * FROM get_personal_streaming_usage($1)`, [user_id]),
     get_storage_guide_by_user: (user_id) =>
-        pool.query(`SELECT * FROM get_personal_guide_usage($1)`, 
-        [user_id]),
+        pool.query(`SELECT * FROM get_personal_guide_usage($1)`, [user_id]),
     get_space_stats_by_user: (user_id, year, month) =>
-        pool.query(`
+        pool.query(
+            `
         SELECT 
             DATE_TRUNC('day', time_start) AS day, 
             COUNT(time_start) AS users
@@ -1870,8 +1880,9 @@ const query = {
                 AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
         ) AS TLOG
         GROUP BY DATE_TRUNC('day', time_start);
-        `, 
-        [user_id, year, month]),
+        `,
+            [user_id, year, month]
+        ),
     get_report_results_for_analytics: (report_id) =>
         pool.query(
             `
@@ -2204,7 +2215,7 @@ const query = {
                 is_public,
                 time_create,
                 time_start,
-                description
+                description,
             ]
         ),
     insert_user: (space_id, user_id, time_entry, has_control) =>
@@ -2275,7 +2286,7 @@ const query = {
         if (JSON.parse(is_paging))
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords !== 'null') {
+        if (keywords !== "null") {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {
@@ -2290,18 +2301,33 @@ const query = {
         }
 
         return pool.query(
-            `SELECT distinct s.id,
-                    s.title,
-                    s.address,
-                    s.description,
-                    s.is_public,
-                    s.time_start,
-                    s.thumbnail_url
+            `SELECT DISTINCT s.id,
+                        s.title,
+                        s.address,
+                        s.description,
+                        s.is_public,
+                        s.time_start,
+                        s.thumbnail_url,
+                        ac.type
             FROM   space AS s
-                    LEFT OUTER JOIN space_users AS su
-                        ON s.id = su.space_id
-                    LEFT OUTER JOIN users AS u
-                        ON su.user_id = u.id
+            LEFT OUTER JOIN space_users AS su
+                            ON s.id = su.space_id
+            LEFT OUTER JOIN users AS u
+                            ON su.user_id = u.id
+            LEFT OUTER JOIN (SELECT ac.space_id,
+                                    ac.type
+                                FROM   (SELECT ac.space_id,
+                                            r."type",
+                                            Row_number()
+                                                OVER(
+                                                partition BY ac.space_id
+                                                ORDER BY ac.time_start DESC ) AS
+                                            row_num
+                                        FROM   space_contents AS ac
+                                            INNER JOIN resource AS r
+                                                    ON ac.resource_id = r.id) AS ac
+                                WHERE  ac.row_num = 1) AS ac
+                            ON s.id = ac.space_id 
             WHERE  ( 1=1 AND s.time_finish IS NULL ` +
             where +
             " )" +
@@ -2332,7 +2358,7 @@ const query = {
         if (is_paging)
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords !== 'null') {
+        if (keywords !== "null") {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {
@@ -2374,12 +2400,27 @@ const query = {
                     u.company_id,
                     s.description,
                     s.is_public,
-                    s.thumbnail_url
+                    s.thumbnail_url,
+                    ac.type
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
                     LEFT OUTER JOIN users AS u
                             ON su.user_id = u.id
+                    LEFT OUTER JOIN (SELECT ac.space_id,
+                        ac.type
+                    FROM   (SELECT ac.space_id,
+                                r."type",
+                                Row_number()
+                                    OVER(
+                                    partition BY ac.space_id
+                                    ORDER BY ac.time_start DESC ) AS
+                                row_num
+                            FROM   space_contents AS ac
+                                INNER JOIN resource AS r
+                                        ON ac.resource_id = r.id) AS ac
+                    WHERE  ac.row_num = 1) AS ac
+                ON s.id = ac.space_id 
             WHERE  s.id = $1 `,
             [space_id]
         );
@@ -2481,15 +2522,14 @@ const query = {
             if (password === null) setTime += ` ,password = ${password} `;
             else setTime += ` ,password = '${password}' `;
         }
-        
+
         if (is_public !== null) {
             setTime += ` ,is_public = ${is_public} `;
         }
 
         if (thumbnail_url !== null) {
             setTime += ` ,thumbnail_url = '${thumbnail_url}' `;
-        }
-        else{
+        } else {
             setTime += ` ,thumbnail_url = null `;
         }
 
@@ -2506,7 +2546,7 @@ const query = {
             `UPDATE space
             SET    time_finish = now()
             WHERE  id = $1
-            RETURNING address `,
+            RETURNING address, thumbnail_url`,
             [space_id]
         ),
     get_space_user_by_space_id_user_id: (space_id, user_id) => {
@@ -2537,10 +2577,7 @@ const query = {
             [space_id]
         );
     },
-    update_space_thumbnail: (
-        space_id,
-        thumbnail_url
-    ) => {
+    update_space_thumbnail: (space_id, thumbnail_url) => {
         return pool.query(
             `UPDATE space
             SET    thumbnail_url = $2
@@ -2548,6 +2585,24 @@ const query = {
             [space_id, thumbnail_url]
         );
     },
+    get_report_time_finished: (user_id, guide_id) =>
+        pool.query(
+            "SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC",
+            [user_id, guide_id]
+        ),
+    get_resource_download_by_resource_id: (resource_id) =>
+        pool.query(
+            "SELECT CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url FROM resource WHERE id = $1",
+            [resource_id]
+        ),
+    get_user_download_by_user_id: (user_id) =>
+        pool.query("SELECT profile_url AS url FROM users WHERE id = $1", [
+            user_id,
+        ]),
+    get_space_download_by_space_id: (space_id) =>
+        pool.query("SELECT thumbnail_url AS url FROM space WHERE id = $1", [
+            user_id,
+        ]),
 };
 
 module.exports = query;

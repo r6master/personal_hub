@@ -75,8 +75,10 @@
 }
 
 .Card {
-  width: 28.125rem;
-  height: 31.25rem;
+  width: 15.925rem;
+  display: "flex";
+    align-items: "center";
+    justify-content: "center";
 }
 
 .SearchBox {
