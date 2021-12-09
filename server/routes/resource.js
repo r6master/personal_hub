@@ -168,7 +168,7 @@ module.exports = (app) => {
         }
     });
 
-    app.get("/api/resource_download_url", AUTHENTICATE, async (req, res) => {
+    app.get("/api/resource_download", AUTHENTICATE, async (req, res) => {
         try {
             const {
                 company_id,
