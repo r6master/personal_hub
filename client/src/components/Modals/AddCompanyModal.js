@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import AvatarEditor from 'react-avatar-edit';
+import AvatarEditor from 'react-avatar-editor';
 import { Form, Modal, Input, notification, Typography } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';

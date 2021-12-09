@@ -29,7 +29,12 @@ const chart_type = {
 //
 
 const CompanyUsage = () => {
- 
+    const dispatch = useDispatch()
+    const companyList = useSelector(state => state.companies.data);
+    const currentUser = useSelector(state => state.current_user.data);
+    const systemUsage = useSelector(state => state.system_usage.data);
+
+
     const [spaceDate, setSpaceDate] = useState(new Date())
     const [userDate, setUserDate] = useState(new Date())
 
@@ -40,12 +45,7 @@ const CompanyUsage = () => {
         setUserDate(newValue)
       };
 
-    const dispatch = useDispatch();
 
-
-const companyList = useSelector(state => state.companies.data);
-const currentUser = useSelector(state => state.current_user.data);
-// const systemUsage = useSelector(state => state.system_usage.data);
 
 const handleSelect = id => dispatch(fetchSystemUsageData(id,null))
 
@@ -53,12 +53,20 @@ useEffect(()=>{
     const fetchData = async () => {
         if(!currentUser) return;
         if(currentUser.is_system_admin){
-            const request = await dispatch(fetchCompanyList()) 
+            const request = await dispatch(fetchCompanyList()) ;
+            if(request.length > 0){
+                await dispatch(fetchSystemUsageData(request[0].id,null,new Date().getFullYear(),new Date().getMonth()+1))
+            } else {
+                await dispatch(fetchSystemUsageData(currentUser.company_id,null,new Date().getFullYear(),new Date().getMonth+1))
+            }
         } 
     }
     fetchData()
-
 },[dispatch,currentUser])
+
+useEffect(()=>{
+    console.log(systemUsage)
+},[systemUsage])
 
 return (
     <div className={styles.Container}>

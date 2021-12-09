@@ -17,8 +17,10 @@ class CompanyFilterDropdownGroup extends Component {
   }
 
   componentDidMount() {
-    if(this.props.groups.selected_group_company_item == null || this.props.groups.selected_group_item == null){
-      this.props.setCompanyID(this.props.companyList[0].id);
+    if(this.props.is_system_admin){
+      if(this.props.groups.selected_group_company_item == null || this.props.groups.selected_group_item == null){
+        this.props.setCompanyID(this.props.companyList[0].id);
+      }
     }
   }
 

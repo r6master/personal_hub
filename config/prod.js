@@ -18,7 +18,7 @@ module.exports = {
     firebase_messaging_sender_id: '356716141024',
     firebase_app_id: '1:356716141024:web:e30e97d672612c429df385',
     firebase_measurement_id: 'G-YB7P3BRH77',
-    GCLOUD_STORAGE_BUCKET: 'zinno-contents-bucket',
+    GCLOUD_STORAGE_BUCKET: 'dev-zinno-contents-bucket',
     path_resource: '../resource',
     path_report_image: '../report/image',
     path_report: '../report',

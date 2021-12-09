@@ -27,8 +27,6 @@
 //       if (currentUser.is_system_admin) {
 //         const request = await dispatch(fetchCompanyList());
 //         if (request.length > 0) {
-//           // console.log(request)
-//           // console.log(companyList)
 //           await dispatch(fetchSystemUsageData(request[0].id, null));
 //         }
 //       } else {
