@@ -13,6 +13,9 @@ const multer = require("multer");
 const {
     storage_v1beta2
 } = require("googleapis");
+const {
+    type
+} = require("os");
 
 const multerStorage = multer.diskStorage({
     destination: (_req, _file, cb) => {
@@ -46,18 +49,16 @@ module.exports = (app) => {
             logger.info(
                 `Resource accessiblity for user ${user_id} : ${is_accessible}`
             );
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    is_accessible: is_accessible,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                is_accessible: is_accessible,
+                message: "",
+            });
         } catch (error) {
             logger.error(`Error while fetching resource accessiblity: ${error}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -118,7 +119,7 @@ module.exports = (app) => {
             );
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -151,51 +152,54 @@ module.exports = (app) => {
             );
 
             logger.info(`Resource detail requested: ${req.query.id}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    resource: data,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                resource: data,
+                message: "",
+            });
         } catch (err) {
             logger.error(
                 `Error while fetching resource ${req.query.id} detail: ${err}`
             );
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
-    }); 
+    });
 
-    app.get("/api/resource_pdf", AUTHENTICATE, async (req, res) => {
+    app.get("/api/resource_download", AUTHENTICATE, async (req, res) => {
         try {
-            let resource_data;
             const {
                 company_id,
                 id,
-                is_system_admin
             } = req.user;
-            resource_data = is_system_admin ?
-                await query.get_resource_data_for_admin(req.query.id) :
-                await query.get_resource_data(company_id, id, req.query.id);
 
-            const data = await storage.downloadFile(resource_data.rows[0].url);
-
-            logger.info(`Resource pdf requested: ${req.query.id}`);
-            return res.status(200).send({
-                is_success: true,
-                pdf: data,
-                message: ""
+            const download_request_info = JSON.parse(req.query.download_request_info);
+            let data = null;
+            download_request_info.forEach(async (element) => {
+                switch (element.type) {
+                    case "user":
+                        
+                        const user_data = await query.get_user_download_by_user_id(element.id);
+                        data = await storage.downloadFile(user_data.rows[0].url);
+                    case "space":
+                        const space_data = await query.get_space_download_by_space_id(element.id);
+                        data = await storage.downloadFile(space_data.rows[0].url);
+                    case "resource":
+                        const resource_data = await query.get_resource_data(element.id);
+                        data = await storage.downloadFile(resource_data.rows[0].url);
+                }
+                return res.status(200).send({
+                    is_success: false,
+                    base64Data: data,
+                    message: err.message,
+                });
             });
         } catch (err) {
-            logger.error(
-                `Error while fetching resource ${req.query.id} detail: ${err}`
-            );
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -239,17 +243,15 @@ module.exports = (app) => {
             const resource_modify = await query.modify_resource(data);
 
             logger.info(`Resource modified: ${req.body.id}`);
-            return res
-                .status(201)
-                .send({
-                    is_success: true,
-                    message: "Content has been modified"
-                });
+            return res.status(201).send({
+                is_success: true,
+                message: "Content has been modified",
+            });
         } catch (err) {
             logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -277,7 +279,7 @@ module.exports = (app) => {
             logger.error(`Error while deleting resource: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -297,7 +299,13 @@ module.exports = (app) => {
         } = req.body;
         try {
             // 1. upload file
-            const extractedFile = storage.extractPathData(type, blob, null, name, false);
+            const extractedFile = storage.extractPathData(
+                type,
+                blob,
+                null,
+                name,
+                false
+            );
             await storage.uploadFile(extractedFile);
 
             // 2. upload thumbnail
@@ -341,7 +349,7 @@ module.exports = (app) => {
             logger.error(`Error while creating resource: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -356,17 +364,15 @@ module.exports = (app) => {
                 ...req.body,
                 group_id: group_id_string,
             });
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    resources: request.rows,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                resources: request.rows,
+                message: "",
+            });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -378,19 +384,17 @@ module.exports = (app) => {
         try {
             const request = await query.get_resource_like_count(resource_id);
             logger.info(`Resource like count requested ${resource_id}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    like_count: request.rows[0].like_count
-                });
+            return res.status(200).send({
+                is_success: true,
+                like_count: request.rows[0].like_count,
+            });
         } catch (err) {
             logger.error(
                 `Error while fetching resource like count ${resource_id}: ${err}`
             );
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -411,7 +415,7 @@ module.exports = (app) => {
             logger.error(`Error while liking resource ${resource_id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -432,7 +436,7 @@ module.exports = (app) => {
             logger.error(`Error while unliking resource ${resource_id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -480,7 +484,7 @@ module.exports = (app) => {
             );
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -500,7 +504,7 @@ module.exports = (app) => {
             logger.error(`Error while creating comment: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -517,7 +521,7 @@ module.exports = (app) => {
             logger.error(`Error while updating comment: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -534,7 +538,7 @@ module.exports = (app) => {
             logger.error(`Error while deleting comment: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -549,27 +553,25 @@ module.exports = (app) => {
             return res.status(200).send({
                 is_success: true,
                 arcs: request.rows,
-                message: ''
+                message: "",
             });
         } catch (err) {
             logger.error(`Error while fetching related arc: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
 
     app.post("/api/publish_3da", AUTHENTICATE, async (req, res) => {
-        try {
-
-        } catch (e) {
-            const message = `3DA publish error: ${e.message}`
+        try {} catch (e) {
+            const message = `3DA publish error: ${e.message}`;
             logger.error(message);
-            
+
             return res.status(200).send({
                 is_success: false,
-                message: message
+                message: message,
             });
         }
     });
@@ -581,20 +583,16 @@ module.exports = (app) => {
                 if (err instanceof multer.MulterError) {
                     const message = `Upload Error : ${err.message}`;
                     logger.error("Multer error while trying to upload");
-                    return res
-                        .status(200)
-                        .send({
-                            is_success: false,
-                            message: "Multer error has occured while trying to upload"
-                        });
+                    return res.status(200).send({
+                        is_success: false,
+                        message: "Multer error has occured while trying to upload",
+                    });
                 } else if (err) {
                     logger.error(`Unknown error while trying to upload: ${err}`);
-                    return res
-                        .status(200)
-                        .send({
-                            is_success: false,
-                            message: "Unknown error has occurred while trying to upload"
-                        });
+                    return res.status(200).send({
+                        is_success: false,
+                        message: "Unknown error has occurred while trying to upload",
+                    });
                 }
 
                 const post_data = JSON.parse(req.body.file);
@@ -687,7 +685,7 @@ module.exports = (app) => {
                     logger.info("Resource created from zinnoSTUDIO");
                     return res.status(201).send({
                         is_success: true,
-                        message: ''
+                        message: "",
                     });
                 } else {
                     // update resource
@@ -710,7 +708,7 @@ module.exports = (app) => {
                     logger.info("Resource updated from zinnoSTUDIO");
                     return res.status(201).send({
                         is_success: true,
-                        message: ''
+                        message: "",
                     });
                 }
             });
@@ -718,7 +716,7 @@ module.exports = (app) => {
             logger.error(`Error while creating/updating resource: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -750,7 +748,7 @@ module.exports = (app) => {
             logger.error(`Error while downloading resource ${req.query.id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -763,12 +761,12 @@ module.exports = (app) => {
             return res.status(200).send({
                 is_success: true,
                 guide_download: request.rows,
-                message: ''
+                message: "",
             });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
