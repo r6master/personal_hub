@@ -2061,7 +2061,7 @@ export const fetchSpaceData = space_id => async dispatch => {
     } else {
         dispatch({ type: types.FETCH_SPACE_FAIL, payload: message });
     }
-    return is_success
+    return is_success;
 };
 
 export const resetSpaceList = () => ({
@@ -2072,7 +2072,25 @@ export const resetSpace = () => ({
     type: types.RESET_SPACE,
 });
 
-export const setPage = (page) => ({
+export const setPage = page => ({
     type: types.SET_PAGE,
-    payload: page
+    payload: page,
+});
+
+export const fetchPrivacyLevelData = () => async dispatch => {
+    dispatch({ type: types.FETCH_PRIVACY_LEVEL_DATA_REQUEST, payload: true });
+    const request = await axios.get(`/api/privacy_level`, authorizeRequest());
+    const { is_success, privacy_level, message } = request.data;
+    if (is_success) {
+        dispatch({
+            type: types.FETCH_PRIVACY_LEVEL_DATA_SUCCESS,
+            payload: privacy_level,
+        });
+    } else {
+        dispatch({ type: types.FETCH_PRIVACY_LEVEL_DATA_FAIL, payload: message });
+    }
+};
+
+export const resetPrivacyLevel = () => ({
+    type: types.RESET_PRIVACY_LEVEL_DATA,
 });

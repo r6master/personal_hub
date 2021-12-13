@@ -194,7 +194,7 @@ class GuideCreate extends Component {
             ),
         };
 
-        if (this.props.guide.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+        if (this.props.guide.data.privacy_level === this.props.privacy_level.group) {
             if (this.props.guide_group.data.length > 0) {
                 const request = await axios.post('/api/guide', formData, authorizeRequest());
                 const { is_success, guide, message } = request.data;
@@ -292,11 +292,12 @@ class GuideCreate extends Component {
     }
 }
 
-function mapStateToProps({ current_user, guide, guide_group }) {
+function mapStateToProps({ current_user, guide, guide_group, privacy_level }) {
     return {
         current_user,
         guide,
         guide_group,
+        privacy_level
     };
 }
 

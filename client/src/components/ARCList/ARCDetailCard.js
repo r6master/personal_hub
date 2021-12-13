@@ -74,7 +74,7 @@ class ARCDetailCard extends Component {
                 previewUrl: `/${this.props.guide.data.thumbnail_url}`,
             });
 
-            if (this.props.guide.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+            if (this.props.guide.data.privacy_level === this.props.privacy_level.group) {
                 this.setState({
                     isGroupPath: true,
                 });
@@ -153,7 +153,7 @@ class ARCDetailCard extends Component {
     }
 
     handleSelectChange(value) {
-        if (value === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+        if (value === this.props.privacy_level.group) {
             this.handleGuideGroupModalOpen();
         }
         this.setState({ selectedPrivacyLevel: value });
@@ -178,7 +178,7 @@ class ARCDetailCard extends Component {
             };
             console.log(thumbnail_url);
             if (!err) {
-                if (this.state.selectedPrivacyLevel === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+                if (this.state.selectedPrivacyLevel === this.props.privacy_level.group) {
                     if (this.props.guide_group.data.length > 0) {
                         await axios.post(
                             '/api/guide_group_info',
@@ -327,12 +327,12 @@ class ARCDetailCard extends Component {
         return <Typography>Select a row for detail</Typography>;
     }
 
-    getPrivacyLevel(privacy_level) {
-        if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) {
+    getPrivacyLevel(level) {
+        if (level === this.props.privacy_level.public) {
             return <span>PUBLIC</span>;
-        } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) {
+        } else if (level === this.props.privacy_level.company) {
             return <span>COMPANY</span>;
-        } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) {
+        } else if (level === this.props.privacy_level.private) {
             return <span>PRIVATE</span>;
         } else {
             this.setState({ isGroupPath: true });
@@ -441,13 +441,13 @@ class ARCDetailCard extends Component {
                             >
                                 <Option
                                     key="PUBLIC"
-                                    value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}
+                                    value={this.props.privacy_level.public}
                                 >
                                     PUBLIC
                                 </Option>
                                 <Option
                                     key="COMPANY"
-                                    value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
+                                    value={this.props.privacy_level.company}
                                     disabled={
                                         this.props.current_user.data.company_id ? false : true
                                     }
@@ -456,7 +456,7 @@ class ARCDetailCard extends Component {
                                 </Option>
                                 <Option
                                     key="GROUP"
-                                    value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
+                                    value={this.props.privacy_level.group}
                                     disabled={
                                         this.props.current_user.data.company_id ? false : true
                                     }
@@ -465,14 +465,14 @@ class ARCDetailCard extends Component {
                                 </Option>
                                 <Option
                                     key="PRIVATE"
-                                    value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}
+                                    value={this.props.privacy_level}
                                 >
                                     PRIVATE
                                 </Option>
                             </Select>,
                         )}
                         {this.state.selectedPrivacyLevel ===
-                            process.env.REACT_APP_PRIVACY_LEVEL_GROUP && (
+                            this.props.privacy_level.group && (
                             <Button
                                 className={styles.GroupBtn}
                                 disabled={!this.state.isModifying}
@@ -561,12 +561,13 @@ class ARCDetailCard extends Component {
     }
 }
 
-function mapStateToProps({ current_user, guide, guide_group }) {
+function mapStateToProps({ current_user, guide, guide_group, privacy_level }) {
     return {
         buttons: current_user.data.menu.buttons,
         current_user,
         guide,
         guide_group,
+        privacy_level
     };
 }
 

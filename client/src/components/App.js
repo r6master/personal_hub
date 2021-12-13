@@ -7,7 +7,7 @@ import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
-import { fetchCurrentUserData, fetchNotificationsFromFirebase } from '../actions';
+import { fetchCurrentUserData, fetchNotificationsFromFirebase, fetchPrivacyLevelData } from '../actions';
 
 // 컴포넌트 import
 const AnalyticsLearn = lazy(() => import('./AnalyticsLearn'));
@@ -64,6 +64,7 @@ class App extends Component {
     async componentDidMount() {
         await this.props.fetchCurrentUserData();
         await this.props.fetchNotificationsFromFirebase(this.props.current_user.data.id);
+        await this.props.fetchPrivacyLevelData();
     }
 
     render() {
@@ -358,4 +359,5 @@ function mapStateToProps({ current_user, selected_module }) {
 export default connect(mapStateToProps, {
     fetchCurrentUserData,
     fetchNotificationsFromFirebase,
+    fetchPrivacyLevelData
 })(App);

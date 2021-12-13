@@ -47,6 +47,7 @@ import groupReducer from './group_reducer';
 import productReducer from './product_reducer';
 import assignUserReducer from './assign_group_reducer';
 import spaceReducer from './space_reducer';
+import privacyLevelReducer from './privacy_level_reducer';
 
 // combine all the reducers into on rootReducer
 
@@ -105,7 +106,8 @@ const rootReducer = combineReducers({
   groups: groupReducer,
   products: productReducer,
   assignUsers: assignUserReducer,
-  spaces:spaceReducer
+  spaces:spaceReducer,
+  privacy_level:privacyLevelReducer
 });
 
 export default rootReducer;

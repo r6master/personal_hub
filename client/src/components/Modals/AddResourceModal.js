@@ -183,8 +183,8 @@ class AddResourceModal extends Component {
           <Form.Item label='Privacy Level'>
             {getFieldDecorator('privacy_level', {
               initialValue: this.props.current_user.data.company_id
-                ? process.env.REACT_APP_PRIVACY_LEVEL_COMPANY
-                : process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC,
+                ? this.props.privacy_level.company
+                : this.props.privacy_level.public,
             })(
               <Select
                 className={styles.AddCompanyInput}
@@ -192,14 +192,14 @@ class AddResourceModal extends Component {
                   this.setState({ selectedPrivacyLevel: value, isResourceGroupModalVisible: true })
                 }
               >
-                <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}>
+                <Option value={this.props.privacy_level.public}>
                   PUBLIC
                 </Option>
                 <Option
                   disabled={
                     this.props.current_user.data.company_id ? false : true
                   }
-                  value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
+                  value={this.props.privacy_level.company}
                 >
                   COMPANY
                 </Option>
@@ -207,17 +207,17 @@ class AddResourceModal extends Component {
                   disabled={
                     this.props.current_user.data.company_id ? false : true
                   }
-                  value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
+                  value={this.props.privacy_level.group}
                 >
                   GROUP
                 </Option>
-                <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}>
+                <Option value={this.props.privacy_level.private}>
                   PRIVATE
                 </Option>
               </Select>
             )}
             {this.state.selectedPrivacyLevel ===
-              process.env.REACT_APP_PRIVACY_LEVEL_GROUP && (
+              this.props.privacy_level.group && (
               <Button
                 className={styles.GroupBtn}
                 icon='more'
@@ -273,10 +273,11 @@ class AddResourceModal extends Component {
   }
 }
 
-function mapStateToProps({ current_user,resource_group }) {
+function mapStateToProps({ current_user,resource_group,privacy_level }) {
   return {
     current_user,
-    resource_group
+    resource_group,
+    privacy_level
   };
 }
 
