@@ -354,7 +354,7 @@ module.exports = app => {
                     data = await storage.downloadFile(resource_data.rows[0].url);
             }
             return res.status(200).send({
-                is_success: false,
+                is_success: true,
                 base64Data: data,
                 message: err.message,
             });

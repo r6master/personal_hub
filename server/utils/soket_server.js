@@ -60,7 +60,6 @@ io.on("connection", async (socket) => {
     socket.on("message", (socket) => {
         const {
             user_id,
-            space_id,
             message
         } = socket;
 
