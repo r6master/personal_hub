@@ -255,6 +255,11 @@ class App extends Component {
                                     component={Profile}
                                     featureID={8100}
                                 />
+                                {/* <PrivateRouteWithModule
+                                    path="/profile/usage"
+                                    component={CompanyUsage}
+                                    featureID={8200}
+                                /> */}
                                 <PrivateRouteWithModule
                                     path="/profile/usage"
                                     component={ProfileUsage}

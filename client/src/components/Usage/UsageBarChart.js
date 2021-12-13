@@ -1,41 +1,55 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { Bar } from "react-chartjs-2";
 
   export const options = {
     plugins: {
         legend: {
           display: false
+        },
+        tooltip:{
+          enabled: false
         }
       },
         scales: {
-    yAxes: {
-      // title:{
-      //   display:true,
-      //   text:"space"
-      // },
-      beginAtZero:true,
-      grid:{
-        display:false
-      }
-    },
-    xAxes: {
-      title:{
-        display:true,
-        text:"days"
-      },
-      beginAtZero:true,
-      grid:{
-        display:false
-      }
-    }
+          yAxes: {
+            beginAtZero:true,
+            ticks:{
+              stepSize:1,
+              min:10
+            },
+            grid:{
+              display:false
+            }
+          },
+          xAxes: {
+            title:{
+              display:true,
+              text:"days"
+            },
+            beginAtZero:true,
+            grid:{
+              display:false
+            }
+          }
   },
-      responsive:false
+      // responsive:false,
+      maintainAspectRatio: false
 }
 
-const UsageBarChart = ({ month, dataTitle, usageStats}) => {
-  const spaceDataset = usageStats.map((data)=>{
-    return { x:data.day, y:data.users } 
+const UsageBarChart = ({ month, dataTitle, monthlyData}) => {
+  const [data, setData] = useState({});
+
+useEffect(()=> {
+
+  if(monthlyData.length !== 0){
+    const dataSet = monthlyData.map((data)=>{
+    return { x:new Date(data.day).getDate() , y:data.users } 
     })
+    setData(dataSet)
+} else {
+  return {x:0, y:0}
+}
+},[monthlyData])
 
     const daysInMonth = [...Array(month+1).keys()].slice(1);
 
@@ -43,13 +57,11 @@ const UsageBarChart = ({ month, dataTitle, usageStats}) => {
         labels: daysInMonth,
         datasets: [
           {
-            // backgroundColor: 'rgba(255,99,132,0.2)',
-            backgroundColor: 'rgba(255,67,66)',
+            backgroundColor: '#ff4d4f',
             borderColor: 'rgba(255,99,132,1)',
             borderWidth: 1,
-            hoverBackgroundColor: 'rgba(255,99,132,0.4)',
             hoverBorderColor: 'rgba(255,99,132,1)',
-            data: spaceDataset
+            data
           }
         ]
       };
@@ -57,14 +69,11 @@ const UsageBarChart = ({ month, dataTitle, usageStats}) => {
         labels: daysInMonth,
         datasets: [
           {
-            // backgroundColor: 'rgba(72, 113, 247,0.2)',
-            backgroundColor: '#1990FF',
-            borderColor: 'rgba(72, 113, 247,1)',
+            backgroundColor: '#1890ff',
+            borderColor: '#1990FF',
             borderWidth: 1,
-            hoverBackgroundColor: 'rgba(72, 113, 247,0.4)',
             hoverBorderColor: 'rgba(72, 113, 247,1)',
-            data: spaceDataset
-            // data: [{x:1,y:20},{x:2,y:10},{x:3,y:40},{x:4,y:60}]
+            data
           }
         ]
       };
@@ -74,7 +83,7 @@ const UsageBarChart = ({ month, dataTitle, usageStats}) => {
         <Bar
           data={dataTitle==='space' ? spaceData : userData} 
           width={1000}
-          height={170}
+          height={220}
           options={options}
         />
         </>
@@ -84,36 +93,4 @@ const UsageBarChart = ({ month, dataTitle, usageStats}) => {
 export default UsageBarChart
 
 
-        {/* <div className={styles.ChartContainer}>
-            <div className={styles.ChartHeader}>
-            <Typography variant='subtitle1' style={UsageLabel}>Space</Typography>
-            <DesktopDatePicker
-                label="Date"
-                views={['month', 'year']}
-                value={spaceDate}
-                inputFormat='yyyy-MM'
-                onChange={handleSpaceDateChange}
-                renderInput={(params) => <TextField {...params} />}
-            />
-           <Typography variant='subtitle1' style={UsageLabel}>Space</Typography>
-            </div>
-            <div className={styles.Chart}>
-            <UsageBarChart dataTitle={"space"} month={getDaysInMonth(spaceDate)} usageStats={space}/>
-            </div>
-        </div>
-        <div className={styles.ChartContainer}>
-            <div className={styles.ChartHeader}>
-            <Typography variant='subtitle1' style={UsageLabel}>User</Typography>
-            <DesktopDatePicker
-                label="Date"
-                views={['month', 'year']}
-                value={userDate}
-                inputFormat='yyyy-MM'
-                onChange={handleUserDateChange}
-                renderInput={(params) => <TextField {...params} />}
-            />
-            </div>
-            <div className={styles.Chart}>
-            <UsageBarChart dataTitle={"user"} month={getDaysInMonth(userDate)} usageStats={space}/>
-            </div>
-        </div> */}
+       

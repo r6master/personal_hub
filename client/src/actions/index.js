@@ -1233,14 +1233,45 @@ export const changeTaskAttachTitle = ({ taskSequence, stepSequence, uid, title }
     },
 });
 
+export const fetchPersonalUsageData = (user_id, year, month) => async dispatch => {
+    dispatch({ type: types.FETCH_PERSONAL_USAGE_REQUEST, payload:true});
+
+    const request = await axios.get(
+        `/api/personal_usage?user_id=${user_id}&year=${year}&month=${month}`,
+        authorizeRequest(),
+    )
+    const { is_success, bar_type, chart_type, message} = request.data;
+    if(is_success){
+        dispatch({type: types.FETCH_PERSONAL_USAGE_SUCCESS, payload:{bar_type,chart_type}});
+    } else{
+        dispatch( {type: types.FETCH_PERSONAL_USAGE_FAIL, payload: message});
+    }
+}
+
+export const fetchMonthlyUsageData = (company_id, user_id, year, month) => async dispatch => {
+    dispatch({ type: types.FETCH_MONTHLY_USAGE_REQUEST, payload:true});
+
+    const request = await axios.get(
+        // `/api/monthly_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
+        `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
+        authorizeRequest(),
+    )
+    //returned data from Usage API
+    const { is_success, bar_type, chart_type, message} = request.data;
+    if(is_success){
+        dispatch({type: types.FETCH_MONTHLY_USAGE_SUCCESS, payload:{bar_type,chart_type} });
+    } else {
+        dispatch({type: types.FETCH_MONTHLY_USAGE_FAIL, payload:message });
+    }
+}
+
 export const fetchSystemUsageData = (company_id, user_id,year,month) => async dispatch => {
     dispatch({ type: types.FETCH_SYSTEM_USAGE_REQUEST, payload: true });
     
     const request = await axios.get(
-        `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
+        // `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
         authorizeRequest(),
     );
-    console.log(`/api/usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`)
     const { is_success, bar_type, chart_type, message } = request.data;
     if (is_success) {
         dispatch({ type: types.FETCH_SYSTEM_USAGE_SUCCESS, payload: {bar_type,chart_type} });
@@ -1265,6 +1296,10 @@ export const fetchSystemUsageData = (company_id, user_id,year,month) => async di
 export const resetSystemUsageData = () => ({
     type: types.RESET_SYSTEM_USAGE,
 });
+
+export const resetPersonalUsageData = () => ({
+    type: types.RESET_PERSONAL_USAGE,
+})
 
 export const updateIsBanned = data => ({
     type: types.UPDATE_IS_BANNED,
