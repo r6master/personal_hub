@@ -1,224 +1,174 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Typography, Card, Form, Icon, Radio, Select } from 'antd';
-import AssignGroupModal from '../Modals/AssignGroupModal';
+import { Card, Form, Input, Icon, Row } from 'antd';
+import TextField from '@material-ui/core/TextField';
+import FileUploader from '../FileUploader';
+import Attach from '../Attach';
 import {
+  addGuideAttach,
+  addGuideAttachFromServer,
+  changeGuideAttachTitle,
   changeGuideInput,
-  fetchGuideGroup,
-  resetGuideGroup,
-  setDefaultGuidePrivacyLevel,
-  changeGuideGroup
+  deleteGuideAttach,
 } from '../../actions';
 import styles from './GuideSummary.module.css';
-import { authorizeRequest } from '../../utils/token';
-import axios from 'axios';
 
-const { Option } = Select;
+const { TextArea } = Input;
 
-class Settings extends Component {
+class Summary extends Component {
   constructor(props) {
     super(props);
-    this.state = {
-      isGroupBtnVisible: false,
-      isGuideGroupModalVisible: false,
-      groupPath:''
-    };
-    this.onGuideGroupModalOpen = this.onGuideGroupModalOpen.bind(this);
-    this.onGuideGroupModalCancel = this.onGuideGroupModalCancel.bind(this);
-    this.handleGuideTypeChange = this.handleGuideTypeChange.bind(this);
-    this.handleGuidePrivacyLevelChange = this.handleGuidePrivacyLevelChange.bind(
-      this
-    );
-    this.handleGroupPath = this.handleGroupPath.bind(this);
+    this.handleGuideInputChange = this.handleGuideInputChange.bind(this);
+    this.handleLocalAttach = this.handleLocalAttach.bind(this);
+    this.handleServerAttach = this.handleServerAttach.bind(this);
+    this.handleAttachRemove = this.handleAttachRemove.bind(this);
   }
 
-  componentDidMount() {
-    const getDefaultPrivacyLevel = () => {
-      if (this.props.guide_mode === 'VIEW') {
-        return this.props.group_privacy_level;
-      } else {
-        if (this.props.current_user.data.company_id) {
-          return this.props.privacy_level.company;
-        } else {
-          return this.props.privacy_level.public;
-        }
-      }
-    };
-    this.props.setDefaultGuidePrivacyLevel(getDefaultPrivacyLevel());
+  handleGuideInputChange(e) {
+    this.props.changeGuideInput(e.target.value, e.target.name);
   }
 
-  componentWillUnmount() {
-    this.props.resetGuideGroup();
+  handleLocalAttach({ file }) {
+    this.props.addGuideAttach(file);
   }
 
-  onGuideGroupModalOpen() {
-    this.setState({ isGuideGroupModalVisible: true });
+  handleServerAttach(file) {
+    this.props.addGuideAttachFromServer(file);
   }
 
-  onGuideGroupModalCancel() {
-    this.setState({ isGuideGroupModalVisible: false });
+  handleAttachRemove({ uid }) {
+    this.props.deleteGuideAttach(uid);
   }
 
-  handleGuideTypeChange(e) {
-    this.props.changeGuideInput(e.target.value, 'type');
+  renderAttaches(data, onClick) {
+    return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
+      <Attach
+        key={uid}
+        thumbnail_url={thumbnail_url}
+        title={title || name}
+        type={type}
+        url={url}
+      >
+        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
+          <Icon
+            className={styles.AttachRemoveIcon}
+            type='close'
+            onClick={() => onClick(uid)}
+          />
+        )}
+        <TextField
+          value={title}
+          InputProps={{
+            disableUnderline: true,
+            readOnly:
+              this.props.guide_mode === 'CREATE' || this.props.is_modifying
+                ? false
+                : true,
+          }}
+          onChange={e =>
+            this.props.changeGuideAttachTitle({
+              uid,
+              title: e.target.value,
+            })
+          }
+        />
+      </Attach>
+    ));
   }
 
-  handleGuidePrivacyLevelChange(value) {
-    this.props.resetGuideGroup();
-    this.setState({ groupPath:'' });
-    if (value === this.props.privacy_level.group) {
-      this.onGuideGroupModalOpen();
-      this.setState({ isGroupBtnVisible: true });
-      this.props.guide_mode === 'VIEW' &&
-        this.props.fetchGuideGroup(this.props.guide_id);
-    }
-    else{
-      this.setState({ isGroupBtnVisible: false });
-    }
-    this.props.changeGuideInput(value, 'privacy_level');
-  }
-
-  async handleGroupPath(){
-    let path = ''
-    for(let i=0; i < this.props.guide_group.data.length; i++ ){
-      const request = await axios.get(
-        `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
-        authorizeRequest()
+  renderEstimatedTime(time) {
+    if (this.props.guide_mode === 'CREATE') {
+      return (
+        <Form.Item className={styles.FormItem} label='Estimated Time'>
+          {time || 0} min
+        </Form.Item>
       );
-      path= request.data.path + '\n' + path
-      this.setState({groupPath: path})
     }
-  }
 
-  renderGuideGroupList() {
-    if(this.state.groupPath === '')
-      this.handleGroupPath();
-    return (
-      (this.state.isGroupBtnVisible ||
-        this.props.group_privacy_level ===
-        this.props.privacy_level.group) && this.state.groupPath !== '' &&
-      <Form.Item label='Assigned Group'>
-        <Typography>
-        {this.state.groupPath.split("\n").sort().map((line) => {
-            return (
-              <span>
-                {line}
-                <br />
-              </span>
-            );
-          })}
-        </Typography>
-      </Form.Item>
-    );
+    if (this.props.guide_mode === 'VIEW' && time > 0) {
+      return (
+        <Form.Item className={styles.FormItem} label='Estimated Time'>
+          {time} min
+        </Form.Item>
+      );
+    }
+
+    return null;
   }
 
   render() {
     return (
       <Card
-        className={styles.SettingsCard}
+        className={styles.SummaryCard}
         size='small'
         title={
           <div>
-            <Icon type='setting' /> Settings
+            <Icon type='project' /> Summary
           </div>
         }
       >
-        <Form.Item label='Type'>
-          <Radio.Group
-            disabled={this.props.guide_mode === 'VIEW'}
-            value={this.props.type}
-            onChange={this.handleGuideTypeChange}
-          >
-            <Radio disabled value='AR'>
-              AR
-            </Radio>
-            <Radio value='PROCEDURE'>Procedure</Radio>
-            <Radio value='CHECKLIST'>Checklist</Radio>
-          </Radio.Group>
-        </Form.Item>
-        <Form.Item label='Privacy Level'>
-          <Select
+        <Form.Item label='Title' required>
+          <TextArea
+            autoSize
             className={styles.Input}
             disabled={
               this.props.guide_mode === 'VIEW' && !this.props.is_modifying
             }
-            notFoundContent={null}
-            onChange={this.handleGuidePrivacyLevelChange}
-            value={this.props.group_privacy_level}
-          >
-            <Option value={this.props.privacy_level.public}>PUBLIC</Option>
-            <Option
-              disabled={this.props.current_user.data.company_id ? false : true}
-              value={this.props.privacy_level.company}
-            >
-              COMPANY
-            </Option>
-            <Option
-              disabled={this.props.current_user.data.company_id ? false : true}
-              value={this.props.privacy_level.group}
-            >
-              GROUP
-            </Option>
-            <Option value={this.props.privacy_level.private}>
-              PRIVATE
-            </Option>
-          </Select>
-          {(this.state.isGroupBtnVisible ||
-            this.props.group_privacy_level ===
-            this.props.privacy_level.group) && (
-            <Button
-              className={styles.GroupBtn}
-              disabled={
-                this.props.guide_mode === 'VIEW' && !this.props.is_modifying
-              }
-              icon='more'
-              shape='circle'
-              size='small'
-              onClick={this.onGuideGroupModalOpen}
-            />
-          )}
+            name='title'
+            onChange={this.handleGuideInputChange}
+            value={this.props.title}
+          />
         </Form.Item>
-        {this.renderGuideGroupList()}
-        <AssignGroupModal
-          visible={this.state.isGuideGroupModalVisible}
-          onCancel={this.onGuideGroupModalCancel}
-          onGroupChange={null}
-          handleGroupPath={this.handleGroupPath}
-          item={this.props.guide_group.data}
-          onFetchGroup={this.props.fetchGuideGroup}
-          onResetGroup={this.props.resetGuideGroup}
-          onChangeGroup={this.props.changeGuideGroup}
-          modalType='guide'
-        />
+        <Form.Item label='Description'>
+          <TextArea
+            autoSize
+            className={styles.Input}
+            disabled={
+              this.props.guide_mode === 'VIEW' && !this.props.is_modifying
+            }
+            name='description'
+            onChange={this.handleGuideInputChange}
+            value={this.props.description}
+          />
+        </Form.Item>
+        {this.renderEstimatedTime(this.props.guide_time)}
+        <Form.Item label='Attachment'>
+          <FileUploader
+            className=''
+            onLocalAttach={this.handleLocalAttach}
+            onServerAttach={this.handleServerAttach}
+            onRemove={this.handleAttachRemove}
+          />
+          <Row className={styles.AttachRow} type='flex'>
+            {this.renderAttaches(
+              this.props.attaches,
+              this.props.deleteGuideAttach
+            )}
+          </Row>
+        </Form.Item>
       </Card>
     );
   }
 }
 
-function mapStateToProps({
-  current_user,
-  guide,
-  guide_group,
-  guide_mode,
-  is_modifying,
-  privacy_level
-}) {
+function mapStateToProps({ guide, guide_mode, is_modifying }) {
   return {
-    current_user,
-    guide_group,
     guide_mode,
     is_modifying,
-    guide_id: guide.data.id,
-    group_privacy_level: guide.data.privacy_level,
-    type: guide.data.type,
-    privacy_level
+    attaches: guide.data.attaches,
+    description: guide.data.description,
+    guide_time: guide.data.steps.reduce(
+      (acc, curr) => acc + curr.expected_time,
+      0
+    ),
+    title: guide.data.title,
   };
 }
 
 export default connect(mapStateToProps, {
+  addGuideAttach,
+  addGuideAttachFromServer,
+  changeGuideAttachTitle,
   changeGuideInput,
-  fetchGuideGroup,
-  resetGuideGroup,
-  setDefaultGuidePrivacyLevel,
-  changeGuideGroup
-})(Settings);
+  deleteGuideAttach,
+})(Summary);
