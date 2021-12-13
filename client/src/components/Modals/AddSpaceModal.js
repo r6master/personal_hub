@@ -335,7 +335,7 @@ const AddSpaceModal = props => {
                         variant="outlined"
                         color="primary"
                     >
-                        Space
+                        Create
                     </Button>
                 </DialogActions>
             </Dialog>

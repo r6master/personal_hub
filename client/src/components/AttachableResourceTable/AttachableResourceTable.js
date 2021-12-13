@@ -99,7 +99,8 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState('model');
   const current_user = useSelector(state => state.current_user.data);
-  const privacy_level = useSelector(state => state.guide.data.privacy_level);
+  const guide_privacy_level = useSelector(state => state.guide.data.privacy_level);
+  const privacy_level = useSelector(state => state.privacy_level);
   const attachable_resources = useSelector(state => state.attachable_resources);
   const tableLocalization = {
     body: {
@@ -134,11 +135,11 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
 
   useEffect(() => {
     function getPrivacyLevel() {
-      if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) {
+      if (guide_privacy_level === privacy_level.public) {
         return 'PUBLIC';
-      } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) {
+      } else if (guide_privacy_level === privacy_level.company) {
         return 'COMPANY';
-      } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) {
+      } else if (guide_privacy_level === privacy_level.private) {
         return 'PRIVATE';
       } else {
         return 'GROUP';
@@ -149,7 +150,7 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
       await dispatch(
         fetchAttachableResourcesList({
           company_id: current_user.company_id,
-          privacy_level: getPrivacyLevel(),
+          guide_privacy_level: getPrivacyLevel(),
           group_id:
             current_user.group_roles.length > 0
               ? current_user.group_roles.map(({ group_id }) => group_id)
@@ -162,7 +163,7 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
     fetchList();
 
     return () => dispatch(resetAttachableResourcesList());
-  }, [dispatch, current_user, privacy_level, activeTab]);
+  }, [dispatch, current_user, guide_privacy_level, activeTab]);
 
   return (
     <div>

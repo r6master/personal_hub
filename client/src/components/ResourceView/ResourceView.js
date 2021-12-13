@@ -26,6 +26,7 @@ const ResourceView = () => {
     const { id, type } = useParams();
     const dispatch = useDispatch();
     const { data, is_fetching } = useSelector(state => state.resource);
+    const privacy_level = useSelector(state => state.privacy_level);
     const history = useHistory();
     const handleMenuChange = ({ key }) => setMenu(key);
     const [pdf, setPdf] = useState(null);
@@ -73,10 +74,10 @@ const ResourceView = () => {
 
     const renderPrivacyLevel = id => {
         let privacyLevel;
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) privacyLevel = 'Public';
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) privacyLevel = 'Company';
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) privacyLevel = 'Group';
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) privacyLevel = 'Private';
+        if (id === privacy_level.public) privacyLevel = 'Public';
+        if (id === privacy_level.company) privacyLevel = 'Company';
+        if (id === privacy_level.group) privacyLevel = 'Group';
+        if (id === privacy_level.private) privacyLevel = 'Private';
         return (
             <Typography>
                 <Text strong>Privacy Level: </Text> {privacyLevel}

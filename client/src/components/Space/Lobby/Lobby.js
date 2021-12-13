@@ -61,11 +61,6 @@ const Lobby = () => {
     };
 
     const handleClickJoin = async() => {
-        const request = await axios.get(
-            `/api/resource_download_url?download_request_info=[{"type":"user", "id":"1384ee40-0910-4f98-95c9-75e9dd278a2e"}]`,
-            authorizeRequest(),
-        );
-
         if (spaces.space === null){
             setNotification({ open: true, message: 'No space selected', type: 'error' });
             return;
@@ -73,7 +68,6 @@ const Lobby = () => {
 
         const is_success = dispatch(fetchSpaceData(spaces.space.id));
         if (is_success) {
-            console.log('join');
             history.push(`/space/view/${spaces.space.id}`);
         }
     };

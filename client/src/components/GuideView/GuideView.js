@@ -258,7 +258,7 @@ class GuideView extends Component {
             warning_id: this.props.guide.data.warning.id,
         };
 
-        if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+        if (privacy_level === this.props.privacy_level.group) {
             if (this.props.guide_group.data.length > 0) {
                 await axios.post(
                     '/api/guide_group_info',
@@ -416,13 +416,14 @@ class GuideView extends Component {
     }
 }
 
-function mapStateToProps({ current_user, guide, guide_group, is_modifying }) {
+function mapStateToProps({ current_user, guide, guide_group, is_modifying, privacy_level }) {
     return {
         buttons: current_user.data.menu.buttons,
         current_user,
         guide,
         guide_group,
         is_modifying,
+        privacy_level
     };
 }
 

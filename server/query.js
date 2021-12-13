@@ -164,15 +164,11 @@ const query = {
               GROUP BY resource_id
             ) AS RC
             ON RS.id = RC.resource_id
-            WHERE (RS.privacy_level = '` +
-            keys.privacy_level_public +
-            `' OR (RS.privacy_level = '` +
-            keys.privacy_level_company +
-            `' ` +
+            LEFT OUTER JOIN PRIVACY_LEVEL AS PL
+            ON RS.privacy_level = PL.id
+            WHERE (PL.level in ('PUBLIC','COMPANY','PRIVATE')` +
             company_sql +
-            ` OR (RS.privacy_level = '` +
-            keys.privacy_level_private +
-            `' AND 
+            ` AND 
                     RS.id IN (
                       SELECT
                         distinct(resource_id)
