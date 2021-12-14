@@ -24,3 +24,7 @@ export const AddUserStyle = {
 export const UserListStyle = {
     'background': 'rgba(0, 0, 0, 0)',
 };
+
+export const DeleteButton = {
+    'color': 'red',
+};

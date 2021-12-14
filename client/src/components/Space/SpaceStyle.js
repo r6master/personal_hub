@@ -77,3 +77,6 @@ export const PlusStyle = {
 export const MyToolStyle = {
     width: '100%',
 };
+export const StackImage = {
+    'align-items': 'center',
+};

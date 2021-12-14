@@ -6,14 +6,14 @@ require('firebase/firestore');
 require('firebase/auth');
 
 const firebaseConfig = {
-  apiKey: keys.firebase_api_key,
-  authDomain: keys.firebase_auth_domain,
-  databaseURL: keys.firebase_database_url,
-  projectId: keys.firebase_project_id,
+  apiKey: process.env.FIREBASE_API_KEY,
+  authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+  databaseURL: process.env.FIREBASE_DATABASE_URL,
+  projectId: process.env.FIREBASE_PROJECT_ID,
   storageBucket: keys.firebase_storage_bucket,
-  messagingSenderId: keys.firebase_messaging_sender_id,
-  appId: keys.firebase_app_id,
-  measurementId: keys.firebase_measurement_id,
+  messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.FIREBASE_APP_ID,
+  measurementId: process.env.FIREBASE_MEASUREMENT_ID,
 };
 
 firebase.initializeApp(firebaseConfig);

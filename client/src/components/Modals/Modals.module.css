@@ -70,7 +70,13 @@
   width: 300px;
   height: 200px;
 }
+
 .CreateThumbnail {
   max-width: 20rem;
   max-Height: 13rem;
+}
+
+.ThumbnailImage {
+  max-width: 14rem;
+  width: 100%;
 }

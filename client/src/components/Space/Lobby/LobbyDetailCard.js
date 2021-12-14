@@ -52,6 +52,7 @@ import {
     CancelButtonStyle,
     SaveButtonStyle,
     InputDisplayNone,
+    StackImage,
 } from '../SpaceStyle';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
@@ -66,7 +67,15 @@ const SpaceDetailCard = () => {
     const [isEdit, setIsEdit] = useState(false);
     const [isDelete, setIsDelete] = useState(false);
     const [isSave, setIsSave] = useState(true);
-    const [values, setValues] = useState(null);
+    const [values, setValues] = useState({
+        title: null,
+        description: null,
+        password: null,
+        is_public: null,
+        showPassword: false,
+        is_change_password: false,
+        thumbnail_url: null,
+    });
     const [thumbnail, setThumbnail] = useState(null);
     const [sampleImage, setSampleImage] = useState('/icon/image.png');
     const [notification, setNotification] = useState({
@@ -96,9 +105,11 @@ const SpaceDetailCard = () => {
             case 'video':
                 setSampleImage(process.env.REACT_APP_VIDEO_SAMPLE);
                 break;
+
             case 'image':
                 setSampleImage(process.env.REACT_APP_IMAGE_SAMPLE);
                 break;
+
             case 'audio':
                 setSampleImage(process.env.REACT_APP_AUDIO_SAMPLE);
                 break;
@@ -109,6 +120,10 @@ const SpaceDetailCard = () => {
 
             case '3da':
                 setSampleImage(process.env.REACT_APP_3DA_SAMPLE);
+                break;
+
+            default:
+                setSampleImage('/icon/image.png');
                 break;
         }
     };
@@ -233,33 +248,43 @@ const SpaceDetailCard = () => {
                 <CardContent style={ActionDetailCardStyle}>
                     {isEdit ? (
                         <Stack>
-                            <img src={values.thumbnail_url} className={styles.ThumbnailImage} />
-                            <span>
-                                <label htmlFor="icon-button-file">
-                                    <Input
-                                        accept="image/*"
-                                        id="icon-button-file"
-                                        type="file"
-                                        onChange={handleChangeThumbnail('thumbnail_url')}
-                                        style={InputDisplayNone}
-                                    />
-                                    <IconButton
-                                        color="primary"
-                                        aria-label="upload picture"
-                                        component="span"
-                                    >
-                                        <PhotoCameraIcon />
-                                    </IconButton>
-                                </label>
-                                <IconButton
-                                    color="error"
-                                    onClick={handleThumbnailDelete('thumbnail_url')}
-                                    component="span"
-                                >
-                                    <DeleteIcon />
-                                </IconButton>
-                            </span>
-
+                            <div className={styles.UploadBox}>
+                                <Stack style={StackImage}>
+                                    {values.thumbnail_url === null ? (
+                                        <img alt="attachment" src={sampleImage} />
+                                    ) : (
+                                        <img
+                                            src={values.thumbnail_url}
+                                            className={styles.ThumbnailImage}
+                                        />
+                                    )}
+                                    <span>
+                                        <label htmlFor="icon-button-file">
+                                            <Input
+                                                accept="image/*"
+                                                id="icon-button-file"
+                                                type="file"
+                                                onChange={handleChangeThumbnail('thumbnail_url')}
+                                                style={InputDisplayNone}
+                                            />
+                                            <IconButton
+                                                color="primary"
+                                                aria-label="upload picture"
+                                                component="span"
+                                            >
+                                                <PhotoCameraIcon />
+                                            </IconButton>
+                                        </label>
+                                        <IconButton
+                                            color="error"
+                                            onClick={handleThumbnailDelete('thumbnail_url')}
+                                            component="span"
+                                        >
+                                            <DeleteIcon />
+                                        </IconButton>
+                                    </span>
+                                </Stack>
+                            </div>
                             <FormGroup>
                                 <FormControl variant="standard">
                                     <InputLabel htmlFor="component-simple">Title</InputLabel>
@@ -323,13 +348,10 @@ const SpaceDetailCard = () => {
                         </Stack>
                     ) : (
                         <Stack>
-                            {spaces.space.thumbnail_url === null ? (
+                            {values.thumbnail_url === null ? (
                                 <img alt="attachment" src={sampleImage} />
                             ) : (
-                                <img
-                                    src={spaces.space.thumbnail_url}
-                                    className={styles.ThumnailImage}
-                                />
+                                <img src={values.thumbnail_url} className={styles.ThumbnailImage} />
                             )}
 
                             <article>

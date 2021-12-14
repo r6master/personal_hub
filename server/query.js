@@ -3,11 +3,11 @@ const {
 } = require("pg");
 const keys = require("../config/keys");
 const pool = new Pool({
-    host: keys.db_host,
-    port: keys.db_port,
-    user: keys.db_username,
-    password: keys.db_password,
-    database: keys.database,
+    host: process.env.DB_HOST,
+    port: process.env.DB_PORT,
+    user: process.env.DB_USERNAME,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DATABASE,
 });
 
 const query = {
