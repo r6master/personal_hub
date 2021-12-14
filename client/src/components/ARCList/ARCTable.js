@@ -287,16 +287,16 @@ class ARCTable extends Component {
               onSelect={this.handleSelect}
             >
               <Option value={null}>ALL</Option>
-              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}>
+              <Option value={this.props.privacy_level.public}>
                 PUBLIC
               </Option>
-              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}>
+              <Option value={this.props.privacy_level.company}>
                 COMPANY
               </Option>
-              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}>
+              <Option value={this.props.privacy_level.group}>
                 GROUP
               </Option>
-              <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}>
+              <Option value={this.props.privacy_level.private}>
                 PRIVATE
               </Option>
             </Select>
@@ -358,11 +358,12 @@ class ARCTable extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide, guides }) {
+function mapStateToProps({ current_user, guide, guides, privacy_level }) {
   return {
     current_user,
     guide,
     guides,
+    privacy_level
   };
 }
 

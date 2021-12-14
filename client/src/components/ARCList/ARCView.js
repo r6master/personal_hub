@@ -254,7 +254,7 @@ class ARCView extends Component {
             warning_id: this.props.guide.data.warning.id,
         };
 
-        if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+        if (privacy_level === this.props.privacy_level.group) {
             if (this.props.guide_group.data.length > 0) {
                 await axios.post(
                     '/api/guide_group_info',
@@ -317,10 +317,10 @@ class ARCView extends Component {
 
     renderPrivacyLevel(id) {
         let privacyLevel;
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) privacyLevel = 'Public';
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) privacyLevel = 'Company';
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) privacyLevel = 'Group';
-        if (id === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) privacyLevel = 'Private';
+        if (id === this.props.privacy_level.public) privacyLevel = 'Public';
+        if (id === this.props.privacy_level.company) privacyLevel = 'Company';
+        if (id === this.props.privacy_level.group) privacyLevel = 'Group';
+        if (id === this.props.privacy_level.private) privacyLevel = 'Private';
         return (
             <Typography>
                 <Text strong>Privacy Level: </Text> {privacyLevel}
@@ -414,7 +414,7 @@ class ARCView extends Component {
     }
 }
 
-function mapStateToProps({ comments, current_user, guide, guide_group, is_modifying }) {
+function mapStateToProps({ comments, current_user, guide, guide_group, is_modifying, privacy_level }) {
     return {
         comment_count: comments.total_count,
         buttons: current_user.data.menu.buttons,
@@ -422,6 +422,7 @@ function mapStateToProps({ comments, current_user, guide, guide_group, is_modify
         guide,
         guide_group,
         is_modifying,
+        privacy_level
     };
 }
 

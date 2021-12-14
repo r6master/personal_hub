@@ -35,12 +35,12 @@ class Settings extends Component {
   componentDidMount() {
     const getDefaultPrivacyLevel = () => {
       if (this.props.guide_mode === 'VIEW') {
-        return this.props.privacy_level;
+        return this.props.guide_privacy_level;
       } else {
         if (this.props.current_user.data.company_id) {
-          return process.env.REACT_APP_PRIVACY_LEVEL_COMPANY;
+          return this.props.privacy_level.company;
         } else {
-          return process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC;
+          return this.props.privacy_level.public;
         }
       }
     };
@@ -66,7 +66,7 @@ class Settings extends Component {
   handleGuidePrivacyLevelChange(value) {
     this.props.resetGuideGroup();
     this.setState({ groupPath:'' });
-    if (value === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+    if (value === this.props.privacy_level.group) {
       this.onGuideGroupModalOpen();
       this.setState({ isGroupBtnVisible: true });
       this.props.guide_mode === 'VIEW' &&
@@ -95,8 +95,8 @@ class Settings extends Component {
       this.handleGroupPath();
     return (
       (this.state.isGroupBtnVisible ||
-        this.props.privacy_level ===
-        process.env.REACT_APP_PRIVACY_LEVEL_GROUP) && this.state.groupPath !== '' &&
+        this.props.guide_privacy_level ===
+        this.props.privacy_level.group) && this.state.groupPath !== '' &&
       <Form.Item label='Assigned Group'>
         <Typography>
         {this.state.groupPath.split("\n").sort().map((line) => {
@@ -144,28 +144,28 @@ class Settings extends Component {
             }
             notFoundContent={null}
             onChange={this.handleGuidePrivacyLevelChange}
-            value={this.props.privacy_level}
+            value={this.props.guide_privacy_level}
           >
-            <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}>PUBLIC</Option>
+            <Option value={this.props.privacy_level.public}>PUBLIC</Option>
             <Option
               disabled={this.props.current_user.data.company_id ? false : true}
-              value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
+              value={this.props.privacy_level.company}
             >
               COMPANY
             </Option>
             <Option
               disabled={this.props.current_user.data.company_id ? false : true}
-              value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
+              value={this.props.privacy_level.group}
             >
               GROUP
             </Option>
-            <Option value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}>
+            <Option value={this.props.privacy_level.private}>
               PRIVATE
             </Option>
           </Select>
           {(this.state.isGroupBtnVisible ||
-            this.props.privacy_level ===
-            process.env.REACT_APP_PRIVACY_LEVEL_GROUP) && (
+            this.props.guide_privacy_level ===
+            this.props.privacy_level.group) && (
             <Button
               className={styles.GroupBtn}
               disabled={
@@ -201,6 +201,7 @@ function mapStateToProps({
   guide_group,
   guide_mode,
   is_modifying,
+  privacy_level
 }) {
   return {
     current_user,
@@ -208,8 +209,9 @@ function mapStateToProps({
     guide_mode,
     is_modifying,
     guide_id: guide.data.id,
-    privacy_level: guide.data.privacy_level,
+    guide_privacy_level: guide.data.privacy_level,
     type: guide.data.type,
+    privacy_level
   };
 }
 

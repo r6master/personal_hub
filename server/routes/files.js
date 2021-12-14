@@ -336,4 +336,35 @@ module.exports = app => {
       return res.status(200).send({is_success:false, message:'No physical file on server to download'});
     }
   });
+
+  app.get("/api/files_download", AUTHENTICATE, async (req, res) => {
+    try {
+        const download_request_info = JSON.parse(req.query.download_request_info);
+        let data = null;
+        download_request_info.forEach(async (element) => {
+            switch (element.type) {
+                case "user":
+                    const user_data = await query.get_user_download_by_user_id(element.id);
+                    data = await storage.downloadFile(user_data.rows[0].url);
+                case "space":
+                    const space_data = await query.get_space_download_by_space_id(element.id);
+                    data = await storage.downloadFile(space_data.rows[0].url);
+                case "resource":
+                    const resource_data = await query.get_resource_data(element.id);
+                    data = await storage.downloadFile(resource_data.rows[0].url);
+            }
+            return res.status(200).send({
+                is_success: true,
+                base64Data: data,
+                message: err.message,
+            });
+        });
+    } catch (err) {
+        return res.status(200).send({
+            is_success: false,
+            message: err.message,
+        });
+    }
+});
+
 };

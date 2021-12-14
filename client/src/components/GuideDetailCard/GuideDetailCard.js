@@ -87,12 +87,12 @@ class GuideDetailCard extends Component {
     return <Typography>Select a row for detail</Typography>;
   }
 
-  getPrivacyLevel(privacy_level) {
-    if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC) {
+  getPrivacyLevel(level) {
+    if (level === this.props.privacy_level.public) {
       return <span>PUBLIC</span>;
-    } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_COMPANY) {
+    } else if (level === this.props.privacy_level.company) {
       return <span>COMPANY</span>;
-    } else if (privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE) {
+    } else if (level === this.props.privacy_level.private) {
       return <span>PRIVATE</span>;
     } else {
       return <span>GROUP</span>;
@@ -168,11 +168,12 @@ class GuideDetailCard extends Component {
   }
 }
 
-function mapStateToProps({ current_user, guide }) {
+function mapStateToProps({ current_user, guide, privacy_level }) {
   return {
     buttons: current_user.data.menu.buttons,
     current_user,
     guide,
+    privacy_level
   };
 }
 

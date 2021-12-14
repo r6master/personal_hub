@@ -21,9 +21,5 @@ module.exports = {
     GCLOUD_STORAGE_BUCKET: 'dev-zinno-contents-bucket',
     path_resource: '../resource',
     path_report_image: '../report/image',
-    path_report: '../report',
-    privacy_level_public: '1f2e980f-c997-47f8-b018-435ab980e5d8',
-    privacy_level_company: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
-    privacy_level_group: 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6',
-    privacy_level_private: '224f542f-5389-4417-be6d-75c5b09e0ff5',
+    path_report: '../report'
 };

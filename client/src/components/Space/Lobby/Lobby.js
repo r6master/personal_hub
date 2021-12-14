@@ -9,6 +9,8 @@ import SpaceCard from './LobbyCard';
 import { JoinButtonStyle, CreateButtonStyle } from '../SpaceStyle';
 import AddSpaceModal from '../../Modals/AddSpaceModal';
 import { useHistory } from 'react-router-dom';
+import axios from 'axios';
+import { authorizeRequest } from '../../../utils/token';
 
 const Lobby = () => {
     const dispatch = useDispatch();
@@ -58,7 +60,7 @@ const Lobby = () => {
         setIsCreate(false);
     };
 
-    const handleClickJoin = () => {
+    const handleClickJoin = async() => {
         if (spaces.space === null){
             setNotification({ open: true, message: 'No space selected', type: 'error' });
             return;
@@ -66,7 +68,6 @@ const Lobby = () => {
 
         const is_success = dispatch(fetchSpaceData(spaces.space.id));
         if (is_success) {
-            console.log('join');
             history.push(`/space/view/${spaces.space.id}`);
         }
     };
@@ -117,6 +118,7 @@ const Lobby = () => {
                                             time_start={element.time_start}
                                             address={element.address}
                                             description={element.description}
+                                            type={element.type}
                                         />
                                     </div>
                                 );

@@ -275,7 +275,7 @@ class ResourceTable extends Component {
                     updator_id: id,
                 };
                 let request;
-                if (value.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+                if (value.privacy_level === this.props.privacy_level.group) {
                     if (this.props.resource_group.data.length > 0) {
                         request = await axios.post('/api/resource', formData, authorizeRequest());
                         const { is_success, id } = request.data;
@@ -547,13 +547,14 @@ class ResourceTable extends Component {
     }
 }
 
-const mapStateToProps = ({ current_user, resource, resources, resource_group }) => {
+const mapStateToProps = ({ current_user, resource, resources, resource_group, privacy_level }) => {
     return {
         buttons: current_user.data.menu.buttons,
         current_user,
         resource,
         resources,
         resource_group,
+        privacy_level
     };
 };
 

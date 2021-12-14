@@ -83,7 +83,7 @@ class ResourceDetailCard extends Component {
                         : (this.props.resource.data.thumbnail_url ? `${this.props.resource.data.thumbnail_url}` : '/icon/image.png'),
             });
             if (
-                this.props.resource.data.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP
+                this.props.resource.data.privacy_level === this.props.privacy_level.group
             ) {
                 this.setState({ isGroupPath: true });
             }
@@ -153,7 +153,7 @@ class ResourceDetailCard extends Component {
             };
 
             if (!err) {
-                if (value.privacy_level === process.env.REACT_APP_PRIVACY_LEVEL_GROUP) {
+                if (value.privacy_level === this.props.privacy_level.group) {
                     if (this.props.resource_group.data.length > 0) {
                         await axios.post(
                             '/api/resource_group_info',
@@ -376,13 +376,13 @@ class ResourceDetailCard extends Component {
                                 >
                                     <Option
                                         key="PUBLIC"
-                                        value={process.env.REACT_APP_PRIVACY_LEVEL_PUBLIC}
+                                        value={this.props.privacy_level.public}
                                     >
                                         PUBLIC
                                     </Option>
                                     <Option
                                         key="COMPANY"
-                                        value={process.env.REACT_APP_PRIVACY_LEVEL_COMPANY}
+                                        value={this.props.privacy_level.company}
                                         disabled={
                                             this.props.current_user.data.company_id ? false : true
                                         }
@@ -391,7 +391,7 @@ class ResourceDetailCard extends Component {
                                     </Option>
                                     <Option
                                         key="GROUP"
-                                        value={process.env.REACT_APP_PRIVACY_LEVEL_GROUP}
+                                        value={this.props.privacy_level.group}
                                         disabled={
                                             this.props.current_user.data.company_id ? false : true
                                         }
@@ -400,14 +400,14 @@ class ResourceDetailCard extends Component {
                                     </Option>
                                     <Option
                                         key="PRIVATE"
-                                        value={process.env.REACT_APP_PRIVACY_LEVEL_PRIVATE}
+                                        value={this.props.privacy_level.private}
                                     >
                                         PRIVATE
                                     </Option>
                                 </Select>,
                             )}
                             {this.state.selectedPrivacyLevel ===
-                                process.env.REACT_APP_PRIVACY_LEVEL_GROUP && (
+                                this.props.privacy_level.group && (
                                 <Button
                                     className={styles.GroupBtn}
                                     disabled={!this.state.isModifying}
@@ -577,12 +577,13 @@ class ResourceDetailCard extends Component {
     }
 }
 
-function mapStateToProps({ current_user, resource, resource_group }) {
+function mapStateToProps({ current_user, resource, resource_group, privacy_level }) {
     return {
         buttons: current_user.data.menu.buttons,
         current_user,
         resource,
         resource_group,
+        privacy_level
     };
 }
 
