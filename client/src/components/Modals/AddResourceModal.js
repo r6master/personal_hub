@@ -6,6 +6,9 @@ import AttachModal from './AttachModal';
 import { resetResourceGroup, fetchResourceGroup, changeResourceGroup } from '../../actions';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import styles from './Modals.module.css';
+import { IconButton, Stack } from '@mui/material';
+import { InputDisplayNone, DeleteButton } from './ModalStyle';
+import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -22,15 +25,14 @@ class AddResourceModal extends Component {
             previewUrl: null,
             selectedFileName: '',
             selectedPrivacyLevel: null,
+            thumbnail:null
         };
         this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
         this.handleResourceGroupModalCancel = this.handleResourceGroupModalCancel.bind(this);
         this.handleFilePreview = this.handleFilePreview.bind(this);
         this.handlePreviewClick = this.handlePreviewClick.bind(this);
         this.handleUploadChange = this.handleUploadChange.bind(this);
-        this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
-        this.handleThumbnailPreview = this.handleThumbnailPreview.bind(this);
-        this.handleThumbnailPreviewClick = this.handleThumbnailPreviewClick.bind(this);
+        this.handleFormSubmit = this.handleFormSubmit.bind(this);
     }
     componentDidMount() {
         this.props.resetResourceGroup();
@@ -79,31 +81,6 @@ class AddResourceModal extends Component {
         }
     }
 
-    handleThumbnailChange({ fileList }) {
-        if (fileList.length) {
-            const attach = fileList.slice(-1);
-            this.props.onThumbnailChange(attach);
-        } else {
-            this.props.onThumbnailReset();
-        }
-    }
-
-    async handleThumbnailPreview(file) {
-        const preview = await getBase64Async(file);
-        file.thumbUrl = preview;
-        if (file.type.includes('video')) return '/icon/video.png';
-        if (file.type.includes('pdf')) return '/icon/pdf.png';
-        return preview;
-    }
-
-    handleThumbnailPreviewClick({ originFileObj, type }) {
-        this.setState({
-            previewModalVisible: true,
-            previewType: type,
-            previewUrl: originFileObj.thumbUrl,
-        });
-    }
-
     getAcceptedFileTypes() {
         switch (this.props.resourceType) {
             case 'model':
@@ -121,6 +98,24 @@ class AddResourceModal extends Component {
         }
     }
 
+    handleChangeThumbnail = prop => async event => {
+        this.setState({
+            [prop]: URL.createObjectURL(event.target.files[0]),
+            thumbnail: await getBase64Async(event.target.files[0]),
+        });
+    };
+
+    handleThumbnailDelete = prop => event => {
+        this.setState({
+            [prop]: null,
+            thumbnail: null,
+        });
+    };
+
+    handleFormSubmit(){
+        this.props.onFormSubmit(this.state.thumbnail);
+    }
+
     render() {
         const { getFieldDecorator, isFieldsTouched } = this.props.form;
         return (
@@ -136,7 +131,7 @@ class AddResourceModal extends Component {
                 }}
                 okText="Add"
                 cancelButtonProps={{ icon: 'close' }}
-                onOk={this.props.onFormSubmit}
+                onOk={this.handleFormSubmit}
                 onCancel={this.props.onResourceModalClose}
             >
                 <Form.Item>
@@ -179,8 +174,7 @@ class AddResourceModal extends Component {
                                     this.setState({
                                         selectedPrivacyLevel: value,
                                         isResourceGroupModalVisible:
-                                            value ===
-                                                this.props.privacy_level.group ? true:false
+                                            value === this.props.privacy_level.group ? true : false,
                                     })
                                 }
                             >
@@ -219,23 +213,37 @@ class AddResourceModal extends Component {
                             <InputNumber className={styles.AddCompanyInput} step={0.1} />,
                         )}
                     </Form.Item>
-                </Form>
-                {this.props.resourceType === 'model' && (
-                    <Upload
-                        accept=".jpg, .png, .jpeg"
-                        action="/api/file"
-                        beforeUpload={() => false}
-                        listType="picture"
-                        onChange={this.handleThumbnailChange}
-                        onPreview={this.handleThumbnailPreviewClick}
-                        previewFile={this.handleThumbnailPreview}
-                    >
-                        <Button icon="upload">Select a thumbnail</Button>
-                        <Text className={styles.AllowedFileTypes} type="secondary">
-                            (.jpg, .png, .jpeg)
-                        </Text>
-                    </Upload>
+                    {this.props.resourceType === 'model' && (
+                    <Stack>
+                        <img src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
+                        <span>
+                            <label htmlFor="icon-button-file">
+                                <Input
+                                    accept="image/*"
+                                    id="icon-button-file"
+                                    type="file"
+                                    onChange={this.handleChangeThumbnail('thumbnail_url')}
+                                    style={InputDisplayNone}
+                                />
+                                <IconButton
+                                    color="primary"
+                                    aria-label="upload picture"
+                                    component="span"
+                                >
+                                    <PhotoCameraIcon />
+                                </IconButton>
+                            </label>
+                            <IconButton
+                                style={DeleteButton}
+                                onClick={this.handleThumbnailDelete('thumbnail_url')}
+                                component="span"
+                            >
+                                <DeleteIcon />
+                            </IconButton>
+                        </span>
+                    </Stack>
                 )}
+                </Form>
                 <AttachModal
                     handleOnCancel={this.handlePreviewModalCancel}
                     isVisible={this.state.previewModalVisible}

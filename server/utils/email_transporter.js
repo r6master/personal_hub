@@ -6,12 +6,12 @@ const OAuth2 = google.auth.OAuth2;
 const keys = require('../../config/keys');
 
 const oauth2Client = new OAuth2(
-  keys.client_id,
-  keys.client_secret,
+  process.env.CLIENT_ID,
+  process.env.CLIENT_SECRET,
   'https://developers.google.com/oauthplayground'
 );
 
-oauth2Client.setCredentials({ refresh_token: keys.refresh_token });
+oauth2Client.setCredentials({ refresh_token: process.env.REFRESH_TOKEN });
 
 const accessToken = oauth2Client.getAccessToken();
 const transporter = nodemailer.createTransport({
@@ -19,9 +19,9 @@ const transporter = nodemailer.createTransport({
   auth: {
     type: 'OAuth2',
     user: 'zinnotech01@zinnotech.com',
-    clientId: keys.client_id,
-    clientSecret: keys.client_secret,
-    refreshToken: keys.refresh_token,
+    clientId: process.env.CLIENT_ID,
+    clientSecret: process.env.CLIENT_SECRET,
+    refreshToken: process.env.REFRESH_TOKEN,
     accessToken,
   },
 });

@@ -241,7 +241,7 @@ class ResourceTable extends Component {
         });
     }
 
-    handleFormSubmit() {
+    handleFormSubmit(thumbnail) {
         const { form } = this.formRef.props;
         form.validateFields(async (err, value) => {
             if (!err) {
@@ -257,9 +257,9 @@ class ResourceTable extends Component {
                 const { id, company_id } = this.props.current_user.data;
                 const { title, description, privacy_level } = value;
                 const { name, originFileObj, size } = this.state.attach[0];
-                const thumbnail_file = this.state.thumbnailFile
-                    ? await getBase64Async(this.state.thumbnailFile)
-                    : null;
+
+                console.log(value)
+                console.log(this.formRef.props)
 
                 const formData = {
                     company_id,
@@ -267,7 +267,7 @@ class ResourceTable extends Component {
                     name,
                     privacy_level,
                     size,
-                    thumbnail_file,
+                    thumbnail_file:thumbnail,
                     title,
                     blob: await getBase64Async(originFileObj),
                     time_updated: new Date().toUTCString(),

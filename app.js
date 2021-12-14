@@ -14,7 +14,18 @@ const keys = require('./config/keys');
 const logger = require('./server/utils/logger')();
 
 //get environment from .env
-dotenv.config();
+dotenv.config({
+    path: path.resolve(
+        process.cwd(),
+        process.env.NODE_ENV === 'development' ? '.env.development' : '.env.production'
+      ),
+    path: path.resolve(
+      process.cwd(),
+      process.env.NODE_ENV === 'development' ? '.env.development' : '.env.production'
+    )
+  });
+
+console.log(process.env.NODE_ENV)
 
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 Minutes

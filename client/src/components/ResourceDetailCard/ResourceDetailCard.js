@@ -23,6 +23,9 @@ import '../../index.css';
 import 'antd/dist/antd.css';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
+import { IconButton,Stack } from '@mui/material';
+import { InputDisplayNone, StackImage, DeleteButton} from './ResourceDetailCardStyle';
+import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -45,9 +48,7 @@ class ResourceDetailCard extends Component {
             selectedPrivacyLevel: null,
             groupPath: '',
             isGroupPath: false,
-            previewModalVisible: false,
-            previewType: null,
-            previewUrl: null,
+            thumbnail_url: null,
             thumbnail: null,
         };
         this.onFormSubmit = this.onFormSubmit.bind(this);
@@ -60,11 +61,6 @@ class ResourceDetailCard extends Component {
         this.handleGroupPath = this.handleGroupPath.bind(this);
         this.handleMouseEnter = this.handleMouseEnter.bind(this);
         this.handleMouseLeave = this.handleMouseLeave.bind(this);
-        this.handleThumbnailPreview = this.handleThumbnailPreview.bind(this);
-        this.handleThumbnailPreviewClick = this.handleThumbnailPreviewClick.bind(this);
-        this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
-        this.handlePreviewClick = this.handlePreviewClick.bind(this);
-        this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
     }
 
     componentDidUpdate(prevProps) {
@@ -77,14 +73,14 @@ class ResourceDetailCard extends Component {
                 isModifying: false,
                 selectedPrivacyLevel: this.props.resource.data.privacy_level,
                 groupPath: '',
-                previewUrl:
+                thumbnail_url:
                     this.props.resource.data.type === 'image'
                         ? `${this.props.resource.data.url}`
-                        : (this.props.resource.data.thumbnail_url ? `${this.props.resource.data.thumbnail_url}` : '/icon/image.png'),
+                        : this.props.resource.data.thumbnail_url
+                        ? `${this.props.resource.data.thumbnail_url}`
+                        : '/icon/image.png',
             });
-            if (
-                this.props.resource.data.privacy_level === this.props.privacy_level.group
-            ) {
+            if (this.props.resource.data.privacy_level === this.props.privacy_level.group) {
                 this.setState({ isGroupPath: true });
             }
         }
@@ -103,40 +99,21 @@ class ResourceDetailCard extends Component {
         this.setState({ isHovering: false });
     }
 
-    handleThumbnailChange = info => {
-        this.setState({ isResourceGroupChanged: true });
-        if (info.fileList.length === 0) {
-            this.setState({ previewUrl: null });
-            return;
-        }
+    handleChangeThumbnail = prop => async event => {
+        this.setState({
+            [prop]: URL.createObjectURL(event.target.files[0]),
+            thumbnail: await getBase64Async(event.target.files[0]),
+            isResourceGroupChanged:true
+        });
     };
 
-    async handleThumbnailPreview(file) {
-        const preview = await getBase64Async(file);
-        file.thumbUrl = preview;
-        this.setState({ previewUrl: preview });
-        return preview;
-    }
-
-    handleThumbnailPreviewClick({ originFileObj, type }) {
+    handleThumbnailDelete = prop => event => {
         this.setState({
-            previewModalVisible: true,
-            previewType: type,
-            previewUrl: originFileObj.thumbUrl,
+            [prop]: null,
+            thumbnail: null,
+            isResourceGroupChanged:true
         });
-    }
-
-    handlePreviewModalCancel() {
-        this.setState({ previewModalVisible: false });
-    }
-
-    handlePreviewClick({ originFileObj, type }) {
-        this.setState({
-            previewModalVisible: true,
-            previewType: type,
-            previewUrl: originFileObj.thumbUrl,
-        });
-    }
+    };
 
     onFormSubmit(e) {
         e.preventDefault();
@@ -148,7 +125,7 @@ class ResourceDetailCard extends Component {
                 id,
                 type,
                 thumbnail_url,
-                thumbnail: this.state.previewUrl,
+                thumbnail: this.state.thumbnail,
                 time_updated: new Date().toUTCString(),
             };
 
@@ -304,36 +281,63 @@ class ResourceDetailCard extends Component {
             <div>
                 {data.type === 'model' && (
                     <div className={styles.UploadBox}>
-                        <Upload
-                            name="avatar"
-                            accept=".jpg, .png, .jpeg"
-                            showUploadList={true}
-                            listType="picture-card"
-                            disabled={!this.state.isModifying}
-                            className="avatar-uploader"
-                            accept=".jpg, .png, .jpeg"
-                            action="/api/file"
-                            beforeUpload={() => false}
-                            onChange={this.handleThumbnailChange}
-                            onPreview={this.handleThumbnailPreviewClick}
-                            previewFile={this.handleThumbnailPreview}
-                        >
-                            {this.state.previewUrl !== null ? (
+                        {this.state.isModifying ? (
+                            <Stack style={StackImage}>
                                 <img
-                                    src={this.state.previewUrl}
-                                    alt="avatar"
-                                    style={{ width: '100%' }}
+                                    src={this.state.thumbnail_url}
+                                    className={styles.ThumbnailImage}
                                 />
-                            ) : (
-                                uploadButton
-                            )}
-                        </Upload>
+                                <span>
+                                    <label htmlFor="icon-button-file">
+                                        <Input
+                                            accept="image/*"
+                                            id="icon-button-file"
+                                            type="file"
+                                            onChange={this.handleChangeThumbnail('thumbnail_url')}
+                                            style={InputDisplayNone}
+                                        />
+                                        <IconButton
+                                            color="primary"
+                                            aria-label="upload picture"
+                                            component="span"
+                                        >
+                                            <PhotoCameraIcon />
+                                        </IconButton>
+                                    </label>
+                                    <IconButton
+                                        style={DeleteButton}
+                                        onClick={this.handleThumbnailDelete('thumbnail_url')}
+                                        component="span"
+                                    >
+                                        <DeleteIcon />
+                                    </IconButton>
+                                </span>
+                            </Stack>
+                        ) : (
+                            <img
+                                alt="attachment"
+                                className={styles.ThumbnailImage}
+                                src={
+                                    this.state.thumbnail_url === null
+                                        ? '/icon/image.png'
+                                        : this.state.thumbnail_url
+                                }
+                            />
+                        )}
                     </div>
                 )}
                 {data.type !== 'model' && (
                     <div className={data.type === 'image' ? styles.PreviewContainer : ''}>
                         {data.type !== 'pdf' && (
-                            <Preview type={data.type} url={data.url} width="100%" />
+                            <img
+                                alt="attachment"
+                                className={styles.ThumbnailImage}
+                                src={
+                                    this.state.thumbnail_url === null
+                                        ? '/icon/image.png'
+                                        : this.state.thumbnail_url
+                                }
+                            />
                         )}
                     </div>
                 )}
@@ -374,10 +378,7 @@ class ResourceDetailCard extends Component {
                                     disabled={!this.state.isModifying}
                                     onChange={this.handleSelectChange}
                                 >
-                                    <Option
-                                        key="PUBLIC"
-                                        value={this.props.privacy_level.public}
-                                    >
+                                    <Option key="PUBLIC" value={this.props.privacy_level.public}>
                                         PUBLIC
                                     </Option>
                                     <Option
@@ -398,16 +399,12 @@ class ResourceDetailCard extends Component {
                                     >
                                         GROUP
                                     </Option>
-                                    <Option
-                                        key="PRIVATE"
-                                        value={this.props.privacy_level.private}
-                                    >
+                                    <Option key="PRIVATE" value={this.props.privacy_level.private}>
                                         PRIVATE
                                     </Option>
                                 </Select>,
                             )}
-                            {this.state.selectedPrivacyLevel ===
-                                this.props.privacy_level.group && (
+                            {this.state.selectedPrivacyLevel === this.props.privacy_level.group && (
                                 <Button
                                     className={styles.GroupBtn}
                                     disabled={!this.state.isModifying}
@@ -583,7 +580,7 @@ function mapStateToProps({ current_user, resource, resource_group, privacy_level
         current_user,
         resource,
         resource_group,
-        privacy_level
+        privacy_level,
     };
 }
 

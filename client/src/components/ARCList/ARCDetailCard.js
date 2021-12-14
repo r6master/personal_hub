@@ -18,6 +18,9 @@ import styles from './ARCList.module.css';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
+import { IconButton,Stack } from '@mui/material';
+import { InputDisplayNone, StackImage, DeleteButton} from './ARCStyle';
+import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -41,9 +44,8 @@ class ARCDetailCard extends Component {
             selectedPrivacyLevel: null,
             isGroupPath: false,
             groupPath: '',
-            previewModalVisible: false,
-            previewType: null,
-            previewUrl: null,
+            thumbnail_url: null,
+            thumbnail: null,
         };
         this.handleOnOk = this.handleOnOk.bind(this);
         this.handleOnCancel = this.handleOnCancel.bind(this);
@@ -55,11 +57,6 @@ class ARCDetailCard extends Component {
         this.handleGuideGroupModalCancel = this.handleGuideGroupModalCancel.bind(this);
         this.handleGuideGroupChange = this.handleGuideGroupChange.bind(this);
         this.handleGroupPath = this.handleGroupPath.bind(this);
-        this.handleThumbnailPreview = this.handleThumbnailPreview.bind(this);
-        this.handleThumbnailPreviewClick = this.handleThumbnailPreviewClick.bind(this);
-        this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
-        this.handlePreviewClick = this.handlePreviewClick.bind(this);
-        this.handleThumbnailChange = this.handleThumbnailChange.bind(this);
     }
 
     componentDidUpdate(prevProps) {
@@ -71,7 +68,7 @@ class ARCDetailCard extends Component {
                 isModifying: false,
                 selectedPrivacyLevel: this.props.guide.data.privacy_level,
                 groupPath: '',
-                previewUrl: `/${this.props.guide.data.thumbnail_url}`,
+                thumbnail_url: `/${this.props.guide.data.thumbnail_url}`,
             });
 
             if (this.props.guide.data.privacy_level === this.props.privacy_level.group) {
@@ -95,33 +92,6 @@ class ARCDetailCard extends Component {
             return;
         }
     };
-
-    async handleThumbnailPreview(file) {
-        const preview = await getBase64Async(file);
-        file.thumbUrl = preview;
-        this.setState({ previewUrl: preview });
-        return preview;
-    }
-
-    handleThumbnailPreviewClick({ originFileObj, type }) {
-        this.setState({
-            previewModalVisible: true,
-            previewType: type,
-            previewUrl: originFileObj.thumbUrl,
-        });
-    }
-
-    handlePreviewModalCancel() {
-        this.setState({ previewModalVisible: false });
-    }
-
-    handlePreviewClick({ originFileObj, type }) {
-        this.setState({
-            previewModalVisible: true,
-            previewType: type,
-            previewUrl: originFileObj.thumbUrl,
-        });
-    }
 
     handleGuideGroupModalOpen() {
         this.setState({ isGuideGroupModalVisible: true, isGroupPath: false });
@@ -172,11 +142,10 @@ class ARCDetailCard extends Component {
                 type,
                 id: guide_id,
                 privacy_level: this.state.selectedPrivacyLevel,
-                thumbnail: this.state.previewUrl,
+                thumbnail: this.state.thumbnail,
                 time_created: new Date().toUTCString(),
                 thumbnail_url,
             };
-            console.log(thumbnail_url);
             if (!err) {
                 if (this.state.selectedPrivacyLevel === this.props.privacy_level.group) {
                     if (this.props.guide_group.data.length > 0) {
@@ -352,6 +321,22 @@ class ARCDetailCard extends Component {
         }
     }
 
+    handleChangeThumbnail = prop => async event => {
+        this.setState({
+            [prop]: URL.createObjectURL(event.target.files[0]),
+            thumbnail: await getBase64Async(event.target.files[0]),
+            isGuideGroupChanged:true
+        });
+    };
+
+    handleThumbnailDelete = prop => event => {
+        this.setState({
+            [prop]: null,
+            thumbnail: null,
+            isGuideGroupChanged:true
+        });
+    };
+
     renderGuideGroupList() {
         if (this.state.groupPath === '') this.handleGroupPath();
         return (
@@ -387,28 +372,46 @@ class ARCDetailCard extends Component {
         return (
             <Form onSubmit={this.handleSubmit}>
                 <div className={styles.UploadBox}>
-                    <Upload
-                        name="avatar"
-                        accept=".jpg, .png, .jpeg"
-                        showUploadList={true}
-                        listType="picture-card"
-                        disabled={!this.state.isModifying}
-                        className="avatar-uploader"
-                        beforeUpload={() => false}
-                        onChange={this.handleThumbnailChange}
-                        onPreview={this.handleThumbnailPreviewClick}
-                        previewFile={this.handleThumbnailPreview}
-                    >
-                        {this.state.previewUrl !== null ? (
-                            <img
-                                src={this.state.previewUrl}
-                                alt="avatar"
-                                style={{ width: '100%' }}
-                            />
-                        ) : (
-                            uploadButton
-                        )}
-                    </Upload>
+                    {this.state.isModifying ? (
+                        <Stack style={StackImage}>
+                            <img src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
+                            <span>
+                                <label htmlFor="icon-button-file">
+                                    <Input
+                                        accept="image/*"
+                                        id="icon-button-file"
+                                        type="file"
+                                        onChange={this.handleChangeThumbnail('thumbnail_url')}
+                                        style={InputDisplayNone}
+                                    />
+                                    <IconButton
+                                        color="primary"
+                                        aria-label="upload picture"
+                                        component="span"
+                                    >
+                                        <PhotoCameraIcon />
+                                    </IconButton>
+                                </label>
+                                <IconButton
+                                    style={DeleteButton}
+                                    onClick={this.handleThumbnailDelete('thumbnail_url')}
+                                    component="span"
+                                >
+                                    <DeleteIcon />
+                                </IconButton>
+                            </span>
+                        </Stack>
+                    ) : (
+                        <img
+                            alt="attachment"
+                            className={styles.ThumbnailImage}
+                            src={
+                                this.state.thumbnail_url === null
+                                    ? '/icon/image.png'
+                                    : this.state.thumbnail_url
+                            }
+                        />
+                    )}
                 </div>
                 <Form.Item label="Title">
                     {getFieldDecorator('title', {
@@ -439,10 +442,7 @@ class ARCDetailCard extends Component {
                                 disabled={!this.state.isModifying}
                                 onChange={this.handleSelectChange}
                             >
-                                <Option
-                                    key="PUBLIC"
-                                    value={this.props.privacy_level.public}
-                                >
+                                <Option key="PUBLIC" value={this.props.privacy_level.public}>
                                     PUBLIC
                                 </Option>
                                 <Option
@@ -463,16 +463,12 @@ class ARCDetailCard extends Component {
                                 >
                                     GROUP
                                 </Option>
-                                <Option
-                                    key="PRIVATE"
-                                    value={this.props.privacy_level}
-                                >
+                                <Option key="PRIVATE" value={this.props.privacy_level}>
                                     PRIVATE
                                 </Option>
                             </Select>,
                         )}
-                        {this.state.selectedPrivacyLevel ===
-                            this.props.privacy_level.group && (
+                        {this.state.selectedPrivacyLevel === this.props.privacy_level.group && (
                             <Button
                                 className={styles.GroupBtn}
                                 disabled={!this.state.isModifying}
@@ -567,7 +563,7 @@ function mapStateToProps({ current_user, guide, guide_group, privacy_level }) {
         current_user,
         guide,
         guide_group,
-        privacy_level
+        privacy_level,
     };
 }
 
