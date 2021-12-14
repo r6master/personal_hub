@@ -1870,7 +1870,7 @@ const query = {
         FROM (
             SELECT time_start
             FROM space AS SP
-            JOIN space_user AS SU
+            JOIN space_users AS SU
                 ON SP.id = SU.space_id
             WHERE SU.user_id = $1
                 AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
