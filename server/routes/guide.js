@@ -520,7 +520,9 @@ module.exports = (app) => {
             thumbnail_url
         } = req.body.data;
 
-        const type = thumbnail_url.split("/")[0];
+        const guide_detail = await query.get_guide_detail(id);
+
+        const type = guide_detail.rows[0].type;
 
         if (type === "ar") {
             const file = `${keys.path_resource}/${thumbnail_url}`;
@@ -593,10 +595,10 @@ module.exports = (app) => {
         } = req.query;
         try {
             const request = await query.get_arc_guide_like_count(guide_id);
-            logger.info(`ARC like count requested ${guide_id}`);
+            logger.info(`3DA like count requested ${guide_id}`);
             return res.status(200).send({is_success:ture, like_count:request.rows[0].like_count, message:''});
         } catch (err) {
-            logger.error(`Error while fetching ARC like count ${guide_id}: ${err}`);
+            logger.error(`Error while fetching 3DA like count ${guide_id}: ${err}`);
             return res.status(200).send({is_success:false, message:err.message});
         }
     });
@@ -608,13 +610,13 @@ module.exports = (app) => {
         } = req.body;
         try {
             await query.create_guide_like(guide_id, user_id);
-            logger.info(`ARC liked successfully ${guide_id}`);
+            logger.info(`3DA liked successfully ${guide_id}`);
             return res.status(201).send({
                 is_success:true,
-                message: "ARC has been liked successfully",
+                message: "3DA has been liked successfully",
             });
         } catch (err) {
-            logger.error(`Error while liking ARC ${guide_id}: ${err}`);
+            logger.error(`Error while liking 3DA ${guide_id}: ${err}`);
             return res.status(200).send({is_success:false, message:err.message});
         }
     });
@@ -626,13 +628,13 @@ module.exports = (app) => {
         } = req.body;
         try {
             await query.delete_guide_like(guide_id, user_id);
-            logger.info(`ARC unliked successfully ${guide_id}`);
+            logger.info(`3DA unliked successfully ${guide_id}`);
             return res.status(201).send({
                 is_success:true,
-                message: "ARC has been unliked successfully",
+                message: "3DA has been unliked successfully",
             });
         } catch (err) {
-            logger.error(`Error while unliking ARC ${guide_id}: ${err}`);
+            logger.error(`Error while unliking 3DA ${guide_id}: ${err}`);
             return res.status(200).send({is_success:false, message:err.message});
         }
     });
@@ -660,13 +662,13 @@ module.exports = (app) => {
                 .sort(
                     (a, b) => new Date(b.time_commented) - new Date(a.time_commented)
                 );
-            logger.info(`ARC comments requested ${guide_id}`);
+            logger.info(`3DA comments requested ${guide_id}`);
             return res.status(200).send({is_success:true, comments:{
                 data: merged_data,
                 total_count: total_count.rows[0].total_count,
             },message:''});
         } catch (err) {
-            logger.error(`Error while fetching ARC comments ${guide_id}: ${err}`);
+            logger.error(`Error while fetching 3DA comments ${guide_id}: ${err}`);
             return res.status(200).send({is_success:false, message:err.message});
         }
     });
@@ -677,7 +679,7 @@ module.exports = (app) => {
                 ...req.body,
                 user_id: req.user.id,
             });
-            logger.info(`ARC comment created ${req.body.guide_id}`);
+            logger.info(`3DA comment created ${req.body.guide_id}`);
             return res.status(201).send({
                 is_success:true,
                 message: "Comment has been successfully created",
@@ -691,7 +693,7 @@ module.exports = (app) => {
     app.put("/api/guide_comment", AUTHENTICATE, async (req, res) => {
         try {
             await query.update_guide_comment(req.body.comment, req.body.id);
-            logger.info(`ARC comment updated ${req.body.id}`);
+            logger.info(`3DA comment updated ${req.body.id}`);
             return res.status(201).send({
                 is_success:true,
                 message: "Comment has been successfully updated",
@@ -705,7 +707,7 @@ module.exports = (app) => {
     app.delete("/api/guide_comment", AUTHENTICATE, async (req, res) => {
         try {
             await query.delete_guide_comment(req.body.id);
-            logger.info(`ARC comment deleted ${req.body.id}`);
+            logger.info(`3DA comment deleted ${req.body.id}`);
             return res.status(201).send({
                 is_success:ture,
                 message: "Comment has been successfully deleted",
@@ -774,13 +776,13 @@ module.exports = (app) => {
                 time_updated: new Date().toUTCString(),
             });
 
-            logger.info(`ARC modified: ${req.body.id}`);
+            logger.info(`3DA modified: ${req.body.id}`);
             return res.status(200).send({
                 is_success:true,
-                message: "ARC successfully modified",
+                message: "3DA successfully modified",
             });
         } catch (err) {
-            logger.error(`Error while modifiying ARC: ${err}`);
+            logger.error(`Error while modifiying 3DA: ${err}`);
             return res.status(200).send({is_success:false, message:err.message});
         }
     });
@@ -788,10 +790,10 @@ module.exports = (app) => {
     app.get("/api/guide_history", AUTHENTICATE, async (req, res) => {
         try {
             const request = await query.get_guide_history(req.query.guide_id);
-            logger.info(`ARC history requested: ${req.query.guide_id}`);
+            logger.info(`3DA history requested: ${req.query.guide_id}`);
             return res.status(200).send({is_success:true, guide_history:request.rows, message:''});
         } catch (err) {
-            logger.error(`Error while fetching ARC history ${guide_id}: ${err}`);
+            logger.error(`Error while fetching 3DA history ${guide_id}: ${err}`);
             return res.status(200).send({is_success:false, message:err.message});
         }
     });
@@ -799,11 +801,11 @@ module.exports = (app) => {
     app.get("/api/arc_asset_list", AUTHENTICATE, async (req, res) => {
         try {
             const request = await query.get_arc_asset_list(req.query.guide_id);
-            logger.info(`ARC asset list requested: ${req.query.guide_id}`);
+            logger.info(`3DA asset list requested: ${req.query.guide_id}`);
             return res.status(200).send({is_success:true, arc_asset_list:request.rows, message:''});
         } catch (err) {
             logger.error(
-                `Error while fetching ARC asset list ${req.query.guide_id}: ${err}`
+                `Error while fetching 3DA asset list ${req.query.guide_id}: ${err}`
             );
             return res.status(200).send({is_success:false, message:err.message});
         }

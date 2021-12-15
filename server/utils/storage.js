@@ -127,7 +127,7 @@ async function convertResourceAddress(url) {
             url = await cloudStorage.generateV4ReadSignedUrl(url);
         } else {
             //attach / for local storage address
-            url += '/' + url;
+            url =  '/' + url;
         }
     } catch (e) {
         logger.error(e.message);

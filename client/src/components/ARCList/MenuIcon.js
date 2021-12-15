@@ -25,7 +25,7 @@ const MenuIcon = () => {
     await dispatch(resetGuideLike());
   };
   const handleCommentClick = () => {
-    history.push(`/arc/view/${guideData.id}?show_comments=true`);
+    history.push(`/3da/view/${guideData.id}?show_comments=true`);
   };
 
   return (

@@ -21,7 +21,7 @@ const ARCCard = ({ data, onRowClick, onDoubleClick, selectedRow }) => {
   } = data;
   const history = useHistory();
   const handleCommentClick = () =>
-    history.push(`/arc/view/${id}?show_comments=true`);
+    history.push(`/3da/view/${id}?show_comments=true`);
   return (
     <Col
       xs={24}

@@ -42,8 +42,8 @@ class Sidebar extends Component {
       selectedMenu = 'Analytics';
       selectedMenuId = 5000;
     }
-    if (pathname.includes('/arc/')) {
-      selectedMenu = 'ARC';
+    if (pathname.includes('/3da/')) {
+      selectedMenu = '3DA';
       selectedMenuId = 1000;
     }
     if (pathname.includes('/resource/')) {
@@ -116,7 +116,7 @@ class Sidebar extends Component {
       this.props.level2Menus.filter(
         ({ parent_feature_id }) => parent_feature_id === feature_id
       );
-    const topMenu = filterMainMenus(['ARC', 'Asset', 'Space']);
+    const topMenu = filterMainMenus(['3DA', 'Asset', 'Space']);
     const middleMenu = filterMainMenus(['Guide', 'Job', 'Analytics']);
     const bottomMenu = filterMainMenus(['Setting', 'Notification', 'My']);
     return (
