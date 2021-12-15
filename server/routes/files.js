@@ -485,6 +485,9 @@ module.exports = app => {
                           data = await storage.downloadFile(resource_data.rows[0].url);
                           thumbnail = await storage.downloadFile(resource_data.rows[0].thumbnail_url);
                         }
+                        else{
+                          data = await storage.downloadFile(resource_data.rows[0].url);
+                        }
                         break;
                 }
                 return res.status(200).send({
