@@ -2227,6 +2227,7 @@ const query = {
                         (
                             $1, $2, $3, $4
                         )
+            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = space_users.time_entry
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
             [space_id, user_id, time_entry, has_control]
         ),
@@ -2279,10 +2280,10 @@ const query = {
 
         if (is_system_admin) where = ``;
 
-        if (JSON.parse(is_paging))
+        if (is_paging)
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords !== "null") {
+        if (keywords !== undefined && keywords !== 'null') {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {
@@ -2354,7 +2355,7 @@ const query = {
         if (is_paging)
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords !== "null") {
+        if (keywords !== undefined && keywords !== 'null') {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {

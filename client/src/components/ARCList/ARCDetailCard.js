@@ -119,7 +119,7 @@ class ARCDetailCard extends Component {
     }
 
     handleViewClick() {
-        this.props.history.push(`/arc/view/${this.props.guide.data.id}`);
+        this.props.history.push(`/3da/view/${this.props.guide.data.id}`);
     }
 
     handleSelectChange(value) {
@@ -185,7 +185,7 @@ class ARCDetailCard extends Component {
                     });
                     this.props.fetchGuideData(guide_id);
                     return notification.success({
-                        message: 'ARC successfully modified',
+                        message: '3DA successfully modified',
                     });
                 } else {
                     this.setState({
@@ -194,7 +194,7 @@ class ARCDetailCard extends Component {
                         isGuideGroupChanged: false,
                     });
                     return notification.error({
-                        message: 'Changes to ARC detail could not be saved',
+                        message: 'Changes to 3DA detail could not be saved',
                     });
                 }
             }

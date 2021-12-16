@@ -1,14 +1,17 @@
 const config = require("../../config/keys");
 const fs = require('fs');
 const logger = require('./logger')('storage_local.js');
+const keys = require("../../config/keys");
 
-async function uploadFile (extractedFile) {
+async function uploadFile(extractedFile) {
     try {
         const dir = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}`;
         const path = `${dir}/${extractedFile.fileName}`;
 
         if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
+            fs.mkdirSync(dir, {
+                recursive: true
+            });
         }
         fs.writeFileSync(path, extractedFile.data, 'base64');
 
@@ -20,17 +23,17 @@ async function uploadFile (extractedFile) {
 }
 
 async function downloadFile(url) {
-    if (fs.existsSync(url)) {
-        return fs.readFileSync(file, 'base64');
+    if (fs.existsSync(keys.path_resource + '/' + url)) {
+        return fs.readFileSync(keys.path_resource + '/' + url);
     }
-    return  null;
+    return null;
 }
 
 async function deleteFile(url) {
     const typeFolder = url.split('/')[0];
     const uuid = url.split('/')[1];
 
-    const dir  = `${config.path_resource}/${typeFolder}/${uuid}`;
+    const dir = `${config.path_resource}/${typeFolder}/${uuid}`;
 
     // Check if the file you are trying to delete exists
     if (!fs.existsSync(dir)) {

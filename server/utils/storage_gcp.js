@@ -44,9 +44,8 @@ function downloadFile(url) {
     return new Promise(async (resolve, reject)=>{
         try {
             // Downloads the file
-            const file = await bucket.file(url).download();
-            const data = file.toString('base64');     
-            resolve(data);
+            const file = await bucket.file(url).download();    
+            resolve(file[0]);
         } catch (error) {
             reject("Could not download the file. " + error);
         }

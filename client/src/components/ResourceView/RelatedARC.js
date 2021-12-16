@@ -32,7 +32,7 @@ const RelatedARC = () => {
         >
           <Card
             hoverable
-            onDoubleClick={() => history.push(`/arc/view/${id}`)}
+            onDoubleClick={() => history.push(`/3da/view/${id}`)}
             cover={
               <img
                 alt='thumbnail'

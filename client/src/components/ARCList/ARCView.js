@@ -52,7 +52,7 @@ class ARCView extends Component {
         const { is_success, is_accessible } = request.data;
         if (is_success) {
             if (!is_accessible) {
-                this.props.history.push(`/arc/list`);
+                this.props.history.push(`/3da/list`);
                 notification.warning({
                     message: 'Unable to connect',
                     description: 'You do not have access rights.',
@@ -297,7 +297,7 @@ class ARCView extends Component {
     }
 
     handleBackToList() {
-        this.props.history.push('/arc/list');
+        this.props.history.push('/3da/list');
     }
 
     handleImageError(e) {

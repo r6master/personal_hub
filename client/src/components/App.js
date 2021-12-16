@@ -155,12 +155,12 @@ class App extends Component {
                                     featureID={5200}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/arc/list"
+                                    path="/3da/list"
                                     component={ARCList}
                                     featureID={1100}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/arc/view/:id"
+                                    path="/3da/view/:id"
                                     component={ARCView}
                                     featureID={1100}
                                 />

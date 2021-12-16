@@ -8,14 +8,7 @@ const query = require("../query");
 const mv = require("mv");
 const multer = require("multer");
 const keys = require("../../config/keys");
-const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => {
-        cb(null, keys.path_resource);
-    },
-    filename: (_req, file, cb) => {
-        cb(null, file.originalname);
-    },
-});
+const storage = require("../utils/storage");
 // Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
 // 기본으로 1MB 파일 사이즈 limit
 const upload = multer({
@@ -27,6 +20,9 @@ const AUTHENTICATE = passport.authenticate("jwt", {
 const create_attach = require("../utils/create_attach");
 const create_thumbnail = require("../utils/create_thumbnail");
 const logger = require("../utils/logger")("guide.js");
+const {
+    v4: uuidv4
+} = require("uuid");
 
 module.exports = (app) => {
     app.get("/api/guide_accessiblity", AUTHENTICATE, async (req, res) => {
@@ -37,17 +33,15 @@ module.exports = (app) => {
             const result = await query.check_guide_accessiblity(user_id, guide_id);
             const is_accessible = result ? result.rows[0].is_accessible : false;
             logger.info(`Guide accessiblity for user ${user_id} : ${is_accessible}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    is_accessible: is_accessible
-                });
+            return res.status(200).send({
+                is_success: true,
+                is_accessible: is_accessible,
+            });
         } catch (error) {
             logger.error(`Error while fetching guide accessiblity: ${error}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -81,7 +75,7 @@ module.exports = (app) => {
             );
             return res.status(200).send({
                 is_success: false,
-                message: `Privacy level must be one of the following: "NULL", "COMPANY", "PUBLIC", "PRIVATE", "GROUP"`
+                message: `Privacy level must be one of the following: "NULL", "COMPANY", "PUBLIC", "PRIVATE", "GROUP"`,
             });
         }
 
@@ -149,7 +143,7 @@ module.exports = (app) => {
             logger.error(`Error while fetching guides list: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -189,16 +183,14 @@ module.exports = (app) => {
                         id: curr.step_id,
                         sequence: curr.step_sequence,
                         title: curr.step_title,
-                        tasks: curr.task_sequence ?
-                            [{
-                                description: curr.task_description,
-                                id: curr.task_id,
-                                is_mandatory: curr.is_mandatory,
-                                sequence: curr.task_sequence,
-                                title: curr.task_title,
-                                type: curr.task_type || "NONE",
-                            }, ] :
-                            [],
+                        tasks: curr.task_sequence ? [{
+                            description: curr.task_description,
+                            id: curr.task_id,
+                            is_mandatory: curr.is_mandatory,
+                            sequence: curr.task_sequence,
+                            title: curr.task_title,
+                            type: curr.task_type || "NONE",
+                        }, ] : [],
                     });
                 }
             }, []);
@@ -269,18 +261,16 @@ module.exports = (app) => {
             };
 
             logger.info(`Guide detail requested: ${req.query.id}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    guide: data,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                guide: data,
+                message: "",
+            });
         } catch (err) {
             logger.error(`Error while fetching guide detail: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -385,18 +375,16 @@ module.exports = (app) => {
             );
 
             logger.info(`Guide created: ${JSON.stringify(new_guide.rows[0])}`);
-            return res
-                .status(201)
-                .send({
-                    is_success: true,
-                    guide: new_guide.rows[0],
-                    message: ""
-                });
+            return res.status(201).send({
+                is_success: true,
+                guide: new_guide.rows[0],
+                message: "",
+            });
         } catch (err) {
             logger.error(`Error while creating a new guide: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -509,7 +497,7 @@ module.exports = (app) => {
             logger.error(`Error while modifiying guide: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -520,7 +508,9 @@ module.exports = (app) => {
             thumbnail_url
         } = req.body.data;
 
-        const type = thumbnail_url.split("/")[0];
+        const guide_detail = await query.get_guide_detail(id);
+
+        const type = guide_detail.rows[0].type;
 
         if (type === "ar") {
             const file = `${keys.path_resource}/${thumbnail_url}`;
@@ -538,7 +528,12 @@ module.exports = (app) => {
                     logger.info(`Guide file deleted: ${id}`);
                 } catch (err) {
                     logger.error(`Error while deleting guide file: ${err}`);
-                    return res.status(200).send({is_success:false, message:err.message});
+                    return res
+                        .status(200)
+                        .send({
+                            is_success: false,
+                            message: err.message
+                        });
                 }
             }
         }
@@ -547,12 +542,15 @@ module.exports = (app) => {
             await query.delete_guide(id);
             logger.info(`Guide deleted: ${id}`);
             return res.status(200).send({
-                is_success:ture,
+                is_success: ture,
                 message: "Guide successfully deleted",
             });
         } catch (err) {
             logger.error(`Error while deleting guide: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -560,10 +558,19 @@ module.exports = (app) => {
         try {
             const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
             logger.info("AR guide list requested");
-            return res.status(200).send({is_success:true, guide:ar_guide_data.rows[0], message:''});
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    guide: ar_guide_data.rows[0],
+                    message: ""
+                });
         } catch (err) {
             logger.error(`Error whiling fetching ar guides list: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -580,10 +587,19 @@ module.exports = (app) => {
                 group_id
             );
             logger.info("Attachable guides list requested");
-            return res.status(200).send({is_success:true, guides:attachable_guide.rows, message:''});
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    guides: attachable_guide.rows,
+                    message: ""
+                });
         } catch (err) {
             logger.error(`Error while fetching attachable guides list: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -593,11 +609,20 @@ module.exports = (app) => {
         } = req.query;
         try {
             const request = await query.get_arc_guide_like_count(guide_id);
-            logger.info(`ARC like count requested ${guide_id}`);
-            return res.status(200).send({is_success:ture, like_count:request.rows[0].like_count, message:''});
+            logger.info(`3DA like count requested ${guide_id}`);
+            return res
+                .status(200)
+                .send({
+                    is_success: ture,
+                    like_count: request.rows[0].like_count,
+                    message: "",
+                });
         } catch (err) {
-            logger.error(`Error while fetching ARC like count ${guide_id}: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            logger.error(`Error while fetching 3DA like count ${guide_id}: ${err}`);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -608,14 +633,17 @@ module.exports = (app) => {
         } = req.body;
         try {
             await query.create_guide_like(guide_id, user_id);
-            logger.info(`ARC liked successfully ${guide_id}`);
+            logger.info(`3DA liked successfully ${guide_id}`);
             return res.status(201).send({
-                is_success:true,
-                message: "ARC has been liked successfully",
+                is_success: true,
+                message: "3DA has been liked successfully",
             });
         } catch (err) {
-            logger.error(`Error while liking ARC ${guide_id}: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            logger.error(`Error while liking 3DA ${guide_id}: ${err}`);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -626,14 +654,17 @@ module.exports = (app) => {
         } = req.body;
         try {
             await query.delete_guide_like(guide_id, user_id);
-            logger.info(`ARC unliked successfully ${guide_id}`);
+            logger.info(`3DA unliked successfully ${guide_id}`);
             return res.status(201).send({
-                is_success:true,
-                message: "ARC has been unliked successfully",
+                is_success: true,
+                message: "3DA has been unliked successfully",
             });
         } catch (err) {
-            logger.error(`Error while unliking ARC ${guide_id}: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            logger.error(`Error while unliking 3DA ${guide_id}: ${err}`);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -660,14 +691,21 @@ module.exports = (app) => {
                 .sort(
                     (a, b) => new Date(b.time_commented) - new Date(a.time_commented)
                 );
-            logger.info(`ARC comments requested ${guide_id}`);
-            return res.status(200).send({is_success:true, comments:{
-                data: merged_data,
-                total_count: total_count.rows[0].total_count,
-            },message:''});
+            logger.info(`3DA comments requested ${guide_id}`);
+            return res.status(200).send({
+                is_success: true,
+                comments: {
+                    data: merged_data,
+                    total_count: total_count.rows[0].total_count,
+                },
+                message: "",
+            });
         } catch (err) {
-            logger.error(`Error while fetching ARC comments ${guide_id}: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            logger.error(`Error while fetching 3DA comments ${guide_id}: ${err}`);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -677,42 +715,51 @@ module.exports = (app) => {
                 ...req.body,
                 user_id: req.user.id,
             });
-            logger.info(`ARC comment created ${req.body.guide_id}`);
+            logger.info(`3DA comment created ${req.body.guide_id}`);
             return res.status(201).send({
-                is_success:true,
+                is_success: true,
                 message: "Comment has been successfully created",
             });
         } catch (err) {
             logger.error(`Error while creating comment: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
     app.put("/api/guide_comment", AUTHENTICATE, async (req, res) => {
         try {
             await query.update_guide_comment(req.body.comment, req.body.id);
-            logger.info(`ARC comment updated ${req.body.id}`);
+            logger.info(`3DA comment updated ${req.body.id}`);
             return res.status(201).send({
-                is_success:true,
+                is_success: true,
                 message: "Comment has been successfully updated",
             });
         } catch (err) {
             logger.error(`Error while updating comment: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
     app.delete("/api/guide_comment", AUTHENTICATE, async (req, res) => {
         try {
             await query.delete_guide_comment(req.body.id);
-            logger.info(`ARC comment deleted ${req.body.id}`);
+            logger.info(`3DA comment deleted ${req.body.id}`);
             return res.status(201).send({
-                is_success:ture,
+                is_success: ture,
                 message: "Comment has been successfully deleted",
             });
         } catch (err) {
             logger.error(`Error while deleting comment: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -774,54 +821,339 @@ module.exports = (app) => {
                 time_updated: new Date().toUTCString(),
             });
 
-            logger.info(`ARC modified: ${req.body.id}`);
+            logger.info(`3DA modified: ${req.body.id}`);
             return res.status(200).send({
-                is_success:true,
-                message: "ARC successfully modified",
+                is_success: true,
+                message: "3DA successfully modified",
             });
         } catch (err) {
-            logger.error(`Error while modifiying ARC: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            logger.error(`Error while modifiying 3DA: ${err}`);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
     app.get("/api/guide_history", AUTHENTICATE, async (req, res) => {
         try {
             const request = await query.get_guide_history(req.query.guide_id);
-            logger.info(`ARC history requested: ${req.query.guide_id}`);
-            return res.status(200).send({is_success:true, guide_history:request.rows, message:''});
+            logger.info(`3DA history requested: ${req.query.guide_id}`);
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    guide_history: request.rows,
+                    message: ""
+                });
         } catch (err) {
-            logger.error(`Error while fetching ARC history ${guide_id}: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            logger.error(`Error while fetching 3DA history ${guide_id}: ${err}`);
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
     app.get("/api/arc_asset_list", AUTHENTICATE, async (req, res) => {
         try {
             const request = await query.get_arc_asset_list(req.query.guide_id);
-            logger.info(`ARC asset list requested: ${req.query.guide_id}`);
-            return res.status(200).send({is_success:true, arc_asset_list:request.rows, message:''});
+            logger.info(`3DA asset list requested: ${req.query.guide_id}`);
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    arc_asset_list: request.rows,
+                    message: ""
+                });
         } catch (err) {
             logger.error(
-                `Error while fetching ARC asset list ${req.query.guide_id}: ${err}`
+                `Error while fetching 3DA asset list ${req.query.guide_id}: ${err}`
             );
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
     // API FOR ZINNOSTUDIO & ZINNOVIEW
+    app.post("/api/publish_3da", AUTHENTICATE, async (req, res) => {
+        try {
+            //1. variable declaration
+            const {
+                guide_id,
+                type,
+                title,
+                description,
+                privacy_level,
+                creator_id,
+                company_id,
+                group_id,
+            } = req.body.animation;
+
+            const {
+                animation,
+                model,
+                image,
+                video
+            } = req.body.files;
+
+            //2. guide
+            //2-1. get guide data
+            let guide = null;
+            let guide_history = null;
+            guide = await query.get_guide_by_id(guide_id);
+            if (guide.rowCount === 0) {
+                //2-1-1. create new guide
+                guide = await query.create_guide_from_zinnostudio({
+                    guide_id,
+                    type,
+                    title,
+                    description,
+                    privacy_level,
+                    creator_id,
+                    company_id,
+                    time_created: new Date().toUTCString(),
+                    thumbnail_url: null,
+                });
+                //2-1-2. create guide_history
+                guide_history = await query.create_guide_history({
+                    guide_id,
+                    title,
+                    action: "add",
+                    version: null,
+                    comment: null,
+                    updated_by: creator_id,
+                    time_updated: new Date().toUTCString(),
+                });
+
+                //2-1-3. create guide group if group_id array exists
+                if (group_id) {
+                    for (const gr_id of group_id) {
+                        await query.create_guide_group(guide_id, gr_id);
+                    }
+                }
+            } else {
+                // update guide
+                await query.modify_guide({
+                    id: guide_id,
+                    type,
+                    title,
+                    description,
+                    privacy_level,
+                    creator_id,
+                    company_id,
+                    thumbnail_url: null,
+                });
+
+                // create guide_history
+                guide_history = await query.create_guide_history({
+                    guide_id,
+                    title,
+                    action: "update",
+                    version: null,
+                    comment: null,
+                    updated_by: creator_id,
+                    time_updated: new Date().toUTCString(),
+                });
+
+                // delete old guide_group if group_id is null
+                if (!group_id) {
+                    await query.delete_guide_group(guide_id);
+                } else {
+                    // delete old guide_group & create new guide_group
+                    await query.delete_guide_group(guide_id);
+                    for (const gr_id of group_id) {
+                        await query.create_guide_group(guide_id, gr_id);
+                    }
+                }
+            }
+
+            //3. resource
+            //3-1. upload 데이터 가공
+            const uploadData = [];
+            if (animation) {
+                animation.forEach((element) => {
+                    uploadData.push({
+                        type: "animation",
+                        blob: element.blob,
+                        thumbnail: element.thumbnail,
+                        resource_id: element.resource_id,
+                    });
+                });
+            }
+
+            if (model) {
+                model.forEach((element) => {
+                    uploadData.push({
+                        type: "model",
+                        blob: element.blob,
+                        thumbnail: element.thumbnail,
+                        resource_id: element.resource_id,
+                    });
+                });
+            }
+
+            if (image) {
+                image.forEach((element) => {
+                    uploadData.push({
+                        type: "image",
+                        blob: element.blob,
+                        thumbnail: null,
+                        resource_id: element.resource_id,
+                    });
+                });
+            }
+
+            if (video) {
+                video.forEach((element) => {
+                    uploadData.push({
+                        type: "video",
+                        blob: element.blob,
+                        thumbnail: null,
+                        resource_id: element.resource_id,
+                    });
+                });
+            }
+
+            //3-2. upload file
+            for (let i = 0; i < uploadData.length; i++) {
+                const guide_attach = await query.get_attached_resource_id(
+                    guide_id
+                );
+                if (guide_attach.rowCount !== 0) {
+                    const guide_attach_resource_id_array = guide_attach.rows.map(
+                        ({
+                            attached_resource_id
+                        }) => attached_resource_id
+                    );
+                    const original_resource_id_array = uploadData.map(({
+                        resource_id
+                    }) => resource_id);
+                    const resource_id_array_to_delete =
+                        guide_attach_resource_id_array.filter(
+                            (value) => !original_resource_id_array.includes(value)
+                        );
+
+                    // delete old attached resource
+                    for (const id of resource_id_array_to_delete) {
+                        await query.delete_attached_resource(guide_id, id);
+                    }
+                }
+
+                let extractedThumbnailFile = null;
+                const extractedFile = storage.extractPathData(
+                    uploadData[i].type,
+                    uploadData[i].blob,
+                    uploadData[i].resource_id,
+                    null,
+                    false
+                );
+
+                if (uploadData[i].thumbnail) {
+                    extractedThumbnailFile = storage.extractPathData(
+                        uploadData[i].type,
+                        uploadData[i].thumbnail,
+                        uploadData[i].resource_id,
+                        null,
+                        true
+                    );
+                    await storage.uploadFile(extractedThumbnailFile);
+                }
+
+                await storage.uploadFile(extractedFile);
+
+                const resource_data = await query.get_resource_by_id(uploadData[i].resource_id);
+                if (resource_data.rowCount !== 0) {
+                    // update resource
+                    await query.modify_resource({
+                        title,
+                        description,
+                        privacy_level,
+                        time_updated: new Date().toUTCString(),
+                        id: uploadData[i].resource_id,
+                    });
+
+                    // delete & create new resource group
+                    if (group_id) {
+                        await query.delete_resource_group(uploadData[i].resource_id);
+                        for (const gr_id of group_id) {
+                            await query.create_resource_group(uploadData[i].resource_id, gr_id);
+                        }
+                    }
+                } else {
+                    await query.create_resource({
+                        company_id,
+                        description,
+                        file_name: extractedFile.fileName,
+                        privacy_level,
+                        thumbnail_name: extractedThumbnailFile !== null ? extractedThumbnailFile.fileName : null,
+                        title,
+                        type: uploadData[i].type,
+                        uuid: uploadData[i].resource_id,
+                        folder: uploadData[i].type,
+                        size: uploadData[i].blob.length,
+                        time_updated: new Date().toUTCString(),
+                        updator_id: creator_id,
+                    });
+
+                    //3-3. create resource group if group_id array exists
+                    if (group_id) {
+                        for (const gr_id of group_id) {
+                            await query.create_resource_group(uploadData[i].resource_id, gr_id);
+                        }
+                    }
+
+                    //3-4. guide attach
+                    //3-4-1. create guide_attach
+                    await query.create_guide_attach(
+                        guide_id,
+                        uploadData[i].resource_id,
+                        extractedFile.fileName
+                    );
+
+                    //3-4-2. create guide_attach_history
+                    await query.create_guide_attach_history(
+                        guide_history.rows[0].id,
+                        uploadData[i].resource_id
+                    );
+                }
+            }
+
+            return res.status(200).send({
+                is_success: true,
+                message: "3DA publish was successful.",
+            });
+        } catch (e) {
+            const message = `3DA publish error: ${e.message}`;
+            logger.error(message);
+
+            return res.status(200).send({
+                is_success: false,
+                message: message,
+            });
+        }
+    });
+
     app.post("/api/publish_guide", AUTHENTICATE, async (req, res) => {
         upload(req, res, async (err) => {
             if (err instanceof multer.MulterError) {
                 logger.error("Multer error while trying to upload");
                 return res
                     .status(200)
-                    .send({is_success:false, message:"Multer error has occured while trying to upload"});
+                    .send({
+                        is_success: false,
+                        message: "Multer error has occured while trying to upload",
+                    });
             } else if (err) {
                 logger.error(`Unknown error while trying to upload: ${err}`);
                 return res
                     .status(200)
-                    .send({is_success:false, message:"Unknown error has occurred while trying to upload"});
+                    .send({
+                        is_success: false,
+                        message: "Unknown error has occurred while trying to upload",
+                    });
             }
 
             let resource_id_array = [];
@@ -958,7 +1290,7 @@ module.exports = (app) => {
                                     (err) => {
                                         if (err) {
                                             return res.status(200).send({
-                                                is_success:false,
+                                                is_success: false,
                                                 message: "There was an error while moving the file",
                                                 error: err,
                                             });
@@ -1155,7 +1487,7 @@ module.exports = (app) => {
                                 (err) => {
                                     if (err) {
                                         return res.status(200).send({
-                                            is_success:false,
+                                            is_success: false,
                                             message: "There was an error while moving the file",
                                             error: err,
                                         });
@@ -1191,7 +1523,7 @@ module.exports = (app) => {
                 logger.error(`Error while trying to create/update guide: ${err}`);
                 return res.status(200).send({
                     is_success: false,
-                    message:err.message
+                    message: err.message,
                 });
             }
         });
@@ -1253,12 +1585,15 @@ module.exports = (app) => {
                     "Requested guide does not contain any resource(s) to download"
                 );
                 return res.status(200).send({
-                    is_success:false,
+                    is_success: false,
                     message: "Requested guide does not contain any resource(s) to download",
                 });
             }
         } catch (err) {
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 
@@ -1270,7 +1605,7 @@ module.exports = (app) => {
 
         if (!guide_id) {
             return res.status(200).send({
-                is_success:false,
+                is_success: false,
                 message: "Guide ID is required",
             });
         }
@@ -1283,10 +1618,19 @@ module.exports = (app) => {
                 first_name.toLowerCase().includes(keyword)
             );
             logger.info("Guide accessible users list requested");
-            return res.status(200).send({is_success:true, users:result, message:''});
+            return res
+                .status(200)
+                .send({
+                    is_success: true,
+                    users: result,
+                    message: ""
+                });
         } catch (err) {
             logger.error(`Error while fetching guide accessible users list: ${err}`);
-            return res.status(200).send({is_success:false, message:err.message});
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
         }
     });
 };

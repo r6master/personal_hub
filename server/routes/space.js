@@ -443,6 +443,7 @@ module.exports = (app) => {
             );
             return res.status(201).send({
                 is_success: true,
+                space_id: space_id,
                 message: ""
             });
         } catch (err) {

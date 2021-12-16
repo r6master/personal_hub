@@ -528,18 +528,6 @@ module.exports = (app) => {
         }
     });
 
-    app.post("/api/publish_3da", AUTHENTICATE, async (req, res) => {
-        try {} catch (e) {
-            const message = `3DA publish error: ${e.message}`;
-            logger.error(message);
-
-            return res.status(200).send({
-                is_success: false,
-                message: message,
-            });
-        }
-    });
-
     // API FOR ZINNOSTUDIO & ZINNOVIEW
     app.post("/api/upload_resource", AUTHENTICATE, async (req, res) => {
         try {

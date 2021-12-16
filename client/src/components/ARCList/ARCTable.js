@@ -155,7 +155,7 @@ class ARCTable extends Component {
   }
 
   handleDoubleClick(id) {
-    this.props.history.push(`/arc/view/${id}`);
+    this.props.history.push(`/3da/view/${id}`);
   }
 
   handleRowStyle(rowData) {
