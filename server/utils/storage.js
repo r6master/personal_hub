@@ -95,8 +95,6 @@ async function downloadFile(url) {
             file = await localStorage.downloadFile(url);
         }
 
-        //FIXME : add attach base64 encoding info if needed
-
         return file;
     } catch (error) {
         throw new Error(error);
