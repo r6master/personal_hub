@@ -979,7 +979,7 @@ module.exports = (app) => {
                         type: "animation",
                         blob: element.blob,
                         thumbnail: element.thumbnail,
-                        uuid: element.uuid,
+                        resource_id: element.resource_id,
                     });
                 });
             }
@@ -990,7 +990,7 @@ module.exports = (app) => {
                         type: "model",
                         blob: element.blob,
                         thumbnail: element.thumbnail,
-                        uuid: element.uuid,
+                        resource_id: element.resource_id,
                     });
                 });
             }
@@ -1001,7 +1001,7 @@ module.exports = (app) => {
                         type: "image",
                         blob: element.blob,
                         thumbnail: null,
-                        uuid: element.uuid,
+                        resource_id: element.resource_id,
                     });
                 });
             }
@@ -1012,7 +1012,7 @@ module.exports = (app) => {
                         type: "video",
                         blob: element.blob,
                         thumbnail: null,
-                        uuid: element.uuid,
+                        resource_id: element.resource_id,
                     });
                 });
             }
@@ -1029,8 +1029,8 @@ module.exports = (app) => {
                         }) => attached_resource_id
                     );
                     const original_resource_id_array = uploadData.map(({
-                        uuid
-                    }) => uuid);
+                        resource_id
+                    }) => resource_id);
                     const resource_id_array_to_delete =
                         guide_attach_resource_id_array.filter(
                             (value) => !original_resource_id_array.includes(value)
@@ -1046,7 +1046,7 @@ module.exports = (app) => {
                 const extractedFile = storage.extractPathData(
                     uploadData[i].type,
                     uploadData[i].blob,
-                    uploadData[i].uuid,
+                    uploadData[i].resource_id,
                     null,
                     false
                 );
@@ -1055,7 +1055,7 @@ module.exports = (app) => {
                     extractedThumbnailFile = storage.extractPathData(
                         uploadData[i].type,
                         uploadData[i].thumbnail,
-                        uploadData[i].uuid,
+                        uploadData[i].resource_id,
                         null,
                         true
                     );
@@ -1064,7 +1064,7 @@ module.exports = (app) => {
 
                 await storage.uploadFile(extractedFile);
 
-                const resource_data = await query.get_resource_by_id(uploadData[i].uuid);
+                const resource_data = await query.get_resource_by_id(uploadData[i].resource_id);
                 if (resource_data.rowCount !== 0) {
                     // update resource
                     await query.modify_resource({
@@ -1072,14 +1072,14 @@ module.exports = (app) => {
                         description,
                         privacy_level,
                         time_updated: new Date().toUTCString(),
-                        id: uploadData[i].uuid,
+                        id: uploadData[i].resource_id,
                     });
 
                     // delete & create new resource group
                     if (group_id) {
-                        await query.delete_resource_group(uploadData[i].uuid);
+                        await query.delete_resource_group(uploadData[i].resource_id);
                         for (const gr_id of group_id) {
-                            await query.create_resource_group(uploadData[i].uuid, gr_id);
+                            await query.create_resource_group(uploadData[i].resource_id, gr_id);
                         }
                     }
                 } else {
@@ -1091,7 +1091,7 @@ module.exports = (app) => {
                         thumbnail_name: extractedThumbnailFile !== null ? extractedThumbnailFile.fileName : null,
                         title,
                         type: uploadData[i].type,
-                        uuid: uploadData[i].uuid,
+                        uuid: uploadData[i].resource_id,
                         folder: uploadData[i].type,
                         size: uploadData[i].blob.length,
                         time_updated: new Date().toUTCString(),
@@ -1101,7 +1101,7 @@ module.exports = (app) => {
                     //3-3. create resource group if group_id array exists
                     if (group_id) {
                         for (const gr_id of group_id) {
-                            await query.create_resource_group(uploadData[i].uuid, gr_id);
+                            await query.create_resource_group(uploadData[i].resource_id, gr_id);
                         }
                     }
 
@@ -1109,14 +1109,14 @@ module.exports = (app) => {
                     //3-4-1. create guide_attach
                     await query.create_guide_attach(
                         guide_id,
-                        uploadData[i].uuid,
+                        uploadData[i].resource_id,
                         extractedFile.fileName
                     );
 
                     //3-4-2. create guide_attach_history
                     await query.create_guide_attach_history(
                         guide_history.rows[0].id,
-                        uploadData[i].uuid
+                        uploadData[i].resource_id
                     );
                 }
             }
