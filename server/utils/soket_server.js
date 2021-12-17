@@ -34,7 +34,7 @@ io.on("connection", async (socket) => {
   let tempAddress = [];
   for (n = onlineUser.length; n > 0; n--) {
     const address = randomString();
-    tempAddress.push({ id: onlineUser[0].user_id, address: address, is_host:false });
+    tempAddress.push({ id: onlineUser[n-1].user_id, address: address, is_host:false });
   }
   //end temp
 
@@ -114,6 +114,12 @@ if (onlineUser.length > 0) {
       type: "exit",
       id: onlineUser[idx].user_id,
     });
+    onlineUser.map(element=>{
+      const i = element.tempAddress.findIndex(
+        (element) => element.id == onlineUser[idx].id
+      );
+      element.tempAddress = element.tempAddress.splice(i, 1);
+    })
     onlineUser.splice(idx, 1);
   });
 });
