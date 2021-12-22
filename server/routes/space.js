@@ -473,6 +473,7 @@ module.exports = (app) => {
             // 3-1. space에 사용자가 없다면 space 종료
             if (user_count.rows[0].user_count <= 0) {
                 const space = await query.finish_space(space_id);
+                //3-2. space thumbnail 삭제
                 if (space.rows[0].thumbnail_url !== null)
                     await storage.deleteFile(space.rows[0].thumbnail_url);
             }

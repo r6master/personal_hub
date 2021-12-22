@@ -23,9 +23,11 @@ import '../../index.css';
 import 'antd/dist/antd.css';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
-import { IconButton,Stack } from '@mui/material';
-import { InputDisplayNone, StackImage, DeleteButton} from './ResourceDetailCardStyle';
+import { IconButton, Stack } from '@mui/material';
+import { InputDisplayNone, StackImage, DeleteButton } from './ResourceDetailCardStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
+import { Document, Page, pdfjs } from 'react-pdf';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -103,7 +105,7 @@ class ResourceDetailCard extends Component {
         this.setState({
             [prop]: URL.createObjectURL(event.target.files[0]),
             thumbnail: await getBase64Async(event.target.files[0]),
-            isResourceGroupChanged:true
+            isResourceGroupChanged: true,
         });
     };
 
@@ -111,7 +113,7 @@ class ResourceDetailCard extends Component {
         this.setState({
             [prop]: null,
             thumbnail: null,
-            isResourceGroupChanged:true
+            isResourceGroupChanged: true,
         });
     };
 
@@ -279,6 +281,16 @@ class ResourceDetailCard extends Component {
 
         return (
             <div>
+                {data.type === 'pdf' && (
+                    <div className={styles.UploadBox}>
+                        <div className={styles.pdfFrame}>
+                            <Document file={`${data.url}`} width={200} height={300}>
+                                <Page key={`page_1`} pageNumber={1} width={200} height={300} />
+                            </Document>
+                        </div>
+                    </div>
+                )}
+
                 {data.type === 'model' && (
                     <div className={styles.UploadBox}>
                         {this.state.isModifying ? (
