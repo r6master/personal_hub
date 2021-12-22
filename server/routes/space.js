@@ -242,7 +242,6 @@ module.exports = (app) => {
             const {
                 space_id,
                 title,
-                time_start,
                 description,
                 password,
                 is_change_password,
@@ -285,7 +284,6 @@ module.exports = (app) => {
                     title,
                     password !== null ? hash : null,
                     description,
-                    time_start,
                     is_change_password,
                     is_public,
                     thumbnail_url

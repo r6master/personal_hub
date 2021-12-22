@@ -1,4 +1,35 @@
-export const grayButtonStyle = {
-    border: '1px solid #A6A6A6',
-    color: '#8C8C8C',
+export const grayOutLineButtonStyle = {
+    border: '1px solid rgb(166, 166, 166)',
+    color: 'rgb(140, 140, 140)',
+};
+export const grayContainButtonStyle = {
+    border: '1px solid rgb(166, 166, 166)',
+    background: 'rgb(166, 166, 166)',
+    color: '#FFFFFF',
+};
+
+export const redOutLineButtonStyle = {
+    border: '1px solid #ff4d4f',
+    color: '#ff4d4f',
+};
+
+export const redContainButtonStyle = {
+    border: '1px solid #ff4d4f',
+    background: '#ff4d4f',
+    color: '#FFFFFF',
+};
+
+export const blueOutLineButtonStyle = {
+    border: '1px solid rgb(25, 118, 210, 0.5)',
+    color: '#1976d2',
+};
+
+export const blueContainButtonStyle = {
+    border: '1px solid #40a9ff',
+    background: '#40a9ff',
+    color: '#FFFFFF',
+};
+
+export const InputDisplayNone = {
+    display: 'none',
 };

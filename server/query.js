@@ -2505,15 +2505,11 @@ const query = {
         title,
         password,
         description,
-        time_start,
         is_change_password,
         is_public,
         thumbnail_url
     ) => {
         let setTime = "";
-        if (time_start !== null) {
-            setTime += ` ,time_start = '${time_start}' :: TIMESTAMPTZ `;
-        }
 
         if (is_change_password) {
             if (password === null) setTime += ` ,password = ${password} `;
