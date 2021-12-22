@@ -72,7 +72,7 @@ io.on("connection", async (socket) => {
     });
 
     // space 나가기
-    socket.on("disconnect", (reason) => {
+    socket.on("disconnect", async(reason) => {
         const idx = onlineUser.findIndex(
             (element) => element.socket_id == socket.id
         );
