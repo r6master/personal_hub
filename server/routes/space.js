@@ -12,6 +12,8 @@ const {
     banUser,
     transferControlUser,
     takeControlUser,
+    syncContents,
+    openARCamera
 } = require("../utils/soket_server");
 const {
     v4: uuidv4
@@ -327,7 +329,7 @@ module.exports = (app) => {
         }
     });
 
-    app.post("/api/space_content_add", AUTHENTICATE, async (req, res) => {
+    app.post("/api/space_content_open", AUTHENTICATE, async (req, res) => {
         try {
             // 1. 추가할 contents 정보
             const {
@@ -339,17 +341,62 @@ module.exports = (app) => {
                 resource_id
             } = req.body;
 
-            // 2. 화면 동기화
+            // 1. address에 해당하는 space 호출
+            const space = await query.get_space_by_space_id(space_id);
 
-            // 3. DB 데이터 저장
+            // 2. DB 데이터 저장
             const space_content = await query.add_space_content(
                 space_id,
                 id,
                 resource_id
             );
+
+            // 3. 화면 동기화
+            syncContents(space.rows[0].address,space_content.rows[0].id,space_content.rows[0].resource_id)
+
             return res.status(201).send({
                 is_success: true,
-                space_contents: space_content.rows,
+                space_contents: {
+                    space_contents_id: space_content.rows[0].id,
+                    resource_id: space_content.rows[0].resource_id
+                },
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.post("/api/space_ar_camera_open", AUTHENTICATE, async (req, res) => {
+        try {
+            // 1. 추가할 contents 정보
+            const {
+                id
+            } = req.user;
+
+            const {
+                space_id
+            } = req.body;
+
+            // 1. address에 해당하는 space 호출
+            const space = await query.get_space_by_space_id(space_id);
+
+            // 2. DB 데이터 저장
+            const content = await query.add_space_ar_camera(
+                space_id,
+                id,
+                'AR Camera'
+            );
+
+            // 3. 화면 동기화
+            openARCamera(space.rows[0].address, content.rows[0].id);
+
+            return res.status(201).send({
+                is_success: true,
+                space_contents_id:content.rows[0].id,
                 message: "",
             });
         } catch (err) {

@@ -106,8 +106,19 @@ exports.editRoom = (address, space) => {
     });
 };
 
-exports.syncContents = (address, data) => {
-    io.sockets.in(address).emit("contents", data);
+exports.syncContents = (address, space_contents_id, resource_id) => {
+    io.sockets.in(address).emit("contents", {
+        type: 'contents',
+        space_contents_id: space_contents_id,
+        resource_id: resource_id
+    });
+};
+
+exports.openARCamera = (address, space_contents_id) => {
+    io.sockets.in(address).emit("contents", {
+        type: 'ar_camera',
+        space_contents_id: space_contents_id
+    });
 };
 
 exports.closeRoom = (address) => {

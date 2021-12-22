@@ -2609,8 +2609,27 @@ const query = {
                 $3,
                 Now()
             )
-            returning space_id, user_id, resource_id, time_start`,
+            returning id, space_id, user_id, resource_id, time_start`,
             [space_id, user_id, resource_id]
+        ),
+
+        add_space_ar_camera: (space_id, user_id, type) =>
+        pool.query(
+            `INSERT INTO space_contents
+            (
+                space_id,
+                user_id,
+                type,
+                time_start
+            )
+            SELECT $1 as space_id,
+                    $2 as user_id,
+                    CT.id as type, 
+                    Now() as time_start
+            FROM   content_type AS CT 
+            WHERE CT.name = $3
+            returning id`,
+            [space_id, user_id, type]
         ),
     remove_space_content: (space_content_id) =>
         pool.query(
