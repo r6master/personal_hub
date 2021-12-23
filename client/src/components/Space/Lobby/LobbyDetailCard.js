@@ -52,6 +52,8 @@ import Trash from '../../Common/Button/Trash';
 import Camera from '../../Common/Button/Camera';
 import BaseFrame from '../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../Common/Style/ColorType';
+import SaveEditMessage from '../../Modals/SaveEditMessage';
+import OkMessage from '../../Modals/OkMessage';
 
 const SpaceDetailCard = () => {
     const dispatch = useDispatch();
@@ -483,6 +485,18 @@ const SpaceDetailCard = () => {
                         onClose={handleCloseDeleteModal}
                         onDelete={handleDeleteClick}
                     />
+                    {/* <OkMessage
+                        visible={isDelete}
+                        title="Delete Space"
+                        message="Are you sure you want to delete the following space? This action is
+                                    irreversible Are you sure you want to delete the following space? This action is
+                                    irreversible Are you sure you want to delete the following space? This action is
+                                    irreversible Are you sure you want to delete the following space? This action is
+                                    irreversible"
+                        okObject={spaces.space.title}
+                        onClose={handleCloseDeleteModal}
+                        // onDelete={handleDeleteClick}
+                    /> */}
                 </CardContent>
             ) : (
                 <Typography style={SelectedMessageStyle}>Select a row for detail</Typography>
