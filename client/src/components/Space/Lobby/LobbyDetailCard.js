@@ -52,6 +52,7 @@ import Trash from '../../Common/Button/Trash';
 import Camera from '../../Common/Button/Camera';
 import BaseFrame from '../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../Common/Style/ColorType';
+import Notification from '../../Common/ETC/Notification';
 
 const SpaceDetailCard = () => {
     const dispatch = useDispatch();
@@ -487,20 +488,12 @@ const SpaceDetailCard = () => {
             ) : (
                 <Typography style={SelectedMessageStyle}>Select a row for detail</Typography>
             )}
-            <Snackbar
-                open={notification.open}
-                autoHideDuration={6000}
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
                 onClose={handleNotificationClose}
-                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleNotificationClose}
-                    severity={notification.type}
-                    sx={{ width: '100%' }}
-                >
-                    {notification.message}
-                </Alert>
-            </Snackbar>
+            />
         </Card>
     );
 };
