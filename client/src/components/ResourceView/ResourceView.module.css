@@ -165,3 +165,14 @@
 .all-page-container::-webkit-scrollbar {
   display: none; /* for Chrome, Safari, and Opera */
 }
+
+/* For pdf */
+.react-pdf__Page {
+  margin-top: 10px;
+}
+
+.react-pdf__Page__canvas {
+  margin: 0 auto;
+}
+
+/* MUI */

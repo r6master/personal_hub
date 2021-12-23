@@ -270,7 +270,6 @@ class ResourceTable extends Component {
                     thumbnail_file:thumbnail,
                     title,
                     blob: await getBase64Async(originFileObj),
-                    time_updated: new Date().toUTCString(),
                     type: this.state.selectedResourceType,
                     updator_id: id,
                 };

@@ -147,15 +147,6 @@ const ResourceView = () => {
         );
     }
 
-    const onClickPrev = () => {
-        setPageNumber(pageNumber - 1);
-    };
-
-    const onClickNext = () => {
-        if (pageNumber === numPages) setPageNumber(1);
-        else setPageNumber(pageNumber + 1);
-    };
-
     return (
         <Row gutter={14} className={styles.Container}>
             <Col xl={12} lg={12} md={12} sm={24} xs={24}>

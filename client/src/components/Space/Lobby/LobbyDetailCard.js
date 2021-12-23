@@ -10,7 +10,6 @@ import {
     Avatar,
     AvatarGroup,
     Chip,
-    TextField,
     FormGroup,
     FormControlLabel,
     Checkbox,
@@ -23,10 +22,6 @@ import {
     Alert,
     Stack,
 } from '@mui/material';
-import LocalizationProvider from '@mui/lab/LocalizationProvider';
-import DateTimePicker from '@mui/lab/DateTimePicker';
-import AdapterDateFns from '@mui/lab/AdapterDateFns';
-import { LoadingButton } from '@mui/lab';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ViewInArIcon from '@mui/icons-material/ViewInAr';
@@ -38,20 +33,14 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import CloseIcon from '@mui/icons-material/Close';
 import SaveIcon from '@mui/icons-material/Save';
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import styles from '../Space.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../../utils/getBase64Async';
 import {
     DetailCardHeaderTypographyPropsStyle,
     linkCopyStyle,
-    EditButtonStyle,
-    DeleteButtonStyle,
     ActionDetailCardStyle,
     SelectedMessageStyle,
-    CancelButtonStyle,
-    SaveButtonStyle,
-    InputDisplayNone,
     StackImage,
 } from '../SpaceStyle';
 import { getLocalTime } from '../../../utils/getLocalTime';
@@ -59,6 +48,10 @@ import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { authorizeRequest } from '../../../utils/token';
 import { fetchSpaceData, resetSpace, fetchSpaceListData } from '../../../actions';
 import DeleteMessage from '../../Modals/DeleteMessage';
+import Trash from '../../Common/Button/Trash';
+import Camera from '../../Common/Button/Camera';
+import BaseFrame from '../../Common/Button/BaseFrame';
+import * as ColorTypes from '../../Common/Style/ColorType';
 
 const SpaceDetailCard = () => {
     const dispatch = useDispatch();
@@ -131,11 +124,6 @@ const SpaceDetailCard = () => {
     // data edit function start
     const handleChange = prop => event => {
         setValues({ ...values, [prop]: event.target.value });
-        setIsSave(false);
-    };
-
-    const handleChangeDateTime = prop => event => {
-        setValues({ ...values, [prop]: event });
         setIsSave(false);
     };
 
@@ -230,6 +218,7 @@ const SpaceDetailCard = () => {
     };
 
     const handleCancelClick = () => {
+        dispatch(fetchSpaceData(spaces.space.id));
         setIsEdit(false);
     };
 
@@ -259,29 +248,8 @@ const SpaceDetailCard = () => {
                                         />
                                     )}
                                     <span>
-                                        <label htmlFor="icon-button-file">
-                                            <Input
-                                                accept="image/*"
-                                                id="icon-button-file"
-                                                type="file"
-                                                onChange={handleChangeThumbnail('thumbnail_url')}
-                                                style={InputDisplayNone}
-                                            />
-                                            <IconButton
-                                                color="primary"
-                                                aria-label="upload picture"
-                                                component="span"
-                                            >
-                                                <PhotoCameraIcon />
-                                            </IconButton>
-                                        </label>
-                                        <IconButton
-                                            color="error"
-                                            onClick={handleThumbnailDelete('thumbnail_url')}
-                                            component="span"
-                                        >
-                                            <DeleteIcon />
-                                        </IconButton>
+                                        <Camera onChange={handleChangeThumbnail('thumbnail_url')} />
+                                        <Trash onClick={handleThumbnailDelete('thumbnail_url')} />
                                     </span>
                                 </Stack>
                             </div>
@@ -453,53 +421,56 @@ const SpaceDetailCard = () => {
                     {isEdit ? (
                         <Stack>
                             <CardActions>
-                                <LoadingButton
+                                <BaseFrame
                                     onClick={handleSaveClick}
-                                    disabled={isSave}
-                                    loading={loading}
+                                    icon={<SaveIcon />}
+                                    isDisabled={isSave}
+                                    isOutlined={true}
+                                    isLoading={false}
+                                    width="100%"
+                                    colorType={ColorTypes.BLUE}
                                     loadingPosition="start"
-                                    startIcon={<SaveIcon />}
-                                    variant="outlined"
-                                    style={SaveButtonStyle}
-                                >
-                                    Save
-                                </LoadingButton>
+                                    title="Save"
+                                />
                             </CardActions>
                             <CardActions>
-                                <Button
+                                <BaseFrame
                                     onClick={handleCancelClick}
-                                    startIcon={<CloseIcon />}
-                                    variant="outlined"
-                                    style={CancelButtonStyle}
-                                >
-                                    Cancel
-                                </Button>
+                                    icon={<CloseIcon />}
+                                    isOutlined={true}
+                                    isLoading={false}
+                                    width="100%"
+                                    colorType={ColorTypes.GRAY}
+                                    loadingPosition="start"
+                                    title="Cancel"
+                                />
                             </CardActions>
                         </Stack>
                     ) : (
                         <Stack>
                             <CardActions>
-                                <LoadingButton
+                                <BaseFrame
                                     onClick={handleClickEdit}
+                                    icon={<EditIcon />}
+                                    isOutlined={false}
+                                    isLoading={false}
+                                    width="100%"
+                                    colorType={ColorTypes.BLUE}
                                     loadingPosition="start"
-                                    startIcon={<EditIcon />}
-                                    variant="contained"
-                                    style={EditButtonStyle}
-                                >
-                                    Edit
-                                </LoadingButton>
+                                    title="Edit"
+                                />
                             </CardActions>
                             <CardActions>
-                                <LoadingButton
+                                <BaseFrame
                                     onClick={handleOpenDeleteModal}
-                                    loading={loading}
+                                    icon={<DeleteIcon />}
+                                    isOutlined={false}
+                                    isLoading={loading}
+                                    width="100%"
+                                    colorType={ColorTypes.RED}
                                     loadingPosition="start"
-                                    startIcon={<DeleteIcon />}
-                                    variant="contained"
-                                    style={DeleteButtonStyle}
-                                >
-                                    DELETE
-                                </LoadingButton>
+                                    title="Delete"
+                                />
                             </CardActions>
                         </Stack>
                     )}

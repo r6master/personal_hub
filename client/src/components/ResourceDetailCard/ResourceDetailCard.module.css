@@ -40,8 +40,15 @@
 }
 
 .ThumbnailImage {
-  max-width: 14rem;
+  max-width: 10rem;
   width: 100%;
   position: relative;
   margin: auto;
+}
+
+.pdfFrame {
+  width: 250px;
+  height: 350px;
+  border: solid 3px;
+  border-color: #f0f4fb;
 }
