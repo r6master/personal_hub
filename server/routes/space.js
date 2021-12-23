@@ -12,8 +12,8 @@ const {
     banUser,
     transferControlUser,
     takeControlUser,
-    syncContents,
-    openARCamera
+    openContents,
+    closeContents
 } = require("../utils/soket_server");
 const {
     v4: uuidv4
@@ -352,14 +352,11 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            syncContents(space.rows[0].address,space_content.rows[0].id,space_content.rows[0].resource_id)
+            openContents(space.rows[0].address,space_content.rows[0])
 
             return res.status(201).send({
                 is_success: true,
-                space_contents: {
-                    space_contents_id: space_content.rows[0].id,
-                    resource_id: space_content.rows[0].resource_id
-                },
+                space_content: space_content.rows[0],
                 message: "",
             });
         } catch (err) {
@@ -392,12 +389,39 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            openARCamera(space.rows[0].address, content.rows[0].id);
+            openContents(space.rows[0].address, content.rows[0]);
 
             return res.status(201).send({
                 is_success: true,
-                space_contents_id:content.rows[0].id,
+                space_content:content.rows[0],
                 message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.put("/api/space_content_remove", AUTHENTICATE, async (req, res) => {
+        try {
+            //1. 화면에서 제거할 content 정보 확인
+            const {
+                address,
+                space_content_id
+            } = req.body;
+
+            //2. contents 제거 시간 저장
+            const content = await query.remove_space_content(space_content_id);
+
+            //3. 화면 동기화
+            closeContents(address, content.rows[0]);
+
+            return res.status(201).send({
+                is_success: true,
+                space_content: content.rows[0],
+                message: '',
             });
         } catch (err) {
             return res.status(200).send({
@@ -527,28 +551,6 @@ module.exports = (app) => {
             return res.status(201).send({
                 is_success: true,
                 message: user.rows[0].time_exit,
-            });
-        } catch (err) {
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
-
-    app.put("/api/space_content_remove", AUTHENTICATE, async (req, res) => {
-        try {
-            //1. 화면에서 제거할 content 정보 확인
-            const {
-                space_content_id
-            } = req.body;
-
-            //2. 화면 동기화
-            //3. contents 제거 시간 저장
-            const content = await query.remove_space_content(space_content_id);
-            return res.status(201).send({
-                is_success: true,
-                message: content.rows[0].time_finish,
             });
         } catch (err) {
             return res.status(200).send({

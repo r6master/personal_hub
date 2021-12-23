@@ -2595,48 +2595,73 @@ const query = {
 
     add_space_content: (space_id, user_id, resource_id) =>
         pool.query(
-            `INSERT INTO space_contents
+            `
+            WITH updated AS (
+            INSERT INTO space_contents
             (
                 space_id,
                 user_id,
                 resource_id,
-                time_start
-            )
-            VALUES
-            (
-                $1,
-                $2,
-                $3,
-                Now()
-            )
-            returning id, space_id, user_id, resource_id, time_start`,
-            [space_id, user_id, resource_id]
-        ),
-
-        add_space_ar_camera: (space_id, user_id, type) =>
-        pool.query(
-            `INSERT INTO space_contents
-            (
-                space_id,
-                user_id,
                 type,
                 time_start
             )
             SELECT $1 as space_id,
                     $2 as user_id,
+                    $3 as resource_id,
+                    RS.type as type, 
+                    Now() as time_start
+             FROM   resource AS RS 
+             WHERE RS.id = $3
+            returning id, type, resource_id
+            )
+               SELECT updated.id as space_content_id, updated.resource_id as resource_id, content_type.name as type
+               FROM content_type
+               LEFT OUTER JOIN updated
+               on content_type.id = updated.type
+               WHERE content_type.id IN (SELECT type FROM updated)
+            `,
+            [space_id, user_id, resource_id]
+        ),
+
+        add_space_ar_camera: (space_id, user_id, type) =>
+        pool.query(
+            `
+            WITH updated AS (
+             INSERT INTO space_contents
+             (
+                 space_id,
+                 user_id,
+                 type,
+                 time_start
+             )
+             SELECT $1 as space_id,
+                    $2 as user_id,
                     CT.id as type, 
                     Now() as time_start
-            FROM   content_type AS CT 
-            WHERE CT.name = $3
-            returning id`,
+             FROM   content_type AS CT 
+             WHERE CT.name = $3
+             returning id, type
+            )
+            SELECT updated.id as space_content_id, CT.name as type
+            FROM content_type AS CT
+            LEFT OUTER JOIN updated
+            on CT.id = updated.type
+            WHERE CT.id IN (SELECT type FROM updated)
+            `,
             [space_id, user_id, type]
         ),
     remove_space_content: (space_content_id) =>
         pool.query(
-            `UPDATE space_contents
-            SET    time_finish = Now()
-            WHERE  id = $1
-            returning time_finish`,
+            `WITH updated AS (
+                UPDATE space_contents
+                SET    time_finish = Now()
+                WHERE  id = $1
+                returning id, type)
+            SELECT updated.id as space_content_id, content_type.name as type
+            FROM content_type
+            LEFT OUTER JOIN updated
+            on content_type.id = updated.type
+            WHERE content_type.id IN (SELECT type FROM updated)`,
             [space_content_id]
         ),
 
