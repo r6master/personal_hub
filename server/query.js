@@ -69,10 +69,15 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, RS.type
+      US.last_name, US.first_name, RS.time_updated, CT.name as type
     FROM resource AS RS
     JOIN users AS US
       ON RS.updator_id = US.id
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     ORDER BY RS.title, RS.type
   `),
     get_resource_list_by_type: ({
@@ -84,7 +89,7 @@ const query = {
         }) =>
         pool.query(
             `
-      SELECT RS.id, max(RS.title) AS title, max(RS.description) AS description, max(RS.size) AS size, max(RS.url) AS url, max(RS.thumbnail_url) AS thumbnail_url, max(RS.first_name) AS first_name, max(RS.last_name) AS last_name, max(RS.profile_url) AS profile_url, max(RS.time_updated) AS time_updated, max(RS.type) AS type,
+      SELECT RS.id, max(RS.title) AS title, max(RS.description) AS description, max(RS.size) AS size, max(RS.url) AS url, max(RS.thumbnail_url) AS thumbnail_url, max(RS.first_name) AS first_name, max(RS.last_name) AS last_name, max(RS.profile_url) AS profile_url, max(RS.time_updated) AS time_updated, max(CT.name) AS type,
       CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
       CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
       CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count
@@ -105,7 +110,12 @@ const query = {
         GROUP BY resource_id
       ) AS RC
       ON RS.id = RC.resource_id
-      WHERE type = $2
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+      ON RS.type = CT.id
+      WHERE CT.name = $2
       ${keyword ? `AND LOWER(title) LIKE '${keyword}'` : ""}
       GROUP BY RS.id, RS.updator_id, RS.privacy_level
       ORDER BY LOWER(max(RS.title))
@@ -120,8 +130,13 @@ const query = {
         }) =>
         pool.query(
             `
-    SELECT count(*) AS total_count FROM get_accessible_resource_list($1)
-    WHERE type = $2
+    SELECT count(*) AS total_count FROM get_accessible_resource_list($1) AS RS
+    LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+      ON RS.type = CT.id
+    WHERE CT.name = $2
     ${keyword ? `AND LOWER(title) LIKE '${keyword}'` : ""}
   `,
             [user_id, type]
@@ -142,7 +157,7 @@ const query = {
               CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
               CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
               CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-              US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
+              US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, CT.name as type, RS.size
             FROM resource AS RS
             JOIN users AS US
                 ON RS.updator_id = US.id
@@ -166,6 +181,11 @@ const query = {
             ON RS.id = RC.resource_id
             LEFT OUTER JOIN PRIVACY_LEVEL AS PL
             ON RS.privacy_level = PL.id
+            LEFT OUTER JOIN (
+                SELECT id, name
+                FROM content_type
+              ) AS CT
+            ON RS.type = CT.id
             WHERE (PL.level in ('PUBLIC','COMPANY','PRIVATE')` +
             company_sql +
             ` AND 
@@ -183,7 +203,7 @@ const query = {
               )
               )
               AND RS.id = $2
-              GROUP BY RS.id, US.id
+              GROUP BY RS.id, US.id, CT.name
           `,
             [user_id, resource_id]
         );
@@ -198,7 +218,7 @@ const query = {
                 CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
                 CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
                 CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-                US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, RS.type, RS.size
+                US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, CT.name as type, RS.size
                 FROM resource AS RS
                 JOIN users AS US
                 ON RS.updator_id = US.id
@@ -220,8 +240,13 @@ const query = {
                 GROUP BY resource_id
                 ) AS RC
                 ON RS.id = RC.resource_id
+                LEFT OUTER JOIN (
+                    SELECT id, name
+                    FROM content_type
+                  ) AS CT
+                ON RS.type = CT.id
                 WHERE RS.id = $1
-                GROUP BY RS.id, US.id
+                GROUP BY RS.id, US.id, CT.name
             `,
             [id]
         ),
@@ -448,7 +473,48 @@ const query = {
             thumbnail_name,
         }) =>
         pool.query(
-            "INSERT INTO resource (id, updator_id, type, title, description, company_id, privacy_level, file_name, size, folder, thumbnail_name) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO UPDATE SET updator_id = $2, type = $3, title = $4, description = $5, company_id = $6, privacy_level = $7, file_name = $8, size = $9, folder = $10, thumbnail_name=$11 RETURNING *",
+            `INSERT INTO resource
+                        (id,
+                        updator_id,
+                        type,
+                        title,
+                        description,
+                        company_id,
+                        privacy_level,
+                        file_name,
+                        size,
+                        folder,
+                        thumbnail_name)
+            SELECT $1 as id, 
+                $2 as updator_id, 
+                CT.id as type, 
+                $4 as title, 
+                $5 as description, 
+                $6 as company_id, 
+                $7 as privacy_level, 
+                $8 as file_name, 
+                $9 as size, 
+                $10 as folder, 
+                $11 as thumbnail_name
+            FROM   content_type AS CT 
+            WHERE CT.name = $3
+            on conflict
+                        (
+                            id
+                        )
+            do UPDATE
+            set    updator_id = $2,
+                type = ( SELECT CT.id
+                    FROM content_type AS CT 
+                  WHERE CT.name = $3 ),
+                title = $4,
+                description = $5,
+                company_id = $6,
+                privacy_level = $7,
+                file_name = $8,
+                size = $9,
+                folder = $10,
+                thumbnail_name=$11 returning *`,
             [
                 uuid,
                 updator_id,
@@ -851,7 +917,7 @@ const query = {
       SELECT
       ATT.guide_id AS guide_id,
       ATT.title,
-      CASE WHEN ATT.attached_guide_id IS NULL THEN RS.type ELSE GD.type END AS type,
+      CASE WHEN ATT.attached_guide_id IS NULL THEN CT.name ELSE GD.type END AS type,
       CASE WHEN ATT.attached_guide_id IS NULL THEN RS.id ELSE ATT.attached_guide_id END AS resource_id,
       CASE WHEN ATT.attached_guide_id IS NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) ELSE null END AS url,
       CASE
@@ -863,6 +929,11 @@ const query = {
         ON ATT.attached_resource_id = RS.id
       LEFT OUTER JOIN guide AS GD
         ON GD.id = ATT.attached_guide_id
+        LEFT OUTER JOIN (
+            SELECT id, name
+            FROM content_type
+          ) AS CT
+        ON RS.type = CT.id
       WHERE ATT.guide_id = $1
     `,
             [guide_id]
@@ -878,7 +949,7 @@ const query = {
     SELECT 
       WN.guide_id AS guide_id,
       ATT.title, 
-      RS.type, RS.id AS resource_id,
+      CT.name as type, RS.id AS resource_id,
       CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url
     FROM warning AS WN
@@ -886,6 +957,11 @@ const query = {
       ON WN.id = ATT.warning_id
     LEFT OUTER JOIN resource AS RS
       ON ATT.attached_resource_id = RS.id
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     WHERE WN.guide_id = $1
   `,
             [guide_id]
@@ -896,7 +972,7 @@ const query = {
     SELECT 
       GT.guide_id AS guide_id,
       CASE WHEN GT.title IS NOT NULL THEN GT.title ELSE TL.title END AS title,
-      RS.type, RS.id,
+      CT.name as type, RS.id,
       TL.id AS tool_id,
 	    TT.title AS tool_type,
       CONCAT(RS.folder, '/', RS.title, '/', RS.file_name) AS url
@@ -907,6 +983,11 @@ const query = {
       ON TL.type_id = TT.id  
     LEFT OUTER JOIN resource AS RS
       ON TL.resource_id = RS.id
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     WHERE GT.guide_id = $1
   `,
             [guide_id]
@@ -935,7 +1016,7 @@ const query = {
       CASE WHEN SA.title IS NULL THEN
         CASE WHEN SA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
       ELSE SA.title END AS title,
-      CASE WHEN SA.attached_guide_id IS NOT NULL THEN GD.type ELSE RS.type END AS type,
+      CASE WHEN SA.attached_guide_id IS NOT NULL THEN GD.type ELSE CT.name END AS type,
       SA.attached_resource_id AS resource_id, 
       SA.attached_guide_id AS guide_id, SA.attach_option AS step_index,
       CASE WHEN SA.attached_resource_id IS NOT NULL THEN
@@ -949,6 +1030,11 @@ const query = {
       ON SA.attached_resource_id = RS.id
     LEFT OUTER JOIN guide AS GD
       ON SA.attached_guide_id = GD.id
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     WHERE SA.step_id = $1
   `,
             [step_id]
@@ -960,7 +1046,7 @@ const query = {
       CASE WHEN TA.title IS NULL THEN
         CASE WHEN TA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
       ELSE TA.title END AS title,
-      CASE WHEN TA.attached_guide_id IS NOT NULL THEN 'GUIDE' ELSE RS.type END AS type,
+      CASE WHEN TA.attached_guide_id IS NOT NULL THEN 'GUIDE' ELSE CT.name END AS type,
       TA.attached_resource_id AS resource_id, 
       TA.attached_guide_id AS guide_id, TA.attach_option AS step_index,
       CASE WHEN TA.attached_resource_id IS NOT NULL THEN
@@ -974,6 +1060,11 @@ const query = {
       ON TA.attached_resource_id = RS.id
     LEFT OUTER JOIN guide AS GD
       ON TA.attached_guide_id = GD.id
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     WHERE TA.task_id = $1
   `,
             [task_id]
@@ -1214,12 +1305,17 @@ const query = {
     get_resource_by_group_id: (group_id) =>
         pool.query(
             `
-    SELECT RS.id, RS.title, RS.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
+    SELECT RS.id, RS.title, CT.name as type, CONCAT(US.first_name, ' ', US.last_name) AS creator
     FROM resource_group AS RG
     LEFT OUTER JOIN resource AS RS
       ON RS.id = RG.resource_id
     LEFT OUTER JOIN users AS US
-      ON US.id = RS.updator_id	
+      ON US.id = RS.updator_id
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     WHERE RG.group_id = $1;
   `,
             [group_id]
@@ -1227,12 +1323,17 @@ const query = {
     get_resource_by_product_id: (product_id) =>
         pool.query(
             `
-    SELECT RS.id, RS.title, RS.type, CONCAT(US.first_name, ' ', US.last_name) AS creator
+    SELECT RS.id, RS.title, CT.name as type, CONCAT(US.first_name, ' ', US.last_name) AS creator
     FROM resource_product AS RG
     LEFT OUTER JOIN resource AS RS
       ON RS.id = RG.resource_id
     LEFT OUTER JOIN users AS US
-      ON US.id = RS.updator_id	
+      ON US.id = RS.updator_id
+      LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     WHERE RG.product_id = $1;
     `,
             [product_id]
@@ -1676,7 +1777,12 @@ const query = {
         ),
     get_resource_folder_path: (id) =>
         pool.query(
-            `SELECT CONCAT(folder, '/', id) AS url, id, type FROM resource WHERE id = $1`,
+            `SELECT CONCAT(folder, '/', RS.id) AS url, RS.id, CT.name as type 
+            FROM resource AS RS LEFT OUTER JOIN (
+                SELECT id, name
+                FROM content_type
+              ) AS CT
+            ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
     get_accessible_guide_list: (user_id) =>
@@ -2098,11 +2204,16 @@ const query = {
     get_arc_asset_list: (guide_id) =>
         pool.query(
             `
-    SELECT RS.id, GA.title, RS.description, RS.type,
+    SELECT RS.id, GA.title, RS.description, CT.name as type,
     CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
     CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url
     FROM guide_attach AS GA
     LEFT JOIN resource AS RS ON RS.id = GA.attached_resource_id
+    LEFT OUTER JOIN (
+        SELECT id, name
+        FROM content_type
+      ) AS CT
+    ON RS.type = CT.id
     WHERE guide_id = $1
     `,
             [guide_id]
@@ -2314,7 +2425,7 @@ const query = {
             LEFT OUTER JOIN (SELECT ac.space_id,
                                     ac.type
                                 FROM   (SELECT ac.space_id,
-                                            r."type",
+                                            ac.type,
                                             Row_number()
                                                 OVER(
                                                 partition BY ac.space_id
@@ -2322,7 +2433,12 @@ const query = {
                                             row_num
                                         FROM   space_contents AS ac
                                             INNER JOIN resource AS r
-                                                    ON ac.resource_id = r.id) AS ac
+                                                    ON ac.resource_id = r.id
+                                                    LEFT OUTER JOIN (
+                                                        SELECT id, name
+                                                        FROM content_type
+                                                      ) AS CT
+                                                    ON r.type = CT.id) AS ac
                                 WHERE  ac.row_num = 1) AS ac
                             ON s.id = ac.space_id 
             WHERE  ( 1=1 AND s.time_finish IS NULL ` +
@@ -2407,7 +2523,7 @@ const query = {
                     LEFT OUTER JOIN (SELECT ac.space_id,
                         ac.type
                     FROM   (SELECT ac.space_id,
-                                r."type",
+                                CT.name as type,
                                 Row_number()
                                     OVER(
                                     partition BY ac.space_id
@@ -2415,7 +2531,12 @@ const query = {
                                 row_num
                             FROM   space_contents AS ac
                                 INNER JOIN resource AS r
-                                        ON ac.resource_id = r.id) AS ac
+                                        ON ac.resource_id = r.id
+                                        LEFT OUTER JOIN (
+                                            SELECT id, name
+                                            FROM content_type
+                                          ) AS CT
+                                        ON r.type = CT.id) AS ac
                     WHERE  ac.row_num = 1) AS ac
                 ON s.id = ac.space_id 
             WHERE  s.id = $1 `,
@@ -2474,29 +2595,73 @@ const query = {
 
     add_space_content: (space_id, user_id, resource_id) =>
         pool.query(
-            `INSERT INTO space_contents
+            `
+            WITH updated AS (
+            INSERT INTO space_contents
             (
                 space_id,
                 user_id,
                 resource_id,
+                type,
                 time_start
             )
-            VALUES
-            (
-                $1,
-                $2,
-                $3,
-                Now()
+            SELECT $1 as space_id,
+                    $2 as user_id,
+                    $3 as resource_id,
+                    RS.type as type, 
+                    Now() as time_start
+             FROM   resource AS RS 
+             WHERE RS.id = $3
+            returning id, type, resource_id
             )
-            returning space_id, user_id, resource_id, time_start`,
+               SELECT updated.id as space_content_id, updated.resource_id as resource_id, content_type.name as type
+               FROM content_type
+               LEFT OUTER JOIN updated
+               on content_type.id = updated.type
+               WHERE content_type.id IN (SELECT type FROM updated)
+            `,
             [space_id, user_id, resource_id]
+        ),
+
+        add_space_ar_camera: (space_id, user_id, type) =>
+        pool.query(
+            `
+            WITH updated AS (
+             INSERT INTO space_contents
+             (
+                 space_id,
+                 user_id,
+                 type,
+                 time_start
+             )
+             SELECT $1 as space_id,
+                    $2 as user_id,
+                    CT.id as type, 
+                    Now() as time_start
+             FROM   content_type AS CT 
+             WHERE CT.name = $3
+             returning id, type
+            )
+            SELECT updated.id as space_content_id, CT.name as type
+            FROM content_type AS CT
+            LEFT OUTER JOIN updated
+            on CT.id = updated.type
+            WHERE CT.id IN (SELECT type FROM updated)
+            `,
+            [space_id, user_id, type]
         ),
     remove_space_content: (space_content_id) =>
         pool.query(
-            `UPDATE space_contents
-            SET    time_finish = Now()
-            WHERE  id = $1
-            returning time_finish`,
+            `WITH updated AS (
+                UPDATE space_contents
+                SET    time_finish = Now()
+                WHERE  id = $1
+                returning id, type)
+            SELECT updated.id as space_content_id, content_type.name as type
+            FROM content_type
+            LEFT OUTER JOIN updated
+            on content_type.id = updated.type
+            WHERE content_type.id IN (SELECT type FROM updated)`,
             [space_content_id]
         ),
 
