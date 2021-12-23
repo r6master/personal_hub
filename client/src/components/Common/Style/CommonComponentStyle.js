@@ -33,3 +33,16 @@ export const blueContainButtonStyle = {
 export const InputDisplayNone = {
     display: 'none',
 };
+
+export const MessageStyle = {
+    'color': 'rgba(0, 0, 0, 0.65)',
+};
+
+export const MessageTitleStyle = {
+    'margin-bottom': '0.5em',
+    'color': 'rgba(0, 0, 0, 0.85)',
+    'font-weight': '600',
+    'font-size': '20px',
+    'line-height': '1.4',
+    'text-align': 'center',
+};

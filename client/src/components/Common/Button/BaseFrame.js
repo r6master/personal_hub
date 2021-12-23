@@ -12,8 +12,8 @@ import { LoadingButton } from '@mui/lab';
 import * as ColorTypes from '../Style/ColorType';
 
 const BaseFrame = props => {
-    const handleClick = () => {
-        props.onClick();
+    const handleClick = (event) => {
+        props.onClick(event);
     };
 
     return (
