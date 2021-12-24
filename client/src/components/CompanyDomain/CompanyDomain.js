@@ -10,7 +10,6 @@ import {
   notification,
 } from 'antd';
 import axios from 'axios';
-import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import Loader from '../Loader';
 import {
   addDomain,
@@ -21,6 +20,7 @@ import {
 } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import styles from './CompanyDomain.module.css';
+import CompanyFilterDropdown from '../Common/SelectBox/CompanyFilterDropdown';
 
 const { Text } = Typography;
 const cancelButtonProps = { icon: 'close' };
@@ -60,9 +60,9 @@ class CompanyDomain extends Component {
     this.props.resetDomainList();
   }
 
-  handleSelect(id) {
-    this.props.fetchCompanyDomains(id);
-    this.setState({ selectedCompanyId: id });
+  handleSelect(value) {
+    this.props.fetchCompanyDomains(value.id);
+    this.setState({ selectedCompanyId: value.id });
   }
 
   handleModalOpen() {
@@ -160,10 +160,7 @@ class CompanyDomain extends Component {
           <Loader delay={1000} height='100%' tip='' />
         ) : (
           <React.Fragment>
-            <CompanyFilterDropdown
-              companyList={this.props.companies.data}
-              onSelect={this.handleSelect}
-            />
+            <CompanyFilterDropdown onChange={this.handleSelect} data={this.props.companies.data} />
             <Form.Item label='Domain'>
               {this.props.form.getFieldDecorator('domain', {
                 rules: [{ required: true, message: 'Domain is required' }],

@@ -3,7 +3,6 @@ import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Icon, Result, Table, notification } from 'antd';
 import Loader from '../Loader';
-import CompanyFilterDropdown from '../CompanyFilterDropdown';
 import {
     changeCompanyModules,
     fetchCompanyList,
@@ -14,6 +13,7 @@ import {
 import { authorizeRequest } from '../../utils/token';
 import withAuth from '../../hocs/withAuth';
 import styles from './CompanyModule.module.css';
+import CompanyFilterDropdown from '../Common/SelectBox/CompanyFilterDropdown';
 
 const COLUMNS = [
     { title: 'MODULES', dataIndex: 'name', key: 'name' },
@@ -50,9 +50,9 @@ class CompanyModule extends Component {
         this.props.resetCompanyModules();
     }
 
-    handleSelect(id) {
-        this.setState({ isChanged: false, selectedCompanyId: id });
-        this.props.fetchCompanyModules(id);
+    handleSelect(value) {
+        this.setState({ isChanged: false, selectedCompanyId: value.id });
+        this.props.fetchCompanyModules(value.id);
     }
 
     async handleSave() {
@@ -106,10 +106,7 @@ class CompanyModule extends Component {
     renderContent() {
         return (
             <React.Fragment>
-                <CompanyFilterDropdown
-                    companyList={this.props.companies.data}
-                    onSelect={this.handleSelect}
-                />
+                <CompanyFilterDropdown onChange={this.handleSelect} data={this.props.companies.data} />
                 {this.renderModulesTable()}
                 <Button
                     disabled={!this.state['isChanged' || 'loading']}

@@ -47,11 +47,12 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { authorizeRequest } from '../../../utils/token';
 import { fetchSpaceData, resetSpace, fetchSpaceListData } from '../../../actions';
-import DeleteMessage from '../../Modals/DeleteMessage';
+import DeleteMessage from '../../Common/Modal/DeleteMessage';
 import Trash from '../../Common/Button/Trash';
 import Camera from '../../Common/Button/Camera';
 import BaseFrame from '../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../Common/Style/ColorType';
+import Notification from '../../Common/ETC/Notification';
 
 const SpaceDetailCard = () => {
     const dispatch = useDispatch();
@@ -479,7 +480,7 @@ const SpaceDetailCard = () => {
                         title="Delete Space"
                         message="Are you sure you want to delete the following space? This action is
                                     irreversible"
-                        deleteObject={spaces.space.title}
+                        deleteObjectName={spaces.space.title}
                         onClose={handleCloseDeleteModal}
                         onDelete={handleDeleteClick}
                     />
@@ -487,20 +488,12 @@ const SpaceDetailCard = () => {
             ) : (
                 <Typography style={SelectedMessageStyle}>Select a row for detail</Typography>
             )}
-            <Snackbar
-                open={notification.open}
-                autoHideDuration={6000}
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
                 onClose={handleNotificationClose}
-                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleNotificationClose}
-                    severity={notification.type}
-                    sx={{ width: '100%' }}
-                >
-                    {notification.message}
-                </Alert>
-            </Snackbar>
+            />
         </Card>
     );
 };
