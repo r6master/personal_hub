@@ -46,3 +46,9 @@ export const MessageTitleStyle = {
     'line-height': '1.4',
     'text-align': 'center',
 };
+
+export const CompanyListStyle = {
+    width: '300px',
+    'margin-top':'10px',
+    'margin-bottom':'10px'
+};
