@@ -89,7 +89,7 @@ const query = {
         }) =>
         pool.query(
             `
-      SELECT RS.id, max(RS.title) AS title, max(RS.description) AS description, max(RS.size) AS size, max(RS.url) AS url, max(RS.thumbnail_url) AS thumbnail_url, max(RS.first_name) AS first_name, max(RS.last_name) AS last_name, max(RS.profile_url) AS profile_url, max(RS.time_updated) AS time_updated, max(CT.name) AS type,
+      SELECT RS.id, max(RS.title) AS title, RS.privacy_level, max(RS.description) AS description, max(RS.size) AS size, max(RS.url) AS url, max(RS.thumbnail_url) AS thumbnail_url, max(RS.first_name) AS first_name, max(RS.last_name) AS last_name, max(RS.profile_url) AS profile_url, max(RS.time_updated) AS time_updated, max(CT.name) AS type,
       CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
       CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
       CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count
@@ -141,11 +141,26 @@ const query = {
   `,
             [user_id, type]
         ),
-    get_resource_data: (company_id, user_id, resource_id) => {
+    get_resource_data: (company_id, user_id, resource_id, privacy_level) => {
         let company_sql = ``;
+        let group_sql = ``;
 
         if (company_id !== null) {
             company_sql = `AND RS.company_id = '${company_id}'`;
+        }
+
+        if (privacy_level === "GROUP") {
+            group_sql = `AND
+            RS.id IN (
+              SELECT
+                distinct(resource_id)
+              FROM resource_group
+              WHERE group_id IN (
+                SELECT group_id 
+                FROM user_group
+                WHERE user_id = $1
+                )
+              )`;
         }
 
         return pool.query(
@@ -186,22 +201,10 @@ const query = {
                 FROM content_type
               ) AS CT
             ON RS.type = CT.id
-            WHERE (PL.level in ('PUBLIC','COMPANY','PRIVATE')` +
+            WHERE (PL.level in ('PUBLIC','COMPANY','PRIVATE','GROUP')` +
             company_sql +
-            ` AND 
-                    RS.id IN (
-                      SELECT
-                        distinct(resource_id)
-                      FROM resource_group
-                      WHERE group_id IN (
-                        SELECT group_id 
-                        FROM user_group
-                        WHERE user_id = $1
-                        )
-                      )
+            `   ${group_sql} 
                     )
-              )
-              )
               AND RS.id = $2
               GROUP BY RS.id, US.id, CT.name
           `,

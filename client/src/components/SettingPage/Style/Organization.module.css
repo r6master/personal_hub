@@ -1,0 +1,239 @@
+/*Company Domain*/
+.Input {
+  width: 23em;
+}
+
+.DomainListItem {
+  background-color: #f0f4fb;
+  border-left: 0.2em solid #1890ff;
+  border-radius: 0.2em;
+  padding: 1em;
+  width: 23em;
+  display: flex;
+  justify-content: space-between;
+  margin: 1em 0;
+}
+
+.AddDomainBtn {
+  margin-left: 0.5em;
+}
+
+.Container {
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  height: 100%;
+  border-radius: 0.5em;
+  padding: 0.5em 0.8em;
+  overflow-y: scroll;
+}
+
+/*Company Role*/
+.WarningText {
+  color: red !important;
+}
+
+.Input {
+  width: 20em;
+}
+
+.DescriptionInput {
+  width: 30em;
+}
+
+.CancelBtn {
+  margin-left: 0.5em;
+}
+
+.ToolbarContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/*Company Permission*/
+.Container {
+  background-color: #ffffff;
+  height: 100%;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  overflow-y: scroll;
+}
+
+.MenuL1,
+.MenuL2,
+.MenuL3,
+.Button,
+.Module {
+  display: flex;
+  align-items: center;
+}
+
+.MenuL1 {
+  font-weight: 600;
+}
+
+.MenuL2 {
+  margin-left: 1em;
+}
+
+.MenuL3,
+.Button {
+  font-weight: 100;
+}
+
+.MenuL3 {
+  margin-left: 2em;
+}
+
+.Button {
+  margin-left: 2em;
+}
+
+.MenuL1Icon,
+.MenuL2Icon,
+.MenuL3Icon,
+.ButtonIcon,
+.ModuleIcon {
+  width: 12px;
+  height: 12px;
+  margin: 0 0.5em;
+}
+
+.MenuL1Icon,
+.MenuL2Icon,
+.MenuL3Icon {
+  border-radius: 50%;
+}
+
+.MenuL1Icon {
+  background-color: #1890ff;
+}
+
+.MenuL2Icon {
+  background-color: #7fba42;
+}
+
+.MenuL3Icon {
+  background-color: #3a4150;
+}
+
+.ButtonIcon {
+  background-color: #a2d2ff;
+}
+
+.ModuleIcon {
+  background-color: #3a4150;
+}
+
+.Toolbar,
+.IconList,
+.IconListContainer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.Toolbar {
+  justify-content: space-between;
+  margin: 1em 0;
+}
+
+/*Group Management*/
+.AddItemBtn {
+  margin-left: 0.3em;
+  width: 150px;
+  height: 30px;
+}
+.GroupContainer {
+  height: 100%;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+.ListContainer{
+  margin: 5px;
+  display: flex;
+  flex-direction: row;
+}
+.TableContainer{
+  flex-grow: 2;
+  flex-direction: column;
+  margin-left: 30px;
+}
+.Row {
+  overflow-y: scroll;
+}
+
+.Row,
+.Col {
+  height: 100%;
+}
+
+.ContentContainer {
+  height: 99%;
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow-y: scroll;
+}
+
+.DetailCard {
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  height: 99%;
+}
+
+.DetailContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.Button {
+  margin: 0.5rem 0;
+}
+
+/*Usage*/
+.ProgressContainer {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem
+  ;
+}
+
+.ProgressContainer p:last-child{
+  width: 25%;
+  margin-left: .5rem;
+  font-size: .9rem;
+}
+
+.ChartContainer{
+  margin-top: 3rem;
+}
+
+.MuiFormControl-root input {
+  padding: 8px 100px;
+  /* border: 1px solid #d9d9d9; */
+}
+
+.ChartHeader{
+  display: flex;
+  align-items: center;
+  
+}
+
+.Chart{
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  width: 80%;
+}
+
+
+.MuiLinearProgress-barColorPrimary{
+  background-color: white;
+}

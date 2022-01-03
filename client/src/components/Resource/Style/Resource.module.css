@@ -1,0 +1,325 @@
+.ResourceDetailCard {
+  margin-top: 3.5em;
+}
+
+.DetailCardHeight{
+  width: 30%;
+  height: 94vh;
+}
+
+.ViewModeBtn {
+  position: absolute;
+  right: 1rem;
+  z-index: 1;
+}
+
+/* Resource DetailCard*/
+.DetailCard {
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  height: 100%;
+}
+
+.DetailContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.PreviewContainer {
+  width: 100%;
+  height: 15em;
+}
+
+.PrivacyLevelInput {
+  display: flex;
+  align-items: center;
+}
+
+.GroupBtn {
+  margin-left: 0.5em;
+}
+
+.Button {
+  margin: 0.5rem 0;
+}
+
+.UploadBox{
+  top:0;right:0;bottom:0;left:0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  display: -webkit-flex;
+  -webkit-align-item: center;
+  -webkit-justify-content: center;
+}
+
+.ThumbnailImage {
+  max-width: 10rem;
+  width: 100%;
+  position: relative;
+  margin: auto;
+}
+
+.pdfFrame {
+  width: 250px;
+  height: 350px;
+  border: solid 3px;
+  border-color: #f0f4fb;
+}
+
+/* Resource Table*/
+.Container {
+  height: 100%;
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  overflow-y: scroll;
+  margin-left: 1px;
+  width: 100%;
+}
+
+.Image,
+.IconImage {
+  width: 100%;
+  height: 16vh;
+  margin: auto;
+}
+
+.Image {
+  object-fit: cover;
+}
+
+.IconImage {
+  object-fit: contain;
+}
+
+.Column {
+  margin: 0.5rem 0;
+}
+
+.SelectedCard,
+.SelectedCard:hover {
+  border: 1px solid #1890ff;
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14),
+    0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
+}
+
+.Avatar {
+  font-size: 0.7em !important;
+}
+
+.Toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ViewModeBtn {
+  margin-right: 0.5rem;
+}
+
+.AddIcon {
+  color: #1890ff;
+}
+
+.ActionContainer,
+.ActionButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ActionButton {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.LikeIcon {
+  color: #1890ff;
+}
+
+/* Resource View*/
+.Thumbnail {
+  width: 20em;
+  height: 20em;
+  object-fit: contain;
+}
+
+.Menu {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.24);
+  border-radius: 0.5em;
+  margin-bottom: 1em;
+}
+
+.MentionedContainer {
+  display: flex;
+}
+
+.MentionedText {
+  color: #1890ff;
+  margin-right: 0.3em;
+}
+
+.LoadMoreContainer {
+  display: flex;
+  justify-content: center;
+  margin: 1em 0;
+}
+
+.InputContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.6s;
+  margin-bottom: 0.5em;
+}
+
+.Input,
+.Input > span > input {
+  height: 3em;
+}
+
+.Input {
+  border-radius: 1.5em;
+}
+
+.Input > span > span {
+  border-radius: 1.5em 0 0 1.5em;
+  background-color: #1890ff;
+  color: #ffffff;
+}
+
+.Input > span > input {
+  border-radius: 0 1.5em 1.5em 0;
+}
+
+.InputAvatar {
+  margin-right: 0.5em;
+}
+
+.ViewContainer {
+  background-color: #ffffff;
+  height: 100%;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  overflow-y: scroll;
+}
+
+.EnterIcon {
+  transform: scaleX(-1);
+  -moz-transform: scaleX(-1);
+  -webkit-transform: scaleX(-1);
+  -ms-transform: scaleX(-1);
+}
+
+.Image,
+.IconImage {
+  width: 100%;
+  height: 16vh;
+  margin: auto;
+}
+
+.Image {
+  object-fit: contain;
+}
+
+.IconImage {
+  object-fit: contain;
+}
+
+.Column {
+  margin: 0.5rem 0;
+}
+
+.RelatedArcContainer {
+  height: 80vh;
+  overflow-y: scroll;
+}
+
+.CommentsContainer,
+.EmptyContainer {
+  height: 80vh;
+  background-color: #ffffff;
+  padding: 0.5em 0.8em;
+  border-radius: 0.5em;
+  overflow-y: scroll;
+  animation: fadeIn 0.6s;
+}
+
+.EmptyContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.NoCommentsText {
+  color: rgba(0, 0, 0, 0.25);
+}
+
+.CommenterAvatar {
+  font-size: 0.7em !important;
+  cursor: default;
+}
+
+.CommentContainer {
+  background-color: #f0f4fb;
+  padding: 0.5em;
+  margin-bottom: 0.5em;
+  border-radius: 0.5em;
+}
+
+.pdfFrame {
+  border: solid 3px;
+  border-color: #f0f4fb;
+  margin-top: 30px;
+  margin-bottom: 10px;
+  max-height: 900px;
+  overflow: auto;
+}
+
+.pdfContentsFrame{
+  display: flex;
+  flex-direction: row;
+}
+
+.pdfNextButton{
+  margin-left: 5px;
+}
+
+.pdfPrevButton{
+  margin-left: auto;
+}
+
+
+.all-page-container {
+  height: 100%;
+  max-height: 900px;
+  overflow: auto;
+}
+
+.all-page-container::-webkit-scrollbar {
+  display: none; /* for Chrome, Safari, and Opera */
+}
+
+/* For pdf */
+.react-pdf__Page {
+  margin-top: 10px;
+}
+
+.react-pdf__Page__canvas {
+  margin: 0 auto;
+}
+
+/* MUI */

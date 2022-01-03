@@ -159,6 +159,10 @@
   height: 100%;
 }
 
+.ant-tabs-bar{
+  margin: 0;
+}
+
 /* For pdf */
 .react-pdf__Page {
   margin-top: 10px;
