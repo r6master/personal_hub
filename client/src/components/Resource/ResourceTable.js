@@ -339,7 +339,7 @@ class ResourceTable extends Component {
         this.handleRowSelect(data.tableData.id);
     }
 
-    handleDoubleClick(id, type, privacy_level) {
+    handleDoubleClick(id, type) {
         this.props.history.push(`/resource/view/id=${id}&type=${type}`);
     }
 

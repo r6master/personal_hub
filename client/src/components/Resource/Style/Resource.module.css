@@ -280,12 +280,23 @@
   border-radius: 0.5em;
 }
 
-.pdfFrame {
+.pdfPrviewFrame {
   border: solid 3px;
   border-color: #f0f4fb;
   margin-top: 30px;
   margin-bottom: 10px;
   max-height: 900px;
+  overflow: auto;
+}
+
+.pdfFrame {
+  width: 100%;
+  height: auto;
+  border: solid 3px;
+  border-color: #f0f4fb;
+  margin-top: 30px;
+  margin-bottom: 10px;
+  max-height: 82vh;
   overflow: auto;
 }
 

@@ -283,7 +283,7 @@ class ResourceDetailCard extends Component {
             <div>
                 {data.type === 'pdf' && (
                     <div className={styles.UploadBox}>
-                        <div className={styles.pdfFrame}>
+                        <div className={styles.pdfPrviewFrame}>
                             <Document file={`${data.url}`} width={200} height={300}>
                                 <Page key={`page_1`} pageNumber={1} width={200} height={300} />
                             </Document>
