@@ -1,10 +1,6 @@
-.Row {
-  overflow-y: scroll;
-}
-
-.Row,
-.Col {
-  height: 100%;
+.DetailCardHeight{
+  width: 30%;
+  height: 94vh;
 }
 
 .TableContainer {
@@ -15,9 +11,7 @@
   display: flex;
   flex-direction: column;
   overflow-y: scroll;
-}
-
-.TableContainer {
+  width: 70%;
   height: 99%;
 }
 

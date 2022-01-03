@@ -132,11 +132,14 @@ module.exports = (app) => {
                 id,
                 is_system_admin
             } = req.user;
+            
+            const privacy_level = await query.get_privacy_level();
+
             const liked_resource = await query.check_liked_resource(req.query.id, id);
             const is_liked = liked_resource.rowCount === 0 ? false : true;
             resource_data = is_system_admin ?
                 await query.get_resource_data_for_admin(req.query.id) :
-                await query.get_resource_data(company_id, id, req.query.id);
+                await query.get_resource_data(company_id, id, req.query.id, privacy_level.rows.find(element=>element.id === req.query.privacy_level).level);
             const data = {
                 ...resource_data.rows[0],
                 is_liked,
