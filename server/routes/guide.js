@@ -201,21 +201,39 @@ module.exports = (app) => {
                 download_count: parseInt(guide_detail.rows[0].download_count),
                 like_count: parseInt(guide_detail.rows[0].like_count),
                 comment_count: parseInt(guide_detail.rows[0].comment_count),
-                attaches: guide_attaches.rows.map((attach) => ({
-                    ...attach,
-                    uid: attach.resource_id,
-                })),
+                attaches: await Promise.all(
+                    guide_attaches.rows.map(async (attach) => {
+                        // convert resource's url to real address
+                        attach.url = await storage.convertResourceAddress(attach.url);
+                        attach.thumbnail_url = await storage.convertResourceAddress(
+                            attach.thumbnail_url
+                        );
+                        return {
+                            ...attach,
+                            uid: attach.resource_id,
+                        };
+                    })
+                ),
                 steps: await Promise.all(
                     merged_steps.map(async (step) => {
                         const step_attaches = await query.get_step_attach(step.id);
                         return {
                             ...step,
-                            attaches: step_attaches.rows.map((attach) => ({
-                                ...attach,
-                                type: attach.type,
-                                uid: attach.resource_id || attach.guide_id,
-                                url: attach.guide_id ? "/icon/model.png" : attach.url,
-                            })),
+                            attaches: await Promise.all(
+                                step_attaches.rows.map(async (attach) => {
+                                    // convert resource's url to real address
+                                    attach.url = await storage.convertResourceAddress(attach.url);
+                                    attach.thumbnail_url = await storage.convertResourceAddress(
+                                        attach.thumbnail_url
+                                    );
+                                    return {
+                                        ...attach,
+                                        type: attach.type,
+                                        uid: attach.resource_id || attach.guide_id,
+                                        url: attach.guide_id ? "/icon/model.png" : attach.url,
+                                    };
+                                })
+                            ),
                             tasks: await Promise.all(
                                 step.tasks.map(async (task) => {
                                     const task_actions =
@@ -224,11 +242,18 @@ module.exports = (app) => {
                                     return {
                                         ...task,
                                         actions: task_actions.rows,
-                                        attaches: task_attaches.rows.map((attach) => ({
-                                            ...attach,
-                                            type: attach.type,
-                                            uid: attach.resource_id || attach.guide_id,
-                                            url: attach.guide_id ? "/icon/model.png" : attach.url,
+                                        attaches: await Promise.all(task_attaches.rows.map(async (attach) => {
+                                            // convert resource's url to real address
+                                            attach.url = await storage.convertResourceAddress(attach.url);
+                                            attach.thumbnail_url = await storage.convertResourceAddress(
+                                                attach.thumbnail_url
+                                            );
+                                            return ({
+                                                ...attach,
+                                                type: attach.type,
+                                                uid: attach.resource_id || attach.guide_id,
+                                                url: attach.guide_id ? "/icon/model.png" : attach.url,
+                                            })
                                         })),
                                     };
                                 })
@@ -253,10 +278,16 @@ module.exports = (app) => {
                 ),
                 warning: {
                     ...warning.rows[0],
-                    attaches: warning_attaches.rows.map((attach) => ({
+                    attaches: await Promise.all(warning_attaches.rows.map(async(attach) => {
+                        // convert resource's url to real address
+                        attach.url = await storage.convertResourceAddress(attach.url);
+                        attach.thumbnail_url = await storage.convertResourceAddress(
+                            attach.thumbnail_url
+                        );
+                        return({
                         ...attach,
                         uid: attach.resource_id,
-                    })),
+                    })})),
                 },
             };
 
@@ -528,12 +559,10 @@ module.exports = (app) => {
                     logger.info(`Guide file deleted: ${id}`);
                 } catch (err) {
                     logger.error(`Error while deleting guide file: ${err}`);
-                    return res
-                        .status(200)
-                        .send({
-                            is_success: false,
-                            message: err.message
-                        });
+                    return res.status(200).send({
+                        is_success: false,
+                        message: err.message,
+                    });
                 }
             }
         }
@@ -542,14 +571,14 @@ module.exports = (app) => {
             await query.delete_guide(id);
             logger.info(`Guide deleted: ${id}`);
             return res.status(200).send({
-                is_success: ture,
+                is_success: true,
                 message: "Guide successfully deleted",
             });
         } catch (err) {
             logger.error(`Error while deleting guide: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -558,18 +587,16 @@ module.exports = (app) => {
         try {
             const ar_guide_data = await query.get_ar_guide_uuid(req.query.guide_id);
             logger.info("AR guide list requested");
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    guide: ar_guide_data.rows[0],
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                guide: ar_guide_data.rows[0],
+                message: "",
+            });
         } catch (err) {
             logger.error(`Error whiling fetching ar guides list: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -581,24 +608,23 @@ module.exports = (app) => {
                 company_id,
                 group_id
             } = req.query;
+
             const attachable_guide = await query.get_attachable_guide(
                 privacy_level,
                 company_id,
-                group_id
+                JSON.parse(group_id)
             );
             logger.info("Attachable guides list requested");
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    guides: attachable_guide.rows,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                guides: attachable_guide.rows,
+                message: "",
+            });
         } catch (err) {
             logger.error(`Error while fetching attachable guides list: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -610,18 +636,16 @@ module.exports = (app) => {
         try {
             const request = await query.get_arc_guide_like_count(guide_id);
             logger.info(`3DA like count requested ${guide_id}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: ture,
-                    like_count: request.rows[0].like_count,
-                    message: "",
-                });
+            return res.status(200).send({
+                is_success: ture,
+                like_count: request.rows[0].like_count,
+                message: "",
+            });
         } catch (err) {
             logger.error(`Error while fetching 3DA like count ${guide_id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -642,7 +666,7 @@ module.exports = (app) => {
             logger.error(`Error while liking 3DA ${guide_id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -663,7 +687,7 @@ module.exports = (app) => {
             logger.error(`Error while unliking 3DA ${guide_id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -704,7 +728,7 @@ module.exports = (app) => {
             logger.error(`Error while fetching 3DA comments ${guide_id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -724,7 +748,7 @@ module.exports = (app) => {
             logger.error(`Error while creating comment: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -741,7 +765,7 @@ module.exports = (app) => {
             logger.error(`Error while updating comment: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -758,7 +782,7 @@ module.exports = (app) => {
             logger.error(`Error while deleting comment: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -830,7 +854,7 @@ module.exports = (app) => {
             logger.error(`Error while modifiying 3DA: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -839,18 +863,16 @@ module.exports = (app) => {
         try {
             const request = await query.get_guide_history(req.query.guide_id);
             logger.info(`3DA history requested: ${req.query.guide_id}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    guide_history: request.rows,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                guide_history: request.rows,
+                message: "",
+            });
         } catch (err) {
             logger.error(`Error while fetching 3DA history ${guide_id}: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -859,20 +881,18 @@ module.exports = (app) => {
         try {
             const request = await query.get_arc_asset_list(req.query.guide_id);
             logger.info(`3DA asset list requested: ${req.query.guide_id}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    arc_asset_list: request.rows,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                arc_asset_list: request.rows,
+                message: "",
+            });
         } catch (err) {
             logger.error(
                 `Error while fetching 3DA asset list ${req.query.guide_id}: ${err}`
             );
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -1019,18 +1039,18 @@ module.exports = (app) => {
 
             //3-2. upload file
             for (let i = 0; i < uploadData.length; i++) {
-                const guide_attach = await query.get_attached_resource_id(
-                    guide_id
-                );
+                const guide_attach = await query.get_attached_resource_id(guide_id);
                 if (guide_attach.rowCount !== 0) {
                     const guide_attach_resource_id_array = guide_attach.rows.map(
                         ({
                             attached_resource_id
                         }) => attached_resource_id
                     );
-                    const original_resource_id_array = uploadData.map(({
-                        resource_id
-                    }) => resource_id);
+                    const original_resource_id_array = uploadData.map(
+                        ({
+                            resource_id
+                        }) => resource_id
+                    );
                     const resource_id_array_to_delete =
                         guide_attach_resource_id_array.filter(
                             (value) => !original_resource_id_array.includes(value)
@@ -1064,7 +1084,9 @@ module.exports = (app) => {
 
                 await storage.uploadFile(extractedFile);
 
-                const resource_data = await query.get_resource_by_id(uploadData[i].resource_id);
+                const resource_data = await query.get_resource_by_id(
+                    uploadData[i].resource_id
+                );
                 if (resource_data.rowCount !== 0) {
                     // update resource
                     await query.modify_resource({
@@ -1079,7 +1101,10 @@ module.exports = (app) => {
                     if (group_id) {
                         await query.delete_resource_group(uploadData[i].resource_id);
                         for (const gr_id of group_id) {
-                            await query.create_resource_group(uploadData[i].resource_id, gr_id);
+                            await query.create_resource_group(
+                                uploadData[i].resource_id,
+                                gr_id
+                            );
                         }
                     }
                 } else {
@@ -1088,7 +1113,8 @@ module.exports = (app) => {
                         description,
                         file_name: extractedFile.fileName,
                         privacy_level,
-                        thumbnail_name: extractedThumbnailFile !== null ? extractedThumbnailFile.fileName : null,
+                        thumbnail_name: extractedThumbnailFile !== null ?
+                            extractedThumbnailFile.fileName : null,
                         title,
                         type: uploadData[i].type,
                         uuid: uploadData[i].resource_id,
@@ -1101,7 +1127,10 @@ module.exports = (app) => {
                     //3-3. create resource group if group_id array exists
                     if (group_id) {
                         for (const gr_id of group_id) {
-                            await query.create_resource_group(uploadData[i].resource_id, gr_id);
+                            await query.create_resource_group(
+                                uploadData[i].resource_id,
+                                gr_id
+                            );
                         }
                     }
 
@@ -1140,20 +1169,16 @@ module.exports = (app) => {
         upload(req, res, async (err) => {
             if (err instanceof multer.MulterError) {
                 logger.error("Multer error while trying to upload");
-                return res
-                    .status(200)
-                    .send({
-                        is_success: false,
-                        message: "Multer error has occured while trying to upload",
-                    });
+                return res.status(200).send({
+                    is_success: false,
+                    message: "Multer error has occured while trying to upload",
+                });
             } else if (err) {
                 logger.error(`Unknown error while trying to upload: ${err}`);
-                return res
-                    .status(200)
-                    .send({
-                        is_success: false,
-                        message: "Unknown error has occurred while trying to upload",
-                    });
+                return res.status(200).send({
+                    is_success: false,
+                    message: "Unknown error has occurred while trying to upload",
+                });
             }
 
             let resource_id_array = [];
@@ -1592,7 +1617,7 @@ module.exports = (app) => {
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });
@@ -1618,18 +1643,16 @@ module.exports = (app) => {
                 first_name.toLowerCase().includes(keyword)
             );
             logger.info("Guide accessible users list requested");
-            return res
-                .status(200)
-                .send({
-                    is_success: true,
-                    users: result,
-                    message: ""
-                });
+            return res.status(200).send({
+                is_success: true,
+                users: result,
+                message: "",
+            });
         } catch (err) {
             logger.error(`Error while fetching guide accessible users list: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: err.message,
             });
         }
     });

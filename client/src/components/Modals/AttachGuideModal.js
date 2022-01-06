@@ -51,14 +51,14 @@ class AttachGuideModal extends Component {
 
     async componentDidMount() {
         const { privacy_level } = this.props.guide.data;
-        const guide_groups = this.props.guide_group.data.map(({ group_id }) => group_id);
+        const guide_groups = this.props.guide_group.data.map(element=>`'${element}'`);
         const company_id = this.props.guide.data.company_id
             ? this.props.guide.data.company_id
             : this.props.current_user.data.company_id;
         const group_id = guide_groups.length > 0 ? guide_groups : null;
         this.setState({ isFetching: true });
         const request = await axios.get(
-            `/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id={${group_id}}`,
+            `/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id=${JSON.stringify(group_id)}`,
             authorizeRequest(),
         );
         const { is_success, guides } = request.data;

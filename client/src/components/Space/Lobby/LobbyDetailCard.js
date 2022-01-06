@@ -241,7 +241,7 @@ const SpaceDetailCard = () => {
                             <div className={styles.UploadBox}>
                                 <Stack style={StackImage}>
                                     {values.thumbnail_url === null ? (
-                                        <img alt="attachment" src={sampleImage} />
+                                        <img alt="attachment" src={sampleImage} className={styles.ThumbnailImage}/>
                                     ) : (
                                         <img
                                             src={values.thumbnail_url}
@@ -318,7 +318,7 @@ const SpaceDetailCard = () => {
                     ) : (
                         <Stack>
                             {values.thumbnail_url === null ? (
-                                <img alt="attachment" src={sampleImage} />
+                                <img alt="attachment" src={sampleImage} className={styles.ThumbnailImage}/>
                             ) : (
                                 <img src={values.thumbnail_url} className={styles.ThumbnailImage} />
                             )}

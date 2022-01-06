@@ -18,7 +18,7 @@ class Attach extends Component {
     if (this.props.url && this.props.type) {
       const src = this.props.url.includes('data:')
         ? this.props.url
-        : `/${this.props.url}`;
+        : `${this.props.url}`;
       const getFileType = fileType => {
         if (fileType.includes('image')) return 'image';
         if (fileType.includes('pdf')) return 'pdf';
@@ -45,7 +45,7 @@ class Attach extends Component {
 
     if (this.props.thumbnail_url) {
       return (
-        <img {...props} alt='attachment' src={`/${this.props.thumbnail_url}`} />
+        <img {...props} alt='attachment' src={`${this.props.thumbnail_url}`} />
       );
     }
 

@@ -6,18 +6,32 @@ import { Form, Modal, Input, notification, Typography } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
 import styles from './Modals.module.css';
+import IconButton from '@mui/material/IconButton';
+import PhotoCamera from '@mui/icons-material/PhotoCamera';
+import { styled } from '@mui/material/styles';
 
 const { TextArea } = Input;
 const { Text } = Typography;
+const InputNone = styled('input')({
+    display: 'none',
+});
 
 class AddCompanyModal extends Component {
     constructor(props) {
         super(props);
         this.state = {
+            image: '',
+            allowZoomOut: false,
+            position: { x: 0.5, y: 0.5 },
+            scale: 1,
+            rotate: 0,
+            borderRadius: 50,
+            preview: null,
+            width: 330,
+            height: 330,
             isSubmitting: false,
             preview: null,
             selectedRoleCompany: null,
-            src: null,
         };
         this.onFormSubmit = this.onFormSubmit.bind(this);
         this.onBeforeFileLoad = this.onBeforeFileLoad.bind(this);
@@ -38,10 +52,11 @@ class AddCompanyModal extends Component {
             if (!err) {
                 this.setState({ isSubmitting: true });
                 let formData;
-                if (this.state.preview) {
+                if (this.state.image) {
+                    const img = this.editor.getImageScaledToCanvas().toDataURL();
                     formData = {
                         ...value,
-                        blob: this.state.preview,
+                        blob: img,
                         selected_role_company: this.state.selectedRoleCompany,
                     };
                 } else {
@@ -111,14 +126,17 @@ class AddCompanyModal extends Component {
         return option.key.toLowerCase().includes(value);
     }
 
-    renderPreview() {
-        return (
-            <div className={styles.PreviewContainer}>
-                <Text>Preview:</Text>
-                <img src={this.state.preview} alt="Preview" width={200} height={200} />
-            </div>
-        );
-    }
+    handleNewImage = e => {
+        this.setState({ image: e.target.files[0] });
+    };
+    handleScale = e => {
+        const scale = parseFloat(e.target.value);
+        this.setState({ scale });
+    };
+    handlePositionChange = position => {
+        this.setState({ position });
+    };
+    setEditorRef = editor => (this.editor = editor);
 
     render() {
         const { getFieldDecorator, isFieldsTouched } = this.props.form;
@@ -139,18 +157,43 @@ class AddCompanyModal extends Component {
                 onOk={this.onOk}
             >
                 <Form.Item label="Logo">
-                    <AvatarEditor
-                        width={460}
-                        height={300}
-                        imageWidth={460}
-                        label="Choose an image"
-                        onCrop={this.onCrop}
-                        onClose={this.onEditorClose}
-                        onBeforeFileLoad={this.onBeforeFileLoad}
-                        src={this.state.src}
+                    <div>
+                        <AvatarEditor
+                            ref={this.setEditorRef}
+                            scale={parseFloat(this.state.scale)}
+                            width={this.state.width}
+                            height={this.state.height}
+                            position={this.state.position}
+                            onPositionChange={this.handlePositionChange}
+                            rotate={parseFloat(this.state.rotate)}
+                            borderRadius={this.state.width / (100 / this.state.borderRadius)}
+                            image={this.state.image}
+                            color={[255, 255, 255, 0.6]}
+                            className="editor-canvas"
+                        />
+                    </div>
+                    <label htmlFor="icon-button-file">
+                        <InputNone
+                            accept="image/*"
+                            id="icon-button-file"
+                            type="file"
+                            onChange={this.handleNewImage}
+                        />
+                        <IconButton color="primary" aria-label="upload picture" component="span">
+                            <PhotoCamera />
+                        </IconButton>
+                    </label>
+                    <Text>Zoom</Text>
+                    <input
+                        name="scale"
+                        type="range"
+                        onChange={this.handleScale}
+                        min={this.state.allowZoomOut ? '0.1' : '1'}
+                        max="2"
+                        step="0.01"
+                        defaultValue="1"
                     />
                 </Form.Item>
-                {this.state.preview && this.renderPreview()}
                 <Form.Item label="Name">
                     {getFieldDecorator('name', {
                         rules: [{ required: true, message: 'Company name is required' }],

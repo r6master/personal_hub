@@ -61,11 +61,6 @@ const Lobby = () => {
     };
 
     const handleClickJoin = async() => {
-        const request = await axios.get(
-            `/api/files_download?download_request_info=[{"type":"user", "id":"1384ee40-0910-4f98-95c9-75e9dd278a2e"}]`,
-            authorizeRequest(),
-        );
-
         if (spaces.space === null){
             setNotification({ open: true, message: 'No space selected', type: 'error' });
             return;

@@ -1,9 +1,7 @@
 import React, { Component } from 'react';
 import AvatarEditor from 'react-avatar-editor';
-import { Modal, notification, Typography, Upload } from 'antd';
-import styles from './Modals.module.css';
+import { Modal, Typography } from 'antd';
 import { styled } from '@mui/material/styles';
-import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
 

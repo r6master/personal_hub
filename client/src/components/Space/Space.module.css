@@ -61,6 +61,8 @@
 }
 
 .UploadBox{
+  max-width: 14rem;
+  min-width: 10rem;
   top:0;right:0;bottom:0;left:0;
   display: flex;
   align-items: center;
@@ -72,6 +74,7 @@
 
 .ThumbnailImage {
   max-width: 14rem;
+  min-width: 10rem;
   width: 100%;
   position: relative;
   margin: auto;
@@ -89,6 +92,7 @@
 
 .Card {
   width: 15.925rem;
+  height: 30rem;
   display: "flex";
     align-items: "center";
     justify-content: "center";

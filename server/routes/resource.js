@@ -128,18 +128,12 @@ module.exports = (app) => {
         try {
             let resource_data;
             const {
-                company_id,
                 id,
-                is_system_admin
             } = req.user;
             
-            const privacy_level = await query.get_privacy_level();
-
             const liked_resource = await query.check_liked_resource(req.query.id, id);
             const is_liked = liked_resource.rowCount === 0 ? false : true;
-            resource_data = is_system_admin ?
-                await query.get_resource_data_for_admin(req.query.id) :
-                await query.get_resource_data(company_id, id, req.query.id, privacy_level.rows.find(element=>element.id === req.query.privacy_level).level);
+            resource_data = await query.get_resource_data_by_id(req.query.id);
             const data = {
                 ...resource_data.rows[0],
                 is_liked,
@@ -230,7 +224,7 @@ module.exports = (app) => {
 
         try {
             // 1. get resource's original location
-            const resource_data = await query.get_resource_data_for_admin(id);
+            const resource_data = await query.get_resource_data_by_id(id);
 
             // 2. delete from storage
             await storage.deleteFile(resource_data.rows[0].url);
@@ -321,16 +315,19 @@ module.exports = (app) => {
         }
     });
 
-    app.post("/api/attachable_resources", AUTHENTICATE, async (req, res) => {
+    app.get("/api/attachable_resources", AUTHENTICATE, async (req, res) => {
         try {
-            const {
-                group_id
-            } = req.body;
-            const group_id_string = group_id ? `'${group_id.join("',")}'` : null;
+            const group = JSON.parse(req.query.group);
+            const group_id_string = group.group_id.map(element=> `'${element}'`);
             const request = await query.get_attachable_resource_list({
-                ...req.body,
-                group_id: group_id_string,
+                ...group,
+                group_id: group_id_string
             });
+
+            for(let i =0; i<request.rows.length; i++){
+                request.rows[i].thumbnail_url = await storage.convertResourceAddress(request.rows[i].thumbnail_url);
+            }
+
             return res.status(200).send({
                 is_success: true,
                 resources: request.rows,
