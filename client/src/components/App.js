@@ -46,7 +46,7 @@ const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./SettingPage/User/UserList'));
 const ProductManagement = lazy(() => import('./SettingPage/Organization/ProductManagement/ProductManagement'));
 const Lobby = lazy(() => import('./Space'));
-const Space = lazy(() => import('./Space/View'));
+const Space = lazy(() => import('./Space/View/Space'));
 
 const styles = {
     layout: { height: '100vh' },
@@ -336,7 +336,7 @@ class App extends Component {
                                     featureID={9100}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/space/view/:id"
+                                    path="/space/view/space_id=:space_id&password=:password"
                                     component={Space}
                                     featureID={9101}
                                 />

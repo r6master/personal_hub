@@ -15,14 +15,48 @@ import PropTypes from 'prop-types';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
+import io from 'socket.io-client';
+import { useParams, useHistory } from 'react-router-dom';
+import axios from 'axios';
+import { authorizeRequest, fetchToken } from '../utils/token';
+import { useDispatch, useSelector } from 'react-redux';
 
 const Space = props => {
     const dispatch = useDispatch();
     const [keyword, setKeyword] = useState();
     const [isContentsBar, setIsContentsBar] = useState(false);
     const [value, setValue] = React.useState(0);
+    const { space_id, password } = useParams();
+    const current_user = useSelector(state => state.current_user);
+
+    let socket = null;
 
     useEffect(() => {
+        const request = await axios.put(
+            '/api/space_join',
+            { space_id: space_id, password: password },
+            authorizeRequest(),
+        );
+        const { is_success, space_id } = request.data;
+        if (is_success) {
+            socket = io.connect(
+                process.env.REACT_APP_SOCKET_SERVER +
+                    `?space_id=${space_id}&user_id=${current_user.id}`,
+            );
+
+            socket.emit('connection', null, data => {
+                console.log(data);
+            });
+
+            socket.on('command', data => {
+                console.log(data);
+            });
+
+            socket.on('control_content', data => {
+                console.log(data);
+            });
+        }
+
         // returned function will be called on component unmount
         return () => {};
     }, [dispatch]);
@@ -102,6 +136,12 @@ const Space = props => {
         else setIsContentsBar(true);
     };
 
+    const handleExitSpace = () =>{
+        socket.emit('disconnect', null, data => {
+            console.log(data);
+        });
+    }
+
     return (
         <div className={styles.SpaceLayout}>
             <div className={styles.a}>
@@ -177,6 +217,7 @@ const Space = props => {
                                 style={EndSpaceButtonStyle}
                                 variant="contained"
                                 component="span"
+                                onClick={handleExitSpace}
                             >
                                 <PhoneDisabledIcon />
                             </IconButton>
