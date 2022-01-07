@@ -56,7 +56,7 @@ class CompanyDetailCard extends Component {
         }
         if (prevProps.company.data.logo_url !== this.props.company.data.logo_url) {
             if (this.props.company.data.logo_url) {
-                this.setState({ logoUrl: `/${this.props.company.data.logo_url}` });
+                this.setState({ logoUrl: `${this.props.company.data.logo_url}` });
             } else {
                 this.setState({ logoUrl: null });
             }

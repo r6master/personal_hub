@@ -1169,12 +1169,12 @@ export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     payload: privacy_level_id,
 });
 
-export const fetchAttachableResourcesList = data => async dispatch => {
+export const fetchAttachableResourcesList = group => async dispatch => {
     dispatch({
         type: types.FETCH_ATTACHABLE_RESOURCES_LIST_REQUEST,
         payload: true,
     });
-    const request = await axios.post('/api/attachable_resources', data, authorizeRequest());
+    const request = await axios.get(`/api/attachable_resources?group=${group}`, authorizeRequest());
     const { is_success, resources, message } = request.data;
     if (is_success) {
         dispatch({

@@ -126,7 +126,7 @@ module.exports = app => {
                     is_default
                 });
             }
-            logger.info(`Company role modified: ${name}`);
+
             return res.status(201).send({
                 is_success: true,
                 message: 'Role modified',

@@ -6,15 +6,11 @@ import { setPage, resetSpace, fetchSpaceListData, fetchSpaceData } from '../../.
 import SearchIcon from '@mui/icons-material/Search';
 import { Stack, InputBase, IconButton, Pagination, Button, Snackbar, Alert } from '@mui/material';
 import SpaceCard from './LobbyCard';
-import { JoinButtonStyle, CreateButtonStyle } from '../SpaceStyle';
+import { CreateButtonStyle } from '../SpaceStyle';
 import AddSpaceModal from '../../Modals/AddSpaceModal';
-import { useHistory } from 'react-router-dom';
-import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
 
 const Lobby = () => {
     const dispatch = useDispatch();
-    const history = useHistory();
     const spaces = useSelector(state => state.spaces);
     const [keyword, setKeyword] = useState();
     const [isCreate, setIsCreate] = useState(false);
@@ -60,23 +56,6 @@ const Lobby = () => {
         setIsCreate(false);
     };
 
-    const handleClickJoin = async() => {
-        const request = await axios.get(
-            `/api/files_download?download_request_info=[{"type":"user", "id":"1384ee40-0910-4f98-95c9-75e9dd278a2e"}]`,
-            authorizeRequest(),
-        );
-
-        if (spaces.space === null){
-            setNotification({ open: true, message: 'No space selected', type: 'error' });
-            return;
-        }
-
-        const is_success = dispatch(fetchSpaceData(spaces.space.id));
-        if (is_success) {
-            history.push(`/space/view/${spaces.space.id}`);
-        }
-    };
-
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
     };
@@ -101,13 +80,6 @@ const Lobby = () => {
                             onClick={handleOpenCreateModal}
                         >
                             Create
-                        </Button>
-                        <Button
-                            variant="outlined"
-                            style={JoinButtonStyle}
-                            onClick={handleClickJoin}
-                        >
-                            Join
                         </Button>
                     </div>
                     <div>

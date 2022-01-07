@@ -49,6 +49,14 @@ module.exports = app => {
         module_id
       );
 
+      //3. module check
+      if (!module_accessibility.rows[0].check_module_accessibility) {
+        logger.info(`Account is suspended: ${email}`);
+        return res
+          .status(200)
+          .send({ is_success:false, message: 'Your role has been suspended' });
+      }
+
       //fcreate firebase token
       const additionalClaims = {
         premiumAccount: true,

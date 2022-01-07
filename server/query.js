@@ -141,77 +141,7 @@ const query = {
   `,
             [user_id, type]
         ),
-    get_resource_data: (company_id, user_id, resource_id, privacy_level) => {
-        let company_sql = ``;
-        let group_sql = ``;
-
-        if (company_id !== null) {
-            company_sql = `AND RS.company_id = '${company_id}'`;
-        }
-
-        if (privacy_level === "GROUP") {
-            group_sql = `AND
-            RS.id IN (
-              SELECT
-                distinct(resource_id)
-              FROM resource_group
-              WHERE group_id IN (
-                SELECT group_id 
-                FROM user_group
-                WHERE user_id = $1
-                )
-              )`;
-        }
-
-        return pool.query(
-            `
-            SELECT 
-              RS.id, RS.title, RS.description, RS.privacy_level,
-              CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
-              CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-              CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
-              CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
-              CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-              US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, CT.name as type, RS.size
-            FROM resource AS RS
-            JOIN users AS US
-                ON RS.updator_id = US.id
-            LEFT OUTER JOIN (
-              SELECT resource_id, count(id) AS download_count
-                  FROM resource_down_history
-                  GROUP BY resource_id
-            ) AS DL
-            ON RS.id = DL.resource_id
-            LEFT OUTER JOIN (
-              SELECT resource_id, count(id) AS like_count
-              FROM resource_like
-              GROUP BY resource_id
-            ) AS RL
-            ON RS.id = RL.resource_id
-            LEFT OUTER JOIN (
-              SELECT resource_id, count(id) AS comment_count
-              FROM resource_comment
-              GROUP BY resource_id
-            ) AS RC
-            ON RS.id = RC.resource_id
-            LEFT OUTER JOIN PRIVACY_LEVEL AS PL
-            ON RS.privacy_level = PL.id
-            LEFT OUTER JOIN (
-                SELECT id, name
-                FROM content_type
-              ) AS CT
-            ON RS.type = CT.id
-            WHERE (PL.level in ('PUBLIC','COMPANY','PRIVATE','GROUP')` +
-            company_sql +
-            `   ${group_sql} 
-                    )
-              AND RS.id = $2
-              GROUP BY RS.id, US.id, CT.name
-          `,
-            [user_id, resource_id]
-        );
-    },
-    get_resource_data_for_admin: (id) =>
+    get_resource_data_by_id: (id) =>
         pool.query(
             `
                 SELECT 
@@ -463,61 +393,61 @@ const query = {
             [task_id, title, description, sequence]
         ),
     create_resource: ({
-            uuid,
-            updator_id,
-            type,
-            title,
-            description,
-            company_id,
-            privacy_level,
-            file_name,
-            size,
-            folder,
-            thumbnail_name,
-        }) =>
-        pool.query(
+        uuid,
+        updator_id,
+        type,
+        title,
+        description,
+        company_id,
+        privacy_level,
+        file_name,
+        size,
+        folder,
+        thumbnail_name,
+    }) => {
+        return pool.query(
             `INSERT INTO resource
-                        (id,
-                        updator_id,
-                        type,
-                        title,
-                        description,
-                        company_id,
-                        privacy_level,
-                        file_name,
-                        size,
-                        folder,
-                        thumbnail_name)
-            SELECT $1 as id, 
-                $2 as updator_id, 
-                CT.id as type, 
-                $4 as title, 
-                $5 as description, 
-                $6 as company_id, 
-                $7 as privacy_level, 
-                $8 as file_name, 
-                $9 as size, 
-                $10 as folder, 
-                $11 as thumbnail_name
-            FROM   content_type AS CT 
-            WHERE CT.name = $3
-            on conflict
-                        (
-                            id
-                        )
-            do UPDATE
-            set    updator_id = $2,
-                type = ( SELECT CT.id
-                    FROM content_type AS CT 
-                  WHERE CT.name = $3 ),
-                title = $4,
-                description = $5,
-                company_id = $6,
-                privacy_level = $7,
-                file_name = $8,
-                size = $9,
-                folder = $10,
-                thumbnail_name=$11 returning *`,
+                (id,
+                updator_id,
+                type,
+                title,
+                description,
+                company_id,
+                privacy_level,
+                file_name,
+                size,
+                folder,
+                thumbnail_name)
+    SELECT $1 as id, 
+        $2 as updator_id, 
+        CT.id as type, 
+        $4 as title, 
+        $5 as description, 
+        $6 as company_id, 
+        $7 as privacy_level, 
+        $8 as file_name, 
+        $9 as size, 
+        $10 as folder, 
+        $11 as thumbnail_name
+    FROM   content_type AS CT 
+    WHERE CT.name = $3
+    on conflict
+                (
+                    id
+                )
+    do UPDATE
+    set    updator_id = $2,
+        type = ( SELECT CT.id
+            FROM content_type AS CT 
+          WHERE CT.name = $3 ),
+        title = $4,
+        description = $5,
+        company_id = $6,
+        privacy_level = $7,
+        file_name = $8,
+        size = $9,
+        folder = $10,
+        thumbnail_name=$11 returning id`,
             [
                 uuid,
                 updator_id,
@@ -531,7 +461,8 @@ const query = {
                 folder,
                 thumbnail_name,
             ]
-        ),
+        );
+    },
     create_guide_attach: (guide_id, attached_resource_id, title) =>
         pool.query(
             "INSERT INTO guide_attach (guide_id, attached_resource_id, title) VALUES ($1, $2, $3)",
@@ -1439,11 +1370,14 @@ const query = {
         ]),
     delete_guide_group: (guide_id) =>
         pool.query("DELETE FROM guide_group WHERE guide_id = $1", [guide_id]),
-    get_attachable_guide: (privacy_level, company_id, group_id) =>
-        pool.query(
-            "SELECT DISTINCT id, * FROM get_attachable_guide_list($1, $2, $3)",
-            [privacy_level, company_id, group_id]
-        ),
+    get_attachable_guide: (privacy_level, company_id, group_id) => {
+        console.log(
+            `SELECT DISTINCT id, * FROM get_attachable_guide_list('${privacy_level}', '${company_id}', array[${group_id}])`
+        );
+        return pool.query(
+            `SELECT DISTINCT id, * FROM get_attachable_guide_list('${privacy_level}', '${company_id}', array[${group_id}])`
+        );
+    },
     get_steps_by_guide_id: (guide_id) =>
         pool.query(
             "SELECT id, title, description, sequence FROM step WHERE guide_id = $1",
@@ -1764,20 +1698,18 @@ const query = {
             [guide_id]
         ),
     get_attachable_resource_list: ({
-            privacy_level,
-            company_id,
-            group_id_string,
-            type,
-        }) =>
-        pool.query(
+        guide_privacy_level,
+        company_id,
+        group_id,
+        type,
+    }) => {
+        return pool.query(
             `
-    SELECT * FROM get_attachable_resource_list($1, $2, ${
-      group_id_string ? `array[${group_id_string}]` : null
-    })
-    WHERE type = $3
-    `,
-            [privacy_level, company_id, type]
-        ),
+        SELECT * FROM get_attachable_resource_list('${guide_privacy_level}', '${company_id}', array[${group_id}])
+        WHERE type = '${type}'
+        `
+        );
+    },
     get_resource_folder_path: (id) =>
         pool.query(
             `SELECT CONCAT(folder, '/', RS.id) AS url, RS.id, CT.name as type 
@@ -2397,7 +2329,7 @@ const query = {
         if (is_paging)
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords !== undefined && keywords !== 'null') {
+        if (keywords !== undefined && keywords !== "null") {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {
@@ -2474,7 +2406,7 @@ const query = {
         if (is_paging)
             pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-        if (keywords !== undefined && keywords !== 'null') {
+        if (keywords !== undefined && keywords !== "null") {
             keywords = JSON.parse(keywords);
             keywords.forEach((element) => {
                 if (element.keyword) {
@@ -2626,7 +2558,7 @@ const query = {
             [space_id, user_id, resource_id]
         ),
 
-        add_space_ar_camera: (space_id, user_id, type) =>
+    add_space_ar_camera: (space_id, user_id, type) =>
         pool.query(
             `
             WITH updated AS (
@@ -2757,13 +2689,17 @@ const query = {
             [resource_id]
         ),
     get_user_download_by_user_id: (user_id) =>
-        pool.query("SELECT profile_url AS url FROM users WHERE id = $1", [
-            user_id,
-        ]),
+        pool.query("SELECT profile_url AS url FROM users WHERE id = $1", [user_id]),
     get_space_download_by_space_id: (space_id) =>
         pool.query("SELECT thumbnail_url AS url FROM space WHERE id = $1", [
             user_id,
         ]),
+
+    save_company_group: (company_id, level, name) =>
+        pool.query(
+            "INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)",
+            [company_id, level, name]
+        ),
 };
 
 module.exports = query;

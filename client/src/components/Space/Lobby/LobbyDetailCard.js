@@ -53,6 +53,7 @@ import Camera from '../../Common/Button/Camera';
 import BaseFrame from '../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import Notification from '../../Common/ETC/Notification';
+import { useHistory } from 'react-router-dom';
 
 const SpaceDetailCard = () => {
     const dispatch = useDispatch();
@@ -61,6 +62,7 @@ const SpaceDetailCard = () => {
     const [isEdit, setIsEdit] = useState(false);
     const [isDelete, setIsDelete] = useState(false);
     const [isSave, setIsSave] = useState(true);
+    const history = useHistory();
     const [values, setValues] = useState({
         title: null,
         description: null,
@@ -227,6 +229,18 @@ const SpaceDetailCard = () => {
         setIsEdit(true);
     };
 
+    const handleClickJoin = async() => {
+        if (spaces.space === null){
+            setNotification({ open: true, message: 'No space selected', type: 'error' });
+            return;
+        }
+
+        const is_success = dispatch(fetchSpaceData(spaces.space.id));
+        if (is_success) {
+            history.push(`/space/view/${spaces.space.id}`);
+        }
+    };
+
     return (
         <Card className={styles.DetailCard}>
             <CardHeader
@@ -241,7 +255,7 @@ const SpaceDetailCard = () => {
                             <div className={styles.UploadBox}>
                                 <Stack style={StackImage}>
                                     {values.thumbnail_url === null ? (
-                                        <img alt="attachment" src={sampleImage} />
+                                        <img alt="attachment" src={sampleImage} className={styles.ThumbnailImage}/>
                                     ) : (
                                         <img
                                             src={values.thumbnail_url}
@@ -318,7 +332,7 @@ const SpaceDetailCard = () => {
                     ) : (
                         <Stack>
                             {values.thumbnail_url === null ? (
-                                <img alt="attachment" src={sampleImage} />
+                                <img alt="attachment" src={sampleImage} className={styles.ThumbnailImage}/>
                             ) : (
                                 <img src={values.thumbnail_url} className={styles.ThumbnailImage} />
                             )}
@@ -449,6 +463,18 @@ const SpaceDetailCard = () => {
                         </Stack>
                     ) : (
                         <Stack>
+                            <CardActions>
+                                <BaseFrame
+                                    onClick={handleClickJoin}
+                                    icon={<EditIcon />}
+                                    isOutlined={true}
+                                    isLoading={false}
+                                    width="100%"
+                                    colorType={ColorTypes.GRAY}
+                                    loadingPosition="start"
+                                    title="Join"
+                                />
+                            </CardActions>
                             <CardActions>
                                 <BaseFrame
                                     onClick={handleClickEdit}

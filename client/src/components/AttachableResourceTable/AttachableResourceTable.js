@@ -148,7 +148,7 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
 
     async function fetchList() {
       await dispatch(
-        fetchAttachableResourcesList({
+        fetchAttachableResourcesList(JSON.stringify({
           company_id: current_user.company_id,
           guide_privacy_level: getPrivacyLevel(),
           group_id:
@@ -156,7 +156,7 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
               ? current_user.group_roles.map(({ group_id }) => group_id)
               : null,
           type: activeTab,
-        })
+        }))
       );
     }
 

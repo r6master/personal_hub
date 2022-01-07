@@ -160,7 +160,7 @@ class CompanyDomain extends Component {
           <Loader delay={1000} height='100%' tip='' />
         ) : (
           <React.Fragment>
-            <CompanyFilterDropdown onChange={this.handleSelect} data={this.props.companies.data} />
+            {this.props.current_user.data.is_system_admin && <CompanyFilterDropdown onChange={this.handleSelect} data={this.props.companies.data} />}
             <Form.Item label='Domain'>
               {this.props.form.getFieldDecorator('domain', {
                 rules: [{ required: true, message: 'Domain is required' }],

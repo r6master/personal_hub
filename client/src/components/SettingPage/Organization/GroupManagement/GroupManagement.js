@@ -235,7 +235,7 @@ class GroupManagement extends Component {
                                 onSelect={this.handleSelect}
                             />
                             <div>
-                                {this.props.current_user.data.is_system_admin && (
+                                {(this.props.current_user.data.is_system_admin || this.props.current_user.data.is_company_admin) && (
                                     <Button
                                         className={styles.AddItemBtn}
                                         icon="plus"
