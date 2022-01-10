@@ -19,7 +19,6 @@ import io from 'socket.io-client';
 import { useParams, useHistory } from 'react-router-dom';
 import axios from 'axios';
 import { authorizeRequest, fetchToken } from '../utils/token';
-import { useDispatch, useSelector } from 'react-redux';
 
 const Space = props => {
     const dispatch = useDispatch();
