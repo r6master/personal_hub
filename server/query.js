@@ -2273,7 +2273,7 @@ const query = {
                         (
                             $1, $2, $3, $4
                         )
-            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = space_users.time_entry
+            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
             [space_id, user_id, time_entry, has_control]
         ),
@@ -2474,6 +2474,14 @@ const query = {
                                         ON r.type = CT.id) AS ac
                     WHERE  ac.row_num = 1) AS ac
                 ON s.id = ac.space_id 
+            WHERE  s.id = $1 `,
+            [space_id]
+        );
+    },
+    get_space_password_by_space_id: (space_id) => {
+        return pool.query(
+            `SELECT s.password
+            FROM   space AS s
             WHERE  s.id = $1 `,
             [space_id]
         );

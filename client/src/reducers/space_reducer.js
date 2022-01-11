@@ -7,6 +7,9 @@ import {
     FETCH_SPACE_SUCCESS,
     FETCH_SPACE_FAIL,
     RESET_SPACE,
+    CHANGE_SPACE,
+    ADD_SPACE_USER,
+    REMOVE_SPACE_USER,
     SET_PAGE,
 } from '../actions/types';
 
@@ -64,6 +67,36 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 is_space_fetching: false,
                 error_msg: payload,
             };
+        case CHANGE_SPACE:
+            return {
+                ...state,
+                space: payload,
+            };
+        case ADD_SPACE_USER:
+            {
+                let space_user = state.space.space_entry_users;
+                space_user.push(payload);
+                return {
+                    ...state,
+                    space: {
+                        ...state.space,
+                        space_entry_users: space_user,
+                    },
+                };
+            }
+        case REMOVE_SPACE_USER:
+            {
+                let space_user = state.space.space_entry_users;
+                const idx = space_user.findIndex(element => element.id == payload);
+                space_user.splice(idx, 1);
+                return {
+                    ...state,
+                    space: {
+                        ...state.space,
+                        space_entry_users: space_user,
+                    },
+                };
+            }
         case RESET_SPACE:
             return {
                 ...state,

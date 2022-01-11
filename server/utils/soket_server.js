@@ -14,6 +14,7 @@ const query = require("../query");
 const {
     randomString
 } = require("../utils/random_string");
+const storage = require("../utils/storage");
 
 io.attach(httpServer, {
     pingInterval: 10000,
@@ -27,6 +28,7 @@ io.on("connection", async (socket) => {
         space_id,
         user_id
     } = socket.handshake.query;
+    
 
     // 1. address에 해당하는 최신 접속정보 호출
     const space = await query.get_space_by_space_id(space_id);
@@ -127,17 +129,6 @@ io.on("connection", async (socket) => {
         );
         // 2. 나가기 시간 DB 데이터 저장
         await query.exit_user(onlineUser[idx].space_id, onlineUser[idx].user_id);
-
-        // 3. space에 사용자가 있는지 확인
-        const user_count = await query.get_users_count_by_space_id(onlineUser[idx].space_id);
-
-        // 3-1. space에 사용자가 없다면 space 종료
-        if (user_count.rows[0].user_count <= 0) {
-            const delete_space = await query.finish_space(onlineUser[idx].space_id);
-            //3-2. space thumbnail 삭제
-            if (delete_space.rows[0].thumbnail_url !== null)
-                await storage.deleteFile(delete_space.rows[0].thumbnail_url);
-        }
 
         io.in(socket.id).socketsLeave(onlineUser[idx].address);
         io.sockets.in(onlineUser[idx].address).emit("command", {

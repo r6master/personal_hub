@@ -235,10 +235,7 @@ const SpaceDetailCard = () => {
             return;
         }
 
-        const is_success = dispatch(fetchSpaceData(spaces.space.id));
-        if (is_success) {
-            history.push(`/space/view/${spaces.space.id}`);
-        }
+        history.push(`/space/view/space_id=${spaces.space.id}`);
     };
 
     return (

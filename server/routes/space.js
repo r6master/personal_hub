@@ -490,7 +490,7 @@ module.exports = (app) => {
             } = req.body;
 
             // 1. address에 해당하는 space 호출
-            const space = await query.get_space_by_space_id(space_id);
+            const space = await query.get_space_password_by_space_id(space_id);
 
             // 2. space password 비교
             if (space.rows[0].password !== '' && space.rows[0].password !== null && space.rows[0].password !== undefined) {

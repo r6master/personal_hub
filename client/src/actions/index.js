@@ -30,9 +30,12 @@ export const resetResourceList = () => ({
     type: types.RESET_RESOURCE_LIST,
 });
 
-export const fetchResourceData = (id,privacy_level) => async dispatch => {
+export const fetchResourceData = (id, privacy_level) => async dispatch => {
     dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
-    const request = await axios.get(`/api/resource?id=${id}&privacy_level=${privacy_level}`, authorizeRequest());
+    const request = await axios.get(
+        `/api/resource?id=${id}&privacy_level=${privacy_level}`,
+        authorizeRequest(),
+    );
     const { is_success, resource, message } = request.data;
     if (is_success) {
         return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: resource });
@@ -1234,47 +1237,47 @@ export const changeTaskAttachTitle = ({ taskSequence, stepSequence, uid, title }
 });
 
 export const fetchPersonalUsageData = (user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_PERSONAL_USAGE_REQUEST, payload:true});
+    dispatch({ type: types.FETCH_PERSONAL_USAGE_REQUEST, payload: true });
 
     const request = await axios.get(
         `/api/personal_usage?user_id=${user_id}&year=${year}&month=${month}`,
         authorizeRequest(),
-    )
-    const { is_success, bar_type, chart_type, message} = request.data;
-    if(is_success){
-        dispatch({type: types.FETCH_PERSONAL_USAGE_SUCCESS, payload:{bar_type,chart_type}});
-    } else{
-        dispatch( {type: types.FETCH_PERSONAL_USAGE_FAIL, payload: message});
+    );
+    const { is_success, bar_type, chart_type, message } = request.data;
+    if (is_success) {
+        dispatch({ type: types.FETCH_PERSONAL_USAGE_SUCCESS, payload: { bar_type, chart_type } });
+    } else {
+        dispatch({ type: types.FETCH_PERSONAL_USAGE_FAIL, payload: message });
     }
-}
+};
 
 export const fetchMonthlyUsageData = (company_id, user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_MONTHLY_USAGE_REQUEST, payload:true});
+    dispatch({ type: types.FETCH_MONTHLY_USAGE_REQUEST, payload: true });
 
     const request = await axios.get(
         // `/api/monthly_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
         `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
         authorizeRequest(),
-    )
+    );
     //returned data from Usage API
-    const { is_success, bar_type, chart_type, message} = request.data;
-    if(is_success){
-        dispatch({type: types.FETCH_MONTHLY_USAGE_SUCCESS, payload:{bar_type,chart_type} });
+    const { is_success, bar_type, chart_type, message } = request.data;
+    if (is_success) {
+        dispatch({ type: types.FETCH_MONTHLY_USAGE_SUCCESS, payload: { bar_type, chart_type } });
     } else {
-        dispatch({type: types.FETCH_MONTHLY_USAGE_FAIL, payload:message });
+        dispatch({ type: types.FETCH_MONTHLY_USAGE_FAIL, payload: message });
     }
-}
+};
 
-export const fetchSystemUsageData = (company_id, user_id,year,month) => async dispatch => {
+export const fetchSystemUsageData = (company_id, user_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_SYSTEM_USAGE_REQUEST, payload: true });
-    
+
     const request = await axios.get(
         // `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
         authorizeRequest(),
     );
     const { is_success, bar_type, chart_type, message } = request.data;
     if (is_success) {
-        dispatch({ type: types.FETCH_SYSTEM_USAGE_SUCCESS, payload: {bar_type,chart_type} });
+        dispatch({ type: types.FETCH_SYSTEM_USAGE_SUCCESS, payload: { bar_type, chart_type } });
     } else {
         dispatch({ type: types.FETCH_SYSTEM_USAGE_FAIL, payload: message });
     }
@@ -1299,7 +1302,7 @@ export const resetSystemUsageData = () => ({
 
 export const resetPersonalUsageData = () => ({
     type: types.RESET_PERSONAL_USAGE,
-})
+});
 
 export const updateIsBanned = data => ({
     type: types.UPDATE_IS_BANNED,
@@ -2111,11 +2114,26 @@ export const fetchSpaceData = space_id => async dispatch => {
     } else {
         dispatch({ type: types.FETCH_SPACE_FAIL, payload: message });
     }
-    return is_success;
+    return { is_success: is_success, space: space };
 };
 
 export const resetSpaceList = () => ({
     type: types.RESET_SPACES,
+});
+
+export const changeSpace = space => ({
+    type: types.CHANGE_SPACE,
+    payload: space,
+});
+
+export const addSpaceUser = userList => ({
+    type: types.ADD_SPACE_USER,
+    payload: userList,
+});
+
+export const removeSpaceUser = user_id => ({
+    type: types.REMOVE_SPACE_USER,
+    payload: user_id,
 });
 
 export const resetSpace = () => ({

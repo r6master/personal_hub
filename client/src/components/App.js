@@ -336,9 +336,9 @@ class App extends Component {
                                     featureID={9100}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/space/view/space_id=:space_id&password=:password"
+                                    path="/space/view/space_id=:space_id"
                                     component={Space}
-                                    featureID={9101}
+                                    featureID={9100}
                                 />
                                 {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                                 <Route exact path="*" render={() => <Redirect to="/" />} />
