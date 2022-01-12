@@ -72,31 +72,30 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 space: payload,
             };
-        case ADD_SPACE_USER:
-            {
-                let space_user = state.space.space_entry_users;
-                space_user.push(payload);
-                return {
-                    ...state,
-                    space: {
-                        ...state.space,
-                        space_entry_users: space_user,
-                    },
-                };
-            }
-        case REMOVE_SPACE_USER:
-            {
-                let space_user = state.space.space_entry_users;
-                const idx = space_user.findIndex(element => element.id == payload);
-                space_user.splice(idx, 1);
-                return {
-                    ...state,
-                    space: {
-                        ...state.space,
-                        space_entry_users: space_user,
-                    },
-                };
-            }
+        case ADD_SPACE_USER: {
+            let space_user = state.space.space_entry_users;
+            space_user.push(payload);
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    space_entry_users: space_user,
+                },
+            };
+        }
+        case REMOVE_SPACE_USER: {
+            let space_user =
+                state.space.space_entry_users !== null
+                    ? state.space.space_entry_users.filter(element => element.user_id !== payload)
+                    : null;
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    space_entry_users: space_user,
+                },
+            };
+        }
         case RESET_SPACE:
             return {
                 ...state,

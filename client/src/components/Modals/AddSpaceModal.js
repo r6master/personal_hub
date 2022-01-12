@@ -118,6 +118,7 @@ const AddSpaceModal = props => {
         }
     };
     const handleClose = () => {
+        initEditData();
         props.onClose();
     };
     const initEditData = () => {
@@ -133,6 +134,7 @@ const AddSpaceModal = props => {
             is_start: false,
         });
         setThumbnail(null);
+        setInviteUser([]);
     };
 
     // data edit function start

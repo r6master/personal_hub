@@ -22,7 +22,7 @@ import { useParams, useHistory } from 'react-router-dom';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import CheckPassword from '../../Modals/CheckPassword';
-import {subscribeSocket, unsubscribeSocket, initializationSocket} from '../socket'
+import {subscribeSocket, unsubscribeSocket, joinSocket, chatSocket} from '../socket'
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -71,7 +71,9 @@ const Space = props => {
         const { is_success } = request.data;
         if (is_success) {
             setIsCheckPassword(false);
-            subscribeSocket(space_id, current_user.data.id, dispatch);
+            subscribeSocket(dispatch);
+            joinSocket(space_id, current_user.data.id);
+            chatSocket('message 입니다.', current_user.data.id);
         } else {
             history.push(`/space/lobby`);
         }

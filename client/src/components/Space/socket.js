@@ -7,13 +7,9 @@ import {
 
 let socket = null;
 
-export const subscribeSocket = (space_id, user_id, dispatch) => {
+export const subscribeSocket = (dispatch) => {
     socket = io.connect(``, {
         path: '/socket.io',
-        query: {
-            space_id: space_id,
-            user_id: user_id,
-        },
     });
 
     socket.on('command', data => {
@@ -36,11 +32,18 @@ export const subscribeSocket = (space_id, user_id, dispatch) => {
     socket.on('control_content', data => {
         console.log(data);
     });
-    
-    
+
     socket.on('error', error => {
         console.log(`에러 발생: ${error}`);
     });
+}
+
+export const chatSocket = (message, user_id) => {
+    socket.emit('message',{message:message, user_id: user_id});
+}
+
+export const joinSocket = (space_id, user_id) => {
+    socket.emit('space_join',{space_id:space_id, user_id: user_id});
 }
 
 export const unsubscribeSocket = () => {

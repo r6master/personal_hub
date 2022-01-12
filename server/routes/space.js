@@ -447,7 +447,7 @@ module.exports = (app) => {
             users.forEach(async (element) => {
                 const mail_options = {
                     from: "noreply@zinnotech.com",
-                    to: element.email,
+                    to: element,
                     subject: "zEMV Space invitation",
                     html: `
                     <p>We invite you to that space.</p>
@@ -455,13 +455,13 @@ module.exports = (app) => {
                     <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
                       <a href='${config.server_address}/api/space_join?address=${address}' style='text-decoration: none; color: white'>Invite User</a>
                     </button>
-                    <p>Address:${address}</p>
+                    <p>Address:${config.server_address}/${address}</p>
                     <p>Thank you,</p>
                     <p>FROM ${email}</p>
                   `,
                 };
                 await transporter.sendMail(mail_options);
-                logger.info(`Verification email sent: ${element.email}`);
+                logger.info(`Verification email sent: ${element}`);
             });
 
             //2-2. in-app 초대

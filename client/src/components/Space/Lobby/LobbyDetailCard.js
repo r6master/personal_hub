@@ -218,6 +218,7 @@ const SpaceDetailCard = () => {
         initEditData();
         setLoading(false);
         setIsEdit(false);
+        setIsDelete(false);
     };
 
     const handleCancelClick = () => {
