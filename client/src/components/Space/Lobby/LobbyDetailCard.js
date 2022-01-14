@@ -423,10 +423,10 @@ const SpaceDetailCard = () => {
                         <article>
                             <Typography variant="subtitle2">Connect Address</Typography>
                             <CopyToClipboard
-                                text={`https://emvhub.zinnotech.com/${spaces.space.address}`}
+                                text={`${window.location.href.split('=')[0]}=${spaces.space.id}`}
                             >
                                 <Button style={linkCopyStyle}>
-                                    https://emvhub.zinnotech.com/{spaces.space.address}
+                                {`${window.location.href.split('=')[0]}=${spaces.space.id}`}
                                 </Button>
                             </CopyToClipboard>
                         </article>

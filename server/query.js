@@ -2503,8 +2503,9 @@ const query = {
                     INNER JOIN users AS u
                             ON su.user_id = u.id
             WHERE  su.space_id = $1
-                    AND ( su.time_exit IS NULL
-                        OR su.time_entry > su.time_exit)`,
+            AND su.time_entry IS NOT NULL 
+            AND (su.time_exit IS NULL
+                OR su.time_entry > su.time_exit)`,
             [space_id]
         ),
 

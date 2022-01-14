@@ -57,8 +57,11 @@ export const PlusStyle = {
     color: '#8F8F8F'
 };
 export const MyToolStyle = {
-    width: '100%',
+    width: '10rem',
 };
 export const StackImage = {
     'align-items': 'center',
+};
+export const UserListStyle = {
+    width: '100%',
 };

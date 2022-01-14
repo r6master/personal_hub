@@ -30,6 +30,28 @@ export const blueContainButtonStyle = {
     color: '#FFFFFF',
 };
 
+export const logoBlueOutLineButtonStyle = {
+    border: '1px solid rgb(25, 118, 210, 0.5)',
+    color: '#3E7BFA',
+};
+
+export const logoBlueContainButtonStyle = {
+    border: '1px solid #3E7BFA',
+    background: '#3E7BFA',
+    color: '#FFFFFF',
+};
+
+export const whiteOutLineButtonStyle = {
+    border: '1px solid rgb(25, 118, 210, 0.5)',
+    color: '#FFFFFF',
+};
+
+export const whiteContainButtonStyle = {
+    border: '1px solid #FFFFFF',
+    background: '#FFFFFF',
+    color: '#28293D',
+};
+
 export const InputDisplayNone = {
     display: 'none',
 };

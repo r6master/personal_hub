@@ -36,8 +36,12 @@ io.on("connection", (socket) => {
         const current_user = users.rows.find(
             (element) => element.user_id === user_id
         );
+
+        if (current_user === null)
+            return;
+
         const is_delete =
-            current_user !== null ?
+            current_user !== undefined ?
             (current_user.is_company_admin &&
                 current_user.company_id == space.rows[0].company_id) ||
             current_user.is_system_admin ||

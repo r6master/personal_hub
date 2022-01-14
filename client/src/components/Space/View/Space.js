@@ -1,19 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector, connect } from 'react-redux';
 import styles from '../Space.module.css';
-import {
-    fetchSpaceData,
-    resetSpace,
-} from '../../../actions';
+import { fetchSpaceData, resetSpace } from '../../../actions';
 import SearchIcon from '@mui/icons-material/Search';
 import { Stack, Typography, IconButton, Avatar, InputBase, Button } from '@mui/material';
-import { EndSpaceButtonStyle, SpaceButtonStyle, PlusStyle, MyToolStyle } from '../SpaceStyle';
+import { EndSpaceButtonStyle, SpaceButtonStyle, PlusStyle, MyToolStyle, UserListStyle } from '../SpaceStyle';
 import AddIcon from '@mui/icons-material/Add';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
 import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined';
-import VideocamIcon from '@mui/icons-material/Videocam';
 import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
 import PropTypes from 'prop-types';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
@@ -22,7 +17,14 @@ import { useParams, useHistory } from 'react-router-dom';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import CheckPassword from '../../Modals/CheckPassword';
-import {subscribeSocket, unsubscribeSocket, joinSocket, chatSocket} from '../socket'
+import { subscribeSocket, unsubscribeSocket, joinSocket, chatSocket } from '../socket';
+import SpaceLogo from '../../Common/Icon/SpaceLogo';
+import SpaceIcon from '../../Common/Icon/Space';
+import ContentPlusIcon from '../../Common/Icon/ContentPlus';
+import BaseFrame from '../../Common/Button/BaseFrame';
+import CopyButton from '../../Common/Button/Copy';
+import * as ColorTypes from '../../Common/Style/ColorType';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -35,7 +37,7 @@ const Space = props => {
     const { space_id } = useParams();
     const current_user = useSelector(state => state.current_user);
 
-    useEffect(async() => {
+    useEffect(async () => {
         let result = null;
         result = spaces;
 
@@ -52,11 +54,8 @@ const Space = props => {
             handleCheckPassword(null);
         }
         // returned function will be called on component unmount
-        return () => {
-            
-        };
+        return () => {};
     }, [dispatch]);
-    
 
     const handleCheckPasswordCancel = () => {
         history.push(`/space/lobby`);
@@ -156,7 +155,7 @@ const Space = props => {
 
     return (
         <div>
-            {isCheckPassword ? (
+            {isCheckPassword || spaces.space === null ? (
                 <CheckPassword
                     visible={true}
                     onClick={handleCheckPassword}
@@ -172,16 +171,30 @@ const Space = props => {
                                 alignItems="center"
                                 spacing={5}
                             >
+                                <div class={styles.LogoLayout}>
+                                    <SpaceLogo />
+                                </div>
+
                                 <Stack>
-                                    <Typography variant="h5">CMS Monitoring</Typography>
-                                    <Typography variant="body1">#2100048</Typography>
-                                    <Typography variant="body2">@hanta</Typography>
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="flex-start"
+                                        alignItems="center"
+                                        spacing={0}
+                                    >
+                                        <Typography variant="h5">{spaces.space.title}</Typography>
+                                        <CopyToClipboard text={`${window.location.href.split('=')[0]}=${spaces.space.id}`}>
+                                        <CopyButton onClick={()=>{return;}} />
+                                        </CopyToClipboard>
+                                    </Stack>
+                                    <Typography variant="body2">@{spaces.space.email}</Typography>
                                 </Stack>
                                 <Stack
                                     direction="row"
-                                    justifyContent="flex-start"
+                                    justifyContent="center"
                                     alignItems="center"
                                     spacing={0.5}
+                                    style={UserListStyle}
                                 >
                                     {spaces.space !== null &&
                                         spaces.space.space_entry_users.map(element => {
@@ -221,16 +234,6 @@ const Space = props => {
                                     <IconButton style={SpaceButtonStyle} component="span">
                                         <MicNoneOutlinedIcon />
                                     </IconButton>
-                                    <IconButton style={SpaceButtonStyle} component="span">
-                                        <VideocamIcon />
-                                    </IconButton>
-                                    <IconButton
-                                        style={SpaceButtonStyle}
-                                        onClick={handleContentsBar}
-                                        component="span"
-                                    >
-                                        <AttachFileIcon />
-                                    </IconButton>
                                     <IconButton
                                         style={EndSpaceButtonStyle}
                                         variant="contained"
@@ -255,10 +258,28 @@ const Space = props => {
                                     alignItems="flex-start"
                                     spacing={1}
                                 >
-                                    <button className={styles.ScreenPlusBox}>AR Screen</button>
-                                    <button className={styles.ScreenPlusBox}>
-                                        <AddIcon />
-                                    </button>
+                                    <BaseFrame
+                                        onClick={null}
+                                        icon={<SpaceIcon />}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="15rem"
+                                        height="2.5rem"
+                                        colorType={ColorTypes.LOGOBLUE}
+                                        loadingPosition="start"
+                                        title="Add Camera (AR)"
+                                    />
+                                    <BaseFrame
+                                        onClick={null}
+                                        icon={<ContentPlusIcon />}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="15rem"
+                                        height="2.5rem"
+                                        colorType={ColorTypes.WHITE}
+                                        loadingPosition="start"
+                                        title="Add Content"
+                                    />
                                 </Stack>
                                 <div className={styles.Screen}></div>
                             </Stack>
