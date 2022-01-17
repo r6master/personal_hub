@@ -12,7 +12,8 @@ const io = new Server();
 const onlineUser = [];
 const query = require("../query");
 const {
-    randomString
+    randomString,
+    randomColor
 } = require("../utils/random_string");
 const storage = require("../utils/storage");
 
@@ -31,7 +32,21 @@ io.on("connection", (socket) => {
         } = data;
         // 1. address에 해당하는 최신 접속정보 호출
         const space = await query.get_space_by_space_id(space_id);
+
         const users = await query.get_space_entry_users_by_space_id(space_id);
+        // 1-1. convert user's profile_image url to real address || randomColor
+        await Promise.all(users.rows.map(async element=>{
+            if(element.profile_url !== null){
+                element.profile_url =
+                    await storage.convertResourceAddress(
+                        element.profile_url
+                    )
+            }
+            else{
+                element['profile_color'] = randomColor(element.first_name + element.last_name);
+            }
+        }))
+
         const contents = await query.get_space_add_contents_by_space_id(space_id);
         const current_user = users.rows.find(
             (element) => element.user_id === user_id

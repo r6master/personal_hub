@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector, connect } from 'react-redux';
-import styles from '../Space.module.css';
-import { fetchSpaceData, resetSpace } from '../../../actions';
+import styles from '../Style/Space.module.css';
+import { fetchSpaceData, resetSpace, resetSpaceChat } from '../../../actions';
 import SearchIcon from '@mui/icons-material/Search';
-import { Stack, Typography, IconButton, Avatar, InputBase, Button } from '@mui/material';
-import { EndSpaceButtonStyle, SpaceButtonStyle, PlusStyle, MyToolStyle, UserListStyle } from '../SpaceStyle';
+import { Stack, Typography, IconButton, Avatar, InputBase } from '@mui/material';
+import {
+    EndSpaceButtonStyle,
+    SpaceButtonStyle,
+    PlusStyle,
+    MyToolStyle,
+    UserListStyle,
+} from '../Style/SpaceStyle';
 import AddIcon from '@mui/icons-material/Add';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
 import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined';
@@ -25,6 +31,7 @@ import BaseFrame from '../../Common/Button/BaseFrame';
 import CopyButton from '../../Common/Button/Copy';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import Chat from './Chat/Chat';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -33,6 +40,7 @@ const Space = props => {
     const [keyword, setKeyword] = useState();
     const [isCheckPassword, setIsCheckPassword] = useState(false);
     const [isContentsBar, setIsContentsBar] = useState(false);
+    const [isChat, setIsChat] = useState(false);
     const [value, setValue] = React.useState(0);
     const { space_id } = useParams();
     const current_user = useSelector(state => state.current_user);
@@ -53,9 +61,15 @@ const Space = props => {
         } else {
             handleCheckPassword(null);
         }
-        // returned function will be called on component unmount
-        return () => {};
     }, [dispatch]);
+
+    useEffect(() => {
+        // returned function will be called on component unmount
+        return () => {
+            unsubscribeSocket();
+            dispatch(resetSpace());
+        };
+    }, []);
 
     const handleCheckPasswordCancel = () => {
         history.push(`/space/lobby`);
@@ -80,26 +94,6 @@ const Space = props => {
 
     const handleChange = (event, newValue) => {
         setValue(newValue);
-    };
-
-    const stringToColor = string => {
-        let hash = 0;
-        let i;
-
-        /* eslint-disable no-bitwise */
-        for (i = 0; i < string.length; i += 1) {
-            hash = string.charCodeAt(i) + ((hash << 5) - hash);
-        }
-
-        let color = '#';
-
-        for (i = 0; i < 3; i += 1) {
-            const value = (hash >> (i * 8)) & 0xff;
-            color += `00${value.toString(16)}`.substr(-2);
-        }
-        /* eslint-enable no-bitwise */
-
-        return color;
     };
 
     function TabPanel(props) {
@@ -128,15 +122,6 @@ const Space = props => {
         value: PropTypes.number.isRequired,
     };
 
-    const stringAvatar = name => {
-        return {
-            sx: {
-                bgcolor: stringToColor(name),
-            },
-            children: `${name}`,
-        };
-    };
-
     const onChangeSearch = event => {
         setKeyword(event.target.value);
     };
@@ -148,10 +133,17 @@ const Space = props => {
     };
 
     const handleExitSpace = () => {
-        unsubscribeSocket();
-        dispatch(resetSpace());
+        dispatch(resetSpaceChat());
         history.push(`/space/lobby`);
     };
+
+    const handleChatOpen = () =>{
+        setIsChat(true);
+    }
+
+    const handleChatClose = () =>{
+        setIsChat(false);
+    }
 
     return (
         <div>
@@ -183,8 +175,16 @@ const Space = props => {
                                         spacing={0}
                                     >
                                         <Typography variant="h5">{spaces.space.title}</Typography>
-                                        <CopyToClipboard text={`${window.location.href.split('=')[0]}=${spaces.space.id}`}>
-                                        <CopyButton onClick={()=>{return;}} />
+                                        <CopyToClipboard
+                                            text={`${window.location.href.split('=')[0]}=${
+                                                spaces.space.id
+                                            }`}
+                                        >
+                                            <CopyButton
+                                                onClick={() => {
+                                                    return;
+                                                }}
+                                            />
                                         </CopyToClipboard>
                                     </Stack>
                                     <Typography variant="body2">@{spaces.space.email}</Typography>
@@ -201,10 +201,11 @@ const Space = props => {
                                             if (element.profile_url === null) {
                                                 return (
                                                     <Avatar
-                                                        {...stringAvatar(
+                                                        sx={{ bgcolor: element.profile_color }}
+                                                        children={
                                                             element.first_name[0] +
-                                                                element.last_name[0],
-                                                        )}
+                                                            element.last_name[0]
+                                                        }
                                                     />
                                                 );
                                             }
@@ -228,7 +229,7 @@ const Space = props => {
                                     spacing={0.5}
                                     style={MyToolStyle}
                                 >
-                                    <IconButton style={SpaceButtonStyle} component="span">
+                                    <IconButton onClick={handleChatOpen} style={SpaceButtonStyle} component="span">
                                         <ChatOutlinedIcon />
                                     </IconButton>
                                     <IconButton style={SpaceButtonStyle} component="span">
@@ -285,6 +286,7 @@ const Space = props => {
                             </Stack>
                         </section>
                     </div>
+                    {isChat && <Chat onClose={handleChatClose} />}
                     {isContentsBar && (
                         <div className={styles.b}>
                             <div className={styles.SearchBox}>

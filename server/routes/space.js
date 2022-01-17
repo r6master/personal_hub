@@ -20,7 +20,8 @@ const {
 } = require("uuid");
 const bcrypt = require("bcryptjs");
 const {
-    randomString
+    randomString,
+    randomColor
 } = require("../utils/random_string");
 const transporter = require("../utils/email_transporter");
 const config = require("../../config/keys");
@@ -138,6 +139,21 @@ module.exports = (app) => {
             space.rows[0].thumbnail_url = await storage.convertResourceAddress(
                 space.rows[0].thumbnail_url
             );
+
+            // 6. convert user's profile_image url to real address || randomColor
+            await Promise.all(users.rows.map(async element=>{
+                if(element.profile_url !== null){
+                    element.profile_url =
+                        await storage.convertResourceAddress(
+                            element.profile_url
+                        )
+                    
+                }
+                else{
+                    element['profile_color'] = randomColor(element.first_name + element.last_name);
+                }
+            }))
+
 
             return res.status(200).send({
                 is_success: true,
@@ -352,7 +368,7 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address,space_content.rows[0])
+            openContents(space.rows[0].address, space_content.rows[0])
 
             return res.status(201).send({
                 is_success: true,
@@ -393,7 +409,7 @@ module.exports = (app) => {
 
             return res.status(201).send({
                 is_success: true,
-                space_content:content.rows[0],
+                space_content: content.rows[0],
                 message: "",
             });
         } catch (err) {

@@ -11,11 +11,14 @@ import {
     ADD_SPACE_USER,
     REMOVE_SPACE_USER,
     SET_PAGE,
+    ADD_SPACE_CHAT,
+    RESET_SPACE_CHAT,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     spaces: null,
     space: null,
+    space_chat: [],
     current_page: 0,
     is_spaces_fetching: false,
     is_space_fetching: false,
@@ -105,6 +108,30 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 current_page: payload,
+            };
+        case ADD_SPACE_CHAT:
+            let result_chat = state.space_chat;
+            let message = payload;
+            const userData = state.space.space_entry_users.find(
+                item => item.user_id === message.user_id,
+            );
+            if (userData.profile_url !== null){
+                message['profile_url'] = userData.profile_url;
+            } 
+            else {
+                message['profile_color'] = userData.profile_color;
+                message['profile_name'] = userData.first_name[0] + userData.last_name[0];
+            };
+
+            result_chat.push(payload);
+            return {
+                ...state,
+                space_chat: result_chat,
+            };
+        case RESET_SPACE_CHAT:
+            return {
+                ...state,
+                space_chat: [],
             };
         default:
             return state;
