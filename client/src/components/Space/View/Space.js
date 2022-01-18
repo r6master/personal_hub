@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector, connect } from 'react-redux';
 import styles from '../Space.module.css';
 import { fetchSpaceData, resetSpace } from '../../../actions';
@@ -25,6 +25,8 @@ import BaseFrame from '../../Common/Button/BaseFrame';
 import CopyButton from '../../Common/Button/Copy';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import ArCamera from './ArCamera';
+// import space from '../../../../../server/routes/space';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -36,6 +38,86 @@ const Space = props => {
     const [value, setValue] = React.useState(0);
     const { space_id } = useParams();
     const current_user = useSelector(state => state.current_user);
+    const peerConnections = useRef({})
+
+    const [addVideo, setAddVideo] = useState(false);
+    // const [localStream, setLocalStream] = useState(null);
+
+    const iceServers = {
+        iceServers: [
+          { urls: "stun:stun.services.mozilla.com" },
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun.because-why-not.com:443" },
+          {
+            urls: "turn:turn1.zinnotech.com",
+            credential: "zinnortc",
+            username: "zinnortcpw",
+          },
+        ],
+      };
+
+// 임시 코드
+    useEffect(async()=>{
+        if(spaces.space != null){
+            let isControl
+             isControl = spaces.space.space_entry_users.filter(user=> user.has_control === true)[0]
+             if(isControl){  
+                setAddVideo(true)
+            }
+    }
+    },[spaces.space])
+
+    // useEffect(()=>{
+    //     console.log(socket)
+    // },[socket])
+
+
+    const onicecandidate = (event, targetId) =>{
+        if(event.candidate){
+            // socket.emit('relay_candidate',{
+            //     type:'candidate',
+            //     label: event.candidate.sdpMLineIndex,
+            //     id: event.candidate.sdpMid,
+            //     candidate: event.candidate.candidate,
+            //     spaceID: spaces.space.id,
+
+                // to be determined
+                // other: , 
+                // target
+            // })
+        }
+    }
+
+    useEffect(()=>{      
+        if(spaces.space != null && spaces.space.space_entry_users.length >= 2){
+            console.log(spaces.space.space_entry_users)
+            console.log('more than two users')
+            
+            const createdPeerConnection = (targetUser) =>{
+                try{
+                    if(current_user != targetUser &&
+                    !peerConnections.current[targetUser]
+                    ) {
+                       // create peer connection
+                       peerConnections.current[targetUser]= new RTCPeerConnection(iceServers); 
+                    }
+
+                    peerConnections.current[targetUser].onicecandidate = (event) => onicecandidate(event, targetUser);
+                    // peerConnections.current[targetUser].ontrack = async (event) => onRemoteStreamReceived(event, targetUser);
+                    // localStream.getTracks().forEach((track)=>
+                    // peerConnections.current[targetUser].addTrack(track, localStream))
+                } catch(e){
+                    console.log("Error:", e)
+                }
+            }
+
+            createdPeerConnection(spaces.space.space_entry_users[1].user_id)
+            console.log(peerConnections)
+        }
+        
+    },[spaces.space,peerConnections])
+
+
 
     useEffect(async () => {
         let result = null;
@@ -73,6 +155,7 @@ const Space = props => {
             subscribeSocket(dispatch);
             joinSocket(space_id, current_user.data.id);
             chatSocket('message 입니다.', current_user.data.id);
+            console.log(request.data,'data')
         } else {
             history.push(`/space/lobby`);
         }
@@ -281,7 +364,13 @@ const Space = props => {
                                         title="Add Content"
                                     />
                                 </Stack>
-                                <div className={styles.Screen}></div>
+                                <div className={styles.Screen}>
+                                   { addVideo && current_user ? <ArCamera
+                                        // stream={localStream}
+                                        targetId={current_user.data.id}
+                                    /> 
+                                    : null}
+                                </div>
                             </Stack>
                         </section>
                     </div>
