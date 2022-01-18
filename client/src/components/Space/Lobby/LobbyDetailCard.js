@@ -18,8 +18,6 @@ import {
     Input,
     InputAdornment,
     IconButton,
-    Snackbar,
-    Alert,
     Stack,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
@@ -33,7 +31,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import CloseIcon from '@mui/icons-material/Close';
 import SaveIcon from '@mui/icons-material/Save';
-import styles from '../Space.module.css';
+import styles from '../Style/Space.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../../utils/getBase64Async';
 import {
@@ -42,7 +40,7 @@ import {
     ActionDetailCardStyle,
     SelectedMessageStyle,
     StackImage,
-} from '../SpaceStyle';
+} from '../Style/SpaceStyle';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { authorizeRequest } from '../../../utils/token';
@@ -396,6 +394,7 @@ const SpaceDetailCard = () => {
                                                     alt={
                                                         element.first_name[0] + element.last_name[0]
                                                     }
+                                                    sx={{ bgcolor: element.profile_color }}
                                                 >
                                                     {element.first_name[0].toUpperCase()}
                                                     {element.last_name[0].toUpperCase()}
@@ -423,10 +422,10 @@ const SpaceDetailCard = () => {
                         <article>
                             <Typography variant="subtitle2">Connect Address</Typography>
                             <CopyToClipboard
-                                text={`${window.location.href.split('=')[0]}=${spaces.space.id}`}
+                                text={`${window.location.href.split('lobby')[0]}view/space_id=${spaces.space.id}`}
                             >
                                 <Button style={linkCopyStyle}>
-                                {`${window.location.href.split('=')[0]}=${spaces.space.id}`}
+                                {`${window.location.href.split('lobby')[0]}view/space_id=${spaces.space.id}`}
                                 </Button>
                             </CopyToClipboard>
                         </article>

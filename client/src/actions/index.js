@@ -2145,6 +2145,15 @@ export const setPage = page => ({
     payload: page,
 });
 
+export const addSpaceChat = chat => ({
+    type: types.ADD_SPACE_CHAT,
+    payload: chat,
+});
+
+export const resetSpaceChat = () => ({
+    type: types.RESET_SPACE_CHAT
+});
+
 export const fetchPrivacyLevelData = () => async dispatch => {
     dispatch({ type: types.FETCH_PRIVACY_LEVEL_DATA_REQUEST, payload: true });
     const request = await axios.get(`/api/privacy_level`, authorizeRequest());
