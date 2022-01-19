@@ -115,14 +115,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             const userData = state.space.space_entry_users.find(
                 item => item.user_id === message.user_id,
             );
-            if (userData.profile_url !== null){
-                message['profile_url'] = userData.profile_url;
-            } 
-            else {
-                message['profile_color'] = userData.profile_color;
-                message['profile_name'] = userData.first_name[0] + userData.last_name[0];
-            };
-
+            message['user_name'] = userData.first_name.charAt(0).toUpperCase() 
+            + userData.first_name.slice(1) 
+            + ' ' 
+            + userData.last_name.charAt(0).toUpperCase() 
+            + userData.last_name.slice(1);
             result_chat.push(payload);
             return {
                 ...state,

@@ -86,9 +86,6 @@ const Chat = (props) => {
                             return (
                                 <div className={styles.ChatContainerMy}>
                                     <ChatBoxMy
-                                        profile_color={element.profile_color}
-                                        profile_url={element.profile_url}
-                                        profile_name={element.profile_name}
                                         message={element.message}
                                     />
                                 </div>
@@ -97,9 +94,7 @@ const Chat = (props) => {
                         return (
                             <div className={styles.ChatContainerOther}>
                                 <ChatBoxOther
-                                    profile_color={element.profile_color}
-                                    profile_url={element.profile_url}
-                                    profile_name={element.profile_name}
+                                    user_name={element.user_name}
                                     message={element.message}
                                 />
                             </div>

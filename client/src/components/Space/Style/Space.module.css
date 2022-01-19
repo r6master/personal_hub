@@ -209,54 +209,53 @@
   transition: all .4s ease-in-out;
 }
 
-.ChatBoxOther {
-  background-color: #3E7BFA;
-  min-width: 254px;
-  min-height: 74px;
-  width: auto;
-  height: auto;
-  border-radius: 0.3em 1.5em 1.5em 1.5em;
-}
-
-.ChatBoxMy {
-  background-color: #ffffff;
-  min-width: 254px;
-  min-height: 74px;
-  width: auto;
-  height: auto;
-  border-radius: 1.5em 0.3em 1.5em 1.5em;
+.ChatBoxOtherLabel {
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 16px;
+  /* identical to box height */
+  display: flex;
+  align-items: center;
+  color: #000000;
 }
 
 .ChatBoxOtherText {
-  width: 100%;
+  max-width: 15.5rem;
+  width: auto;
   height: auto;
-  margin-top: 16px;
-  margin-bottom: 16px;
-  margin-right: 16px;
+  padding: 1rem;
+  margin-top: 0.3rem;
   color: #ffffff;
   font-family: Inter;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-style: normal;
-  line-height: 16px;
+  line-height: 1rem;
   letter-spacing: 0.20000000298023224px;
   text-align: left;
   word-break: normal;
+  background-color: #3E7BFA;
+  border-radius: 1rem;
 }
 
 .ChatBoxMyText {
-  width: 100%;
+  max-width: 15.5rem;
+  width: auto;
   height: auto;
-  margin-top: 16px;
-  margin-bottom: 16px;
-  margin-left: 16px;
+  padding: 1rem;
+  margin-top: 0.3rem;
   color: #000000;
   font-family: Inter;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-style: normal;
-  line-height: 16px;
+  line-height: 1rem;
   letter-spacing: 0.20000000298023224px;
   text-align: left;
   word-break: normal;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  ;
 }
 
 .ChatContainerOther {
@@ -294,14 +293,14 @@
   font-size: 0.938rem;
 }
 
-.ChatBox{
+.ChatBox {
   width: 100%;
   height: 70vh;
   overflow: scroll;
-  -ms-overflow-style:none;
+  -ms-overflow-style: none;
 }
 
-.ChatBox::-webkit-scrollbar { 
+.ChatBox::-webkit-scrollbar {
   width: 0 !important;
-  display: none; 
+  display: none;
 }

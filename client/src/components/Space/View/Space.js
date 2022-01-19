@@ -13,7 +13,6 @@ import {
 } from '../Style/SpaceStyle';
 import AddIcon from '@mui/icons-material/Add';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
-import MicNoneOutlinedIcon from '@mui/icons-material/MicNoneOutlined';
 import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
 import PropTypes from 'prop-types';
 import Tabs from '@mui/material/Tabs';
@@ -29,9 +28,12 @@ import SpaceIcon from '../../Common/Icon/Space';
 import ContentPlusIcon from '../../Common/Icon/ContentPlus';
 import BaseFrame from '../../Common/Button/BaseFrame';
 import CopyButton from '../../Common/Button/Copy';
+import ChatButton from '../../Common/Button/Chat';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import Chat from './Chat/Chat';
+import MicIcon from '@mui/icons-material/Mic';
+import MicOffIcon from '@mui/icons-material/MicOff';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -41,6 +43,7 @@ const Space = props => {
     const [isCheckPassword, setIsCheckPassword] = useState(false);
     const [isContentsBar, setIsContentsBar] = useState(false);
     const [isChat, setIsChat] = useState(false);
+    const [isMute, setIsMute] = useState(false);
     const [value, setValue] = React.useState(0);
     const { space_id } = useParams();
     const current_user = useSelector(state => state.current_user);
@@ -86,7 +89,6 @@ const Space = props => {
             setIsCheckPassword(false);
             subscribeSocket(dispatch);
             joinSocket(space_id, current_user.data.id);
-            chatSocket('message 입니다.', current_user.data.id);
         } else {
             history.push(`/space/lobby`);
         }
@@ -144,6 +146,16 @@ const Space = props => {
     const handleChatClose = () =>{
         setIsChat(false);
     }
+
+    const handleMic = () =>{
+        if(isMute){
+            setIsMute(false);
+        }
+        else{
+            setIsMute(true);
+        }
+    }
+
 
     return (
         <div>
@@ -229,11 +241,9 @@ const Space = props => {
                                     spacing={0.5}
                                     style={MyToolStyle}
                                 >
-                                    <IconButton onClick={handleChatOpen} style={SpaceButtonStyle} component="span">
-                                        <ChatOutlinedIcon />
-                                    </IconButton>
-                                    <IconButton style={SpaceButtonStyle} component="span">
-                                        <MicNoneOutlinedIcon />
+                                    <ChatButton BGColor={ColorTypes.C_3E7BFA} onClick={handleChatOpen} />
+                                    <IconButton onClick={handleMic} style={SpaceButtonStyle} component="span">
+                                        {isMute ? <MicOffIcon />  : <MicIcon /> }
                                     </IconButton>
                                     <IconButton
                                         style={EndSpaceButtonStyle}

@@ -2350,32 +2350,12 @@ const query = {
                         s.description,
                         s.is_public,
                         s.time_start,
-                        s.thumbnail_url,
-                        ac.type
+                        s.thumbnail_url
             FROM   space AS s
             LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
             LEFT OUTER JOIN users AS u
                             ON su.user_id = u.id
-            LEFT OUTER JOIN (SELECT ac.space_id,
-                                    ac.type
-                                FROM   (SELECT ac.space_id,
-                                            ac.type,
-                                            Row_number()
-                                                OVER(
-                                                partition BY ac.space_id
-                                                ORDER BY ac.time_start DESC ) AS
-                                            row_num
-                                        FROM   space_contents AS ac
-                                            INNER JOIN resource AS r
-                                                    ON ac.resource_id = r.id
-                                                    LEFT OUTER JOIN (
-                                                        SELECT id, name
-                                                        FROM content_type
-                                                      ) AS CT
-                                                    ON r.type = CT.id) AS ac
-                                WHERE  ac.row_num = 1) AS ac
-                            ON s.id = ac.space_id 
             WHERE  ( 1=1 AND s.time_finish IS NULL ` +
             where +
             " )" +
@@ -2448,32 +2428,12 @@ const query = {
                     u.company_id,
                     s.description,
                     s.is_public,
-                    s.thumbnail_url,
-                    ac.type
+                    s.thumbnail_url
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
                     LEFT OUTER JOIN users AS u
                             ON su.user_id = u.id
-                    LEFT OUTER JOIN (SELECT ac.space_id,
-                        ac.type
-                    FROM   (SELECT ac.space_id,
-                                CT.name as type,
-                                Row_number()
-                                    OVER(
-                                    partition BY ac.space_id
-                                    ORDER BY ac.time_start DESC ) AS
-                                row_num
-                            FROM   space_contents AS ac
-                                INNER JOIN resource AS r
-                                        ON ac.resource_id = r.id
-                                        LEFT OUTER JOIN (
-                                            SELECT id, name
-                                            FROM content_type
-                                          ) AS CT
-                                        ON r.type = CT.id) AS ac
-                    WHERE  ac.row_num = 1) AS ac
-                ON s.id = ac.space_id 
             WHERE  s.id = $1 `,
             [space_id]
         );
@@ -2523,7 +2483,7 @@ const query = {
                     INNER JOIN resource AS r
                             ON sc.resource_id = r.id
             WHERE  sc.space_id = $1
-                    AND sc.time_finish IS NULL `,
+                    AND sc.time_last_use IS NULL `,
             [space_id]
         ),
 
