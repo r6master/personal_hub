@@ -35,25 +35,26 @@ io.on("connection", (socket) => {
 
         const users = await query.get_space_entry_users_by_space_id(space_id);
         // 1-1. convert user's profile_image url to real address || randomColor
-        await Promise.all(users.rows.map(async element=>{
-            if(element.profile_url !== null){
-                element.profile_url =
-                    await storage.convertResourceAddress(
+        await Promise.all(
+            users.rows.map(async (element) => {
+                if (element.profile_url !== null) {
+                    element.profile_url = await storage.convertResourceAddress(
                         element.profile_url
-                    )
-            }
-            else{
-                element['profile_color'] = randomColor(element.first_name + element.last_name);
-            }
-        }))
+                    );
+                } else {
+                    element["profile_color"] = randomColor(
+                        element.first_name + element.last_name
+                    );
+                }
+            })
+        );
 
         const contents = await query.get_space_add_contents_by_space_id(space_id);
         const current_user = users.rows.find(
             (element) => element.user_id === user_id
         );
 
-        if (current_user === null)
-            return;
+        if (current_user === null) return;
 
         const is_delete =
             current_user !== undefined ?
@@ -130,17 +131,63 @@ io.on("connection", (socket) => {
             });
         }
 
-        //socket chatting 이벤트 생성
-        socket.on("message", (socket) => {
+        //chat 이벤트 생성
+        socket.on("message", (event) => {
             const {
                 user_id,
                 message
-            } = socket;
+            } = event;
 
-            io.sockets.in(space.rows[0].address).emit("command", {
-                type: "message",
+            io.sockets.in(space.rows[0].address).emit("message", {
                 user_id: user_id,
                 message: message,
+            });
+        });
+
+        //1:1 chat 이벤트 생성
+        socket.on("private_message", (event) => {
+            const {
+                user_id,
+                message
+            } = event;
+
+            io.in(
+                onlineUser.find((element) => element.user_id === user_id).socket_id
+            ).emit("private_message", {
+                user_id: user_id,
+                message: message,
+            });
+        });
+
+        //contents control 이벤트 생성
+        socket.on("control_content", (event) => {
+            const {
+                control_id,
+                type,
+                space_content_id,
+                control_data
+            } = event;
+
+            io.sockets.in(space.rows[0].address).emit("control_content", {
+                type: "create_control",
+                space_content_id: space_content_id,
+                control_data: control_data,
+            });
+        });
+
+        //contents markup 이벤트 생성
+        socket.on("markup_content", (event) => {
+            const {
+                control_id,
+                type,
+                space_content_id,
+                control_data
+            } = event;
+
+            io.sockets.in(space.rows[0].address).emit("control_content", {
+                type: "create_control",
+                space_content_id: space_content_id,
+                control_data: control_data,
             });
         });
 

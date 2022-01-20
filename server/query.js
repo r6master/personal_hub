@@ -2639,6 +2639,7 @@ const query = {
             [space_id]
         );
     },
+    
     update_space_thumbnail: (space_id, thumbnail_url) => {
         return pool.query(
             `UPDATE space
@@ -2647,22 +2648,32 @@ const query = {
             [space_id, thumbnail_url]
         );
     },
+
     get_report_time_finished: (user_id, guide_id) =>
         pool.query(
             "SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC",
             [user_id, guide_id]
         ),
+
     get_resource_download_by_resource_id: (resource_id) =>
         pool.query(
             "SELECT CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url FROM resource WHERE id = $1",
             [resource_id]
         ),
+
     get_user_download_by_user_id: (user_id) =>
         pool.query("SELECT profile_url AS url FROM users WHERE id = $1", [user_id]),
+
     get_space_download_by_space_id: (space_id) =>
         pool.query("SELECT thumbnail_url AS url FROM space WHERE id = $1", [
             user_id,
         ]),
+
+    save_company_group: (company_id, level, name) =>
+        pool.query(
+            "INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)",
+            [company_id, level, name]
+        ),
 
     save_company_group: (company_id, level, name) =>
         pool.query(
