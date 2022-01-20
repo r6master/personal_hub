@@ -418,36 +418,36 @@ const query = {
                 size,
                 folder,
                 thumbnail_name)
-    SELECT $1 as id, 
-        $2 as updator_id, 
-        CT.id as type, 
-        $4 as title, 
-        $5 as description, 
-        $6 as company_id, 
-        $7 as privacy_level, 
-        $8 as file_name, 
-        $9 as size, 
-        $10 as folder, 
-        $11 as thumbnail_name
-    FROM   content_type AS CT 
-    WHERE CT.name = $3
-    on conflict
-                (
-                    id
-                )
-    do UPDATE
-    set    updator_id = $2,
-        type = ( SELECT CT.id
-            FROM content_type AS CT 
-          WHERE CT.name = $3 ),
-        title = $4,
-        description = $5,
-        company_id = $6,
-        privacy_level = $7,
-        file_name = $8,
-        size = $9,
-        folder = $10,
-        thumbnail_name=$11 returning id`,
+            SELECT $1 as id, 
+                $2 as updator_id, 
+                CT.id as type, 
+                $4 as title, 
+                $5 as description, 
+                $6 as company_id, 
+                $7 as privacy_level, 
+                $8 as file_name, 
+                $9 as size, 
+                $10 as folder, 
+                $11 as thumbnail_name
+            FROM   content_type AS CT 
+            WHERE CT.name = $3
+            on conflict
+                        (
+                            id
+                        )
+            do UPDATE
+            set    updator_id = $2,
+                type = ( SELECT CT.id
+                    FROM content_type AS CT 
+                WHERE CT.name = $3 ),
+                title = $4,
+                description = $5,
+                company_id = $6,
+                privacy_level = $7,
+                file_name = $8,
+                size = $9,
+                folder = $10,
+                thumbnail_name=$11 returning id`,
             [
                 uuid,
                 updator_id,
@@ -2507,13 +2507,13 @@ const query = {
                 user_id,
                 resource_id,
                 type,
-                time_start
+                time_last_use
             )
             SELECT $1 as space_id,
                     $2 as user_id,
                     $3 as resource_id,
                     RS.type as type, 
-                    Now() as time_start
+                    Now() as time_last_use
              FROM   resource AS RS 
              WHERE RS.id = $3
             returning id, type, resource_id
@@ -2536,12 +2536,12 @@ const query = {
                  space_id,
                  user_id,
                  type,
-                 time_start
+                 time_last_use
              )
              SELECT $1 as space_id,
                     $2 as user_id,
                     CT.id as type, 
-                    Now() as time_start
+                    Now() as time_last_use
              FROM   content_type AS CT 
              WHERE CT.name = $3
              returning id, type
@@ -2639,7 +2639,7 @@ const query = {
             [space_id]
         );
     },
-    
+
     update_space_thumbnail: (space_id, thumbnail_url) => {
         return pool.query(
             `UPDATE space
@@ -2679,6 +2679,130 @@ const query = {
         pool.query(
             "INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)",
             [company_id, level, name]
+        ),
+
+    upsert_content_cotrol: (id, space_content_id, data) => {
+        let insertList = "";
+        let insertData = ``;
+
+        if (id) {
+            insertList = "id,";
+            insertData = `'${id}',`;
+        }
+
+        return pool.query(
+            `INSERT INTO content_control
+                (
+                    ${insertList}
+                    space_content_id,
+                    data
+                )
+                VALUES
+                (
+                    ${insertData}
+                    $1,
+                    $2
+                )
+                on conflict
+                ON CONSTRAINT content_control_pkey do UPDATE
+                set    data = $2
+                returning id,
+                    space_content_id,
+                    data`,
+            [space_content_id, data]
+        );
+    },
+
+    upsert_content_markup: (
+        id,
+        space_content_id,
+        type,
+        attribute,
+        coord,
+        data
+    ) => {
+        let insertList = "";
+        let insertData = ``;
+
+        if (id) {
+            insertList = "id,";
+            insertData = `'${id}',`;
+        }
+        return pool.query(
+            `INSERT INTO content_markup
+                    (
+                        ${insertList}
+                        space_content_id,
+                        type,
+                        attribute,
+                        coord,
+                        data
+                    )
+                    VALUES
+                    (
+                        ${insertData}
+                        $1,
+                        $2,
+                        $3,
+                        $4,
+                        $5
+                    )
+                    on conflict
+                    ON CONSTRAINT content_markup_pkey do UPDATE
+                    set    type = $2,
+                        attribute = $3,
+                        coord = $4,
+                        data = $5 
+                    returning id,
+                        space_content_id,
+                        type,
+                        attribute,
+                        coord,
+                        data`,
+            [space_content_id, type, attribute, coord, data]
+        );
+    },
+    remove_content_markup: (id) =>
+        pool.query(
+            `DELETE FROM content_markup
+            WHERE  id = $1
+            returning id`,
+            [id]
+        ),
+
+    upsert_content_history: (space_content_id, time_start, time_finish) =>
+        pool.query(
+            `INSERT INTO content_history
+            (
+                space_content_id,
+                time_start
+            )
+            VALUES
+            (
+                $1,
+                $2
+            )
+            on conflict 
+            ON CONSTRAINT uq_space_content_id do update SET time_finish = $3`,
+            [space_content_id, time_start, time_finish]
+        ),
+
+    update_remove_content_history: (space_id) =>
+        pool.query(
+            `UPDATE content_history
+            SET    time_finish = now()
+            WHERE  space_content_id = (SELECT sc.id
+                                       FROM   space_contents sc
+                                       WHERE  sc.space_id = $1)`,
+            [space_id]
+        ),
+
+    update_last_use_content: (space_content_id) =>
+        pool.query(
+            `UPDATE space_contents
+            SET    time_last_use = now()
+            WHERE  id = $1`,
+            [space_content_id]
         ),
 };
 

@@ -160,7 +160,7 @@ io.on("connection", (socket) => {
         });
 
         //contents control 이벤트 생성
-        socket.on("control_content", (event) => {
+        socket.on("control_content", async(event) => {
             const {
                 control_id,
                 type,
@@ -168,27 +168,98 @@ io.on("connection", (socket) => {
                 control_data
             } = event;
 
-            io.sockets.in(space.rows[0].address).emit("control_content", {
-                type: "create_control",
-                space_content_id: space_content_id,
-                control_data: control_data,
-            });
+            await query.update_last_use_content(space_content_id);
+            let control = null
+            switch (type) {
+                case 'add_control':
+                    control = await query.upsert_content_cotrol(null, space_content_id, control_data);
+                    io.sockets.in(space.rows[0].address).emit("control_content", {
+                        type: type,
+                        control_id: control.rows[0].id,
+                        space_content_id: control.rows[0].space_content_id,
+                        control_data: control.rows[0].data,
+                    });
+                    break;
+
+                case 'update_control':
+                    control = await query.upsert_content_cotrol(control_id, space_content_id, control_data);
+                    io.sockets.in(space.rows[0].address).emit("control_content", {
+                        type: type,
+                        control_id: control.rows[0].id,
+                        space_content_id: control.rows[0].space_content_id,
+                        control_data: control.rows[0].data,
+                    });
+                    break;
+            }
         });
 
         //contents markup 이벤트 생성
-        socket.on("markup_content", (event) => {
+        socket.on("markup_content", async(event) => {
             const {
-                control_id,
+                markup_id,
                 type,
                 space_content_id,
-                control_data
+                markup_data
             } = event;
 
-            io.sockets.in(space.rows[0].address).emit("control_content", {
-                type: "create_control",
-                space_content_id: space_content_id,
-                control_data: control_data,
-            });
+           await query.update_last_use_content(space_content_id);
+           let markup = null
+            switch (type) {
+                case 'add_markup':
+                    markup = await query.upsert_content_markup(
+                        null, 
+                        space_content_id, 
+                        markup_data.type,
+                        markup_data.attribute,
+                        markup_data.coord,
+                        markup_data.data,
+                    );
+                    
+                    io.sockets.in(space.rows[0].address).emit("markup_content", {
+                        type: type,
+                        space_content_id: markup.rows[0].space_content_id,
+                        markup_id: markup.rows[0].id,
+                        markup_data: {
+                            type: markup.rows[0].type,
+                            attribute: markup.rows[0].attribute,
+                            coord: markup.rows[0].coord,
+                            data: markup.rows[0].data
+                        },
+                    });
+                    break;
+
+                case 'update_markup':
+                    markup = await query.upsert_content_markup(
+                        markup_id, 
+                        space_content_id, 
+                        markup_data.type,
+                        markup_data.attribute,
+                        markup_data.coord,
+                        markup_data.data,
+                    );
+                    
+                    io.sockets.in(space.rows[0].address).emit("markup_content", {
+                        type: type,
+                        space_content_id: markup.rows[0].space_content_id,
+                        markup_id: markup.rows[0].id,
+                        markup_data: {
+                            type: markup.rows[0].type,
+                            attribute: markup.rows[0].attribute,
+                            coord: markup.rows[0].coord,
+                            data: markup.rows[0].data
+                        },
+                    });
+                    break;
+
+                case 'remove_markup':
+                    markup = await query.remove_content_markup(markup_id);
+                    
+                    io.sockets.in(space.rows[0].address).emit("markup_content", {
+                        type: type,
+                        markup_id: markup.rows[0].id
+                    });
+                    break;
+            }
         });
 
         // space 나가기
@@ -229,7 +300,7 @@ exports.editRoom = (address, space) => {
 
 exports.openContents = (address, space_content) => {
     io.sockets.in(address).emit("control_content", {
-        type: "open_contents",
+        type: "open_content",
         space_content: space_content,
     });
 };

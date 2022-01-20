@@ -368,7 +368,10 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address, space_content.rows[0])
+            openContents(space.rows[0].address, space_content.rows[0]);
+
+            // 4. contents open history 저장
+            await query.upsert_content_history(space_content.rows[0].space_content_id, new Date().toUTCString(), null);
 
             return res.status(201).send({
                 is_success: true,
@@ -407,6 +410,9 @@ module.exports = (app) => {
             // 3. 화면 동기화
             openContents(space.rows[0].address, content.rows[0]);
 
+            // 4. ar camera open history 저장
+            await query.upsert_content_history(content.rows[0].space_content_id, new Date().toUTCString(), null);
+
             return res.status(201).send({
                 is_success: true,
                 space_content: content.rows[0],
@@ -422,17 +428,22 @@ module.exports = (app) => {
 
     app.put("/api/space_content_remove", AUTHENTICATE, async (req, res) => {
         try {
-            //1. 화면에서 제거할 content 정보 확인
             const {
-                address,
+                space_id,
                 space_content_id
             } = req.body;
 
+            // 1. address에 해당하는 space 호출
+            const space = await query.get_space_by_space_id(space_id);
+
             //2. contents 제거 시간 저장
-            const content = await query.remove_space_content(space_content_id);
+            const content = await query.upsert_content_history(space_content_id,null,new Date().toUTCString() );
 
             //3. 화면 동기화
-            closeContents(address, content.rows[0]);
+            closeContents(space.rows[0].address, space_content_id);
+
+            //3. 마지막 사용시간 저장
+            await query.update_last_use_content(space_content_id);
 
             return res.status(201).send({
                 is_success: true,
@@ -561,6 +572,7 @@ module.exports = (app) => {
                 //3-2. space thumbnail 삭제
                 if (space.rows[0].thumbnail_url !== null)
                     await storage.deleteFile(space.rows[0].thumbnail_url);
+                await query.update_remove_content_history(space_id);
             }
 
 

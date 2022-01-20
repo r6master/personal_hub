@@ -17,15 +17,19 @@ export const subscribeSocket = dispatch => {
             case 'join':
                 dispatch(addSpaceUser(data.space_entry_user));
                 break;
-
-            case 'message':
-                dispatch(addSpaceChat(data));
-                break;
                 
             case 'exit':
                 dispatch(removeSpaceUser(data.id));
                 break;
         }
+        console.log(data);
+    });
+
+    socket.on('message', data => {
+        dispatch(addSpaceChat(data));
+    });
+
+    socket.on('private_message', data => {
         console.log(data);
     });
 
