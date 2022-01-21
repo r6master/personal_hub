@@ -141,15 +141,14 @@ module.exports = (app) => {
             );
 
             // 6. convert user's profile_image url to real address || randomColor
-            await Promise.all(users.rows.map(async element=>{
-                if(element.profile_url !== null){
+            await Promise.all(users.rows.map(async element => {
+                if (element.profile_url !== null) {
                     element.profile_url =
                         await storage.convertResourceAddress(
                             element.profile_url
                         )
-                    
-                }
-                else{
+
+                } else {
                     element['profile_color'] = randomColor(element.first_name + element.last_name);
                 }
             }))
@@ -326,12 +325,19 @@ module.exports = (app) => {
             const {
                 space_id
             } = req.query;
+
             //2. space 제거
             closeRoom(space_id);
+
             //3. space 정보 DB 제거
             const space = await query.finish_space(space_id);
+
+            //3-1. space thumbnail 파일 제거
             if (space.rows[0].thumbnail_url !== null)
                 await storage.deleteFile(space.rows[0].thumbnail_url);
+
+            //4. space content 종료
+            await query.update_remove_content_history(space_id);
 
             return res.status(201).send({
                 is_success: true,
@@ -437,7 +443,7 @@ module.exports = (app) => {
             const space = await query.get_space_by_space_id(space_id);
 
             //2. contents 제거 시간 저장
-            const content = await query.upsert_content_history(space_content_id,null,new Date().toUTCString() );
+            const content = await query.upsert_content_history(space_content_id, null, new Date().toUTCString());
 
             //3. 화면 동기화
             closeContents(space.rows[0].address, space_content_id);

@@ -162,13 +162,24 @@ io.on("connection", (socket) => {
         //contents control 이벤트 생성
         socket.on("control_content", async(event) => {
             const {
+                user_id,
+                active_content,
                 control_id,
                 type,
                 space_content_id,
                 control_data
             } = event;
 
-            await query.update_last_use_content(space_content_id);
+            if(type === 'init_content'){
+                io.in(onlineUser.find((element) => element.user_id === user_id).socket_id).emit("control_content", {
+                    type: type,
+                    active_content: active_content
+                });
+            }
+            else{
+                await query.update_last_use_content(space_content_id);
+            }
+
             let control = null
             switch (type) {
                 case 'add_control':
