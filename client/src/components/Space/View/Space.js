@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import adapter from 'webrtc-adapter';
 import { useDispatch, useSelector, connect } from 'react-redux';
 import styles from '../Style/Space.module.css';
 import { fetchSpaceData, resetSpace, resetSpaceChat } from '../../../actions';
@@ -31,12 +32,13 @@ import BaseFrame from '../../Common/Button/BaseFrame';
 import CopyButton from '../../Common/Button/Copy';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-<<<<<<< HEAD
 import ArCamera from './ArCamera';
 // import space from '../../../../../server/routes/space';
-=======
 import Chat from './Chat/Chat';
->>>>>>> se_space_screen
+import { joinWebrtc, leaveConnectSokcet, peerConnectionSocket, subscribeConnection, unsubscribeConnection } from '../webrtcSocket';
+// import { createPeerConnection } from '../signaling';
+
+
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -51,82 +53,21 @@ const Space = props => {
     const current_user = useSelector(state => state.current_user);
     const peerConnections = useRef({})
 
-    const [addVideo, setAddVideo] = useState(false);
-    // const [localStream, setLocalStream] = useState(null);
+    const [entryUsers, setEntryUsers] = useState()
 
-    const iceServers = {
-        iceServers: [
-          { urls: "stun:stun.services.mozilla.com" },
-          { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun.because-why-not.com:443" },
-          {
-            urls: "turn:turn1.zinnotech.com",
-            credential: "zinnortc",
-            username: "zinnortcpw",
-          },
-        ],
-      };
+  
+
+
 
 // 임시 코드
-    useEffect(async()=>{
-        if(spaces.space != null){
-            let isControl
-             isControl = spaces.space.space_entry_users.filter(user=> user.has_control === true)[0]
-             if(isControl){  
-                setAddVideo(true)
+    useEffect(async()=>{ 
+        if(spaces.space){
+            if(spaces.space.space_entry_users){
+                let entryUsers = spaces.space.space_entry_users.find((user)=>user.user_id === current_user.data.id)
+                setEntryUsers(entryUsers)
             }
-    }
-    },[spaces.space])
-
-    // useEffect(()=>{
-    //     console.log(socket)
-    // },[socket])
-
-
-    const onicecandidate = (event, targetId) =>{
-        if(event.candidate){
-            // socket.emit('relay_candidate',{
-            //     type:'candidate',
-            //     label: event.candidate.sdpMLineIndex,
-            //     id: event.candidate.sdpMid,
-            //     candidate: event.candidate.candidate,
-            //     spaceID: spaces.space.id,
-
-                // to be determined
-                // other: , 
-                // target
-            // })
         }
-    }
-
-    useEffect(()=>{      
-        if(spaces.space != null && spaces.space.space_entry_users.length >= 2){
-            console.log(spaces.space.space_entry_users)
-            console.log('more than two users')
-            
-            const createdPeerConnection = (targetUser) =>{
-                try{
-                    if(current_user != targetUser &&
-                    !peerConnections.current[targetUser]
-                    ) {
-                       // create peer connection
-                       peerConnections.current[targetUser]= new RTCPeerConnection(iceServers); 
-                    }
-
-                    peerConnections.current[targetUser].onicecandidate = (event) => onicecandidate(event, targetUser);
-                    // peerConnections.current[targetUser].ontrack = async (event) => onRemoteStreamReceived(event, targetUser);
-                    // localStream.getTracks().forEach((track)=>
-                    // peerConnections.current[targetUser].addTrack(track, localStream))
-                } catch(e){
-                    console.log("Error:", e)
-                }
-            }
-
-            createdPeerConnection(spaces.space.space_entry_users[1].user_id)
-            console.log(peerConnections)
-        }
-        
-    },[spaces.space,peerConnections])
+    },[spaces.space, entryUsers])
 
 
 
@@ -152,9 +93,17 @@ const Space = props => {
         // returned function will be called on component unmount
         return () => {
             unsubscribeSocket();
+            unsubscribeConnection();
+            leaveConnectSokcet(space_id,current_user.data.id )
             dispatch(resetSpace());
+            // setLocalStream(null)
         };
     }, []);
+
+
+const handleArClick = () => {
+    // joinWebrtc(space_id, current_user.data.id)
+}
 
     const handleCheckPasswordCancel = () => {
         history.push(`/space/lobby`);
@@ -172,7 +121,8 @@ const Space = props => {
             subscribeSocket(dispatch);
             joinSocket(space_id, current_user.data.id);
             chatSocket('message 입니다.', current_user.data.id);
-            console.log(request.data,'data')
+            
+       
         } else {
             history.push(`/space/lobby`);
         }
@@ -220,6 +170,7 @@ const Space = props => {
 
     const handleExitSpace = () => {
         dispatch(resetSpaceChat());
+        leaveConnectSokcet(space_id,current_user.data.id )
         history.push(`/space/lobby`);
     };
 
@@ -249,7 +200,7 @@ const Space = props => {
                                 alignItems="center"
                                 spacing={5}
                             >
-                                <div class={styles.LogoLayout}>
+                                <div className={styles.LogoLayout}>
                                     <SpaceLogo />
                                 </div>
 
@@ -287,6 +238,7 @@ const Space = props => {
                                             if (element.profile_url === null) {
                                                 return (
                                                     <Avatar
+                                                        key={element.user_id}
                                                         sx={{ bgcolor: element.profile_color }}
                                                         children={
                                                             element.first_name[0] +
@@ -297,6 +249,7 @@ const Space = props => {
                                             }
                                             return (
                                                 <Avatar
+                                                key={element.user_id}
                                                     alt={
                                                         element.first_name[0] + element.last_name[0]
                                                     }
@@ -346,7 +299,8 @@ const Space = props => {
                                     spacing={1}
                                 >
                                     <BaseFrame
-                                        onClick={null}
+                                        // onClick={''}
+                                        onClick={handleArClick}
                                         icon={<SpaceIcon />}
                                         isOutlined={false}
                                         isLoading={false}
@@ -357,7 +311,7 @@ const Space = props => {
                                         title="Add Camera (AR)"
                                     />
                                     <BaseFrame
-                                        onClick={null}
+                                        onClick={''}
                                         icon={<ContentPlusIcon />}
                                         isOutlined={false}
                                         isLoading={false}
@@ -369,11 +323,12 @@ const Space = props => {
                                     />
                                 </Stack>
                                 <div className={styles.Screen}>
-                                   { addVideo && current_user ? <ArCamera
-                                        // stream={localStream}
-                                        targetId={current_user.data.id}
-                                    /> 
-                                    : null}
+                                    {entryUsers &&
+                                    <ArCamera
+                                    entryUsers={entryUsers}
+                                    // isVideo={isVideo}
+                                    />   }                                                                       
+                  
                                 </div>
                             </Stack>
                         </section>

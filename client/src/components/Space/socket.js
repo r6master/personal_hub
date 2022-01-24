@@ -5,9 +5,10 @@ let socket = null;
 
 export const subscribeSocket = dispatch => {
     socket = io.connect(``, {
-        path: '/socket.io',
+        // path: '/socket.io',
+        path: '/webrtc/socket.io',
+        forceNew: true
     });
-
     socket.on('command', data => {
         switch (data.type) {
             case 'join_sync_data':
@@ -49,3 +50,4 @@ export const joinSocket = (space_id, user_id) => {
 export const unsubscribeSocket = () => {
     socket.disconnect();
 };
+
