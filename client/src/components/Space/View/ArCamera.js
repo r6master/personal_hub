@@ -2,17 +2,19 @@ import React, { useRef, useState } from 'react';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router';
-import { addCandidate, joinWebrtc, offerRequest, peerConnectionSocket, subscribeConnection } from '../webrtcSocket';
+import { addCandidate, joinWebrtc, peerConnectionSocket, subscribeConnection } from '../webrtcSocket';
+import '../Style/ArCamera.css'
 
 const ArCamera = (props) => {
-    const {isVideo, entryUsers} = props
+    const { entryUsers} = props
     const { space_id } = useParams();
 
     const current_user = useSelector(state => state.current_user);
     const videoStream = useRef({})
+    const audioStream = useRef({})
     const peerConnections = useRef({})
     const [localStream, setLocalStream] = useState(null)
-   
+   const [isVideo, setIsVideo] = useState(false)
 
     const iceServers = {
         iceServers: [
@@ -28,28 +30,23 @@ const ArCamera = (props) => {
       };
 
 
-      useEffect(()=>{
-        subscribeConnection()
-        joinWebrtc( space_id, current_user.data.id)
-        addCandidate(peerConnections)
-        offerRequest(space_id, current_user.data.id, peerConnections)
-    },[])
-
  
+// check if entry user is the master
 useEffect(async()=>{
     if(entryUsers.has_control){
-        console.log('master')
         videoStream.current.srcObject = await registerLocalStream('video') 
- 
-    } else {
-        console.log('not a master')
-        videoStream.current.srcObject = await registerLocalStream('audio')
+        setIsVideo(true)
+    } else { 
+        audioStream.current.srcObject = await registerLocalStream('audio')
    
     }
- },[entryUsers])
+ },[entryUsers, isVideo])
 
 useEffect(()=>{
     if(localStream){
+        subscribeConnection(space_id, current_user.data.id, peerConnections)
+        joinWebrtc( space_id, current_user.data.id)
+        addCandidate(peerConnections)
         peerConnectionSocket(current_user.data.id ,space_id ,iceServers, peerConnections, localStream)
     }
 },[localStream])
@@ -96,54 +93,44 @@ useEffect(()=>{
         }
     }
 
-    const registerLocalStream= async(inputType)=>{
+    const registerLocalStream = async(inputType)=>{
         let stream
         try{
-            // if(localStream === null){
              stream = await getLocalStream(inputType);
             setLocalStream(stream)
-            // localStream = stream
             return stream
-            // }
+            
         } catch(e) {
             console.log('Error:',e)
         }
     }
-    // const resetVideoStream = () =>{
-    //     videoStream.current.srcObject = null
-    // }
-
-    // useEffect(async()=> {
-    //     if(isVideo){
-    //         videoStream.current.srcObject = await registerLocalStream('video') 
-    //         // console.log('video', videoStream.current.srcObject, videoStream )
-    //     } else if(isVideo === false){ 
-    //         videoStream.current.srcObject = await registerLocalStream('audio')
-    //         // console.log("audio", audioStream.current.srcObject)
-    //         console.log('audio')
-    //     }
-    // },[isVideo])
-
-
+ 
 
  
     return (
-        <div
-            id={`remoteVideo_${current_user.data.id}`}
-            className='videoContainer'
-        >
-            <video  
-            playsInline 
-            autoPlay
-            id={`vid_${current_user.data.id}`}
-            ref={videoStream}
+        <div id='media'>
+            <div
+                id={`localMedia_${current_user.data.id}`}
+                className='mediaContainer'
             >
-            </video>
-        {/* {!isVideo ? <audio ref={audioStream} autoPlay></audio> :
-        null
-        } */}
-        {/* <audio ref={audioStream} autoPlay></audio>  */}
+            {isVideo ?
+                <video  
+                playsInline 
+                autoPlay
+                id={`video_${current_user.data.id}`}
+                ref={videoStream}
+                >
+                </video> : 
+                <audio 
+                ref={audioStream} 
+                autoPlay
+                id={`audio_${current_user.data.id}`}
+                ></audio>
+            }
+            </div>
         </div>
+    
+    
     );
 }
 

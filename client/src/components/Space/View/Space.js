@@ -33,10 +33,9 @@ import CopyButton from '../../Common/Button/Copy';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import ArCamera from './ArCamera';
-// import space from '../../../../../server/routes/space';
 import Chat from './Chat/Chat';
 import { joinWebrtc, leaveConnectSokcet, peerConnectionSocket, subscribeConnection, unsubscribeConnection } from '../webrtcSocket';
-// import { createPeerConnection } from '../signaling';
+
 
 
 
@@ -51,15 +50,10 @@ const Space = props => {
     const [value, setValue] = React.useState(0);
     const { space_id } = useParams();
     const current_user = useSelector(state => state.current_user);
-    const peerConnections = useRef({})
 
     const [entryUsers, setEntryUsers] = useState()
 
   
-
-
-
-// 임시 코드
     useEffect(async()=>{ 
         if(spaces.space){
             if(spaces.space.space_entry_users){
@@ -96,14 +90,27 @@ const Space = props => {
             unsubscribeConnection();
             leaveConnectSokcet(space_id,current_user.data.id )
             dispatch(resetSpace());
-            // setLocalStream(null)
+        
         };
     }, []);
 
+    const toggleStreaming = (type) => {
+        let media = document.getElementById(`${type}_${current_user.data.id}`);
+        console.log(media,'toogle media')
+        if(media) {
+          media.srcObject.getTracks().forEach(track=>{
+            if (track.kind === type) {
+              track.enabled = !track.enabled
+              console.log(`${type} is ${track.enabled ? 'enabled': 'disabled'}`);
+            }
+          })
+        }
+    } 
 
 const handleArClick = () => {
     // joinWebrtc(space_id, current_user.data.id)
 }
+
 
     const handleCheckPasswordCancel = () => {
         history.push(`/space/lobby`);
@@ -271,7 +278,7 @@ const handleArClick = () => {
                                     <IconButton onClick={handleChatOpen} style={SpaceButtonStyle} component="span">
                                         <ChatOutlinedIcon />
                                     </IconButton>
-                                    <IconButton style={SpaceButtonStyle} component="span">
+                                    <IconButton onClick={()=>toggleStreaming('audio')} style={SpaceButtonStyle} component="span">
                                         <MicNoneOutlinedIcon />
                                     </IconButton>
                                     <IconButton
@@ -300,7 +307,7 @@ const handleArClick = () => {
                                 >
                                     <BaseFrame
                                         // onClick={''}
-                                        onClick={handleArClick}
+                                        onClick={()=> toggleStreaming('video')}
                                         icon={<SpaceIcon />}
                                         isOutlined={false}
                                         isLoading={false}
