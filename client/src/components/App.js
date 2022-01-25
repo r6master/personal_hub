@@ -336,7 +336,7 @@ class App extends Component {
                                     featureID={9100}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/space/view/space_id=:space_id"
+                                    path="/space/view/address=:address"
                                     component={Space}
                                     featureID={9100}
                                 />

@@ -98,6 +98,7 @@ const AddSpaceModal = props => {
                 {
                     users: inviteUser,
                     address: address,
+                    password: values.password,
                 },
                 authorizeRequest(),
             );

@@ -52,7 +52,7 @@ const SpaceCard = props => {
         <Card
             className={styles.Card}
             onClick={() => {
-                dispatch(fetchSpaceData(props.id));
+                dispatch(fetchSpaceData(props.id, null));
             }}
         >
             <CardActionArea>

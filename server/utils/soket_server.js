@@ -67,18 +67,6 @@ io.on("connection", (socket) => {
         // 2. room join
         socket.join(space.rows[0].address);
 
-        //temp
-        let tempAddress = [];
-        for (n = onlineUser.length; n > 0; n--) {
-            const address = randomString();
-            tempAddress.push({
-                id: onlineUser[n - 1].user_id,
-                address: address,
-                is_host: false,
-            });
-        }
-        //end temp
-
         // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
         io.in(socket.id).emit("command", {
             type: "join_sync_data",
@@ -102,34 +90,8 @@ io.on("connection", (socket) => {
             user_id: user_id,
             space_id: space_id,
             socket_id: socket.id,
-            tempAddress: tempAddress,
             address: space.rows[0].address,
         });
-
-        //temp
-        if (onlineUser.length > 1) {
-            onlineUser.map((element) => {
-                if (element.socket_id == socket.id) return element;
-                let tempAddresses = element.tempAddress;
-                tempAddresses.push({
-                    id: current_user.user_id,
-                    address: tempAddress.find((item) => item.id === element.user_id)
-                        .address,
-                    is_host: true,
-                });
-                element.tempAddress = tempAddresses;
-            });
-        }
-        //end temp
-
-        if (onlineUser.length > 0) {
-            onlineUser.map((element) => {
-                io.in(element.socket_id).emit("command", {
-                    type: "tempAddress",
-                    tempAddress: element.tempAddress,
-                });
-            });
-        }
 
         //chat 이벤트 생성
         socket.on("message", (event) => {
@@ -285,17 +247,6 @@ io.on("connection", (socket) => {
             io.sockets.in(onlineUser[idx].address).emit("command", {
                 type: "exit",
                 id: onlineUser[idx].user_id,
-            });
-
-            onlineUser.forEach((element) => {
-                const i = element.tempAddress.findIndex(
-                    (item) => item.id == onlineUser[idx].id
-                );
-                element.tempAddress.splice(i, 1);
-                io.in(element.socket_id).emit("command", {
-                    type: "tempAddress",
-                    tempAddress: element.tempAddress,
-                });
             });
             onlineUser.splice(idx, 1);
         });

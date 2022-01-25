@@ -30,19 +30,6 @@ const {
     storage_v1beta2
 } = require("googleapis");
 const storage = require("../utils/storage");
-const multerStorage = multer.diskStorage({
-    destination: (_req, _file, cb) => {
-        cb(null, keys.path_resource);
-    },
-    filename: (_req, file, cb) => {
-        cb(null, file.originalname);
-    },
-});
-// Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
-// 기본으로 1MB 파일 사이즈 limit
-const upload = multer({
-    multerStorage,
-}).single("file");
 const moment = require("moment");
 
 module.exports = (app) => {
@@ -123,17 +110,25 @@ module.exports = (app) => {
             } = req.user;
 
             const {
-                space_id
+                space_id,
+                address
             } = req.query;
 
             // 2. space 상세정보 조회
-            const space = await query.get_space_by_space_id(space_id);
+            let space = null
+            if (space_id) {
+                space = await query.get_space_by_space_id(space_id);
+            }
+
+            if (address) {
+                space = await query.get_space_by_address(address);
+            }
 
             // 3. space entry user list 조회
-            const users = await query.get_space_entry_users_by_space_id(space_id);
+            const users = await query.get_space_entry_users_by_space_id(space.rows[0].id);
 
             // 4. space add contents list 조회
-            const contents = await query.get_space_add_contents_by_space_id(space_id);
+            const contents = await query.get_space_add_contents_by_space_id(space.rows[0].id);
 
             // 5. convert resource's url to real address
             space.rows[0].thumbnail_url = await storage.convertResourceAddress(
@@ -473,8 +468,13 @@ module.exports = (app) => {
 
             const {
                 users,
-                address
+                address,
+                password
             } = req.body;
+
+            let passwordQuery = ``;
+            if (password)
+                passwordQuery = `<p>Password : ${password}</p>`;
 
             //2-1. email 초대
             users.forEach(async (element) => {
@@ -485,10 +485,8 @@ module.exports = (app) => {
                     html: `
                     <p>We invite you to that space.</p>
                     <p>Press this button to move to that space.</p>
-                    <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-                      <a href='${config.server_address}/api/space_join?address=${address}' style='text-decoration: none; color: white'>Invite User</a>
-                    </button>
-                    <p>Address:${config.server_address}/${address}</p>
+                    <p>Space Code : ${address}</p>
+                    ${passwordQuery}
                     <p>Thank you,</p>
                     <p>FROM ${email}</p>
                   `,

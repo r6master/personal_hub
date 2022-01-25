@@ -45,7 +45,7 @@ const Space = props => {
     const [isChat, setIsChat] = useState(false);
     const [isMute, setIsMute] = useState(false);
     const [value, setValue] = React.useState(0);
-    const { space_id } = useParams();
+    const { address } = useParams();
     const current_user = useSelector(state => state.current_user);
 
     useEffect(async () => {
@@ -53,16 +53,16 @@ const Space = props => {
         result = spaces;
 
         if (result.space === null) {
-            result = await dispatch(fetchSpaceData(space_id));
+            result = await dispatch(fetchSpaceData(null, address));
             if (!result.is_success) {
                 history.push(`/space/lobby`);
             }
         }
 
         if (result.space.is_password) {
-            setIsCheckPassword(true);
+            setIsCheckPassword(true, result.space.id, current_user.data.id);
         } else {
-            handleCheckPassword(null);
+            handleCheckPassword(null, result.space.id, current_user.data.id);
         }
     }, [dispatch]);
 
@@ -78,17 +78,17 @@ const Space = props => {
         history.push(`/space/lobby`);
     };
 
-    const handleCheckPassword = async password => {
+    const handleCheckPassword = async (password, spaceID, user_id) => {
         const request = await axios.put(
             '/api/space_join',
-            { space_id: space_id, password: password },
+            { space_id: spaceID, password: password },
             authorizeRequest(),
         );
         const { is_success } = request.data;
         if (is_success) {
             setIsCheckPassword(false);
             subscribeSocket(dispatch);
-            joinSocket(space_id, current_user.data.id);
+            joinSocket(spaceID, user_id);
         } else {
             history.push(`/space/lobby`);
         }
@@ -188,9 +188,10 @@ const Space = props => {
                                     >
                                         <Typography variant="h5">{spaces.space.title}</Typography>
                                         <CopyToClipboard
-                                            text={`${window.location.href.split('=')[0]}=${
-                                                spaces.space.id
-                                            }`}
+                                            // text={`${window.location.href.split('=')[0]}=${
+                                            //     spaces.space.address
+                                            // }`}
+                                            text={`${spaces.space.address}`}
                                         >
                                             <CopyButton
                                                 onClick={() => {

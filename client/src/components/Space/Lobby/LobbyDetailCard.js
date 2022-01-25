@@ -185,7 +185,7 @@ const SpaceDetailCard = () => {
         } else {
             setNotification({ open: true, message: 'Space could not be modified', type: 'error' });
         }
-        dispatch(fetchSpaceData(spaces.space.id));
+        dispatch(fetchSpaceData(spaces.space.id, null));
         initEditData();
         setLoading(false);
         setIsEdit(false);
@@ -220,7 +220,7 @@ const SpaceDetailCard = () => {
     };
 
     const handleCancelClick = () => {
-        dispatch(fetchSpaceData(spaces.space.id));
+        dispatch(fetchSpaceData(spaces.space.id, null));
         setIsEdit(false);
     };
 
@@ -234,7 +234,7 @@ const SpaceDetailCard = () => {
             return;
         }
 
-        history.push(`/space/view/space_id=${spaces.space.id}`);
+        history.push(`/space/view/address=${spaces.space.address}`);
     };
 
     return (
@@ -422,10 +422,10 @@ const SpaceDetailCard = () => {
                         <article>
                             <Typography variant="subtitle2">Connect Address</Typography>
                             <CopyToClipboard
-                                text={`${window.location.href.split('lobby')[0]}view/space_id=${spaces.space.id}`}
+                                text={`${window.location.href.split('lobby')[0]}view/address=${spaces.space.address}`}
                             >
                                 <Button style={linkCopyStyle}>
-                                {`${window.location.href.split('lobby')[0]}view/space_id=${spaces.space.id}`}
+                                {`${window.location.href.split('lobby')[0]}view/address=${spaces.space.address}`}
                                 </Button>
                             </CopyToClipboard>
                         </article>

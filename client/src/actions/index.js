@@ -2102,9 +2102,19 @@ export const fetchSpaceListData =
         }
     };
 
-export const fetchSpaceData = space_id => async dispatch => {
+export const fetchSpaceData = (space_id, address) => async dispatch => {
     dispatch({ type: types.FETCH_SPACE_REQUEST, payload: true });
-    const request = await axios.get(`/api/space?space_id=${space_id}`, authorizeRequest());
+    
+    //space_id || address 정보조회 parameter 구분
+    let param = null
+    if(space_id){
+        param = `space_id=${space_id}`
+    }
+    else{
+        param = `address=${address}`
+    }
+
+    const request = await axios.get(`/api/space?${param}`, authorizeRequest());
     const { is_success, space, message } = request.data;
     if (is_success) {
         dispatch({

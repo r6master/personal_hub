@@ -2298,15 +2298,6 @@ const query = {
             [space_id, user_id]
         ),
 
-    get_space_by_address: (address) =>
-        pool.query(
-            `SELECT s.id,
-            s.password
-    FROM   space AS s
-                WHERE  s.address = $1`,
-            [address]
-        ),
-
     get_spaces: (
         id,
         is_company_admin,
@@ -2334,7 +2325,8 @@ const query = {
             keywords.forEach((element) => {
                 if (element.keyword) {
                     searchQuery += ` AND( s.title LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR u.email LIKE '%${element.keyword}%')`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR s.address LIKE '%${element.keyword}%')`;
                 }
 
                 if (element.time_start) {
@@ -2391,7 +2383,8 @@ const query = {
             keywords.forEach((element) => {
                 if (element.keyword) {
                     searchQuery += ` AND ( s.title LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR u.email LIKE '%${element.keyword}%')`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR s.address LIKE '%${element.keyword}%')`;
                 }
 
                 if (element.time_start) {
@@ -2436,6 +2429,32 @@ const query = {
                             ON su.user_id = u.id
             WHERE  s.id = $1 `,
             [space_id]
+        );
+    },
+    get_space_by_address: (address) => {
+        return pool.query(
+            `SELECT s.id,
+                    s.title,
+                    u.email,
+                    CASE
+                    WHEN( s.password = '' or s."password" is NULL )THEN false
+                    ELSE true
+                    END AS is_password,
+                    s.time_create,
+                    s.time_start,
+                    s.address,
+                    su.user_id,
+                    u.company_id,
+                    s.description,
+                    s.is_public,
+                    s.thumbnail_url
+            FROM   space AS s
+                    LEFT OUTER JOIN space_users AS su
+                            ON s.id = su.space_id
+                    LEFT OUTER JOIN users AS u
+                            ON su.user_id = u.id
+            WHERE  s.address = $1 `,
+            [address]
         );
     },
     get_space_password_by_space_id: (space_id) => {

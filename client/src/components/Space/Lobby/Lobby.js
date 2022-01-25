@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from '../Style/Space.module.css';
 import LobbyDetailCard from './LobbyDetailCard';
-import { setPage, resetSpace, fetchSpaceListData, fetchSpaceData } from '../../../actions';
+import { setPage, resetSpace, fetchSpaceListData } from '../../../actions';
 import SearchIcon from '@mui/icons-material/Search';
 import { Stack, InputBase, IconButton, Pagination, Button, Snackbar, Alert } from '@mui/material';
 import SpaceCard from './LobbyCard';
