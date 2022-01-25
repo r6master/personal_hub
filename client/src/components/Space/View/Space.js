@@ -34,12 +34,13 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import ArCamera from './ArCamera';
 import Chat from './Chat/Chat';
-import { joinWebrtc, leaveConnectSokcet, peerConnectionSocket, subscribeConnection, unsubscribeConnection } from '../webrtcSocket';
+import {  leaveConnectSokcet, removeVideoElement, unsubscribeConnection } from '../webrtcSocket';
 
 
 
 
 const Space = props => {
+    
     const dispatch = useDispatch();
     const history = useHistory();
     const spaces = useSelector(state => state.spaces);
@@ -52,7 +53,9 @@ const Space = props => {
     const current_user = useSelector(state => state.current_user);
 
     const [entryUsers, setEntryUsers] = useState()
-
+    // const arCameraRef = useRef()
+    const dataChannels = useRef({})
+    const peerConnections = useRef({})
   
     useEffect(async()=>{ 
         if(spaces.space){
@@ -94,6 +97,7 @@ const Space = props => {
         };
     }, []);
 
+
     const toggleStreaming = (type) => {
         let media = document.getElementById(`${type}_${current_user.data.id}`);
         console.log(media,'toogle media')
@@ -107,9 +111,42 @@ const Space = props => {
         }
     } 
 
-const handleArClick = () => {
-    // joinWebrtc(space_id, current_user.data.id)
-}
+
+    function disconnectWebrtc(userID, currentUser, peerConnections, dataChannels) {
+        //check who left the room
+        if (userID === currentUser || (currentUser && !userID)) {
+          let pcIDs = Object.keys(peerConnections.current);
+          for (let i = 0; i < pcIDs.length; i++) {
+            peerConnections.current[pcIDs[i]].close();
+            peerConnections.current[pcIDs[i]] = null;
+          }
+          peerConnections.current = {};
+    
+          // detele all data channels because user(self) left the page
+          let dcIDs = Object.keys(dataChannels.current);
+          for (let i = 0; i < dcIDs.length; i++) {
+            dataChannels.current[dcIDs[i]].close();
+            dataChannels.current[dcIDs[i]] = null;
+          }
+          dataChannels.current = {};
+    
+          //video
+          pcIDs.map((id) => removeVideoElement(id));
+          removeVideoElement(userID);
+    
+        //   localStream = null;
+        } else {
+          // peer connection
+          if (peerConnections.current[userID]) {
+            peerConnections.current[userID].close();
+            peerConnections.current[userID] = null;
+            delete peerConnections.current[userID];
+          }
+    
+          //video
+          removeVideoElement(userID);
+        }
+      }
 
 
     const handleCheckPasswordCancel = () => {
@@ -178,6 +215,7 @@ const handleArClick = () => {
     const handleExitSpace = () => {
         dispatch(resetSpaceChat());
         leaveConnectSokcet(space_id,current_user.data.id )
+        disconnectWebrtc(null,current_user.data.id, peerConnections, dataChannels)
         history.push(`/space/lobby`);
     };
 
@@ -333,7 +371,11 @@ const handleArClick = () => {
                                     {entryUsers &&
                                     <ArCamera
                                     entryUsers={entryUsers}
+                                    // ref={arCameraRef}
                                     // isVideo={isVideo}
+                                    dataChannels={dataChannels}
+                                    peerConnections={peerConnections}
+                                    disconnectWebrtc={disconnectWebrtc}
                                     />   }                                                                       
                   
                                 </div>

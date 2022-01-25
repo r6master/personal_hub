@@ -2,17 +2,16 @@ import React, { useRef, useState } from 'react';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router';
-import { addCandidate, joinWebrtc, peerConnectionSocket, subscribeConnection } from '../webrtcSocket';
+import { joinWebrtc, peerConnectionSocket, subscribeConnection } from '../webrtcSocket';
 import '../Style/ArCamera.css'
 
 const ArCamera = (props) => {
-    const { entryUsers} = props
+    const {dataChannels, peerConnections, entryUsers, disconnectWebrtc} = props
     const { space_id } = useParams();
 
     const current_user = useSelector(state => state.current_user);
     const videoStream = useRef({})
     const audioStream = useRef({})
-    const peerConnections = useRef({})
     const [localStream, setLocalStream] = useState(null)
    const [isVideo, setIsVideo] = useState(false)
 
@@ -44,9 +43,8 @@ useEffect(async()=>{
 
 useEffect(()=>{
     if(localStream){
-        subscribeConnection(space_id, current_user.data.id, peerConnections)
+        subscribeConnection(space_id, current_user.data.id, peerConnections, dataChannels, disconnectWebrtc)
         joinWebrtc( space_id, current_user.data.id)
-        addCandidate(peerConnections)
         peerConnectionSocket(current_user.data.id ,space_id ,iceServers, peerConnections, localStream)
     }
 },[localStream])
@@ -106,28 +104,35 @@ useEffect(()=>{
     }
  
 
- 
     return (
         <div id='media'>
-            <div
-                id={`localMedia_${current_user.data.id}`}
-                className='mediaContainer'
-            >
             {isVideo ?
+                      <div
+                      id={`localMedia_${current_user.data.id}`}
+                      className='mediaContainer'
+                  >
                 <video  
                 playsInline 
                 autoPlay
                 id={`video_${current_user.data.id}`}
+                className='master'
                 ref={videoStream}
                 >
-                </video> : 
+                </video> 
+                </div> :
+                <div
+                id={`localMedia_${current_user.data.id}`}
+                // className='mediaContainer'
+            >
                 <audio 
                 ref={audioStream} 
                 autoPlay
                 id={`audio_${current_user.data.id}`}
+
                 ></audio>
+                </div>
             }
-            </div>
+            
         </div>
     
     
