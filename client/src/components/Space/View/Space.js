@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import adapter from 'webrtc-adapter';
 import { useDispatch, useSelector, connect } from 'react-redux';
 import styles from '../Style/Space.module.css';
 import { fetchSpaceData, resetSpace, resetSpaceChat } from '../../../actions';
@@ -31,11 +32,12 @@ import CopyButton from '../../Common/Button/Copy';
 import ChatButton from '../../Common/Button/Chat';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import ArCamera from './ArCamera';
 import Chat from './Chat/Chat';
-import MicIcon from '@mui/icons-material/Mic';
-import MicOffIcon from '@mui/icons-material/MicOff';
+import {  leaveConnectSokcet, removeVideoElement, unsubscribeConnection } from '../webrtcSocket';
 
 const Space = props => {
+    
     const dispatch = useDispatch();
     const history = useHistory();
     const spaces = useSelector(state => state.spaces);
@@ -47,6 +49,22 @@ const Space = props => {
     const [value, setValue] = React.useState(0);
     const { address } = useParams();
     const current_user = useSelector(state => state.current_user);
+
+    const [entryUsers, setEntryUsers] = useState()
+    // const arCameraRef = useRef()
+    const dataChannels = useRef({})
+    const peerConnections = useRef({})
+  
+    useEffect(async()=>{ 
+        if(spaces.space){
+            if(spaces.space.space_entry_users){
+                let entryUsers = spaces.space.space_entry_users.find((user)=>user.user_id === current_user.data.id)
+                setEntryUsers(entryUsers)
+            }
+        }
+    },[spaces.space, entryUsers])
+
+
 
     useEffect(async () => {
         let result = null;
@@ -70,9 +88,64 @@ const Space = props => {
         // returned function will be called on component unmount
         return () => {
             unsubscribeSocket();
+            unsubscribeConnection();
+            leaveConnectSokcet(space_id,current_user.data.id )
             dispatch(resetSpace());
+        
         };
     }, []);
+
+
+    const toggleStreaming = (type) => {
+        let media = document.getElementById(`${type}_${current_user.data.id}`);
+        console.log(media,'toogle media')
+        if(media) {
+          media.srcObject.getTracks().forEach(track=>{
+            if (track.kind === type) {
+              track.enabled = !track.enabled
+              console.log(`${type} is ${track.enabled ? 'enabled': 'disabled'}`);
+            }
+          })
+        }
+    } 
+
+
+    function disconnectWebrtc(userID, currentUser, peerConnections, dataChannels) {
+        //check who left the room
+        if (userID === currentUser || (currentUser && !userID)) {
+          let pcIDs = Object.keys(peerConnections.current);
+          for (let i = 0; i < pcIDs.length; i++) {
+            peerConnections.current[pcIDs[i]].close();
+            peerConnections.current[pcIDs[i]] = null;
+          }
+          peerConnections.current = {};
+    
+          // detele all data channels because user(self) left the page
+          let dcIDs = Object.keys(dataChannels.current);
+          for (let i = 0; i < dcIDs.length; i++) {
+            dataChannels.current[dcIDs[i]].close();
+            dataChannels.current[dcIDs[i]] = null;
+          }
+          dataChannels.current = {};
+    
+          //video
+          pcIDs.map((id) => removeVideoElement(id));
+          removeVideoElement(userID);
+    
+        //   localStream = null;
+        } else {
+          // peer connection
+          if (peerConnections.current[userID]) {
+            peerConnections.current[userID].close();
+            peerConnections.current[userID] = null;
+            delete peerConnections.current[userID];
+          }
+    
+          //video
+          removeVideoElement(userID);
+        }
+      }
+
 
     const handleCheckPasswordCancel = () => {
         history.push(`/space/lobby`);
@@ -136,6 +209,8 @@ const Space = props => {
 
     const handleExitSpace = () => {
         dispatch(resetSpaceChat());
+        leaveConnectSokcet(space_id,current_user.data.id )
+        disconnectWebrtc(null,current_user.data.id, peerConnections, dataChannels)
         history.push(`/space/lobby`);
     };
 
@@ -175,7 +250,7 @@ const Space = props => {
                                 alignItems="center"
                                 spacing={5}
                             >
-                                <div class={styles.LogoLayout}>
+                                <div className={styles.LogoLayout}>
                                     <SpaceLogo />
                                 </div>
 
@@ -214,6 +289,7 @@ const Space = props => {
                                             if (element.profile_url === null) {
                                                 return (
                                                     <Avatar
+                                                        key={element.user_id}
                                                         sx={{ bgcolor: element.profile_color }}
                                                         children={
                                                             element.first_name[0] +
@@ -224,6 +300,7 @@ const Space = props => {
                                             }
                                             return (
                                                 <Avatar
+                                                key={element.user_id}
                                                     alt={
                                                         element.first_name[0] + element.last_name[0]
                                                     }
@@ -271,7 +348,8 @@ const Space = props => {
                                     spacing={1}
                                 >
                                     <BaseFrame
-                                        onClick={null}
+                                        // onClick={''}
+                                        onClick={()=> toggleStreaming('video')}
                                         icon={<SpaceIcon />}
                                         isOutlined={false}
                                         isLoading={false}
@@ -282,7 +360,7 @@ const Space = props => {
                                         title="Add Camera (AR)"
                                     />
                                     <BaseFrame
-                                        onClick={null}
+                                        onClick={''}
                                         icon={<ContentPlusIcon />}
                                         isOutlined={false}
                                         isLoading={false}
@@ -293,7 +371,18 @@ const Space = props => {
                                         title="Add Content"
                                     />
                                 </Stack>
-                                <div className={styles.Screen}></div>
+                                <div className={styles.Screen}>
+                                    {entryUsers &&
+                                    <ArCamera
+                                    entryUsers={entryUsers}
+                                    // ref={arCameraRef}
+                                    // isVideo={isVideo}
+                                    dataChannels={dataChannels}
+                                    peerConnections={peerConnections}
+                                    disconnectWebrtc={disconnectWebrtc}
+                                    />   }                                                                       
+                  
+                                </div>
                             </Stack>
                         </section>
                     </div>
