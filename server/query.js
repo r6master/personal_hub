@@ -80,7 +80,111 @@ const query = {
     ON RS.type = CT.id
     ORDER BY RS.title, RS.type
   `),
-    get_resource_list_by_type: ({
+
+  get_guide_list: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level,
+        page,
+        limit,
+        
+    }) => pool.query(`
+        SELECT * 
+        FROM get_accessible_guide_list($1)
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
+    get_guide_count: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT * FROM get_accessible_guide_list($1)
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    `,
+    [user_id]),
+
+    get_resource_list: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level,
+        page,
+        limit,
+        
+    }) => pool.query(`
+        SELECT * 
+        FROM get_accessible_resource_list($1)
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
+
+    get_resource_count: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT * FROM get_accessible_resource_list($1)
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    `,
+    [user_id]),
+
+    DELETE_get_resource_list_by_type: ({
             user_id,
             type,
             page,
@@ -123,7 +227,7 @@ const query = {
   `,
             [user_id, type]
         ),
-    get_total_resources_count: ({
+    DELETE_get_total_resources_count: ({
             user_id,
             type,
             keyword
@@ -551,7 +655,7 @@ const query = {
         ),
     delete_guide_tool: (guide_id) =>
         pool.query("DELETE FROM guide_tool WHERE guide_id = $1", [guide_id]),
-    get_ar_guides_count: ({
+    DELETE_get_ar_guides_count: ({
         user_id,
         privacy_level,
         keyword
@@ -578,7 +682,7 @@ const query = {
             [user_id]
         );
     },
-    get_ar_guides_list: ({
+    DELETE_get_ar_guides_list: ({
         user_id,
         privacy_level,
         page,
@@ -632,7 +736,7 @@ const query = {
             [user_id]
         );
     },
-    get_guides_count: ({
+    DELETE_get_guides_count: ({
         user_id,
         type,
         privacy_level,
@@ -665,7 +769,7 @@ const query = {
             [user_id]
         );
     },
-    get_guides_list: ({
+    DELETE_get_guides_list: ({
         user_id,
         type,
         privacy_level,
@@ -1720,7 +1824,7 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
-    get_accessible_guide_list: (user_id) =>
+    DELETE_get_accessible_guide_list: (user_id) =>
         pool.query("SELECT * FROM get_accessible_guide_list($1)", [user_id]),
     get_accessible_user_list: (guide_id) =>
         pool.query("SELECT * FROM get_accessible_user_list($1)", [guide_id]),
@@ -1996,7 +2100,7 @@ const query = {
         ),
     create_resource_download: (resource_id, user_id) =>
         pool.query(
-            "INSERT INTO resource_down_history (resource_id, user_id) VALUES ($1, $2)",
+            "INSERT INTO resource_down (resource_id, user_id) VALUES ($1, $2)",
             [resource_id, user_id]
         ),
     check_liked_guide: (guide_id, user_id) =>

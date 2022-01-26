@@ -50,9 +50,10 @@ module.exports = (app) => {
         const {
             id
         } = req.user;
-        const {
-            keyword,
+        let {
             type,
+            keyword,
+            creator_name,
             privacy_level,
             page,
             limit
@@ -82,37 +83,38 @@ module.exports = (app) => {
         try {
             let total_count;
             let guides_list;
-            if (type.toUpperCase() === "AR") {
-                total_count = await query.get_ar_guides_count({
-                    type: "AR",
-                    privacy_level,
-                    user_id: id,
-                    keyword: search_query,
-                });
-                guides_list = await query.get_ar_guides_list({
-                    type: "AR",
-                    privacy_level,
-                    page,
-                    limit,
-                    user_id: id,
-                    keyword: search_query,
-                });
+
+            //Convertsion old type to new one
+            if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
+                type = '3da';
             } else {
-                total_count = await query.get_guides_count({
-                    type,
-                    privacy_level,
-                    user_id: id,
-                    keyword: search_query,
-                });
-                guides_list = await query.get_guides_list({
-                    type,
-                    privacy_level,
-                    page,
-                    limit,
-                    user_id: id,
-                    keyword: search_query,
-                });
+                type = type.toLowerCase();
             }
+            if(privacy_level == undefined || privacy_level == 'null') {
+                privacy_level = null;
+            }
+            if(creator_name == undefined || creator_name == 'null') {
+                creator_name = null;
+            }
+
+            total_count = await query.get_guide_count({
+                user_id: id,
+                type,
+                keyword: search_query,
+                creator_name,
+                privacy_level,
+                keyword: search_query,
+            });
+            guides_list = await query.get_guide_list({
+                user_id: id,
+                type,
+                keyword: search_query,
+                creator_name,
+                privacy_leveil,
+                page,
+                limit,
+            });
+
             logger.info("Guide list requested");
             return res.status(200).send({
                 is_success: true,
