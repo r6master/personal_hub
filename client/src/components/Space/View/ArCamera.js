@@ -2,18 +2,20 @@ import React, { useRef, useState } from 'react';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams } from 'react-router';
-import { joinWebrtc, peerConnectionSocket, subscribeConnection } from '../webrtcSocket';
+import { audioOnly, joinWebrtc, openCamera, peerConnectionSocket, subscribeConnection } from '../webrtcSocket';
 import '../Style/ArCamera.css'
+// import adapter from "webrtc-adapter";
+
 
 const ArCamera = (props) => {
+  
     const {dataChannels, peerConnections, entryUsers, disconnectWebrtc} = props
     const { space_id } = useParams();
-
     const current_user = useSelector(state => state.current_user);
     const videoStream = useRef({})
     const audioStream = useRef({})
     const [localStream, setLocalStream] = useState(null)
-   const [isVideo, setIsVideo] = useState(false)
+
 
     const iceServers = {
         iceServers: [
@@ -32,14 +34,16 @@ const ArCamera = (props) => {
  
 // check if entry user is the master
 useEffect(async()=>{
-    if(entryUsers.has_control){
+
+    if(entryUsers.current.has_control){
         videoStream.current.srcObject = await registerLocalStream('video') 
-        setIsVideo(true)
+        // setIsVideo(true)
     } else { 
         audioStream.current.srcObject = await registerLocalStream('audio')
    
     }
- },[entryUsers, isVideo])
+ },[])
+
 
 useEffect(()=>{
     if(localStream){
@@ -51,29 +55,28 @@ useEffect(()=>{
  
     const getConnectedDevices = async(type) =>{
         const devices = await navigator.mediaDevices.enumerateDevices();
-        console.log(devices,'conneted devices')
         return devices.filter(device => device.kind === type)
     }
 
-    const openCamera =async (cameraId, minWidth, minHeight, maxFrame) => {
-        const consttraints = {
-            'audio' : false,
-            'video' : {
-                'deviceId' : cameraId,
-                'width' : {'min' : minWidth},
-                'height' : {'min' : minHeight},
-                'frameRate' : {'min': maxFrame}
-            }
-        }
-        return await navigator.mediaDevices.getUserMedia(consttraints)
-    }
-    const audioOnly = async () => {
-        const consttraints = {
-            'audio' : true,
-            'video' : false
-        }
-        return await navigator.mediaDevices.getUserMedia(consttraints)
-    }
+    // const openCamera =async (cameraId, minWidth, minHeight, maxFrame) => {
+    //     const consttraints = {
+    //         'audio' : true,
+    //         'video' : {
+    //             'deviceId' : cameraId,
+    //             'width' : {'min' : minWidth},
+    //             'height' : {'min' : minHeight},
+    //             'frameRate' : {'min': maxFrame}
+    //         }
+    //     }
+    //     return await navigator.mediaDevices.getUserMedia(consttraints)
+    // }
+    // const audioOnly = async () => {
+    //     const consttraints = {
+    //         'audio' : true,
+    //         'video' : false
+    //     }
+    //     return await navigator.mediaDevices.getUserMedia(consttraints)
+    // }
 
     // inputType = ['video,'audio']
     const getLocalStream = async(inputType) => {
@@ -91,11 +94,17 @@ useEffect(()=>{
         }
     }
 
+    const getCoordinates = (e) => {
+        console.log('Mouse-X', e.nativeEvent.offsetX)
+        console.log('Mouse-Y', e.nativeEvent.offsetY)
+    }
+
     const registerLocalStream = async(inputType)=>{
         let stream
         try{
              stream = await getLocalStream(inputType);
             setLocalStream(stream)
+    
             return stream
             
         } catch(e) {
@@ -106,30 +115,30 @@ useEffect(()=>{
 
     return (
         <div id='media'>
-            {isVideo ?
-                      <div
-                      id={`localMedia_${current_user.data.id}`}
-                      className='mediaContainer'
-                  >
-                <video  
-                playsInline 
-                autoPlay
-                id={`video_${current_user.data.id}`}
-                className='master'
-                ref={videoStream}
+
+            {entryUsers.current.has_control ?
+                <div
+                id={`localMedia_${current_user.data.id}`}
+                className='mediaContainer'
                 >
-                </video> 
+                    <video  
+                    onMouseDown={getCoordinates}
+                    playsInline 
+                    autoPlay
+                    id={`video_${current_user.data.id}`}
+                    className='master'
+                    ref={videoStream}
+                    >
+                    </video> 
                 </div> :
                 <div
                 id={`localMedia_${current_user.data.id}`}
-                // className='mediaContainer'
             >
-                <audio 
-                ref={audioStream} 
-                autoPlay
-                id={`audio_${current_user.data.id}`}
-
-                ></audio>
+                    <audio 
+                    ref={audioStream} 
+                    autoPlay
+                    id={`audio_${current_user.data.id}`}
+                    ></audio>
                 </div>
             }
             

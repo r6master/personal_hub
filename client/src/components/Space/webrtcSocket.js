@@ -5,21 +5,22 @@ let connect = null
 export const subscribeConnection = (space_id, currentUser, peerConnections, dataChannels, disconnectWebrtc) => {
     connect = io.connect(``,{path: '/socket.io'});
       
+
     connect.on('connect',()=>{console.log('connected')})
      
+
     connect.on('joined',(data)=>{
         let spaceID = data.spaceID
-        console.log(spaceID,'space', data.userID)
         connect.emit("check_ready", {spaceID})
         })  
 
-        connect.on("relay_candidate", function (event) {
-          createCandidate(event,peerConnections);
-        });
+    connect.on("relay_candidate", function (event) {
+      createCandidate(event,peerConnections);
+    })
+
 
     connect.on("request_offer", function (data) {
       let other = data.other;
-      console.log(dataChannels,'data channels')
       // create data channel
       createDataChannel(other,currentUser, peerConnections,dataChannels);
 
@@ -72,6 +73,7 @@ export const subscribeConnection = (space_id, currentUser, peerConnections, data
       );
     });
 
+
     connect.on("leave", function (data) {
       // let spaceID = data.spaceID;
       let userID = data.userID;
@@ -84,13 +86,18 @@ export const subscribeConnection = (space_id, currentUser, peerConnections, data
     });
 }
 
+
+
 export const joinWebrtc = (spaceID, userID) => {
+  console.log('join space')
     connect.emit('join',{ spaceID:spaceID,userID:userID})
 }
+
 
 export const unsubscribeConnection = () => {
     connect.disconnect();
 }
+
 
 export const peerConnectionSocket = (currentUser, spaceID, iceServers, peerConnections ,localStream) => {
     connect.on("request_pc",(data)=>{
@@ -113,11 +120,11 @@ export const peerConnectionSocket = (currentUser, spaceID, iceServers, peerConne
             }
         }
 
-         const onRemoteStreamReceived =(event,targetID)=>{
-            let [remoteStream] = event.streams;
-            // console.log(remoteStream,'remote Stream')
-            const masterVideo = remoteStream.getVideoTracks()
-            registerRemoteStream(targetID, remoteStream, masterVideo)
+        const onRemoteStreamReceived =(event,targetID)=>{
+           let [remoteStream] = event.streams;
+           // console.log(remoteStream,'remote Stream')
+           const masterVideo = remoteStream.getVideoTracks()
+           registerRemoteStream(targetID, remoteStream, masterVideo)
         }
 
         const createPeerConnection = (targetUser, localStream) =>{
@@ -156,8 +163,6 @@ export const leaveConnectSokcet = (spaceID, userID) => {
 }
 
 
-
-
   /*********************************************
    * CUSTOM FUNCTION
    *********************************************/
@@ -173,7 +178,7 @@ export const leaveConnectSokcet = (spaceID, userID) => {
       });
 
       peerConnections.current[other].addIceCandidate(iceCandidate);
-      // console.log('IceCandidate:', iceCandidate)
+  
     } catch (e) {
       console.log("(ERROR)" + e.message)
     }
@@ -337,4 +342,26 @@ export function removeVideoElement(id) {
       .getElementById("media")
       .removeChild(document.getElementById("remoteMedia_" + id));
   }
+}
+
+
+export const openCamera =async (cameraId, minWidth, minHeight, maxFrame) => {
+  const consttraints = {
+      'audio' : true,
+      'video' : {
+          'deviceId' : cameraId,
+          'width' : {'min' : minWidth},
+          'height' : {'min' : minHeight},
+          'frameRate' : {'min': maxFrame}
+      }
+  }
+  return await navigator.mediaDevices.getUserMedia(consttraints)
+}
+
+export const audioOnly = async () => {
+  const consttraints = {
+      'audio' : true,
+      'video' : false
+  }
+  return await navigator.mediaDevices.getUserMedia(consttraints)
 }

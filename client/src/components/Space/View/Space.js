@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import adapter from 'webrtc-adapter';
 import { useDispatch, useSelector, connect } from 'react-redux';
 import styles from '../Style/Space.module.css';
 import { fetchSpaceData, resetSpace, resetSpaceChat } from '../../../actions';
@@ -52,7 +51,8 @@ const Space = props => {
     const { space_id } = useParams();
     const current_user = useSelector(state => state.current_user);
 
-    const [entryUsers, setEntryUsers] = useState()
+    // const [entryUsers, setEntryUsers] = useState()
+    const entryUsers = useRef()
     // const arCameraRef = useRef()
     const dataChannels = useRef({})
     const peerConnections = useRef({})
@@ -60,8 +60,10 @@ const Space = props => {
     useEffect(async()=>{ 
         if(spaces.space){
             if(spaces.space.space_entry_users){
-                let entryUsers = spaces.space.space_entry_users.find((user)=>user.user_id === current_user.data.id)
-                setEntryUsers(entryUsers)
+                 entryUsers.current = spaces.space.space_entry_users.find((user)=>user.user_id === current_user.data.id)
+               
+                // let entryUsers = spaces.space.space_entry_users.find((user)=>user.user_id === current_user.data.id)
+                // setEntryUsers(entryUsers)
             }
         }
     },[spaces.space, entryUsers])
@@ -368,7 +370,7 @@ const Space = props => {
                                     />
                                 </Stack>
                                 <div className={styles.Screen}>
-                                    {entryUsers &&
+                                    {entryUsers.current &&
                                     <ArCamera
                                     entryUsers={entryUsers}
                                     // ref={arCameraRef}
