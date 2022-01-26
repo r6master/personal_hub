@@ -17,10 +17,8 @@ const {
 } = require("../utils/random_string");
 const storage = require("../utils/storage");
 
-// io.path('/webrtc')
-
 io.attach(httpServer, {
-    path:'/webrtc/socket.io',
+    path:'/socket.io',
     pingInterval: 10000,
     pingTimeout: 10000,
     cookie: false,

@@ -2497,10 +2497,13 @@ const query = {
                     r.title,
                     r.description,
                     r.privacy_level,
-                    Concat(r.folder, '/', r.id, '/', r.file_name) AS url
+                    Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
+                    ct.name as type
             FROM   space_contents AS sc
-                    INNER JOIN resource AS r
-                            ON sc.resource_id = r.id
+            INNER JOIN resource AS r
+            ON sc.resource_id = r.id
+            INNER JOIN content_type ct
+            ON r.type = ct.id
             WHERE  sc.space_id = $1
                     AND sc.time_last_use IS NULL `,
             [space_id]
