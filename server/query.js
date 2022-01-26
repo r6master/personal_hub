@@ -2156,11 +2156,21 @@ get_content_count: ({
             "INSERT INTO resource_down (resource_id, user_id) VALUES ($1, $2)",
             [resource_id, user_id]
         ),
+    check_liked_content: (guide_id, user_id) =>
+    pool.query(
+        `
+        SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2
+        UNION 
+        SELECT id FROM resource_like WHERE resource_id = $1 AND user_id = $2
+        `,
+        [guide_id, user_id]
+    ),
+
     check_liked_guide: (guide_id, user_id) =>
-        pool.query(
-            "SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2",
-            [guide_id, user_id]
-        ),
+    pool.query(
+        "SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2",
+        [guide_id, user_id]
+    ),
     create_guide_like: (guide_id, user_id) =>
         pool.query("INSERT INTO guide_like (guide_id, user_id) VALUES ($1, $2)", [
             guide_id,

@@ -71,11 +71,11 @@ module.exports = (app) => {
                     limit,
                     results: await Promise.all(
                         contents_list.rows.map(async (content) => {
-                            const liked_guide = await query.check_liked_guide(
+                            const liked_content = await query.check_liked_content(
                                 content.id,
                                 req.user.id
                             );
-                            const is_liked = liked_guide.rowCount === 0 ? false : true;
+                            const is_liked = liked_content.rowCount === 0 ? false : true;
                             return {
                                 ...content,
                                 is_liked,
