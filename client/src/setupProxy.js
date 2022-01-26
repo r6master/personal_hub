@@ -22,27 +22,17 @@ module.exports = app => {
         ),
     );
     app.use(
-        
-        createProxyMiddleware('/webrtc/socket.io',{
+        createProxyMiddleware('/socket.io',{
             target: 'ws://localhost:4000',
             changeOrigin: true,
             ws: true,
         }),
     );
     app.use(
-        
-        createProxyMiddleware('/socket.io',{
+        createProxyMiddleware('/socket.io/webrtc',{
             target: 'ws://localhost:5500',
             changeOrigin: true,
             ws: true,
         }),
     );
-    // app.use(
-        
-    //     createProxyMiddleware('/socket.io',{
-    //         target: 'https://webrtc.zinnotech.com',
-    //         changeOrigin: true,
-    //         ws: true,
-    //     }),
-    // );
 };

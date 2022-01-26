@@ -5,9 +5,7 @@ let socket = null;
 
 export const subscribeSocket = dispatch => {
     socket = io.connect(``, {
-        // path: '/socket.io',
-        path: '/webrtc/socket.io',
-        forceNew: true
+        path: '/socket.io',
     });
     socket.on('command', data => {
         switch (data.type) {

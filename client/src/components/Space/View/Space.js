@@ -35,7 +35,8 @@ import { CopyToClipboard } from 'react-copy-to-clipboard';
 import ArCamera from './ArCamera';
 import Chat from './Chat/Chat';
 import {  leaveConnectSokcet, removeVideoElement, unsubscribeConnection } from '../webrtcSocket';
-
+import MicIcon from '@mui/icons-material/Mic';
+import MicOffIcon from '@mui/icons-material/MicOff';
 const Space = props => {
     
     const dispatch = useDispatch();
@@ -89,7 +90,7 @@ const Space = props => {
         return () => {
             unsubscribeSocket();
             unsubscribeConnection();
-            leaveConnectSokcet(space_id,current_user.data.id )
+            leaveConnectSokcet(spaces.space_id,current_user.data.id )
             dispatch(resetSpace());
         
         };
@@ -209,7 +210,7 @@ const Space = props => {
 
     const handleExitSpace = () => {
         dispatch(resetSpaceChat());
-        leaveConnectSokcet(space_id,current_user.data.id )
+        leaveConnectSokcet(spaces.space.id,current_user.data.id )
         disconnectWebrtc(null,current_user.data.id, peerConnections, dataChannels)
         history.push(`/space/lobby`);
     };

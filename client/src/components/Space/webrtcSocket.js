@@ -3,7 +3,7 @@ import { io } from 'socket.io-client';
 let connect = null
 
 export const subscribeConnection = (space_id, currentUser, peerConnections, dataChannels, disconnectWebrtc) => {
-    connect = io.connect(``,{path: '/socket.io'});
+    connect = io.connect(``,{path: '/socket.io/webrtc'});
       
     connect.on('connect',()=>{console.log('connected')})
      
