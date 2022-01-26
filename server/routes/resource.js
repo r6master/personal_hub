@@ -83,6 +83,11 @@ module.exports = (app) => {
             if(creator_name == undefined || creator_name == 'null') {
                 creator_name = null;
             }
+            if(type) {
+                type = type.toLowerCase();
+            } else {
+                type = null;
+            }
 
             const total_count = await query.get_resource_count({
                 user_id: id,
@@ -98,8 +103,7 @@ module.exports = (app) => {
                 creator_name,
                 privacy_level,
                 page,
-                limit,
-                
+                limit
             });
             logger.info(`${type.toUpperCase()} model list requested`);
             return res.status(200).send({

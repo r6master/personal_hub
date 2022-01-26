@@ -81,6 +81,58 @@ const query = {
     ORDER BY RS.title, RS.type
   `),
 
+  get_content_list: ({
+    user_id,
+    type,
+    keyword,
+    creator_name,
+    privacy_level,
+    page,
+    limit,
+    
+}) => pool.query(`
+    SELECT * 
+    FROM get_accessible_content_list($1)
+    WHERE 1=1
+    ${type ? `AND type = '${type}'` : ''}
+    ${keyword ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${creator_name ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+`,
+[user_id]),
+
+get_content_count: ({
+    user_id,
+    type,
+    keyword,
+    creator_name,
+    privacy_level
+}) => pool.query(`
+    SELECT count(id) AS total_count 
+    FROM (
+        SELECT * FROM get_accessible_content_list($1)
+    ) AS INNER_TABLE
+    WHERE 1=1
+    ${type ? `AND type = '${type}'` : ''}
+    ${keyword ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${creator_name ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+`,
+[user_id]),
+
   get_guide_list: ({
         user_id,
         type,
@@ -107,6 +159,7 @@ const query = {
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `,
     [user_id]),
+
     get_guide_count: ({
         user_id,
         type,

@@ -85,11 +85,16 @@ module.exports = (app) => {
             let guides_list;
 
             //Convertsion old type to new one
-            if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
-                type = '3da';
+            if (type) {
+                if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
+                    type = '3da';
+                } else {
+                    type = type.toLowerCase();
+                }
             } else {
-                type = type.toLowerCase();
+                type = null;
             }
+            
             if(privacy_level == undefined || privacy_level == 'null') {
                 privacy_level = null;
             }
@@ -110,7 +115,7 @@ module.exports = (app) => {
                 type,
                 keyword: search_query,
                 creator_name,
-                privacy_leveil,
+                privacy_level,
                 page,
                 limit,
             });
