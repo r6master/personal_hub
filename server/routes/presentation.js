@@ -101,7 +101,7 @@ module.exports = app => {
       const presentation_ref = firestore
         .collection('presentation')
         .doc(presentation_id);
-      const accessible_guide_list = await query.get_accessible_guide_list(
+      const accessible_guide_list = await query.get_guide_list(
         user_id
       );
 

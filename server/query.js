@@ -80,67 +80,163 @@ const query = {
     ON RS.type = CT.id
     ORDER BY RS.title, RS.type
   `),
-    get_resource_list_by_type: ({
-            user_id,
-            type,
-            page,
-            limit,
-            keyword
-        }) =>
-        pool.query(
-            `
-      SELECT RS.id, max(RS.title) AS title, RS.privacy_level, max(RS.description) AS description, max(RS.size) AS size, max(RS.url) AS url, max(RS.thumbnail_url) AS thumbnail_url, max(RS.first_name) AS first_name, max(RS.last_name) AS last_name, max(RS.profile_url) AS profile_url, max(RS.time_updated) AS time_updated, max(CT.name) AS type,
-      CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
-      CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
-      CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count
-      FROM get_accessible_resource_list($1) AS RS
-      LEFT OUTER JOIN (
-        SELECT resource_id, count(id) AS download_count
-          FROM resource_down_history
-          GROUP BY resource_id
-      ) AS DL ON RS.id = DL.resource_id
-      LEFT OUTER JOIN (
-        SELECT resource_id, count(id) AS like_count
-        FROM resource_like
-        GROUP BY resource_id
-      ) AS RL ON RS.id = RL.resource_id
-      LEFT OUTER JOIN (
-        SELECT resource_id, count(id) AS comment_count
-        FROM resource_comment
-        GROUP BY resource_id
-      ) AS RC
-      ON RS.id = RC.resource_id
-      LEFT OUTER JOIN (
-        SELECT id, name
-        FROM content_type
-      ) AS CT
-      ON RS.type = CT.id
-      WHERE CT.name = $2
-      ${keyword ? `AND LOWER(title) LIKE '${keyword}'` : ""}
-      GROUP BY RS.id, RS.updator_id, RS.privacy_level
-      ORDER BY LOWER(max(RS.title))
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
-  `,
-            [user_id, type]
-        ),
-    get_total_resources_count: ({
-            user_id,
-            type,
-            keyword
-        }) =>
-        pool.query(
-            `
-    SELECT count(*) AS total_count FROM get_accessible_resource_list($1) AS RS
-    LEFT OUTER JOIN (
-        SELECT id, name
-        FROM content_type
-      ) AS CT
-      ON RS.type = CT.id
-    WHERE CT.name = $2
-    ${keyword ? `AND LOWER(title) LIKE '${keyword}'` : ""}
-  `,
-            [user_id, type]
-        ),
+
+  get_content_list: ({
+    user_id,
+    type,
+    keyword,
+    creator_name,
+    privacy_level,
+    page,
+    limit,
+    
+}) => pool.query(`
+    SELECT * 
+    FROM get_accessible_content_list($1)
+    WHERE 1=1
+    ${type ? `AND type = '${type}'` : ''}
+    ${keyword ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${creator_name ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+`,
+[user_id]),
+
+get_content_count: ({
+    user_id,
+    type,
+    keyword,
+    creator_name,
+    privacy_level
+}) => pool.query(`
+    SELECT count(id) AS total_count 
+    FROM (
+        SELECT * FROM get_accessible_content_list($1)
+    ) AS INNER_TABLE
+    WHERE 1=1
+    ${type ? `AND type = '${type}'` : ''}
+    ${keyword ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${creator_name ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )` : ''}
+    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+`,
+[user_id]),
+
+  get_guide_list: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level,
+        page,
+        limit,
+        
+    }) => pool.query(`
+        SELECT * 
+        FROM get_accessible_guide_list($1)
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
+
+    get_guide_count: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT * FROM get_accessible_guide_list($1)
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    `,
+    [user_id]),
+
+    get_resource_list: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level,
+        page,
+        limit,
+        
+    }) => pool.query(`
+        SELECT * 
+        FROM get_accessible_resource_list($1)
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
+
+    get_resource_count: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT * FROM get_accessible_resource_list($1)
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    `,
+    [user_id]),
+
     get_resource_data_by_id: (id) =>
         pool.query(
             `
@@ -551,165 +647,7 @@ const query = {
         ),
     delete_guide_tool: (guide_id) =>
         pool.query("DELETE FROM guide_tool WHERE guide_id = $1", [guide_id]),
-    get_ar_guides_count: ({
-        user_id,
-        privacy_level,
-        keyword
-    }) => {
-        const getQuery = () => {
-            if (privacy_level.toUpperCase() === "NULL" && !keyword) {
-                return "";
-            }
-            if (privacy_level && !keyword) {
-                return `AND privacy_level = '${privacy_level}'`;
-            }
-            if (privacy_level.toUpperCase() === "NULL" && keyword) {
-                return `AND LOWER(title) LIKE '${keyword}'`;
-            }
-            if (privacy_level && keyword) {
-                return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
-            }
-        };
-        return pool.query(
-            `
-        SELECT count(*) AS total_count FROM get_accessible_guide_list($1)
-        WHERE type = 'AR' ${getQuery()};
-      `,
-            [user_id]
-        );
-    },
-    get_ar_guides_list: ({
-        user_id,
-        privacy_level,
-        page,
-        limit,
-        keyword
-    }) => {
-        const getQuery = () => {
-            if (privacy_level.toUpperCase() === "NULL" && !keyword) {
-                return "";
-            }
-            if (privacy_level && !keyword) {
-                return `AND privacy_level = '${privacy_level}'`;
-            }
-            if (privacy_level.toUpperCase() === "NULL" && keyword) {
-                return `AND LOWER(title) LIKE '${keyword}'`;
-            }
-            if (privacy_level && keyword) {
-                return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
-            }
-        };
-        return pool.query(
-            `
-      SELECT GD.id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, GD.creator_id, max(GD.first_name) AS first_name, max(GD.last_name) AS last_name, max(GD.profile_url) AS profile_url, max(GD.time_created) AS time_created, max(GD.version) AS version, max(GD.time_updated) AS time_updated, GD.company_id, GD.privacy_level, max(GD.thumbnail_url) AS thumbnail_url, 
-      CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
-      CASE WHEN max(GL.like_count) IS NOT NULL THEN max(GL.like_count) ELSE 0 END AS like_count,
-      CASE WHEN max(GC.comment_count) IS NOT NULL THEN max(GC.comment_count) ELSE 0 END AS comment_count
-      FROM get_accessible_guide_list($1) AS GD
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS download_count
-        FROM guide_download
-        GROUP BY guide_id
-      ) AS DL
-      ON GD.id = DL.guide_id
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS like_count
-        FROM guide_like
-        GROUP BY guide_id
-      ) AS GL
-      ON GD.id = GL.guide_id
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS comment_count
-        FROM guide_comment
-        GROUP BY guide_id
-      ) AS GC
-      ON GD.id = GC.guide_id
-      WHERE type = 'AR' ${getQuery()}
-      GROUP BY GD.id, GD.creator_id, GD.company_id, GD.privacy_level
-      ORDER BY max(LOWER(title)) ASC
-      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
-      `,
-            [user_id]
-        );
-    },
-    get_guides_count: ({
-        user_id,
-        type,
-        privacy_level,
-        keyword
-    }) => {
-        const getQuery = () => {
-            if (privacy_level.toUpperCase() === "NULL" && !keyword) {
-                return "";
-            }
-            if (privacy_level && !keyword) {
-                return `AND privacy_level = '${privacy_level}'`;
-            }
-            if (privacy_level.toUpperCase() === "NULL" && keyword) {
-                return `AND LOWER(title) LIKE '${keyword}'`;
-            }
-            if (privacy_level && keyword) {
-                return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
-            }
-        };
-        return pool.query(
-            `
-        SELECT count(*) AS total_count FROM get_accessible_guide_list($1) 
-        ${
-          type.toUpperCase() === "NULL"
-            ? `WHERE type != 'AR'`
-            : `WHERE type = '${type.toUpperCase()}'`
-        }
-        ${getQuery()}
-      `,
-            [user_id]
-        );
-    },
-    get_guides_list: ({
-        user_id,
-        type,
-        privacy_level,
-        page,
-        limit,
-        keyword
-    }) => {
-        const getQuery = () => {
-            if (privacy_level.toUpperCase() === "NULL" && !keyword) {
-                return "";
-            }
-            if (privacy_level && !keyword) {
-                return `AND privacy_level = '${privacy_level}'`;
-            }
-            if (privacy_level.toUpperCase() === "NULL" && keyword) {
-                return `AND LOWER(title) LIKE '${keyword}'`;
-            }
-            if (privacy_level && keyword) {
-                return `AND privacy_level = '${privacy_level}' AND LOWER(title) LIKE '${keyword}'`;
-            }
-        };
-        return pool.query(
-            `
-      SELECT GD.id, max(GD.type) AS type, max(GD.title) AS title, max(GD.description) AS description, GD.creator_id, max(GD.first_name) AS first_name, max(GD.last_name) AS last_name, max(GD.profile_url) AS profile_url, max(GD.time_created) AS time_created, max(GD.version) AS version, max(GD.time_updated) AS time_updated, GD.company_id, GD.privacy_level, max(GD.thumbnail_url) AS thumbnail_url, CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count
-      FROM get_accessible_guide_list($1) AS GD
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS download_count
-        FROM guide_download
-        GROUP BY guide_id
-      ) AS DL
-      ON GD.id = DL.guide_id
-      ${
-        type.toUpperCase() === "NULL"
-          ? `WHERE type != 'AR'`
-          : `WHERE type = '${type.toUpperCase()}'`
-      }
-      ${getQuery()}
-      GROUP BY GD.id, GD.creator_id, GD.company_id, GD.privacy_level
-      ORDER BY max(LOWER(title)) ASC
-      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
-      `,
-            [user_id]
-        );
-    },
+    
     get_ar_guide_uuid: (guide_id) =>
         pool.query(
             `
@@ -1720,8 +1658,6 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
-    get_accessible_guide_list: (user_id) =>
-        pool.query("SELECT * FROM get_accessible_guide_list($1)", [user_id]),
     get_accessible_user_list: (guide_id) =>
         pool.query("SELECT * FROM get_accessible_user_list($1)", [guide_id]),
     set_user_as_company_admin: (id) =>
@@ -1996,14 +1932,24 @@ const query = {
         ),
     create_resource_download: (resource_id, user_id) =>
         pool.query(
-            "INSERT INTO resource_down_history (resource_id, user_id) VALUES ($1, $2)",
+            "INSERT INTO resource_down (resource_id, user_id) VALUES ($1, $2)",
             [resource_id, user_id]
         ),
+    check_liked_content: (guide_id, user_id) =>
+    pool.query(
+        `
+        SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2
+        UNION 
+        SELECT id FROM resource_like WHERE resource_id = $1 AND user_id = $2
+        `,
+        [guide_id, user_id]
+    ),
+
     check_liked_guide: (guide_id, user_id) =>
-        pool.query(
-            "SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2",
-            [guide_id, user_id]
-        ),
+    pool.query(
+        "SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2",
+        [guide_id, user_id]
+    ),
     create_guide_like: (guide_id, user_id) =>
         pool.query("INSERT INTO guide_like (guide_id, user_id) VALUES ($1, $2)", [
             guide_id,
