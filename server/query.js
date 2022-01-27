@@ -87,6 +87,8 @@ const query = {
     keyword,
     creator_name,
     privacy_level,
+    sort_key,
+    sort_order,
     page,
     limit,
     
@@ -104,6 +106,8 @@ const query = {
         LOWER(last_name) LIKE LOWER('%${keyword}%')
         )` : ''}
     ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    ${sort_key ? `ORDER BY ${sort_key}` : ''}
+    ${sort_key && sort_order ? sort_order : ''}
     ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
 `,
 [user_id]),

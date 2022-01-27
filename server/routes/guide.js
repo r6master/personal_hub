@@ -55,10 +55,11 @@ module.exports = (app) => {
             keyword,
             creator_name,
             privacy_level,
+            sort_key,
+            sort_order,
             page,
             limit
         } = req.query;
-        const search_query = keyword ? `%${keyword.toLowerCase()}%` : "";
 
         if (!type) {
             logger.info(
@@ -84,6 +85,7 @@ module.exports = (app) => {
             let total_count;
             let guides_list;
 
+            //FIXME : this logic should be removed after frontside
             //Convertsion old type to new one
             if (type) {
                 if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
@@ -97,25 +99,31 @@ module.exports = (app) => {
             
             if(privacy_level == undefined || privacy_level == 'null') {
                 privacy_level = null;
+            } else {
+                privacy_level = privacy_level.toUpperCase();
             }
             if(creator_name == undefined || creator_name == 'null') {
                 creator_name = null;
+            }
+            if(keyword == undefined || keyword == 'null') {
+                keyword = null;
             }
 
             total_count = await query.get_guide_count({
                 user_id: id,
                 type,
-                keyword: search_query,
+                keyword,
                 creator_name,
-                privacy_level,
-                keyword: search_query,
+                privacy_level
             });
             guides_list = await query.get_guide_list({
                 user_id: id,
                 type,
-                keyword: search_query,
+                keyword,
                 creator_name,
                 privacy_level,
+                sort_key,
+                sort_order,
                 page,
                 limit,
             });

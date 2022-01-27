@@ -2,6 +2,7 @@ const passport = require("passport");
 const query = require("../query");
 const keys = require("../../config/keys");
 const storage = require("../utils/storage");
+const sortKey = require("../utils/check_sort_key");
 const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
@@ -17,15 +18,17 @@ module.exports = (app) => {
             keyword,
             creator_name,
             privacy_level,
+            sort_key,
+            sort_order,
             page,
             limit
         } = req.query;
-        const search_query = keyword ? `%${keyword.toLowerCase()}%` : "";
 
         try {
             let total_count;
             let contents_list;
             
+            //FIXME : this logic should be removed after frontside
             //Convertsion old type to new one
             if (type) {
                 if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
@@ -39,26 +42,35 @@ module.exports = (app) => {
            
             if(privacy_level == undefined || privacy_level == 'null') {
                 privacy_level = null;
+            } else {
+                privacy_level = privacy_level.toUpperCase();
             }
             if(creator_name == undefined || creator_name == 'null') {
                 creator_name = null;
+            }
+            if(keyword == undefined || keyword == 'null') {
+                keyword = null;
+            }
+            if(!sortKey.checkSortKey('content', sort_key)) {
+                sort_key = null;
             }
 
             //get guide list
             total_count = await query.get_content_count({
                 user_id: id,
                 type,
-                keyword: search_query,
+                keyword,
                 creator_name,
                 privacy_level,
-                keyword: search_query,
             });
             contents_list = await query.get_content_list({
                 user_id: id,
                 type,
-                keyword: search_query,
+                keyword,
                 creator_name,
                 privacy_level,
+                sort_key,
+                sort_order,
                 page,
                 limit,
             });

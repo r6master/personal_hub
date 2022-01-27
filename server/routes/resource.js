@@ -69,16 +69,20 @@ module.exports = (app) => {
             keyword,
             creator_name,
             privacy_level,
+            sort_key,
+            sort_order,
             page,
             limit
         } = req.query;
         const {
             id
         } = req.user;
-        const search_query = keyword ? `%${keyword.toLowerCase()}%` : "";
+
         try {
             if(privacy_level == undefined || privacy_level == 'null') {
                 privacy_level = null;
+            } else {
+                privacy_level = privacy_level.toUpperCase();
             }
             if(creator_name == undefined || creator_name == 'null') {
                 creator_name = null;
@@ -88,20 +92,25 @@ module.exports = (app) => {
             } else {
                 type = null;
             }
+            if(keyword == undefined || keyword == 'null') {
+                keyword = null;
+            }
 
             const total_count = await query.get_resource_count({
                 user_id: id,
                 type,
-                keyword: search_query,
+                keyword,
                 creator_name,
                 privacy_level,
             });
             const resources = await query.get_resource_list({
                 user_id: id,
                 type,
-                keyword: search_query,
+                keyword,
                 creator_name,
                 privacy_level,
+                sort_key,
+                sort_order,
                 page,
                 limit
             });
