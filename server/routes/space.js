@@ -13,6 +13,7 @@ const {
     transferControlUser,
     takeControlUser,
     openContents,
+    activateContents,
     closeContents
 } = require("../utils/soket_server");
 const {
@@ -93,7 +94,6 @@ module.exports = (app) => {
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: "에러",
                 message: err.message,
             });
         }
@@ -369,10 +369,10 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address, space_content.rows[0]);
+            openContents(space.rows[0].address, space_content.rows[0], id);
 
             // 4. contents open history 저장
-            await query.upsert_content_history(space_content.rows[0].space_content_id, new Date().toUTCString(), null);
+            await query.upsert_content_history(space_content.rows[0].id, new Date().toUTCString(), null);
 
             return res.status(201).send({
                 is_success: true,
@@ -405,11 +405,11 @@ module.exports = (app) => {
             const content = await query.add_space_ar_camera(
                 space_id,
                 id,
-                'AR Camera'
+                'camera'
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address, content.rows[0]);
+            openContents(space.rows[0].address, content.rows[0],id);
 
             // 4. ar camera open history 저장
             await query.upsert_content_history(content.rows[0].space_content_id, new Date().toUTCString(), null);
@@ -418,6 +418,35 @@ module.exports = (app) => {
                 is_success: true,
                 space_content: content.rows[0],
                 message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.put("/api/space_content_activate", AUTHENTICATE, async (req, res) => {
+        try {
+            const {
+                space_id,
+                space_content_id
+            } = req.body;
+
+            // 1. address에 해당하는 space 호출
+            const space = await query.get_space_by_space_id(space_id);
+
+            //2. 화면 동기화
+            activateContents(space.rows[0].address, space_content_id);
+
+            //3. 마지막 사용시간 저장
+            await query.update_last_use_content(space_content_id);
+
+            return res.status(201).send({
+                is_success: true,
+                space_content_id: space_content_id,
+                message: '',
             });
         } catch (err) {
             return res.status(200).send({
@@ -726,20 +755,24 @@ module.exports = (app) => {
             const {
                 id
             } = req.user;
+
             const {
-                space_id,
-                user_id
+                space_id
             } = req.body;
 
             //3. space user DB update
-            const giver = await query.update_space_user_by_has_control_user_id(
-                id,
-                false
-
+            let giver = await query.get_has_control_user_by_space_id(
+                space_id
             );
+            
+            giver = await query.update_space_user_by_has_control_user_id(
+                false,
+                giver.rows[0].user_id
+            );
+
             const receiver = await query.update_space_user_by_has_control_user_id(
-                user_id,
-                true
+                true,
+                id
             );
 
             // 4. space 주소가져오기

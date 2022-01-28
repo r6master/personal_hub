@@ -2141,6 +2141,11 @@ export const addSpaceUser = userList => ({
     payload: userList,
 });
 
+export const updateSpaceUser = user => ({
+    type: types.UPDATE_SPACE_USER,
+    payload: user,
+});
+
 export const removeSpaceUser = user_id => ({
     type: types.REMOVE_SPACE_USER,
     payload: user_id,

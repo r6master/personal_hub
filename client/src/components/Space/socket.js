@@ -5,7 +5,7 @@ let socket = null;
 
 export const subscribeSocket = dispatch => {
     socket = io.connect(``, {
-        path: '/socket.io',
+        path: '/socket.io/space',
     });
     socket.on('command', data => {
         switch (data.type) {

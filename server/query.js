@@ -2519,8 +2519,8 @@ const query = {
             [space_id]
         ),
 
-    add_space_content: (space_id, user_id, resource_id) =>
-        pool.query(
+    add_space_content: (space_id, user_id, resource_id) =>{
+        return pool.query(
             `
             WITH updated AS (
             INSERT INTO space_contents
@@ -2538,16 +2538,25 @@ const query = {
                     Now() as time_last_use
              FROM   resource AS RS 
              WHERE RS.id = $3
-            returning id, type, resource_id
+            returning *
             )
-               SELECT updated.id as space_content_id, updated.resource_id as resource_id, content_type.name as type
+               SELECT updated.id as id, 
+                    updated.space_id,
+                    updated.resource_id,
+                     content_type.name as type,
+                     RS.title,
+                     RS.description,
+                     RS.privacy_level,
+                     Concat(RS.folder, '/', RS.id, '/', RS.file_name) AS url
                FROM content_type
                LEFT OUTER JOIN updated
                on content_type.id = updated.type
+               INNER JOIN resource AS RS
+               ON updated.resource_id = RS.id
                WHERE content_type.id IN (SELECT type FROM updated)
             `,
             [space_id, user_id, resource_id]
-        ),
+        )},
 
     add_space_ar_camera: (space_id, user_id, type) =>
         pool.query(
@@ -2643,13 +2652,23 @@ const query = {
             [space_id, user_id]
         );
     },
+
+    get_has_control_user_by_space_id:(space_id)=>{
+        return pool.query(
+            `SELECT user_id
+            FROM   space_users
+            WHERE  space_id = $1
+            AND has_control = true`,
+            [space_id]);
+            },
+
     update_space_user_by_has_control_user_id: (has_control, user_id) => {
         return pool.query(
             `UPDATE space_users
             SET    has_control = $2
             WHERE  user_id = $1 
             RETURNING user_id, has_control`,
-            [has_control, user_id]
+            [user_id, has_control]
         );
     },
     get_space_user_by_space_id: (space_id) => {

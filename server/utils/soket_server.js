@@ -18,7 +18,7 @@ const {
 const storage = require("../utils/storage");
 
 io.attach(httpServer, {
-    path:'/socket.io',
+    path: "/socket.io",
     pingInterval: 10000,
     pingTimeout: 10000,
     cookie: false,
@@ -123,30 +123,35 @@ io.on("connection", (socket) => {
         });
 
         //contents control 이벤트 생성
-        socket.on("control_content", async(event) => {
+        socket.on("control_content", async (event) => {
             const {
                 user_id,
                 active_content,
                 control_id,
                 type,
                 space_content_id,
-                control_data
+                control_data,
             } = event;
 
-            if(type === 'init_content'){
-                io.in(onlineUser.find((element) => element.user_id === user_id).socket_id).emit("control_content", {
+            if (type === "init_content") {
+                io.in(
+                    onlineUser.find((element) => element.user_id === user_id).socket_id
+                ).emit("control_content", {
                     type: type,
-                    active_content: active_content
+                    active_content: active_content,
                 });
-            }
-            else{
+            } else {
                 await query.update_last_use_content(space_content_id);
             }
 
-            let control = null
+            let control = null;
             switch (type) {
-                case 'add_control':
-                    control = await query.upsert_content_cotrol(null, space_content_id, control_data);
+                case "add_control":
+                    control = await query.upsert_content_cotrol(
+                        null,
+                        space_content_id,
+                        control_data
+                    );
                     io.sockets.in(space.rows[0].address).emit("control_content", {
                         type: type,
                         control_id: control.rows[0].id,
@@ -155,8 +160,12 @@ io.on("connection", (socket) => {
                     });
                     break;
 
-                case 'update_control':
-                    control = await query.upsert_content_cotrol(control_id, space_content_id, control_data);
+                case "update_control":
+                    control = await query.upsert_content_cotrol(
+                        control_id,
+                        space_content_id,
+                        control_data
+                    );
                     io.sockets.in(space.rows[0].address).emit("control_content", {
                         type: type,
                         control_id: control.rows[0].id,
@@ -168,7 +177,7 @@ io.on("connection", (socket) => {
         });
 
         //contents markup 이벤트 생성
-        socket.on("markup_content", async(event) => {
+        socket.on("markup_content", async (event) => {
             const {
                 markup_id,
                 type,
@@ -176,19 +185,19 @@ io.on("connection", (socket) => {
                 markup_data
             } = event;
 
-           await query.update_last_use_content(space_content_id);
-           let markup = null
+            await query.update_last_use_content(space_content_id);
+            let markup = null;
             switch (type) {
-                case 'add_markup':
+                case "add_markup":
                     markup = await query.upsert_content_markup(
-                        null, 
-                        space_content_id, 
+                        null,
+                        space_content_id,
                         markup_data.type,
                         markup_data.attribute,
                         markup_data.coord,
-                        markup_data.data,
+                        markup_data.data
                     );
-                    
+
                     io.sockets.in(space.rows[0].address).emit("markup_content", {
                         type: type,
                         space_content_id: markup.rows[0].space_content_id,
@@ -197,21 +206,21 @@ io.on("connection", (socket) => {
                             type: markup.rows[0].type,
                             attribute: markup.rows[0].attribute,
                             coord: markup.rows[0].coord,
-                            data: markup.rows[0].data
+                            data: markup.rows[0].data,
                         },
                     });
                     break;
 
-                case 'update_markup':
+                case "update_markup":
                     markup = await query.upsert_content_markup(
-                        markup_id, 
-                        space_content_id, 
+                        markup_id,
+                        space_content_id,
                         markup_data.type,
                         markup_data.attribute,
                         markup_data.coord,
-                        markup_data.data,
+                        markup_data.data
                     );
-                    
+
                     io.sockets.in(space.rows[0].address).emit("markup_content", {
                         type: type,
                         space_content_id: markup.rows[0].space_content_id,
@@ -220,17 +229,17 @@ io.on("connection", (socket) => {
                             type: markup.rows[0].type,
                             attribute: markup.rows[0].attribute,
                             coord: markup.rows[0].coord,
-                            data: markup.rows[0].data
+                            data: markup.rows[0].data,
                         },
                     });
                     break;
 
-                case 'remove_markup':
+                case "remove_markup":
                     markup = await query.remove_content_markup(markup_id);
-                    
+
                     io.sockets.in(space.rows[0].address).emit("markup_content", {
                         type: type,
-                        markup_id: markup.rows[0].id
+                        markup_id: markup.rows[0].id,
                     });
                     break;
             }
@@ -261,10 +270,20 @@ exports.editRoom = (address, space) => {
     });
 };
 
-exports.openContents = (address, space_content) => {
+exports.openContents = (address, space_content, user_id) => {
     io.sockets.in(address).emit("control_content", {
         type: "open_content",
-        space_content: space_content,
+        space_content: {
+            ...space_content,
+            user_id: user_id,
+        },
+    });
+};
+
+exports.activateContents = (address, space_content_id) => {
+    io.sockets.in(address).emit("control_content", {
+        type: "activate_content",
+        space_content_id: space_content_id
     });
 };
 

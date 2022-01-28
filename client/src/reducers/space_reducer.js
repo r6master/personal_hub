@@ -13,6 +13,7 @@ import {
     SET_PAGE,
     ADD_SPACE_CHAT,
     RESET_SPACE_CHAT,
+    UPDATE_SPACE_USER
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -77,6 +78,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         case ADD_SPACE_USER: {
             let space_user = state.space.space_entry_users;
+            space_user.push(payload);
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    space_entry_users: space_user,
+                },
+            };
+        }
+        case UPDATE_SPACE_USER: {
+            let space_user = state.space.space_entry_users.filter(element=>element.user_id !== payload.user_id);
             space_user.push(payload);
             return {
                 ...state,

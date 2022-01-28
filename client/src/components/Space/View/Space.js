@@ -12,7 +12,6 @@ import {
     UserListStyle,
 } from '../Style/SpaceStyle';
 import AddIcon from '@mui/icons-material/Add';
-import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
 import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
 import PropTypes from 'prop-types';
 import Tabs from '@mui/material/Tabs';
@@ -31,13 +30,13 @@ import CopyButton from '../../Common/Button/Copy';
 import ChatButton from '../../Common/Button/Chat';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import ArCamera from './ArCamera';
+import WebRTC from './WebRTC/WebRTC';
 import Chat from './Chat/Chat';
-import {  leaveConnectSokcet, removeVideoElement, unsubscribeConnection } from '../webrtcSocket';
+import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import MicIcon from '@mui/icons-material/Mic';
 import MicOffIcon from '@mui/icons-material/MicOff';
+
 const Space = props => {
-    
     const dispatch = useDispatch();
     const history = useHistory();
     const spaces = useSelector(state => state.spaces);
@@ -46,28 +45,10 @@ const Space = props => {
     const [isContentsBar, setIsContentsBar] = useState(false);
     const [isChat, setIsChat] = useState(false);
     const [isMute, setIsMute] = useState(false);
+    const [isArCAM, setIsArCAM] = useState(false);
     const [value, setValue] = React.useState(0);
     const { address } = useParams();
     const current_user = useSelector(state => state.current_user);
-
-    // const [entryUsers, setEntryUsers] = useState()
-    const entryUsers = useRef()
-    // const arCameraRef = useRef()
-    const dataChannels = useRef({})
-    const peerConnections = useRef({})
-  
-    useEffect(async()=>{ 
-        if(spaces.space){
-            if(spaces.space.space_entry_users){
-                 entryUsers.current = spaces.space.space_entry_users.find((user)=>user.user_id === current_user.data.id)
-               
-                // let entryUsers = spaces.space.space_entry_users.find((user)=>user.user_id === current_user.data.id)
-                // setEntryUsers(entryUsers)
-            }
-        }
-    },[spaces.space, entryUsers])
-
-
 
     useEffect(async () => {
         let result = null;
@@ -92,63 +73,9 @@ const Space = props => {
         return () => {
             unsubscribeSocket();
             unsubscribeConnection();
-            leaveConnectSokcet(spaces.space_id,current_user.data.id )
             dispatch(resetSpace());
-        
         };
     }, []);
-
-
-    const toggleStreaming = (type) => {
-        let media = document.getElementById(`${type}_${current_user.data.id}`);
-        console.log(media,'toogle media')
-        if(media) {
-          media.srcObject.getTracks().forEach(track=>{
-            if (track.kind === type) {
-              track.enabled = !track.enabled
-              console.log(`${type} is ${track.enabled ? 'enabled': 'disabled'}`);
-            }
-          })
-        }
-    } 
-
-
-    function disconnectWebrtc(userID, currentUser, peerConnections, dataChannels) {
-        //check who left the room
-        if (userID === currentUser || (currentUser && !userID)) {
-          let pcIDs = Object.keys(peerConnections.current);
-          for (let i = 0; i < pcIDs.length; i++) {
-            peerConnections.current[pcIDs[i]].close();
-            peerConnections.current[pcIDs[i]] = null;
-          }
-          peerConnections.current = {};
-    
-          // detele all data channels because user(self) left the page
-          let dcIDs = Object.keys(dataChannels.current);
-          for (let i = 0; i < dcIDs.length; i++) {
-            dataChannels.current[dcIDs[i]].close();
-            dataChannels.current[dcIDs[i]] = null;
-          }
-          dataChannels.current = {};
-    
-          //video
-          pcIDs.map((id) => removeVideoElement(id));
-          removeVideoElement(userID);
-    
-        //   localStream = null;
-        } else {
-          // peer connection
-          if (peerConnections.current[userID]) {
-            peerConnections.current[userID].close();
-            peerConnections.current[userID] = null;
-            delete peerConnections.current[userID];
-          }
-    
-          //video
-          removeVideoElement(userID);
-        }
-      }
-
 
     const handleCheckPasswordCancel = () => {
         history.push(`/space/lobby`);
@@ -205,35 +132,36 @@ const Space = props => {
     };
 
     const onClickSearch = () => {};
-    const handleContentsBar = () => {
-        if (isContentsBar) setIsContentsBar(false);
-        else setIsContentsBar(true);
-    };
 
     const handleExitSpace = () => {
         dispatch(resetSpaceChat());
-        leaveConnectSokcet(spaces.space.id,current_user.data.id )
-        disconnectWebrtc(null,current_user.data.id, peerConnections, dataChannels)
+        leaveConnectSokcet(spaces.space.id, current_user.data.id);
         history.push(`/space/lobby`);
     };
 
-    const handleChatOpen = () =>{
+    const handleChatOpen = () => {
         setIsChat(true);
-    }
+    };
 
-    const handleChatClose = () =>{
+    const handleChatClose = () => {
         setIsChat(false);
-    }
+    };
 
-    const handleMic = () =>{
-        if(isMute){
+    const handleMic = () => {
+        if (isMute) {
             setIsMute(false);
-        }
-        else{
+        } else {
             setIsMute(true);
         }
-    }
+    };
 
+    const handleAddCamera = () => {
+        if (isArCAM) {
+            setIsArCAM(false);
+        } else {
+            setIsArCAM(true);
+        }
+    };
 
     return (
         <div>
@@ -303,7 +231,7 @@ const Space = props => {
                                             }
                                             return (
                                                 <Avatar
-                                                key={element.user_id}
+                                                    key={element.user_id}
                                                     alt={
                                                         element.first_name[0] + element.last_name[0]
                                                     }
@@ -322,9 +250,16 @@ const Space = props => {
                                     spacing={0.5}
                                     style={MyToolStyle}
                                 >
-                                    <ChatButton BGColor={ColorTypes.C_3E7BFA} onClick={handleChatOpen} />
-                                    <IconButton onClick={handleMic} style={SpaceButtonStyle} component="span">
-                                        {isMute ? <MicOffIcon />  : <MicIcon /> }
+                                    <ChatButton
+                                        BGColor={ColorTypes.C_3E7BFA}
+                                        onClick={handleChatOpen}
+                                    />
+                                    <IconButton
+                                        onClick={handleMic}
+                                        style={SpaceButtonStyle}
+                                        component="span"
+                                    >
+                                        {isMute ? <MicOffIcon /> : <MicIcon />}
                                     </IconButton>
                                     <IconButton
                                         style={EndSpaceButtonStyle}
@@ -351,8 +286,7 @@ const Space = props => {
                                     spacing={1}
                                 >
                                     <BaseFrame
-                                        // onClick={''}
-                                        onClick={()=> toggleStreaming('video')}
+                                        onClick={handleAddCamera}
                                         icon={<SpaceIcon />}
                                         isOutlined={false}
                                         isLoading={false}
@@ -375,16 +309,15 @@ const Space = props => {
                                     />
                                 </Stack>
                                 <div className={styles.Screen}>
-                                    {entryUsers.current &&
-                                    <ArCamera
-                                    entryUsers={entryUsers}
-                                    // ref={arCameraRef}
-                                    // isVideo={isVideo}
-                                    dataChannels={dataChannels}
-                                    peerConnections={peerConnections}
-                                    disconnectWebrtc={disconnectWebrtc}
-                                    />   }                                                                       
-                  
+                                    {spaces.space.space_entry_users.length > 0 && (
+                                        <WebRTC
+                                            entryUsers={spaces.space.space_entry_users}
+                                            space_id={spaces.space.id}
+                                            isMute={isMute}
+                                            isArCAM={isArCAM}
+                                            currentUserID={current_user.data.id}
+                                        />
+                                    )}
                                 </div>
                             </Stack>
                         </section>

@@ -304,3 +304,7 @@
   width: 0 !important;
   display: none;
 }
+
+.VideoHide {
+  display: none;
+}
