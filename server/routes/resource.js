@@ -64,28 +64,55 @@ module.exports = (app) => {
     });
 
     app.get("/api/resources", AUTHENTICATE, async (req, res) => {
-        const {
-            keyword,
-            page,
+        let {
             type,
+            keyword,
+            creator_name,
+            privacy_level,
+            sort_key,
+            sort_order,
+            page,
             limit
         } = req.query;
         const {
             id
         } = req.user;
-        const search_query = keyword ? `%${keyword.toLowerCase()}%` : "";
+
         try {
-            const total_count = await query.get_total_resources_count({
-                type,
+            if(privacy_level == undefined || privacy_level == 'null') {
+                privacy_level = null;
+            } else {
+                privacy_level = privacy_level.toUpperCase();
+            }
+            if(creator_name == undefined || creator_name == 'null') {
+                creator_name = null;
+            }
+            if(type) {
+                type = type.toLowerCase();
+            } else {
+                type = null;
+            }
+            if(keyword == undefined || keyword == 'null') {
+                keyword = null;
+            }
+
+            const total_count = await query.get_resource_count({
                 user_id: id,
-                keyword: search_query,
+                type,
+                keyword,
+                creator_name,
+                privacy_level,
             });
-            const resources = await query.get_resource_list_by_type({
-                type,
-                page,
-                limit,
+            const resources = await query.get_resource_list({
                 user_id: id,
-                keyword: search_query,
+                type,
+                keyword,
+                creator_name,
+                privacy_level,
+                sort_key,
+                sort_order,
+                page,
+                limit
             });
             logger.info(`${type.toUpperCase()} model list requested`);
             return res.status(200).send({

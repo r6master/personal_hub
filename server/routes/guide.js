@@ -50,14 +50,16 @@ module.exports = (app) => {
         const {
             id
         } = req.user;
-        const {
-            keyword,
+        let {
             type,
+            keyword,
+            creator_name,
             privacy_level,
+            sort_key,
+            sort_order,
             page,
             limit
         } = req.query;
-        const search_query = keyword ? `%${keyword.toLowerCase()}%` : "";
 
         if (!type) {
             logger.info(
@@ -82,37 +84,50 @@ module.exports = (app) => {
         try {
             let total_count;
             let guides_list;
-            if (type.toUpperCase() === "AR") {
-                total_count = await query.get_ar_guides_count({
-                    type: "AR",
-                    privacy_level,
-                    user_id: id,
-                    keyword: search_query,
-                });
-                guides_list = await query.get_ar_guides_list({
-                    type: "AR",
-                    privacy_level,
-                    page,
-                    limit,
-                    user_id: id,
-                    keyword: search_query,
-                });
+
+            //FIXME : this logic should be removed after frontside
+            //Convertsion old type to new one
+            if (type) {
+                if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
+                    type = '3da';
+                } else {
+                    type = type.toLowerCase();
+                }
             } else {
-                total_count = await query.get_guides_count({
-                    type,
-                    privacy_level,
-                    user_id: id,
-                    keyword: search_query,
-                });
-                guides_list = await query.get_guides_list({
-                    type,
-                    privacy_level,
-                    page,
-                    limit,
-                    user_id: id,
-                    keyword: search_query,
-                });
+                type = null;
             }
+            
+            if(privacy_level == undefined || privacy_level == 'null') {
+                privacy_level = null;
+            } else {
+                privacy_level = privacy_level.toUpperCase();
+            }
+            if(creator_name == undefined || creator_name == 'null') {
+                creator_name = null;
+            }
+            if(keyword == undefined || keyword == 'null') {
+                keyword = null;
+            }
+
+            total_count = await query.get_guide_count({
+                user_id: id,
+                type,
+                keyword,
+                creator_name,
+                privacy_level
+            });
+            guides_list = await query.get_guide_list({
+                user_id: id,
+                type,
+                keyword,
+                creator_name,
+                privacy_level,
+                sort_key,
+                sort_order,
+                page,
+                limit,
+            });
+
             logger.info("Guide list requested");
             return res.status(200).send({
                 is_success: true,
