@@ -1,4 +1,5 @@
 const passport = require("passport");
+const sortKey = require("../utils/check_sort_key");
 const fs = require("fs");
 const unzipper = require("unzipper");
 const {
@@ -78,6 +79,9 @@ module.exports = (app) => {
             id
         } = req.user;
 
+        let total_count;
+        let resource_list;
+
         try {
             if(privacy_level == undefined || privacy_level == 'null') {
                 privacy_level = null;
@@ -95,15 +99,18 @@ module.exports = (app) => {
             if(keyword == undefined || keyword == 'null') {
                 keyword = null;
             }
+            if(!sortKey.checkSortKey('content', sort_key)) {
+                sort_key = null;
+            }
 
-            const total_count = await query.get_resource_count({
+            total_count = await query.get_resource_count({
                 user_id: id,
                 type,
                 keyword,
                 creator_name,
                 privacy_level,
             });
-            const resources = await query.get_resource_list({
+            resource_list = await query.get_resource_list({
                 user_id: id,
                 type,
                 keyword,
@@ -121,7 +128,7 @@ module.exports = (app) => {
                     page,
                     limit,
                     results: await Promise.all(
-                        resources.rows.map(async (resource) => {
+                        resource_list.rows.map(async (resource) => {
                             const liked_resource = await query.check_liked_resource(
                                 resource.id,
                                 req.user.id

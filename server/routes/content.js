@@ -26,7 +26,7 @@ module.exports = (app) => {
 
         try {
             let total_count;
-            let contents_list;
+            let content_list;
             
             //FIXME : this logic should be removed after frontside
             //Convertsion old type to new one
@@ -63,7 +63,7 @@ module.exports = (app) => {
                 creator_name,
                 privacy_level,
             });
-            contents_list = await query.get_content_list({
+            content_list = await query.get_content_list({
                 user_id: id,
                 type,
                 keyword,
@@ -82,7 +82,7 @@ module.exports = (app) => {
                     page,
                     limit,
                     results: await Promise.all(
-                        contents_list.rows.map(async (content) => {
+                        content_list.rows.map(async (content) => {
                             const liked_content = await query.check_liked_content(
                                 content.id,
                                 req.user.id

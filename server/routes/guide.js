@@ -1,4 +1,5 @@
 const passport = require("passport");
+const sortKey = require("../utils/check_sort_key");
 const unzipper = require("unzipper");
 const {
     zip
@@ -83,7 +84,7 @@ module.exports = (app) => {
 
         try {
             let total_count;
-            let guides_list;
+            let guide_list;
 
             //FIXME : this logic should be removed after frontside
             //Convertsion old type to new one
@@ -108,6 +109,9 @@ module.exports = (app) => {
             if(keyword == undefined || keyword == 'null') {
                 keyword = null;
             }
+            if(!sortKey.checkSortKey('content', sort_key)) {
+                sort_key = null;
+            }
 
             total_count = await query.get_guide_count({
                 user_id: id,
@@ -116,7 +120,7 @@ module.exports = (app) => {
                 creator_name,
                 privacy_level
             });
-            guides_list = await query.get_guide_list({
+            guide_list = await query.get_guide_list({
                 user_id: id,
                 type,
                 keyword,
@@ -135,7 +139,7 @@ module.exports = (app) => {
                     page,
                     limit,
                     results: await Promise.all(
-                        guides_list.rows.map(async (guide) => {
+                        guide_list.rows.map(async (guide) => {
                             const liked_guide = await query.check_liked_guide(
                                 guide.id,
                                 req.user.id

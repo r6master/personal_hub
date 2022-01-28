@@ -4,6 +4,7 @@ const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
 const keys = require("../../config/keys");
+const sortKey = require("../utils/check_sort_key");
 const logger = require("../utils/logger")("space.js");
 const {
     editRoom,
@@ -47,6 +48,40 @@ const moment = require("moment");
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
         try {
+            const {
+                id
+            } = req.user;
+            let {
+                content_type,
+                keyword,
+                creator_name,
+                is_public,
+                sort_key,
+                sort_order,
+                page,
+                limit
+            } = req.query;
+
+            let total_count;
+            let space_list;
+
+            //FIXME : this logic should be removed after frontside
+            //Convertsion old type to new one
+            if (type) {
+                if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
+                    type = '3da';
+                } else {
+                    type = type.toLowerCase();
+                }
+            } else {
+                type = null;
+            }
+
+            //1. get space list
+            //2. get space user list
+            //3. get latest content info
+            //4. map user and content info to space
+
             // 1. user 접속 정보
             const {
                 id,
