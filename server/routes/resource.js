@@ -1,5 +1,5 @@
 const passport = require("passport");
-const sortKey = require("../utils/check_sort_key");
+const apiFilter = require("../utils/api_filter");
 const fs = require("fs");
 const unzipper = require("unzipper");
 const {
@@ -83,25 +83,13 @@ module.exports = (app) => {
         let resource_list;
 
         try {
-            if(privacy_level == undefined || privacy_level == 'null') {
-                privacy_level = null;
-            } else {
-                privacy_level = privacy_level.toUpperCase();
-            }
-            if(creator_name == undefined || creator_name == 'null') {
-                creator_name = null;
-            }
-            if(type) {
-                type = type.toLowerCase();
-            } else {
-                type = null;
-            }
-            if(keyword == undefined || keyword == 'null') {
-                keyword = null;
-            }
-            if(!sortKey.checkSortKey('content', sort_key)) {
-                sort_key = null;
-            }
+            // validate filters
+            privacy_level = apiFilter.validateFilter(privacy_level, true);
+            creator_name = apiFilter.validateFilter(creator_name, false);
+            type = apiFilter.validateFilter(type, false);
+            keyword = apiFilter.validateFilter(keyword, false);
+
+            sort_key = apiFilter.validateSortKey('content', sort_key);
 
             total_count = await query.get_resource_count({
                 user_id: id,
@@ -124,10 +112,10 @@ module.exports = (app) => {
             logger.info(`${type.toUpperCase()} model list requested`);
             return res.status(200).send({
                 is_success: true,
-                resources: {
+                result: {
                     page,
                     limit,
-                    results: await Promise.all(
+                    resources: await Promise.all(
                         resource_list.rows.map(async (resource) => {
                             const liked_resource = await query.check_liked_resource(
                                 resource.id,

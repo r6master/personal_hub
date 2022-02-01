@@ -1,5 +1,5 @@
 const passport = require("passport");
-const sortKey = require("../utils/check_sort_key");
+const apiFilter = require("../utils/api_filter");
 const unzipper = require("unzipper");
 const {
     zip
@@ -86,32 +86,14 @@ module.exports = (app) => {
             let total_count;
             let guide_list;
 
-            //FIXME : this logic should be removed after frontside
-            //Convertsion old type to new one
-            if (type) {
-                if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
-                    type = '3da';
-                } else {
-                    type = type.toLowerCase();
-                }
-            } else {
-                type = null;
-            }
-            
-            if(privacy_level == undefined || privacy_level == 'null') {
-                privacy_level = null;
-            } else {
-                privacy_level = privacy_level.toUpperCase();
-            }
-            if(creator_name == undefined || creator_name == 'null') {
-                creator_name = null;
-            }
-            if(keyword == undefined || keyword == 'null') {
-                keyword = null;
-            }
-            if(!sortKey.checkSortKey('content', sort_key)) {
-                sort_key = null;
-            }
+            // validate filters
+            type = apiFilter.validateTypeFilter(type);
+            privacy_level = apiFilter.validateFilter(privacy_level, true);
+            creator_name = apiFilter.validateFilter(creator_name, false);
+            type = apiFilter.validateFilter(type, false);
+            keyword = apiFilter.validateFilter(keyword, false);
+
+            sort_key = apiFilter.validateSortKey('content', sort_key);
 
             total_count = await query.get_guide_count({
                 user_id: id,
@@ -135,10 +117,10 @@ module.exports = (app) => {
             logger.info("Guide list requested");
             return res.status(200).send({
                 is_success: true,
-                guides: {
+                result: {
                     page,
                     limit,
-                    results: await Promise.all(
+                    guides: await Promise.all(
                         guide_list.rows.map(async (guide) => {
                             const liked_guide = await query.check_liked_guide(
                                 guide.id,

@@ -4,7 +4,7 @@ const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
 const keys = require("../../config/keys");
-const sortKey = require("../utils/check_sort_key");
+const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("space.js");
 const {
     editRoom,
@@ -65,75 +65,48 @@ module.exports = (app) => {
             let total_count;
             let space_list;
 
-            //FIXME : this logic should be removed after frontside
-            //Convertsion old type to new one
-            if (type) {
-                if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
-                    type = '3da';
-                } else {
-                    type = type.toLowerCase();
-                }
-            } else {
-                type = null;
-            }
+            // validate filters
+            content_type = apiFilter.validateTypeFilter(content_type);
+            is_public = apiFilter.validateBoolFilter(is_public);
+            creator_name = apiFilter.validateFilter(creator_name, false);
+            keyword = apiFilter.validateFilter(keyword, false);
+
+            sort_key = apiFilter.validateSortKey('content', sort_key);
 
             //1. get space list
-            //2. get space user list
-            //3. get latest content info
-            //4. map user and content info to space
-
-            // 1. user 접속 정보
-            const {
-                id,
-                company_id,
-                is_company_admin,
-                is_system_admin
-            } = req.user;
-
-            // 2. 검색조건
-            const {
-                is_paging,
-                view_count,
-                current_page,
-                keywords
-            } = req.query;
-
-            // 3. space list 조회get_space_by_id
-            const spaces = await query.get_spaces(
-                id,
-                is_company_admin,
-                is_system_admin,
-                company_id,
-                is_paging,
-                view_count,
-                current_page,
-                keywords
-            );
-
-            spaces.rows.map(async (element) => {
-                element.thumbnail_url = await storage.convertResourceAddress(
-                    element.thumbnail_url
-                );
+            total_count = await query.get_space_count({
+                user_id: id,
+                content_type,
+                keyword,
+                creator_name,
+                is_public,
+            });
+            space_list = await query.get_space_list({
+                user_id: id,
+                content_type,
+                keyword,
+                creator_name,
+                is_public,
+                sort_key,
+                sort_order,
+                page,
+                limit,
             });
 
-            const spaces_count = await query.get_spaces_count(
-                id,
-                is_company_admin,
-                is_system_admin,
-                company_id,
-                is_paging,
-                view_count,
-                current_page,
-                keywords
-            );
+            //2. map space user list
+            for (let i=0; i<space_list.rows.length; i++) {
+                let space = space_list.rows[i];
+                let users = await query.get_space_user({space_id: space.id});
+                space['users'] = users.rows;
+            }
 
             return res.status(200).send({
                 is_success: true,
-                spaces: {
-                    spaces: spaces.rows,
-                    total_count: parseInt(spaces_count.rows[0].total_count),
-                    current_page: current_page,
-                    view_count: view_count,
+                result: {
+                    page,
+                    limit,
+                    spaces: space_list.rows,
+                    total_count: parseInt(total_count.rows[0].total_count),
                 },
                 message: "",
             });

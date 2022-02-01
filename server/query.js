@@ -81,7 +81,93 @@ const query = {
     ORDER BY RS.title, RS.type
   `),
 
-  get_content_list: ({
+    get_space_user:({
+        space_id
+    }) => pool.query(`
+    SELECT
+        SU.user_id, US.first_name, US.last_name, SU.is_owner, SU.has_control
+    FROM space_users AS SU
+    JOIN users AS US
+        ON US.id = SU.user_id
+    WHERE space_id = $1
+    `,
+    [space_id]),
+
+    get_space_list: ({
+        user_id,
+        content_type,
+        keyword,
+        creator_name,
+        is_public,
+        sort_key,
+        sort_order,
+        page,
+        limit,
+    }) => pool.query(`
+        SELECT SL.*
+        FROM get_accessible_space_list($1) AS SL
+        WHERE 1=1
+        ${content_type ? `
+            AND SL.id IN
+            (
+                SELECT SC.space_id AS id
+                FROM space_contents AS SC
+                JOIN content_type AS CT
+                ON CT.id = SC.type
+                WHERE CT.name = '${content_type}'
+            ) 
+        ` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${is_public != null ? `AND is_public = ${is_public}` : ''}
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
+
+    get_space_count: ({
+        user_id,
+        content_type,
+        keyword,
+        creator_name,
+        is_public
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT SL.*
+            FROM get_accessible_space_list($1) AS SL
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${content_type ? `
+            AND INNER_TABLE.id IN
+            (
+                SELECT SC.space_id AS id
+                FROM space_contents AS SC
+                JOIN content_type AS CT
+                ON CT.id = SC.type
+                WHERE CT.name = '${content_type}'
+            ) 
+        ` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${is_public != null ? `AND is_public = ${is_public}` : ''}
+    `,
+    [user_id]),
+
+    get_content_list: ({
     user_id,
     type,
     keyword,
@@ -91,51 +177,50 @@ const query = {
     sort_order,
     page,
     limit,
-    
-}) => pool.query(`
-    SELECT * 
-    FROM get_accessible_content_list($1)
-    WHERE 1=1
-    ${type ? `AND type = '${type}'` : ''}
-    ${keyword ? `AND
-        (LOWER(title) LIKE LOWER('%${keyword}%') OR
-        LOWER(description) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${creator_name ? `AND
-        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-        LOWER(last_name) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
-    ${sort_key ? `ORDER BY ${sort_key}` : ''}
-    ${sort_key && sort_order ? sort_order : ''}
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
-`,
-[user_id]),
+    }) => pool.query(`
+        SELECT * 
+        FROM get_accessible_content_list($1)
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
 
-get_content_count: ({
-    user_id,
-    type,
-    keyword,
-    creator_name,
-    privacy_level
-}) => pool.query(`
-    SELECT count(id) AS total_count 
-    FROM (
-        SELECT * FROM get_accessible_content_list($1)
-    ) AS INNER_TABLE
-    WHERE 1=1
-    ${type ? `AND type = '${type}'` : ''}
-    ${keyword ? `AND
-        (LOWER(title) LIKE LOWER('%${keyword}%') OR
-        LOWER(description) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${creator_name ? `AND
-        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-        LOWER(last_name) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
-`,
-[user_id]),
+    get_content_count: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT * FROM get_accessible_content_list($1)
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    `,
+    [user_id]),
 
   get_guide_list: ({
         user_id,
@@ -2257,7 +2342,7 @@ get_content_count: ({
             [address]
         ),
 
-    get_spaces: (
+    DELETE_get_spaces: (
         id,
         is_company_admin,
         is_system_admin,
