@@ -9,7 +9,12 @@ function Play(props) {
             fill="none"
             viewBox="0 0 24 24"
         >
-            <path stroke="#000" stroke-linejoin="round" stroke-width="1.5" d="M8 6v12l10-6L8 6z" />
+            <path
+                stroke={props.color}
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M8 6v12l10-6L8 6z"
+            />
         </svg>
     );
 }

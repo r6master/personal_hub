@@ -10,14 +10,14 @@ function Location1(props) {
             viewBox="0 0 24 24"
         >
             <path
-                stroke="#000"
+                stroke={props.color}
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="1.5"
                 d="M20 11c0 4.418-3.582 8-8 10-4.418-2-8-5.582-8-10a8 8 0 1116 0z"
             />
             <path
-                stroke="#000"
+                stroke={props.color}
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="1.5"

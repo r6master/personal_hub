@@ -10,7 +10,7 @@ function Rewind(props) {
             viewBox="0 0 24 24"
         >
             <path
-                stroke="#000"
+                stroke={props.color}
                 stroke-linejoin="round"
                 stroke-width="1.5"
                 d="M12 13.8l7 4.2V6l-7 4.2m0 7.8V6l-9 6 9 6z"

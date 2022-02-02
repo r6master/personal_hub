@@ -10,14 +10,14 @@ function EyeOpen(props) {
             viewBox="0 0 24 24"
         >
             <path
-                stroke="#000"
+                stroke={props.color}
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="1.5"
                 d="M2 12s3.636-7 10-7 10 7 10 7-3.636 7-10 7-10-7-10-7z"
             />
             <path
-                stroke="#000"
+                stroke={props.color}
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 stroke-width="1.5"
