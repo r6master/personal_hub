@@ -18,8 +18,6 @@ import {
     Input,
     InputAdornment,
     IconButton,
-    Snackbar,
-    Alert,
     Stack,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
@@ -33,7 +31,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import CloseIcon from '@mui/icons-material/Close';
 import SaveIcon from '@mui/icons-material/Save';
-import styles from '../Space.module.css';
+import styles from '../Style/Space.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../../utils/getBase64Async';
 import {
@@ -42,7 +40,7 @@ import {
     ActionDetailCardStyle,
     SelectedMessageStyle,
     StackImage,
-} from '../SpaceStyle';
+} from '../Style/SpaceStyle';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { authorizeRequest } from '../../../utils/token';
@@ -187,7 +185,7 @@ const SpaceDetailCard = () => {
         } else {
             setNotification({ open: true, message: 'Space could not be modified', type: 'error' });
         }
-        dispatch(fetchSpaceData(spaces.space.id));
+        dispatch(fetchSpaceData(spaces.space.id, null));
         initEditData();
         setLoading(false);
         setIsEdit(false);
@@ -218,10 +216,11 @@ const SpaceDetailCard = () => {
         initEditData();
         setLoading(false);
         setIsEdit(false);
+        setIsDelete(false);
     };
 
     const handleCancelClick = () => {
-        dispatch(fetchSpaceData(spaces.space.id));
+        dispatch(fetchSpaceData(spaces.space.id, null));
         setIsEdit(false);
     };
 
@@ -235,10 +234,7 @@ const SpaceDetailCard = () => {
             return;
         }
 
-        const is_success = dispatch(fetchSpaceData(spaces.space.id));
-        if (is_success) {
-            history.push(`/space/view/${spaces.space.id}`);
-        }
+        history.push(`/space/view/address=${spaces.space.address}`);
     };
 
     return (
@@ -398,6 +394,7 @@ const SpaceDetailCard = () => {
                                                     alt={
                                                         element.first_name[0] + element.last_name[0]
                                                     }
+                                                    sx={{ bgcolor: element.profile_color }}
                                                 >
                                                     {element.first_name[0].toUpperCase()}
                                                     {element.last_name[0].toUpperCase()}
@@ -425,10 +422,10 @@ const SpaceDetailCard = () => {
                         <article>
                             <Typography variant="subtitle2">Connect Address</Typography>
                             <CopyToClipboard
-                                text={`https://emvhub.zinnotech.com/${spaces.space.address}`}
+                                text={`${window.location.href.split('lobby')[0]}view/address=${spaces.space.address}`}
                             >
                                 <Button style={linkCopyStyle}>
-                                    https://emvhub.zinnotech.com/{spaces.space.address}
+                                {`${window.location.href.split('lobby')[0]}view/address=${spaces.space.address}`}
                                 </Button>
                             </CopyToClipboard>
                         </article>

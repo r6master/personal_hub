@@ -16,11 +16,11 @@ import PublicIcon from '@mui/icons-material/Public';
 import PublicOffIcon from '@mui/icons-material/PublicOff';
 import LockIcon from '@mui/icons-material/Lock';
 import NoEncryptionIcon from '@mui/icons-material/NoEncryption';
-import styles from '../Space.module.css';
+import styles from '../Style/Space.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { linkCopyStyle, ActionDetailCardStyle, ListCardThumbnail } from '../SpaceStyle';
+import { linkCopyStyle, ActionDetailCardStyle, ListCardThumbnail } from '../Style/SpaceStyle';
 import { fetchSpaceData, resetSpace, fetchSpaceListData } from '../../../actions';
 
 const SpaceCard = props => {
@@ -52,7 +52,7 @@ const SpaceCard = props => {
         <Card
             className={styles.Card}
             onClick={() => {
-                dispatch(fetchSpaceData(props.id));
+                dispatch(fetchSpaceData(props.id, null));
             }}
         >
             <CardActionArea>

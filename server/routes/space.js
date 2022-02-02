@@ -13,6 +13,7 @@ const {
     transferControlUser,
     takeControlUser,
     openContents,
+    activateContents,
     closeContents
 } = require("../utils/soket_server");
 const {
@@ -20,7 +21,8 @@ const {
 } = require("uuid");
 const bcrypt = require("bcryptjs");
 const {
-    randomString
+    randomString,
+    randomColor
 } = require("../utils/random_string");
 const transporter = require("../utils/email_transporter");
 const config = require("../../config/keys");
@@ -29,19 +31,6 @@ const {
     storage_v1beta2
 } = require("googleapis");
 const storage = require("../utils/storage");
-const multerStorage = multer.diskStorage({
-    destination: (_req, _file, cb) => {
-        cb(null, keys.path_resource);
-    },
-    filename: (_req, file, cb) => {
-        cb(null, file.originalname);
-    },
-});
-// Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
-// 기본으로 1MB 파일 사이즈 limit
-const upload = multer({
-    multerStorage,
-}).single("file");
 const moment = require("moment");
 
 module.exports = (app) => {
@@ -105,7 +94,6 @@ module.exports = (app) => {
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: "에러",
                 message: err.message,
             });
         }
@@ -122,22 +110,44 @@ module.exports = (app) => {
             } = req.user;
 
             const {
-                space_id
+                space_id,
+                address
             } = req.query;
 
             // 2. space 상세정보 조회
-            const space = await query.get_space_by_space_id(space_id);
+            let space = null
+            if (space_id) {
+                space = await query.get_space_by_space_id(space_id);
+            }
+
+            if (address) {
+                space = await query.get_space_by_address(address);
+            }
 
             // 3. space entry user list 조회
-            const users = await query.get_space_entry_users_by_space_id(space_id);
+            const users = await query.get_space_entry_users_by_space_id(space.rows[0].id);
 
             // 4. space add contents list 조회
-            const contents = await query.get_space_add_contents_by_space_id(space_id);
+            const contents = await query.get_space_add_contents_by_space_id(space.rows[0].id);
 
             // 5. convert resource's url to real address
             space.rows[0].thumbnail_url = await storage.convertResourceAddress(
                 space.rows[0].thumbnail_url
             );
+
+            // 6. convert user's profile_image url to real address || randomColor
+            await Promise.all(users.rows.map(async element => {
+                if (element.profile_url !== null) {
+                    element.profile_url =
+                        await storage.convertResourceAddress(
+                            element.profile_url
+                        )
+
+                } else {
+                    element['profile_color'] = randomColor(element.first_name + element.last_name);
+                }
+            }))
+
 
             return res.status(200).send({
                 is_success: true,
@@ -310,12 +320,19 @@ module.exports = (app) => {
             const {
                 space_id
             } = req.query;
+
             //2. space 제거
             closeRoom(space_id);
+
             //3. space 정보 DB 제거
             const space = await query.finish_space(space_id);
+
+            //3-1. space thumbnail 파일 제거
             if (space.rows[0].thumbnail_url !== null)
                 await storage.deleteFile(space.rows[0].thumbnail_url);
+
+            //4. space content 종료
+            await query.update_remove_content_history(space_id);
 
             return res.status(201).send({
                 is_success: true,
@@ -352,7 +369,10 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address,space_content.rows[0])
+            openContents(space.rows[0].address, space_content.rows[0], id);
+
+            // 4. contents open history 저장
+            await query.upsert_content_history(space_content.rows[0].id, new Date().toUTCString(), null);
 
             return res.status(201).send({
                 is_success: true,
@@ -385,16 +405,48 @@ module.exports = (app) => {
             const content = await query.add_space_ar_camera(
                 space_id,
                 id,
-                'AR Camera'
+                'camera'
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address, content.rows[0]);
+            openContents(space.rows[0].address, content.rows[0],id);
+
+            // 4. ar camera open history 저장
+            await query.upsert_content_history(content.rows[0].space_content_id, new Date().toUTCString(), null);
 
             return res.status(201).send({
                 is_success: true,
-                space_content:content.rows[0],
+                space_content: content.rows[0],
                 message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.put("/api/space_content_activate", AUTHENTICATE, async (req, res) => {
+        try {
+            const {
+                space_id,
+                space_content_id
+            } = req.body;
+
+            // 1. address에 해당하는 space 호출
+            const space = await query.get_space_by_space_id(space_id);
+
+            //2. 화면 동기화
+            activateContents(space.rows[0].address, space_content_id);
+
+            //3. 마지막 사용시간 저장
+            await query.update_last_use_content(space_content_id);
+
+            return res.status(201).send({
+                is_success: true,
+                space_content_id: space_content_id,
+                message: '',
             });
         } catch (err) {
             return res.status(200).send({
@@ -406,17 +458,22 @@ module.exports = (app) => {
 
     app.put("/api/space_content_remove", AUTHENTICATE, async (req, res) => {
         try {
-            //1. 화면에서 제거할 content 정보 확인
             const {
-                address,
+                space_id,
                 space_content_id
             } = req.body;
 
+            // 1. address에 해당하는 space 호출
+            const space = await query.get_space_by_space_id(space_id);
+
             //2. contents 제거 시간 저장
-            const content = await query.remove_space_content(space_content_id);
+            const content = await query.upsert_content_history(space_content_id, null, new Date().toUTCString());
 
             //3. 화면 동기화
-            closeContents(address, content.rows[0]);
+            closeContents(space.rows[0].address, space_content_id);
+
+            //3. 마지막 사용시간 저장
+            await query.update_last_use_content(space_content_id);
 
             return res.status(201).send({
                 is_success: true,
@@ -440,28 +497,31 @@ module.exports = (app) => {
 
             const {
                 users,
-                address
+                address,
+                password
             } = req.body;
+
+            let passwordQuery = ``;
+            if (password)
+                passwordQuery = `<p>Password : ${password}</p>`;
 
             //2-1. email 초대
             users.forEach(async (element) => {
                 const mail_options = {
                     from: "noreply@zinnotech.com",
-                    to: element.email,
+                    to: element,
                     subject: "zEMV Space invitation",
                     html: `
                     <p>We invite you to that space.</p>
                     <p>Press this button to move to that space.</p>
-                    <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-                      <a href='${config.server_address}/api/space_join?address=${address}' style='text-decoration: none; color: white'>Invite User</a>
-                    </button>
-                    <p>Address:${address}</p>
+                    <p>Space Code : ${address}</p>
+                    ${passwordQuery}
                     <p>Thank you,</p>
                     <p>FROM ${email}</p>
                   `,
                 };
                 await transporter.sendMail(mail_options);
-                logger.info(`Verification email sent: ${element.email}`);
+                logger.info(`Verification email sent: ${element}`);
             });
 
             //2-2. in-app 초대
@@ -490,7 +550,7 @@ module.exports = (app) => {
             } = req.body;
 
             // 1. address에 해당하는 space 호출
-            const space = await query.get_space_by_space_id(space_id);
+            const space = await query.get_space_password_by_space_id(space_id);
 
             // 2. space password 비교
             if (space.rows[0].password !== '' && space.rows[0].password !== null && space.rows[0].password !== undefined) {
@@ -545,6 +605,7 @@ module.exports = (app) => {
                 //3-2. space thumbnail 삭제
                 if (space.rows[0].thumbnail_url !== null)
                     await storage.deleteFile(space.rows[0].thumbnail_url);
+                await query.update_remove_content_history(space_id);
             }
 
 
@@ -694,20 +755,24 @@ module.exports = (app) => {
             const {
                 id
             } = req.user;
+
             const {
-                space_id,
-                user_id
+                space_id
             } = req.body;
 
             //3. space user DB update
-            const giver = await query.update_space_user_by_has_control_user_id(
-                id,
-                false
-
+            let giver = await query.get_has_control_user_by_space_id(
+                space_id
             );
+            
+            giver = await query.update_space_user_by_has_control_user_id(
+                false,
+                giver.rows[0].user_id
+            );
+
             const receiver = await query.update_space_user_by_has_control_user_id(
-                user_id,
-                true
+                true,
+                id
             );
 
             // 4. space 주소가져오기

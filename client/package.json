@@ -16,7 +16,7 @@
     "chart.js": "^3.6.2",
     "date-fns": "^2.16.1",
     "firebase": "^7.21.1",
-    "http-proxy-middleware": "^0.19.2",
+    "http-proxy-middleware": "^2.0.1",
     "i": "^0.3.7",
     "jwt-decode": "^3.1.2",
     "material-table": "^1.57.2",
@@ -41,7 +41,9 @@
     "recharts": "^2.1.6",
     "redux": "^4.0.5",
     "redux-thunk": "^2.3.0",
-    "reselect": "^4.0.0"
+    "reselect": "^4.0.0",
+    "socket.io-client": "^4.4.1",
+    "webrtc-adapter": "^8.1.1"
   },
   "scripts": {
     "start": "react-scripts start",

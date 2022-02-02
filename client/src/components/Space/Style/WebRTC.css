@@ -1,0 +1,34 @@
+
+.master {
+    background-color: black;
+    width: 100%;
+}
+.mediaContainer {
+
+    width: 100%;
+    height: 100%; 
+    overflow: hidden;
+}
+
+.mediaContainer video {
+    height: 100%;
+    width: 100%;
+
+    object-fit: cover;
+}
+
+.master video {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+
+#media {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
