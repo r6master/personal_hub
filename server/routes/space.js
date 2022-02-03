@@ -23,7 +23,7 @@ const bcrypt = require("bcryptjs");
 const {
     randomString
 } = require("../utils/random_string");
-const transporter = require("../utils/email_transporter");
+const emailComposer = require("../utils/email_composer");
 const config = require("../../config/keys");
 const multer = require("multer");
 const {
@@ -96,7 +96,7 @@ module.exports = (app) => {
             //2. map space user list
             for (let i=0; i<space_list.rows.length; i++) {
                 let space = space_list.rows[i];
-                let users = await query.get_space_user({space_id: space.id});
+                let users = await query.get_space_user(space.id);
                 space['users'] = users.rows;
             }
 
@@ -120,6 +120,7 @@ module.exports = (app) => {
     });
 
     app.get("/api/space", AUTHENTICATE, async (req, res) => {
+        //FIXME : this logic will be replaced by socket
         try {
             // 1. 파라미터
             const {
@@ -137,10 +138,10 @@ module.exports = (app) => {
             const space = await query.get_space_by_space_id(space_id);
 
             // 3. space entry user list 조회
-            const users = await query.get_space_entry_users_by_space_id(space_id);
+            const users = await query.get_space_user(space_id);
 
             // 4. space add contents list 조회
-            const contents = await query.get_space_add_contents_by_space_id(space_id);
+            const contents = await query.get_space_contents(space_id);
 
             // 5. convert resource's url to real address
             space.rows[0].thumbnail_url = await storage.convertResourceAddress(
@@ -172,11 +173,12 @@ module.exports = (app) => {
         try {
             // 1. user 접속 정보
             const {
-                id
+                id,
+                company_id
             } = req.user;
 
             //2. 생성할 방 정보
-            const {
+            let {
                 title,
                 password,
                 is_public,
@@ -184,59 +186,56 @@ module.exports = (app) => {
                 description,
                 thumbnail_file,
             } = req.body;
-            const confirmPassword =
-                password === null || password === "" ? "" : password;
+            let hash = null;
 
+            password = apiFilter.validateFilter(password);
+            time_start = apiFilter.validateFilter(time_start);
+            
             // 3. 비밀번호 암호화
-            bcrypt.hash(confirmPassword, 8, async (err, hash) => {
-                if (err) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: err.message,
-                    });
-                }
+            if (password) {
+                hash = bcrypt.hashSync(password, 8);
+            }
 
-                // 4. 방 주소 생성
-                const address = randomString();
+            // 4. 방 주소 생성
+            const address = randomString();
 
-                // 5. space 생성 정보 저장
-                const space = await query.create_space(
-                    title,
-                    address,
-                    password !== null ? hash : null,
-                    is_public,
-                    new Date().toUTCString(),
-                    time_start != null ? time_start : new Date().toUTCString(),
-                    description
+            // 5. space 생성 정보 저장
+            const space = await query.create_space(
+                title,
+                address,
+                hash,
+                is_public,
+                description,
+                company_id,
+                time_start,
+            );
+
+            // 6. space 생성 user 정보 저장
+            await query.insert_user_space(space.rows[0].id, id, null, true, false);
+
+            // 7. upload thumbnail
+            let thumbnail_url = null;
+            if (thumbnail_file) {
+                const extractedThumbnailFile = storage.extractPathData(
+                    "image",
+                    thumbnail_file,
+                    space.rows[0].id,
+                    null,
+                    true
                 );
+                await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+            }
 
-                // 2. upload thumbnail
-                let thumbnail_url = null;
-                if (thumbnail_file) {
-                    const extractedThumbnailFile = storage.extractPathData(
-                        "image",
-                        thumbnail_file,
-                        space.rows[0].id,
-                        null,
-                        true
-                    );
-                    await storage.uploadFile(extractedThumbnailFile);
-                    thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                }
+            // thumbnail url 저장
+            if (thumbnail_url !== null)
+                await query.update_space_thumbnail(space.rows[0].id, thumbnail_url);
 
-                // thumbnail url 저장
-                if (thumbnail_url !== null)
-                    await query.update_space_thumbnail(space.rows[0].id, thumbnail_url);
-
-                // 6. space 생성 user 정보 저장
-                await query.insert_user(space.rows[0].id, id, null, true, false);
-
-                logger.info(`Space created: ${address}`);
-                return res.status(201).send({
-                    is_success: true,
-                    address: address,
-                    message: "Space successfully created",
-                });
+            logger.info(`Space created: ${address}`);
+            return res.status(201).send({
+                is_success: true,
+                address: address,
+                message: "Space successfully created",
             });
         } catch (err) {
             return res.status(200).send({
@@ -448,28 +447,14 @@ module.exports = (app) => {
 
             const {
                 users,
-                address
+                address,
+                password
             } = req.body;
 
             //2-1. email 초대
             users.forEach(async (element) => {
-                const mail_options = {
-                    from: "noreply@zinnotech.com",
-                    to: element.email,
-                    subject: "zEMV Space invitation",
-                    html: `
-                    <p>We invite you to that space.</p>
-                    <p>Press this button to move to that space.</p>
-                    <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-                      <a href='${config.server_address}/api/space_join?address=${address}' style='text-decoration: none; color: white'>Invite User</a>
-                    </button>
-                    <p>Address:${address}</p>
-                    <p>Thank you,</p>
-                    <p>FROM ${email}</p>
-                  `,
-                };
-                await transporter.sendMail(mail_options);
-                logger.info(`Verification email sent: ${element.email}`);
+                const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
+                emailComposer.send(null, element.email, mailBody);
             });
 
             //2-2. in-app 초대
@@ -493,12 +478,12 @@ module.exports = (app) => {
             } = req.user;
 
             const {
-                space_id,
+                space_id: address,
                 password
             } = req.body;
 
             // 1. address에 해당하는 space 호출
-            const space = await query.get_space_by_space_id(space_id);
+            const space = await query.get_space_by_space_id(address);
 
             // 2. space password 비교
             if (space.rows[0].password !== '' && space.rows[0].password !== null && space.rows[0].password !== undefined) {
@@ -511,8 +496,8 @@ module.exports = (app) => {
                 }
             }
             // 4. return된 유저가 없을때
-            const user = await query.insert_user(
-                space_id,
+            const user = await query.insert_user_space(
+                address,
                 id,
                 new Date(Date.now()).toUTCString(),
                 false,
@@ -520,7 +505,7 @@ module.exports = (app) => {
             );
             return res.status(201).send({
                 is_success: true,
-                space_id: space_id,
+                space_id: address,
                 message: ""
             });
         } catch (err) {

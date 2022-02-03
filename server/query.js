@@ -81,15 +81,15 @@ const query = {
     ORDER BY RS.title, RS.type
   `),
 
-    get_space_user:({
-        space_id
-    }) => pool.query(`
+    get_space_user: (space_id) => pool.query(`
     SELECT
-        SU.user_id, US.first_name, US.last_name, SU.is_owner, SU.has_control
+        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry
     FROM space_users AS SU
     JOIN users AS US
         ON US.id = SU.user_id
     WHERE space_id = $1
+    	AND (su.time_exit IS NULL
+			OR su.time_entry > su.time_exit)
     `,
     [space_id]),
 
@@ -2264,53 +2264,56 @@ const query = {
             address,
             password,
             is_public,
-            time_create,
+            description,
+            company_id,
             time_start,
-            description
         ) =>
         pool.query(
             `INSERT INTO space
-                            (title,
-                            address,
-                            "password",
-                            is_public,
-                            time_create,
-                            time_start,
-                            description)
-                    VALUES     ($1,
-                                $2,
-                                $3,
-                                $4,
-                                $5,
-                                $6 :: timestamptz,
-                                $7)
-                    RETURNING id`,
+                (title,
+                address,
+                password,
+                is_public,
+                description,
+                company_id
+                ${time_start ? ', time_start' : ''}
+                )
+            VALUES
+                ($1,
+                $2,
+                $3,
+                $4,
+                $5,
+                $6
+                ${time_start ? `, '${time_start}' :: timestamptz`: ''}
+                )
+            RETURNING id`,
             [
                 title,
                 address,
                 password,
                 is_public,
-                time_create,
-                time_start,
                 description,
+                company_id
             ]
         ),
-    insert_user: (space_id, user_id, time_entry, has_control) =>
+    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control) =>
         pool.query(
             `INSERT INTO space_users
                         (
                             space_id,
                             user_id,
                             time_entry,
+                            is_owner,
                             has_control
                         )
                         VALUES
                         (
-                            $1, $2, $3, $4
+                            $1, $2, $3, $4, $5
                         )
             ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = space_users.time_entry
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
-            [space_id, user_id, time_entry, has_control]
+            [space_id, user_id, time_entry, is_owner, has_control]
         ),
 
     update_user: (space_id, user_id, time_entry, has_control) =>
@@ -2497,7 +2500,7 @@ const query = {
                                 Row_number()
                                     OVER(
                                     partition BY ac.space_id
-                                    ORDER BY ac.time_start DESC ) AS
+                                    ORDER BY ac.time_last_use DESC ) AS
                                 row_num
                             FROM   space_contents AS ac
                                 INNER JOIN resource AS r
@@ -2513,7 +2516,7 @@ const query = {
             [space_id]
         );
     },
-    get_space_entry_users_by_space_id: (space_id) =>
+    DELETE_get_space_entry_users_by_space_id: (space_id) =>
         pool.query(
             `SELECT su.user_id,
                     su.time_entry,
@@ -2535,7 +2538,7 @@ const query = {
             [space_id]
         ),
 
-    get_space_add_contents_by_space_id: (space_id) =>
+    get_space_contents: (space_id) =>
         pool.query(
             `SELECT sc.id,
                     sc.space_id,

@@ -31,7 +31,7 @@ io.on("connection", async (socket) => {
     // 1. address에 해당하는 최신 접속정보 호출
     const space = await query.get_space_by_space_id(space_id);
     const users = await query.get_space_entry_users_by_space_id(space_id);
-    const contents = await query.get_space_add_contents_by_space_id(space_id);
+    const contents = await query.get_space_contents(space_id);
     const current_user = users.rows.find(
         (element) => element.user_id === user_id
     );

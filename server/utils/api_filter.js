@@ -34,10 +34,12 @@ function validateFilter(input, isUpperCase) {
 
     try {
         if(input != undefined && input != 'null' && input != null) {
-            if(isUpperCase) {
+            if(isUpperCase === true) {
                 result = input.toUpperCase();
-            } else {
+            } else if(isUpperCase === false) {
                 result = input.toLowerCase();
+            } else {
+                result = input
             }
         }
     } catch (e) {
