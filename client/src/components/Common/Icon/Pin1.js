@@ -1,0 +1,23 @@
+import React from 'react';
+
+function Pin1(props) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="none"
+            viewBox="0 0 24 24"
+        >
+            <path
+                stroke={props.color}
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 13a5 5 0 100-10 5 5 0 000 10zm0 0v8"
+            />
+        </svg>
+    );
+}
+
+export default Pin1;
