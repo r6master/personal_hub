@@ -603,36 +603,36 @@ const query = {
                 size,
                 folder,
                 thumbnail_name)
-    SELECT $1 as id, 
-        $2 as updator_id, 
-        CT.id as type, 
-        $4 as title, 
-        $5 as description, 
-        $6 as company_id, 
-        $7 as privacy_level, 
-        $8 as file_name, 
-        $9 as size, 
-        $10 as folder, 
-        $11 as thumbnail_name
-    FROM   content_type AS CT 
-    WHERE CT.name = $3
-    on conflict
-                (
-                    id
-                )
-    do UPDATE
-    set    updator_id = $2,
-        type = ( SELECT CT.id
-            FROM content_type AS CT 
-          WHERE CT.name = $3 ),
-        title = $4,
-        description = $5,
-        company_id = $6,
-        privacy_level = $7,
-        file_name = $8,
-        size = $9,
-        folder = $10,
-        thumbnail_name=$11 returning id`,
+            SELECT $1 as id, 
+                $2 as updator_id, 
+                CT.id as type, 
+                $4 as title, 
+                $5 as description, 
+                $6 as company_id, 
+                $7 as privacy_level, 
+                $8 as file_name, 
+                $9 as size, 
+                $10 as folder, 
+                $11 as thumbnail_name
+            FROM   content_type AS CT 
+            WHERE CT.name = $3
+            on conflict
+                        (
+                            id
+                        )
+            do UPDATE
+            set    updator_id = $2,
+                type = ( SELECT CT.id
+                    FROM content_type AS CT 
+                WHERE CT.name = $3 ),
+                title = $4,
+                description = $5,
+                company_id = $6,
+                privacy_level = $7,
+                file_name = $8,
+                size = $9,
+                folder = $10,
+                thumbnail_name=$11 returning id`,
             [
                 uuid,
                 updator_id,
@@ -2311,7 +2311,7 @@ const query = {
                         (
                             $1, $2, $3, $4, $5
                         )
-            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = space_users.time_entry
+            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
             [space_id, user_id, time_entry, is_owner, has_control]
         ),
@@ -2372,7 +2372,8 @@ const query = {
             keywords.forEach((element) => {
                 if (element.keyword) {
                     searchQuery += ` AND( s.title LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR u.email LIKE '%${element.keyword}%')`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR s.address LIKE '%${element.keyword}%')`;
                 }
 
                 if (element.time_start) {
@@ -2388,32 +2389,12 @@ const query = {
                         s.description,
                         s.is_public,
                         s.time_start,
-                        s.thumbnail_url,
-                        ac.type
+                        s.thumbnail_url
             FROM   space AS s
             LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
             LEFT OUTER JOIN users AS u
                             ON su.user_id = u.id
-            LEFT OUTER JOIN (SELECT ac.space_id,
-                                    ac.type
-                                FROM   (SELECT ac.space_id,
-                                            ac.type,
-                                            Row_number()
-                                                OVER(
-                                                partition BY ac.space_id
-                                                ORDER BY ac.time_start DESC ) AS
-                                            row_num
-                                        FROM   space_contents AS ac
-                                            INNER JOIN resource AS r
-                                                    ON ac.resource_id = r.id
-                                                    LEFT OUTER JOIN (
-                                                        SELECT id, name
-                                                        FROM content_type
-                                                      ) AS CT
-                                                    ON r.type = CT.id) AS ac
-                                WHERE  ac.row_num = 1) AS ac
-                            ON s.id = ac.space_id 
             WHERE  ( 1=1 AND s.time_finish IS NULL ` +
             where +
             " )" +
@@ -2449,7 +2430,8 @@ const query = {
             keywords.forEach((element) => {
                 if (element.keyword) {
                     searchQuery += ` AND ( s.title LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR u.email LIKE '%${element.keyword}%')`;
+                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
+                    searchQuery += ` OR s.address LIKE '%${element.keyword}%')`;
                 }
 
                 if (element.time_start) {
@@ -2486,32 +2468,46 @@ const query = {
                     u.company_id,
                     s.description,
                     s.is_public,
-                    s.thumbnail_url,
-                    ac.type
+                    s.thumbnail_url
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
                     LEFT OUTER JOIN users AS u
                             ON su.user_id = u.id
-                    LEFT OUTER JOIN (SELECT ac.space_id,
-                        ac.type
-                    FROM   (SELECT ac.space_id,
-                                CT.name as type,
-                                Row_number()
-                                    OVER(
-                                    partition BY ac.space_id
-                                    ORDER BY ac.time_last_use DESC ) AS
-                                row_num
-                            FROM   space_contents AS ac
-                                INNER JOIN resource AS r
-                                        ON ac.resource_id = r.id
-                                        LEFT OUTER JOIN (
-                                            SELECT id, name
-                                            FROM content_type
-                                          ) AS CT
-                                        ON r.type = CT.id) AS ac
-                    WHERE  ac.row_num = 1) AS ac
-                ON s.id = ac.space_id 
+            WHERE  s.id = $1 `,
+            [space_id]
+        );
+    },
+    get_space_by_address: (address) => {
+        return pool.query(
+            `SELECT s.id,
+                    s.title,
+                    u.email,
+                    CASE
+                    WHEN( s.password = '' or s."password" is NULL )THEN false
+                    ELSE true
+                    END AS is_password,
+                    s.time_create,
+                    s.time_start,
+                    s.address,
+                    su.user_id,
+                    u.company_id,
+                    s.description,
+                    s.is_public,
+                    s.thumbnail_url
+            FROM   space AS s
+                    LEFT OUTER JOIN space_users AS su
+                            ON s.id = su.space_id
+                    LEFT OUTER JOIN users AS u
+                            ON su.user_id = u.id
+            WHERE  s.address = $1 `,
+            [address]
+        );
+    },
+    get_space_password_by_space_id: (space_id) => {
+        return pool.query(
+            `SELECT s.password
+            FROM   space AS s
             WHERE  s.id = $1 `,
             [space_id]
         );
@@ -2533,8 +2529,9 @@ const query = {
                     INNER JOIN users AS u
                             ON su.user_id = u.id
             WHERE  su.space_id = $1
-                    AND ( su.time_exit IS NULL
-                        OR su.time_entry > su.time_exit)`,
+            AND su.time_entry IS NOT NULL 
+            AND (su.time_exit IS NULL
+                OR su.time_entry > su.time_exit)`,
             [space_id]
         ),
 
@@ -2547,12 +2544,15 @@ const query = {
                     r.title,
                     r.description,
                     r.privacy_level,
-                    Concat(r.folder, '/', r.id, '/', r.file_name) AS url
+                    Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
+                    ct.name as type
             FROM   space_contents AS sc
-                    INNER JOIN resource AS r
-                            ON sc.resource_id = r.id
+            INNER JOIN resource AS r
+            ON sc.resource_id = r.id
+            INNER JOIN content_type ct
+            ON r.type = ct.id
             WHERE  sc.space_id = $1
-                    AND sc.time_finish IS NULL `,
+                    AND sc.time_last_use IS NULL `,
             [space_id]
         ),
 
@@ -2566,8 +2566,8 @@ const query = {
             [space_id]
         ),
 
-    add_space_content: (space_id, user_id, resource_id) =>
-        pool.query(
+    add_space_content: (space_id, user_id, resource_id) =>{
+        return pool.query(
             `
             WITH updated AS (
             INSERT INTO space_contents
@@ -2576,25 +2576,34 @@ const query = {
                 user_id,
                 resource_id,
                 type,
-                time_start
+                time_last_use
             )
             SELECT $1 as space_id,
                     $2 as user_id,
                     $3 as resource_id,
                     RS.type as type, 
-                    Now() as time_start
+                    Now() as time_last_use
              FROM   resource AS RS 
              WHERE RS.id = $3
-            returning id, type, resource_id
+            returning *
             )
-               SELECT updated.id as space_content_id, updated.resource_id as resource_id, content_type.name as type
+               SELECT updated.id as id, 
+                    updated.space_id,
+                    updated.resource_id,
+                     content_type.name as type,
+                     RS.title,
+                     RS.description,
+                     RS.privacy_level,
+                     Concat(RS.folder, '/', RS.id, '/', RS.file_name) AS url
                FROM content_type
                LEFT OUTER JOIN updated
                on content_type.id = updated.type
+               INNER JOIN resource AS RS
+               ON updated.resource_id = RS.id
                WHERE content_type.id IN (SELECT type FROM updated)
             `,
             [space_id, user_id, resource_id]
-        ),
+        )},
 
     add_space_ar_camera: (space_id, user_id, type) =>
         pool.query(
@@ -2605,12 +2614,12 @@ const query = {
                  space_id,
                  user_id,
                  type,
-                 time_start
+                 time_last_use
              )
              SELECT $1 as space_id,
                     $2 as user_id,
                     CT.id as type, 
-                    Now() as time_start
+                    Now() as time_last_use
              FROM   content_type AS CT 
              WHERE CT.name = $3
              returning id, type
@@ -2690,13 +2699,23 @@ const query = {
             [space_id, user_id]
         );
     },
+
+    get_has_control_user_by_space_id:(space_id)=>{
+        return pool.query(
+            `SELECT user_id
+            FROM   space_users
+            WHERE  space_id = $1
+            AND has_control = true`,
+            [space_id]);
+            },
+
     update_space_user_by_has_control_user_id: (has_control, user_id) => {
         return pool.query(
             `UPDATE space_users
             SET    has_control = $2
             WHERE  user_id = $1 
             RETURNING user_id, has_control`,
-            [has_control, user_id]
+            [user_id, has_control]
         );
     },
     get_space_user_by_space_id: (space_id) => {
@@ -2708,6 +2727,7 @@ const query = {
             [space_id]
         );
     },
+
     update_space_thumbnail: (space_id, thumbnail_url) => {
         return pool.query(
             `UPDATE space
@@ -2716,18 +2736,22 @@ const query = {
             [space_id, thumbnail_url]
         );
     },
+
     get_report_time_finished: (user_id, guide_id) =>
         pool.query(
             "SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC",
             [user_id, guide_id]
         ),
+
     get_resource_download_by_resource_id: (resource_id) =>
         pool.query(
             "SELECT CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url FROM resource WHERE id = $1",
             [resource_id]
         ),
+
     get_user_download_by_user_id: (user_id) =>
         pool.query("SELECT profile_url AS url FROM users WHERE id = $1", [user_id]),
+
     get_space_download_by_space_id: (space_id) =>
         pool.query("SELECT thumbnail_url AS url FROM space WHERE id = $1", [
             user_id,
@@ -2737,6 +2761,136 @@ const query = {
         pool.query(
             "INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)",
             [company_id, level, name]
+        ),
+
+    save_company_group: (company_id, level, name) =>
+        pool.query(
+            "INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)",
+            [company_id, level, name]
+        ),
+
+    upsert_content_cotrol: (id, space_content_id, data) => {
+        let insertList = "";
+        let insertData = ``;
+
+        if (id) {
+            insertList = "id,";
+            insertData = `'${id}',`;
+        }
+
+        return pool.query(
+            `INSERT INTO content_control
+                (
+                    ${insertList}
+                    space_content_id,
+                    data
+                )
+                VALUES
+                (
+                    ${insertData}
+                    $1,
+                    $2
+                )
+                on conflict
+                ON CONSTRAINT content_control_pkey do UPDATE
+                set    data = $2
+                returning id,
+                    space_content_id,
+                    data`,
+            [space_content_id, data]
+        );
+    },
+
+    upsert_content_markup: (
+        id,
+        space_content_id,
+        type,
+        attribute,
+        coord,
+        data
+    ) => {
+        let insertList = "";
+        let insertData = ``;
+
+        if (id) {
+            insertList = "id,";
+            insertData = `'${id}',`;
+        }
+        return pool.query(
+            `INSERT INTO content_markup
+                    (
+                        ${insertList}
+                        space_content_id,
+                        type,
+                        attribute,
+                        coord,
+                        data
+                    )
+                    VALUES
+                    (
+                        ${insertData}
+                        $1,
+                        $2,
+                        $3,
+                        $4,
+                        $5
+                    )
+                    on conflict
+                    ON CONSTRAINT content_markup_pkey do UPDATE
+                    set    type = $2,
+                        attribute = $3,
+                        coord = $4,
+                        data = $5 
+                    returning id,
+                        space_content_id,
+                        type,
+                        attribute,
+                        coord,
+                        data`,
+            [space_content_id, type, attribute, coord, data]
+        );
+    },
+    remove_content_markup: (id) =>
+        pool.query(
+            `DELETE FROM content_markup
+            WHERE  id = $1
+            returning id`,
+            [id]
+        ),
+
+    upsert_content_history: (space_content_id, time_start, time_finish) =>
+        pool.query(
+            `INSERT INTO content_history
+            (
+                space_content_id,
+                time_start
+            )
+            VALUES
+            (
+                $1,
+                $2
+            )
+            on conflict 
+            ON CONSTRAINT uq_space_content_id do update SET time_finish = $3`,
+            [space_content_id, time_start, time_finish]
+        ),
+
+    update_remove_content_history: (space_id) =>
+        pool.query(
+            `UPDATE content_history
+            SET    time_finish = now()
+            WHERE  space_content_id = (SELECT sc.id
+                                       FROM   space_contents sc
+                                       WHERE  sc.space_id = $1)`,
+            [space_id]
+        ),
+
+    update_last_use_content: (space_content_id) =>
+        pool.query(
+            `UPDATE space_contents
+            SET    time_last_use = now()
+            WHERE  id = $1`,
+            [space_content_id]
         ),
 };
 

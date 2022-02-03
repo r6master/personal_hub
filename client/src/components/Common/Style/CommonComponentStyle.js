@@ -30,17 +30,46 @@ export const blueContainButtonStyle = {
     color: '#FFFFFF',
 };
 
+export const logoBlueOutLineButtonStyle = {
+    border: '1px solid rgb(25, 118, 210, 0.5)',
+    color: '#3E7BFA',
+};
+
+export const logoBlueContainButtonStyle = {
+    border: '1px solid #3E7BFA',
+    background: '#3E7BFA',
+    color: '#FFFFFF',
+};
+
+export const whiteOutLineButtonStyle = {
+    border: '1px solid rgb(25, 118, 210, 0.5)',
+    color: '#FFFFFF',
+};
+
+export const whiteContainButtonStyle = {
+    border: '1px solid #FFFFFF',
+    background: '#FFFFFF',
+    color: '#28293D',
+};
+
+export const BGIconImageButtonStyle = (BGColor, iconColor) => {
+    return {
+        background: BGColor,
+        color: iconColor,
+    };
+};
+
 export const InputDisplayNone = {
     display: 'none',
 };
 
 export const MessageStyle = {
-    'color': 'rgba(0, 0, 0, 0.65)',
+    color: 'rgba(0, 0, 0, 0.65)',
 };
 
 export const MessageTitleStyle = {
     'margin-bottom': '0.5em',
-    'color': 'rgba(0, 0, 0, 0.85)',
+    color: 'rgba(0, 0, 0, 0.85)',
     'font-weight': '600',
     'font-size': '20px',
     'line-height': '1.4',
@@ -49,6 +78,14 @@ export const MessageTitleStyle = {
 
 export const CompanyListStyle = {
     width: '300px',
-    'margin-top':'10px',
-    'margin-bottom':'10px'
+    'margin-top': '10px',
+    'margin-bottom': '10px',
+};
+
+export const SendButtonStyle = {
+    width: '3.063rem',
+    height: '3.063rem',
+    'border-radius': '1rem',
+    background: '#3E7BFA',
+    color: '#ffffff'
 };

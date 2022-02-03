@@ -46,7 +46,7 @@ const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./SettingPage/User/UserList'));
 const ProductManagement = lazy(() => import('./SettingPage/Organization/ProductManagement/ProductManagement'));
 const Lobby = lazy(() => import('./Space'));
-const Space = lazy(() => import('./Space/View'));
+const Space = lazy(() => import('./Space/View/Space'));
 
 const styles = {
     layout: { height: '100vh' },
@@ -336,9 +336,9 @@ class App extends Component {
                                     featureID={9100}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/space/view/:id"
+                                    path="/space/view/address=:address"
                                     component={Space}
-                                    featureID={9101}
+                                    featureID={9100}
                                 />
                                 {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                                 <Route exact path="*" render={() => <Redirect to="/" />} />

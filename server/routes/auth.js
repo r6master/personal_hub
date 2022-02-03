@@ -27,6 +27,7 @@ module.exports = app => {
         last_name,
         is_email_auth,
         is_banned,
+        company_id
       } = req.user;
       const { module_id, ip_address, mac_address } = req.body;
 
@@ -50,7 +51,7 @@ module.exports = app => {
       );
 
       //3. module check
-      if (!module_accessibility.rows[0].check_module_accessibility) {
+      if (company_id!== null && !module_accessibility.rows[0].check_module_accessibility) {
         logger.info(`Account is suspended: ${email}`);
         return res
           .status(200)

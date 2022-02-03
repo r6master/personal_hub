@@ -1,5 +1,4 @@
 import * as React from 'react';
-import Button from '@mui/material/Button';
 import {
     blueOutLineButtonStyle,
     blueContainButtonStyle,
@@ -7,12 +6,16 @@ import {
     grayContainButtonStyle,
     redOutLineButtonStyle,
     redContainButtonStyle,
+    logoBlueOutLineButtonStyle,
+    logoBlueContainButtonStyle,
+    whiteOutLineButtonStyle,
+    whiteContainButtonStyle,
 } from '../Style/CommonComponentStyle';
 import { LoadingButton } from '@mui/lab';
 import * as ColorTypes from '../Style/ColorType';
 
 const BaseFrame = props => {
-    const handleClick = (event) => {
+    const handleClick = event => {
         props.onClick(event);
     };
 
@@ -35,11 +38,20 @@ const BaseFrame = props => {
                     ? props.isOutlined
                         ? blueOutLineButtonStyle
                         : blueContainButtonStyle
+                    : props.colorType === ColorTypes.LOGOBLUE
+                    ? props.isOutlined
+                        ? logoBlueOutLineButtonStyle
+                        : logoBlueContainButtonStyle
+                    : props.colorType === ColorTypes.WHITE
+                    ? props.isOutlined
+                        ? whiteOutLineButtonStyle
+                        : whiteContainButtonStyle
                     : props.isOutlined
                     ? grayOutLineButtonStyle
                     : grayContainButtonStyle
             }
             sx={{
+                'margin-left': '0px',
                 width: props.width,
                 height: props.height,
             }}
