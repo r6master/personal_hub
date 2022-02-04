@@ -23,6 +23,23 @@ function composeSpaceInvitation(sender, spaceAddress, spacePassword) {
     return mailOptions;
 }
 
+function composeHubInvitation(sender) {
+	const mailOptions = {
+		subject: `Invitation from ${sender}`,
+        html: `
+          <p>You have been invited to join ${sender} from zinnoHUB.</p>
+          <p>Click the link below to create your account and get started.</p>
+          <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
+            <a href='${config.server_address}' style='text-decoration: none; color: white'>GO TO ZINNOHUB</a>
+          </button>
+          <p>If you were not expecting an inivitation from ${sender}, you can discard this email.</p>
+          <p>Thank you,</p>
+          <p>Your zinnoHUB team.</p>
+        `
+	};
+    return mailOptions;
+}
+
 async function send(senderEmail, receiverEmail, emailBody) {
 	try {
 		emailBody['from'] = senderEmail ? senderEmail : defaultEmailAddress;
@@ -38,5 +55,6 @@ async function send(senderEmail, receiverEmail, emailBody) {
 
 module.exports = {
   composeSpaceInvitation,
+  composeHubInvitation,
   send
 }
