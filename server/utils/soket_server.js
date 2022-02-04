@@ -251,7 +251,7 @@ io.on("connection", (socket) => {
                 (element) => element.socket_id == socket.id
             );
             // 2. 나가기 시간 DB 데이터 저장
-            await query.exit_user(onlineUser[idx].space_id, onlineUser[idx].user_id);
+            await query.exit_user_space(onlineUser[idx].space_id, onlineUser[idx].user_id);
 
             io.in(socket.id).socketsLeave(onlineUser[idx].address);
             io.sockets.in(onlineUser[idx].address).emit("command", {

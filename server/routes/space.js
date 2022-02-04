@@ -194,12 +194,13 @@ module.exports = (app) => {
                 is_public,
                 time_start,
                 description,
-                thumbnail_file,
+                thumbnail_url,
             } = req.body;
             let hash = null;
 
             password = apiFilter.validateFilter(password);
             time_start = apiFilter.validateFilter(time_start);
+            thumbnail_url = apiFilter.validateFilter(thumbnail_url);
             
             // 3. 비밀번호 암호화
             if (password) {
@@ -217,12 +218,15 @@ module.exports = (app) => {
                 is_public,
                 description,
                 company_id,
+                thumbnail_url,
                 time_start,
             );
 
             // 6. space 생성 user 정보 저장
             await query.insert_user_space(space.rows[0].id, id, null, true, false);
 
+            /*
+            //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
             // 7. upload thumbnail
             let thumbnail_url = null;
             if (thumbnail_file) {
@@ -239,8 +243,8 @@ module.exports = (app) => {
 
             // thumbnail url 저장
             if (thumbnail_url !== null)
-                await query.update_space_thumbnail(space.rows[0].id, thumbnail_url);
-
+                await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
+            */
             logger.info(`Space created: ${address}`);
             return res.status(201).send({
                 is_success: true,
@@ -321,34 +325,49 @@ module.exports = (app) => {
         }
     });
 
-    app.delete("/api/space", AUTHENTICATE, async (req, res) => {
+    app.put("/api/space_quit", AUTHENTICATE, async (req, res) => {
         try {
-            //1. space 정보
+            //사용자 권한정보
             const {
+                is_company_admin,
+                is_system_admin
+            } = req.user;
+
+            //space 정보
+            let {
                 space_id
-            } = req.query;
+            } = req.body;
 
-            //2. space 제거
-            closeRoom(space_id);
+            if(is_company_admin || is_system_admin) {
+                //1. space 제거
+                closeRoom(space_id);
 
-            //3. space 정보 DB 제거
-            const space = await query.finish_space(space_id);
+                //2. space 정보 DB 제거
+                const space = await query.quit_space(space_id);
 
-            //3-1. space thumbnail 파일 제거
-            if (space.rows[0].thumbnail_url !== null)
-                await storage.deleteFile(space.rows[0].thumbnail_url);
+                /*
+                //2-1. space thumbnail 파일 제거
+                if (space.rows[0].thumbnail_url !== null)
+                    await storage.deleteFile(space.rows[0].thumbnail_url);
+                */
 
-            //4. space content 종료
-            await query.update_remove_content_history(space_id);
+                //3. space content 종료
+                await query.force_end_content_history(space_id);
 
-            return res.status(201).send({
-                is_success: true,
-                message: "Space successfully deleted",
-            });
+                return res.status(201).send({
+                    is_success: true,
+                    message: "Space successfully deleted",
+                });
+            } else {
+                return res.status(200).send({
+                    is_success: false,
+                    message: `You don't have a authorization to quit the space`
+                });
+            }
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: err.message
             });
         }
     });
@@ -538,17 +557,27 @@ module.exports = (app) => {
                 id
             } = req.user;
 
-            const {
-                space_id: address,
+            let {
+                space_id,
+                address,
                 password
             } = req.body;
 
-            // 1. address에 해당하는 space 호출
-            const space = await query.get_space_password_by_space_id(space_id);
+            space_id = apiFilter.validateFilter(space_id);
+            address = apiFilter.validateFilter(address);
+            password = apiFilter.validateFilter(password);
+
+
+            // 1. space password 확인
+            const passwordResult = await query.get_space_password(space_id, address);
 
             // 2. space password 비교
-            if (space.rows[0].password !== '' && space.rows[0].password !== null && space.rows[0].password !== undefined) {
-                const match = await bcrypt.compare(password, space.rows[0].password);
+            if (passwordResult.rows[0].password !== '' && passwordResult.rows[0].password !== null && passwordResult.rows[0].password !== undefined) {
+                let match = null
+
+                if (password != null) {
+                    match = await bcrypt.compare(password, passwordResult.rows[0].password);
+                }
                 if (!match) {
                     return res.status(200).send({
                         is_success: false,
@@ -556,14 +585,18 @@ module.exports = (app) => {
                     });
                 }
             }
-            // 4. return된 유저가 없을때
-            const user = await query.insert_user_space(
-                address,
+            
+            // 3. 유저 입장정보 저장
+            const spaceId = passwordResult.rows[0].id;
+
+            await query.insert_user_space(
+                spaceId,
                 id,
                 new Date(Date.now()).toUTCString(),
                 false,
                 false
             );
+
             return res.status(201).send({
                 is_success: true,
                 space_id: address,
@@ -588,20 +621,23 @@ module.exports = (app) => {
             } = req.body;
 
             // 2. 나가기 시간 DB 데이터 저장
-            const user = await query.exit_user(space_id, id);
+            const user = await query.exit_user_space(space_id, id);
 
             // 3. space에 사용자가 있는지 확인
-            const user_count = await query.get_users_count_by_space_id(space_id);
+            const user_count = await query.get_space_remain_user_count(space_id);
 
             // 3-1. space에 사용자가 없다면 space 종료
             if (user_count.rows[0].user_count <= 0) {
-                const space = await query.finish_space(space_id);
+                await query.quit_space(space_id);
+                /*
                 //3-2. space thumbnail 삭제
                 if (space.rows[0].thumbnail_url !== null)
                     await storage.deleteFile(space.rows[0].thumbnail_url);
-                await query.update_remove_content_history(space_id);
-            }
+                */
 
+                //content history 종료처리
+                await query.force_end_content_history(space_id);
+            }
 
             return res.status(201).send({
                 is_success: true,
@@ -614,6 +650,7 @@ module.exports = (app) => {
             });
         }
     });
+    
 
     app.put("/api/space_ban_user", AUTHENTICATE, async (req, res) => {
         try {
@@ -635,7 +672,7 @@ module.exports = (app) => {
                 banUser(space.rows[0].address, user_id);
 
                 //3. space user DB update
-                await query.exit_user(space_id, user_id);
+                await query.exit_user_space(space_id, user_id);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
@@ -788,4 +825,21 @@ module.exports = (app) => {
             });
         }
     })
+
+    app.get("/api/space_sample_thumbnail", AUTHENTICATE, async (req, res) => {
+        try {
+            const result = await query.get_space_sample_thumbnail();
+
+            return res.status(201).send({
+                is_success: true,
+                thumbnails: result.rows,
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
 };

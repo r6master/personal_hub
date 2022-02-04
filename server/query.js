@@ -2266,6 +2266,7 @@ const query = {
             is_public,
             description,
             company_id,
+            thumbnail_url,
             time_start,
         ) =>
         pool.query(
@@ -2275,7 +2276,8 @@ const query = {
                 password,
                 is_public,
                 description,
-                company_id
+                company_id,
+                thumbnail_url
                 ${time_start ? ', time_start' : ''}
                 )
             VALUES
@@ -2284,7 +2286,8 @@ const query = {
                 $3,
                 $4,
                 $5,
-                $6
+                $6,
+                $7
                 ${time_start ? `, '${time_start}' :: timestamptz`: ''}
                 )
             RETURNING id`,
@@ -2294,7 +2297,8 @@ const query = {
                 password,
                 is_public,
                 description,
-                company_id
+                company_id,
+                thumbnail_url
             ]
         ),
     insert_user_space: (space_id, user_id, time_entry, is_owner, has_control) =>
@@ -2326,12 +2330,12 @@ const query = {
             [space_id, user_id, time_entry, has_control]
         ),
 
-    exit_user: (space_id, user_id) =>
+    exit_user_space: (space_id, user_id) =>
         pool.query(
             `UPDATE space_users
-            SET    time_exit = Now()
-            WHERE  space_id = $1
-                   AND user_id = $2 
+            SET time_exit = now()
+            WHERE space_id = $1
+                AND user_id = $2 
             RETURNING time_exit`,
             [space_id, user_id]
         ),
@@ -2504,12 +2508,11 @@ const query = {
             [address]
         );
     },
-    get_space_password_by_space_id: (space_id) => {
+    get_space_password: (space_id, address) => {
         return pool.query(
-            `SELECT s.password
-            FROM   space AS s
-            WHERE  s.id = $1 `,
-            [space_id]
+            `SELECT id, password
+            FROM space
+            WHERE ${space_id != null ? `space_id = '${space_id}'`:`address = '${address}'`}`
         );
     },
     DELETE_get_space_entry_users_by_space_id: (space_id) =>
@@ -2556,13 +2559,13 @@ const query = {
             [space_id]
         ),
 
-    get_users_count_by_space_id: (space_id) =>
+    get_space_remain_user_count: (space_id) =>
         pool.query(
-            `SELECT Count(id) as user_count
-            FROM   space_users AS su
-            WHERE  su.space_id = $1
-                   AND ( su.time_exit IS NULL
-                          OR su.time_entry > su.time_exit )`,
+            `SELECT count(id) as user_count
+            FROM space_users AS su
+            WHERE su.space_id = $1
+                AND ( su.time_exit IS NULL
+                    OR su.time_entry > su.time_exit )`,
             [space_id]
         ),
 
@@ -2681,14 +2684,24 @@ const query = {
             [space_id, title, description]
         );
     },
-    finish_space: (space_id) =>
+    quit_space: (space_id) =>
         pool.query(
             `UPDATE space
-            SET    time_finish = now()
-            WHERE  id = $1
-            RETURNING address, thumbnail_url`,
+            SET time_finish = now()
+            WHERE id = $1
+            RETURNING address`,
             [space_id]
         ),
+
+    get_space_sample_thumbnail: () =>
+        pool.query(
+            `SELECT RS.id, 'image' AS type, RS.file_name AS name, RS.description,
+                CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url
+            FROM space_thumbnail AS ST
+            JOIN resource AS RS
+                ON RS.id = ST.resource_id`
+        ),
+
     get_space_user_by_space_id_user_id: (space_id, user_id) => {
         return pool.query(
             `SELECT user_id,
@@ -2728,7 +2741,7 @@ const query = {
         );
     },
 
-    update_space_thumbnail: (space_id, thumbnail_url) => {
+    DELETE_update_space_thumbnail: (space_id, thumbnail_url) => {
         return pool.query(
             `UPDATE space
             SET    thumbnail_url = $2
@@ -2875,13 +2888,15 @@ const query = {
             [space_content_id, time_start, time_finish]
         ),
 
-    update_remove_content_history: (space_id) =>
+    force_end_content_history: (space_id) =>
         pool.query(
             `UPDATE content_history
-            SET    time_finish = now()
-            WHERE  space_content_id = (SELECT sc.id
-                                       FROM   space_contents sc
-                                       WHERE  sc.space_id = $1)`,
+            SET time_finish = now()
+            WHERE space_content_id IN
+                (SELECT sc.id
+                FROM   space_contents sc
+                WHERE  sc.space_id = $1)
+                AND time_finish IS NULL`,
             [space_id]
         ),
 
