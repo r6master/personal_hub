@@ -2653,35 +2653,24 @@ const query = {
     update_space: (
         space_id,
         title,
-        password,
         description,
-        is_change_password,
+        password,
         is_public,
-        thumbnail_url
+        thumbnail_url,
+        time_start
     ) => {
-        let setTime = "";
-
-        if (is_change_password) {
-            if (password === null) setTime += ` ,password = ${password} `;
-            else setTime += ` ,password = '${password}' `;
-        }
-
-        if (is_public !== null) {
-            setTime += ` ,is_public = ${is_public} `;
-        }
-
-        if (thumbnail_url !== null) {
-            setTime += ` ,thumbnail_url = '${thumbnail_url}' `;
-        } else {
-            setTime += ` ,thumbnail_url = null `;
-        }
-
         return pool.query(
             `UPDATE space
-            SET    title = $2, description = $3 ${setTime}
-            WHERE  id = $1
+            SET
+                title = $2, 
+                description = $3,
+                password = $4,
+                is_public = $5,
+                thumbnail_url = $6,
+                time_start = $7
+            WHERE id = $1
             RETURNING id, address, title, description`,
-            [space_id, title, description]
+            [space_id, title, description, password, is_public, thumbnail_url, time_start]
         );
     },
     quit_space: (space_id) =>

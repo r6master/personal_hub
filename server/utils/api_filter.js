@@ -49,17 +49,20 @@ function validateFilter(input, isUpperCase) {
     return result;
 }
 
-function validateBoolFilter(input) {
+function validateBoolFilter(input, defaultValue) {
     let result = null;
 
     try {
         if(input != undefined && input != 'null' && input != null) {
-            if (input.toLowerCase() == 'true') {
+            if (input.toLowerCase() == 'true' || input == true) {
                 result = true;
-            } else {
+            } else if (input.toLowerCase() == 'false' || input == false) {
                 result = false;
             }
-            
+        }
+
+        if (result == null && defaultValue != undefined) {
+            result = defaultValue;
         }
     } catch (e) {
         logger.error('api filter validation error', e.message);
