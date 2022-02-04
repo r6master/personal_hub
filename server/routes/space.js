@@ -4,6 +4,7 @@ const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
 const keys = require("../../config/keys");
+const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("space.js");
 const {
     editRoom,
@@ -24,7 +25,7 @@ const {
     randomString,
     randomColor
 } = require("../utils/random_string");
-const transporter = require("../utils/email_transporter");
+const emailComposer = require("../utils/email_composer");
 const config = require("../../config/keys");
 const multer = require("multer");
 const {
@@ -36,58 +37,65 @@ const moment = require("moment");
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
         try {
-            // 1. user 접속 정보
             const {
-                id,
-                company_id,
-                is_company_admin,
-                is_system_admin
+                id
             } = req.user;
-
-            // 2. 검색조건
-            const {
-                is_paging,
-                view_count,
-                current_page,
-                keywords
+            let {
+                content_type,
+                keyword,
+                creator_name,
+                is_public,
+                sort_key,
+                sort_order,
+                page,
+                limit
             } = req.query;
 
-            // 3. space list 조회get_space_by_id
-            const spaces = await query.get_spaces(
-                id,
-                is_company_admin,
-                is_system_admin,
-                company_id,
-                is_paging,
-                view_count,
-                current_page,
-                keywords
-            );
+            let total_count;
+            let space_list;
 
-            spaces.rows.map(async (element) => {
-                element.thumbnail_url = await storage.convertResourceAddress(
-                    element.thumbnail_url
-                );
+            // validate filters
+            content_type = apiFilter.validateTypeFilter(content_type);
+            is_public = apiFilter.validateBoolFilter(is_public);
+            creator_name = apiFilter.validateFilter(creator_name, false);
+            keyword = apiFilter.validateFilter(keyword, false);
+
+            sort_key = apiFilter.validateSortKey('content', sort_key);
+
+            //1. get space list
+            total_count = await query.get_space_count({
+                user_id: id,
+                content_type,
+                keyword,
+                creator_name,
+                is_public,
+            });
+            space_list = await query.get_space_list({
+                user_id: id,
+                content_type,
+                keyword,
+                creator_name,
+                is_public,
+                sort_key,
+                sort_order,
+                page,
+                limit,
             });
 
-            const spaces_count = await query.get_spaces_count(
-                id,
-                is_company_admin,
-                is_system_admin,
-                company_id,
-                is_paging,
-                view_count,
-                current_page,
-                keywords
-            );
+            //2. map space user list
+            for (let i=0; i<space_list.rows.length; i++) {
+                let space = space_list.rows[i];
+                let users = await query.get_space_user(space.id);
+                space['users'] = users.rows;
+            }
 
             return res.status(200).send({
                 is_success: true,
-                spaces: {
-                    spaces: spaces.rows,
-                    total_count: parseInt(spaces_count.rows[0].total_count),
-                    current_page: current_page,
-                    view_count: view_count,
+                result: {
+                    page,
+                    limit,
+                    spaces: space_list.rows,
+                    total_count: parseInt(total_count.rows[0].total_count),
                 },
                 message: "",
             });
@@ -100,6 +108,7 @@ module.exports = (app) => {
     });
 
     app.get("/api/space", AUTHENTICATE, async (req, res) => {
+        //FIXME : this logic will be replaced by socket
         try {
             // 1. 파라미터
             const {
@@ -125,10 +134,10 @@ module.exports = (app) => {
             }
 
             // 3. space entry user list 조회
-            const users = await query.get_space_entry_users_by_space_id(space.rows[0].id);
+            const users = await query.get_space_user(space_id);
 
             // 4. space add contents list 조회
-            const contents = await query.get_space_add_contents_by_space_id(space.rows[0].id);
+            const contents = await query.get_space_contents(space_id);
 
             // 5. convert resource's url to real address
             space.rows[0].thumbnail_url = await storage.convertResourceAddress(
@@ -174,71 +183,73 @@ module.exports = (app) => {
         try {
             // 1. user 접속 정보
             const {
-                id
+                id,
+                company_id
             } = req.user;
 
             //2. 생성할 방 정보
-            const {
+            let {
                 title,
                 password,
                 is_public,
                 time_start,
                 description,
-                thumbnail_file,
+                thumbnail_url,
             } = req.body;
-            const confirmPassword =
-                password === null || password === "" ? "" : password;
+            let hash = null;
 
+            password = apiFilter.validateFilter(password);
+            time_start = apiFilter.validateFilter(time_start);
+            thumbnail_url = apiFilter.validateFilter(thumbnail_url);
+            
             // 3. 비밀번호 암호화
-            bcrypt.hash(confirmPassword, 8, async (err, hash) => {
-                if (err) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: err.message,
-                    });
-                }
+            if (password) {
+                hash = bcrypt.hashSync(password, 8);
+            }
 
-                // 4. 방 주소 생성
-                const address = randomString();
+            // 4. 방 주소 생성
+            const address = randomString();
 
-                // 5. space 생성 정보 저장
-                const space = await query.create_space(
-                    title,
-                    address,
-                    password !== null ? hash : null,
-                    is_public,
-                    new Date().toUTCString(),
-                    time_start != null ? time_start : new Date().toUTCString(),
-                    description
+            // 5. space 생성 정보 저장
+            const space = await query.create_space(
+                title,
+                address,
+                hash,
+                is_public,
+                description,
+                company_id,
+                thumbnail_url,
+                time_start,
+            );
+
+            // 6. space 생성 user 정보 저장
+            await query.insert_user_space(space.rows[0].id, id, null, true, false);
+
+            /*
+            //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
+            // 7. upload thumbnail
+            let thumbnail_url = null;
+            if (thumbnail_file) {
+                const extractedThumbnailFile = storage.extractPathData(
+                    "image",
+                    thumbnail_file,
+                    space.rows[0].id,
+                    null,
+                    true
                 );
+                await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+            }
 
-                // 2. upload thumbnail
-                let thumbnail_url = null;
-                if (thumbnail_file) {
-                    const extractedThumbnailFile = storage.extractPathData(
-                        "image",
-                        thumbnail_file,
-                        space.rows[0].id,
-                        null,
-                        true
-                    );
-                    await storage.uploadFile(extractedThumbnailFile);
-                    thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                }
-
-                // thumbnail url 저장
-                if (thumbnail_url !== null)
-                    await query.update_space_thumbnail(space.rows[0].id, thumbnail_url);
-
-                // 6. space 생성 user 정보 저장
-                await query.insert_user(space.rows[0].id, id, null, true, false);
-
-                logger.info(`Space created: ${address}`);
-                return res.status(201).send({
-                    is_success: true,
-                    address: address,
-                    message: "Space successfully created",
-                });
+            // thumbnail url 저장
+            if (thumbnail_url !== null)
+                await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
+            */
+            logger.info(`Space created: ${address}`);
+            return res.status(201).send({
+                is_success: true,
+                address: address,
+                message: "Space successfully created",
             });
         } catch (err) {
             return res.status(200).send({
@@ -314,34 +325,49 @@ module.exports = (app) => {
         }
     });
 
-    app.delete("/api/space", AUTHENTICATE, async (req, res) => {
+    app.put("/api/space_quit", AUTHENTICATE, async (req, res) => {
         try {
-            //1. space 정보
+            //사용자 권한정보
             const {
+                is_company_admin,
+                is_system_admin
+            } = req.user;
+
+            //space 정보
+            let {
                 space_id
-            } = req.query;
+            } = req.body;
 
-            //2. space 제거
-            closeRoom(space_id);
+            if(is_company_admin || is_system_admin) {
+                //1. space 제거
+                closeRoom(space_id);
 
-            //3. space 정보 DB 제거
-            const space = await query.finish_space(space_id);
+                //2. space 정보 DB 제거
+                const space = await query.quit_space(space_id);
 
-            //3-1. space thumbnail 파일 제거
-            if (space.rows[0].thumbnail_url !== null)
-                await storage.deleteFile(space.rows[0].thumbnail_url);
+                /*
+                //2-1. space thumbnail 파일 제거
+                if (space.rows[0].thumbnail_url !== null)
+                    await storage.deleteFile(space.rows[0].thumbnail_url);
+                */
 
-            //4. space content 종료
-            await query.update_remove_content_history(space_id);
+                //3. space content 종료
+                await query.force_end_content_history(space_id);
 
-            return res.status(201).send({
-                is_success: true,
-                message: "Space successfully deleted",
-            });
+                return res.status(201).send({
+                    is_success: true,
+                    message: "Space successfully deleted",
+                });
+            } else {
+                return res.status(200).send({
+                    is_success: false,
+                    message: `You don't have a authorization to quit the space`
+                });
+            }
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: err.message
             });
         }
     });
@@ -507,21 +533,8 @@ module.exports = (app) => {
 
             //2-1. email 초대
             users.forEach(async (element) => {
-                const mail_options = {
-                    from: "noreply@zinnotech.com",
-                    to: element,
-                    subject: "zEMV Space invitation",
-                    html: `
-                    <p>We invite you to that space.</p>
-                    <p>Press this button to move to that space.</p>
-                    <p>Space Code : ${address}</p>
-                    ${passwordQuery}
-                    <p>Thank you,</p>
-                    <p>FROM ${email}</p>
-                  `,
-                };
-                await transporter.sendMail(mail_options);
-                logger.info(`Verification email sent: ${element}`);
+                const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
+                emailComposer.send(null, element.email, mailBody);
             });
 
             //2-2. in-app 초대
@@ -544,17 +557,27 @@ module.exports = (app) => {
                 id
             } = req.user;
 
-            const {
+            let {
                 space_id,
+                address,
                 password
             } = req.body;
 
-            // 1. address에 해당하는 space 호출
-            const space = await query.get_space_password_by_space_id(space_id);
+            space_id = apiFilter.validateFilter(space_id);
+            address = apiFilter.validateFilter(address);
+            password = apiFilter.validateFilter(password);
+
+
+            // 1. space password 확인
+            const passwordResult = await query.get_space_password(space_id, address);
 
             // 2. space password 비교
-            if (space.rows[0].password !== '' && space.rows[0].password !== null && space.rows[0].password !== undefined) {
-                const match = await bcrypt.compare(password, space.rows[0].password);
+            if (passwordResult.rows[0].password !== '' && passwordResult.rows[0].password !== null && passwordResult.rows[0].password !== undefined) {
+                let match = null
+
+                if (password != null) {
+                    match = await bcrypt.compare(password, passwordResult.rows[0].password);
+                }
                 if (!match) {
                     return res.status(200).send({
                         is_success: false,
@@ -562,17 +585,21 @@ module.exports = (app) => {
                     });
                 }
             }
-            // 4. return된 유저가 없을때
-            const user = await query.insert_user(
-                space_id,
+            
+            // 3. 유저 입장정보 저장
+            const spaceId = passwordResult.rows[0].id;
+
+            await query.insert_user_space(
+                spaceId,
                 id,
                 new Date(Date.now()).toUTCString(),
                 false,
                 false
             );
+
             return res.status(201).send({
                 is_success: true,
-                space_id: space_id,
+                space_id: address,
                 message: ""
             });
         } catch (err) {
@@ -594,20 +621,23 @@ module.exports = (app) => {
             } = req.body;
 
             // 2. 나가기 시간 DB 데이터 저장
-            const user = await query.exit_user(space_id, id);
+            const user = await query.exit_user_space(space_id, id);
 
             // 3. space에 사용자가 있는지 확인
-            const user_count = await query.get_users_count_by_space_id(space_id);
+            const user_count = await query.get_space_remain_user_count(space_id);
 
             // 3-1. space에 사용자가 없다면 space 종료
             if (user_count.rows[0].user_count <= 0) {
-                const space = await query.finish_space(space_id);
+                await query.quit_space(space_id);
+                /*
                 //3-2. space thumbnail 삭제
                 if (space.rows[0].thumbnail_url !== null)
                     await storage.deleteFile(space.rows[0].thumbnail_url);
-                await query.update_remove_content_history(space_id);
-            }
+                */
 
+                //content history 종료처리
+                await query.force_end_content_history(space_id);
+            }
 
             return res.status(201).send({
                 is_success: true,
@@ -620,6 +650,7 @@ module.exports = (app) => {
             });
         }
     });
+    
 
     app.put("/api/space_ban_user", AUTHENTICATE, async (req, res) => {
         try {
@@ -641,7 +672,7 @@ module.exports = (app) => {
                 banUser(space.rows[0].address, user_id);
 
                 //3. space user DB update
-                await query.exit_user(space_id, user_id);
+                await query.exit_user_space(space_id, user_id);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
@@ -794,4 +825,21 @@ module.exports = (app) => {
             });
         }
     })
+
+    app.get("/api/space_sample_thumbnail", AUTHENTICATE, async (req, res) => {
+        try {
+            const result = await query.get_space_sample_thumbnail();
+
+            return res.status(201).send({
+                is_success: true,
+                thumbnails: result.rows,
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
 };

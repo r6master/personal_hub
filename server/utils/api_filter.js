@@ -1,0 +1,92 @@
+const logger = require('./logger')('api_filter.js');
+
+const sortKeys = 
+{
+    content : ['type', 'title', 'time_created', 'first_name'],
+    resource : ['type', 'title', 'time_created', 'first_name'],
+    guide : ['type', 'title', 'time_created', 'first_name'],
+}
+
+function checkSortKey(table, key) {
+    let result = false;
+
+    let sortKey = sortKeys[table];
+
+    if (sortKey.indexOf(key) > 0) {
+        result = true;
+    }
+
+    return result;
+}
+
+function validateSortKey(table, key) {
+    let result = null;
+
+    if(checkSortKey(table, key)) {
+        result = key;
+    }
+
+    return result;
+}
+
+function validateFilter(input, isUpperCase) {
+    let result = null;
+
+    try {
+        if(input != undefined && input != 'null' && input != null) {
+            if(isUpperCase === true) {
+                result = input.toUpperCase();
+            } else if(isUpperCase === false) {
+                result = input.toLowerCase();
+            } else {
+                result = input
+            }
+        }
+    } catch (e) {
+        logger.error('api filter validation error', e.message);
+    }
+    
+    return result;
+}
+
+function validateBoolFilter(input) {
+    let result = null;
+
+    try {
+        if(input != undefined && input != 'null' && input != null) {
+            if (input.toLowerCase() == 'true') {
+                result = true;
+            } else {
+                result = false;
+            }
+            
+        }
+    } catch (e) {
+        logger.error('api filter validation error', e.message);
+    }
+    
+    return result;
+}
+
+function validateTypeFilter(input) {
+    let result = null;
+
+    //FIXME : this logic should be removed after frontside
+    //Convertsion old type to new one
+    if (input) {
+        if (input.toUpperCase() === "AR" || input.toUpperCase() === "3DA") {
+            result = '3da';
+        } else {
+            result = input.toLowerCase();
+        }
+    } 
+
+    return result;
+}
+
+module.exports = {
+    validateFilter,
+    validateSortKey,
+    validateTypeFilter,
+    validateBoolFilter
+}
