@@ -6,7 +6,7 @@ const logger = require("./logger")("email_composer.js");
 const defaultEmailAddress = 'noreply@zinnotech.com';
 
 function composeSpaceInvitation(sender, spaceAddress, spacePassword) {
-	const mailOptions = {
+	let mailBody = {
 		subject: "zinnoVERSE Space invitation",
 		html: `
 		<p>We invite you to that space.</p>
@@ -20,11 +20,11 @@ function composeSpaceInvitation(sender, spaceAddress, spacePassword) {
 		<p>FROM ${sender}</p>
 		`
 	};
-    return mailOptions;
+    return mailBody;
 }
 
 function composeHubInvitation(sender) {
-	const mailOptions = {
+	let mailBody = {
 		subject: `Invitation from ${sender}`,
         html: `
           <p>You have been invited to join ${sender} from zinnoHUB.</p>
@@ -37,7 +37,41 @@ function composeHubInvitation(sender) {
           <p>Your zinnoHUB team.</p>
         `
 	};
-    return mailOptions;
+    return mailBody;
+}
+
+function composeEmailVerification(token) {
+	let mailBody = {
+		subject: 'Please verify your email for zinnoHUB',
+		html: `
+		<p>We've received a request to verify your email account.</p>
+		<p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
+		<button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
+		  <a href='${config.server_address}/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
+		</button>
+		<p>If you didn't ask for verification, you can discard this email.</p>
+		<p>Thank you,</p>
+		<p>Your zinnoHUB team</p>
+	  `
+	};
+    return mailBody;
+}
+
+function composePasswordReset(token) {
+	let mailBody = {
+		subject: 'Reset your password for zinnoHUB',
+		html: `
+		<p>We've received a request to reset your password.</p>
+		<p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
+		<a href='${config.server_address}/api/reset_password?token=${token}' style='text-decoration: none;'>
+		  <button style='padding: 1em; background-color: #ff4f00; border-radius: 0.5em; border: none; color: white'>RESET</button>
+		</a>
+		<p>If you didn't ask to reset your password, you can discard this email.</p>
+		<p>Thank you,</p>
+		<p>Your zinnoHUB team.</p>
+	  `
+	};
+    return mailBody;
 }
 
 async function send(senderEmail, receiverEmail, emailBody) {
@@ -47,7 +81,7 @@ async function send(senderEmail, receiverEmail, emailBody) {
 
 		await transporter.sendMail(emailBody);
 
-		logger.info(`Verification email sent: ${receiverEmail}`);
+		logger.info(`email sent successfully: ${receiverEmail}`);
 	}catch (e) {
 		logger.error(e.message);
 	}
@@ -56,5 +90,8 @@ async function send(senderEmail, receiverEmail, emailBody) {
 module.exports = {
   composeSpaceInvitation,
   composeHubInvitation,
+  composeEmailVerification,
+  composeEmailVerification,
+  composePasswordReset,
   send
 }
