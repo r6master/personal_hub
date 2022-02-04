@@ -188,17 +188,23 @@ module.exports = (app) => {
             //2. 생성할 방 정보
             let {
                 title,
+                description,
                 password,
                 is_public,
                 time_start,
-                description,
                 thumbnail_url,
             } = req.body;
             let hash = null;
 
+            title = apiFilter.validateFilter(title);
             password = apiFilter.validateFilter(password);
             time_start = apiFilter.validateFilter(time_start);
             thumbnail_url = apiFilter.validateFilter(thumbnail_url);
+            is_public = apiFilter.validateBoolFilter(is_public, false);
+
+            if (title == null) {
+                title = `${first_name}'s space`
+            }
             
             // 3. 비밀번호 암호화
             if (password) {
@@ -259,61 +265,51 @@ module.exports = (app) => {
 
     app.put("/api/space", AUTHENTICATE, async (req, res) => {
         try {
-            //1. space 수정 정보 확인
             const {
+                first_name
+            } = req.user;
+
+            let {
                 space_id,
                 title,
                 description,
                 password,
-                is_change_password,
                 is_public,
-                thumbnail_file,
+                time_start,
+                thumbnail_url,
             } = req.body;
-            const confirmPassword =
-                password === null || password === "" ? "" : password;
+            let hash = null;
 
-            // 2. 비밀번호 암호화
-            bcrypt.hash(confirmPassword, 8, async (err, hash) => {
-                if (err) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: err.message,
-                    });
-                }
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
+            password = apiFilter.validateFilter(password);
+            is_public = apiFilter.validateBoolFilter(is_public, false);
+            time_start = apiFilter.validateFilter(time_start);
+            thumbnail_url = apiFilter.validateFilter(thumbnail_url);
 
-                // 2. upload thumbnail
-                let thumbnail_url = null;
-                if (thumbnail_file) {
-                    const extractedThumbnailFile = storage.extractPathData(
-                        "image",
-                        thumbnail_file,
-                        space_id,
-                        null,
-                        true
-                    );
-                    await storage.uploadFile(extractedThumbnailFile);
-                    thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                } else {
-                    const space = await query.get_space_by_space_id(space_id);
-                    if (space.rows[0].thumbnail_url !== null)
-                        await storage.deleteFile(space.rows[0].thumbnail_url);
-                }
+            if (title == null) {
+                title = `${first_name}'s space`
+            }
 
-                // 3. space 정보 DB 저장
-                const space = await query.update_space(
-                    space_id,
-                    title,
-                    password !== null ? hash : null,
-                    description,
-                    is_change_password,
-                    is_public,
-                    thumbnail_url
-                );
-                editRoom(space_id, space.rows[0]);
-                return res.status(201).send({
-                    is_success: true,
-                    message: "Space successfully updated",
-                });
+            // 1. 비밀번호 암호화
+            if (password) {
+                hash = bcrypt.hashSync(password, 8);
+            }
+
+            // 2. space 정보 DB 저장
+            const space = await query.update_space(
+                space_id,
+                title,
+                password !== null ? hash : null,
+                description,
+                is_public,
+                thumbnail_url,
+                time_start
+            );
+            editRoom(space_id, space.rows[0]);
+            return res.status(201).send({
+                is_success: true,
+                message: "Space successfully updated",
             });
         } catch (err) {
             return res.status(200).send({
@@ -325,43 +321,30 @@ module.exports = (app) => {
 
     app.put("/api/space_quit", AUTHENTICATE, async (req, res) => {
         try {
-            //사용자 권한정보
-            const {
-                is_company_admin,
-                is_system_admin
-            } = req.user;
-
             //space 정보
             let {
                 space_id
             } = req.body;
 
-            if(is_company_admin || is_system_admin) {
-                //1. space 제거
-                closeRoom(space_id);
+            //1. space 제거
+            closeRoom(space_id);
 
-                //2. space 정보 DB 제거
-                const space = await query.quit_space(space_id);
+            //2. space 정보 DB 제거
+            const space = await query.quit_space(space_id);
 
-                /*
-                //2-1. space thumbnail 파일 제거
-                if (space.rows[0].thumbnail_url !== null)
-                    await storage.deleteFile(space.rows[0].thumbnail_url);
-                */
+            /*
+            //2-1. space thumbnail 파일 제거
+            if (space.rows[0].thumbnail_url !== null)
+                await storage.deleteFile(space.rows[0].thumbnail_url);
+            */
 
-                //3. space content 종료
-                await query.force_end_content_history(space_id);
+            //3. space content 종료
+            await query.force_end_content_history(space_id);
 
-                return res.status(201).send({
-                    is_success: true,
-                    message: "Space successfully deleted",
-                });
-            } else {
-                return res.status(200).send({
-                    is_success: false,
-                    message: `You don't have a authorization to quit the space`
-                });
-            }
+            return res.status(201).send({
+                is_success: true,
+                message: "Space successfully deleted",
+            });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
@@ -524,10 +507,6 @@ module.exports = (app) => {
                 address,
                 password
             } = req.body;
-
-            let passwordQuery = ``;
-            if (password)
-                passwordQuery = `<p>Password : ${password}</p>`;
 
             //2-1. email 초대
             users.forEach(async (element) => {
