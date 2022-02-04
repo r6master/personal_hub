@@ -3,7 +3,6 @@ const query = require("../query");
 const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
-const keys = require("../../config/keys");
 const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("space.js");
 const {
@@ -26,7 +25,6 @@ const {
     randomColor
 } = require("../utils/random_string");
 const emailComposer = require("../utils/email_composer");
-const config = require("../../config/keys");
 const multer = require("multer");
 const {
     storage_v1beta2
