@@ -1,4 +1,4 @@
-const transporter = require('../utils/email_transporter');
+const emailComposer = require("../utils/email_composer");
 const config = require('../../config/keys');
 const query = require('../query');
 
@@ -24,22 +24,9 @@ module.exports = app => {
     const { name: company_name } = company_data.rows[0];
 
     try {
-      const mail_options = {
-        from: 'noreply@zinnotech.com',
-        to: email,
-        subject: `Invitation from ${company_name}`,
-        html: `
-          <p>You have been invited to join ${company_name} from zinnoHUB.</p>
-          <p>Click the link below to create your account and get started.</p>
-          <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
-            <a href='${config.server_address}' style='text-decoration: none; color: white'>GO TO ZINNOHUB</a>
-          </button>
-          <p>If you were not expecting an inivitation from ${company_name}, you can discard this email.</p>
-          <p>Thank you,</p>
-          <p>Your zinnoHUB team.</p>
-        `,
-      };
-      await transporter.sendMail(mail_options);
+      const mailBody = emailComposer.composeSpaceInvitation(company_name);
+      emailComposer.send(null, email, mailBody);
+    
       return res
         .status(200)
         .send({ is_success:true, message: 'Invitation email successfully sent'});
