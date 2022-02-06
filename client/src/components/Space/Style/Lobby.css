@@ -1,0 +1,72 @@
+.SearchContainer {
+float: right;
+  }
+
+.Title {
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 1.875rem;
+  line-height: 2.125rem;
+  color: #535353;
+}
+
+.SubTitle {
+  margin-top: 1rem;
+  margin-left: 0.875rem;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: 300;
+  font-size: 0.75rem;
+  line-height: 0.875rem;
+  color: #969696;
+}
+
+.TopLayout {
+    width: 100%;
+    flex-direction: row;
+}
+
+.Search {
+    float: right;
+    width: 50%;
+}
+
+.SearchBox {
+  width: 21.25rem;
+  height: 2rem;
+  background: #F8F8F8;
+  border-radius: 0.25rem;
+}
+
+.SearchIcon {
+  margin-top: 5px;
+  margin-left: 10px;
+  margin-right: 8px;
+}
+
+.DetailSearch {
+  margin-right: 7px;
+}
+
+.SearchInput {
+  width: 100%;
+  height: auto;
+  border: none;
+  background: #F8F8F8;
+}
+
+.SearchInput:focus-visible {
+  outline: none;
+}
+
+.SearchInput::placeholder {
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 10px;
+  line-height: 12px;
+  display: flex;
+  align-items: center;
+  color: #ACACAC;
+}

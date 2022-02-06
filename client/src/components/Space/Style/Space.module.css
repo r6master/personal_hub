@@ -308,3 +308,7 @@
 .VideoHide {
   display: none;
 }
+
+.SearchIcon{
+  padding: 14px;
+}

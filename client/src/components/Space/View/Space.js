@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector, connect } from 'react-redux';
 import styles from '../Style/Space.module.css';
-import { fetchSpaceData, resetSpace, resetSpaceChat } from '../../../actions';
+import { fetchSpaceData, resetSpace, resetSpaceChat, resetStream } from '../../../actions';
 import SearchIcon from '@mui/icons-material/Search';
 import { Stack, Typography, IconButton, Avatar, InputBase } from '@mui/material';
 import {
@@ -40,6 +40,7 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const spaces = useSelector(state => state.spaces);
+    const streams = useSelector(state => state.spaces.streams);
     const [keyword, setKeyword] = useState();
     const [isCheckPassword, setIsCheckPassword] = useState(false);
     const [isContentsBar, setIsContentsBar] = useState(false);
@@ -73,6 +74,7 @@ const Space = props => {
         return () => {
             unsubscribeSocket();
             unsubscribeConnection();
+            dispatch(resetStream());
             dispatch(resetSpace());
         };
     }, []);
@@ -251,7 +253,7 @@ const Space = props => {
                                     style={MyToolStyle}
                                 >
                                     <ChatButton
-                                        BGColor={ColorTypes.C_3E7BFA}
+                                        BGColor={ColorTypes.MAINBLUE}
                                         onClick={handleChatOpen}
                                     />
                                     <IconButton
@@ -316,6 +318,7 @@ const Space = props => {
                                             isMute={isMute}
                                             isArCAM={isArCAM}
                                             currentUserID={current_user.data.id}
+                                            streams={streams}
                                         />
                                     )}
                                 </div>

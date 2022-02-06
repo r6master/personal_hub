@@ -2186,3 +2186,22 @@ export const fetchPrivacyLevelData = () => async dispatch => {
 export const resetPrivacyLevel = () => ({
     type: types.RESET_PRIVACY_LEVEL_DATA,
 });
+
+export const addStream = stream => ({
+    type: types.ADD_STREAMS,
+    payload: stream,
+});
+
+export const updateStream = stream => ({
+    type: types.UPDATE_STREAMS,
+    payload: stream,
+});
+
+export const removeStream = user_id => ({
+    type: types.REMOVE_STREAMS,
+    payload: user_id,
+});
+
+export const resetStream = () => ({
+    type: types.RESET_STREAMS
+});

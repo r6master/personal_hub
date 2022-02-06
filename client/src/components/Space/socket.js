@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-import { changeSpace, addSpaceUser, removeSpaceUser, addSpaceChat } from '../../actions';
+import { changeSpace, addSpaceUser, removeSpaceUser, addSpaceChat, removeStream } from '../../actions';
 
 let socket = null;
 
@@ -18,6 +18,7 @@ export const subscribeSocket = dispatch => {
                 break;
                 
             case 'exit':
+                dispatch(removeStream(data.id));
                 dispatch(removeSpaceUser(data.id));
                 break;
         }

@@ -40,8 +40,8 @@ const Chat = (props) => {
                 <article className={styles.ExitButton}>
                     <ExitCircleButton
                         onClick={handleClose}
-                        BGColor={ColorTypes.C_3E7BFA}
-                        iconColor={ColorTypes.C_000000}
+                        BGColor={ColorTypes.MAINBLUE}
+                        iconColor={ColorTypes.BLACK}
                     />
                 </article>
                 <div className={styles.ToggleButtonLayout}>

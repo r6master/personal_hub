@@ -1,3 +1,5 @@
+import * as ColorTypes from './ColorType';
+
 export const grayOutLineButtonStyle = {
     border: '1px solid rgb(166, 166, 166)',
     color: 'rgb(140, 140, 140)',
@@ -87,5 +89,15 @@ export const SendButtonStyle = {
     height: '3.063rem',
     'border-radius': '1rem',
     background: '#3E7BFA',
-    color: '#ffffff'
+    color: '#ffffff',
+};
+
+export const DetailSearchButtonStyle = {
+    background: ColorTypes.DARKGRAY,
+    color: ColorTypes.WHITE,
+    width: '20px',
+    height: '20px',
+    background: '#C4C4C4',
+    'border-radius': '4px',
+    padding: '0px',
 };

@@ -53,7 +53,7 @@ const Chat = props => {
                 onClick={handleClick}
                 component="span"
             >
-                <ChatIcon color={ColorTypes.C_ffffff} />
+                <ChatIcon color={ColorTypes.WHITE} />
             </IconButton>
         </StyledBadge>
     );
