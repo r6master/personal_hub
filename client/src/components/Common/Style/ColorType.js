@@ -6,3 +6,4 @@ export const MAINBLUE = '#3E7BFA';
 export const BLACK = '#000000';
 export const WHITE = '#ffffff';
 export const DARKGRAY = '#C4C4C4';
+export const WHITE_GRAY = '#EAEAEA';

@@ -1,6 +1,7 @@
 .SearchContainer {
-float: right;
-  }
+  float: right;
+  flex-direction: row;
+}
 
 .Title {
   font-family: Helvetica;
@@ -23,13 +24,13 @@ float: right;
 }
 
 .TopLayout {
-    width: 100%;
-    flex-direction: row;
+  width: 100%;
+  flex-direction: row;
 }
 
 .Search {
-    float: right;
-    width: 50%;
+  float: right;
+  width: 50%;
 }
 
 .SearchBox {

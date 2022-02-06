@@ -101,3 +101,13 @@ export const DetailSearchButtonStyle = {
     'border-radius': '4px',
     padding: '0px',
 };
+
+export const InviteButtonStyle = {
+    width: '2rem',
+    height: '2rem',
+    background: ColorTypes.WHITE,
+    border: `0.063rem solid ${ColorTypes.WHITE_GRAY}`,
+    'box-sizing': 'border-box',
+    'border-radius': '0.25rem',
+    padding: '0.313rem',
+};

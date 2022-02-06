@@ -14,13 +14,13 @@ export const fetchResourceList =
             `/api/resources?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
             authorizeRequest(),
         );
-        const { is_success, resources, message } = request.data;
+        const { is_success, result, message } = request.data;
         if (is_success) {
             dispatch({
                 type: types.FETCH_RESOURCE_LIST_SUCCESS,
-                payload: resources,
+                payload: result,
             });
-            return resources;
+            return result;
         } else {
             dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: message });
         }
@@ -196,13 +196,13 @@ export const fetchGuideList =
             `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
             authorizeRequest(),
         );
-        const { is_success, guides, message } = request.data;
+        const { is_success, result, message } = request.data;
         if (is_success) {
             dispatch({
                 type: types.FETCH_GUIDE_LIST_SUCCESS,
-                payload: guides,
+                payload: result,
             });
-            return guides;
+            return result;
         } else {
             dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: message });
         }
