@@ -17,7 +17,7 @@ import {
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    spaces: null,
+    spaces: [],
     space: null,
     space_chat: [],
     current_page: 0,
@@ -28,24 +28,12 @@ const INITIAL_STATE = {
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
-        case FETCH_SPACES_REQUEST:
-            return {
-                ...state,
-                is_spaces_fetching: payload,
-            };
         case FETCH_SPACES_SUCCESS:
+            let spaces = state.spaces;
+            spaces.push(...payload);
             return {
                 ...state,
-                spaces: payload,
-                is_spaces_fetching: false,
-                error_msg: null,
-            };
-        case FETCH_SPACES_FAIL:
-            return {
-                ...state,
-                spaces: [],
-                is_spaces_fetching: false,
-                error_msg: payload,
+                spaces: spaces
             };
         case RESET_SPACES:
             return {

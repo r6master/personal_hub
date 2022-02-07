@@ -1,4 +1,5 @@
 import * as ColorTypes from './ColorType';
+import { createTheme, experimental_sx as sx } from '@mui/material/styles';
 
 export const grayOutLineButtonStyle = {
     border: '1px solid rgb(166, 166, 166)',
@@ -33,7 +34,7 @@ export const blueContainButtonStyle = {
 };
 
 export const logoBlueOutLineButtonStyle = {
-    border: '1px solid rgb(25, 118, 210, 0.5)',
+    border: `1px solid ${ColorTypes.MAINBLUE}`,
     color: '#3E7BFA',
 };
 
@@ -111,3 +112,26 @@ export const InviteButtonStyle = {
     'border-radius': '0.25rem',
     padding: '0.313rem',
 };
+
+export const FilterButtonStyle = {
+    width: '50%',
+    height: '100%',
+    background: ColorTypes.WHITE,
+    border: `0.063rem solid ${ColorTypes.WHITE}`,
+    'box-sizing': 'border-box',
+    'border-radius': '0.25rem',
+    padding: '0rem',
+};
+
+export const baseButtonTheme = createTheme({
+    components: {
+        MuiButton: {
+            styleOverrides: {
+                startIcon: sx({
+                    mr: 0.5,
+                    ml: '-2px',
+                }),
+            },
+        },
+    },
+});

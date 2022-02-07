@@ -2,15 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import styles from '../Style/Space.module.css';
-import LobbyDetailCard from './LobbyDetailCard';
 import { setPage, resetSpace, fetchSpaceListData } from '../../../actions';
 import { Stack, InputBase, IconButton, Pagination, Button, Snackbar, Alert } from '@mui/material';
-import SpaceCard from './LobbyCard';
-import { CreateButtonStyle } from '../Style/SpaceStyle';
-import AddSpaceModal from '../../Modals/AddSpaceModal';
 import SearchIcon from '../../Common/Icon/Search';
 import DetailSearch from '../../Common/Button/DetailSearch';
 import Invite from '../../Common/Button/Invite';
+import Filter from '../../Common/Button/Filter';
+import BaseFrameButton from '../../Common/Button/BaseFrame';
+import RefreshSmallIcon from '../../Common/Icon/RefreshSmall';
 
 import '../Style/Lobby.css';
 
@@ -45,7 +44,24 @@ const SearchBox = () => {
                     </div>
                 </Stack>
                 <Invite isNew={true} />
+                <Filter
+                    filterColor={ColorTypes.DARKGRAY}
+                    activateColor={ColorTypes.MAINBLUE}
+                    disabledColor={ColorTypes.DARKGRAY}
+                />
             </Stack>
+            <div className="RefreshButton">
+                <BaseFrameButton
+                    onClick={null}
+                    icon={<RefreshSmallIcon color={ColorTypes.MAINBLUE} />}
+                    isOutlined={true}
+                    isLoading={false}
+                    width="4.813rem"
+                    height="1.625rem"
+                    colorType={ColorTypes.BLUE}
+                    title="Refresh"
+                />
+            </div>
         </section>
     );
 };

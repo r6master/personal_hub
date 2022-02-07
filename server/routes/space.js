@@ -53,10 +53,10 @@ module.exports = (app) => {
             let space_list;
 
             // validate filters
-            content_type = apiFilter.validateTypeFilter(content_type);
+            content_type = apiFilter.validateTypeFilter(JSON.parse(content_type));
             is_public = apiFilter.validateBoolFilter(is_public);
-            creator_name = apiFilter.validateFilter(creator_name, false);
-            keyword = apiFilter.validateFilter(keyword, false);
+            creator_name = apiFilter.validateFilter(JSON.parse(creator_name), false);
+            keyword = apiFilter.validateFilter(JSON.parse(keyword), false);
 
             sort_key = apiFilter.validateSortKey('content', sort_key);
 
