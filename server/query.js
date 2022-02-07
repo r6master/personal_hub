@@ -81,7 +81,93 @@ const query = {
     ORDER BY RS.title, RS.type
   `),
 
-  get_content_list: ({
+    get_space_user: (space_id) => pool.query(`
+    SELECT
+        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry
+    FROM space_users AS SU
+    JOIN users AS US
+        ON US.id = SU.user_id
+    WHERE space_id = $1
+    	AND (su.time_exit IS NULL
+			OR su.time_entry > su.time_exit)
+    `,
+    [space_id]),
+
+    get_space_list: ({
+        user_id,
+        content_type,
+        keyword,
+        creator_name,
+        is_public,
+        sort_key,
+        sort_order,
+        page,
+        limit,
+    }) => pool.query(`
+        SELECT SL.*
+        FROM get_accessible_space_list($1) AS SL
+        WHERE 1=1
+        ${content_type ? `
+            AND SL.id IN
+            (
+                SELECT SC.space_id AS id
+                FROM space_contents AS SC
+                JOIN content_type AS CT
+                ON CT.id = SC.type
+                WHERE CT.name = '${content_type}'
+            ) 
+        ` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${is_public != null ? `AND is_public = ${is_public}` : ''}
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
+
+    get_space_count: ({
+        user_id,
+        content_type,
+        keyword,
+        creator_name,
+        is_public
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT SL.*
+            FROM get_accessible_space_list($1) AS SL
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${content_type ? `
+            AND INNER_TABLE.id IN
+            (
+                SELECT SC.space_id AS id
+                FROM space_contents AS SC
+                JOIN content_type AS CT
+                ON CT.id = SC.type
+                WHERE CT.name = '${content_type}'
+            ) 
+        ` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${is_public != null ? `AND is_public = ${is_public}` : ''}
+    `,
+    [user_id]),
+
+    get_content_list: ({
     user_id,
     type,
     keyword,
@@ -91,51 +177,50 @@ const query = {
     sort_order,
     page,
     limit,
-    
-}) => pool.query(`
-    SELECT * 
-    FROM get_accessible_content_list($1)
-    WHERE 1=1
-    ${type ? `AND type = '${type}'` : ''}
-    ${keyword ? `AND
-        (LOWER(title) LIKE LOWER('%${keyword}%') OR
-        LOWER(description) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${creator_name ? `AND
-        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-        LOWER(last_name) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
-    ${sort_key ? `ORDER BY ${sort_key}` : ''}
-    ${sort_key && sort_order ? sort_order : ''}
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
-`,
-[user_id]),
+    }) => pool.query(`
+        SELECT * 
+        FROM get_accessible_content_list($1)
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
+    `,
+    [user_id]),
 
-get_content_count: ({
-    user_id,
-    type,
-    keyword,
-    creator_name,
-    privacy_level
-}) => pool.query(`
-    SELECT count(id) AS total_count 
-    FROM (
-        SELECT * FROM get_accessible_content_list($1)
-    ) AS INNER_TABLE
-    WHERE 1=1
-    ${type ? `AND type = '${type}'` : ''}
-    ${keyword ? `AND
-        (LOWER(title) LIKE LOWER('%${keyword}%') OR
-        LOWER(description) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${creator_name ? `AND
-        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-        LOWER(last_name) LIKE LOWER('%${keyword}%')
-        )` : ''}
-    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
-`,
-[user_id]),
+    get_content_count: ({
+        user_id,
+        type,
+        keyword,
+        creator_name,
+        privacy_level
+    }) => pool.query(`
+        SELECT count(id) AS total_count 
+        FROM (
+            SELECT * FROM get_accessible_content_list($1)
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${type ? `AND type = '${type}'` : ''}
+        ${keyword ? `AND
+            (LOWER(title) LIKE LOWER('%${keyword}%') OR
+            LOWER(description) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${creator_name ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )` : ''}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+    `,
+    [user_id]),
 
   get_guide_list: ({
         user_id,
@@ -2179,53 +2264,60 @@ get_content_count: ({
             address,
             password,
             is_public,
-            time_create,
+            description,
+            company_id,
+            thumbnail_url,
             time_start,
-            description
         ) =>
         pool.query(
             `INSERT INTO space
-                            (title,
-                            address,
-                            "password",
-                            is_public,
-                            time_create,
-                            time_start,
-                            description)
-                    VALUES     ($1,
-                                $2,
-                                $3,
-                                $4,
-                                $5,
-                                $6 :: timestamptz,
-                                $7)
-                    RETURNING id`,
+                (title,
+                address,
+                password,
+                is_public,
+                description,
+                company_id,
+                thumbnail_url
+                ${time_start ? ', time_start' : ''}
+                )
+            VALUES
+                ($1,
+                $2,
+                $3,
+                $4,
+                $5,
+                $6,
+                $7
+                ${time_start ? `, '${time_start}' :: timestamptz`: ''}
+                )
+            RETURNING id`,
             [
                 title,
                 address,
                 password,
                 is_public,
-                time_create,
-                time_start,
                 description,
+                company_id,
+                thumbnail_url
             ]
         ),
-    insert_user: (space_id, user_id, time_entry, has_control) =>
+    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control) =>
         pool.query(
             `INSERT INTO space_users
                         (
                             space_id,
                             user_id,
                             time_entry,
+                            is_owner,
                             has_control
                         )
                         VALUES
                         (
-                            $1, $2, $3, $4
+                            $1, $2, $3, $4, $5
                         )
             ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3
             RETURNING space_id, user_id, time_entry, is_owner, has_control`,
-            [space_id, user_id, time_entry, has_control]
+            [space_id, user_id, time_entry, is_owner, has_control]
         ),
 
     update_user: (space_id, user_id, time_entry, has_control) =>
@@ -2238,17 +2330,26 @@ get_content_count: ({
             [space_id, user_id, time_entry, has_control]
         ),
 
-    exit_user: (space_id, user_id) =>
+    exit_user_space: (space_id, user_id) =>
         pool.query(
             `UPDATE space_users
-            SET    time_exit = Now()
-            WHERE  space_id = $1
-                   AND user_id = $2 
+            SET time_exit = now()
+            WHERE space_id = $1
+                AND user_id = $2 
             RETURNING time_exit`,
             [space_id, user_id]
         ),
 
-    get_spaces: (
+    get_space_by_address: (address) =>
+        pool.query(
+            `SELECT s.id,
+            s.password
+    FROM   space AS s
+                WHERE  s.address = $1`,
+            [address]
+        ),
+
+    DELETE_get_spaces: (
         id,
         is_company_admin,
         is_system_admin,
@@ -2407,15 +2508,14 @@ get_content_count: ({
             [address]
         );
     },
-    get_space_password_by_space_id: (space_id) => {
+    get_space_password: (space_id, address) => {
         return pool.query(
-            `SELECT s.password
-            FROM   space AS s
-            WHERE  s.id = $1 `,
-            [space_id]
+            `SELECT id, password
+            FROM space
+            WHERE ${space_id != null ? `space_id = '${space_id}'`:`address = '${address}'`}`
         );
     },
-    get_space_entry_users_by_space_id: (space_id) =>
+    DELETE_get_space_entry_users_by_space_id: (space_id) =>
         pool.query(
             `SELECT su.user_id,
                     su.time_entry,
@@ -2438,7 +2538,7 @@ get_content_count: ({
             [space_id]
         ),
 
-    get_space_add_contents_by_space_id: (space_id) =>
+    get_space_contents: (space_id) =>
         pool.query(
             `SELECT sc.id,
                     sc.space_id,
@@ -2459,13 +2559,13 @@ get_content_count: ({
             [space_id]
         ),
 
-    get_users_count_by_space_id: (space_id) =>
+    get_space_remain_user_count: (space_id) =>
         pool.query(
-            `SELECT Count(id) as user_count
-            FROM   space_users AS su
-            WHERE  su.space_id = $1
-                   AND ( su.time_exit IS NULL
-                          OR su.time_entry > su.time_exit )`,
+            `SELECT count(id) as user_count
+            FROM space_users AS su
+            WHERE su.space_id = $1
+                AND ( su.time_exit IS NULL
+                    OR su.time_entry > su.time_exit )`,
             [space_id]
         ),
 
@@ -2553,45 +2653,44 @@ get_content_count: ({
     update_space: (
         space_id,
         title,
-        password,
         description,
-        is_change_password,
+        password,
         is_public,
-        thumbnail_url
+        thumbnail_url,
+        time_start
     ) => {
-        let setTime = "";
-
-        if (is_change_password) {
-            if (password === null) setTime += ` ,password = ${password} `;
-            else setTime += ` ,password = '${password}' `;
-        }
-
-        if (is_public !== null) {
-            setTime += ` ,is_public = ${is_public} `;
-        }
-
-        if (thumbnail_url !== null) {
-            setTime += ` ,thumbnail_url = '${thumbnail_url}' `;
-        } else {
-            setTime += ` ,thumbnail_url = null `;
-        }
-
         return pool.query(
             `UPDATE space
-            SET    title = $2, description = $3 ${setTime}
-            WHERE  id = $1
+            SET
+                title = $2, 
+                description = $3,
+                password = $4,
+                is_public = $5,
+                thumbnail_url = $6,
+                time_start = $7
+            WHERE id = $1
             RETURNING id, address, title, description`,
-            [space_id, title, description]
+            [space_id, title, description, password, is_public, thumbnail_url, time_start]
         );
     },
-    finish_space: (space_id) =>
+    quit_space: (space_id) =>
         pool.query(
             `UPDATE space
-            SET    time_finish = now()
-            WHERE  id = $1
-            RETURNING address, thumbnail_url`,
+            SET time_finish = now()
+            WHERE id = $1
+            RETURNING address`,
             [space_id]
         ),
+
+    get_space_sample_thumbnail: () =>
+        pool.query(
+            `SELECT RS.id, 'image' AS type, RS.file_name AS name, RS.description,
+                CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url
+            FROM space_thumbnail AS ST
+            JOIN resource AS RS
+                ON RS.id = ST.resource_id`
+        ),
+
     get_space_user_by_space_id_user_id: (space_id, user_id) => {
         return pool.query(
             `SELECT user_id,
@@ -2631,7 +2730,7 @@ get_content_count: ({
         );
     },
 
-    update_space_thumbnail: (space_id, thumbnail_url) => {
+    DELETE_update_space_thumbnail: (space_id, thumbnail_url) => {
         return pool.query(
             `UPDATE space
             SET    thumbnail_url = $2
@@ -2778,13 +2877,15 @@ get_content_count: ({
             [space_content_id, time_start, time_finish]
         ),
 
-    update_remove_content_history: (space_id) =>
+    force_end_content_history: (space_id) =>
         pool.query(
             `UPDATE content_history
-            SET    time_finish = now()
-            WHERE  space_content_id = (SELECT sc.id
-                                       FROM   space_contents sc
-                                       WHERE  sc.space_id = $1)`,
+            SET time_finish = now()
+            WHERE space_content_id IN
+                (SELECT sc.id
+                FROM   space_contents sc
+                WHERE  sc.space_id = $1)
+                AND time_finish IS NULL`,
             [space_id]
         ),
 

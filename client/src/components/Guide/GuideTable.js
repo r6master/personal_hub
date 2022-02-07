@@ -172,7 +172,7 @@ class GuideTable extends Component {
         this.props.resetGuideData();
         this.setState({ selectedRow: null });
         return {
-            data: request.results,
+            data: request.guides,
             page: parseInt(request.page),
             limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),

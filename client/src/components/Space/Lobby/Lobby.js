@@ -1,143 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from '../Style/Space.module.css';
-import LobbyDetailCard from './LobbyDetailCard';
-import { setPage, resetSpace, fetchSpaceListData } from '../../../actions';
-import SearchIcon from '@mui/icons-material/Search';
-import { Stack, InputBase, IconButton, Pagination, Button, Snackbar, Alert } from '@mui/material';
-import SpaceCard from './LobbyCard';
-import { CreateButtonStyle } from '../Style/SpaceStyle';
-import AddSpaceModal from '../../Modals/AddSpaceModal';
+import { Stack } from '@mui/material';
+import SearchBox from './SearchBox';
+import '../Style/Lobby.css';
 
 const Lobby = () => {
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
-    const [keyword, setKeyword] = useState();
-    const [isCreate, setIsCreate] = useState(false);
-    const [notification, setNotification] = useState({
-        open: false,
-        message: null,
-        type: null,
-    });
 
     useEffect(() => {
-        dispatch(fetchSpaceListData(true, 6, 0, null));
         // returned function will be called on component unmount
-        return () => {
-            dispatch(resetSpace());
-        };
-    }, [dispatch]);
-
-    const handleChangePage = (event, page) => {
-        dispatch(fetchSpaceListData(true, 6, page - 1, null));
-        setPage(page);
-    };
-
-    const onChangeSearch = event => {
-        setKeyword(event.target.value);
-    };
-
-    const onClickSearch = () => {
-        dispatch(
-            fetchSpaceListData(
-                true,
-                6,
-                spaces.current_page,
-                JSON.stringify([{ keyword: keyword }]),
-            ),
-        );
-    };
-
-    const handleOpenCreateModal = () => {
-        setIsCreate(true);
-    };
-
-    const handleCloseCreateModal = () => {
-        setIsCreate(false);
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
+        return () => {};
+    }, []);
 
     return (
-        <div className={styles.MainLayout}>
-            <div className={styles.ListContainer}>
-                <Stack>
-                    <div className={styles.SearchBox}>
-                        <InputBase
-                            sx={{ ml: 1, flex: 1 }}
-                            placeholder="Search Space"
-                            inputProps={{ 'aria-label': 'search space' }}
-                            onChange={onChangeSearch}
-                        />
-                        <IconButton sx={{ p: '10px' }} aria-label="search" onClick={onClickSearch}>
-                            <SearchIcon />
-                        </IconButton>
-                        <Button
-                            variant="outlined"
-                            style={CreateButtonStyle}
-                            onClick={handleOpenCreateModal}
-                        >
-                            Create
-                        </Button>
-                    </div>
-                    <div>
-                        {spaces.spaces !== null &&
-                            spaces.spaces.spaces.map(element => {
-                                return (
-                                    <div className={styles.ListCard}>
-                                        <SpaceCard
-                                            id={element.id}
-                                            thumbnail_url={element.thumbnail_url}
-                                            title={element.title}
-                                            is_public={element.is_public}
-                                            time_start={element.time_start}
-                                            address={element.address}
-                                            description={element.description}
-                                            type={element.type}
-                                        />
-                                    </div>
-                                );
-                            })}
-                        {spaces.spaces !== null && (
-                            <Pagination
-                                count={
-                                    spaces.spaces.total_count % spaces.spaces.view_count > 0
-                                        ? parseInt(
-                                              spaces.spaces.total_count / spaces.spaces.view_count,
-                                          ) + 1
-                                        : parseInt(
-                                              spaces.spaces.total_count / spaces.spaces.view_count,
-                                          )
-                                }
-                                onChange={handleChangePage}
-                                variant="outlined"
-                                shape="rounded"
-                            />
-                        )}
-                    </div>
-                </Stack>
-            </div>
-            <div className={styles.DetailCardContainer}>
-                <LobbyDetailCard />
-            </div>
-            <AddSpaceModal visible={isCreate} onClose={handleCloseCreateModal} />
-            <Snackbar
-                open={notification.open}
-                autoHideDuration={6000}
-                onClose={handleNotificationClose}
-                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleNotificationClose}
-                    severity={notification.type}
-                    sx={{ width: '100%' }}
-                >
-                    {notification.message}
-                </Alert>
-            </Snackbar>
-        </div>
+        <Stack direction="column" justifyContent="flex-start" alignItems="flex-start" spacing={0}>
+            <content className="TopLayout">
+                <label className="Title">Spaces</label>
+                <label className="SubTitle">
+                    메타버스 공간에서 다양한 유저와 함께 컨텐츠를 공유할 수 있는 공간.
+                </label>
+                <div className="Search">
+                    <SearchBox />
+                </div>
+            </content>
+        </Stack>
     );
 };
 

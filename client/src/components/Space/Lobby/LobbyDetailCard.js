@@ -200,8 +200,9 @@ const SpaceDetailCard = () => {
 
     const handleDeleteClick = async () => {
         setLoading(true);
-        const request = await axios.delete(
-            `/api/space?space_id=${spaces.space.id}`,
+        const request = await axios.put(
+            `/api/space_quit?space_id=${spaces.space.id}`,
+            { space_id: spaces.space.id },
             authorizeRequest(),
         );
         const { is_success, message } = request.data;

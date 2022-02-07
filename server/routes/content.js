@@ -1,8 +1,6 @@
 const passport = require("passport");
 const query = require("../query");
-const keys = require("../../config/keys");
-const storage = require("../utils/storage");
-const sortKey = require("../utils/check_sort_key");
+const apiFilter = require("../utils/api_filter");
 const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
@@ -26,35 +24,17 @@ module.exports = (app) => {
 
         try {
             let total_count;
-            let contents_list;
-            
-            //FIXME : this logic should be removed after frontside
-            //Convertsion old type to new one
-            if (type) {
-                if (type.toUpperCase() === "AR" || type.toUpperCase() === "3DA") {
-                    type = '3da';
-                } else {
-                    type = type.toLowerCase();
-                }
-            } else {
-                type = null;
-            }
-           
-            if(privacy_level == undefined || privacy_level == 'null') {
-                privacy_level = null;
-            } else {
-                privacy_level = privacy_level.toUpperCase();
-            }
-            if(creator_name == undefined || creator_name == 'null') {
-                creator_name = null;
-            }
-            if(keyword == undefined || keyword == 'null') {
-                keyword = null;
-            }
-            if(!sortKey.checkSortKey('content', sort_key)) {
-                sort_key = null;
-            }
+            let content_list;
 
+            // validate filters
+            type = apiFilter.validateTypeFilter(type);
+            privacy_level = apiFilter.validateFilter(privacy_level, true);
+            creator_name = apiFilter.validateFilter(creator_name, false);
+            type = apiFilter.validateFilter(type, false);
+            keyword = apiFilter.validateFilter(keyword, false);
+
+            sort_key = apiFilter.validateSortKey('content', sort_key);
+            
             //get guide list
             total_count = await query.get_content_count({
                 user_id: id,
@@ -63,7 +43,7 @@ module.exports = (app) => {
                 creator_name,
                 privacy_level,
             });
-            contents_list = await query.get_content_list({
+            content_list = await query.get_content_list({
                 user_id: id,
                 type,
                 keyword,
@@ -78,11 +58,11 @@ module.exports = (app) => {
             logger.info("Content list requested");
             return res.status(200).send({
                 is_success: true,
-                contents: {
+                result: {
                     page,
                     limit,
-                    results: await Promise.all(
-                        contents_list.rows.map(async (content) => {
+                    contents: await Promise.all(
+                        content_list.rows.map(async (content) => {
                             const liked_content = await query.check_liked_content(
                                 content.id,
                                 req.user.id

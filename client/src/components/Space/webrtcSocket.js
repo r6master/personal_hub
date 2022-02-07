@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-import { updateSpaceUser } from '../../actions';
+import { addStream, updateStream } from '../../actions';
 
 let connect = null;
 export const subscribeConnection = (
@@ -7,7 +7,7 @@ export const subscribeConnection = (
     currentUser,
     peerConnections,
     dataChannels,
-    disconnectWebrtc,
+    disconnectWebrtc
 ) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
 
@@ -100,7 +100,8 @@ export const peerConnectionSocket = (
     iceServers,
     peerConnections,
     localStream,
-    entryUsers,
+    streams,
+    has_control
 ) => {
     connect.on('request_pc', data => {
         console.log(data, 'request pc');
@@ -122,14 +123,22 @@ export const peerConnectionSocket = (
             }
         };
 
-        const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            let user = entryUsers.find(element => element.user_id === targetID);
-            user['remoteStream'] = event.streams[0];
+        const onRemoteStreamReceived = (event, targetID, dispatch,has_control) => {
+            let stream = streams.find(element => element.user_id === targetID);
 
-            dispatch(updateSpaceUser(user));
+            if (stream === undefined) {
+                stream = {};
+                stream.user_id = targetID;
+                stream.has_control = has_control;
+                stream.remoteStream = event.streams[0];
+                dispatch(addStream(stream));
+            } else {
+                stream.remoteStream = event.streams[0];
+                dispatch(updateStream(stream));
+            }
         };
 
-        const createPeerConnection = (targetUser, localStream) => {
+        const createPeerConnection = (targetUser, localStream,has_control) => {
             try {
                 if (currentUser != targetUser && !peerConnections.current[targetUser]) {
                     // create peer connection
@@ -138,7 +147,7 @@ export const peerConnectionSocket = (
 
                 peerConnections.current[targetUser].onicecandidate = event => onicecandidate(event);
                 peerConnections.current[targetUser].ontrack = async event =>
-                    onRemoteStreamReceived(event, targetUser, dispatch);
+                    onRemoteStreamReceived(event, targetUser, dispatch, has_control);
                 localStream.getTracks().forEach(track => {
                     peerConnections.current[targetUser].addTrack(track, localStream);
                 });
@@ -147,7 +156,7 @@ export const peerConnectionSocket = (
             }
         };
 
-        createPeerConnection(other, localStream);
+        createPeerConnection(other, localStream,has_control);
     });
 };
 

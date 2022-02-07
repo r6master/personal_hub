@@ -100,23 +100,10 @@ module.exports = app => {
       async (err, token) => {
         if (err) return res.status(400).send(err);
         try {
-          const mail_options = {
-            from: 'noreply@zinnotech.com',
-            to: email,
-            subject: 'Reset your password for zinnoHUB',
-            html: `
-            <p>We've received a request to reset your password.</p>
-            <p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
-            <a href='${config.server_address}/api/reset_password?token=${token}' style='text-decoration: none;'>
-              <button style='padding: 1em; background-color: #ff4f00; border-radius: 0.5em; border: none; color: white'>RESET</button>
-            </a>
-            <p>If you didn't ask to reset your password, you can discard this email.</p>
-            <p>Thank you,</p>
-            <p>Your zinnoHUB team.</p>
-          `,
-          };
+          const mailBody = emailComposer.composeSpaceInvitation(token);
+          emailComposer.send(null, email, mailBody);
+
           logger.info(`Reset password email sent: ${email}`);
-          await transporter.sendMail(mail_options);
           return res
             .status(200)
             .send({is_success:true, message: 'Password reset email successfully sent' });

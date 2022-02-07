@@ -8,7 +8,7 @@ import styles from '../../Style/Space.module.css';
 
 const WebRTC = props => {
     const dispatch = useDispatch();
-    const { entryUsers, space_id, isMute, isArCAM, currentUserID } = props;
+    const { entryUsers, space_id, isMute, isArCAM, currentUserID, streams } = props;
     const videoStream = useRef({});
     const dataChannels = useRef({});
     const peerConnections = useRef({});
@@ -43,7 +43,7 @@ const WebRTC = props => {
 
     useEffect(async () => {
         let stream = (videoStream.current.srcObject = await registerLocalStream('video'));
-
+        let has_control = entryUsers.filter(element => element.has_control === true).length > 0 ? false : true
         subscribeConnection(
             space_id,
             currentUserID,
@@ -61,7 +61,8 @@ const WebRTC = props => {
             iceServers,
             peerConnections,
             stream,
-            entryUsers,
+            streams,
+            isLocalControl
         );
 
         // returned function will be called on component unmount
@@ -157,12 +158,14 @@ const WebRTC = props => {
             </div>
 
             {entryUsers.map(element => {
-                if (element.user_id !== currentUserID && element.remoteStream) {
+                if (element.user_id !== currentUserID) {
+                    const stream = streams.find(item=>item.user_id === element.user_id)
+                    if(stream !== undefined)
                     return (
                         <Video
                             targetID={element.user_id}
                             muted={false}
-                            stream={element.remoteStream}
+                            stream={stream.remoteStream}
                             styles={
                                 isArCAM && element.has_control ? 'mediaContainer' : styles.VideoHide
                             }

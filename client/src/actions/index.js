@@ -14,13 +14,13 @@ export const fetchResourceList =
             `/api/resources?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
             authorizeRequest(),
         );
-        const { is_success, resources, message } = request.data;
+        const { is_success, result, message } = request.data;
         if (is_success) {
             dispatch({
                 type: types.FETCH_RESOURCE_LIST_SUCCESS,
-                payload: resources,
+                payload: result,
             });
-            return resources;
+            return result;
         } else {
             dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: message });
         }
@@ -196,13 +196,13 @@ export const fetchGuideList =
             `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
             authorizeRequest(),
         );
-        const { is_success, guides, message } = request.data;
+        const { is_success, result, message } = request.data;
         if (is_success) {
             dispatch({
                 type: types.FETCH_GUIDE_LIST_SUCCESS,
-                payload: guides,
+                payload: result,
             });
-            return guides;
+            return result;
         } else {
             dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: message });
         }
@@ -2185,4 +2185,23 @@ export const fetchPrivacyLevelData = () => async dispatch => {
 
 export const resetPrivacyLevel = () => ({
     type: types.RESET_PRIVACY_LEVEL_DATA,
+});
+
+export const addStream = stream => ({
+    type: types.ADD_STREAMS,
+    payload: stream,
+});
+
+export const updateStream = stream => ({
+    type: types.UPDATE_STREAMS,
+    payload: stream,
+});
+
+export const removeStream = user_id => ({
+    type: types.REMOVE_STREAMS,
+    payload: user_id,
+});
+
+export const resetStream = () => ({
+    type: types.RESET_STREAMS
 });
