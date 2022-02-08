@@ -12,7 +12,6 @@ import {
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
 } from '../actions';
-import SignInScreen from './LandingPage/SignIn/SignInScreen';
 
 // 컴포넌트 import
 const AnalyticsLearn = lazy(() => import('./Analytics/AnalyticsLearn'));
@@ -34,7 +33,9 @@ const GroupManagement = lazy(() =>
 const GuideCreate = lazy(() => import('./Guide/GuideCreate'));
 const GuideList = lazy(() => import('./Guide'));
 const GuideView = lazy(() => import('./Guide/GuideView'));
-const LandingPage = lazy(() => import('./LandingPage'));
+const SignInScreen = lazy(() => import('./LandingPage/SignIn/SignInScreen'));
+const SignUpScreen = lazy(() => import('./LandingPage/SignUp/SignUpScreen'));
+// const LandingPage = lazy(() => import('./LandingPage'));
 const MyAnalyticsSummary = lazy(() => import('./Analytics/AnalyticsSummary/MyAnalyticsSummary'));
 const MyJobList = lazy(() => import('./JobPage/MyJob/MyJobList'));
 const MyReportList = lazy(() => import('./JobPage/Report/MyReportList'));
@@ -139,12 +140,7 @@ class App extends Component {
                                             );
                                             // url 없을시 랜딩페이지로 이동
                                         } else {
-                                            return (
-                                                <LandingPage
-                                                    children={<SignInScreen hi={'hihihi'} />}
-                                                    imgSrc={'/frontImage1.svg'}
-                                                />
-                                            );
+                                            return <SignInScreen imgSrc={'/frontImage1.svg'} />;
                                         }
                                     }}
                                 />
@@ -313,7 +309,10 @@ class App extends Component {
                                         if (this.props.current_user.data) {
                                             return <Redirect to="/" />;
                                         } else {
-                                            return <SignupForm {...props} />;
+                                            return (
+                                                <SignUpScreen imgSrc={'/icon/frontImage2.svg'} />
+                                            );
+                                            // return <SignupForm {...props} />;
                                         }
                                     }}
                                 />
