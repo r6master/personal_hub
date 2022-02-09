@@ -82,8 +82,12 @@ async function send(senderEmail, receiverEmail, emailBody) {
 		await transporter.sendMail(emailBody);
 
 		logger.info(`email sent successfully: ${receiverEmail}`);
+
+		return true;
 	}catch (e) {
 		logger.error(e.message);
+
+		return false;
 	}
 }
 
