@@ -43,6 +43,7 @@ module.exports = (app) => {
                 keyword,
                 creator_name,
                 is_public,
+                is_invited,
                 sort_key,
                 sort_order,
                 page,
@@ -55,6 +56,7 @@ module.exports = (app) => {
             // validate filters
             content_type = apiFilter.validateTypeFilter(content_type);
             is_public = apiFilter.validateBoolFilter(is_public);
+            is_invited = apiFilter.validateBoolFilter(is_invited);
             creator_name = apiFilter.validateFilter(creator_name, false);
             keyword = apiFilter.validateFilter(keyword, false);
 
@@ -67,24 +69,30 @@ module.exports = (app) => {
                 keyword,
                 creator_name,
                 is_public,
+                is_invited
             });
+
             space_list = await query.get_space_list({
                 user_id: id,
                 content_type,
                 keyword,
                 creator_name,
                 is_public,
+                is_invited,
                 sort_key,
                 sort_order,
                 page,
                 limit,
             });
 
-            //2. map space user list
+            //2. map space other info
             for (let i=0; i<space_list.rows.length; i++) {
                 let space = space_list.rows[i];
                 let users = await query.get_space_user(space.id);
                 space['users'] = users.rows;
+
+                let inviteResult = await query.check_user_is_invited(space.id, id);
+                space['is_invited'] = inviteResult.rows[0].is_invited;
             }
 
             return res.status(200).send({
@@ -504,21 +512,36 @@ module.exports = (app) => {
 
             const {
                 users,
+                space_id,
                 address,
                 password
             } = req.body;
 
-            //2-1. email 초대
-            users.forEach(async (element) => {
-                const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
-                emailComposer.send(null, element.email, mailBody);
-            });
+            //2-1. send inviation
+            let success_count = 0;
 
-            //2-2. in-app 초대
-            //2-3. push 초대
+            for (let i=0; i<users.length; i++) {
+                let user = users[i];
+
+                //2-1. email 초대
+                const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
+                const result = await emailComposer.send(null, user.email, mailBody);
+                
+                //2-2. in-app 초대
+                //2-3. push 초대
+
+                //2-9. save history
+                await query.invite_user_space(space_id, user.id);
+
+                if (result) {
+                    success_count++;
+                }
+            }
+
+
             return res.status(201).send({
                 is_success: true,
-                message: "",
+                message: `sent invitation to ${success_count} user`,
             });
         } catch (err) {
             return res.status(200).send({
