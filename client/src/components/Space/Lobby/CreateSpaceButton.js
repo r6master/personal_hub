@@ -1,23 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import styles from '../Style/Space.module.css';
-import { Stack } from '@mui/material';
-import SearchBox from './SearchBox';
 import '../Style/Lobby.css';
 import PlusIcon from '../../Common/Icon/Plus';
 import * as ColorTypes from '../../Common/Style/ColorType';
 
-const CreateSpaceButton = () => {
-    const dispatch = useDispatch();
-    const spaces = useSelector(state => state.spaces);
-
+const CreateSpaceButton = (props) => {
     useEffect(() => {
         // returned function will be called on component unmount
         return () => {};
     }, []);
 
     return (
-        <button className="CreateSpaceContainer">
+        <button className="CreateSpaceContainer" onClick={props.onClick}>
             <div className="CreateSpaceShadowBox">
                 <PlusIcon size={35} color={ColorTypes.MAINBLUE} />
             </div>

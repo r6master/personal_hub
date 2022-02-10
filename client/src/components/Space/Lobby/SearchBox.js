@@ -13,17 +13,32 @@ import RefreshSmallIcon from '../../Common/Icon/RefreshSmall';
 
 import '../Style/Lobby.css';
 
-const SearchBox = () => {
-    const dispatch = useDispatch();
-    const spaces = useSelector(state => state.spaces);
+const SearchBox = (props) => {
+    const {onSortClick, onRefreshClick, onKeyPress} = props;
+    const[keyword, setKeyword] = useState('');
 
     useEffect(() => {
-        // returned function will be called on component unmount
-        return () => {};
+        return () => {
+            setKeyword('');
+        };
     }, []);
 
+    const handleChange = event => {
+        setKeyword(event.target.value);
+    };
+
+    const handleKeyPress = (e) =>{
+        if(keyword === '' || keyword === null)
+        return;
+
+        if(e.key === 'Enter'){
+            onKeyPress(keyword);
+            setKeyword('');
+        }
+    }
+
     return (
-        <section className="SearchContainer">
+        <div className="SearchContainer">
             <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={1}>
                 <Stack
                     className="SearchBox"
@@ -38,6 +53,9 @@ const SearchBox = () => {
                     <input
                         className="SearchInput"
                         placeholder="초대코드나 스페이스를 검색해보세요."
+                        onKeyPress = {handleKeyPress}
+                        onChange={handleChange}
+                        value={keyword}
                     ></input>
                     <div className="DetailSearch">
                         <DetailSearch BGColor={ColorTypes.DARKGRAY} IconColor={ColorTypes.WHITE} />
@@ -48,11 +66,12 @@ const SearchBox = () => {
                     filterColor={ColorTypes.DARKGRAY}
                     activateColor={ColorTypes.MAINBLUE}
                     disabledColor={ColorTypes.DARKGRAY}
+                    onSortClick={onSortClick}
                 />
             </Stack>
             <div className="RefreshButton">
                 <BaseFrameButton
-                    onClick={null}
+                    onClick={onRefreshClick}
                     icon={<RefreshSmallIcon color={ColorTypes.MAINBLUE} />}
                     isOutlined={true}
                     isLoading={false}
@@ -62,7 +81,7 @@ const SearchBox = () => {
                     title="Refresh"
                 />
             </div>
-        </section>
+        </div>
     );
 };
 

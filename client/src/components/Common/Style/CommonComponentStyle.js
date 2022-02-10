@@ -135,3 +135,13 @@ export const baseButtonTheme = createTheme({
         },
     },
 });
+
+export const crossButtonStyle = {
+    width: '50%',
+    height: '100%',
+    background: ColorTypes.WHITE,
+    border: `0.063rem solid ${ColorTypes.WHITE}`,
+    'box-sizing': 'border-box',
+    'border-radius': '0.25rem',
+    padding: '0rem',
+};

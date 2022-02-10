@@ -1,26 +1,87 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import styles from '../Style/Space.module.css';
-import SearchBox from './SearchBox';
 import '../Style/Lobby.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationCircleIcon from '../../Common/Icon/InvitationCircle';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup, Stack } from '@mui/material';
-const LobbyCard = () => {
+import { setSpaceData } from '../../../actions';
+
+const LobbyCard = props => {
+    const { space, onClick } = props;
     const dispatch = useDispatch();
-    const spaces = useSelector(state => state.spaces);
 
     useEffect(() => {
         // returned function will be called on component unmount
         return () => {};
     }, []);
 
+    const handleClick = () => {
+        onClick();
+        dispatch(setSpaceData(space));
+    };
+
+    const renderingUser = () => {
+        const result = [];
+        for (let i = 0; i < space.users.length; i++) {
+            if (i > 5) break;
+
+            if (i > 4) {
+                return (
+                    <Avatar
+                        alt={'...'}
+                        sx={{
+                            width: '32px',
+                            height: '32px',
+                            'font-size': '12px',
+                        }}
+                    >
+                        ...
+                    </Avatar>
+                );
+            }
+
+            if (space.users[i].profile_url === null) {
+                return (
+                    <Avatar
+                        alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                        sx={{
+                            width: '32px',
+                            height: '32px',
+                            'font-size': '12px',
+                            bgcolor: space.users[0].profile_color,
+                        }}
+                    >
+                        {space.users[i].first_name[0].toUpperCase()}
+                        {space.users[i].last_name[0].toUpperCase()}
+                    </Avatar>
+                );
+            }
+            return (
+                <Avatar
+                    alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                    src={space.users[i].profile_url}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                    }}
+                />
+            );
+        }
+        return result;
+    };
+
     return (
-        <button className="SpaceCardContainer">
-            <img></img>
+        <button className="SpaceCardContainer" onClick={handleClick}>
+            {space !== null && <img src={space.thumbnail_url}></img>}
             <div className="LockIcon">
-                <LockRoundIcon bgColor={ColorTypes.WHITE} color={ColorTypes.DARKGRAY} size={28} />
+                {!space.is_public && (
+                    <LockRoundIcon
+                        bgColor={ColorTypes.WHITE}
+                        color={ColorTypes.DARKGRAY}
+                        size={28}
+                    />
+                )}
             </div>
             <div className="InvitationIcon">
                 <InvitationCircleIcon
@@ -29,56 +90,10 @@ const LobbyCard = () => {
                     size={34}
                 />
             </div>
-            <div className='SpaceSummary'>
-                <label className="SpaceTitle">UHP3 Maintenance</label>
-                <label className="SpaceOwner">@htt101</label>
-                <AvatarGroup className="SpaceUsers">
-                    <Avatar
-                        alt={'AA'}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    >
-                        AA
-                    </Avatar>
-                    <Avatar
-                        alt={'BB'}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    >
-                        BB
-                    </Avatar>
-                    <Avatar
-                        alt={'CC'}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    >
-                        CC
-                    </Avatar>
-                    <Avatar
-                        alt={'DD'}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    >
-                        DD
-                    </Avatar>
-                    <Avatar
-                        alt={'...'}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    >
-                        ...
-                    </Avatar>
-                </AvatarGroup>
+            <div className="SpaceSummary">
+                <label className="SpaceTitle">{space.title}</label>
+                <label className="SpaceOwner">@{`${space.first_name} ${space.last_name}`}</label>
+                <AvatarGroup className="SpaceUsers">{renderingUser()}</AvatarGroup>
             </div>
         </button>
     );

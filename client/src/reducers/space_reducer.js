@@ -29,8 +29,7 @@ const INITIAL_STATE = {
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
         case FETCH_SPACES_SUCCESS:
-            let spaces = state.spaces;
-            spaces.push(...payload);
+            const spaces = [...new Set( [...state.spaces, ...payload] )];
             return {
                 ...state,
                 spaces: spaces
@@ -38,26 +37,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_SPACES:
             return {
                 ...state,
-                spaces: null,
-            };
-        case FETCH_SPACE_REQUEST:
-            return {
-                ...state,
-                is_space_fetching: payload,
+                spaces: [],
             };
         case FETCH_SPACE_SUCCESS:
             return {
                 ...state,
                 space: payload,
-                is_space_fetching: false,
-                error_msg: null,
-            };
-        case FETCH_SPACE_FAIL:
-            return {
-                ...state,
-                space: {},
-                is_space_fetching: false,
-                error_msg: payload,
             };
         case CHANGE_SPACE:
             return {
@@ -65,37 +50,37 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space: payload,
             };
         case ADD_SPACE_USER: {
-            let space_user = state.space.space_entry_users;
+            let space_user = state.space.users;
             space_user.push(payload);
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    space_entry_users: space_user,
+                    users: space_user,
                 },
             };
         }
         case UPDATE_SPACE_USER: {
-            let space_user = state.space.space_entry_users.filter(element=>element.user_id !== payload.user_id);
+            let space_user = state.space.users.filter(element=>element.user_id !== payload.user_id);
             space_user.push(payload);
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    space_entry_users: space_user,
+                    users: space_user,
                 },
             };
         }
         case REMOVE_SPACE_USER: {
             let space_user =
-                state.space.space_entry_users !== null
-                    ? state.space.space_entry_users.filter(element => element.user_id !== payload)
+                state.space.users !== null
+                    ? state.space.users.filter(element => element.user_id !== payload)
                     : null;
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    space_entry_users: space_user,
+                    users: space_user,
                 },
             };
         }
@@ -112,7 +97,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case ADD_SPACE_CHAT:
             let result_chat = state.space_chat;
             let message = payload;
-            const userData = state.space.space_entry_users.find(
+            const userData = state.space.users.find(
                 item => item.user_id === message.user_id,
             );
             message['user_name'] = userData.first_name.charAt(0).toUpperCase() 
