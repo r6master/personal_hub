@@ -21,7 +21,7 @@ const BaseFrame = props => {
 
     return (
         <LoadingButton
-            onClick={props.onClick ? handleClick : null}
+            onClick={handleClick}
             type={props.type}
             loadingPosition={props.loadingPosition}
             loading={props.isLoading}

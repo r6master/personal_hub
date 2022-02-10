@@ -18,9 +18,6 @@ function SignUpScreen(props) {
                 <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
                     Register zinnoVERSE Account!
                 </Typography>
-                {/* <Typography width={'70%'} marginBottom={'1rem'}>
-                    For the purpose of industry regulation, your details are required.
-                </Typography> */}
             </div>
             <SignUpForm />
         </EntryPage>
