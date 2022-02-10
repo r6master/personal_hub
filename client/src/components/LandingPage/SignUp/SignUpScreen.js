@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import EntryPage from '../EntryPage';
 import SignUpForm from './SignUpForm';
+import '../Style/SignUp.css';
 
 function SignUpScreen(props) {
     return (
@@ -17,9 +18,9 @@ function SignUpScreen(props) {
                 <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
                     Register zinnoVERSE Account!
                 </Typography>
-                <Typography width={'70%'} marginBottom={'1rem'}>
+                {/* <Typography width={'70%'} marginBottom={'1rem'}>
                     For the purpose of industry regulation, your details are required.
-                </Typography>
+                </Typography> */}
             </div>
             <SignUpForm />
         </EntryPage>

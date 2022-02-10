@@ -158,6 +158,7 @@ class Profile extends Component {
             if (is_success) {
                 await axios.get('/api/logout');
                 localStorage.setItem('__ZINNOHUB_TOKEN__', '');
+
                 window.location.href = '/';
             } else {
                 notification.error({

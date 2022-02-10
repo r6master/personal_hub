@@ -1,8 +1,9 @@
 import React from 'react';
-import { Stack, Typography } from '@mui/material';
+import { Divider, Stack, Typography } from '@mui/material';
 import SignInForm from './SignInForm';
 import { Link } from 'react-router-dom';
 import EntryPage from '../EntryPage';
+import '../Style/SignIn.css';
 
 function SignInScreen(props) {
     return (
@@ -20,6 +21,7 @@ function SignInScreen(props) {
                 <Typography width={'70%'} marginBottom={'1rem'}>
                     Empowering Field Workforce with ZinnoVERSE
                 </Typography>
+                <Divider />
             </div>
             <SignInForm />
         </EntryPage>

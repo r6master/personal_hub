@@ -1,9 +1,21 @@
 import { Stack } from '@mui/material';
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import BaseFrame from '../Common/Modal/BaseFrame';
+import TermsOfService from '../TermsOfService/TermsOfService';
+import { EntryStackStyle } from './Style/LandingStyle';
 import './Style/EntryPage.css';
 
 function EntryPage(props) {
+    const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
+
+    const handleModalOpen = () => {
+        setIsTermsModalVisible(true);
+    };
+
+    const handleModalClose = () => {
+        setIsTermsModalVisible(false);
+    };
+
     return (
         <div className="EntryPageContainer">
             <div className="ImgContainer">
@@ -14,12 +26,15 @@ function EntryPage(props) {
                 <img className="Img" src={props.imgSrc} />
             </div>
             <div className="Contents">
-                <Stack width={'50%'} gap={'1.5rem'} alignItems="center">
+                <Stack style={EntryStackStyle}>
                     {props.children}
                     <div className="Footer">
-                        <Link to="/policy" underline="hover">
-                            Terms of use
-                        </Link>
+                        <span onClick={handleModalOpen}>Terms of use</span>
+                        <BaseFrame
+                            title="Terms of Use"
+                            contents={<TermsOfService closeModal={handleModalClose} />}
+                            visible={isTermsModalVisible}
+                        />
                         <img src="/icon/zinnotech_logo.svg" alt="company_logo" />
                     </div>
                 </Stack>
