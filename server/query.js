@@ -152,7 +152,8 @@ const query = {
         creator_name,
         is_public,
         is_invited
-    }) => {pool.query(`
+    }) => {
+        return pool.query(`
         SELECT count(id) AS total_count 
         FROM (
             SELECT SL.*
