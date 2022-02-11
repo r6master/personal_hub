@@ -1,20 +1,34 @@
 import React from 'react';
+import * as ColorTypes from '../Style/ColorType';
 
 function Speaker2(props) {
+    const { color, size } = props;
+
+    //default data
+    let iconColor = ColorTypes.BLACK;
+    let iconSize = 24;
+
+    if (color) {
+        iconColor = color;
+    }
+
+    if (size) {
+        iconSize = size;
+    }
     return (
         <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 20 20"
             fill="none"
-            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                stroke={props.color}
+                d="M13.3333 7.49999C13.75 7.91666 14.1667 8.74999 14.1667 9.99999C14.1667 11.25 13.75 12.0833 13.3333 12.5M15.8333 5C17.0833 6.25 17.5 8.33333 17.5 9.99999C17.5 11.6666 17.0833 13.75 15.8333 15M10.8333 2.5L5.83333 6.66667H4.16667C3.24619 6.66667 2.5 7.41286 2.5 8.33333V11.6667C2.5 12.5871 3.24619 13.3333 4.16667 13.3333H5.83333L10.8333 17.5V2.5Z"
+                stroke={iconColor}
+                stroke-width="1.2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M16 9c.5.5 1 1.5 1 3s-.5 2.5-1 3m3-9c1.5 1.5 2 4 2 6s-.5 4.5-2 6M13 3L7 8H5a2 2 0 00-2 2v4a2 2 0 002 2h2l6 5V3z"
             />
         </svg>
     );

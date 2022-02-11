@@ -34,7 +34,7 @@ io.on("connection", (socket) => {
         // 1. address에 해당하는 최신 접속정보 호출
         const space = await query.get_space_by_space_id(space_id);
 
-        const users = await query.get_space_entry_users_by_space_id(space_id);
+        const users = await query.get_space_user(space_id);
         // 1-1. convert user's profile_image url to real address || randomColor
         await Promise.all(
             users.rows.map(async (element) => {
@@ -50,7 +50,7 @@ io.on("connection", (socket) => {
             })
         );
 
-        const contents = await query.get_space_add_contents_by_space_id(space_id);
+        const contents = await query.get_space_contents(space_id);
         const current_user = users.rows.find(
             (element) => element.user_id === user_id
         );
@@ -73,7 +73,7 @@ io.on("connection", (socket) => {
             type: "join_sync_data",
             space: {
                 ...space.rows[0],
-                space_entry_users: users.rows.filter(
+                users: users.rows.filter(
                     (element) => element.user_id !== user_id
                 ),
                 contents: contents.rows,
@@ -84,7 +84,7 @@ io.on("connection", (socket) => {
         // 4. space 접속한 유저 데이터 동기화(접속자 정보만)
         io.sockets.in(space.rows[0].address).emit("command", {
             type: "join",
-            space_entry_user: current_user,
+            users: current_user,
         });
 
         onlineUser.push({

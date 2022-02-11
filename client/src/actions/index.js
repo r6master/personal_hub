@@ -2081,50 +2081,18 @@ export const resetAssignUserData = () => ({
     type: types.RESET_ASSIGNED_USERS_DATA,
 });
 
-export const fetchSpaceListData =
-    (is_paging, view_count, current_page, keywords) => async dispatch => {
-        dispatch({ type: types.FETCH_SPACES_REQUEST, payload: true });
-        const request = await axios.get(
-            `/api/spaces?is_paging=${is_paging}
-                        &view_count=${view_count}
-                        &current_page=${current_page}
-                        &keywords=${keywords}`,
-            authorizeRequest(),
-        );
-        const { is_success, spaces, message } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.FETCH_SPACES_SUCCESS,
-                payload: spaces,
-            });
-        } else {
-            dispatch({ type: types.FETCH_SPACES_FAIL, payload: message });
-        }
-    };
+export const addSpaceListData = spaces => async dispatch => {
+    dispatch({
+        type: types.FETCH_SPACES_SUCCESS,
+        payload: spaces,
+    });
+};
 
-export const fetchSpaceData = (space_id, address) => async dispatch => {
-    dispatch({ type: types.FETCH_SPACE_REQUEST, payload: true });
-    
-    //space_id || address 정보조회 parameter 구분
-    let param = null
-    if(space_id){
-        param = `space_id=${space_id}`
-    }
-    else{
-        param = `address=${address}`
-    }
-
-    const request = await axios.get(`/api/space?${param}`, authorizeRequest());
-    const { is_success, space, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_SPACE_SUCCESS,
-            payload: space,
-        });
-    } else {
-        dispatch({ type: types.FETCH_SPACE_FAIL, payload: message });
-    }
-    return { is_success: is_success, space: space };
+export const setSpaceData = (space) => async dispatch => {
+    dispatch({
+        type: types.FETCH_SPACE_SUCCESS,
+        payload: space,
+    });
 };
 
 export const resetSpaceList = () => ({
@@ -2166,7 +2134,7 @@ export const addSpaceChat = chat => ({
 });
 
 export const resetSpaceChat = () => ({
-    type: types.RESET_SPACE_CHAT
+    type: types.RESET_SPACE_CHAT,
 });
 
 export const fetchPrivacyLevelData = () => async dispatch => {
@@ -2203,5 +2171,5 @@ export const removeStream = user_id => ({
 });
 
 export const resetStream = () => ({
-    type: types.RESET_STREAMS
+    type: types.RESET_STREAMS,
 });

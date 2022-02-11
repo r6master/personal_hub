@@ -1,20 +1,35 @@
 import React from 'react';
+import * as ColorTypes from '../Style/ColorType';
 
 function Microphone(props) {
+    const { color, size } = props;
+
+    //default data
+    let iconColor = ColorTypes.BLACK;
+    let iconSize = 24;
+
+    if (color) {
+        iconColor = color;
+    }
+
+    if (size) {
+        iconSize = size;
+    }
+
     return (
         <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 20 20"
             fill="none"
-            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                stroke={props.color}
+                d="M15 10C15 12.7614 12.7614 15 10 15M10 15C7.23858 15 5 12.7614 5 10M10 15V17.5M10 17.5H12.5M10 17.5H7.5M10 12.5C8.61929 12.5 7.5 11.3807 7.5 10V5C7.5 3.61929 8.61929 2.5 10 2.5C11.3807 2.5 12.5 3.61929 12.5 5V10C12.5 11.3807 11.3807 12.5 10 12.5Z"
+                stroke={iconColor}
+                stroke-width="1.2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M15 10.5V6a3 3 0 00-5.83-1M12 18a6 6 0 01-6-6m6 6a6.01 6.01 0 001.5-.189M12 18v3m6-9a6.01 6.01 0 01-.189 1.5M12 21h3m-3 0H9M3 3l18 18"
             />
         </svg>
     );

@@ -1,4 +1,9 @@
 /* GLOBAL CSS FILE */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
 
 .progress-circle .ant-progress-inner {
   width: 200px !important;
@@ -137,7 +142,7 @@
   height: 100%;
 }
 
-.avatar-uploader > .ant-upload-list-picture-card{
+.avatar-uploader>.ant-upload-list-picture-card {
   position: absolute;
   top: 0;
   right: 0;
@@ -148,7 +153,7 @@
   height: 100%;
 }
 
-.avatar-uploader > .ant-upload-list-picture-card .ant-upload-list-item{
+.avatar-uploader>.ant-upload-list-picture-card .ant-upload-list-item {
   position: absolute;
   top: 0;
   right: 0;
@@ -159,7 +164,7 @@
   height: 100%;
 }
 
-.ant-tabs-bar{
+.ant-tabs-bar {
   margin: 0;
 }
 
@@ -171,5 +176,3 @@
 .react-pdf__Page__canvas {
   margin: 0 auto;
 }
-/* MUI */
-

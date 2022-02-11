@@ -10,9 +10,11 @@ import {
     logoBlueContainButtonStyle,
     whiteOutLineButtonStyle,
     whiteContainButtonStyle,
+    baseButtonTheme,
 } from '../Style/CommonComponentStyle';
 import { LoadingButton } from '@mui/lab';
 import * as ColorTypes from '../Style/ColorType';
+import { ThemeProvider } from '@mui/material/styles';
 
 const BaseFrame = props => {
     const handleClick = event => {
@@ -20,45 +22,49 @@ const BaseFrame = props => {
     };
 
     return (
-        <LoadingButton
-            onClick={handleClick}
-            type={props.type}
-            loadingPosition={props.loadingPosition}
-            loading={props.isLoading}
-            startIcon={props.icon}
-            variant={props.isOutlined ? 'outlined' : 'contained'}
-            disabled={props.isDisabled}
-            style={
-                props.isDisabled
-                    ? null
-                    : props.colorType === ColorTypes.RED
-                    ? props.isOutlined
-                        ? redOutLineButtonStyle
-                        : redContainButtonStyle
-                    : props.colorType === ColorTypes.BLUE
-                    ? props.isOutlined
-                        ? blueOutLineButtonStyle
-                        : blueContainButtonStyle
-                    : props.colorType === ColorTypes.LOGOBLUE
-                    ? props.isOutlined
-                        ? logoBlueOutLineButtonStyle
-                        : logoBlueContainButtonStyle
-                    : props.colorType === ColorTypes.WHITE
-                    ? props.isOutlined
-                        ? whiteOutLineButtonStyle
-                        : whiteContainButtonStyle
-                    : props.isOutlined
-                    ? grayOutLineButtonStyle
-                    : grayContainButtonStyle
-            }
-            sx={{
-                'margin-left': '0px',
-                width: props.width,
-                height: props.height,
-            }}
-        >
-            {props.title}
-        </LoadingButton>
+        <ThemeProvider theme={baseButtonTheme}>
+            <LoadingButton
+                onClick={handleClick}
+                loadingPosition={props.loadingPosition}
+                loading={props.isLoading}
+                startIcon={props.icon}
+                variant={props.isOutlined ? 'outlined' : 'contained'}
+                disabled={props.isDisabled}
+                style={
+                    props.isDisabled
+                        ? null
+                        : props.colorType === ColorTypes.RED
+                        ? props.isOutlined
+                            ? redOutLineButtonStyle
+                            : redContainButtonStyle
+                        : props.colorType === ColorTypes.BLUE
+                        ? props.isOutlined
+                            ? blueOutLineButtonStyle
+                            : blueContainButtonStyle
+                        : props.colorType === ColorTypes.LOGOBLUE
+                        ? props.isOutlined
+                            ? logoBlueOutLineButtonStyle
+                            : logoBlueContainButtonStyle
+                        : props.colorType === ColorTypes.WHITE
+                        ? props.isOutlined
+                            ? whiteOutLineButtonStyle
+                            : whiteContainButtonStyle
+                        : props.isOutlined
+                        ? grayOutLineButtonStyle
+                        : grayContainButtonStyle
+                }
+                sx={{
+                    'margin-left': '0px',
+                    width: props.width,
+                    height: props.height,
+                    'font-size': 'smaller',
+                    'text-transform': 'none',
+                    'margin-right': '0px',
+                }}
+            >
+                {props.title}
+            </LoadingButton>
+        </ThemeProvider>
     );
 };
 

@@ -1,6 +1,38 @@
-.SearchContainer {
-  float: right;
-  flex-direction: row;
+/*MainFrame*/
+.MainLayout {
+  width: 100%;
+  height: 100%;
+  background-color: white;
+  overflow: auto;
+}
+
+.NotificationLayout {
+  width: 100%;
+  height: 20.063rem;
+  padding-top: 3.688rem;
+  padding-bottom: 4.375rem;
+  padding-left: 7.875rem;
+  padding-right: 7.875rem;
+  border-bottom: #C4C4C4 solid 0.031rem;
+}
+
+.SpacesLayout {
+  width: 100%;
+  height: 100%;
+  padding-top: 1.875rem;
+  padding-left: 7.875rem;
+  padding-right: 7.875rem;
+  overflow: auto;
+}
+
+.TitleLayout {
+  width: 100%;
+}
+
+.SpacesLayout .TitleLayout {
+  height: 8rem;
+  margin: 0rem;
+  padding: 0rem;
 }
 
 .Title {
@@ -23,14 +55,26 @@
   color: #969696;
 }
 
-.TopLayout {
-  width: 100%;
-  flex-direction: row;
-}
-
 .Search {
   float: right;
   width: 50%;
+}
+
+.ContentLayout {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 100%;
+  overflow-y: scroll;
+}
+
+/*END MainFrame*/
+
+.SearchContainer {
+  float: right;
+  flex-direction: row;
 }
 
 .SearchBox {
@@ -71,3 +115,438 @@
   align-items: center;
   color: #ACACAC;
 }
+
+.RefreshButton {
+  float: right;
+  margin-top: 1.25rem;
+}
+
+.CreateSpaceContainer {
+  display: flex;
+  flex-direction: column;
+  width: 256px;
+  height: 256px;
+  background-color: #ffffff;
+  border: 1px solid #C4C4C4;
+  box-sizing: border-box;
+  border-radius: 16px;
+  align-items: center;
+  cursor: pointer;
+  margin: 20px;
+}
+
+.CreateSpaceShadowBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 91.02px;
+  height: 91.02px;
+  margin-top: 20%;
+  background: #FFFFFF;
+  box-shadow: 0px 0px 2px rgba(40, 41, 61, 0.04), 0px 4px 8px rgba(96, 97, 112, 0.16);
+  border-radius: 24px;
+}
+
+.CreateSpaceLabel {
+  height: 34.13px;
+  margin-top: 10%;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 24px;
+  text-align: center;
+  color: #3E7BFA;
+}
+
+.SpaceCardContainer {
+  position: relative;
+  flex-direction: column;
+  width: 256px;
+  height: 256px;
+  background-color: #ffffff;
+  border: 1px solid #C4C4C4;
+  box-sizing: border-box;
+  border-radius: 16px;
+  cursor: pointer;
+  padding: 0rem;
+  overflow: hidden;
+  margin: 20px;
+}
+
+.SpaceCardContainer img {
+  display: block;
+  width: 100%;
+  height: 144px;
+  object-fit: cover;
+}
+
+.LockIcon {
+  position: absolute;
+  top: 0rem;
+  left: 0rem;
+  margin-top: 0.625rem;
+  margin-left: 0.625rem;
+}
+
+.InvitationIcon {
+  position: absolute;
+  top: 8rem;
+  right: 1rem;
+}
+
+.SpaceTitle {
+  display: flex;
+  padding-top: 1rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  width: 100%;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 22px;
+  color: #393939;
+  text-overflow: ellipsis;
+}
+
+.SpaceOwner {
+  display: flex;
+  width: 100%;
+  padding-top: 0.25rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 22px;
+  color: #393939;
+  text-overflow: ellipsis;
+}
+
+.SpaceSummary {
+  width: 100%;
+}
+
+.SpaceUsers {
+  width: 100%;
+  float: right;
+}
+
+.TopContent {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+}
+
+.TopContent #title {
+  display: block;
+  margin-top: 50px;
+  margin-left: 46px;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 20px;
+  line-height: 28px;
+  color: #1C1C28;
+}
+
+.TopContent #description {
+  display: block;
+  margin-top: 8px;
+  margin-left: 46px;
+  width: 300px;
+  height: 108px;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 24px;
+  color: #393939;
+}
+
+.TopContent #RightContent {
+  display: block;
+  margin-top: 50px;
+  margin-left: 75px;
+  width: 100%;
+}
+
+.TopContent #RightContent label {
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 22px;
+  color: #393939;
+}
+
+.TopContent #IconContent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+}
+
+.TopContent #IconContent #LockIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
+  right: 52px;
+  position: absolute;
+}
+
+.BottomContent {
+  margin-left: 46px;
+}
+
+.BottomContent label {
+  display: block;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 24px;
+  color: #393939;
+}
+
+.JoinLayout {
+  display: flex;
+  width: 100%;
+  height: auto;
+  justify-content: center;
+}
+
+#JoinButton {
+  position: absolute;
+  width: 223px;
+  height: 32px;
+  background: #3E7BFA;
+  border: none;
+  box-shadow: 0px 0px 1px rgba(40, 41, 61, 0.04), 0px 2px 4px rgba(96, 97, 112, 0.16);
+  border-radius: 8px;
+  bottom: 39px;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+}
+
+/*Create Space*/
+.CreateModal {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: auto;
+  padding-top: 1.813rem;
+  padding-left: 2.875rem;
+  padding-right: 2.875rem;
+  padding-bottom: 2em;
+}
+
+.CreateLeftLayout {
+  width: 50%;
+}
+
+.CreateRightLayout {
+  width: 50%;
+  height: auto;
+}
+
+.CreateModal label {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.013rem;
+  color: #555770;
+}
+
+.CreateModal label {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.013rem;
+  color: #555770;
+}
+
+.CreateName {
+  display: flex;
+  flex-direction: column;
+}
+
+.CreateName input {
+  width: 17.625rem;
+  height: 2.5rem;
+
+  margin-top: 0.125rem;
+  padding: 0.5rem;
+
+  background: #FFFFFF;
+  border: 0.063rem solid #C7C9D9;
+  box-sizing: border-box;
+  box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
+  border-radius: 0.5rem;
+
+  font-family: Inter;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #28293D;
+}
+
+.CreateDescription {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.375rem;
+}
+
+.CreateDescription textarea {
+  width: 17.625rem;
+  height: 9.25rem;
+  resize: none;
+
+  margin-top: 0.125rem;
+  padding: 0.5rem;
+
+  background: #FFFFFF;
+  border: 0.063rem solid #C7C9D9;
+  box-sizing: border-box;
+  box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
+  border-radius: 8px;
+
+  font-family: Inter;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #28293D;
+}
+
+.CreateThumbnail {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.625rem;
+}
+
+.CreateThumbnail div {
+  width: 282px;
+  height: 66px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin-top: 0.125rem;
+  padding: 0.375rem;
+
+  background: #F4F4F4;
+  border: 0.063rem solid #C7C9D9;
+  box-sizing: border-box;
+  box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
+  border-radius: 8px;
+}
+
+.CreateThumbnail input {
+  position: absolute;
+  left: -9999px;
+}
+
+input[type=radio]:checked+label>img {
+  border: 0.063rem solid #3E7BFA;
+}
+
+input[type=radio]+label>img {
+  width: 3.886rem;
+  height: 3.109rem;
+  margin-right: 0.25rem;
+  object-fit: cover;
+}
+
+.CreateCreator {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0.5rem;
+}
+
+.CreateCreator label {
+  margin-left: 0.5rem;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #37373D;
+}
+
+.CreateCode {
+  width: 17.625rem;
+  height: 4.75rem;
+  padding: 0.75rem;
+  background: #F4F4F4;
+  border-radius: 0.5rem;
+}
+
+.PasswordLayout {
+  display: flex;
+  align-items: center;
+}
+
+.passwordLabel {
+  flex: none;
+}
+
+.passwordSwitch {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.CreatePassword input {
+  height: 40px;
+  width: 282px;
+  margin-top: 0.125rem;
+  padding: 0.5rem;
+  background: #FFFFFF;
+  border: 1px solid #C7C9D9;
+  box-sizing: border-box;
+  box-shadow: inset 0px 0.5px 4px rgba(96, 97, 112, 0.32);
+  border-radius: 8px;
+}
+
+.CreateModal button {
+  margin-top: auto;
+}
+
+.CreateButtonLayout {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.CreateButtonLayout button {
+  width: 223px;
+  height: 37.54px;
+  border: none;
+  color: #FFFFFF;
+  background: #3E7BFA;
+  box-shadow: 0px 0px 1px rgba(40, 41, 61, 0.04), 0px 2px 4px rgba(96, 97, 112, 0.16);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/*END Create Space*/
