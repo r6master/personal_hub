@@ -204,4 +204,4 @@ class SignupForm extends Component {
     }
 }
 
-export default Form.create({ name: 'signup' })(SignupForm);
+// export default Form.create({ name: 'signup' })(SignupForm);
