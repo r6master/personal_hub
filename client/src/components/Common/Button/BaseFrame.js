@@ -24,6 +24,7 @@ const BaseFrame = props => {
     return (
         <ThemeProvider theme={baseButtonTheme}>
             <LoadingButton
+                type={props.type}
                 onClick={handleClick}
                 loadingPosition={props.loadingPosition}
                 loading={props.isLoading}
