@@ -99,6 +99,7 @@ const query = {
         keyword,
         creator_name,
         is_public,
+        is_invited,
         sort_key,
         sort_order,
         page,
@@ -107,6 +108,8 @@ const query = {
         return pool.query(`
         SELECT SL.*
         FROM get_accessible_space_list($1) AS SL
+        ${is_invited ? `JOIN space_users AS SU
+            ON SU.space_id = SL.id AND SU.user_id = '${user_id}' AND SU.is_invited = true` : ''}
         WHERE 1=1
         ${content_type ? `
             AND SL.id IN
@@ -134,18 +137,28 @@ const query = {
     `,
     [user_id])},
 
+    check_user_is_invited:(space_id, user_id)=>
+    pool.query(`
+        SELECT CASE WHEN count(id) > 0 THEN true ELSE false END AS is_invited
+        FROM space_users
+        WHERE space_id = $1 AND user_id = $2 AND is_invited = true
+    `,
+    [space_id, user_id]),
+
     get_space_count: ({
         user_id,
         content_type,
         keyword,
         creator_name,
-        is_public
-    }) => {
-        return pool.query(`
+        is_public,
+        is_invited
+    }) => {pool.query(`
         SELECT count(id) AS total_count 
         FROM (
             SELECT SL.*
             FROM get_accessible_space_list($1) AS SL
+            ${is_invited ? `JOIN space_users AS SU
+            ON SU.space_id = SL.id AND SU.user_id = '${user_id}' AND SU.is_invited = true` : ''}
         ) AS INNER_TABLE
         WHERE 1=1
         ${content_type ? `
@@ -2321,6 +2334,16 @@ const query = {
             [space_id, user_id, time_entry, is_owner, has_control]
         ),
 
+    invite_user_space:(space_id, user_id)=>
+        pool.query(`
+        INSERT INTO space_users (space_id, user_id, is_invited)
+        VALUES ($1, $2, true)
+        ON CONFLICT ON CONSTRAINT uq_space_id_user_id 
+        DO UPDATE
+        SET is_invited = true
+        `,
+        [space_id, user_id]),
+
     update_user: (space_id, user_id, time_entry, has_control) =>
         pool.query(
             `UPDATE space_users SET 
@@ -2720,24 +2743,6 @@ const query = {
             WHERE  user_id = $1 
             RETURNING user_id, has_control`,
             [user_id, has_control]
-        );
-    },
-    get_space_user_by_space_id: (space_id) => {
-        return pool.query(
-            `SELECT space_id,
-                    user_id
-            FROM space_users
-            WHERE space_id = $1`,
-            [space_id]
-        );
-    },
-
-    DELETE_update_space_thumbnail: (space_id, thumbnail_url) => {
-        return pool.query(
-            `UPDATE space
-            SET    thumbnail_url = $2
-            WHERE  id = $1`,
-            [space_id, thumbnail_url]
         );
     },
 
