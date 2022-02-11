@@ -1,73 +1,184 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector, connect } from 'react-redux';
-import styles from '../Style/Space.module.css';
-import { setSpaceData, resetSpace, resetSpaceChat, resetStream } from '../../../actions';
-import SearchIcon from '@mui/icons-material/Search';
-import { Stack, Typography, IconButton, Avatar, InputBase } from '@mui/material';
-import {
-    EndSpaceButtonStyle,
-    SpaceButtonStyle,
-    PlusStyle,
-    MyToolStyle,
-    UserListStyle,
-} from '../Style/SpaceStyle';
-import AddIcon from '@mui/icons-material/Add';
-import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
-import PropTypes from 'prop-types';
-import Tabs from '@mui/material/Tabs';
-import Tab from '@mui/material/Tab';
-import Box from '@mui/material/Box';
-import { useParams, useHistory } from 'react-router-dom';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
-import CheckPassword from '../../Modals/CheckPassword';
-import { subscribeSocket, unsubscribeSocket, joinSocket, chatSocket } from '../socket';
-import SpaceLogo from '../../Common/Icon/SpaceLogo';
-import SpaceIcon from '../../Common/Icon/Space';
-import ContentPlusIcon from '../../Common/Icon/ContentPlus';
-import BaseFrame from '../../Common/Button/BaseFrame';
-import CopyButton from '../../Common/Button/Copy';
-import ChatButton from '../../Common/Button/Chat';
+import { setSpaceData, resetSpace, resetSpaceChat, resetStream } from '../../../actions';
+import { Avatar, Badge, IconButton, InputBase } from '@mui/material';
+import { useParams, useHistory } from 'react-router-dom';
+import '../Style/Space.css';
+import CloudIcon from '../../Common/Icon/Cloud';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import WebRTC from './WebRTC/WebRTC';
+import CopyButton from '../../Common/Button/Copy';
+import BaseFrameButton from '../../Common/Button/BaseFrame';
+import SoundButton from '../../Common/Button/Sound';
+import MicButton from '../../Common/Button/Mic';
+import AddUsersButton from '../../Common/Button/AddUsers';
+import ChatButton from '../../Common/Button/Chat';
+import MasterBadge from '../../Common/ETC/MasterBadge';
+import { subscribeSocket, unsubscribeSocket, joinSocket, chatSocket } from '../socket';
 import Chat from './Chat/Chat';
-import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
-import MicIcon from '@mui/icons-material/Mic';
-import MicOffIcon from '@mui/icons-material/MicOff';
 
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
-    const spaces = useSelector(state => state.spaces);
-    const streams = useSelector(state => state.spaces.streams);
-    const [keyword, setKeyword] = useState();
-    const [isContentsBar, setIsContentsBar] = useState(false);
-    const [isChat, setIsChat] = useState(false);
-    const [isMute, setIsMute] = useState(false);
-    const [isArCAM, setIsArCAM] = useState(false);
-    const [value, setValue] = React.useState(0);
     const { address, user_id } = useParams();
-    const current_user = useSelector(state => state.current_user);
+    const space = useSelector(state => state.spaces.space);
+    const [isChat, setIsChat] = React.useState(true);
 
     useEffect(async () => {
         if (address === null) {
             history.push(`/space/lobby`);
         }
         joinSpace(address, user_id);
+        return () => {
+            unsubscribeSocket();
+            dispatch(resetSpace());
+        };
     }, [dispatch]);
 
-    useEffect(() => {
-        // returned function will be called on component unmount
-        return () => {
-        };
-    }, []);
+    const joinSpace = async (address, user_id) => {
+        const request = await axios.put(
+            '/api/space_join',
+            { address: address, password: null },
+            authorizeRequest(),
+        );
+        const { is_success, space_id } = request.data;
+        if (is_success) {
+            subscribeSocket(dispatch);
+            joinSocket(space_id, user_id);
+        } else {
+            history.push(`/space/lobby`);
+        }
+    };
 
+    const renderingAvatar = () => {
+        const result = [];
+        for (let i = 0; i < space.users.length; i++) {
+            let tempAvatar = null;
+            if (space.users[i].profile_url === null) {
+                tempAvatar = (
+                    <Avatar
+                        alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                        sx={{
+                            width: '32px',
+                            height: '32px',
+                            'font-size': '12px',
+                            bgcolor: space.users[0].profile_color,
+                        }}
+                    >
+                        {space.users[i].first_name[0].toUpperCase()}
+                        {space.users[i].last_name[0].toUpperCase()}
+                    </Avatar>
+                );
+            }
+            tempAvatar = (
+                <Avatar
+                    alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                    src={space.users[i].profile_url}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                    }}
+                />
+            );
+
+            if (space.users[i].has_control) {
+                tempAvatar = (
+                    <MasterBadge
+                        positionVertical="bottom"
+                        positionHorizontal="right"
+                        component={tempAvatar}
+                    />
+                );
+            }
+
+            tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+
+            result.push(tempAvatar);
+        }
+        return result;
+    };
+
+    const handleChatClick = (isChat) =>{
+        setIsChat(isChat);
+    }
 
     return (
-        <>
-            
-        </>
+        <div className="SpaceContainer">
+            {space !== {} && (
+                <div className="TopBarContainer">
+                    <button id="ContentsButton">
+                        <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
+                        <label>Contents</label>
+                    </button>
+                    <div className="SpaceInfoLayout">
+                        <div className="SpaceTitle">
+                            <label>{space.title}</label>
+                            <CopyToClipboard
+                                // text={`${window.location.href.split('=')[0]}=${
+                                //     spaces.space.address
+                                // }`}
+                                text={space.address}
+                            >
+                                <CopyButton
+                                    onClick={() => {
+                                        return;
+                                    }}
+                                />
+                            </CopyToClipboard>
+                        </div>
+                        <label>{space.users && space.users.length} Participants</label>
+                    </div>
+                    <div className="AvatarList">
+                        {space.users && space.users.length && renderingAvatar()}
+
+                        <div className="Avatar">
+                            <AddUsersButton
+                                BGColor={ColorTypes.WHITE}
+                                borderColor={ColorTypes.WHITE_GRAY}
+                                iconColor={ColorTypes.ICON_GRAY}
+                            />
+                        </div>
+                    </div>
+                    <div className="ButtonLayout">
+                        <div className="SoundContainer">
+                            <SoundButton
+                                BGColor={ColorTypes.ICON_BORDER_GRAY}
+                                iconColor={ColorTypes.ICON_GRAY}
+                            />
+                        </div>
+                        <div className="MicContainer">
+                            <MicButton
+                                BGColor={ColorTypes.ICON_BORDER_GRAY}
+                                iconColor={ColorTypes.ICON_GRAY}
+                            />
+                        </div>
+                        <div className="ExitContainer">
+                            <BaseFrameButton
+                                onClick={null}
+                                icon={null}
+                                isOutlined={false}
+                                isLoading={false}
+                                width="3.688rem"
+                                height="1.875rem"
+                                colorType={ColorTypes.RED}
+                                title="End"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+            <div className="ContentsContainer">
+                <img src="/icon/EmptySpace.png" />
+                <div className="ChatContainer">
+                    <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
+                        <ChatButton onClick={handleChatClick}/>
+                    </div>
+                    {isChat && <Chat />}
+                </div>
+            </div>
+        </div>
     );
 };
 

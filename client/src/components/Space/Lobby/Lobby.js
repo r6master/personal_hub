@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Stack } from '@mui/material';
 import SearchBox from './SearchBox';
 import '../Style/Lobby.css';
 import CreateSpaceButton from './CreateSpaceButton';
@@ -8,7 +7,7 @@ import LobbyCard from './LobbyCard';
 import { addSpaceListData, resetSpaceList } from '../../../actions';
 import useFetch from '../../../utils/CustomHooks/useFetch';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { authorizeRequest } from '../../../utils/token';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
 

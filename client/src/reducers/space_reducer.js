@@ -18,7 +18,7 @@ import {
 
 const INITIAL_STATE = {
     spaces: [],
-    space: null,
+    space: {},
     space_chat: [],
     current_page: 0,
     is_spaces_fetching: false,

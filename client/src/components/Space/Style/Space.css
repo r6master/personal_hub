@@ -1,0 +1,162 @@
+/*Space Main Style*/
+.SpaceContainer {
+  width: 100%;
+  height: 82vh;
+}
+
+.TopBarContainer {
+  position: relative;
+  width: 100%;
+  height: 6.75rem;
+  background: #FFFFFF;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  padding-top: 1.875rem;
+  padding-bottom: 1.875rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+#ContentsButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12.5rem;
+  height: 3rem;
+  border: none;
+  filter: drop-shadow(0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13));
+  background: #FFFFFF;
+  border-radius: 0.5rem;
+}
+
+#ContentsButton label {
+  margin-left: 0.5rem;
+}
+
+.ContentsContainer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ContentsContainer .ChatContainer {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  right: 0;
+  top: 0;
+  height: 100%;
+}
+
+.ContentsContainer .ChatContainer .ChatButton {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.ContentsContainer .ChatContainer .activeChatButton {
+        display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-right: 1rem;
+}
+
+.SpaceInfoLayout {
+  margin-left: 2rem;
+}
+
+.SpaceInfoLayout label {
+  margin-top: 0.438rem;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.813rem;
+  line-height: 0.938rem;
+  display: flex;
+  align-items: center;
+  color: #535353;
+}
+
+.SpaceTitle {
+  display: flex;
+  flex-direction: row;
+  padding: 0rem;
+}
+
+.SpaceTitle label {
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 1.313rem;
+  line-height: 1.5rem;
+  display: flex;
+  align-items: center;
+  color: #535353;
+}
+
+.ContentsContainer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ContentsContainer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.TopBarContainer .AvatarList {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 6.25rem;
+  height: 100%;
+  overflow-x: scroll;
+}
+
+.AvatarList .Avatar {
+  margin-right: 1rem;
+}
+
+.TopBarContainer .ButtonLayout {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.SoundContainer {
+  margin-right: 1.5rem;
+}
+
+.MicContainer {
+  margin-right: 1.5rem;
+}
+
+.ExitContainer {}
+
+/*End Space Main Style*/
+
+/*Space Chat Style*/
+.SpaceChat {
+  position: relative;
+  width: 423px;
+  height: 80vh;
+  background: #FFFFFF;
+  opacity: 0.7;
+  box-shadow: 0px 4px 13px rgba(0, 0, 0, 0.13);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  margin: 10px;
+}
+.SpaceChat .TitleContainer{}
+.SpaceChat .TitleContainer{}
+.SpaceChat .TitleContainer{}
+
+/*End Space Chat Style*/

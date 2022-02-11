@@ -1,0 +1,40 @@
+import * as React from 'react';
+import Microphone from '../Icon/Microphone';
+import MicrophoneDisabled from '../Icon/MicrophoneDisabled';
+import ArrowDownButton from './ArrowDown';
+import { IconButton } from '@mui/material';
+import { soundButtonStyle } from '../Style/CommonComponentStyle';
+import * as ColorTypes from '../Style/ColorType';
+
+const Mic = props => {
+    const { BGColor, iconColor, isOption } = props;
+    const [isMic, setIsMic] = React.useState(true);
+    
+    const handleClick = event => {
+        if (isMic) {
+            setIsMic(false);
+        } else {
+            setIsMic(true);
+        }
+    };
+
+    return (
+        <>
+            <IconButton
+                className={props.ButtonStyle}
+                style={soundButtonStyle(BGColor)}
+                onClick={handleClick}
+                component="span"
+            >
+                {isMic ? (
+                    <Microphone color={iconColor} size={20} />
+                ) : (
+                    <MicrophoneDisabled color={iconColor} diagonalColor={ColorTypes.RED} size={20} />
+                )}
+            </IconButton>
+            <ArrowDownButton iconColor={iconColor} />
+        </>
+    );
+};
+
+export default Mic;

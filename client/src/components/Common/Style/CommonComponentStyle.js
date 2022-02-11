@@ -145,3 +145,36 @@ export const crossButtonStyle = {
     'border-radius': '0.25rem',
     padding: '0rem',
 };
+
+export const soundButtonStyle = borderColor => ({
+    border: `1px solid ${borderColor}`,
+    'box-sizing': 'border-box',
+    'border-radius': '8px',
+});
+
+export const arrowUpButtonStyle = {
+    width: '1.5rem',
+    height: '1.5rem',
+    border: 'none',
+    'background-color': 'transparent',
+    padding: '0',
+};
+
+export const addUserButtonStyle = (BGColor, borderColor) => ({
+    background: BGColor,
+    border: `1px solid ${borderColor}`,
+    'box-sizing': 'border-box',
+    'border-radius': '40px',
+});
+
+export const chatButtonStyle = BGColor => ({
+    background: BGColor,
+    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    'border-radius': '8px 0px 0px 8px',
+});
+
+export const chevronRightButtonStyle = BGColor => ({
+    background: BGColor,
+    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    'border-radius': '8px',
+});

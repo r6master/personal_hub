@@ -42,7 +42,7 @@ const LobbyCard = props => {
             }
 
             if (space.users[i].profile_url === null) {
-                return (
+                result.push(
                     <Avatar
                         alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
                         sx={{
@@ -54,10 +54,10 @@ const LobbyCard = props => {
                     >
                         {space.users[i].first_name[0].toUpperCase()}
                         {space.users[i].last_name[0].toUpperCase()}
-                    </Avatar>
+                    </Avatar>,
                 );
             }
-            return (
+            result.push(
                 <Avatar
                     alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
                     src={space.users[i].profile_url}
@@ -65,7 +65,7 @@ const LobbyCard = props => {
                         width: '32px',
                         height: '32px',
                     }}
-                />
+                />,
             );
         }
         return result;

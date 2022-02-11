@@ -49,3 +49,11 @@
   flex-grow: 0;
   margin-left: 8px;
 }
+
+.arrowOptionButton{
+  width: 1.5rem;
+  height: 1.5rem;
+  border: none;
+  background-color: transparent;
+  padding: 0;
+}

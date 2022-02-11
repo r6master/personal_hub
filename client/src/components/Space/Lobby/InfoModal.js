@@ -11,7 +11,7 @@ const InfoModal = props => {
     const history = useHistory();
 
     const handleClick = () => {
-        history.push(`/space/view/address=${space.address}&user_id=:${currentUser}`);
+        history.push(`/space/view/address=${space.address}&user_id=${currentUser}`);
     };
 
     const renderingUser = () => {
@@ -74,7 +74,7 @@ const InfoModal = props => {
                 <div id="RightContent">
                     <label>Participant:</label>
                     <div id="IconContent">
-                        <AvatarGroup>{renderingUser()}</AvatarGroup>
+                        <AvatarGroup>{space.user && renderingUser()}</AvatarGroup>
                         {!space.is_public &&<div id="LockIcon">
                              
                                 <LockRoundIcon
