@@ -1,14 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import styles from '../../Style/Space.module.css';
-import ExitCircleButton from '../../../Common/Button/ExitCircle';
-import { Stack } from '@mui/material';
-import * as ColorTypes from '../../../Common/Style/ColorType';
-import ChatBoxOther from './ChatBoxOther';
-import ChatBoxMy from './ChatBoxMy';
-import { useDispatch, useSelector } from 'react-redux';
-import SendButton from '../../../Common/Button/Send';
-import File from '../../../Common/Button/File';
+import { useDispatch, useSelector, connect } from 'react-redux';
 import { chatSocket } from '../../socket';
+import '../../Style/Space.css';
 
 const Chat = (props) => {
     const [chatType, setChatType] = React.useState('all');
@@ -35,74 +28,11 @@ const Chat = (props) => {
     };
 
     return (
-        <aside className={styles.ChatLayout}>
-            <Stack direction="column" justifyContent="center" alignItems="center" spacing={1}>
-                <article className={styles.ExitButton}>
-                    <ExitCircleButton
-                        onClick={handleClose}
-                        BGColor={ColorTypes.MAINBLUE}
-                        iconColor={ColorTypes.BLACK}
-                    />
-                </article>
-                <div className={styles.ToggleButtonLayout}>
-                    <button
-                        className={
-                            chatType === 'all' ? styles.ToggleButtonOn : styles.ToggleButtonOff
-                        }
-                        onClick={handleChangeChatType('all')}
-                    >
-                        전체
-                    </button>
-                    <button
-                        className={
-                            chatType === 'file' ? styles.ToggleButtonOn : styles.ToggleButtonOff
-                        }
-                        onClick={handleChangeChatType('file')}
-                    >
-                        파일
-                    </button>
-                </div>
-                <Stack
-                    className={styles.SendChatLayout}
-                    direction="row"
-                    justifyContent="center"
-                    alignItems="center"
-                    spacing={1}
-                >
-                    <input
-                        className={styles.SendChat}
-                        onChange={handleChangeText}
-                        value={chatText}
-                    ></input>
-                    {chatType === 'all' ? (
-                        <SendButton onClick={handleSendMessage} />
-                    ) : (
-                        <File onClick={() => {}} />
-                    )}
-                </Stack>
-                <div className={styles.ChatBox}>
-                    {spaces.space_chat.map(element => {
-                        if (current_user.data.id === element.user_id) {
-                            return (
-                                <div className={styles.ChatContainerMy}>
-                                    <ChatBoxMy
-                                        message={element.message}
-                                    />
-                                </div>
-                            );
-                        }
-                        return (
-                            <div className={styles.ChatContainerOther}>
-                                <ChatBoxOther
-                                    user_name={element.user_name}
-                                    message={element.message}
-                                />
-                            </div>
-                        );
-                    })}
-                </div>
-            </Stack>
-        </aside>
+        <div className='SpaceChat'>
+            <div class='TitleContainer'></div>
+            <div class='ContentsContainer'></div>
+            <div class='SendContainer'></div>
+        </div>
     );
 };
 export default Chat;

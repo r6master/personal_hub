@@ -104,7 +104,8 @@ const query = {
         sort_order,
         page,
         limit,
-    }) => pool.query(`
+    }) => {
+        return pool.query(`
         SELECT SL.*
         FROM get_accessible_space_list($1) AS SL
         ${is_invited ? `JOIN space_users AS SU
@@ -122,18 +123,19 @@ const query = {
         ` : ''}
         ${keyword ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')
+            LOWER(description) LIKE LOWER('%${keyword}%') OR
+            address LIKE '%${keyword}%'
             )` : ''}
         ${creator_name ? `AND
             (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
             LOWER(last_name) LIKE LOWER('%${keyword}%')
             )` : ''}
         ${is_public != null ? `AND is_public = ${is_public}` : ''}
-        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? `ORDER BY ${sort_key}` : ''}
         ${sort_key && sort_order ? sort_order : ''}
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `,
-    [user_id]),
+    [user_id])},
 
     check_user_is_invited:(space_id, user_id)=>
     pool.query(`
@@ -150,7 +152,8 @@ const query = {
         creator_name,
         is_public,
         is_invited
-    }) => pool.query(`
+    }) => {
+        return pool.query(`
         SELECT count(id) AS total_count 
         FROM (
             SELECT SL.*
@@ -171,7 +174,8 @@ const query = {
         ` : ''}
         ${keyword ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')
+            LOWER(description) LIKE LOWER('%${keyword}%') OR
+            address LIKE '%${keyword}%'
             )` : ''}
         ${creator_name ? `AND
             (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
@@ -179,7 +183,7 @@ const query = {
             )` : ''}
         ${is_public != null ? `AND is_public = ${is_public}` : ''}
     `,
-    [user_id]),
+    [user_id])},
 
     get_content_list: ({
     user_id,
@@ -1412,9 +1416,6 @@ const query = {
     delete_guide_group: (guide_id) =>
         pool.query("DELETE FROM guide_group WHERE guide_id = $1", [guide_id]),
     get_attachable_guide: (privacy_level, company_id, group_id) => {
-        console.log(
-            `SELECT DISTINCT id, * FROM get_attachable_guide_list('${privacy_level}', '${company_id}', array[${group_id}])`
-        );
         return pool.query(
             `SELECT DISTINCT id, * FROM get_attachable_guide_list('${privacy_level}', '${company_id}', array[${group_id}])`
         );
@@ -2536,7 +2537,8 @@ const query = {
         return pool.query(
             `SELECT id, password
             FROM space
-            WHERE ${space_id != null ? `space_id = '${space_id}'`:`address = '${address}'`}`
+            WHERE ${space_id != null ? `id = '${space_id}'`:`address = '${address}'`}
+            `
         );
     },
     DELETE_get_space_entry_users_by_space_id: (space_id) =>

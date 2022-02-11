@@ -90,6 +90,7 @@ export const joinWebrtc = (spaceID, userID) => {
 };
 
 export const unsubscribeConnection = () => {
+    if(connect)
     connect.disconnect();
 };
 

@@ -14,7 +14,7 @@ export const subscribeSocket = dispatch => {
                 break;
 
             case 'join':
-                dispatch(addSpaceUser(data.space_entry_user));
+                dispatch(addSpaceUser(data.users));
                 break;
                 
             case 'exit':
@@ -51,6 +51,7 @@ export const joinSocket = (space_id, user_id) => {
 };
 
 export const unsubscribeSocket = () => {
+    if(socket)
     socket.disconnect();
 };
 

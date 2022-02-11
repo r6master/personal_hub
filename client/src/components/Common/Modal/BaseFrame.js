@@ -1,20 +1,25 @@
 import * as React from 'react';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
+import { Modal } from '@mui/material';
+import CrossButton from '../Button/Cross';
+import styles from '../Style/Common.module.css';
 
 const BaseFrame = props => {
+    const { title, icon, contents, isOpen, onClick, width, height } = props;
+    const handleClose = () => {};
+
     return (
-        <Dialog
-            aria-labelledby="customized-dialog-title"
-            open={props.visible}
-            maxWidth={props.maxWidth}
-        >
-            <DialogTitle id="customized-dialog-title">{props.title}</DialogTitle>
-            <DialogContent dividers>{props.contents}</DialogContent>
-            <DialogActions>{props.action}</DialogActions>
-        </Dialog>
+        <Modal open={isOpen} onClose={handleClose}>
+            <div style={{ width: width, height: height }} className={styles.modalFrame}>
+                <div className={styles.modalClose}>
+                    <CrossButton onClick={onClick} />
+                </div>
+                <div className={styles.modalTitle}>
+                    {icon}
+                    <label>{title}</label>
+                </div>
+                {contents}
+            </div>
+        </Modal>
     );
 };
 

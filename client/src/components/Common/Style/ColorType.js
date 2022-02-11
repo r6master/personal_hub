@@ -1,9 +1,12 @@
-export const RED = 'red';
+export const RED = '#FF3B3B';
 export const BLUE = 'blue';
-export const GRAY = 'gray';
+export const GRAY = '#4F4F4F';
 export const LOGOBLUE = 'logoBlue';
 export const MAINBLUE = '#3E7BFA';
 export const BLACK = '#000000';
 export const WHITE = '#ffffff';
 export const DARKGRAY = '#C4C4C4';
 export const WHITE_GRAY = '#EAEAEA';
+export const BLUE_GRAY = '#9DBDCC';
+export const ICON_GRAY = '#979797';
+export const ICON_BORDER_GRAY = '#D8D8D8';
