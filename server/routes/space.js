@@ -44,6 +44,7 @@ module.exports = (app) => {
                 creator_name,
                 is_public,
                 is_invited,
+                duration,
                 sort_key,
                 sort_order,
                 page,
@@ -57,6 +58,7 @@ module.exports = (app) => {
             content_type = apiFilter.validateTypeFilter(content_type);
             is_public = apiFilter.validateBoolFilter(is_public);
             is_invited = apiFilter.validateBoolFilter(is_invited);
+            duration = apiFilter.validateFilter(duration);
             creator_name = apiFilter.validateFilter(creator_name, false);
             keyword = apiFilter.validateFilter(keyword, false);
 
@@ -69,7 +71,8 @@ module.exports = (app) => {
                 keyword,
                 creator_name,
                 is_public,
-                is_invited
+                is_invited,
+                duration,
             });
 
             space_list = await query.get_space_list({
@@ -79,6 +82,7 @@ module.exports = (app) => {
                 creator_name,
                 is_public,
                 is_invited,
+                duration,
                 sort_key,
                 sort_order,
                 page,

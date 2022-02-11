@@ -93,6 +93,14 @@ const query = {
     `,
     [space_id]),
 
+    check_user_is_invited:(space_id, user_id)=>
+    pool.query(`
+        SELECT CASE WHEN count(id) > 0 THEN true ELSE false END AS is_invited
+        FROM space_users
+        WHERE space_id = $1 AND user_id = $2 AND is_invited = true
+    `,
+    [space_id, user_id]),
+
     get_space_list: ({
         user_id,
         content_type,
@@ -100,6 +108,7 @@ const query = {
         creator_name,
         is_public,
         is_invited,
+        duration,
         sort_key,
         sort_order,
         page,
@@ -129,19 +138,12 @@ const query = {
             LOWER(last_name) LIKE LOWER('%${keyword}%')
             )` : ''}
         ${is_public != null ? `AND is_public = ${is_public}` : ''}
+        ${duration != null ? `AND EXTRACT(EPOCH FROM (now() - time_start)) < ${duration} * 60` : ''}
         ${sort_key ? `ORDER BY ${sort_key}` : ''}
         ${sort_key && sort_order ? sort_order : ''}
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `,
     [user_id]),
-
-    check_user_is_invited:(space_id, user_id)=>
-    pool.query(`
-        SELECT CASE WHEN count(id) > 0 THEN true ELSE false END AS is_invited
-        FROM space_users
-        WHERE space_id = $1 AND user_id = $2 AND is_invited = true
-    `,
-    [space_id, user_id]),
 
     get_space_count: ({
         user_id,
@@ -149,7 +151,8 @@ const query = {
         keyword,
         creator_name,
         is_public,
-        is_invited
+        is_invited,
+        duration
     }) => pool.query(`
         SELECT count(id) AS total_count 
         FROM (
@@ -178,6 +181,7 @@ const query = {
             LOWER(last_name) LIKE LOWER('%${keyword}%')
             )` : ''}
         ${is_public != null ? `AND is_public = ${is_public}` : ''}
+        ${duration != null ? `AND EXTRACT(EPOCH FROM (now() - time_start)) < ${duration} * 60` : ''}
     `,
     [user_id]),
 
