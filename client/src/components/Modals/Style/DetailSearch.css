@@ -1,0 +1,22 @@
+
+.DetailSearchContainer{
+    min-width: 650px;
+}
+
+.DetailSearchBox{
+    width: 65%;
+    margin: 0 auto 2rem auto;
+
+}
+
+
+/* .ContentType{
+    width: 50%;
+}
+
+.Duration{
+
+} */
+.OptionSelect{
+    width: 50%;
+}

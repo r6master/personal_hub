@@ -6,7 +6,11 @@ import DialogActions from '@mui/material/DialogActions';
 
 const BaseFrame = props => {
     return (
-        <Dialog aria-labelledby="customized-dialog-title" open={props.visible}>
+        <Dialog
+            aria-labelledby="customized-dialog-title"
+            open={props.visible}
+            maxWidth={props.maxWidth}
+        >
             <DialogTitle id="customized-dialog-title">{props.title}</DialogTitle>
             <DialogContent dividers>{props.contents}</DialogContent>
             <DialogActions>{props.action}</DialogActions>

@@ -11,17 +11,53 @@ import AddSpaceModal from '../../Modals/AddSpaceModal';
 import SearchIcon from '../../Common/Icon/Search';
 import DetailSearch from '../../Common/Button/DetailSearch';
 import Invite from '../../Common/Button/Invite';
-
+import BaseFrame from '../../Common/Modal/BaseFrame';
+import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+import Filter2Icon from '../../Common/Icon/Filter2';
 import '../Style/Lobby.css';
+import DetailSearchModal from '../../Modals/DetailSearchModal';
+import Cross from '../../Common/Icon/Cross';
 
 const SearchBox = () => {
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
+    const [isModalVisible, setIsModalVisible] = useState(false);
 
     useEffect(() => {
         // returned function will be called on component unmount
         return () => {};
     }, []);
+
+    const openDetailSearchModal = () => {
+        setIsModalVisible(true);
+    };
+
+    const closeopenDetailSearchModal = () => {
+        setIsModalVisible(false);
+    };
+
+    const modalTitle = (
+        <Stack flexDirection={'row'} alignItems={'center'}>
+            <div className="FilterIcon">
+                <Filter2Icon size={26} color={'#3E7BFA'} />
+                <span>Detail Search</span>
+            </div>
+            <IconButton onClick={closeopenDetailSearchModal}>
+                <Cross />
+            </IconButton>
+        </Stack>
+    );
+
+    // const renderButton = (
+    //     <article>
+    //         <ButtonBaseFrame
+    //             title="Search"
+    //             loadingPosition="start"
+    //             isLoading={false}
+    //             isOutlined={true}
+    //         />
+    //     </article>
+    // );
 
     return (
         <section className="SearchContainer">
@@ -41,7 +77,18 @@ const SearchBox = () => {
                         placeholder="초대코드나 스페이스를 검색해보세요."
                     ></input>
                     <div className="DetailSearch">
-                        <DetailSearch BGColor={ColorTypes.DARKGRAY} IconColor={ColorTypes.WHITE} />
+                        <DetailSearch
+                            BGColor={ColorTypes.DARKGRAY}
+                            IconColor={ColorTypes.WHITE}
+                            onClick={openDetailSearchModal}
+                        />
+                        <BaseFrame
+                            title={modalTitle}
+                            visible={isModalVisible}
+                            contents={<DetailSearchModal />}
+                            maxWidth={'md'}
+                            // action={renderButton}
+                        />
                     </div>
                 </Stack>
                 <Invite isNew={true} />
