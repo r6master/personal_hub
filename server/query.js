@@ -1159,6 +1159,8 @@ const query = {
         ),
     delete_company_domain: (id) =>
         pool.query("DELETE FROM company_domain WHERE id = $1", [id]),
+    get_user_info: (id) =>
+        pool.query(`SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`, [id]),
     get_user_group_data_by_id: (id) =>
         pool.query(
             `

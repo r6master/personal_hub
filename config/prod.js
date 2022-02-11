@@ -5,5 +5,8 @@ module.exports = {
     GCLOUD_STORAGE_BUCKET: 'zinno-contents-bucket',
     path_resource: '../resource',
     path_report_image: '../report/image',
-    path_report: '../report'
+    path_report: '../report',
+    notification_email: true,
+    notification_inapp: true,
+    notification_push: false,
 };

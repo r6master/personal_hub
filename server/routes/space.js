@@ -24,6 +24,7 @@ const {
     randomString,
     randomColor
 } = require("../utils/random_string");
+const notification = require("../utils/notification");
 const emailComposer = require("../utils/email_composer");
 const multer = require("multer");
 const {
@@ -507,6 +508,7 @@ module.exports = (app) => {
         try {
             // 1. 초대보낼 user list
             const {
+                id,
                 email
             } = req.user;
 
@@ -523,19 +525,24 @@ module.exports = (app) => {
             for (let i=0; i<users.length; i++) {
                 let user = users[i];
 
-                //2-1. email 초대
-                const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
-                const result = await emailComposer.send(null, user.email, mailBody);
+                notification.sendSpaceInvitation(id, user.id, address, password)
+                .then(()=>{
+                    success_count++;
+                })
+
+                // //2-1. email 초대
+                // const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
+                // const result = await emailComposer.send(null, user.email, mailBody);
                 
-                //2-2. in-app 초대
-                //2-3. push 초대
+                // //2-2. in-app 초대
+                // //2-3. push 초대
 
                 //2-9. save history
                 await query.invite_user_space(space_id, user.id);
 
-                if (result) {
-                    success_count++;
-                }
+                // if (result) {
+                //     success_count++;
+                // }
             }
 
 

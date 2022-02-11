@@ -1,0 +1,177 @@
+
+const config = require("../../config/keys");
+const query = require("../query");
+
+const email = require("../utils/email_transporter");
+const firebase = require("../utils/firebase_transporter");
+
+const logger = require("./logger")("notification.js");
+
+const defaultEmailAddress = 'noreply@zinnotech.com';
+
+
+function send(userID, receiverID, type) {
+    // send email
+    if (config.notification_email) {
+        //requisites : email address
+
+    }
+
+    // send inapp
+    if (config.notification_inapp) {
+        //requisites : user id
+
+    }
+
+    //send push
+    if (config.notification_push) {
+        //requisites : device id
+
+    }
+}
+
+async function sendPush(senderDeviceID, receiverDeviceID, notiBody) {
+
+}
+
+async function sendInApp(receiverID, notiBody) {
+    await firebase.addData(['users', receiverID, 'notification'], notiBody)
+}
+
+async function sendEmail(senderEmail, receiverEmail, notiBody) {
+    let notification = {...notiBody};
+
+	try {
+		notification['from'] = senderEmail ? senderEmail : defaultEmailAddress;
+		notification['to'] = receiverEmail;
+
+		await email.sendMail(notification);
+	}catch (e) {
+		logger.error(e.message);
+	}
+}
+
+async function getSenderReceiverInfo(senderID, receiverID) {
+    const senderResult = await query.get_user_info(senderID);
+    const receiverResult = await query.get_user_info(receiverID);
+
+    if(senderResult.rows.length > 0 && receiverResult.rows.length) {
+        return {
+            sender: senderResult.rows[0],
+            receiver: receiverResult.rows[0],
+        }
+    } else {
+        return null;
+    }
+}
+
+async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePassword) {
+    const subject = 'zinnoVERSE Space invitation'
+    
+    try {
+        const user = await getSenderReceiverInfo(senderID, receiverID);
+
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            if(user) {
+                const notiBody = {
+                    html: `
+                    <p>We invite you to that space.</p>
+                    <p>Press this button to move to that space.</p>	
+                    <a href='${config.server_address}/api/space_join?address=${spaceAddress}' style='text-decoration: none;'>
+                        <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
+                    </a>		
+                    <p>Address: ${spaceAddress}</p>
+                    <p>Thank you,</p>
+                    <p>FROM ${user.sender.first_name} ${user.sender.last_name}</p>
+                    `
+                }
+
+                await sendEmail(defaultEmailAddress, user.receiver.email, {subject, notiBody});
+            } else {
+                throw new Error('can not find user info');
+            }
+        }
+
+        // send inapp
+        if (config.notification_inapp) {
+            //requisites : user id
+            const description = `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`;
+            const url = `config.server_address}/api/space_join?address=${spaceAddress}${spacePassword ? `&password=${spacePassword}`:''}`;
+
+            await sendInApp(receiverID, {title:subject, desc: description, senderID, first_name:user.sender.first_name, last_name:user.sender.last_name, profile_url:user.sender.profile_url, url});
+        }
+
+        //send push
+        if (config.notification_push) {
+            //requisites : device id
+
+        }
+    } catch (e) {
+        logger.error(e.message);
+    }
+}
+
+
+function composeHubInvitation(sender) {
+	let notification = {
+		subject: `Invitation from ${sender}`,
+        email: `
+          <p>You have been invited to join ${sender} from zinnoHUB.</p>
+          <p>Click the link below to create your account and get started.</p>
+          <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
+            <a href='${config.server_address}' style='text-decoration: none; color: white'>GO TO ZINNOHUB</a>
+          </button>
+          <p>If you were not expecting an inivitation from ${sender}, you can discard this email.</p>
+          <p>Thank you,</p>
+          <p>Your zinnoHUB team.</p>
+        `,
+        inApp:`received invitation from ${sender}. address : ${spaceAddress}, url:${config.server_address}/api/space_join?address=${spaceAddress}&password=${spacePassword}`,
+        push:`received invitation from ${sender}. address : ${spaceAddress}`
+	};
+    return notification;
+}
+
+function composeEmailVerification(token) {
+	let notification = {
+		subject: 'Please verify your email for zinnoHUB',
+		email: `
+		<p>We've received a request to verify your email account.</p>
+		<p>Click the link below to verify the email address. This link will expire in 1 hour.</p>
+		<button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none'>
+		  <a href='${config.server_address}/api/request_verification?token=${token}' style='text-decoration: none; color: white'>VERIFY</a>
+		</button>
+		<p>If you didn't ask for verification, you can discard this email.</p>
+		<p>Thank you,</p>
+		<p>Your zinnoHUB team</p>
+	  `,
+      inApp:`received invitation from ${sender}. address : ${spaceAddress}, url:${config.server_address}/api/space_join?address=${spaceAddress}&password=${spacePassword}`,
+      push:`received invitation from ${sender}. address : ${spaceAddress}`
+	};
+    return notification;
+}
+
+function composePasswordReset(token) {
+	let notification = {
+		subject: 'Reset your password for zinnoHUB',
+		email: `
+		<p>We've received a request to reset your password.</p>
+		<p>Click the link below to setup a new password. This link will expire in 1 hour.</p>
+		<a href='${config.server_address}/api/reset_password?token=${token}' style='text-decoration: none;'>
+		  <button style='padding: 1em; background-color: #ff4f00; border-radius: 0.5em; border: none; color: white'>RESET</button>
+		</a>
+		<p>If you didn't ask to reset your password, you can discard this email.</p>
+		<p>Thank you,</p>
+		<p>Your zinnoHUB team.</p>
+	  `,
+      inApp:`received invitation from ${sender}. address : ${spaceAddress}, url:${config.server_address}/api/space_join?address=${spaceAddress}&password=${spacePassword}`,
+      push:`received invitation from ${sender}. address : ${spaceAddress}`
+	};
+    return notification;
+}
+
+module.exports = {
+    send,
+    sendSpaceInvitation,
+}
