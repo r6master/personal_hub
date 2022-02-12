@@ -1904,6 +1904,17 @@ const query = {
         `,
             [company_id]
         ),
+    get_space_id_by_address: (address)=>
+        pool.query(`
+        SELECT id 
+        FROM space
+        WHERE address =$1
+            AND time_finish IS NULL
+            ORDER BY time_start desc
+            LIMIT 1;
+        `,
+        [address]),
+
     get_space_stats_by_company: (company_id, year, month) =>
         pool.query(
             `

@@ -1,6 +1,7 @@
 // Import the functions you need from the SDKs you need
 // const { initializeApp, applicationDefault, cert } = require('firebase/app');
 const admin = require('firebase-admin');
+const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -20,6 +21,10 @@ const admin = require('firebase-admin');
 // const app = initializeApp(firebaseConfig);
   
 // const db = app.firestore();
+
+admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+});
 
 const db = admin.firestore();
 

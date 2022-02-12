@@ -1,21 +1,11 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const query = require('../query');
-// const fireauth = require('../utils/firebase');
-const admin = require('firebase-admin');
 const jwt = require('jsonwebtoken');
-// const serviceAccount = require('../services/intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
 const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require('../utils/logger')('auth.js');
 
-module.exports = app => {
-  // init firebase app
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-    //databaseURL: 'https://intellian-20f4f.firebaseio.com',
-  });
-
-  
+module.exports = app => {  
   // 로그인
   app.put(
     '/api/login',
@@ -61,14 +51,6 @@ module.exports = app => {
           .send({ is_success:false, message: 'Your role has been suspended' });
       }
 
-      //fcreate firebase token
-      const additionalClaims = {
-        premiumAccount: true,
-        email,
-        first_name,
-        last_name,
-      };
-
       const token = await jwt.sign(
         {
           premiumAccount: true,
@@ -104,43 +86,6 @@ module.exports = app => {
         iat: new Date().getTime(),
         message: '',
       });
-
-      // admin
-      //   .auth()
-      //   .createCustomToken(id, additionalClaims)
-      //   .then(async function (token) {
-      //     // Sign in using custom token
-      //     fireauth.signInWithCustomToken(token).catch(err => logger.error(err));
-
-      //     // Save log info to db
-      //     await query.create_user_log({
-      //       ip_address,
-      //       mac_address,
-      //       module_id,
-      //       user_id: id,
-      //     });
-      //     logger.info(
-      //       `User log saved: ${JSON.stringify({
-      //         ip_address,
-      //         mac_address,
-      //         module_id,
-      //         user_id: id,
-      //       })}`
-      //     );
-      //     logger.info(`User login: ${JSON.stringify(req.user)}`);
-      //     // Send token back to client
-      //     return res.status(200).send({
-      //       is_success:true,
-      //       ...req.user,
-      //       token,
-      //       iat: new Date().getTime(),
-      //       message: '',
-      //     });
-      //   })
-      //   .catch(function (err) {
-      //     logger.error('There was an error while creating custom token');
-      //     return res.status(200).send({is_success:false, message: err.message});
-      //   });
     }
   );
 
