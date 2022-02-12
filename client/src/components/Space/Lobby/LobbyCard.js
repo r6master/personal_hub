@@ -22,6 +22,8 @@ const LobbyCard = props => {
     };
 
     const renderingUser = () => {
+        if (!space.users) return;
+
         const result = [];
         for (let i = 0; i < space.users.length; i++) {
             if (i > 5) break;
@@ -93,7 +95,7 @@ const LobbyCard = props => {
             <div className="SpaceSummary">
                 <label className="SpaceTitle">{space.title}</label>
                 <label className="SpaceOwner">@{`${space.first_name} ${space.last_name}`}</label>
-                <AvatarGroup className="SpaceUsers">{renderingUser()}</AvatarGroup>
+                <AvatarGroup max={4} className="SpaceUsers">{renderingUser()}</AvatarGroup>
             </div>
         </button>
     );

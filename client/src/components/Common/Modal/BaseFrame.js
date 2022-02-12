@@ -9,15 +9,17 @@ const BaseFrame = props => {
 
     return (
         <Modal open={isOpen} onClose={handleClose}>
-            <div style={{width: width ,height :height}} className={styles.modalFrame}>
-                <div className={styles.modalClose}>
-                    <CrossButton onClick={onClick} />
+            <div style={{ width: width, height: height }} className={styles.modalFrame}>
+                <div className={styles.modalHeader}>
+                    <div className={styles.modalClose}>
+                        <CrossButton onClick={onClick} />
+                    </div>
+                    <div className={styles.modalTitle}>
+                        {icon}
+                        <label>{title}</label>
+                    </div>
                 </div>
-                <div className={styles.modalTitle}>
-                    {icon}
-                    <label>{title}</label>
-                </div>
-                {contents}
+                <div className={styles.modalContent}>{contents}</div>
             </div>
         </Modal>
     );

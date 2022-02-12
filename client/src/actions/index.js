@@ -2083,14 +2083,14 @@ export const resetAssignUserData = () => ({
 
 export const addSpaceListData = spaces => async dispatch => {
     dispatch({
-        type: types.FETCH_SPACES_SUCCESS,
+        type: types.ADD_SPACES,
         payload: spaces,
     });
 };
 
 export const setSpaceData = (space) => async dispatch => {
     dispatch({
-        type: types.FETCH_SPACE_SUCCESS,
+        type: types.SET_SPACE,
         payload: space,
     });
 };
@@ -2131,6 +2131,10 @@ export const setPage = page => ({
 export const addSpaceChat = chat => ({
     type: types.ADD_SPACE_CHAT,
     payload: chat,
+});
+
+export const confirmSpaceChat = () => ({
+    type: types.CONFIRM_SPACE_CHAT,
 });
 
 export const resetSpaceChat = () => ({

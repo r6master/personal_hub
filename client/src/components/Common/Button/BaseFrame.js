@@ -1,15 +1,7 @@
 import * as React from 'react';
 import {
-    blueOutLineButtonStyle,
-    blueContainButtonStyle,
-    grayOutLineButtonStyle,
-    grayContainButtonStyle,
-    redOutLineButtonStyle,
-    redContainButtonStyle,
-    logoBlueOutLineButtonStyle,
-    logoBlueContainButtonStyle,
-    whiteOutLineButtonStyle,
-    whiteContainButtonStyle,
+    BaseButtonContainButtonStyle,
+    BaseButtonOutLineButtonStyle,
     baseButtonTheme,
 } from '../Style/CommonComponentStyle';
 import { LoadingButton } from '@mui/lab';
@@ -34,25 +26,9 @@ const BaseFrame = props => {
                 style={
                     props.isDisabled
                         ? null
-                        : props.colorType === ColorTypes.RED
-                        ? props.isOutlined
-                            ? redOutLineButtonStyle
-                            : redContainButtonStyle
-                        : props.colorType === ColorTypes.BLUE
-                        ? props.isOutlined
-                            ? blueOutLineButtonStyle
-                            : blueContainButtonStyle
-                        : props.colorType === ColorTypes.LOGOBLUE
-                        ? props.isOutlined
-                            ? logoBlueOutLineButtonStyle
-                            : logoBlueContainButtonStyle
-                        : props.colorType === ColorTypes.WHITE
-                        ? props.isOutlined
-                            ? whiteOutLineButtonStyle
-                            : whiteContainButtonStyle
                         : props.isOutlined
-                        ? grayOutLineButtonStyle
-                        : grayContainButtonStyle
+                        ? BaseButtonOutLineButtonStyle(props.baseColor)
+                        : BaseButtonContainButtonStyle(props.baseColor, props.fontColor)
                 }
                 sx={{
                     'margin-left': '0px',

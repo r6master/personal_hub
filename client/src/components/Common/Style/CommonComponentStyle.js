@@ -33,6 +33,17 @@ export const blueContainButtonStyle = {
     color: '#FFFFFF',
 };
 
+export const BaseButtonContainButtonStyle = (BGColor, fontColor) => ({
+    border: `1px solid ${BGColor}`,
+    background: `${BGColor}`,
+    color: `${fontColor}`,
+});
+
+export const BaseButtonOutLineButtonStyle  = (borderColor) => ({
+    border: `1px solid ${borderColor}`,
+    color: `${borderColor}`,
+});
+
 export const logoBlueOutLineButtonStyle = {
     border: `1px solid ${ColorTypes.MAINBLUE}`,
     color: '#3E7BFA',
@@ -85,13 +96,12 @@ export const CompanyListStyle = {
     'margin-bottom': '10px',
 };
 
-export const SendButtonStyle = {
-    width: '3.063rem',
-    height: '3.063rem',
-    'border-radius': '1rem',
-    background: '#3E7BFA',
-    color: '#ffffff',
-};
+export const SendButtonStyle = (size, BGColor) => ({
+    width: size,
+    height: size,
+    'border-radius': '0.5rem',
+    background: BGColor,
+});
 
 export const DetailSearchButtonStyle = {
     background: ColorTypes.DARKGRAY,

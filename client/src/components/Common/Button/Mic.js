@@ -1,7 +1,7 @@
 import * as React from 'react';
 import Microphone from '../Icon/Microphone';
 import MicrophoneDisabled from '../Icon/MicrophoneDisabled';
-import ArrowDownButton from './ArrowDown';
+import ChevronDownButton from './ChevronDown';
 import { IconButton } from '@mui/material';
 import { soundButtonStyle } from '../Style/CommonComponentStyle';
 import * as ColorTypes from '../Style/ColorType';
@@ -32,7 +32,7 @@ const Mic = props => {
                     <MicrophoneDisabled color={iconColor} diagonalColor={ColorTypes.RED} size={20} />
                 )}
             </IconButton>
-            <ArrowDownButton iconColor={iconColor} />
+            <ChevronDownButton iconColor={iconColor} />
         </>
     );
 };

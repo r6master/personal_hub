@@ -10,7 +10,6 @@ import Invite from '../../Common/Button/Invite';
 import Filter from '../../Common/Button/Filter';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import RefreshSmallIcon from '../../Common/Icon/RefreshSmall';
-
 import '../Style/Lobby.css';
 
 const SearchBox = (props) => {
