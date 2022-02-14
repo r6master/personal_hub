@@ -37,9 +37,8 @@ const Lobby = () => {
             `/api/spaces?content_type=${objParam.content_type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&is_public=${objParam.is_public}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
             authorizeRequest(),
         );
-        const { is_success, result, message } = request.data;
+        const { is_success, result } = request.data;
         if (is_success) {
-            console.log(result.total_count)
             setTotalCount(result.total_count);
             dispatch(addSpaceListData(result.spaces));
         }

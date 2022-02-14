@@ -397,7 +397,7 @@
   padding-bottom: 0.5rem;
 }
 
-.InviteContents input{
+.InviteContents input {
   display: flex;
   flex: 1;
   height: 100%;
@@ -413,7 +413,32 @@
   background-color: transparent;
 }
 
-.InviteContents input:focus{
+.InviteContents input:focus {
   outline: none;
 }
+
+.InviteContents .UserListContainer {
+  width: 100%;
+}
+
+.InviteContents .UserListContainer .UserListHeader {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 15px;
+}
+
+.InviteContents .UserListContainer .UserListHeader label {
+  margin-left: 57px;
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 24px;
+  color: #1C1C28;
+}
+
+.InviteContents .UserListContainer .UserList {
+  overflow-y: scroll;
+}
+
 /*End Space Members Modal Style*/

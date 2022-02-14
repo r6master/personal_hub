@@ -18,7 +18,7 @@ import ChatButton from '../../Common/Button/Chat';
 import MasterBadge from '../../Common/ETC/MasterBadge';
 import { subscribeSocket, unsubscribeSocket, joinSocket, chatSocket } from '../socket';
 import Chat from './Chat/Chat';
-import MembersModal from './MembersModal';
+import MembersModal from './Memebers/MembersModal';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -26,6 +26,7 @@ const Space = props => {
     const { address, user_id } = useParams();
     const space = useSelector(state => state.spaces.space);
     const spaceChat = useSelector(state => state.spaces.space_chat);
+    const currentUser = useSelector(state => state.current_user);
     const [isChat, setIsChat] = React.useState(false);
 
     useEffect(async () => {
@@ -182,7 +183,7 @@ const Space = props => {
                     {isChat && <Chat participantsCount={space.users ? space.users.length : 0} />}
                 </div>
             </div>
-            <MembersModal isOpen={true} users={space.users} />
+            <MembersModal isOpen={true} users={space.users} companyID={currentUser.data.company_id} />
         </div>
     );
 };

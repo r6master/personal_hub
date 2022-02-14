@@ -2250,7 +2250,7 @@ const query = {
         return pool.query(
             `
         SELECT
-        US.id, US.email
+        US.id, US.email, US.first_name, US.last_name, US.profile_url
         FROM users AS US
         WHERE US.company_id = $1` +
             strEmail +
@@ -2262,7 +2262,7 @@ const query = {
         pool.query(
             `
       SELECT
-      US.id, US.email
+      US.id, US.email, US.first_name, US.last_name, US.profile_url
       FROM users AS US
       WHERE US.email = $1
       ORDER BY LOWER(US.first_name) ASC
