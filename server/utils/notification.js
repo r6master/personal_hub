@@ -9,42 +9,16 @@ const logger = require("./logger")("notification.js");
 
 const defaultEmailAddress = 'noreply@zinnotech.com';
 
-
-function send(userID, receiverID, type) {
-    // send email
-    if (config.notification_email) {
-        //requisites : email address
-
-    }
-
-    // send inapp
-    if (config.notification_inapp) {
-        //requisites : user id
-
-    }
-
-    //send push
-    if (config.notification_push) {
-        //requisites : device id
-
-    }
-}
-
 async function sendPush(senderDeviceID, receiverDeviceID, notiBody) {
 
 }
 
 async function sendInApp(receiverID, notiBody) {
-    await firebase.addData(['users', receiverID, 'notification'], notiBody)
+    await firebase.addData(['users', receiverID, 'notification'], notiBody);
 }
 
-async function sendEmail(senderEmail, receiverEmail, notiBody) {
-    let notification = {...notiBody};
-
+async function sendEmail(notification) {
 	try {
-		notification['from'] = senderEmail ? senderEmail : defaultEmailAddress;
-		notification['to'] = receiverEmail;
-
 		await email.sendMail(notification);
 	}catch (e) {
 		logger.error(e.message);
@@ -75,20 +49,22 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
         if (config.notification_email) {
             //requisites : email address
             if(user) {
-                const notiBody = {
+                const emailNoti = {
+                    subject,
+                    from: defaultEmailAddress,
+                    to: user.receiver.email,
                     html: `
-                    <p>We invite you to that space.</p>
+                    <p>${user.sender.first_name} ${user.sender.last_name} sent an invitation.</p>
                     <p>Press this button to move to that space.</p>	
                     <a href='${config.server_address}/api/space_join?address=${spaceAddress}' style='text-decoration: none;'>
                         <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
                     </a>		
                     <p>Address: ${spaceAddress}</p>
-                    <p>Thank you,</p>
-                    <p>FROM ${user.sender.first_name} ${user.sender.last_name}</p>
+                    <p>Thank you</p>
                     `
                 }
 
-                await sendEmail(defaultEmailAddress, user.receiver.email, {subject, notiBody});
+                await sendEmail(emailNoti);
             } else {
                 throw new Error('can not find user info');
             }
@@ -97,10 +73,20 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
         // send inapp
         if (config.notification_inapp) {
             //requisites : user id
-            const description = `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`;
-            const url = `config.server_address}/api/space_join?address=${spaceAddress}${spacePassword ? `&password=${spacePassword}`:''}`;
 
-            await sendInApp(receiverID, {title:subject, desc: description, senderID, first_name:user.sender.first_name, last_name:user.sender.last_name, profile_url:user.sender.profile_url, url});
+            const inappNoti = {
+                title:subject, 
+                desc: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`, 
+                time_created: Date.now(),
+                time_read: null,
+                senderID, 
+                first_name:user.sender.first_name, 
+                last_name:user.sender.last_name, 
+                profile_url:user.sender.profile_url, 
+                url: `config.server_address}/api/space_join?address=${spaceAddress}${spacePassword ? `&password=${spacePassword}`:''}`
+            }
+            
+            await sendInApp(receiverID, inappNoti);
         }
 
         //send push
@@ -172,6 +158,5 @@ function composePasswordReset(token) {
 }
 
 module.exports = {
-    send,
     sendSpaceInvitation,
 }

@@ -52,9 +52,9 @@ function constructReference(nodeArray) {
 }
 
 async function addData(nodeArray, data) {
-    const ref = constructReference(nodeArray);
     let result;
-
+    const ref = constructReference(nodeArray);
+    
     if (nodeArray.length %2 == 0) {
         //add value
         result = await ref.set(data);
@@ -63,27 +63,81 @@ async function addData(nodeArray, data) {
         result = await ref.add(data);
     }
 
+    return result;
+}
+
+async function updateData(nodeArray, data) {
+    let result;
+    const ref = constructReference(nodeArray);
     
+    if (nodeArray.length %2 == 0) {
+        //update doc
+        result = await ref.update(data);
+    } else {
+        result = [];
+
+        //update collection
+        let collectionSnapshot = await ref.get();
+
+        for(let i=0; i<collectionSnapshot.size; i++) {
+            let doc = collectionSnapshot.docs[i];
+            if (!doc.data().time_read) {
+                let docRef = constructReference([...nodeArray, doc.id]);
+                result.push(await docRef.update(data));
+            }
+        }
+    }
+    
+    return result;
+}
+
+async function readData(nodeArray, queryArray) {
+    let result = [];
+    let ref = constructReference(nodeArray);
+
+    //get snapshot
+    let snapshot
+    if (queryArray && queryArray.length == 3) {
+        snapshot = await ref.where(queryArray[0], queryArray[1], queryArray[2]).get();
+    } else {
+        snapshot = await ref.get();
+    }
+
+    //extract noti
+    snapshot.forEach((doc) => {
+        result.push({id:doc.id, ...doc.data()});
+    });
 
     return result;
 }
 
-async function readData(nodeArray) {
-    const snapshot = await db.collection('users').get();
-    snapshot.forEach((doc) => {
-      console.log(doc.id, '=>', doc.data());
-    });
-
-    return snapshot;
-}
-
 async function deledeData(nodeArray) {
-    const res = await db.collection('cities').doc('DC').delete();
+    let result;
+    let ref = constructReference(nodeArray);
+
+    if (nodeArray.length %2 == 0) {
+        //delete doc
+        result = await ref.delete();
+    } else {
+        result = [];
+
+        //delete collection
+        let collectionSnapshot = await ref.get();
+
+        for(let i=0; i<collectionSnapshot.size; i++) {
+            let doc = collectionSnapshot.docs[i];
+            let docRef = constructReference([...nodeArray, doc.id]);
+            result.push(await docRef.delete());
+        }
+    }
+
+    return result;
 }
 
 
 module.exports = {
     addData,
     readData,
-    deledeData
+    deledeData,
+    updateData
 }

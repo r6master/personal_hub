@@ -2,7 +2,7 @@ const passport = require("passport");
 const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
-
+const firebase = require("../utils/firebase_transporter");
 const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("inapp_notification.js");
 
@@ -16,20 +16,28 @@ module.exports = (app) => {
                 is_display_read
             } = req.query;
 
-            let total_count;
             let noti_list;
 
             // validate filters
             is_display_read = apiFilter.validateBoolFilter(is_display_read);
+
+            let query;
+            if (is_display_read) {
+                // display all
+                query = null;
+            } else {
+                // display unread only
+                query = ['time_read', '!=', true];   
+            }
             
-            //1. get inApp noti list space list
-          
+            //get inApp noti list space list
+            noti_list = await firebase.readData(['users', id, 'notification'], query);
 
             return res.status(200).send({
                 is_success: true,
                 result: {
                     notifications: noti_list,
-                    total_count,
+                    total_count: noti_list.length,
                 },
                 message: "",
             });
@@ -56,13 +64,30 @@ module.exports = (app) => {
             noti_id = apiFilter.validateFilter(noti_id);
             is_read_all = apiFilter.validateBoolFilter(is_read_all);
 
-            // mark read
+            if (noti_id) {
+                let query;
 
-            logger.info(`notification successfully marked as read: ${noti_id}`);
-            return res.status(201).send({
-                is_success: true,
-                message: "notification successfully marked as read",
-            });
+                if(is_read_all) {
+                    query = ['users', id, 'notification'];
+                } else {
+                    query = ['users', id, 'notification', noti_id];
+                }
+    
+                // mark read noti
+                const result = await firebase.updateData(query, {time_read: Date.now()});
+                
+                logger.info(`notification successfully marked as read: ${noti_id}`);
+                return res.status(201).send({
+                    is_success: true,
+                    message: "notification successfully marked as read",
+                });
+            } else {
+                logger.info('notification id is not provided');
+                return res.status(200).send({
+                    is_success: false,
+                    message: 'notification id is not provided',
+                });
+            }
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
@@ -87,14 +112,34 @@ module.exports = (app) => {
             noti_id = apiFilter.validateFilter(noti_id);
             is_delete_all = apiFilter.validateBoolFilter(is_delete_all);
 
-            // mark read
+            if (noti_id) {
+                let query;
 
-            logger.info(`notification successfully deleted: ${noti_id}`);
-            return res.status(201).send({
-                is_success: true,
-                message: "notification successfully deleted",
-            });
+                if(is_delete_all) {
+                    query = ['users', id, 'notification'];
+                } else {
+                    query = ['users', id, 'notification', noti_id];
+                }
+
+                // delete noti
+                const result = await firebase.deledeData(query);
+
+                logger.info(`notification successfully deleted: ${noti_id}`);
+                return res.status(201).send({
+                    is_success: true,
+                    message: "notification successfully deleted",
+                });
+            } else {
+                logger.info('notification id is not provided');
+                return res.status(200).send({
+                    is_success: false,
+                    message: 'notification id is not provided',
+                });
+            }
+
         } catch (err) {
+            logger.error(err.message);
+
             return res.status(200).send({
                 is_success: false,
                 message: err.message,
