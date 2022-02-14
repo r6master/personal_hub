@@ -5,18 +5,17 @@ import styles from '../Style/Space.module.css';
 import { setPage, resetSpace, fetchSpaceListData } from '../../../actions';
 import { Stack, InputBase, IconButton, Pagination, Button, Snackbar, Alert } from '@mui/material';
 import SearchIcon from '../../Common/Icon/Search';
-import DetailSearch from '../../Common/Button/DetailSearch';
+
 import Invite from '../../Common/Button/Invite';
 import Filter from '../../Common/Button/Filter';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import RefreshSmallIcon from '../../Common/Icon/RefreshSmall';
+import DetailSearch from '../../Common/Button/DetailSearch';
 
 import '../Style/Lobby.css';
-import DetailSearchModal from '../../Modals/DetailSearchModal';
-import Cross from '../../Common/Icon/Cross';
 
 const SearchBox = props => {
-    const { onSortClick, onRefreshClick, onKeyPress } = props;
+    const { onSortClick, onRefreshClick, onKeyPress, onDetailSearchClick } = props;
     const [keyword, setKeyword] = useState('');
 
     useEffect(() => {
@@ -24,37 +23,6 @@ const SearchBox = props => {
             setKeyword('');
         };
     }, []);
-
-    // const openDetailSearchModal = () => {
-    //     setIsModalVisible(true);
-    // };
-
-    // const closeopenDetailSearchModal = () => {
-    //     setIsModalVisible(false);
-    // };
-
-    // const modalTitle = (
-    //     <Stack flexDirection={'row'} alignItems={'center'}>
-    //         <div className="FilterIcon">
-    //             <Filter2Icon size={26} color={'#3E7BFA'} />
-    //             <span>Detail Search</span>
-    //         </div>
-    //         <IconButton onClick={closeopenDetailSearchModal}>
-    //             <Cross />
-    //         </IconButton>
-    //     </Stack>
-    // );
-
-    // // const renderButton = (
-    // //     <article>
-    // //         <ButtonBaseFrame
-    // //             title="Search"
-    // //             loadingPosition="start"
-    // //             isLoading={false}
-    // //             isOutlined={true}
-    // //         />
-    // //     </article>
-    // // );
 
     const handleChange = event => {
         setKeyword(event.target.value);
@@ -89,20 +57,11 @@ const SearchBox = props => {
                         onChange={handleChange}
                         value={keyword}
                     ></input>
-                    <div className="DetailSearch">
-                        <DetailSearch
-                            BGColor={ColorTypes.DARKGRAY}
-                            IconColor={ColorTypes.WHITE}
-                            onClick={openDetailSearchModal}
-                        />
-                        <BaseFrame
-                            title={modalTitle}
-                            visible={isModalVisible}
-                            contents={<DetailSearchModal />}
-                            maxWidth={'md'}
-                            // action={renderButton}
-                        />
-                    </div>
+                    <DetailSearch
+                        BGColor={ColorTypes.DARKGRAY}
+                        IconColor={ColorTypes.WHITE}
+                        onClick={onDetailSearchClick}
+                    />
                 </Stack>
                 <Invite isNew={true} />
                 <Filter

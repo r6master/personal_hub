@@ -11,6 +11,11 @@ import { authorizeRequest } from '../../../utils/token';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
 
+import { IconButton, Stack } from '@mui/material';
+import BaseFrame from '../../Common/Modal/BaseFrame';
+import Filter from '../../Common/Button/Filter';
+import DetailSearchModal from './DetailSearchModal';
+
 const Lobby = () => {
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
@@ -18,6 +23,7 @@ const Lobby = () => {
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [totalCount, setTotalCount] = useState(0);
+    const [isModalVisible, setIsModalVisible] = useState(false);
 
     //infinite scroll
     const [page, setPage] = useState(0);
@@ -39,7 +45,7 @@ const Lobby = () => {
         );
         const { is_success, result, message } = request.data;
         if (is_success) {
-            console.log(result.total_count)
+            console.log(result.total_count);
             setTotalCount(result.total_count);
             dispatch(addSpaceListData(result.spaces));
         }
@@ -51,7 +57,7 @@ const Lobby = () => {
     const handleObserver = useCallback((entries, observer) => {
         const target = entries[0];
         if (target.isIntersecting) {
-            setPage(prev => prev + 1)
+            setPage(prev => prev + 1);
             observer.observe(target.target);
         }
     }, []);
@@ -153,6 +159,41 @@ const Lobby = () => {
         });
     };
 
+    // const openDetailSearchModal = () => {
+    //     setIsModalVisible(true);
+    // };
+
+    // const closeopenDetailSearchModal = () => {
+    //     setIsModalVisible(false);
+    // };
+
+    const handleDetailSearchVisibility = () => {
+        setIsModalVisible(!isModalVisible);
+    };
+
+    // const modalTitle = (
+    //     <Stack flexDirection={'row'} alignItems={'center'}>
+    //         <div className="FilterIcon">
+    //             <Filter size={26} color={'#3E7BFA'} />
+    //             <span>Detail Search</span>
+    //         </div>
+    //         <IconButton onClick={closeopenDetailSearchModal}>
+    //             <Cross />
+    //         </IconButton>
+    //     </Stack>
+    // );
+
+    // // const renderButton = (
+    // //     <article>
+    // //         <ButtonBaseFrame
+    // //             title="Search"
+    // //             loadingPosition="start"
+    // //             isLoading={false}
+    // //             isOutlined={true}
+    // //         />
+    // //     </article>
+    // // );
+
     return (
         <div className="MainLayout">
             <div className="NotificationLayout">
@@ -172,13 +213,14 @@ const Lobby = () => {
                             onSortClick={handleSortClick}
                             onRefreshClick={handleRefreshClick}
                             onKeyPress={handleKeywordSearch}
+                            onDetailSearchClick={handleDetailSearchVisibility}
                         />
                     </div>
                 </div>
                 {spaces.length !== 0 && (
                     <div className="ContentLayout">
                         {rendering()}
-                        <div style={{height:'10px'}} ref={loader} />
+                        <div style={{ height: '10px' }} ref={loader} />
                     </div>
                 )}
                 {spaces.space !== null && (
@@ -195,6 +237,9 @@ const Lobby = () => {
                     onCreate={handleCreateSpaceClick}
                     onClose={handleCloseCreateSpaceClick}
                 />
+                {/* <div className="DetailSearch">
+                </div> */}
+                <DetailSearchModal isOpen={isModalVisible} onClose={handleDetailSearchVisibility} />
             </div>
         </div>
     );

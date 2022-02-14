@@ -145,14 +145,6 @@ function SignInForm(props) {
         </article>
     );
 
-    // const renderPasswordAdornment = (
-    //     <InputAdornment position="end">
-    //         <IconButton aria-label="toggle password visibility">
-    //             <EyeOpenIcon color={ColorTypes.DARKGRAY} />
-    //         </IconButton>
-    //     </InputAdornment>
-    // );
-
     const renderPasswordAdornment = (
         <InputAdornment position="end">
             <IconButton aria-label="toggle password visibility" onClick={handleShowPassword}>
@@ -221,7 +213,9 @@ function SignInForm(props) {
             <BaseFrame
                 title="Reset Password"
                 contents={<ResetPasswordForm onCancel={handleResetPasswordModalClose} />}
-                visible={isResetPasswordVisible}
+                width={'600px'}
+                isOpen={isResetPasswordVisible}
+                onClick={handleResetPasswordModalClose}
             />
             <ButtonBaseFrame
                 title="Sign in"
@@ -239,7 +233,7 @@ function SignInForm(props) {
                 onCancel={handleVerificationModalClose}
             />
             <BaseFrame
-                visible={isSuspendedModalVisible}
+                isOpen={isSuspendedModalVisible}
                 title="Account Suspended"
                 contents={renderContents}
                 action={renderButton}
