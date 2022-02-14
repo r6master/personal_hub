@@ -2,7 +2,7 @@ import React from 'react';
 import * as ColorTypes from '../Style/ColorType';
 
 function Cross(props) {
-    const { color, size, fill } = props;
+    const { color, size } = props;
 
     //default data
     let iconColor = ColorTypes.GRAY;
@@ -15,10 +15,6 @@ function Cross(props) {
 
     if (size) {
         iconSize = size;
-    }
-
-    if (fill) {
-        iconFill = fill;
     }
 
     return (

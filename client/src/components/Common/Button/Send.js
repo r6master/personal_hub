@@ -1,18 +1,20 @@
 import * as React from 'react';
-import SendIcon from '@mui/icons-material/Send';
 import { IconButton } from '@mui/material';
+import SendIcon from '../Icon/Send'
 import {
     SendButtonStyle
 } from '../Style/CommonComponentStyle';
+import * as ColorTypes from '../Style/ColorType';
 
 const Send = props => {
+    const {size, BGColor, onClick} = props;
     const handleClick = event => {
-        props.onClick(event);
+        onClick(event);
     };
 
     return (
-        <IconButton style={SendButtonStyle} onClick={handleClick} component="span">
-            <SendIcon />
+        <IconButton style={SendButtonStyle(size, BGColor)} onClick={handleClick} component="span">
+            <SendIcon color={ColorTypes.WHITE} />
         </IconButton>
     );
 };

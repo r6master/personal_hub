@@ -2,12 +2,13 @@ import * as React from 'react';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import WarningCircleIcon from '../../Common/Icon/WarningCircle';
-import { Avatar, AvatarGroup, colors, Stack } from '@mui/material';
+import { Avatar, AvatarGroup } from '@mui/material';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
+import MasterBadge from '../../Common/ETC/MasterBadge';
 
 const InfoModal = props => {
-    const { isOpen, space, onClose, currentUser } = props;
+    const { isOpen, onClose, currentUser, space } = props;
     const history = useHistory();
 
     const handleClick = () => {
@@ -15,6 +16,8 @@ const InfoModal = props => {
     };
 
     const renderingUser = () => {
+        if (!space.users) return;
+
         const result = [];
         for (let i = 0; i < space.users.length; i++) {
             if (i > 5) break;
@@ -22,20 +25,20 @@ const InfoModal = props => {
             if (i > 4) {
                 return (
                     <Avatar
-                        alt={space.users.length - i}
+                        alt={'...'}
                         sx={{
                             width: '32px',
                             height: '32px',
                             'font-size': '12px',
                         }}
                     >
-                        +{space.users.length - i}
+                        ...
                     </Avatar>
                 );
             }
 
             if (space.users[i].profile_url === null) {
-                return (
+                result.push(
                     <Avatar
                         alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
                         sx={{
@@ -47,10 +50,10 @@ const InfoModal = props => {
                     >
                         {space.users[i].first_name[0].toUpperCase()}
                         {space.users[i].last_name[0].toUpperCase()}
-                    </Avatar>
+                    </Avatar>,
                 );
             }
-            return (
+            result.push(
                 <Avatar
                     alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
                     src={space.users[i].profile_url}
@@ -58,7 +61,7 @@ const InfoModal = props => {
                         width: '32px',
                         height: '32px',
                     }}
-                />
+                />,
             );
         }
         return result;
@@ -74,16 +77,16 @@ const InfoModal = props => {
                 <div id="RightContent">
                     <label>Participant:</label>
                     <div id="IconContent">
-                        <AvatarGroup>{space.user && renderingUser()}</AvatarGroup>
-                        {!space.is_public &&<div id="LockIcon">
-                             
+                        <AvatarGroup max={4}>{renderingUser()}</AvatarGroup>
+                        {!space.is_public && (
+                            <div id="LockIcon">
                                 <LockRoundIcon
                                     bgColor={ColorTypes.WHITE}
                                     color={ColorTypes.DARKGRAY}
                                     size={28}
                                 />
-                            
-                        </div>}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -107,8 +110,8 @@ const InfoModal = props => {
             contents={renderContents}
             isOpen={isOpen}
             onClick={onClose}
-            width='43.125rem'
-            height='33.875rem'
+            width="43.125rem"
+            height="33.875rem"
         />
     );
 };

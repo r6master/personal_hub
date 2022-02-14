@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector, connect } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
-import { setSpaceData, resetSpace, resetSpaceChat, resetStream } from '../../../actions';
+import { confirmSpaceChat, resetSpace, resetStream } from '../../../actions';
 import { Avatar, Badge, IconButton, InputBase } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
 import '../Style/Space.css';
@@ -18,13 +18,16 @@ import ChatButton from '../../Common/Button/Chat';
 import MasterBadge from '../../Common/ETC/MasterBadge';
 import { subscribeSocket, unsubscribeSocket, joinSocket, chatSocket } from '../socket';
 import Chat from './Chat/Chat';
+import MembersModal from './Memebers/MembersModal';
 
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const { address, user_id } = useParams();
     const space = useSelector(state => state.spaces.space);
-    const [isChat, setIsChat] = React.useState(true);
+    const spaceChat = useSelector(state => state.spaces.space_chat);
+    const currentUser = useSelector(state => state.current_user);
+    const [isChat, setIsChat] = React.useState(false);
 
     useEffect(async () => {
         if (address === null) {
@@ -53,6 +56,8 @@ const Space = props => {
     };
 
     const renderingAvatar = () => {
+        if (!space.users) return;
+
         const result = [];
         for (let i = 0; i < space.users.length; i++) {
             let tempAvatar = null;
@@ -100,9 +105,9 @@ const Space = props => {
         return result;
     };
 
-    const handleChatClick = (isChat) =>{
+    const handleChatClick = isChat => {
         setIsChat(isChat);
-    }
+    };
 
     return (
         <div className="SpaceContainer">
@@ -131,7 +136,7 @@ const Space = props => {
                         <label>{space.users && space.users.length} Participants</label>
                     </div>
                     <div className="AvatarList">
-                        {space.users && space.users.length && renderingAvatar()}
+                        {renderingAvatar()}
 
                         <div className="Avatar">
                             <AddUsersButton
@@ -162,7 +167,7 @@ const Space = props => {
                                 isLoading={false}
                                 width="3.688rem"
                                 height="1.875rem"
-                                colorType={ColorTypes.RED}
+                                baseColor={ColorTypes.RED}
                                 title="End"
                             />
                         </div>
@@ -173,11 +178,12 @@ const Space = props => {
                 <img src="/icon/EmptySpace.png" />
                 <div className="ChatContainer">
                     <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
-                        <ChatButton onClick={handleChatClick}/>
+                        <ChatButton isNew={spaceChat.isNew} onConfirmMessage={()=>dispatch(confirmSpaceChat())} onClick={handleChatClick} />
                     </div>
-                    {isChat && <Chat />}
+                    {isChat && <Chat participantsCount={space.users ? space.users.length : 0} />}
                 </div>
             </div>
+            <MembersModal isOpen={true} users={space.users} companyID={currentUser.data.company_id} />
         </div>
     );
 };

@@ -1,10 +1,10 @@
 import * as React from 'react';
-import ChevronDown from '../Icon/ChevronDown';
+import ArrowLeftIcon from '../Icon/ArrowLeft';
 import { IconButton } from '@mui/material';
 import { arrowUpButtonStyle } from '../Style/CommonComponentStyle';
 
-const ArrowDown = props => {
-    const {iconColor } = props;
+const ArrowLeft = props => {
+    const {iconColor, size } = props;
     const handleClick = event => {
         props.onClick(event);
     };
@@ -16,9 +16,9 @@ const ArrowDown = props => {
                 onClick={handleClick}
                 component="span"
             >
-                <ChevronDown color={iconColor} size={15} />
+                <ArrowLeftIcon color={iconColor} size={size} />
             </IconButton>
     );
 };
 
-export default ArrowDown;
+export default ArrowLeft;

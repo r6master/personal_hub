@@ -2,12 +2,11 @@ import React from 'react';
 import * as ColorTypes from '../Style/ColorType';
 
 function Setting(props) {
-    const { color, size, fill } = props;
+    const { color, size } = props;
 
     //default data
     let iconColor = ColorTypes.BLACK;
     let iconSize = 24;
-    let iconFill = 'none';
 
     if (color) {
         iconColor = color;
@@ -17,16 +16,12 @@ function Setting(props) {
         iconSize = size;
     }
 
-    if (fill) {
-        iconFill = fill;
-    }
-
     return (
         <svg
             width={iconSize}
             height={iconSize}
             viewBox="0 0 24 24"
-            fill={iconFill}
+            fill='none'
             xmlns="http://www.w3.org/2000/svg"
         >
             <mask id="path-1-inside-1_240_6878" fill="white">
