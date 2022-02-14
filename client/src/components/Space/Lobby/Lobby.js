@@ -170,6 +170,18 @@ const Lobby = () => {
         setIsModalVisible(!isModalVisible);
     };
 
+    const handleDetailSearchSubmit = async options => {
+        await dispatch(resetSpaceList());
+        setPage(0);
+        setQuery({
+            ...query,
+            keyword: options.keyword,
+            is_public: options.isPublic,
+            content_type: options.contentType,
+            // duration: options.duration,
+        });
+    };
+
     // const modalTitle = (
     //     <Stack flexDirection={'row'} alignItems={'center'}>
     //         <div className="FilterIcon">
@@ -238,7 +250,11 @@ const Lobby = () => {
                 />
                 {/* <div className="DetailSearch">
                 </div> */}
-                <DetailSearchModal isOpen={isModalVisible} onClose={handleDetailSearchVisibility} />
+                <DetailSearchModal
+                    onDetailSearchSubmit={handleDetailSearchSubmit}
+                    isOpen={isModalVisible}
+                    onClose={handleDetailSearchVisibility}
+                />
             </div>
         </div>
     );

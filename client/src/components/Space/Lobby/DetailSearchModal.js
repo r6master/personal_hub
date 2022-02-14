@@ -23,10 +23,15 @@ import '../Style/DetailSearch.css';
 import { SelectStackStyle, DetailSearchCheckBoxStyle } from '../Style/SpaceStyle';
 
 function DetailSearchModal(props) {
-    const { isOpen, onClose } = props;
-    const [type, setType] = useState('');
+    const { isOpen, onClose, onDetailSearchSubmit } = props;
+    const [keyword, setKeyword] = useState('');
+    const [contentType, setContentType] = useState('');
     const [duration, setDuration] = useState('');
     const [isPublic, setIsPublic] = useState(false);
+
+    const handleKeyword = event => {
+        setKeyword(event.target.value);
+    };
 
     const handleIsPublic = () => {
         setIsPublic(!isPublic);
@@ -37,26 +42,53 @@ function DetailSearchModal(props) {
         setDuration(e.target.value);
     };
 
-    const handleType = e => {
-        setType(e.target.value);
+    const handleContentType = e => {
+        setContentType(e.target.value);
+    };
+
+    const handleDetailSearchSubmit = () => {
+        const searchOptions = {
+            keyword,
+            is_public: isPublic,
+            content_type: contentType,
+            // duration,
+        };
+        console.log('Detail search options:', searchOptions);
+        onDetailSearchSubmit(searchOptions);
+        onClose();
     };
 
     const renderContents = (
         <div className="DetailSearchContainer">
             <div className="DetailSearchBox">
-                <TextField label={'Search Space'} size="small" fullWidth />
+                <TextField
+                    label={'Search Space'}
+                    size="small"
+                    value={keyword}
+                    onChange={handleKeyword}
+                    fullWidth
+                />
                 <FormControlLabel
                     style={DetailSearchCheckBoxStyle}
-                    control={<Checkbox checked={isPublic} onChange={handleIsPublic} />}
+                    control={
+                        <Checkbox
+                            checked={isPublic}
+                            onChange={handleIsPublic}
+                            sx={{ color: '#1876D2', padding: 'unset' }}
+                        />
+                    }
                     label="Include Public Space"
                 />
             </div>
             <Stack style={SelectStackStyle}>
                 <div className="ContentType OptionSelect">
                     <FormGroup>
-                        <FormLabel sx={{ marginBottom: '1rem' }}>Content Type</FormLabel>
+                        <FormLabel sx={{ marginBottom: '.3rem' }}>Content Type</FormLabel>
                         <FormControl fullWidth size="small">
-                            <Select onChange={handleType} value={type} label="Content Type">
+                            <Select onChange={handleContentType} value={contentType} displayEmpty>
+                                <MenuItem value={''}>
+                                    <em>None</em>
+                                </MenuItem>
                                 <MenuItem value={'pdf'}>PDF</MenuItem>
                                 <MenuItem value={'image'}>Image</MenuItem>
                                 <MenuItem value={'3da'}>3D Model</MenuItem>
@@ -67,10 +99,13 @@ function DetailSearchModal(props) {
                 </div>
                 <div className="Duration OptionSelect">
                     <FormGroup>
-                        <FormLabel sx={{ marginBottom: '1rem' }}>Duration</FormLabel>
+                        <FormLabel sx={{ marginBottom: '.3rem' }}>Duration</FormLabel>
                         <FormControl fullWidth size="small">
-                            <Select onChange={handleDuration} value={duration} label="Duration">
+                            <Select onChange={handleDuration} value={duration} displayEmpty>
                                 {/* Time value in minitues */}
+                                <MenuItem value={''}>
+                                    <em>None</em>
+                                </MenuItem>
                                 <MenuItem value={30}>30 min</MenuItem>
                                 <MenuItem value={60}>1 hour</MenuItem>
                                 <MenuItem value={180}>3 hours</MenuItem>
@@ -95,6 +130,7 @@ function DetailSearchModal(props) {
                     isLoading={false}
                     isOutlined={false}
                     colorType={ColorTypes.BLUE}
+                    onClick={handleDetailSearchSubmit}
                 />
             </div>
         </div>

@@ -15,7 +15,8 @@ import DetailSearch from '../../Common/Button/DetailSearch';
 import '../Style/Lobby.css';
 
 const SearchBox = props => {
-    const { onSortClick, onRefreshClick, onKeyPress, onDetailSearchClick } = props;
+    const { onSortClick, onRefreshClick, onKeyPress, onDetailSearchClick, onDetailSearchSubmit } =
+        props;
     const [keyword, setKeyword] = useState('');
 
     useEffect(() => {

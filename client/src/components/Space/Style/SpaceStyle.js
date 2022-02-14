@@ -76,5 +76,5 @@ export const SelectStackStyle = {
 export const DetailSearchCheckBoxStyle = {
     width: '100%',
     marginLeft: 'unset',
-    justifyContent: 'flex-end',
+    marginTop: '.4rem',
 };
