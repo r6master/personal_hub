@@ -542,21 +542,9 @@ module.exports = (app) => {
                     success_count++;
                 })
 
-                // //2-1. email 초대
-                // const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
-                // const result = await emailComposer.send(null, user.email, mailBody);
-                
-                // //2-2. in-app 초대
-                // //2-3. push 초대
-
                 //2-9. save history
                 await query.invite_user_space(space_id, user.id);
-
-                // if (result) {
-                //     success_count++;
-                // }
             }
-
 
             return res.status(201).send({
                 is_success: true,

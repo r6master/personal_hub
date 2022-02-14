@@ -27,7 +27,7 @@ module.exports = (app) => {
                 query = null;
             } else {
                 // display unread only
-                query = ['time_read', '!=', true];   
+                query = ['time_read', '==', null];
             }
             
             //get inApp noti list space list
@@ -57,6 +57,7 @@ module.exports = (app) => {
 
             let {
                 noti_id,
+                is_read,
                 is_read_all,
             } = req.body;
             

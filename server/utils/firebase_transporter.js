@@ -1,7 +1,7 @@
 // Import the functions you need from the SDKs you need
 // const { initializeApp, applicationDefault, cert } = require('firebase/app');
 const admin = require('firebase-admin');
-const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
+const serviceAccount = require(`../../${process.env.FIREBASE_CONFIG}`);
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -94,6 +94,16 @@ async function updateData(nodeArray, data) {
 async function readData(nodeArray, queryArray) {
     let result = [];
     let ref = constructReference(nodeArray);
+
+    let s1 = await ref.where('time_read', '!=', false).get();
+    let s2 = await ref.where('time_read', '!=', true).get();
+    let s3 = await ref.where('time_read', '==', false).get();
+    let s4 = await ref.where('time_read', '==', true).get();
+    let s5 = await ref.where('time_read', '>', 0).get();
+    let s6 = await ref.where('time_read', '==', null).get();
+    let s7 = await ref.get();
+
+    console.log(s1.size, s2.size, s3.size, s4.size, s5.size, s6.size, s7.size);
 
     //get snapshot
     let snapshot

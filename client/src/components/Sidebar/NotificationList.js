@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
+import axios from 'axios';
 import { Avatar, Button, Icon, List, Typography } from 'antd';
-import { firebaseStore } from '../../utils/firebase';
 import { getLocalTime } from '../../utils/getLocalTime';
 import styles from './Sidebar.module.css';
 
@@ -20,41 +20,66 @@ class NotificationList extends Component {
   }
 
   async handleNotificationDelete(id) {
-    await firebaseStore
-      .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
-      .delete();
+    //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
+    const request = await axios.delete('/api/inapp_noti', {
+      headers: { Authorization: `Bearer ${fetchToken()}` },
+      data: { noti_id },
+    });
+    const { is_success, message } = request.data;
+    // await firebaseStore
+    //   .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
+    //   .delete();
   }
 
   async toggleReadStatus(id, read) {
-    if (read) {
-      await firebaseStore
-        .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
-        .update({ read: !read, read_time: null });
-    } else {
-      await firebaseStore
-        .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
-        .update({ read: !read, read_time: Date.now() });
-    }
+    //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
+    const request = await axios.put('/api/inapp_noti', {
+      headers: { Authorization: `Bearer ${fetchToken()}` },
+      data: { noti_id, is_read },
+    });
+    const { is_success, message } = request.data;
+
+    // if (read) {
+    //   await firebaseStore
+    //     .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
+    //     .update({ read: !read, read_time: null });
+    // } else {
+    //   await firebaseStore
+    //     .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
+    //     .update({ read: !read, read_time: Date.now() });
+    // }
   }
 
   async handleReadAll() {
-    const documents = await firebaseStore
-      .collection('user')
-      .doc(this.props.current_user.data.id.toString())
-      .collection('notification')
-      .get();
-    return documents.forEach(doc =>
-      doc.ref.update({ read: true, read_time: Date.now() })
-    );
+    //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요    
+    const request = await axios.put('/api/inapp_noti', {
+      headers: { Authorization: `Bearer ${fetchToken()}` },
+      data: { noti_id, is_read_all },
+    });
+    const { is_success, message } = request.data;
+    // const documents = await firebaseStore
+    //   .collection('user')
+    //   .doc(this.props.current_user.data.id.toString())
+    //   .collection('notification')
+    //   .get();
+    // return documents.forEach(doc =>
+    //   doc.ref.update({ read: true, read_time: Date.now() })
+    // );
   }
 
   async handleClearAll() {
-    const documents = await firebaseStore
-      .collection('user')
-      .doc(this.props.current_user.data.id.toString())
-      .collection('notification')
-      .get();
-    return documents.forEach(doc => doc.ref.delete());
+    //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요    
+    const request = await axios.delete('/api/inapp_noti', {
+      headers: { Authorization: `Bearer ${fetchToken()}` },
+      data: { noti_id, is_delete_all },
+    });
+    const { is_success, message } = request.data;
+    // const documents = await firebaseStore
+    //   .collection('user')
+    //   .doc(this.props.current_user.data.id.toString())
+    //   .collection('notification')
+    //   .get();
+    // return documents.forEach(doc => doc.ref.delete());
   }
 
   renderListItem({

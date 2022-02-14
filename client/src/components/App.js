@@ -63,7 +63,8 @@ class App extends Component {
     // 컴포넌트 마운트시 현재 사용자 정보 & 파이어베이스 노티피케이션 요청
     async componentDidMount() {
         await this.props.fetchCurrentUserData();
-        await this.props.fetchNotificationsFromFirebase(this.props.current_user.data.id);
+        //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
+        await this.props.fetchNotificationsFromFirebase(true);
         await this.props.fetchPrivacyLevelData();
     }
 
