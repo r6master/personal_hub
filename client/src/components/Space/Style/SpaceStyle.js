@@ -78,3 +78,8 @@ export const DetailSearchCheckBoxStyle = {
     marginLeft: 'unset',
     marginTop: '.4rem',
 };
+
+export const resetButtonStyle = {
+    color: '#979797',
+    fontSize: '.8rem',
+};

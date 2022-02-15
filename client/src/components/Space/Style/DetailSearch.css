@@ -4,20 +4,21 @@
 }
 
 .DetailSearchBox{
-    width: 65%;
-    margin: 1rem auto 2rem auto;
-
+    width: 60%;
+    margin: 2rem auto 3rem auto;
 }
 
-
-
-/* .ContentType{
-    width: 50%;
+.DetailSearchBox legend{
+    width: 0;
 }
 
-.Duration{
+.CreatorName {
+    padding: 2px 9px;
+    background-color: #CCDDFF;
+    color: #3E7BFA;
+    border-radius: 8px;
+}
 
-} */
 .OptionSelect{
     width: 50%;
 }
@@ -28,11 +29,12 @@
 .DetailSearchButtons{
     display: flex;
     justify-content: center;
+    margin-bottom: 1.5rem;
 }
 
 .DetailSearchButtons button:first-child{
     position: absolute;
-    bottom: 1rem;
+    bottom: 2.5rem;
     left: 2rem;
 }
 .DetailSearchButtons button:last-child{

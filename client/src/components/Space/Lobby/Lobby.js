@@ -10,11 +10,12 @@ import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
-
-import { IconButton, Stack } from '@mui/material';
+import * as ColorTypes from '../../Common/Style/ColorType';
+import { IconButton, Stack, TextField } from '@mui/material';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import Filter from '../../Common/Button/Filter';
 import DetailSearchModal from './DetailSearchModal';
+import Cross from '../../Common/Icon/Cross';
 
 const Lobby = () => {
     const dispatch = useDispatch();
@@ -32,15 +33,24 @@ const Lobby = () => {
         keyword: null,
         creator_name: null,
         is_public: null,
+        is_invited: null,
+        duration: null,
         sort_key: null,
         sort_order: null,
         limit: 10,
     });
+
+    const searchOptions = {
+        content_type: query.content_type,
+        duration: query.duration,
+        creator_name: query.creator_name,
+    };
+
     const loader = useRef(null);
 
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
-            `/api/spaces?content_type=${objParam.content_type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&is_public=${objParam.is_public}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
+            `/api/spaces?content_type=${objParam.content_type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&is_public=${objParam.is_public}&is_invited=${objParam.is_invited}&duration=${objParam.duration}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
             authorizeRequest(),
         );
         const { is_success, result } = request.data;
@@ -121,6 +131,8 @@ const Lobby = () => {
             keyword: null,
             creator_name: null,
             is_public: null,
+            is_invited: null,
+            duration: null,
             sort_key: null,
             sort_order: null,
             limit: 10,
@@ -158,52 +170,60 @@ const Lobby = () => {
         });
     };
 
-    // const openDetailSearchModal = () => {
-    //     setIsModalVisible(true);
-    // };
-
-    // const closeopenDetailSearchModal = () => {
-    //     setIsModalVisible(false);
-    // };
-
     const handleDetailSearchVisibility = () => {
         setIsModalVisible(!isModalVisible);
     };
 
     const handleDetailSearchSubmit = async options => {
+        const { contentType, keyword, creatorName, isPublic, duration } = options;
         await dispatch(resetSpaceList());
         setPage(0);
         setQuery({
             ...query,
-            keyword: options.keyword,
-            is_public: options.isPublic,
-            content_type: options.contentType,
-            // duration: options.duration,
+            keyword,
+            creator_name: creatorName,
+            is_public: isPublic === false ? null : isPublic,
+            content_type: contentType,
+            duration: duration,
         });
     };
 
-    // const modalTitle = (
-    //     <Stack flexDirection={'row'} alignItems={'center'}>
-    //         <div className="FilterIcon">
-    //             <Filter size={26} color={'#3E7BFA'} />
-    //             <span>Detail Search</span>
-    //         </div>
-    //         <IconButton onClick={closeopenDetailSearchModal}>
-    //             <Cross />
-    //         </IconButton>
-    //     </Stack>
-    // );
+    const createSearchOptionText = (option, value) => {
+        if (option === 'content_type') {
+            switch (value) {
+                case 'pdf':
+                    return 'PDF';
+                case 'image':
+                    return 'Image';
+                case '3da':
+                    return '3D Model';
+                case 'video':
+                    return 'Video';
+            }
+        } else if (option === 'duration')
+            switch (value) {
+                case 30:
+                    return '30 Minutes';
+                case 60:
+                    return '1 Hour';
+                case 180:
+                    return '3 Hours';
+                case 360:
+                    return '6 Hours';
+            }
+        else if (option === 'creator_name') {
+            return `@${value}`;
+        }
+    };
 
-    // // const renderButton = (
-    // //     <article>
-    // //         <ButtonBaseFrame
-    // //             title="Search"
-    // //             loadingPosition="start"
-    // //             isLoading={false}
-    // //             isOutlined={true}
-    // //         />
-    // //     </article>
-    // // );
+    const handleDeleteSearchOption = async key => {
+        await dispatch(resetSpaceList());
+        setPage(0);
+        setQuery({
+            ...query,
+            [key]: null,
+        });
+    };
 
     return (
         <div className="MainLayout">
@@ -228,6 +248,18 @@ const Lobby = () => {
                         />
                     </div>
                 </div>
+                {Object.entries(searchOptions).map(([option, value]) => {
+                    if (value) {
+                        return (
+                            <span className="SearchOptions">
+                                {createSearchOptionText(option, value)}
+                                <IconButton onClick={e => handleDeleteSearchOption(option)}>
+                                    <Cross size={10} iconColor={ColorTypes.GRAY} />
+                                </IconButton>
+                            </span>
+                        );
+                    }
+                })}
                 {spaces.length !== 0 && (
                     <div className="ContentLayout">
                         {rendering()}
@@ -248,8 +280,6 @@ const Lobby = () => {
                     onCreate={handleCreateSpaceClick}
                     onClose={handleCloseCreateSpaceClick}
                 />
-                {/* <div className="DetailSearch">
-                </div> */}
                 <DetailSearchModal
                     onDetailSearchSubmit={handleDetailSearchSubmit}
                     isOpen={isModalVisible}

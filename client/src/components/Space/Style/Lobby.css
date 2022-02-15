@@ -571,3 +571,24 @@ input[type=radio]+label>img {
 }
 
 /*END Create Space*/
+
+.SearchOptions{
+ 
+  height: 38px;
+ 
+  display: inline;
+  margin-right: .5rem;
+  color: #3E7BFA;
+  border-radius: 8px;
+  border: 1px solid #EAEAEA;
+  padding: 8px 0px 8px 10px;
+}
+
+.SearchOptions:hover{
+  background-color: #CCDDFF;
+  transition: .1s ease-in-out;
+}
+
+.SearchOptions legend{
+  width: 0;
+}

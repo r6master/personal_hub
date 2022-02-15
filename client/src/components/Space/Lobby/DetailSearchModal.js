@@ -5,14 +5,13 @@ import {
     FormControlLabel,
     FormGroup,
     FormLabel,
-    IconButton,
-    InputLabel,
+    InputAdornment,
     MenuItem,
     Select,
     Stack,
     TextField,
 } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useState } from 'react';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import BaseFrame from '../../Common/Modal/BaseFrame';
@@ -20,58 +19,117 @@ import Filter from '../../Common/Icon/Filter2';
 import Loading from '../../Common/Icon/Loading1';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import '../Style/DetailSearch.css';
-import { SelectStackStyle, DetailSearchCheckBoxStyle } from '../Style/SpaceStyle';
+import { SelectStackStyle, DetailSearchCheckBoxStyle, resetButtonStyle } from '../Style/SpaceStyle';
 
 function DetailSearchModal(props) {
     const { isOpen, onClose, onDetailSearchSubmit } = props;
-    const [keyword, setKeyword] = useState('');
-    const [contentType, setContentType] = useState('');
-    const [duration, setDuration] = useState('');
-    const [isPublic, setIsPublic] = useState(false);
+    const [searchOptions, setSearchOptions] = useState({
+        keyword: null,
+        contentType: null,
+        duration: null,
+        isPublic: null,
+        creatorName: null,
+    });
+    const { keyword, isPublic, creatorName, duration, contentType } = searchOptions;
 
-    const handleKeyword = event => {
-        setKeyword(event.target.value);
-    };
-
-    const handleIsPublic = () => {
-        setIsPublic(!isPublic);
-        console.log(isPublic);
-    };
-
-    const handleDuration = e => {
-        setDuration(e.target.value);
-    };
-
-    const handleContentType = e => {
-        setContentType(e.target.value);
-    };
-
-    const handleDetailSearchSubmit = () => {
-        const searchOptions = {
-            keyword,
-            is_public: isPublic,
-            content_type: contentType,
-            // duration,
-        };
-        console.log('Detail search options:', searchOptions);
-        onDetailSearchSubmit(searchOptions);
+    const handleClose = () => {
+        resetOptions();
         onClose();
     };
 
+    const validateName = keyword => {
+        if (keyword) {
+            const isName = keyword.startsWith('@');
+            return isName;
+        }
+    };
+
+    const handleKeyword = event => {
+        setSearchOptions({
+            ...searchOptions,
+            keyword: event.target.value,
+        });
+    };
+
+    const handleIsPublic = () => {
+        setSearchOptions({
+            ...searchOptions,
+            isPublic: !searchOptions.isPublic,
+        });
+    };
+
+    const handleDuration = event => {
+        setSearchOptions({
+            ...searchOptions,
+            duration: event.target.value,
+        });
+    };
+
+    const handleContentType = event => {
+        setSearchOptions({
+            ...searchOptions,
+            contentType: event.target.value,
+        });
+    };
+
+    const handleDetailSearchSubmit = () => {
+        if (!keyword && !contentType && !duration && !isPublic && !creatorName) {
+            onClose();
+        } else {
+            onDetailSearchSubmit(searchOptions);
+
+            resetOptions();
+            onClose();
+        }
+    };
+
+    const handleKeyPress = event => {
+        if (validateName(searchOptions.keyword) && event.key === 'Enter') {
+            setSearchOptions({
+                ...searchOptions,
+                keyword: null,
+                creatorName: searchOptions.keyword.slice(1),
+            });
+            console.log(keyword);
+        }
+    };
+
+    const resetOptions = () => {
+        setSearchOptions({
+            keyword: null,
+            creatorName: null,
+            contentType: null,
+            duration: null,
+            isPublic: null,
+        });
+    };
+
     const renderContents = (
-        <div className="DetailSearchContainer">
+        <div className="DetailSearchContainer" onKeyDown={handleKeyPress}>
             <div className="DetailSearchBox">
                 <TextField
-                    label={'Search Space'}
+                    placeholder={'Creator, Contents, Space Name...'}
                     size="small"
-                    value={keyword}
-                    onChange={handleKeyword}
                     fullWidth
+                    value={keyword || ''}
+                    onChange={handleKeyword}
+                    InputProps={
+                        creatorName
+                            ? {
+                                  startAdornment: (
+                                      <InputAdornment position="start">
+                                          <span className="CreatorName">{`@${creatorName}`}</span>
+                                      </InputAdornment>
+                                  ),
+                              }
+                            : null
+                    }
                 />
                 <FormControlLabel
                     style={DetailSearchCheckBoxStyle}
                     control={
                         <Checkbox
+                            size="small"
                             checked={isPublic}
                             onChange={handleIsPublic}
                             sx={{ color: '#1876D2', padding: 'unset' }}
@@ -85,7 +143,11 @@ function DetailSearchModal(props) {
                     <FormGroup>
                         <FormLabel sx={{ marginBottom: '.3rem' }}>Content Type</FormLabel>
                         <FormControl fullWidth size="small">
-                            <Select onChange={handleContentType} value={contentType} displayEmpty>
+                            <Select
+                                onChange={handleContentType}
+                                value={contentType || ''}
+                                displayEmpty
+                            >
                                 <MenuItem value={''}>
                                     <em>None</em>
                                 </MenuItem>
@@ -101,31 +163,31 @@ function DetailSearchModal(props) {
                     <FormGroup>
                         <FormLabel sx={{ marginBottom: '.3rem' }}>Duration</FormLabel>
                         <FormControl fullWidth size="small">
-                            <Select onChange={handleDuration} value={duration} displayEmpty>
+                            <Select onChange={handleDuration} value={duration || ''} displayEmpty>
                                 {/* Time value in minitues */}
                                 <MenuItem value={''}>
                                     <em>None</em>
                                 </MenuItem>
-                                <MenuItem value={30}>30 min</MenuItem>
-                                <MenuItem value={60}>1 hour</MenuItem>
-                                <MenuItem value={180}>3 hours</MenuItem>
-                                <MenuItem value={360}>6 hours</MenuItem>
+                                <MenuItem value={30}>30 Minutes</MenuItem>
+                                <MenuItem value={60}>1 Hour</MenuItem>
+                                <MenuItem value={180}>3 Hours</MenuItem>
+                                <MenuItem value={360}>6 Hours</MenuItem>
                             </Select>
                         </FormControl>
                     </FormGroup>
                 </div>
             </Stack>
             <div className="DetailSearchButtons">
-                {/* <IconButton variant="text">
-                    <Loading />
-                    <span>Reset Option</span>
-                </IconButton> */}
-                <Button variant="text" startIcon={<Loading />}>
+                <Button
+                    variant="text"
+                    onClick={resetOptions}
+                    startIcon={<Loading size={20} />}
+                    style={resetButtonStyle}
+                >
                     Reset Option
                 </Button>
                 <ButtonBaseFrame
                     title="Search"
-                    loadingPosition="start"
                     width={'160px'}
                     isLoading={false}
                     isOutlined={false}
@@ -141,7 +203,7 @@ function DetailSearchModal(props) {
             title={'Detail Search'}
             icon={<Filter size={'32'} color={'#3E7BFA'} />}
             isOpen={isOpen}
-            onClick={onClose}
+            onClick={handleClose}
             contents={renderContents}
             width={'700px'}
         />
