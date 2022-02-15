@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
-const transporter = require('../utils/email_transporter');
+const notification = require("../utils/notification");
+const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require('../utils/logger')('email_verification.js');
 const query = require('../query');
 const config = require('../../config/keys');
@@ -11,7 +12,7 @@ module.exports = app => {
       return res.status(200).send({ is_success:false, message: 'Error: No token was given' });
     }
     try {
-      jwt.verify(token, 'supersecretkey', async (err, decoded) => {
+      jwt.verify(token, serviceAccount.private_key, async (err, decoded) => {
         if (err) {
           logger.info('Email verification link expired');
           return res.status(200).send(`
@@ -88,13 +89,12 @@ module.exports = app => {
         role_id,
         user_id: user_data.rows[0].id,
       },
-      'supersecretkey',
+      serviceAccount.private_key,
       { expiresIn: '1h' },
       async (err, token) => {
         if (err) return res.status(200).send({is_success:false, message:err});
         try {
-          const mailBody = emailComposer.composeEmailVerification(token);
-          emailComposer.send(null, email, mailBody);
+          await notification.sendEmailVerification(email, token);
           
           logger.info(`Verification email sent: ${email}`);
           return res

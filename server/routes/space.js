@@ -24,8 +24,9 @@ const {
     randomString,
     randomColor
 } = require("../utils/random_string");
+
 const notification = require("../utils/notification");
-const emailComposer = require("../utils/email_composer");
+
 const multer = require("multer");
 const {
     storage_v1beta2
@@ -537,7 +538,7 @@ module.exports = (app) => {
             for (let i=0; i<users.length; i++) {
                 let user = users[i];
 
-                await notification.sendSpaceInvitation(id, user.id, address, password)
+                await notification.sendSpaceInvitation(id, user.id, address, password);
                 .then(()=>{
                     success_count++;
                 })

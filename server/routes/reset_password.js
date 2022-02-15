@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
-const transporter = require('../utils/email_transporter');
+const notification = require("../utils/notification");
+const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require('../utils/logger')('reset_password.js');
 const query = require('../query');
 const config = require('../../config/keys');
@@ -10,7 +11,7 @@ module.exports = app => {
     if (!token)
       return res.status(200).send({is_success:false, message: 'Error: No token was given' });
     try {
-      jwt.verify(token, 'supersecretkey', (err, decoded) => {
+      jwt.verify(token, serviceAccount.private_key, (err, decoded) => {
         if (err) {
           logger.error('Reset password link expired');
           return res.status(200).send(`
@@ -79,29 +80,22 @@ module.exports = app => {
   });
 
   app.post('/api/reset_password', async (req, res) => {
-    const { email, first_name } = req.body;
+    const { email } = req.body;
     const valid_email = await query.get_user_by_value('email', email);
 
     if (valid_email.rowCount === 0)
       return res.status(200).send({is_success:false, message: 'Error: Email not found' });
-    if (
-      valid_email.rows[0].first_name.toLowerCase() !== first_name.toLowerCase()
-    )
-      return res
-        .status(200)
-        .send({is_success:false, message: 'Error: First name does not match' });
 
     const { id } = valid_email.rows[0];
 
     jwt.sign(
       { email, first_name, id },
-      'supersecretkey',
+      serviceAccount.private_key,
       { expiresIn: '1h' },
       async (err, token) => {
         if (err) return res.status(400).send(err);
         try {
-          const mailBody = emailComposer.composeSpaceInvitation(token);
-          emailComposer.send(null, email, mailBody);
+          await notification.sendPasswordReset(email, token);
 
           logger.info(`Reset password email sent: ${email}`);
           return res
