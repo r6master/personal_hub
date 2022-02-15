@@ -1,4 +1,3 @@
-// const emailComposer = require("../utils/email_composer");
 const notification = require("../utils/notification");
 const query = require('../query');
 
