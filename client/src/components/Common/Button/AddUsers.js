@@ -4,10 +4,10 @@ import { IconButton } from '@mui/material';
 import { addUserButtonStyle } from '../Style/CommonComponentStyle';
 
 const AddUsers = props => {
-    const { BGColor,borderColor, iconColor } = props;
+    const { BGColor,borderColor, iconColor, onClick } = props;
 
     const handleClick = event => {
-        
+        onClick();
     };
 
     return (

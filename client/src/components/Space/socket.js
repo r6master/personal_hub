@@ -1,5 +1,12 @@
 import { io } from 'socket.io-client';
-import { changeSpace, addSpaceUser, removeSpaceUser, addSpaceChat, removeStream } from '../../actions';
+import {
+    changeSpace,
+    removeSpaceUser,
+    addSpaceChat,
+    updateSpaceUser,
+    updateSpaceContent,
+    removeSpaceContent,
+} from '../../actions';
 
 let socket = null;
 
@@ -14,11 +21,15 @@ export const subscribeSocket = dispatch => {
                 break;
 
             case 'join':
-                dispatch(addSpaceUser(data.users));
+                dispatch(updateSpaceUser(data.users));
                 break;
-                
+
+            case 'take_control':
+                dispatch(updateSpaceUser(data.giver));
+                dispatch(updateSpaceUser(data.receiver));
+                break;
+
             case 'exit':
-                dispatch(removeStream(data.id));
                 dispatch(removeSpaceUser(data.id));
                 break;
         }
@@ -34,6 +45,19 @@ export const subscribeSocket = dispatch => {
     });
 
     socket.on('control_content', data => {
+        switch (data.type) {
+            case 'open_content':
+                dispatch(updateSpaceContent({ ...data.space_content, activate: true }));
+                break;
+
+                case 'activate_content':
+                dispatch(updateSpaceContent({ space_content_id : data.space_content_id, activate: true }));
+                break;
+
+            case 'close_content':
+                dispatch(removeSpaceContent(data.space_contents_id));
+                break;
+        }
         console.log(data);
     });
 
@@ -51,7 +75,5 @@ export const joinSocket = (space_id, user_id) => {
 };
 
 export const unsubscribeSocket = () => {
-    if(socket)
-    socket.disconnect();
+    if (socket) socket.disconnect();
 };
-

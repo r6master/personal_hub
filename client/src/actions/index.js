@@ -2104,11 +2104,6 @@ export const changeSpace = space => ({
     payload: space,
 });
 
-export const addSpaceUser = userList => ({
-    type: types.ADD_SPACE_USER,
-    payload: userList,
-});
-
 export const updateSpaceUser = user => ({
     type: types.UPDATE_SPACE_USER,
     payload: user,
@@ -2119,13 +2114,18 @@ export const removeSpaceUser = user_id => ({
     payload: user_id,
 });
 
-export const resetSpace = () => ({
-    type: types.RESET_SPACE,
+export const updateSpaceContent = content => ({
+    type: types.UPDATE_SPACE_CONTENT,
+    payload: content,
 });
 
-export const setPage = page => ({
-    type: types.SET_PAGE,
-    payload: page,
+export const removeSpaceContent = content_id => ({
+    type: types.REMOVE_SPACE_CONTENT,
+    payload: content_id,
+});
+
+export const resetSpace = () => ({
+    type: types.RESET_SPACE,
 });
 
 export const addSpaceChat = chat => ({
@@ -2159,21 +2159,11 @@ export const resetPrivacyLevel = () => ({
     type: types.RESET_PRIVACY_LEVEL_DATA,
 });
 
-export const addStream = stream => ({
-    type: types.ADD_STREAMS,
-    payload: stream,
+export const setWebRTCOption = option => ({
+    type: types.SET_SPACE_WEB_RTC_OPTION,
+    payload: option,
 });
 
-export const updateStream = stream => ({
-    type: types.UPDATE_STREAMS,
-    payload: stream,
-});
-
-export const removeStream = user_id => ({
-    type: types.REMOVE_STREAMS,
-    payload: user_id,
-});
-
-export const resetStream = () => ({
-    type: types.RESET_STREAMS,
+export const resetWebRTCOption = () => ({
+    type: types.RESET_SPACE_WEB_RTC_OPTION,
 });

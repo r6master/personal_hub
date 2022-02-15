@@ -4,18 +4,25 @@ import {
     SET_SPACE,
     RESET_SPACE,
     CHANGE_SPACE,
-    ADD_SPACE_USER,
     REMOVE_SPACE_USER,
-    SET_PAGE,
     ADD_SPACE_CHAT,
     CONFIRM_SPACE_CHAT,
     RESET_SPACE_CHAT,
     UPDATE_SPACE_USER,
+    UPDATE_SPACE_CONTENT,
+    REMOVE_SPACE_CONTENT,
+    SET_SPACE_WEB_RTC_OPTION,
+    RESET_SPACE_WEB_RTC_OPTION,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     spaces: [],
     space: {},
+    webRTCOption: {
+        isMic: true,
+        isSound: true,
+        isArCAM: false,
+    },
     space_chat: {
         isNew: false,
         messages: [],
@@ -49,27 +56,30 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 space: payload,
             };
-        case ADD_SPACE_USER: {
-            let space_user = state.space.users;
-            space_user.push(payload);
-            return {
-                ...state,
-                space: {
-                    ...state.space,
-                    users: space_user,
-                },
-            };
-        }
         case UPDATE_SPACE_USER: {
-            let space_user = state.space.users.filter(
+            if (!payload) return state;
+
+            let space_user = state.space.users.find(element => element.user_id === payload.user_id);
+
+            if (!space_user) {
+                space_user = {};
+            }
+
+            let space_users = state.space.users.filter(
                 element => element.user_id !== payload.user_id,
             );
-            space_user.push(payload);
+
+            space_user = [{
+                ...space_user,
+                ...payload,
+            }];
+
+            space_users = [...new Set([...space_users, ...space_user])];
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    users: space_user,
+                    users: space_users,
                 },
             };
         }
@@ -86,15 +96,57 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+        case UPDATE_SPACE_CONTENT: {
+            let space_content = state.space.contents.find(
+                element => element.space_content_id === payload.space_content_id,
+            );
+
+            if (!space_content) {
+                space_content = {};
+            }
+
+            let space_contents = state.space.contents.filter(element => {
+                if (element.space_content_id !== payload.space_content_id) {
+                    if (element.activate) {
+                        element.activate = false;
+                        return element;
+                    }
+                    return element;
+                }
+            });
+
+            space_content = {
+                ...space_content,
+                ...payload,
+            };
+
+            space_contents.push(space_content);
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: space_contents,
+                },
+            };
+        }
+
+        case REMOVE_SPACE_CONTENT: {
+            let space_contents =
+                state.space.contents !== null
+                    ? state.space.contents.filter(element => element.space_content_id !== payload)
+                    : null;
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: space_contents,
+                },
+            };
+        }
         case RESET_SPACE:
             return {
                 ...state,
                 space: null,
-            };
-        case SET_PAGE:
-            return {
-                ...state,
-                current_page: payload,
             };
         case ADD_SPACE_CHAT:
             let result_chat = state.space_chat.messages;
@@ -128,6 +180,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space_chat: {
                     isNew: false,
                     messages: [],
+                },
+            };
+
+        case SET_SPACE_WEB_RTC_OPTION:
+            return {
+                ...state,
+                webRTCOption: payload,
+            };
+
+        case RESET_SPACE_WEB_RTC_OPTION:
+            return {
+                ...state,
+                webRTCOption: {
+                    isMic: true,
+                    isSound: true,
+                    isArCAM: false,
                 },
             };
         default:

@@ -80,10 +80,6 @@ const Lobby = () => {
 
         const result = [];
         for (let i = 0; i < spaces.spaces.length; i++) {
-            if (i === 0) {
-                result.push(<CreateSpaceButton onClick={handleOpenCreateSpaceClick} />);
-            }
-
             result.push(<LobbyCard space={spaces.spaces[i]} onClick={handleOpenClickSpace} />);
         }
         return result;
@@ -176,6 +172,7 @@ const Lobby = () => {
                 </div>
                 {spaces.length !== 0 && (
                     <div className="ContentLayout">
+                        <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
                         {rendering()}
                         <div style={{height:'10px'}} ref={loader} />
                     </div>

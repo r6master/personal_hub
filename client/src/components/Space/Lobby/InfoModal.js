@@ -5,7 +5,7 @@ import WarningCircleIcon from '../../Common/Icon/WarningCircle';
 import { Avatar, AvatarGroup } from '@mui/material';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
-import MasterBadge from '../../Common/ETC/MasterBadge';
+import { getLocalTime } from '../../../utils/getLocalTime';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space } = props;
@@ -92,7 +92,7 @@ const InfoModal = props => {
             </div>
             <div className="BottomContent">
                 <label>Creator:{`${space.first_name} ${space.last_name}`}</label>
-                <label>Create Date:{space.time_create}</label>
+                <label>Create Date:{getLocalTime(space.time_create).fullDate}</label>
                 <label>Space Code:{space.address}</label>
             </div>
             <div className="JoinLayout">

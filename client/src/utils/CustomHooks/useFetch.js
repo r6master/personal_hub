@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 
 function useFetch(query, page, onFetchList) {
     const [loading, setLoading] = useState(true);

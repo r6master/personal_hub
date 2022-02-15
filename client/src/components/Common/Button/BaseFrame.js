@@ -5,7 +5,6 @@ import {
     baseButtonTheme,
 } from '../Style/CommonComponentStyle';
 import { LoadingButton } from '@mui/lab';
-import * as ColorTypes from '../Style/ColorType';
 import { ThemeProvider } from '@mui/material/styles';
 
 const BaseFrame = props => {
