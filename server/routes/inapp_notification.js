@@ -63,24 +63,31 @@ module.exports = (app) => {
             
             // validate filters
             noti_id = apiFilter.validateFilter(noti_id);
+            is_read = apiFilter.validateBoolFilter(is_read);
             is_read_all = apiFilter.validateBoolFilter(is_read_all);
 
             if (noti_id) {
                 let query;
+                let data = {time_read: Date.now()};
 
                 if(is_read_all) {
                     query = ['users', id, 'notification'];
                 } else {
                     query = ['users', id, 'notification', noti_id];
                 }
+
+                if(is_read != null && is_read == false) {
+                    //mark unread
+                    data = {time_read: null};
+                }
     
                 // mark read noti
-                const result = await firebase.updateData(query, {time_read: Date.now()});
+                const result = await firebase.updateData(query, data);
                 
-                logger.info(`notification successfully marked as read: ${noti_id}`);
-                return res.status(201).send({
+                logger.info(`notification successfully updated: ${noti_id}`);
+                return res.status(200).send({
                     is_success: true,
-                    message: "notification successfully marked as read",
+                    message: "notification successfully updated",
                 });
             } else {
                 logger.info('notification id is not provided');
@@ -126,7 +133,7 @@ module.exports = (app) => {
                 const result = await firebase.deledeData(query);
 
                 logger.info(`notification successfully deleted: ${noti_id}`);
-                return res.status(201).send({
+                return res.status(200).send({
                     is_success: true,
                     message: "notification successfully deleted",
                 });

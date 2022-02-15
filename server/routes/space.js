@@ -538,7 +538,7 @@ module.exports = (app) => {
             for (let i=0; i<users.length; i++) {
                 let user = users[i];
 
-                await notification.sendSpaceInvitation(id, user.id, address, password);
+                await notification.sendSpaceInvitation(id, user.id, address, password)
                 .then(()=>{
                     success_count++;
                 })

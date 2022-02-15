@@ -23,7 +23,7 @@ class NotificationList extends Component {
     //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
     const request = await axios.delete('/api/inapp_noti', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
-      data: { noti_id },
+      data: { id },
     });
     const { is_success, message } = request.data;
     // await firebaseStore
@@ -35,7 +35,7 @@ class NotificationList extends Component {
     //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
     const request = await axios.put('/api/inapp_noti', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
-      data: { noti_id, is_read },
+      data: { id, read },
     });
     const { is_success, message } = request.data;
 
@@ -54,7 +54,7 @@ class NotificationList extends Component {
     //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요    
     const request = await axios.put('/api/inapp_noti', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
-      data: { noti_id, is_read_all },
+      data: { is_read_all: true },
     });
     const { is_success, message } = request.data;
     // const documents = await firebaseStore
@@ -71,7 +71,7 @@ class NotificationList extends Component {
     //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요    
     const request = await axios.delete('/api/inapp_noti', {
       headers: { Authorization: `Bearer ${fetchToken()}` },
-      data: { noti_id, is_delete_all },
+      data: { is_delete_all: true },
     });
     const { is_success, message } = request.data;
     // const documents = await firebaseStore
