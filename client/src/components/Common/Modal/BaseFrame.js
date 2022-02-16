@@ -4,21 +4,26 @@ import CrossButton from '../Button/Cross';
 import styles from '../Style/Common.module.css';
 
 const BaseFrame = props => {
-    const { title, icon, contents, isOpen, onClick, width, height } = props;
+    const { title, icon, contents, isOpen, onClick, width, height, isHeader } = props;
     const handleClose = () => {};
-
+    let isModalHeader = true;
+    if (isHeader) {
+        isModalHeader = isHeader;
+    }
     return (
         <Modal open={isOpen} onClose={handleClose}>
             <div style={{ width: width, height: height }} className={styles.modalFrame}>
-                <div className={styles.modalHeader}>
-                    <div className={styles.modalClose}>
-                        <CrossButton onClick={onClick} />
+                {isModalHeader && (
+                    <div className={styles.modalHeader}>
+                        <div className={styles.modalClose}>
+                            <CrossButton onClick={onClick} />
+                        </div>
+                        <div className={styles.modalTitle}>
+                            {icon}
+                            <label>{title}</label>
+                        </div>
                     </div>
-                    <div className={styles.modalTitle}>
-                        {icon}
-                        <label>{title}</label>
-                    </div>
-                </div>
+                )}
                 <div className={styles.modalContent}>{contents}</div>
             </div>
         </Modal>
