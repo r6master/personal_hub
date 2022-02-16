@@ -36,7 +36,10 @@ const INITIAL_STATE = {
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
         case ADD_SPACES:
-            const spaces = [...new Set([...state.spaces, ...payload])];
+            let spaces = [...state.spaces, ...payload];
+            spaces = spaces.filter(
+                (space, index, self) => index === self.findIndex(t => t.id === space.id),
+            );
             return {
                 ...state,
                 spaces: spaces,
@@ -69,10 +72,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 element => element.user_id !== payload.user_id,
             );
 
-            space_user = [{
-                ...space_user,
-                ...payload,
-            }];
+            space_user = [
+                {
+                    ...space_user,
+                    ...payload,
+                },
+            ];
 
             space_users = [...new Set([...space_users, ...space_user])];
             return {

@@ -22,27 +22,34 @@ const RemoteVideo = props => {
     useEffect(() => {
         if (user.remoteStream) {
             user.remoteStream.map(element => (videoStream.current.srcObject = element.stream));
-
-            let content = null;
-            if (contents) {
-                content = contents.find(element => element.user_id === user.user_id);
-            } 
-            if (!content)
-            {
-                content = {
-                    activate: false,
-                };
-            }
-
-            setIsArCAM(content.activate);
-
-            videoStream.current.srcObject.getTracks().forEach(track => {
-                if (track.kind == 'video') {
-                    track.enabled = content.activate;
-                }
-            });
+            updateVideoTrack();
         }
     }, [user, contents]);
+
+    const updateVideoTrack = () => {
+        let content = null;
+        if (contents) {
+            let remoteContents = contents.filter(element => element.user_id === user.user_id);
+
+            if (remoteContents && remoteContents.length !== 0) {
+                content = remoteContents.reduce(function (prev, current) {
+                    return prev.last_time_use > current.last_time_use ? prev : current;
+                });
+            }
+        }
+
+        if (!content) {
+            content = {
+                activate: false,
+            };
+        }
+        setIsArCAM(content.activate);
+        videoStream.current.srcObject.getTracks().forEach(track => {
+            if (track.kind == 'video') {
+                track.enabled = content.activate;
+            }
+        });
+    };
 
     const getCoordinates = e => {
         console.log('Mouse-X', e.nativeEvent.offsetX);

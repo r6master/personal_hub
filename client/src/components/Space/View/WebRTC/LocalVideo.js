@@ -14,28 +14,31 @@ const LocalVideo = props => {
 
     useEffect(async () => {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-            handleNotificationOpen("enumerateDevices()를 지원하지 않습니다.", "success");
+            handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'success');
             return;
-          }
-          
-          // 카메라와 마이크 리스트 
-          
-          navigator.mediaDevices.enumerateDevices()
-          .then(function(devices) {
-            devices.forEach(function(device) {
-                handleNotificationOpen(device.kind + ": " + device.label +
-                          " id = " + device.deviceId,"success");
+        }
+
+        // 카메라와 마이크 리스트
+
+        navigator.mediaDevices
+            .enumerateDevices()
+            .then(function (devices) {
+                devices.forEach(function (device) {
+                    handleNotificationOpen(
+                        device.kind + ': ' + device.label + ' id = ' + device.deviceId,
+                        'success',
+                    );
+                });
+            })
+            .catch(function (err) {
+                handleNotificationOpen(err.name + ': ' + err.message, 'success');
             });
-          })
-          .catch(function(err) {
-            handleNotificationOpen(err.name + ": " + err.message,"success");
-          });
 
         let localStream = await getLocalStream();
         subscribeConnection(spaceID, currentUser);
         joinWebRTC(spaceID, currentUser);
         peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
-
+        updateVideoTrack();
         return () => {};
     }, []);
 
@@ -51,10 +54,19 @@ const LocalVideo = props => {
 
     useEffect(() => {
         if (videoStream.current.srcObject === null) return;
+        updateVideoTrack();
+    }, [contents]);
 
+    const updateVideoTrack = () => {
         let content = null;
         if (contents) {
-            content = contents.find(element => element.user_id === currentUser);
+            let myContents = contents.filter(element => element.user_id === currentUser);
+
+            if (myContents && myContents.length !== 0) {
+                content = myContents.reduce(function (prev, current) {
+                    return prev.last_time_use > current.last_time_use ? prev : current;
+                });
+            }
         }
         if (!content) {
             content = {
@@ -67,7 +79,7 @@ const LocalVideo = props => {
                 track.enabled = content.activate;
             }
         });
-    }, [contents]);
+    };
 
     const openCamera = async (cameraId, minWidth, minHeight, maxFrame) => {
         const constraints = {
@@ -78,8 +90,8 @@ const LocalVideo = props => {
         };
         let stream = await navigator.mediaDevices.getUserMedia(constraints);
         videoStream.current.srcObject = stream;
-        return stream
-    }
+        return stream;
+    };
     const getConnectedDevices = async type => {
         const devices = await navigator.mediaDevices.enumerateDevices();
         return devices.filter(device => device.kind === type);
