@@ -5,7 +5,7 @@ import RemoteVideo from './RemoteVideo';
 import { useSelector } from 'react-redux';
 
 const WebRTC = props => {
-    const {spaceID, currentUser, webRTCOption, isContents} = props;
+    const {spaceID, currentUser, webRTCOption, isContents, handleNotificationOpen} = props;
     const space = useSelector(state => state.spaces.space);
 
     const renderingRemoteVideo = () =>{
@@ -25,7 +25,7 @@ const WebRTC = props => {
 
     return (
         <div className={isContents ? "WebRTCContainer" : "VideoNone"}>
-            <LocalVideo isMute={webRTCOption.isMute} currentUser={currentUser} spaceID={spaceID} isSound={false}/>
+            <LocalVideo handleNotificationOpen={handleNotificationOpen} isMute={webRTCOption.isMute} currentUser={currentUser} spaceID={spaceID} isSound={false}/>
             {renderingRemoteVideo()}
         </div>
     );

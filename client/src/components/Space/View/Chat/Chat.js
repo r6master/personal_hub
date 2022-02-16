@@ -15,12 +15,6 @@ const Chat = props => {
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const current_user = useSelector(state => state.current_user);
 
-    useEffect(() => {
-        return () => {
-            dispatch(resetSpaceChat());
-        };
-    }, [dispatch]);
-
     const handleChangeText = event => {
         setChatText(event.target.value);
     };

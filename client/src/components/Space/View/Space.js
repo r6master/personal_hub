@@ -375,7 +375,7 @@ const Space = props => {
                     )}
                     <div ref={ref} className="ContentsScreen">
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
-                        {space.users && <WebRTC isContents={isContents} webRTCOption={webRTCOption} spaceID={space.id} currentUser={currentUser.data.id}/>}
+                        {space.users && <WebRTC handleNotificationOpen={handleNotificationOpen} isContents={isContents} webRTCOption={webRTCOption} spaceID={space.id} currentUser={currentUser.data.id}/>}
                     </div>
                     <div className="ChatContainer">
                         <div className={isChat ? 'activeChatButton' : 'ChatButton'}>

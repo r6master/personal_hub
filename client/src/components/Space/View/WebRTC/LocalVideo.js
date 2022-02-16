@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
-    const { spaceID, currentUser } = props;
+    const { spaceID, currentUser, handleNotificationOpen } = props;
     const [isArCAM, setIsArCAM] = useState(false);
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
@@ -13,6 +13,24 @@ const LocalVideo = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
 
     useEffect(async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+            handleNotificationOpen("enumerateDevices()를 지원하지 않습니다.", "success");
+            return;
+          }
+          
+          // 카메라와 마이크 리스트 
+          
+          navigator.mediaDevices.enumerateDevices()
+          .then(function(devices) {
+            devices.forEach(function(device) {
+                handleNotificationOpen(device.kind + ": " + device.label +
+                          " id = " + device.deviceId,"success");
+            });
+          })
+          .catch(function(err) {
+            handleNotificationOpen(err.name + ": " + err.message,"success");
+          });
+
         let localStream = await getLocalStream();
         subscribeConnection(spaceID, currentUser);
         joinWebRTC(spaceID, currentUser);
@@ -51,14 +69,30 @@ const LocalVideo = props => {
         });
     }, [contents]);
 
-    const getLocalStream = async () => {
+    const openCamera = async (cameraId, minWidth, minHeight, maxFrame) => {
         const constraints = {
             audio: true,
-            video: true,
+            video: {
+                deviceId: cameraId,
+            },
         };
         let stream = await navigator.mediaDevices.getUserMedia(constraints);
         videoStream.current.srcObject = stream;
-        return stream;
+        return stream
+    }
+    const getConnectedDevices = async type => {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        return devices.filter(device => device.kind === type);
+    };
+
+    const getLocalStream = async inputType => {
+        const cameras = await getConnectedDevices('videoinput');
+        if (cameras && cameras.length > 0) {
+            const stream = await openCamera(cameras[0].deviceId);
+            return stream;
+        } else {
+            return null;
+        }
     };
 
     const getCoordinates = e => {
