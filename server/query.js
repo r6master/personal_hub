@@ -2322,12 +2322,20 @@ const query = {
     let strEmail = "";
     if (email !== "null") {
       strEmail =
-        " and lower(split_part(US.email,'@',1)) LIKE lower('%" + email + "%')";
+        " and( lower(split_part(US.email,'@',1)) LIKE lower('%" +
+        email +
+        "%')" +
+        " or lower(US.first_name) LIKE lower('%" +
+        email +
+        "%')" +
+        " or lower(US.last_name) LIKE lower('%" +
+        email +
+        "%'))";
     }
     return pool.query(
       `
         SELECT
-        US.id, US.email, US.first_name, US.last_name, US.profile_url
+        US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
         FROM users AS US
         WHERE US.company_id = $1` +
         strEmail +
@@ -2339,7 +2347,7 @@ const query = {
     pool.query(
       `
       SELECT
-      US.id, US.email, US.first_name, US.last_name, US.profile_url
+      US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
       FROM users AS US
       WHERE US.email = $1
       ORDER BY LOWER(US.first_name) ASC

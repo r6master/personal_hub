@@ -11,3 +11,4 @@ export const BLUE_GRAY = '#9DBDCC';
 export const ICON_GRAY = '#979797';
 export const ICON_BORDER_GRAY = '#D8D8D8';
 export const SEARCH_CROSS_GRAY = '#8F90A6';
+export const CLOSE_GRAY = '#656565';

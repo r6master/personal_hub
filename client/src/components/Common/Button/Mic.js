@@ -7,15 +7,18 @@ import { soundButtonStyle } from '../Style/CommonComponentStyle';
 import * as ColorTypes from '../Style/ColorType';
 
 const Mic = props => {
-    const { BGColor, iconColor, isOption } = props;
+    const { BGColor, iconColor, onClick } = props;
     const [isMic, setIsMic] = React.useState(true);
     
     const handleClick = event => {
+        let result = isMic;
         if (isMic) {
-            setIsMic(false);
+            result = false;
         } else {
-            setIsMic(true);
+            result = true;
         }
+        setIsMic(result);
+        onClick();
     };
 
     return (

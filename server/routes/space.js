@@ -259,7 +259,7 @@ module.exports = (app) => {
             );
 
             // 6. space 생성 user 정보 저장
-            await query.insert_user_space(space.rows[0].id, id, null, true, false);
+            await query.insert_user_space(space.rows[0].id, id, null, true, true);
 
             /*
                   //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음

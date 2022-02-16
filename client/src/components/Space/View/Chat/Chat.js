@@ -30,6 +30,15 @@ const Chat = props => {
         setChatText('');
     };
 
+    const handleKeyPress = e => {
+        if (chatText === '' || chatText === null) return;
+
+        if (e.key === 'Enter') {
+            chatSocket(chatText, current_user.data.id);
+            setChatText('');
+        }
+    };
+
     return (
         <div className="SpaceChat">
             <div className="TitleContainer">
@@ -40,13 +49,13 @@ const Chat = props => {
                 {spaceChat.messages.map(element => {
                     if (current_user.data.id === element.user_id) {
                         return (
-                            <div className='ChatContainerMy'>
+                            <div className="ChatContainerMy">
                                 <ChatBoxMy message={element.message} />
                             </div>
                         );
                     }
                     return (
-                        <div className='ChatContainerOther'>
+                        <div className="ChatContainerOther">
                             <ChatBoxOther user_name={element.user_name} message={element.message} />
                         </div>
                     );
@@ -54,8 +63,16 @@ const Chat = props => {
             </div>
             <div className="SendLayout">
                 <div className="SendContainer">
-                    <input value={chatText} onChange={handleChangeText}></input>
-                    <SendButton size="2.375rem" BGColor={ColorTypes.MAINBLUE} onClick={handleSendMessage} />
+                    <input
+                        value={chatText}
+                        onChange={handleChangeText}
+                        onKeyPress={handleKeyPress}
+                    ></input>
+                    <SendButton
+                        size="2.375rem"
+                        BGColor={ColorTypes.MAINBLUE}
+                        onClick={handleSendMessage}
+                    />
                 </div>
             </div>
         </div>

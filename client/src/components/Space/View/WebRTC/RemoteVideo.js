@@ -1,14 +1,48 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import '../../Style/Space.css';
+import { useSelector } from 'react-redux';
 
-const Video = props => {
-    const { targetID, stream, muted, styles } = props;
-    const ref = useRef(null);
-    const [isMuted, setIsMuted] = useState(false);
+const RemoteVideo = props => {
+    const { user } = props;
+    const videoStream = useRef(null);
+    const [isArCAM, setIsArCAM] = useState(false);
+    const contents = useSelector(state => state.spaces.space.contents);
+    const webRTCOption = useSelector(state => state.spaces.webRTCOption);
 
-    useEffect(async () => {
-        if (ref.current && stream !== null) ref.current.srcObject = stream;
-        if (muted) setIsMuted(muted);
-    });
+    useEffect(() => {
+        if (videoStream.current.srcObject === null) return;
+
+        videoStream.current.srcObject.getTracks().forEach(track => {
+            if (track.kind == 'audio') {
+                track.enabled = webRTCOption.isSound;
+            }
+        });
+    }, [webRTCOption]);
+
+    useEffect(() => {
+        if (user.remoteStream) {
+            user.remoteStream.map(element => (videoStream.current.srcObject = element.stream));
+
+            let content = null;
+            if (contents) {
+                content = contents.find(element => element.user_id === user.user_id);
+            } 
+            if (!content)
+            {
+                content = {
+                    activate: false,
+                };
+            }
+
+            setIsArCAM(content.activate);
+
+            videoStream.current.srcObject.getTracks().forEach(track => {
+                if (track.kind == 'video') {
+                    track.enabled = isArCAM;
+                }
+            });
+        }
+    }, [user, contents]);
 
     const getCoordinates = e => {
         console.log('Mouse-X', e.nativeEvent.offsetX);
@@ -16,16 +50,9 @@ const Video = props => {
     };
 
     return (
-        <div id={`remoteMedia_${targetID}`} className={styles}>
-            <video
-                onMouseDown={getCoordinates}
-                playsInline
-                autoPlay
-                muted={isMuted}
-                id={`video_${targetID}`}
-                ref={ref}
-            ></video>
+        <div id={'video_' + user.user_id} className={isArCAM ? 'Video' : 'VideoNone'}>
+            <video onMouseDown={getCoordinates} playsInline autoPlay ref={videoStream}></video>
         </div>
     );
 };
-export default Video;
+export default RemoteVideo;

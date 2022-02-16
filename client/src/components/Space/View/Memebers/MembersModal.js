@@ -1,22 +1,13 @@
 import * as React from 'react';
 import BaseFrame from '../../../Common/Modal/BaseFrame';
-import { Avatar, colors, Stack } from '@mui/material';
-import axios from 'axios';
-import { authorizeRequest } from '../../../../utils/token';
 import Notification from '../../../Common/ETC/Notification';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
-import BaseFrameButton from '../../../Common/Button/BaseFrame';
-import CrossCircleButton from '../../../Common/Button/CrossCircle';
-import UserPlus from '../../../Common/Icon/UserPlus';
 import ArrowLeft from '../../../Common/Button/ArrowLeft';
-import * as ColorTypes from '../../../Common/Style/ColorType';
 import MemberList from './MemeberList';
-import InviteMember from './InviteMember';
+import InviteMemberList from './InviteMemberList';
 
 const MembersModal = props => {
-    const { isOpen, users, companyID, onClose } = props;
+    const { isOpen, users, companyID, onClose, address, onOpenNotification, space_id } = props;
     const [isInviteUser, setIsInviteUser] = React.useState(true);
-    const [searchText, setSearchText] = React.useState('');
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -24,20 +15,13 @@ const MembersModal = props => {
     });
 
     React.useEffect(() => {
-        // returned function will be called on component unmount
-        return () => {};
-    }, []);
+        if (!isOpen) {
+            setIsInviteUser(false);
+        }
+    }, [isOpen]);
 
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
-    };
-
-    const handleChangeText = event => {
-        setSearchText(event.target.value);
-    };
-
-    const handleTextClearClick = event => {
-        setSearchText('');
     };
 
     const handleInviteOpenClick = () => {
@@ -53,7 +37,24 @@ const MembersModal = props => {
             <BaseFrame
                 icon={isInviteUser ? <ArrowLeft size={34} onClick={handleInviteOpenClick} /> : null}
                 title={isInviteUser ? 'User Search' : 'Members'}
-                contents={isInviteUser ? <InviteMember onClick={handleInviteOpenClick} companyID={companyID} /> : <MemberList users={users} onClick={handleInviteOpenClick} />}
+                contents={
+                    isInviteUser ? (
+                        <InviteMemberList
+                            onClick={handleInviteOpenClick}
+                            companyID={companyID}
+                            address={address}
+                            onClose={onClose}
+                            onOpenNotification={onOpenNotification}
+                            space_id={space_id}
+                        />
+                    ) : (
+                        <MemberList
+                            isOpen={isInviteUser}
+                            users={users}
+                            onClick={handleInviteOpenClick}
+                        />
+                    )
+                }
                 isOpen={isOpen}
                 onClick={onClose}
                 width="759px"

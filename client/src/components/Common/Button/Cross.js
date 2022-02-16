@@ -3,8 +3,19 @@ import { IconButton } from '@mui/material';
 import * as ColorTypes from '../Style/ColorType';
 import CrossIcon from '../Icon/Cross';
 
-const Invite = props => {
-    const { onClick } = props;
+const Cross = props => {
+    const { onClick, size, color } = props;
+
+    let buttonSize = 24;
+    let buttonColor = ColorTypes.GRAY;
+
+    if(size){
+        buttonSize = size;
+    }
+
+    if(color){
+        buttonColor = color;
+    }
 
     const handleClick = event => {
         onClick(event);
@@ -12,9 +23,9 @@ const Invite = props => {
 
     return (
         <IconButton onClick={handleClick} component="span">
-            <CrossIcon color={ColorTypes.GRAY} size={24} />
+            <CrossIcon color={buttonColor} size={buttonSize} />
         </IconButton>
     );
 };
 
-export default Invite;
+export default Cross;
