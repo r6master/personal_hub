@@ -33,7 +33,9 @@ function EntryPage(props) {
                         <BaseFrame
                             title="Terms of Use"
                             contents={<TermsOfService closeModal={handleModalClose} />}
-                            visible={isTermsModalVisible}
+                            isOpen={isTermsModalVisible}
+                            height={'60%'}
+                            onClick={handleModalClose}
                         />
                         <img src="/icon/zinnotech_logo.svg" alt="company_logo" />
                     </div>

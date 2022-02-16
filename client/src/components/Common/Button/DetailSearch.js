@@ -4,7 +4,7 @@ import { DetailSearchButtonStyle } from '../Style/CommonComponentStyle';
 import Filter2Icon from '../../Common/Icon/Filter2';
 
 const DetailSearch = props => {
-    const {BGColor, IconColor, onClick} = props;
+    const { BGColor, IconColor, onClick } = props;
 
     const handleClick = event => {
         onClick(event);

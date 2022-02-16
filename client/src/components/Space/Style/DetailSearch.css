@@ -1,0 +1,42 @@
+
+.DetailSearchContainer{
+    min-width: 650px;
+}
+
+.DetailSearchBox{
+    width: 60%;
+    margin: 2rem auto 3rem auto;
+}
+
+.DetailSearchBox legend{
+    width: 0;
+}
+
+.CreatorName {
+    padding: 2px 9px;
+    background-color: #CCDDFF;
+    color: #3E7BFA;
+    border-radius: 8px;
+}
+
+.OptionSelect{
+    width: 50%;
+}
+.OptionSelect legend {
+    width: 0;
+}
+
+.DetailSearchButtons{
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.DetailSearchButtons button:first-child{
+    position: absolute;
+    bottom: 2.5rem;
+    left: 2rem;
+}
+.DetailSearchButtons button:last-child{
+    margin-bottom: 1rem;
+}

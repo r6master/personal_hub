@@ -46,7 +46,7 @@ const ReportList = lazy(() => import('./JobPage/Report/ReportList'));
 const ReportView = lazy(() => import('./JobPage/Report/ReportView'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
-const SignupForm = lazy(() => import('./SignupForm'));
+// const SignupForm = lazy(() => import('./SignupForm'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserAssign = lazy(() => import('./SettingPage/User/UserAssign'));

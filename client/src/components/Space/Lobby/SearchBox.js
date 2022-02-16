@@ -5,16 +5,19 @@ import styles from '../Style/Space.module.css';
 import { setPage, resetSpace, fetchSpaceListData } from '../../../actions';
 import { Stack, InputBase, IconButton, Pagination, Button, Snackbar, Alert } from '@mui/material';
 import SearchIcon from '../../Common/Icon/Search';
-import DetailSearch from '../../Common/Button/DetailSearch';
+
 import Invite from '../../Common/Button/Invite';
 import Filter from '../../Common/Button/Filter';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import RefreshSmallIcon from '../../Common/Icon/RefreshSmall';
+import DetailSearch from '../../Common/Button/DetailSearch';
+
 import '../Style/Lobby.css';
 
-const SearchBox = (props) => {
-    const {onSortClick, onRefreshClick, onKeyPress} = props;
-    const[keyword, setKeyword] = useState('');
+const SearchBox = props => {
+    const { onSortClick, onRefreshClick, onKeyPress, onDetailSearchClick, onDetailSearchSubmit } =
+        props;
+    const [keyword, setKeyword] = useState('');
 
     useEffect(() => {
         return () => {
@@ -26,15 +29,14 @@ const SearchBox = (props) => {
         setKeyword(event.target.value);
     };
 
-    const handleKeyPress = (e) =>{
-        if(keyword === '' || keyword === null)
-        return;
+    const handleKeyPress = e => {
+        if (keyword === '' || keyword === null) return;
 
-        if(e.key === 'Enter'){
+        if (e.key === 'Enter') {
             onKeyPress(keyword);
             setKeyword('');
         }
-    }
+    };
 
     return (
         <div className="SearchContainer">
@@ -52,13 +54,15 @@ const SearchBox = (props) => {
                     <input
                         className="SearchInput"
                         placeholder="초대코드나 스페이스를 검색해보세요."
-                        onKeyPress = {handleKeyPress}
+                        onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
                     ></input>
-                    <div className="DetailSearch">
-                        <DetailSearch BGColor={ColorTypes.DARKGRAY} IconColor={ColorTypes.WHITE} />
-                    </div>
+                    <DetailSearch
+                        BGColor={ColorTypes.DARKGRAY}
+                        IconColor={ColorTypes.WHITE}
+                        onClick={onDetailSearchClick}
+                    />
                 </Stack>
                 <Invite isNew={true} />
                 <Filter

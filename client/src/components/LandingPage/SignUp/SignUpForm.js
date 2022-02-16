@@ -85,13 +85,7 @@ function SignUpForm(props) {
         history.push('/');
     };
 
-    // const handleShowPassword = () => {
-    //     setShowPassword(!showPassword);
-    // };
-
     const handleFormSubmit = async e => {
-        // e.preventDefault();
-
         if (email && password && firstName && lastName && agreement === true) {
             const formData = {
                 email: email.toLowerCase().trim(),
@@ -168,18 +162,6 @@ function SignUpForm(props) {
         }
     };
 
-    // const renderAdornment = (
-    //     <InputAdornment position="end">
-    //         <IconButton aria-label="toggle password visibility" onClick={handleShowPassword}>
-    //             {showPassword ? (
-    //                 <EyeClosedIcon color={ColorTypes.DARKGRAY} />
-    //             ) : (
-    //                 <EyeOpenIcon color={ColorTypes.DARKGRAY} />
-    //             )}
-    //         </IconButton>
-    //     </InputAdornment>
-    // );
-
     return (
         <>
             <div
@@ -195,19 +177,18 @@ function SignUpForm(props) {
                     <FormGroup style={{ gap: '.5rem' }}>
                         <TextField
                             fullWidth
-                            // sx={{ marginBottom: '1.3rem' }}
+                            placeholder="FIrst Name"
                             value={firstName}
                             onChange={handleFirstName}
-                            label="First Name"
                             error={firstNameError ? true : false}
                             helperText={firstNameError ? firstNameError : null}
                         />
                         <TextField
+                            placeholder="Last Name"
                             fullWidth
                             sx={{ marginBottom: '1.3rem' }}
                             value={lastName}
                             onChange={handleLastName}
-                            label="Last Name"
                             error={lastNameError ? true : false}
                             helperText={lastNameError ? lastNameError : null}
                         />
@@ -217,11 +198,11 @@ function SignUpForm(props) {
                 <FormControl fullWidth required>
                     <FormLabel style={FormLabelStyle}>Email address</FormLabel>
                     <TextField
+                        placeholder="Enter email address"
                         sx={{ marginBottom: '1.3rem' }}
                         value={email}
                         onChange={handleEmail}
                         type={'email'}
-                        label="Email address"
                         helperText={errorMsg ? errorMsg : null || emailError ? emailError : null}
                         error={errorMsg ? true : false || emailError ? true : false}
                     />
@@ -231,21 +212,21 @@ function SignUpForm(props) {
                     <FormLabel style={FormLabelStyle}>Password</FormLabel>
                     <FormGroup style={{ gap: '.5rem' }}>
                         <TextField
+                            placeholder="Create password"
                             error={validatePassword()}
                             helperText={generatePasswordHelper()}
                             value={password}
                             onChange={handlePassword}
-                            label="Create password"
                             type={showPassword ? 'text' : 'password'}
                             // InputProps={{ endAdornment: renderAdornment }}
                         />
                         <TextField
+                            placeholder="Confirm password"
                             sx={{ marginBottom: '1.3rem' }}
                             error={confirmPassword()}
                             helperText={generateRepeatPasswordHelper()}
                             value={repeatPassword}
                             onChange={handleRepeatPassword}
-                            label="Confirm password"
                             type={showPassword ? 'text' : 'password'}
                             // InputProps={{ endAdornment: renderAdornment }}
                         />
@@ -264,7 +245,7 @@ function SignUpForm(props) {
                     loadingPosition="start"
                     isLoading={false}
                     onClick={handleFormSubmit}
-                    colorType={ColorTypes.BLUE}
+                    baseColor={ColorTypes.MAINBLUE}
                     width="100%"
                     height="56px"
                 />

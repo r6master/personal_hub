@@ -7,7 +7,6 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { FormLabelStyle, LinkStyle } from '../Style/LandingStyle';
 import EyeOpenIcon from '../../Common/Icon/EyeOpen';
 import EyeClosedIcon from '../../Common/Icon/EyeClosed';
-import CloseIcon from '@mui/icons-material/Close';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import Axios from 'axios';
 import BaseFrame from '../../Common/Modal/BaseFrame';
@@ -18,15 +17,15 @@ function SignInForm(props) {
     const [isSuspendedModalVisible, setIsSuspendedModalVisible] = useState(false);
     const [isResetPasswordVisible, setIsResetPasswordVisible] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-
     const [password, setPassword] = useState('');
+    const [passwordError, setPasswordError] = useState(null);
+
     const [email, setEmail] = useState('');
     const [unVerifiedEmail, setUnVerifiedEmail] = useState(null);
     const [emailError, setEmailError] = useState(null);
-    const [passwordError, setPasswordError] = useState(null);
     const [rememberEmail, setRememberEmail] = useState(false);
 
-    // call remembered email
+    // call stored email
     useEffect(() => {
         if (localStorage.getItem('REMEMBER_ME')) {
             const email = localStorage.getItem('REMEMBER_ME');
@@ -70,8 +69,6 @@ function SignInForm(props) {
     };
 
     const handleSubmit = async event => {
-        // event.preventDefault();
-
         const ipAddress = await Axios.get('https://api.ipify.org');
         if (email && password) {
             const formData = {
@@ -122,36 +119,13 @@ function SignInForm(props) {
     };
 
     const renderContents = (
-        <article>
-            <Typography variant="h5">Account Suspended</Typography>
+        <article style={{ margin: '1rem 3rem' }}>
             <Typography>
                 Your access to zinnoHUB has been denied because your administrator has suspended
                 your account. Please contact the system administrator.
             </Typography>
         </article>
     );
-
-    const renderButton = (
-        <article>
-            <ButtonBaseFrame
-                onClick={handleSuspendedModalClose}
-                icon={<CloseIcon />}
-                isOutlined={true}
-                isLoading={false}
-                colorType={ColorTypes.GRAY}
-                loadingPosition="start"
-                title="Close"
-            />
-        </article>
-    );
-
-    // const renderPasswordAdornment = (
-    //     <InputAdornment position="end">
-    //         <IconButton aria-label="toggle password visibility">
-    //             <EyeOpenIcon color={ColorTypes.DARKGRAY} />
-    //         </IconButton>
-    //     </InputAdornment>
-    // );
 
     const renderPasswordAdornment = (
         <InputAdornment position="end">
@@ -177,12 +151,11 @@ function SignInForm(props) {
             <FormControl fullWidth required>
                 <FormLabel style={FormLabelStyle}>Email address</FormLabel>
                 <TextField
-                    // sx={{ marginBottom: '2rem' }}
+                    placeholder="Enter email address"
                     value={email}
                     onChange={handleEmail}
                     variant="outlined"
                     type={'email'}
-                    label="Email address"
                     helperText={
                         emailError
                             ? emailError
@@ -196,11 +169,10 @@ function SignInForm(props) {
             <FormControl fullWidth required>
                 <FormLabel style={FormLabelStyle}>Password</FormLabel>
                 <TextField
-                    // sx={{ marginBottom: '1.5rem' }}
+                    placeholder="Enter password"
                     variant="outlined"
                     value={password}
                     onChange={handlePassword}
-                    label="Password"
                     helperText={passwordError ? passwordError : null}
                     error={passwordError ? true : false}
                     type={showPassword ? 'text' : 'password'}
@@ -221,14 +193,16 @@ function SignInForm(props) {
             <BaseFrame
                 title="Reset Password"
                 contents={<ResetPasswordForm onCancel={handleResetPasswordModalClose} />}
-                visible={isResetPasswordVisible}
+                width={'600px'}
+                isOpen={isResetPasswordVisible}
+                onClick={handleResetPasswordModalClose}
             />
             <ButtonBaseFrame
                 title="Sign in"
                 loadingPosition="start"
                 isLoading={false}
                 onClick={handleSubmit}
-                colorType={ColorTypes.BLUE}
+                baseColor={ColorTypes.MAINBLUE}
                 width="100%"
                 height="56px"
             />
@@ -239,10 +213,11 @@ function SignInForm(props) {
                 onCancel={handleVerificationModalClose}
             />
             <BaseFrame
-                visible={isSuspendedModalVisible}
+                isOpen={isSuspendedModalVisible}
+                onClick={handleSuspendedModalClose}
                 title="Account Suspended"
                 contents={renderContents}
-                action={renderButton}
+                width={'550px'}
             />
             <BaseFrame title="Terms of use" />
             {/* <Modal
