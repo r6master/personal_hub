@@ -2656,21 +2656,24 @@ const query = {
   get_space_contents: (space_id) =>
     pool.query(
       `SELECT sc.id,
-                    sc.space_id,
-                    sc.user_id,
-                    sc.resource_id,
-                    r.title,
-                    r.description,
-                    r.privacy_level,
-                    Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
-                    ct.name as type
-            FROM   space_contents AS sc
-            INNER JOIN resource AS r
-            ON sc.resource_id = r.id
-            INNER JOIN content_type ct
-            ON r.type = ct.id
-            WHERE  sc.space_id = $1
-                    AND sc.time_last_use IS NULL `,
+      sc.space_id,
+      sc.user_id,
+      sc.resource_id,
+      r.title,
+      r.description,
+      r.privacy_level,
+      Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
+      ct.name as type,
+      sc.time_last_use
+  FROM   space_contents AS sc
+  LEFT OUTER JOIN resource AS r
+  ON sc.resource_id = r.id
+  INNER JOIN content_type ct
+  ON sc.type = ct.id
+  INNER JOIN content_history ch
+  ON sc.id = ch.space_content_id
+  WHERE  sc.space_id = $1
+  AND ch.time_finish IS NULL`,
       [space_id]
     ),
 

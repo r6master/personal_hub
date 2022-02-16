@@ -38,7 +38,7 @@ const RemoteVideo = props => {
 
             videoStream.current.srcObject.getTracks().forEach(track => {
                 if (track.kind == 'video') {
-                    track.enabled = isArCAM;
+                    track.enabled = content.activate;
                 }
             });
         }

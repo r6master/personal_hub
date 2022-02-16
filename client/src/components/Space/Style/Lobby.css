@@ -14,10 +14,11 @@
 
 /*MainFrame*/
 .MainLayout {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
   background-color: white;
-  overflow: auto;
 }
 
 .NotificationLayout {
@@ -31,12 +32,14 @@
 }
 
 .SpacesLayout {
+  display: flex;
   width: 100%;
-  height: 100%;
+  flex-direction: column;
+  flex: 1;
+  height: 50vh;
   padding-top: 1.875rem;
   padding-left: 7.875rem;
   padding-right: 7.875rem;
-  overflow: auto;
 }
 
 .TitleLayout {
@@ -80,7 +83,7 @@
   align-items: flex-start;
   flex-wrap: wrap;
   width: 100%;
-  height: 100%;
+  flex: 1;
   overflow-y: scroll;
 }
 
@@ -130,13 +133,14 @@
   color: #ACACAC;
 }
 
-.FilterIcon{
+.FilterIcon {
   display: flex;
   align-items: center;
   width: 94%;
   gap: 0.3rem;
   font-size: 1.5rem;
 }
+
 .RefreshButton {
   float: right;
   margin-top: 1.25rem;
@@ -514,14 +518,6 @@ input[type=radio]+label>img {
   color: #37373D;
 }
 
-.CreateCode {
-  width: 17.625rem;
-  height: 4.75rem;
-  padding: 0.75rem;
-  background: #F4F4F4;
-  border-radius: 0.5rem;
-}
-
 .PasswordLayout {
   display: flex;
   align-items: center;
@@ -572,10 +568,10 @@ input[type=radio]+label>img {
 
 /*END Create Space*/
 
-.SearchOptions{
- 
+.SearchOptions {
+
   height: 38px;
- 
+
   display: inline;
   margin-right: .5rem;
   color: #3E7BFA;
@@ -584,11 +580,11 @@ input[type=radio]+label>img {
   padding: 8px 0px 8px 10px;
 }
 
-.SearchOptions:hover{
+.SearchOptions:hover {
   background-color: #CCDDFF;
   transition: .1s ease-in-out;
 }
 
-.SearchOptions legend{
+.SearchOptions legend {
   width: 0;
 }

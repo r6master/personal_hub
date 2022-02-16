@@ -64,7 +64,7 @@ const LocalVideo = props => {
         setIsArCAM(content.activate);
         videoStream.current.srcObject.getTracks().forEach(track => {
             if (track.kind == 'video') {
-                track.enabled = isArCAM;
+                track.enabled = content.activate;
             }
         });
     }, [contents]);

@@ -180,10 +180,6 @@ const CreateModal = props => {
                             <label>{user.first_name + user.last_name}</label>
                         </div>
                     </div>
-                    <div>
-                        <label>Space Code</label>
-                        <div className="CreateCode"></div>
-                    </div>
                     <div className="PasswordLayout">
                         <div className="passwordLabel">
                             <label>Use P/W</label>
