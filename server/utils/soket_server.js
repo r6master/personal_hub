@@ -88,7 +88,7 @@ io.on("connection", (socket) => {
             // 4. space 접속한 유저 데이터 동기화(접속자 정보만)
             io.sockets.in(space.rows[0].address).emit("command", {
                 type: "join",
-                users: current_user,
+                user: current_user,
             });
 
             onlineUser.push({
@@ -302,6 +302,9 @@ exports.closeContents = (address, space_contents_id) => {
 };
 
 exports.closeRoom = (address) => {
+    io.sockets.in(address).emit("command", {
+        type: "close_space"
+    });
     io.socketsLeave(address);
 };
 

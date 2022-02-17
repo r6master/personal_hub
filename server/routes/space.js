@@ -358,10 +358,7 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            //1. space 제거
-            closeRoom(space_id);
-
-            //2. space 정보 DB 제거
+            //1. space 정보 DB 제거
             const space = await query.quit_space(space_id);
 
             /*
@@ -370,8 +367,11 @@ module.exports = (app) => {
                       await storage.deleteFile(space.rows[0].thumbnail_url);
                   */
 
-            //3. space content 종료
+            //2. space content 종료
             await query.force_end_content_history(space_id);
+
+            //3. space 제거
+            closeRoom(space.rows[0].address);
 
             return res.status(201).send({
                 is_success: true,

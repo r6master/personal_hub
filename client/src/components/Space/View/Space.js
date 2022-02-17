@@ -71,6 +71,7 @@ const Space = props => {
     }, [dispatch]);
 
     useEffect(() => {
+        if (!space) return;
         if (!space.contents) return;
 
         let contents = space.contents;
@@ -83,6 +84,10 @@ const Space = props => {
             }
         }
     }, [space.contents]);
+
+    const closeSpace = () => {
+        history.push(`/space/lobby`);
+    };
 
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
@@ -104,7 +109,7 @@ const Space = props => {
         );
         const { is_success, space_id } = request.data;
         if (is_success) {
-            subscribeSocket(dispatch);
+            subscribeSocket(dispatch,closeSpace);
             joinSocket(space_id, user_id);
         } else {
             history.push(`/space/lobby`);
