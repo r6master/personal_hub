@@ -2,7 +2,13 @@ import React, { useEffect, useRef, useState, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
-import { confirmSpaceChat, resetSpace, resetSpaceChat, setWebRTCOption, resetWebRTCOption } from '../../../actions';
+import {
+    confirmSpaceChat,
+    resetSpace,
+    resetSpaceChat,
+    setWebRTCOption,
+    resetWebRTCOption,
+} from '../../../actions';
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
 import '../Style/Space.css';
@@ -25,6 +31,7 @@ import ContentScreen from './ContentScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
+import ExitModal from './ExitModal';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -34,6 +41,7 @@ const Space = props => {
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const [isExit, setIsExit] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
@@ -181,10 +189,12 @@ const Space = props => {
         } else {
             result = true;
         }
-        dispatch(setWebRTCOption({
-            ...webRTCOption,
-            isMic: result,
-        }));
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isMic: result,
+            }),
+        );
     };
 
     const handleSoundClick = () => {
@@ -194,10 +204,12 @@ const Space = props => {
         } else {
             result = true;
         }
-        dispatch(setWebRTCOption({
-            ...webRTCOption,
-            isSound: result,
-        }));
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isSound: result,
+            }),
+        );
     };
 
     const handleMemberClick = () => {
@@ -220,10 +232,12 @@ const Space = props => {
             handleNotificationOpen(message, 'error');
         }
 
-        dispatch(setWebRTCOption({
-            ...webRTCOption,
-            isArCAM: true,
-        }));
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isArCAM: true,
+            }),
+        );
     };
 
     const handleArCAMCloseClick = async content_id => {
@@ -238,10 +252,12 @@ const Space = props => {
             handleNotificationOpen(message, 'error');
         }
 
-        dispatch(setWebRTCOption({
-            ...webRTCOption,
-            isArCAM: false,
-        }));
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isArCAM: false,
+            }),
+        );
     };
 
     const handleContentsOptionClick = () => {
@@ -256,6 +272,22 @@ const Space = props => {
         dispatch(resetSpaceChat());
         leaveConnectSokcet(space.id, currentUser.data.id);
         history.push(`/space/lobby`);
+    };
+
+    const toggleExitModal = () => {
+        setIsExit(!isExit);
+    };
+
+    const EndSpace = async () => {
+        const request = await axios.put(
+            `/api/space_quit?space_id=${space.id}`,
+            { space_id: space.id },
+            authorizeRequest(),
+        );
+        const { is_success, message } = request.data;
+        if (is_success) {
+            history.push(`/space/lobby`);
+        }
     };
 
     return (
@@ -318,7 +350,8 @@ const Space = props => {
                             </div>
                             <div className="ExitContainer">
                                 <BaseFrameButton
-                                    onClick={handleExitSpace}
+                                    onClick={toggleExitModal}
+                                    // onClick={handleExitSpace}
                                     icon={null}
                                     isOutlined={false}
                                     isLoading={false}
@@ -377,7 +410,15 @@ const Space = props => {
                     )}
                     <div ref={ref} className="ContentsScreen">
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
-                        {space.users && <WebRTC handleNotificationOpen={handleNotificationOpen} isContents={isContents} webRTCOption={webRTCOption} spaceID={space.id} currentUser={currentUser.data.id}/>}
+                        {space.users && (
+                            <WebRTC
+                                handleNotificationOpen={handleNotificationOpen}
+                                isContents={isContents}
+                                webRTCOption={webRTCOption}
+                                spaceID={space.id}
+                                currentUser={currentUser.data.id}
+                            />
+                        )}
                     </div>
                     <div className="ChatContainer">
                         <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
@@ -400,6 +441,18 @@ const Space = props => {
                     onClose={handleMemberClick}
                     onOpenNotification={handleNotificationOpen}
                     space_id={space.id}
+                />
+                <ExitModal
+                    isOpen={isExit}
+                    onClose={toggleExitModal}
+                    onExit={handleExitSpace}
+                    onEndSpace={EndSpace}
+                    master={
+                        space.users &&
+                        space.users.find(element => element.user_id === currentUser.data.id) &&
+                        space.users.find(element => element.user_id === currentUser.data.id)
+                            .has_control
+                    }
                 />
             </div>
             <Notification
