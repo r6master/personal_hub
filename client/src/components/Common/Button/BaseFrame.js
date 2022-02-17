@@ -12,6 +12,11 @@ const BaseFrame = props => {
         props.onClick(event);
     };
 
+    let defaultFontSize = '10px';
+    if(props.fontSize){
+        defaultFontSize = props.fontSize;
+    }
+
     return (
         <ThemeProvider theme={baseButtonTheme}>
             <LoadingButton
@@ -26,17 +31,9 @@ const BaseFrame = props => {
                     props.isDisabled
                         ? null
                         : props.isOutlined
-                        ? BaseButtonOutLineButtonStyle(props.baseColor)
-                        : BaseButtonContainButtonStyle(props.baseColor, props.fontColor)
+                        ? BaseButtonOutLineButtonStyle(props.baseColor,props.width,props.height,defaultFontSize)
+                        : BaseButtonContainButtonStyle(props.baseColor, props.fontColor,props.width,props.height,defaultFontSize)
                 }
-                sx={{
-                    'margin-left': '0px',
-                    width: props.width,
-                    height: props.height,
-                    'font-size': 'smaller',
-                    'text-transform': 'none',
-                    'margin-right': '0px',
-                }}
             >
                 {props.title}
             </LoadingButton>

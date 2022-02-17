@@ -6,6 +6,7 @@ import { Avatar, AvatarGroup } from '@mui/material';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../utils/getLocalTime';
+import MasterBadge from '../../Common/ETC/MasterBadge';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space } = props;
@@ -15,56 +16,78 @@ const InfoModal = props => {
         history.push(`/space/view/address=${space.address}&user_id=${currentUser}`);
     };
 
-    const renderingUser = () => {
+    const renderingAvatar = () => {
         if (!space.users) return;
 
-        const result = [];
-        for (let i = 0; i < space.users.length; i++) {
-            if (i > 5) break;
+        try {
+            const result = [];
+            for (let i = 0; i < space.users.length; i++) {
+                let tempAvatar = null;
 
-            if (i > 4) {
-                return (
-                    <Avatar
-                        alt={'...'}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                            'font-size': '12px',
-                        }}
-                    >
-                        ...
-                    </Avatar>
-                );
-            }
+                if (i === 4) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={'more'}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                'font-size': '12px',
+                                bgcolor: '#9DBDCC',
+                            }}
+                        >
+                            ...
+                        </Avatar>
+                    );
+                    tempAvatar = <div className="Avatar">{tempAvatar}</div>;
 
-            if (space.users[i].profile_url === null) {
-                result.push(
-                    <Avatar
-                        alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                            'font-size': '12px',
-                            bgcolor: space.users[0].profile_color,
-                        }}
-                    >
-                        {space.users[i].first_name[0].toUpperCase()}
-                        {space.users[i].last_name[0].toUpperCase()}
-                    </Avatar>,
-                );
+                    result.push(tempAvatar);
+                    break;
+                }
+
+                if (space.users[i].profile_url === null) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                'font-size': '12px',
+                                bgcolor: space.users[i].profile_color,
+                            }}
+                        >
+                            {space.users[i].first_name[0].toUpperCase()}
+                            {space.users[i].last_name[0].toUpperCase()}
+                        </Avatar>
+                    );
+                } else {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            src={space.users[i].profile_url}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                            }}
+                        />
+                    );
+                }
+
+                if (space.users[i].has_control) {
+                    tempAvatar = (
+                        <MasterBadge
+                            positionVertical="bottom"
+                            positionHorizontal="right"
+                            component={tempAvatar}
+                        />
+                    );
+                }
+
+                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+
+                result.push(tempAvatar);
             }
-            result.push(
-                <Avatar
-                    alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                    src={space.users[i].profile_url}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                    }}
-                />,
-            );
-        }
-        return result;
+            return result;
+        } catch (e) {}
     };
 
     const renderContents = (
@@ -77,7 +100,7 @@ const InfoModal = props => {
                 <div id="RightContent">
                     <label>Participant:</label>
                     <div id="IconContent">
-                        <AvatarGroup max={4}>{renderingUser()}</AvatarGroup>
+                        <AvatarGroup max={4}>{renderingAvatar()}</AvatarGroup>
                         {!space.is_public && (
                             <div id="LockIcon">
                                 <LockRoundIcon

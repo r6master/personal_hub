@@ -1,12 +1,13 @@
 import * as React from 'react';
 import { Avatar } from '@mui/material';
+import MasterBadge from '../../../Common/ETC/MasterBadge';
 
 const InviteMember = props => {
     const { user, onClick } = props;
 
-    const handleOnClick = () =>{
+    const handleOnClick = () => {
         onClick(user);
-    }
+    };
 
     const renderingAvatar = user => {
         let tempAvatar = null;
@@ -24,17 +25,18 @@ const InviteMember = props => {
                     {user.last_name[0].toUpperCase()}
                 </Avatar>
             );
+        } else {
+            tempAvatar = (
+                <Avatar
+                    alt={user.first_name[0] + user.last_name[0]}
+                    src={user.profile_url}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                    }}
+                />
+            );
         }
-        tempAvatar = (
-            <Avatar
-                alt={user.first_name[0] + user.last_name[0]}
-                src={user.profile_url}
-                sx={{
-                    width: '32px',
-                    height: '32px',
-                }}
-            />
-        );
 
         return tempAvatar;
     };

@@ -16,10 +16,10 @@ function SignInScreen(props) {
             </div>
             <div className="Header">
                 <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
-                    Sign in to ZinnoVERSE!
+                    Sign in to zinnoVERSE!
                 </Typography>
                 <Typography width={'70%'} marginBottom={'1rem'}>
-                    Empowering Field Workforce with ZinnoVERSE
+                    Empowering Field Workforce with zinnoVERSE
                 </Typography>
                 <Divider />
             </div>

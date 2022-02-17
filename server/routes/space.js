@@ -556,7 +556,7 @@ module.exports = (app) => {
                 let user = users[i];
 
                 //2-1. email 초대
-                const mailBody = emailComposer.composeSpaceInvitation(email, address, password);
+                const mailBody = emailComposer.composeSpaceInvitation(email, address, password, user.id);
                 const result = await emailComposer.send(null, user.email, mailBody);
                 
                 //2-2. in-app 초대

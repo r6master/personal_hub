@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import * as ColorTypes from '../../Common/Style/ColorType';
-import styles from '../Style/Space.module.css';
-import { setPage, resetSpace, fetchSpaceListData } from '../../../actions';
-import { Stack, InputBase, IconButton, Pagination, Button, Snackbar, Alert } from '@mui/material';
+import { Stack } from '@mui/material';
 import SearchIcon from '../../Common/Icon/Search';
-
 import Invite from '../../Common/Button/Invite';
 import Filter from '../../Common/Button/Filter';
 import BaseFrameButton from '../../Common/Button/BaseFrame';

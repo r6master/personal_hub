@@ -5,13 +5,13 @@ const logger = require("./logger")("email_composer.js");
 
 const defaultEmailAddress = 'noreply@zinnotech.com';
 
-function composeSpaceInvitation(sender, spaceAddress, spacePassword) {
+function composeSpaceInvitation(sender, spaceAddress, spacePassword, user_id) {
 	let mailBody = {
 		subject: "zinnoVERSE Space invitation",
 		html: `
 		<p>We invite you to that space.</p>
 		<p>Press this button to move to that space.</p>	
-		<a href='${config.server_address}/api/space_join?address=${spaceAddress}' style='text-decoration: none;'>
+		<a href='${config.server_address}/space/view/address=${spaceAddress}&user_id=${user_id}' style='text-decoration: none;'>
 			<button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
 		</a>		
 		<p>Address: ${spaceAddress}</p>

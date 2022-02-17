@@ -131,7 +131,7 @@ const Space = props => {
                                 width: '32px',
                                 height: '32px',
                                 'font-size': '12px',
-                                bgcolor: space.users[0].profile_color,
+                                bgcolor: space.users[i].profile_color,
                             }}
                         >
                             {space.users[i].first_name[0].toUpperCase()}
@@ -139,16 +139,18 @@ const Space = props => {
                         </Avatar>
                     );
                 }
-                tempAvatar = (
-                    <Avatar
-                        alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                        src={space.users[i].profile_url}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    />
-                );
+                else{
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            src={space.users[i].profile_url}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                            }}
+                        />
+                    );
+                }
 
                 if (space.users[i].has_control) {
                     tempAvatar = (

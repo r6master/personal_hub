@@ -222,7 +222,7 @@ const Lobby = () => {
     };
 
     return (
-        <div className="MainLayout">
+        <div className="LobbyLayout">
             <div className="NotificationLayout">
                 <div className="TitleLayout">
                     <label className="Title">Notifications</label>
@@ -244,18 +244,20 @@ const Lobby = () => {
                         />
                     </div>
                 </div>
-                {Object.entries(searchOptions).map(([option, value]) => {
-                    if (value) {
-                        return (
-                            <span className="SearchOptions">
-                                {createSearchOptionText(option, value)}
-                                <IconButton onClick={e => handleDeleteSearchOption(option)}>
-                                    <Cross size={10} iconColor={ColorTypes.GRAY} />
-                                </IconButton>
-                            </span>
-                        );
-                    }
-                })}
+                <div className='SearchOptionContainer'>
+                    {Object.entries(searchOptions).map(([option, value]) => {
+                        if (value) {
+                            return (
+                                <span className="SearchOption">
+                                    {createSearchOptionText(option, value)}
+                                    <IconButton onClick={e => handleDeleteSearchOption(option)}>
+                                        <Cross size={10} iconColor={ColorTypes.GRAY} />
+                                    </IconButton>
+                                </span>
+                            );
+                        }
+                    })}
+                </div>
                 {spaces.length !== 0 && (
                     <div className="ContentLayout">
                         <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />

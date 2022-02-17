@@ -3,7 +3,6 @@
   box-sizing: content-box;
   width: 32px;
   height: 32px;
-  background: #9DBDCC;
   font-family: Helvetica;
   font-style: normal;
   font-weight: normal;
@@ -12,8 +11,8 @@
   color: #FFFFFF;
 }
 
-/*MainFrame*/
-.MainLayout {
+/*Lobby*/
+.LobbyLayout {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -87,42 +86,64 @@
   overflow-y: scroll;
 }
 
-/*END MainFrame*/
+.SearchOptionContainer {
+  margin-left: 20px;
+}
 
+.SearchOption {
+
+  height: 38px;
+
+  display: inline;
+  margin-right: .5rem;
+  color: #3E7BFA;
+  border-radius: 8px;
+  border: 1px solid #EAEAEA;
+  padding: 8px 0px 8px 10px;
+}
+
+.SearchOption:hover {
+  background-color: #CCDDFF;
+  transition: .1s ease-in-out;
+}
+
+.SearchOption legend {
+  width: 0;
+}
+
+/*END Lobby*/
+
+/*Space SearchBox*/
 .SearchContainer {
   float: right;
   flex-direction: row;
 }
 
-.SearchBox {
+.SearchContainer .SearchBox {
   width: 21.25rem;
   height: 2rem;
   background: #F8F8F8;
   border-radius: 0.25rem;
 }
 
-.SearchIcon {
+.SearchContainer .SearchIcon {
   margin-top: 5px;
   margin-left: 10px;
   margin-right: 8px;
 }
 
-.DetailSearch {
-  margin-right: 7px;
-}
-
-.SearchInput {
+.SearchContainer .SearchInput {
   width: 100%;
   height: auto;
   border: none;
   background: #F8F8F8;
 }
 
-.SearchInput:focus-visible {
+.SearchContainer .SearchInput:focus-visible {
   outline: none;
 }
 
-.SearchInput::placeholder {
+.SearchContainer .SearchInput::placeholder {
   font-family: Roboto;
   font-style: normal;
   font-weight: normal;
@@ -133,19 +154,13 @@
   color: #ACACAC;
 }
 
-.FilterIcon {
-  display: flex;
-  align-items: center;
-  width: 94%;
-  gap: 0.3rem;
-  font-size: 1.5rem;
-}
-
-.RefreshButton {
+.SearchContainer .RefreshButton {
   float: right;
   margin-top: 1.25rem;
 }
+/*END Space SearchBox*/
 
+/*Space Create Button*/
 .CreateSpaceContainer {
   display: flex;
   flex-direction: column;
@@ -184,89 +199,62 @@
   color: #3E7BFA;
 }
 
-.SpaceCardContainer {
-  position: relative;
-  flex-direction: column;
-  width: 256px;
-  height: 256px;
-  background-color: #ffffff;
-  border: 1px solid #C4C4C4;
-  box-sizing: border-box;
-  border-radius: 16px;
-  cursor: pointer;
-  padding: 0rem;
-  overflow: hidden;
-  margin: 20px;
+/*END Space Create Button*/
+
+/*Space Detail Search Modal*/
+
+.DetailSearchContainer{
+  min-width: 650px;
 }
 
-.SpaceCardContainer img {
-  display: block;
-  width: 100%;
-  height: 144px;
-  object-fit: cover;
+.DetailSearchBox{
+  width: 60%;
+  margin: 2rem auto 3rem auto;
 }
 
-.LockIcon {
-  position: absolute;
-  top: 0rem;
-  left: 0rem;
-  margin-top: 0.625rem;
-  margin-left: 0.625rem;
+.DetailSearchBox legend{
+  width: 0;
 }
 
-.InvitationIcon {
-  position: absolute;
-  top: 8rem;
-  right: 1rem;
+.CreatorName {
+  padding: 2px 9px;
+  background-color: #CCDDFF;
+  color: #3E7BFA;
+  border-radius: 8px;
 }
 
-.SpaceTitle {
+.OptionSelect{
+  width: 50%;
+}
+.OptionSelect legend {
+  width: 0;
+}
+
+.DetailSearchButtons{
   display: flex;
-  padding-top: 1rem;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-  width: 100%;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 18px;
-  line-height: 22px;
-  color: #393939;
-  text-overflow: ellipsis;
+  justify-content: center;
+  margin-bottom: 1.5rem;
 }
 
-.SpaceOwner {
-  display: flex;
-  width: 100%;
-  padding-top: 0.25rem;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 14px;
-  line-height: 22px;
-  color: #393939;
-  text-overflow: ellipsis;
+.DetailSearchButtons button:first-child{
+  position: absolute;
+  bottom: 2.5rem;
+  left: 2rem;
 }
-
-.SpaceSummary {
-  width: 100%;
+.DetailSearchButtons button:last-child{
+  margin-bottom: 1rem;
 }
+/*END Space Detail Search Modal*/
 
-.SpaceUsers {
-  width: 100%;
-  float: right;
-}
-
-.TopContent {
+/*Space Info Modal*/
+.SpaceInfo .TopContent {
   display: flex;
   flex-direction: row;
   width: 100%;
   height: 100%;
 }
 
-.TopContent #title {
+.SpaceInfo .TopContent #title {
   display: block;
   margin-top: 50px;
   margin-left: 46px;
@@ -278,7 +266,7 @@
   color: #1C1C28;
 }
 
-.TopContent #description {
+.SpaceInfo .TopContent #description {
   display: block;
   margin-top: 8px;
   margin-left: 46px;
@@ -292,14 +280,14 @@
   color: #393939;
 }
 
-.TopContent #RightContent {
+.SpaceInfo .TopContent #RightContent {
   display: block;
   margin-top: 50px;
   margin-left: 75px;
   width: 100%;
 }
 
-.TopContent #RightContent label {
+.SpaceInfo .TopContent #RightContent label {
   font-family: Noto Sans;
   font-style: normal;
   font-weight: normal;
@@ -308,14 +296,14 @@
   color: #393939;
 }
 
-.TopContent #IconContent {
+.SpaceInfo .TopContent #IconContent {
   display: flex;
   flex-direction: row;
   align-items: center;
   width: 100%;
 }
 
-.TopContent #IconContent #LockIcon {
+.SpaceInfo .TopContent #IconContent #LockIcon {
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -325,11 +313,11 @@
   position: absolute;
 }
 
-.BottomContent {
+.SpaceInfo .BottomContent {
   margin-left: 46px;
 }
 
-.BottomContent label {
+.SpaceInfo .BottomContent label {
   display: block;
   font-family: Noto Sans;
   font-style: normal;
@@ -339,14 +327,14 @@
   color: #393939;
 }
 
-.JoinLayout {
+.SpaceInfo .JoinLayout {
   display: flex;
   width: 100%;
   height: auto;
   justify-content: center;
 }
 
-#JoinButton {
+.SpaceInfo #JoinButton {
   position: absolute;
   width: 223px;
   height: 32px;
@@ -364,8 +352,86 @@
   letter-spacing: 0.2px;
   color: #FFFFFF;
 }
+/*END Space Info Modal*/
 
-/*Create Space*/
+/*LobbyCard*/
+.SpaceCardContainer {
+  position: relative;
+  flex-direction: column;
+  width: 256px;
+  height: 256px;
+  background-color: #ffffff;
+  border: 1px solid #C4C4C4;
+  box-sizing: border-box;
+  border-radius: 16px;
+  cursor: pointer;
+  padding: 0rem;
+  overflow: hidden;
+  margin: 20px;
+}
+
+.SpaceCardContainer img {
+  display: flex;
+  width:100%;
+  height: 144px;
+  object-fit: cover;
+}
+
+.SpaceCardContainer .LockIcon {
+  position: absolute;
+  top: 0rem;
+  left: 0rem;
+  margin-top: 0.625rem;
+  margin-left: 0.625rem;
+}
+
+.SpaceCardContainer .InvitationIcon {
+  position: absolute;
+  top: 8rem;
+  right: 1rem;
+}
+
+.SpaceCardContainer .SpaceTitle {
+  display: flex;
+  padding-top: 1rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  width: 100%;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 22px;
+  color: #393939;
+  text-overflow: ellipsis;
+}
+
+.SpaceCardContainer .SpaceOwner {
+  display: flex;
+  width: 100%;
+  padding-top: 0.25rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 22px;
+  color: #393939;
+  text-overflow: ellipsis;
+}
+
+.SpaceCardContainer .SpaceUsers {
+  width: 100%;
+  float: right;
+}
+/*END LobbyCard*/
+
+.SpaceSummary {
+  width: 100%;
+}
+
+/*Create Space Modal*/
 .CreateModal {
   position: relative;
   display: flex;
@@ -523,11 +589,11 @@ input[type=radio]+label>img {
   align-items: center;
 }
 
-.passwordLabel {
+.PasswordLabel {
   flex: none;
 }
 
-.passwordSwitch {
+.PasswordSwitch {
   display: flex;
   align-items: center;
   margin-left: auto;
@@ -566,25 +632,4 @@ input[type=radio]+label>img {
   cursor: pointer;
 }
 
-/*END Create Space*/
-
-.SearchOptions {
-
-  height: 38px;
-
-  display: inline;
-  margin-right: .5rem;
-  color: #3E7BFA;
-  border-radius: 8px;
-  border: 1px solid #EAEAEA;
-  padding: 8px 0px 8px 10px;
-}
-
-.SearchOptions:hover {
-  background-color: #CCDDFF;
-  transition: .1s ease-in-out;
-}
-
-.SearchOptions legend {
-  width: 0;
-}
+/*END Create Space Modal*/

@@ -33,13 +33,27 @@ export const blueContainButtonStyle = {
     color: '#FFFFFF',
 };
 
-export const BaseButtonContainButtonStyle = (BGColor, fontColor) => ({
+export const BaseButtonContainButtonStyle = (BGColor, fontColor, width, height, fontSize) => ({
+    'margin-left': '0px',
+    width: width,
+    height: height,
+    'font-size': fontSize,
+    'text-transform': 'none',
+    'margin-right': '0px',
+    'border-radius': '8px',
     border: `1px solid ${BGColor}`,
     background: `${BGColor}`,
     color: `${fontColor}`,
 });
 
-export const BaseButtonOutLineButtonStyle  = (borderColor) => ({
+export const BaseButtonOutLineButtonStyle = (borderColor, width, height, fontSize) => ({
+    'margin-left': '0px',
+    width: width,
+    height: height,
+    'font-size': fontSize,
+    'text-transform': 'none',
+    'margin-right': '0px',
+    'border-radius': '8px',
     border: `1px solid ${borderColor}`,
     color: `${borderColor}`,
 });

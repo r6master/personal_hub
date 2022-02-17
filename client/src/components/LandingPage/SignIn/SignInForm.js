@@ -203,8 +203,10 @@ function SignInForm(props) {
                 isLoading={false}
                 onClick={handleSubmit}
                 baseColor={ColorTypes.MAINBLUE}
+                fontColor={ColorTypes.WHITE}
                 width="100%"
                 height="56px"
+                fontSize="16px"
             />
 
             <EmailVerificationModal

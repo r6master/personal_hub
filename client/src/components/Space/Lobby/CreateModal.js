@@ -181,11 +181,11 @@ const CreateModal = props => {
                         </div>
                     </div>
                     <div className="PasswordLayout">
-                        <div className="passwordLabel">
+                        <div className="PasswordLabel">
                             <label>Use P/W</label>
                         </div>
 
-                        <div className="passwordSwitch">
+                        <div className="PasswordSwitch">
                             <BasicSwitch onChange={handleChangeVisiblePassword} />
                         </div>
                     </div>

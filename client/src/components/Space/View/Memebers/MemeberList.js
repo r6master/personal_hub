@@ -26,24 +26,25 @@ const MemberList = props => {
                         sx={{
                             width: '70px',
                             height: '70px',
-                            bgcolor: users[0].profile_color,
+                            bgcolor: users[i].profile_color,
                         }}
                     >
                         {users[i].first_name[0].toUpperCase()}
                         {users[i].last_name[0].toUpperCase()}
                     </Avatar>
                 );
+            } else {
+                tempAvatar = (
+                    <Avatar
+                        alt={users[i].first_name[0] + users[i].last_name[0]}
+                        src={users[i].profile_url}
+                        sx={{
+                            width: '70px',
+                            height: '70px',
+                        }}
+                    />
+                );
             }
-            tempAvatar = (
-                <Avatar
-                    alt={users[i].first_name[0] + users[i].last_name[0]}
-                    src={users[i].profile_url}
-                    sx={{
-                        width: '70px',
-                        height: '70px',
-                    }}
-                />
-            );
 
             if (users[i].has_control) {
                 tempAvatar = (
