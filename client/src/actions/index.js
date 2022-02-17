@@ -14,13 +14,13 @@ export const fetchResourceList =
             `/api/resources?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
             authorizeRequest(),
         );
-        const { is_success, resources, message } = request.data;
+        const { is_success, result, message } = request.data;
         if (is_success) {
             dispatch({
                 type: types.FETCH_RESOURCE_LIST_SUCCESS,
-                payload: resources,
+                payload: result,
             });
-            return resources;
+            return result;
         } else {
             dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: message });
         }
@@ -196,13 +196,13 @@ export const fetchGuideList =
             `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
             authorizeRequest(),
         );
-        const { is_success, guides, message } = request.data;
+        const { is_success, result, message } = request.data;
         if (is_success) {
             dispatch({
                 type: types.FETCH_GUIDE_LIST_SUCCESS,
-                payload: guides,
+                payload: result,
             });
-            return guides;
+            return result;
         } else {
             dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: message });
         }
@@ -2081,50 +2081,18 @@ export const resetAssignUserData = () => ({
     type: types.RESET_ASSIGNED_USERS_DATA,
 });
 
-export const fetchSpaceListData =
-    (is_paging, view_count, current_page, keywords) => async dispatch => {
-        dispatch({ type: types.FETCH_SPACES_REQUEST, payload: true });
-        const request = await axios.get(
-            `/api/spaces?is_paging=${is_paging}
-                        &view_count=${view_count}
-                        &current_page=${current_page}
-                        &keywords=${keywords}`,
-            authorizeRequest(),
-        );
-        const { is_success, spaces, message } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.FETCH_SPACES_SUCCESS,
-                payload: spaces,
-            });
-        } else {
-            dispatch({ type: types.FETCH_SPACES_FAIL, payload: message });
-        }
-    };
+export const addSpaceListData = spaces => async dispatch => {
+    dispatch({
+        type: types.ADD_SPACES,
+        payload: spaces,
+    });
+};
 
-export const fetchSpaceData = (space_id, address) => async dispatch => {
-    dispatch({ type: types.FETCH_SPACE_REQUEST, payload: true });
-    
-    //space_id || address 정보조회 parameter 구분
-    let param = null
-    if(space_id){
-        param = `space_id=${space_id}`
-    }
-    else{
-        param = `address=${address}`
-    }
-
-    const request = await axios.get(`/api/space?${param}`, authorizeRequest());
-    const { is_success, space, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_SPACE_SUCCESS,
-            payload: space,
-        });
-    } else {
-        dispatch({ type: types.FETCH_SPACE_FAIL, payload: message });
-    }
-    return { is_success: is_success, space: space };
+export const setSpaceData = (space) => async dispatch => {
+    dispatch({
+        type: types.SET_SPACE,
+        payload: space,
+    });
 };
 
 export const resetSpaceList = () => ({
@@ -2134,11 +2102,6 @@ export const resetSpaceList = () => ({
 export const changeSpace = space => ({
     type: types.CHANGE_SPACE,
     payload: space,
-});
-
-export const addSpaceUser = userList => ({
-    type: types.ADD_SPACE_USER,
-    payload: userList,
 });
 
 export const updateSpaceUser = user => ({
@@ -2151,13 +2114,18 @@ export const removeSpaceUser = user_id => ({
     payload: user_id,
 });
 
-export const resetSpace = () => ({
-    type: types.RESET_SPACE,
+export const updateSpaceContent = content => ({
+    type: types.UPDATE_SPACE_CONTENT,
+    payload: content,
 });
 
-export const setPage = page => ({
-    type: types.SET_PAGE,
-    payload: page,
+export const removeSpaceContent = content_id => ({
+    type: types.REMOVE_SPACE_CONTENT,
+    payload: content_id,
+});
+
+export const resetSpace = () => ({
+    type: types.RESET_SPACE,
 });
 
 export const addSpaceChat = chat => ({
@@ -2165,8 +2133,12 @@ export const addSpaceChat = chat => ({
     payload: chat,
 });
 
+export const confirmSpaceChat = () => ({
+    type: types.CONFIRM_SPACE_CHAT,
+});
+
 export const resetSpaceChat = () => ({
-    type: types.RESET_SPACE_CHAT
+    type: types.RESET_SPACE_CHAT,
 });
 
 export const fetchPrivacyLevelData = () => async dispatch => {
@@ -2185,4 +2157,13 @@ export const fetchPrivacyLevelData = () => async dispatch => {
 
 export const resetPrivacyLevel = () => ({
     type: types.RESET_PRIVACY_LEVEL_DATA,
+});
+
+export const setWebRTCOption = option => ({
+    type: types.SET_SPACE_WEB_RTC_OPTION,
+    payload: option,
+});
+
+export const resetWebRTCOption = () => ({
+    type: types.RESET_SPACE_WEB_RTC_OPTION,
 });

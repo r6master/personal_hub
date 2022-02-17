@@ -1,371 +1,472 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector, connect } from 'react-redux';
-import styles from '../Style/Space.module.css';
-import { fetchSpaceData, resetSpace, resetSpaceChat } from '../../../actions';
-import SearchIcon from '@mui/icons-material/Search';
-import { Stack, Typography, IconButton, Avatar, InputBase } from '@mui/material';
-import {
-    EndSpaceButtonStyle,
-    SpaceButtonStyle,
-    PlusStyle,
-    MyToolStyle,
-    UserListStyle,
-} from '../Style/SpaceStyle';
-import AddIcon from '@mui/icons-material/Add';
-import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
-import PropTypes from 'prop-types';
-import Tabs from '@mui/material/Tabs';
-import Tab from '@mui/material/Tab';
-import Box from '@mui/material/Box';
-import { useParams, useHistory } from 'react-router-dom';
+import React, { useEffect, useRef, useState, createRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
-import CheckPassword from '../../Modals/CheckPassword';
-import { subscribeSocket, unsubscribeSocket, joinSocket, chatSocket } from '../socket';
-import SpaceLogo from '../../Common/Icon/SpaceLogo';
-import SpaceIcon from '../../Common/Icon/Space';
-import ContentPlusIcon from '../../Common/Icon/ContentPlus';
-import BaseFrame from '../../Common/Button/BaseFrame';
-import CopyButton from '../../Common/Button/Copy';
-import ChatButton from '../../Common/Button/Chat';
+import {
+    confirmSpaceChat,
+    resetSpace,
+    resetSpaceChat,
+    setWebRTCOption,
+    resetWebRTCOption,
+} from '../../../actions';
+import { Avatar } from '@mui/material';
+import { useParams, useHistory } from 'react-router-dom';
+import '../Style/Space.css';
+import CloudIcon from '../../Common/Icon/Cloud';
+import LogoutIcon from '../../Common/Icon/Logout';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import WebRTC from './WebRTC/WebRTC';
+import CopyButton from '../../Common/Button/Copy';
+import BaseFrameButton from '../../Common/Button/BaseFrame';
+import SoundButton from '../../Common/Button/Sound';
+import MicButton from '../../Common/Button/Mic';
+import AddUsersButton from '../../Common/Button/AddUsers';
+import ChatButton from '../../Common/Button/Chat';
+import MasterBadge from '../../Common/ETC/MasterBadge';
+import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
+import MembersModal from './Memebers/MembersModal';
+import Notification from '../../Common/ETC/Notification';
+import ContentScreen from './ContentScreen';
+import WebRTC from './WebRTC/WebRTC';
+import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
-import MicIcon from '@mui/icons-material/Mic';
-import MicOffIcon from '@mui/icons-material/MicOff';
+import ExitModal from './ExitModal';
 
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
-    const spaces = useSelector(state => state.spaces);
-    const [keyword, setKeyword] = useState();
-    const [isCheckPassword, setIsCheckPassword] = useState(false);
-    const [isContentsBar, setIsContentsBar] = useState(false);
-    const [isChat, setIsChat] = useState(false);
-    const [isMute, setIsMute] = useState(false);
-    const [isArCAM, setIsArCAM] = useState(false);
-    const [value, setValue] = React.useState(0);
-    const { address } = useParams();
-    const current_user = useSelector(state => state.current_user);
-
-    useEffect(async () => {
-        let result = null;
-        result = spaces;
-
-        if (result.space === null) {
-            result = await dispatch(fetchSpaceData(null, address));
-            if (!result.is_success) {
-                history.push(`/space/lobby`);
-            }
-        }
-
-        if (result.space.is_password) {
-            setIsCheckPassword(true, result.space.id, current_user.data.id);
-        } else {
-            handleCheckPassword(null, result.space.id, current_user.data.id);
-        }
-    }, [dispatch]);
+    const { address, user_id } = useParams();
+    const space = useSelector(state => state.spaces.space);
+    const spaceChat = useSelector(state => state.spaces.space_chat);
+    const currentUser = useSelector(state => state.current_user);
+    const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const [isExit, setIsExit] = React.useState(false);
+    const [isChat, setIsChat] = React.useState(false);
+    const [isMember, setIsMember] = React.useState(false);
+    const [isContents, setIsContents] = React.useState(false);
+    const [isContentsOption, setIsContentsOption] = React.useState(false);
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+        type: null,
+    });
+    const ref = createRef(null);
+    const [image, takeScreenshot] = useScreenshot();
+    const getImage = () => {
+        takeScreenshot(ref.current);
+    };
 
     useEffect(() => {
-        // returned function will be called on component unmount
+        if (address === null) {
+            history.push(`/space/lobby`);
+        }
+        joinSpace(address, user_id);
         return () => {
             unsubscribeSocket();
             unsubscribeConnection();
             dispatch(resetSpace());
+            dispatch(resetWebRTCOption());
         };
-    }, []);
+    }, [dispatch]);
 
-    const handleCheckPasswordCancel = () => {
+    useEffect(() => {
+        if (!space) return;
+        if (!space.contents) return;
+
+        let contents = space.contents;
+        setIsContents(false);
+
+        for (let i = 0; i < contents.length; i++) {
+            if (contents[i].activate === true) {
+                setIsContents(contents[i].activate);
+                break;
+            }
+        }
+    }, [space.contents]);
+
+    const closeSpace = () => {
         history.push(`/space/lobby`);
     };
 
-    const handleCheckPassword = async (password, spaceID, user_id) => {
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
+    const handleNotificationOpen = (message, type) => {
+        setNotification({
+            open: true,
+            message: message,
+            type: type,
+        });
+    };
+
+    const joinSpace = async (address, user_id) => {
         const request = await axios.put(
             '/api/space_join',
-            { space_id: spaceID, password: password },
+            { address: address, password: null },
             authorizeRequest(),
         );
-        const { is_success } = request.data;
+        const { is_success, space_id } = request.data;
         if (is_success) {
-            setIsCheckPassword(false);
-            subscribeSocket(dispatch);
-            joinSocket(spaceID, user_id);
+            subscribeSocket(dispatch,closeSpace);
+            joinSocket(space_id, user_id);
         } else {
             history.push(`/space/lobby`);
         }
     };
 
-    const handleChange = (event, newValue) => {
-        setValue(newValue);
-    };
-
-    function TabPanel(props) {
-        const { children, value, index, ...other } = props;
-
-        return (
-            <div
-                role="tabpanel"
-                hidden={value !== index}
-                id={`simple-tabpanel-${index}`}
-                aria-labelledby={`simple-tab-${index}`}
-                {...other}
-            >
-                {value === index && (
-                    <Box sx={{ p: 3 }}>
-                        <Typography>{children}</Typography>
-                    </Box>
-                )}
-            </div>
+    const handleTakeControlClick = async () => {
+        const request = await axios.put(
+            '/api/space_take_control',
+            { space_id: space.id },
+            authorizeRequest(),
         );
-    }
+        const { is_success, message } = request.data;
 
-    TabPanel.propTypes = {
-        children: PropTypes.node,
-        index: PropTypes.number.isRequired,
-        value: PropTypes.number.isRequired,
-    };
-
-    const onChangeSearch = event => {
-        setKeyword(event.target.value);
-    };
-
-    const onClickSearch = () => {};
-
-    const handleExitSpace = () => {
-        dispatch(resetSpaceChat());
-        leaveConnectSokcet(spaces.space.id, current_user.data.id);
-        history.push(`/space/lobby`);
-    };
-
-    const handleChatOpen = () => {
-        setIsChat(true);
-    };
-
-    const handleChatClose = () => {
-        setIsChat(false);
-    };
-
-    const handleMic = () => {
-        if (isMute) {
-            setIsMute(false);
-        } else {
-            setIsMute(true);
+        if (!is_success) {
+            handleNotificationOpen(message, 'error');
         }
     };
 
-    const handleAddCamera = () => {
-        if (isArCAM) {
-            setIsArCAM(false);
+    const renderingAvatar = () => {
+        if (!space.users) return;
+
+        try {
+            const result = [];
+            for (let i = 0; i < space.users.length; i++) {
+                let tempAvatar = null;
+                if (space.users[i].profile_url === null) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                'font-size': '12px',
+                                bgcolor: space.users[i].profile_color,
+                            }}
+                        >
+                            {space.users[i].first_name[0].toUpperCase()}
+                            {space.users[i].last_name[0].toUpperCase()}
+                        </Avatar>
+                    );
+                }
+                else{
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            src={space.users[i].profile_url}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                            }}
+                        />
+                    );
+                }
+
+                if (space.users[i].has_control) {
+                    tempAvatar = (
+                        <MasterBadge
+                            positionVertical="bottom"
+                            positionHorizontal="right"
+                            component={tempAvatar}
+                        />
+                    );
+                }
+
+                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+
+                result.push(tempAvatar);
+            }
+            return result;
+        } catch (e) {}
+    };
+
+    const handleChatClick = isChat => {
+        setIsChat(isChat);
+    };
+
+    const handleMicClick = () => {
+        let result = webRTCOption.isMic;
+        if (webRTCOption.isMic) {
+            result = false;
         } else {
-            setIsArCAM(true);
+            result = true;
+        }
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isMic: result,
+            }),
+        );
+    };
+
+    const handleSoundClick = () => {
+        let result = webRTCOption.isSound;
+        if (webRTCOption.isSound) {
+            result = false;
+        } else {
+            result = true;
+        }
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isSound: result,
+            }),
+        );
+    };
+
+    const handleMemberClick = () => {
+        if (isMember) {
+            setIsMember(false);
+        } else {
+            setIsMember(true);
+        }
+    };
+
+    const handleArCAMClick = async () => {
+        const request = await axios.post(
+            '/api/space_ar_camera_open',
+            { space_id: space.id },
+            authorizeRequest(),
+        );
+        const { is_success, message } = request.data;
+
+        if (!is_success) {
+            handleNotificationOpen(message, 'error');
+        }
+
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isArCAM: true,
+            }),
+        );
+    };
+
+    const handleArCAMCloseClick = async content_id => {
+        const request = await axios.put(
+            '/api/space_content_remove',
+            { space_id: space.id, space_content_id: content_id },
+            authorizeRequest(),
+        );
+        const { is_success, message } = request.data;
+
+        if (!is_success) {
+            handleNotificationOpen(message, 'error');
+        }
+
+        dispatch(
+            setWebRTCOption({
+                ...webRTCOption,
+                isArCAM: false,
+            }),
+        );
+    };
+
+    const handleContentsOptionClick = () => {
+        if (isContentsOption) {
+            setIsContentsOption(false);
+        } else {
+            setIsContentsOption(true);
+        }
+    };
+
+    const handleExitSpace = () => {
+        dispatch(resetSpaceChat());
+        leaveConnectSokcet(space.id, currentUser.data.id);
+        history.push(`/space/lobby`);
+    };
+
+    const toggleExitModal = () => {
+        setIsExit(!isExit);
+    };
+
+    const EndSpace = async () => {
+        const request = await axios.put(
+            `/api/space_quit?space_id=${space.id}`,
+            { space_id: space.id },
+            authorizeRequest(),
+        );
+        const { is_success, message } = request.data;
+        if (is_success) {
+            history.push(`/space/lobby`);
         }
     };
 
     return (
-        <div>
-            {isCheckPassword || spaces.space === null ? (
-                <CheckPassword
-                    visible={true}
-                    onClick={handleCheckPassword}
-                    onClose={handleCheckPasswordCancel}
-                />
-            ) : (
-                <div className={styles.SpaceLayout}>
-                    <div className={styles.a}>
-                        <section>
-                            <Stack
-                                direction="row"
-                                justifyContent="flex-start"
-                                alignItems="center"
-                                spacing={5}
-                            >
-                                <div className={styles.LogoLayout}>
-                                    <SpaceLogo />
-                                </div>
-
-                                <Stack>
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="flex-start"
-                                        alignItems="center"
-                                        spacing={0}
-                                    >
-                                        <Typography variant="h5">{spaces.space.title}</Typography>
-                                        <CopyToClipboard
-                                            // text={`${window.location.href.split('=')[0]}=${
-                                            //     spaces.space.address
-                                            // }`}
-                                            text={`${spaces.space.address}`}
-                                        >
-                                            <CopyButton
-                                                onClick={() => {
-                                                    return;
-                                                }}
-                                            />
-                                        </CopyToClipboard>
-                                    </Stack>
-                                    <Typography variant="body2">@{spaces.space.email}</Typography>
-                                </Stack>
-                                <Stack
-                                    direction="row"
-                                    justifyContent="center"
-                                    alignItems="center"
-                                    spacing={0.5}
-                                    style={UserListStyle}
+        <>
+            <div className="SpaceContainer">
+                {space !== {} && (
+                    <div className="TopBarContainer">
+                        <button id="ContentsButton" onClick={handleContentsOptionClick}>
+                            {isContentsOption ? (
+                                <LogoutIcon color={ColorTypes.CLOSE_GRAY} size={18} />
+                            ) : (
+                                <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
+                            )}
+                            <label>{isContentsOption ? 'Close' : 'Contents'}</label>
+                        </button>
+                        <div className="SpaceInfoLayout">
+                            <div className="SpaceTitle">
+                                <label>{space.title}</label>
+                                <CopyToClipboard
+                                    // text={`${window.location.href.split('=')[0]}=${
+                                    //     spaces.space.address
+                                    // }`}
+                                    text={space.address}
                                 >
-                                    {spaces.space !== null &&
-                                        spaces.space.space_entry_users.map(element => {
-                                            if (element.profile_url === null) {
-                                                return (
-                                                    <Avatar
-                                                        key={element.user_id}
-                                                        sx={{ bgcolor: element.profile_color }}
-                                                        children={
-                                                            element.first_name[0] +
-                                                            element.last_name[0]
-                                                        }
-                                                    />
-                                                );
-                                            }
-                                            return (
-                                                <Avatar
-                                                    key={element.user_id}
-                                                    alt={
-                                                        element.first_name[0] + element.last_name[0]
-                                                    }
-                                                    src={element.profile_url}
-                                                />
-                                            );
-                                        })}
-                                    <Avatar alt={'add'} style={PlusStyle}>
-                                        <AddIcon />
-                                    </Avatar>
-                                </Stack>
-                                <Stack
-                                    direction="row"
-                                    justifyContent="flex-end"
-                                    alignItems="center"
-                                    spacing={0.5}
-                                    style={MyToolStyle}
-                                >
-                                    <ChatButton
-                                        BGColor={ColorTypes.C_3E7BFA}
-                                        onClick={handleChatOpen}
+                                    <CopyButton
+                                        onClick={() => {
+                                            return;
+                                        }}
                                     />
-                                    <IconButton
-                                        onClick={handleMic}
-                                        style={SpaceButtonStyle}
-                                        component="span"
-                                    >
-                                        {isMute ? <MicOffIcon /> : <MicIcon />}
-                                    </IconButton>
-                                    <IconButton
-                                        style={EndSpaceButtonStyle}
-                                        variant="contained"
-                                        component="span"
-                                        onClick={handleExitSpace}
-                                    >
-                                        <PhoneDisabledIcon />
-                                    </IconButton>
-                                </Stack>
-                            </Stack>
-                        </section>
-                        <section>
-                            <Stack
-                                direction="row"
-                                justifyContent="flex-start"
-                                alignItems="flex-start"
-                                spacing={1}
-                            >
-                                <Stack
-                                    direction="column"
-                                    justifyContent="flex-start"
-                                    alignItems="flex-start"
-                                    spacing={1}
-                                >
-                                    <BaseFrame
-                                        onClick={handleAddCamera}
-                                        icon={<SpaceIcon />}
-                                        isOutlined={false}
-                                        isLoading={false}
-                                        width="15rem"
-                                        height="2.5rem"
-                                        colorType={ColorTypes.LOGOBLUE}
-                                        loadingPosition="start"
-                                        title="Add Camera (AR)"
-                                    />
-                                    <BaseFrame
-                                        onClick={''}
-                                        icon={<ContentPlusIcon />}
-                                        isOutlined={false}
-                                        isLoading={false}
-                                        width="15rem"
-                                        height="2.5rem"
-                                        colorType={ColorTypes.WHITE}
-                                        loadingPosition="start"
-                                        title="Add Content"
-                                    />
-                                </Stack>
-                                <div className={styles.Screen}>
-                                    {spaces.space.space_entry_users.length > 0 && (
-                                        <WebRTC
-                                            entryUsers={spaces.space.space_entry_users}
-                                            space_id={spaces.space.id}
-                                            isMute={isMute}
-                                            isArCAM={isArCAM}
-                                            currentUserID={current_user.data.id}
-                                        />
-                                    )}
-                                </div>
-                            </Stack>
-                        </section>
-                    </div>
-                    {isChat && <Chat onClose={handleChatClose} />}
-                    {isContentsBar && (
-                        <div className={styles.b}>
-                            <div className={styles.SearchBox}>
-                                <InputBase
-                                    sx={{ ml: 1, flex: 1 }}
-                                    placeholder="Search Space"
-                                    inputProps={{ 'aria-label': 'search space' }}
-                                    onChange={onChangeSearch}
-                                />
-                                <IconButton
-                                    sx={{ p: '10px' }}
-                                    aria-label="search"
-                                    onClick={onClickSearch}
-                                >
-                                    <SearchIcon />
-                                </IconButton>
+                                </CopyToClipboard>
                             </div>
+                            <label>{space.users && space.users.length} Participants</label>
+                        </div>
+                        <div className="AvatarList">
+                            {renderingAvatar()}
 
-                            <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                                <Tabs
-                                    value={value}
-                                    onChange={handleChange}
-                                    aria-label="basic tabs example"
-                                >
-                                    <Tab label="Item One" />
-                                    <Tab label="Item Two" />
-                                    <Tab label="Item Three" />
-                                </Tabs>
-                            </Box>
-                            <TabPanel value={value} index={0}>
-                                Item One
-                            </TabPanel>
-                            <TabPanel value={value} index={1}>
-                                Item Two
-                            </TabPanel>
-                            <TabPanel value={value} index={2}>
-                                Item Three
-                            </TabPanel>
+                            <div className="Avatar">
+                                <AddUsersButton
+                                    BGColor={ColorTypes.WHITE}
+                                    borderColor={ColorTypes.WHITE_GRAY}
+                                    iconColor={ColorTypes.ICON_GRAY}
+                                    onClick={handleMemberClick}
+                                />
+                            </div>
+                        </div>
+                        <div className="ButtonLayout">
+                            <div className="SoundContainer">
+                                <SoundButton
+                                    BGColor={ColorTypes.ICON_BORDER_GRAY}
+                                    iconColor={ColorTypes.ICON_GRAY}
+                                    onClick={handleSoundClick}
+                                />
+                            </div>
+                            <div className="MicContainer">
+                                <MicButton
+                                    BGColor={ColorTypes.ICON_BORDER_GRAY}
+                                    iconColor={ColorTypes.ICON_GRAY}
+                                    onClick={handleMicClick}
+                                />
+                            </div>
+                            <div className="ExitContainer">
+                                <BaseFrameButton
+                                    onClick={toggleExitModal}
+                                    // onClick={handleExitSpace}
+                                    icon={null}
+                                    isOutlined={false}
+                                    isLoading={false}
+                                    width="3.688rem"
+                                    height="1.875rem"
+                                    baseColor={ColorTypes.RED}
+                                    title="End"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
+                <div className="ContentsContainer">
+                    {isContentsOption && (
+                        <div className="ContentsSelect">
+                            {space.users &&
+                            space.users.find(element => element.user_id === currentUser.data.id) &&
+                            space.users.find(element => element.user_id === currentUser.data.id)
+                                .has_control ? (
+                                <div className="ContentsMasterButtonContainer">
+                                    <button className="ImportContentButton" onClick={getImage}>
+                                        <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
+                                        <label>컨텐츠 가져오기</label>
+                                    </button>
+                                    <button
+                                        className="ShareCameraButton"
+                                        onClick={handleArCAMClick}
+                                    >
+                                        <CloudIcon color={ColorTypes.WHITE} size={18} />
+                                        <label>카메라 공유</label>
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="ContentsMasterButtonContainer">
+                                    <button
+                                        className="GetMasterButtonContainer"
+                                        onClick={handleTakeControlClick}
+                                    >
+                                        <div>
+                                            <img src="/icon/crown.png" />
+                                        </div>
+                                        <label>Master Control</label>
+                                    </button>
+                                </div>
+                            )}
+                            {space.contents &&
+                                space.contents.map(element => (
+                                    <ContentScreen
+                                        content={element}
+                                        currentUser={currentUser.data.id}
+                                        onClick={handleArCAMCloseClick}
+                                        handleNotificationOpen={handleNotificationOpen}
+                                    />
+                                ))}
                         </div>
                     )}
+                    <div ref={ref} className="ContentsScreen">
+                        {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
+                        {space.users && (
+                            <WebRTC
+                                handleNotificationOpen={handleNotificationOpen}
+                                isContents={isContents}
+                                webRTCOption={webRTCOption}
+                                spaceID={space.id}
+                                currentUser={currentUser.data.id}
+                            />
+                        )}
+                    </div>
+                    <div className="ChatContainer">
+                        <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
+                            <ChatButton
+                                isNew={spaceChat.isNew}
+                                onConfirmMessage={() => dispatch(confirmSpaceChat())}
+                                onClick={handleChatClick}
+                            />
+                        </div>
+                        {isChat && (
+                            <Chat participantsCount={space.users ? space.users.length : 0} />
+                        )}
+                    </div>
                 </div>
-            )}
-        </div>
+                <MembersModal
+                    isOpen={isMember}
+                    address={space.address}
+                    users={space.users}
+                    companyID={currentUser.data.company_id}
+                    onClose={handleMemberClick}
+                    onOpenNotification={handleNotificationOpen}
+                    space_id={space.id}
+                />
+                <ExitModal
+                    isOpen={isExit}
+                    onClose={toggleExitModal}
+                    onExit={handleExitSpace}
+                    onEndSpace={EndSpace}
+                    master={
+                        space.users &&
+                        space.users.find(element => element.user_id === currentUser.data.id) &&
+                        space.users.find(element => element.user_id === currentUser.data.id)
+                            .has_control
+                    }
+                />
+            </div>
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
+        </>
     );
 };
 

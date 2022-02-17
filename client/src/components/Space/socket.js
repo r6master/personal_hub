@@ -1,22 +1,53 @@
 import { io } from 'socket.io-client';
-import { changeSpace, addSpaceUser, removeSpaceUser, addSpaceChat } from '../../actions';
+import {
+    changeSpace,
+    removeSpaceUser,
+    addSpaceChat,
+    updateSpaceUser,
+    updateSpaceContent,
+    removeSpaceContent,
+    resetSpace
+} from '../../actions';
 
 let socket = null;
 
-export const subscribeSocket = dispatch => {
+export const subscribeSocket = (dispatch, closeSpace) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
     socket.on('command', data => {
         switch (data.type) {
             case 'join_sync_data':
+                if (data.space.contents && data.space.contents.length !== 0) {
+                    const last_use_content = data.space.contents.reduce(function (prev, current) {
+                        return prev.last_time_use > current.last_time_use ? prev : current;
+                    });
+
+                    const idx = data.space.contents.findIndex(
+                        element => element.id == last_use_content.id,
+                    );
+
+                    data.space.contents[idx] = {
+                        ...last_use_content,
+                        activate: true,
+                    };
+                }
                 dispatch(changeSpace(data.space));
                 break;
 
             case 'join':
-                dispatch(addSpaceUser(data.space_entry_user));
+                dispatch(updateSpaceUser(data.user));
                 break;
-                
+
+            case 'take_control':
+                dispatch(updateSpaceUser(data.giver));
+                dispatch(updateSpaceUser(data.receiver));
+                break;
+
+            case 'close_space':
+                closeSpace();
+                break;
+
             case 'exit':
                 dispatch(removeSpaceUser(data.id));
                 break;
@@ -33,6 +64,21 @@ export const subscribeSocket = dispatch => {
     });
 
     socket.on('control_content', data => {
+        switch (data.type) {
+            case 'open_content':
+                dispatch(updateSpaceContent({ ...data.space_content, activate: true }));
+                break;
+
+            case 'activate_content':
+                dispatch(
+                    updateSpaceContent({ space_content_id: data.space_content_id, activate: true }),
+                );
+                break;
+
+            case 'close_content':
+                dispatch(removeSpaceContent(data.space_contents_id));
+                break;
+        }
         console.log(data);
     });
 
@@ -50,6 +96,5 @@ export const joinSocket = (space_id, user_id) => {
 };
 
 export const unsubscribeSocket = () => {
-    socket.disconnect();
+    if (socket) socket.disconnect();
 };
-

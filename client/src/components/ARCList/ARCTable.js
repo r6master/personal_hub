@@ -179,7 +179,7 @@ class ARCTable extends Component {
     }
 
     const request = await this.props.fetchGuideList({
-      type: 'AR',
+      type: '3da',
       privacy_level: this.state.selectedPrivacyLevel,
       keyword: query.search,
       page: query.page,
@@ -187,7 +187,7 @@ class ARCTable extends Component {
     });
 
     return {
-      data: request.results,
+      data: request.guides,
       page: parseInt(request.page),
       limit: parseInt(request.limit),
       totalCount: parseInt(request.total_count),

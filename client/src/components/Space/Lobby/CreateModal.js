@@ -1,0 +1,229 @@
+import * as React from 'react';
+import * as ColorTypes from '../../Common/Style/ColorType';
+import BaseFrame from '../../Common/Modal/BaseFrame';
+import BasicSwitch from '../../Common/Button/BasicSwitch';
+import { Avatar, colors, Stack } from '@mui/material';
+import PlusRoundIcon from '../../Common/Icon/PlusRound';
+import { useHistory } from 'react-router-dom';
+import axios from 'axios';
+import { authorizeRequest } from '../../../utils/token';
+import Notification from '../../Common/ETC/Notification';
+
+const CreateModal = props => {
+    const { isOpen, user, onCreate, onClose } = props;
+    const history = useHistory();
+    const [thumbnails, setThumbnails] = React.useState([]);
+    const [values, setValues] = React.useState({
+        title: null,
+        description: null,
+        password: null,
+        is_public: null,
+        time_start: null,
+        thumbnail_url: null,
+    });
+    const [isPassword, setIsPassword] = React.useState(false);
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+        type: null,
+    });
+
+    React.useEffect(() => {
+        fetchThumbnails();
+        // returned function will be called on component unmount
+        return () => {
+            setValues({
+                title: null,
+                description: null,
+                password: null,
+                is_public: null,
+                time_start: null,
+                thumbnail_url: null,
+            });
+        };
+    }, []);
+
+    const fetchThumbnails = async () => {
+        const request = await axios.get(`/api/space_sample_thumbnail`, authorizeRequest());
+        const { is_success, thumbnails, message } = request.data;
+        setThumbnails(thumbnails);
+        return is_success;
+    };
+
+    const handleCrateSpace = async () => {
+        if (values.title === null || values.title === '') {
+            setNotification({
+                open: true,
+                message: 'No title',
+                type: 'error',
+            });
+            return;
+        }
+
+        if (values.time_start === '') {
+            setNotification({
+                open: true,
+                message: 'There is no start time',
+                type: 'error',
+            });
+            return;
+        }
+
+        const request = await axios.post(
+            '/api/space',
+            {
+                ...values,
+                is_public : values.password ? false : true
+            },
+            authorizeRequest(),
+        );
+        const { is_success, address, message } = request.data;
+        if (is_success) {
+            setNotification({ open: true, message: message, type: 'success' });
+            onCreate();
+        } else {
+            setNotification({ open: true, message: 'Space could not be created', type: 'error' });
+            onClose();
+        }
+        
+    }
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
+    const handleChange = prop => path => {
+        setValues({ ...values, [prop]: path });
+    };
+
+    const handleChangeVisiblePassword = () => {
+        if (isPassword) {
+            setIsPassword(false);
+            setValues({ ...values, password: null });
+        } else {
+            setIsPassword(true);
+        }
+        console.log(isPassword);
+    };
+
+    const renderingUser = () => {
+        if (user.profile_url === null) {
+            return (
+                <Avatar
+                    alt={user.first_name[0] + user.last_name[0]}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                        'font-size': '12px',
+                        bgcolor: user.profile_color,
+                    }}
+                >
+                    {user.first_name[0].toUpperCase()}
+                    {user.last_name[0].toUpperCase()}
+                </Avatar>
+            );
+        }
+        return (
+            <Avatar
+                alt={user.first_name[0] + user.last_name[0]}
+                src={user.profile_url}
+                sx={{
+                    width: '32px',
+                    height: '32px',
+                }}
+            />
+        );
+    };
+
+    const renderContents = (
+        <>
+            <div className="CreateModal">
+                <div className="CreateLeftLayout">
+                    <div className="CreateName">
+                        <label>Space Name</label>
+                        <input onChange={e => handleChange('title')(e.target.value)}></input>
+                    </div>
+                    <div className="CreateDescription">
+                        <label>Space Description</label>
+                        <textarea
+                            onChange={e => handleChange('description')(e.target.value)}
+                        ></textarea>
+                    </div>
+                    <div className="CreateThumbnail">
+                        <label>Thumbnail</label>
+                        <div>
+                            {thumbnails.length > 0 &&
+                                thumbnails.map(element => (
+                                    <>
+                                        <input
+                                            type="radio"
+                                            name="thumbnail"
+                                            id={element.id}
+                                            value={element.path}
+                                            onChange={e =>
+                                                handleChange('thumbnail_url')(e.target.value)
+                                            }
+                                        />
+                                        <label for={element.id}>
+                                            <img src={element.url} />
+                                        </label>
+                                    </>
+                                ))}
+                        </div>
+                    </div>
+                </div>
+                <div className="CreateRightLayout">
+                    <div>
+                        <label>Creator</label>
+                        <div className="CreateCreator">
+                            {renderingUser()}
+                            <label>{user.first_name + user.last_name}</label>
+                        </div>
+                    </div>
+                    <div className="PasswordLayout">
+                        <div className="PasswordLabel">
+                            <label>Use P/W</label>
+                        </div>
+
+                        <div className="PasswordSwitch">
+                            <BasicSwitch onChange={handleChangeVisiblePassword} />
+                        </div>
+                    </div>
+                    {isPassword && (
+                        <div className="CreatePassword">
+                            <input
+                                type="password"
+                                onChange={e => handleChange('password')(e.target.value)}
+                            ></input>
+                        </div>
+                    )}
+                </div>
+            </div>
+            <div className="CreateButtonLayout">
+                <button onClick={handleCrateSpace}>Create</button>
+            </div>
+        </>
+    );
+
+    return (
+        <>
+        <BaseFrame
+            icon={<PlusRoundIcon color={ColorTypes.MAINBLUE} size={34} />}
+            title="Create Space"
+            contents={renderContents}
+            isOpen={isOpen}
+            onClick={onClose}
+            width="43.125rem"
+            height="33.875rem"
+        />
+        <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
+        </>
+    );
+};
+
+export default CreateModal;

@@ -1,6 +1,6 @@
 import * as React from 'react';
-import styles from '../../Style/Space.module.css';
-import { Avatar, Stack } from '@mui/material';
+import '../../Style/Space.css';
+import { Stack } from '@mui/material';
 
 const ChatBoxMy = props => {
     const { message } = props;
@@ -14,7 +14,7 @@ const ChatBoxMy = props => {
                     alignItems="center"
                     spacing={2}
                 >
-                    <div className={styles.ChatBoxMyText}>{message}</div>
+                    <div className='ChatBoxMyText'>{message}</div>
                 </Stack>
             </Stack>
         </div>

@@ -1,3 +1,6 @@
+import * as ColorTypes from './ColorType';
+import { createTheme, experimental_sx as sx } from '@mui/material/styles';
+
 export const grayOutLineButtonStyle = {
     border: '1px solid rgb(166, 166, 166)',
     color: 'rgb(140, 140, 140)',
@@ -30,8 +33,33 @@ export const blueContainButtonStyle = {
     color: '#FFFFFF',
 };
 
+export const BaseButtonContainButtonStyle = (BGColor, fontColor, width, height, fontSize) => ({
+    'margin-left': '0px',
+    width: width,
+    height: height,
+    'font-size': fontSize,
+    'text-transform': 'none',
+    'margin-right': '0px',
+    'border-radius': '8px',
+    border: `1px solid ${BGColor}`,
+    background: `${BGColor}`,
+    color: `${fontColor}`,
+});
+
+export const BaseButtonOutLineButtonStyle = (borderColor, width, height, fontSize) => ({
+    'margin-left': '0px',
+    width: width,
+    height: height,
+    'font-size': fontSize,
+    'text-transform': 'none',
+    'margin-right': '0px',
+    'border-radius': '8px',
+    border: `1px solid ${borderColor}`,
+    color: `${borderColor}`,
+});
+
 export const logoBlueOutLineButtonStyle = {
-    border: '1px solid rgb(25, 118, 210, 0.5)',
+    border: `1px solid ${ColorTypes.MAINBLUE}`,
     color: '#3E7BFA',
 };
 
@@ -82,10 +110,95 @@ export const CompanyListStyle = {
     'margin-bottom': '10px',
 };
 
-export const SendButtonStyle = {
-    width: '3.063rem',
-    height: '3.063rem',
-    'border-radius': '1rem',
-    background: '#3E7BFA',
-    color: '#ffffff'
+export const SendButtonStyle = (size, BGColor) => ({
+    width: size,
+    height: size,
+    'border-radius': '0.5rem',
+    background: BGColor,
+});
+
+export const DetailSearchButtonStyle = {
+    background: ColorTypes.DARKGRAY,
+    color: ColorTypes.WHITE,
+    width: '20px',
+    height: '20px',
+    background: '#C4C4C4',
+    'border-radius': '4px',
+    padding: '0px',
 };
+
+export const InviteButtonStyle = {
+    width: '2rem',
+    height: '2rem',
+    background: ColorTypes.WHITE,
+    border: `0.063rem solid ${ColorTypes.WHITE_GRAY}`,
+    'box-sizing': 'border-box',
+    'border-radius': '0.25rem',
+    padding: '0.313rem',
+};
+
+export const FilterButtonStyle = {
+    width: '50%',
+    height: '100%',
+    background: ColorTypes.WHITE,
+    border: `0.063rem solid ${ColorTypes.WHITE}`,
+    'box-sizing': 'border-box',
+    'border-radius': '0.25rem',
+    padding: '0rem',
+};
+
+export const baseButtonTheme = createTheme({
+    components: {
+        MuiButton: {
+            styleOverrides: {
+                startIcon: sx({
+                    mr: 0.5,
+                    ml: '-2px',
+                }),
+            },
+        },
+    },
+});
+
+export const crossButtonStyle = {
+    width: '50%',
+    height: '100%',
+    background: ColorTypes.WHITE,
+    border: `0.063rem solid ${ColorTypes.WHITE}`,
+    'box-sizing': 'border-box',
+    'border-radius': '0.25rem',
+    padding: '0rem',
+};
+
+export const soundButtonStyle = borderColor => ({
+    border: `1px solid ${borderColor}`,
+    'box-sizing': 'border-box',
+    'border-radius': '8px',
+});
+
+export const arrowUpButtonStyle = {
+    width: '1.5rem',
+    height: '1.5rem',
+    border: 'none',
+    'background-color': 'transparent',
+    padding: '0',
+};
+
+export const addUserButtonStyle = (BGColor, borderColor) => ({
+    background: BGColor,
+    border: `1px solid ${borderColor}`,
+    'box-sizing': 'border-box',
+    'border-radius': '40px',
+});
+
+export const chatButtonStyle = BGColor => ({
+    background: BGColor,
+    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    'border-radius': '8px 0px 0px 8px',
+});
+
+export const chevronRightButtonStyle = BGColor => ({
+    background: BGColor,
+    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    'border-radius': '8px',
+});

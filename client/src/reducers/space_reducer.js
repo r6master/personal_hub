@@ -1,25 +1,32 @@
 import {
-    FETCH_SPACES_REQUEST,
-    FETCH_SPACES_SUCCESS,
-    FETCH_SPACES_FAIL,
+    ADD_SPACES,
     RESET_SPACES,
-    FETCH_SPACE_REQUEST,
-    FETCH_SPACE_SUCCESS,
-    FETCH_SPACE_FAIL,
+    SET_SPACE,
     RESET_SPACE,
     CHANGE_SPACE,
-    ADD_SPACE_USER,
     REMOVE_SPACE_USER,
-    SET_PAGE,
     ADD_SPACE_CHAT,
+    CONFIRM_SPACE_CHAT,
     RESET_SPACE_CHAT,
-    UPDATE_SPACE_USER
+    UPDATE_SPACE_USER,
+    UPDATE_SPACE_CONTENT,
+    REMOVE_SPACE_CONTENT,
+    SET_SPACE_WEB_RTC_OPTION,
+    RESET_SPACE_WEB_RTC_OPTION,
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    spaces: null,
-    space: null,
-    space_chat: [],
+    spaces: [],
+    space: {},
+    webRTCOption: {
+        isMic: true,
+        isSound: true,
+        isArCAM: false,
+    },
+    space_chat: {
+        isNew: false,
+        messages: [],
+    },
     current_page: 0,
     is_spaces_fetching: false,
     is_space_fetching: false,
@@ -28,86 +35,116 @@ const INITIAL_STATE = {
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
-        case FETCH_SPACES_REQUEST:
+        case ADD_SPACES:
+            let spaces = [...state.spaces, ...payload];
+            spaces = spaces.filter(
+                (space, index, self) => index === self.findIndex(t => t.id === space.id),
+            );
             return {
                 ...state,
-                is_spaces_fetching: payload,
-            };
-        case FETCH_SPACES_SUCCESS:
-            return {
-                ...state,
-                spaces: payload,
-                is_spaces_fetching: false,
-                error_msg: null,
-            };
-        case FETCH_SPACES_FAIL:
-            return {
-                ...state,
-                spaces: [],
-                is_spaces_fetching: false,
-                error_msg: payload,
+                spaces: spaces,
             };
         case RESET_SPACES:
             return {
                 ...state,
-                spaces: null,
+                spaces: [],
             };
-        case FETCH_SPACE_REQUEST:
-            return {
-                ...state,
-                is_space_fetching: payload,
-            };
-        case FETCH_SPACE_SUCCESS:
+        case SET_SPACE:
             return {
                 ...state,
                 space: payload,
-                is_space_fetching: false,
-                error_msg: null,
-            };
-        case FETCH_SPACE_FAIL:
-            return {
-                ...state,
-                space: {},
-                is_space_fetching: false,
-                error_msg: payload,
             };
         case CHANGE_SPACE:
             return {
                 ...state,
                 space: payload,
             };
-        case ADD_SPACE_USER: {
-            let space_user = state.space.space_entry_users;
-            space_user.push(payload);
-            return {
-                ...state,
-                space: {
-                    ...state.space,
-                    space_entry_users: space_user,
-                },
-            };
-        }
         case UPDATE_SPACE_USER: {
-            let space_user = state.space.space_entry_users.filter(element=>element.user_id !== payload.user_id);
-            space_user.push(payload);
+            if (!payload) return state;
+
+            let space_user = state.space.users.find(element => element.user_id === payload.user_id);
+
+            if (!space_user) {
+                space_user = {};
+            }
+
+            let space_users = state.space.users.filter(
+                element => element.user_id !== payload.user_id,
+            );
+
+            space_user = [
+                {
+                    ...space_user,
+                    ...payload,
+                },
+            ];
+
+            space_users = [...new Set([...space_users, ...space_user])];
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    space_entry_users: space_user,
+                    users: space_users,
                 },
             };
         }
         case REMOVE_SPACE_USER: {
             let space_user =
-                state.space.space_entry_users !== null
-                    ? state.space.space_entry_users.filter(element => element.user_id !== payload)
+                state.space.users !== null
+                    ? state.space.users.filter(element => element.user_id !== payload)
                     : null;
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    space_entry_users: space_user,
+                    users: space_user,
+                },
+            };
+        }
+        case UPDATE_SPACE_CONTENT: {
+            let space_content = state.space.contents.find(
+                element => element.space_content_id === payload.space_content_id,
+            );
+
+            if (!space_content) {
+                space_content = {};
+            }
+
+            let space_contents = state.space.contents.filter(element => {
+                if (element.space_content_id !== payload.space_content_id) {
+                    if (element.activate) {
+                        element.activate = false;
+                        return element;
+                    }
+                    return element;
+                }
+            });
+
+            space_content = {
+                ...space_content,
+                ...payload,
+            };
+
+            space_contents.push(space_content);
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: space_contents,
+                },
+            };
+        }
+
+        case REMOVE_SPACE_CONTENT: {
+            let space_contents =
+                state.space.contents !== null
+                    ? state.space.contents.filter(element => element.space_content_id !== payload)
+                    : null;
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: space_contents,
                 },
             };
         }
@@ -116,31 +153,55 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 space: null,
             };
-        case SET_PAGE:
-            return {
-                ...state,
-                current_page: payload,
-            };
         case ADD_SPACE_CHAT:
-            let result_chat = state.space_chat;
+            let result_chat = state.space_chat.messages;
             let message = payload;
-            const userData = state.space.space_entry_users.find(
-                item => item.user_id === message.user_id,
-            );
-            message['user_name'] = userData.first_name.charAt(0).toUpperCase() 
-            + userData.first_name.slice(1) 
-            + ' ' 
-            + userData.last_name.charAt(0).toUpperCase() 
-            + userData.last_name.slice(1);
+            const userData = state.space.users.find(item => item.user_id === message.user_id);
+            message['user_name'] =
+                userData.first_name.charAt(0).toUpperCase() +
+                userData.first_name.slice(1) +
+                ' ' +
+                userData.last_name.charAt(0).toUpperCase() +
+                userData.last_name.slice(1);
             result_chat.push(payload);
             return {
                 ...state,
-                space_chat: result_chat,
+                space_chat: {
+                    isNew: true,
+                    messages: result_chat,
+                },
+            };
+        case CONFIRM_SPACE_CHAT:
+            return {
+                ...state,
+                space_chat: {
+                    ...state.space_chat,
+                    isNew: false,
+                },
             };
         case RESET_SPACE_CHAT:
             return {
                 ...state,
-                space_chat: [],
+                space_chat: {
+                    isNew: false,
+                    messages: [],
+                },
+            };
+
+        case SET_SPACE_WEB_RTC_OPTION:
+            return {
+                ...state,
+                webRTCOption: payload,
+            };
+
+        case RESET_SPACE_WEB_RTC_OPTION:
+            return {
+                ...state,
+                webRTCOption: {
+                    isMic: true,
+                    isSound: true,
+                    isArCAM: false,
+                },
             };
         default:
             return state;

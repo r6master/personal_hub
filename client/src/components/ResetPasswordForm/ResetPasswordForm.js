@@ -48,13 +48,12 @@ class ResetPasswordForm extends Component {
                 }
                 this.setState({ isSubmitting: false });
 
-                if(request.data.is_success){
+                if (request.data.is_success) {
                     return notification.success({
                         message: 'Password reset email has been sent to your email',
                         description: 'Please check your inbox and/or spam folder',
                     });
-                }
-                else{
+                } else {
                     return notification.error({
                         message: request.data.message,
                     });
@@ -77,7 +76,7 @@ class ResetPasswordForm extends Component {
 
         return (
             <div className={window.vuplex ? styles.VuplexContainer : styles.BrowserContainer}>
-                <Form>
+                <Form className={styles.ResetPasswordForm}>
                     <Form.Item required label="Email">
                         {getFieldDecorator('email', {
                             rules: [{ required: true, whitespace: true }],

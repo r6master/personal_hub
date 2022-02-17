@@ -1,112 +1,127 @@
-import React, { useState, useEffect } from 'react';
-import {
-    Card,
-    CardHeader,
-    Typography,
-    CardContent,
-    CardActions,
-    Button,
-    Avatar,
-    AvatarGroup,
-    Chip,
-    CardActionArea,
-    CardMedia,
-} from '@mui/material';
-import PublicIcon from '@mui/icons-material/Public';
-import PublicOffIcon from '@mui/icons-material/PublicOff';
-import LockIcon from '@mui/icons-material/Lock';
-import NoEncryptionIcon from '@mui/icons-material/NoEncryption';
-import styles from '../Style/Space.module.css';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { getLocalTime } from '../../../utils/getLocalTime';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { linkCopyStyle, ActionDetailCardStyle, ListCardThumbnail } from '../Style/SpaceStyle';
-import { fetchSpaceData, resetSpace, fetchSpaceListData } from '../../../actions';
+import '../Style/Lobby.css';
+import LockRoundIcon from '../../Common/Icon/LockRound';
+import InvitationCircleIcon from '../../Common/Icon/InvitationCircle';
+import * as ColorTypes from '../../Common/Style/ColorType';
+import { Avatar, AvatarGroup, Stack } from '@mui/material';
+import { setSpaceData } from '../../../actions';
+import MasterBadge from '../../Common/ETC/MasterBadge';
 
-const SpaceCard = props => {
+const LobbyCard = props => {
+    const { space, onClick } = props;
     const dispatch = useDispatch();
-    const [sampleImage, setSampleImage] = useState('/icon/image.png');
+
     useEffect(() => {
-        switch (props.type) {
-            case 'video':
-                setSampleImage(process.env.REACT_APP_VIDEO_SAMPLE);
-                break;
-            case 'image':
-                setSampleImage(process.env.REACT_APP_IMAGE_SAMPLE);
-                break;
-            case 'audio':
-                setSampleImage(process.env.REACT_APP_AUDIO_SAMPLE);
-                break;
-    
-            case '3d':
-                setSampleImage(process.env.REACT_APP_3D_SAMPLE);
-                break;
-    
-            case '3da':
-                setSampleImage(process.env.REACT_APP_3DA_SAMPLE);
-                break;
-        }
+        // returned function will be called on component unmount
+        return () => {};
     }, []);
-    
+
+    const handleClick = () => {
+        onClick();
+        dispatch(setSpaceData(space));
+    };
+
+    const renderingAvatar = () => {
+        if (!space.users) return;
+
+        try {
+            const result = [];
+            for (let i = 0; i < space.users.length; i++) {
+                let tempAvatar = null;
+                if (i === 4) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={'more'}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                'font-size': '12px',
+                                bgcolor: '#9DBDCC',
+                            }}
+                        >
+                            ...
+                        </Avatar>
+                    );
+                    tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+
+                    result.push(tempAvatar);
+                    break;
+                }
+                if (space.users[i].profile_url === null) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                'font-size': '12px',
+                                bgcolor: space.users[i].profile_color,
+                            }}
+                        >
+                            {space.users[i].first_name[0].toUpperCase()}
+                            {space.users[i].last_name[0].toUpperCase()}
+                        </Avatar>
+                    );
+                } else {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            src={space.users[i].profile_url}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                            }}
+                        />
+                    );
+                }
+
+                if (space.users[i].has_control) {
+                    tempAvatar = (
+                        <MasterBadge
+                            positionVertical="bottom"
+                            positionHorizontal="right"
+                            component={tempAvatar}
+                        />
+                    );
+                }
+
+                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+
+                result.push(tempAvatar);
+            }
+            return result;
+        } catch (e) {}
+    };
+
     return (
-        <Card
-            className={styles.Card}
-            onClick={() => {
-                dispatch(fetchSpaceData(props.id, null));
-            }}
-        >
-            <CardActionArea>
-                {props.thumbnail_url !== null ? (
-                    <CardMedia
-                        component="img"
-                        style={ListCardThumbnail}
-                        image={props.thumbnail_url}
-                        alt="space thumbnail"
-                    />
-                ) : (
-                    <CardMedia
-                        component="img"
-                        style={ListCardThumbnail}
-                        image={sampleImage}
-                        alt="space thumbnail"
+        <button className="SpaceCardContainer" onClick={handleClick}>
+            {space !== null && <img src={space.thumbnail_url}></img>}
+            <div className="LockIcon">
+                {!space.is_public && (
+                    <LockRoundIcon
+                        bgColor={ColorTypes.WHITE}
+                        color={ColorTypes.DARKGRAY}
+                        size={28}
                     />
                 )}
-                <CardContent style={ActionDetailCardStyle}>
-                    <article>
-                        <Typography variant="subtitle2">Title</Typography>
-                        <Typography variant="caption">{props.title}</Typography>
-                    </article>
-                    <article>
-                        <Typography variant="subtitle2">Public</Typography>
-                        <Typography variant="caption">
-                            {props.is_public ? (
-                                <PublicIcon fontSize="small" />
-                            ) : (
-                                <PublicOffIcon fontSize="small" />
-                            )}
-                        </Typography>
-                    </article>
-                    <article>
-                        <Typography variant="subtitle2">Started</Typography>
-                        <Typography variant="caption">
-                            {getLocalTime(props.time_start).fullDate}
-                        </Typography>
-                    </article>
-                    <article>
-                        <Typography variant="subtitle2">Connect Address</Typography>
-                        <CopyToClipboard text={`https://emvhub.zinnotech.com/${props.address}`}>
-                            <Button style={linkCopyStyle}>
-                                https://emvhub.zinnotech.com/{props.address}
-                            </Button>
-                        </CopyToClipboard>
-                    </article>
-                    <article>
-                        <Typography variant="subtitle2">Description</Typography>
-                        <Typography variant="caption">{props.description}</Typography>
-                    </article>
-                </CardContent>
-            </CardActionArea>
-        </Card>
+            </div>
+            <div className="InvitationIcon">
+                <InvitationCircleIcon
+                    bgColor={ColorTypes.MAINBLUE}
+                    color={ColorTypes.WHITE}
+                    size={34}
+                />
+            </div>
+            <div className="SpaceSummary">
+                <label className="SpaceTitle">{space.title}</label>
+                <label className="SpaceOwner">@{`${space.first_name} ${space.last_name}`}</label>
+                <AvatarGroup max={4} className="SpaceUsers">
+                    {renderingAvatar()}
+                </AvatarGroup>
+            </div>
+        </button>
     );
 };
-export default SpaceCard;
+
+export default LobbyCard;

@@ -7,7 +7,11 @@ import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
-import { fetchCurrentUserData, fetchNotificationsFromFirebase, fetchPrivacyLevelData } from '../actions';
+import {
+    fetchCurrentUserData,
+    fetchNotificationsFromFirebase,
+    fetchPrivacyLevelData,
+} from '../actions';
 
 // 컴포넌트 import
 const AnalyticsLearn = lazy(() => import('./Analytics/AnalyticsLearn'));
@@ -23,11 +27,15 @@ const CompanyPermission = lazy(() => import('./SettingPage/Organization/CompanyP
 const CompanyRole = lazy(() => import('./SettingPage/Organization/CompanyRole'));
 const CompanyUsage = lazy(() => import('./SettingPage/Organization/Usage/CompanyUsage'));
 const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
-const GroupManagement = lazy(() => import('./SettingPage/Organization/GroupManagement/GroupManagement'));
+const GroupManagement = lazy(() =>
+    import('./SettingPage/Organization/GroupManagement/GroupManagement'),
+);
 const GuideCreate = lazy(() => import('./Guide/GuideCreate'));
 const GuideList = lazy(() => import('./Guide'));
 const GuideView = lazy(() => import('./Guide/GuideView'));
-const LandingPage = lazy(() => import('./LandingPage'));
+const SignInScreen = lazy(() => import('./LandingPage/SignIn/SignInScreen'));
+const SignUpScreen = lazy(() => import('./LandingPage/SignUp/SignUpScreen'));
+// const LandingPage = lazy(() => import('./LandingPage'));
 const MyAnalyticsSummary = lazy(() => import('./Analytics/AnalyticsSummary/MyAnalyticsSummary'));
 const MyJobList = lazy(() => import('./JobPage/MyJob/MyJobList'));
 const MyReportList = lazy(() => import('./JobPage/Report/MyReportList'));
@@ -38,13 +46,15 @@ const ReportList = lazy(() => import('./JobPage/Report/ReportList'));
 const ReportView = lazy(() => import('./JobPage/Report/ReportView'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
-const SignupForm = lazy(() => import('./SignupForm'));
+// const SignupForm = lazy(() => import('./SignupForm'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserAssign = lazy(() => import('./SettingPage/User/UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./SettingPage/User/UserList'));
-const ProductManagement = lazy(() => import('./SettingPage/Organization/ProductManagement/ProductManagement'));
+const ProductManagement = lazy(() =>
+    import('./SettingPage/Organization/ProductManagement/ProductManagement'),
+);
 const Lobby = lazy(() => import('./Space'));
 const Space = lazy(() => import('./Space/View/Space'));
 
@@ -130,7 +140,7 @@ class App extends Component {
                                             );
                                             // url 없을시 랜딩페이지로 이동
                                         } else {
-                                            return <LandingPage />;
+                                            return <SignInScreen imgSrc={'/frontImage1.svg'} />;
                                         }
                                     }}
                                 />
@@ -299,7 +309,10 @@ class App extends Component {
                                         if (this.props.current_user.data) {
                                             return <Redirect to="/" />;
                                         } else {
-                                            return <SignupForm {...props} />;
+                                            return (
+                                                <SignUpScreen imgSrc={'/icon/frontImage2.svg'} />
+                                            );
+                                            // return <SignupForm {...props} />;
                                         }
                                     }}
                                 />
@@ -336,7 +349,7 @@ class App extends Component {
                                     featureID={9100}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/space/view/address=:address"
+                                    path="/space/view/address=:address&user_id=:user_id"
                                     component={Space}
                                     featureID={9100}
                                 />
@@ -364,5 +377,5 @@ function mapStateToProps({ current_user, selected_module }) {
 export default connect(mapStateToProps, {
     fetchCurrentUserData,
     fetchNotificationsFromFirebase,
-    fetchPrivacyLevelData
+    fetchPrivacyLevelData,
 })(App);

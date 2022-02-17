@@ -2,13 +2,29 @@ import { io } from 'socket.io-client';
 import { updateSpaceUser } from '../../actions';
 
 let connect = null;
-export const subscribeConnection = (
-    space_id,
-    currentUser,
-    peerConnections,
-    dataChannels,
-    disconnectWebrtc,
-) => {
+let peerConnections = {};
+let dataChannels = {};
+
+const iceServers = {
+    iceServers: [
+        {
+            urls: process.env.REACT_APP_MOZILLA_STUN_URL,
+        },
+        {
+            urls: process.env.REACT_APP_GOOGLE_STUN_URL,
+        },
+        {
+            urls: process.env.REACT_APP_BECAUSEWHYNOT_STUN_URL,
+        },
+        {
+            urls: process.env.REACT_APP_TURN_URL,
+            credential: process.env.REACT_APP_TURN_CREDENTIAL,
+            username: process.env.REACT_APP_TURN_USERNAME,
+        },
+    ],
+};
+
+export const subscribeConnection = (space_id, currentUser) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
 
     connect.on('connect', () => {
@@ -42,14 +58,14 @@ export const subscribeConnection = (
             console.log(`received an offer from ${other}`);
 
             // set remote desc
-            peerConnections.current[other].setRemoteDescription(new RTCSessionDescription(sdp));
+            peerConnections[other].setRemoteDescription(new RTCSessionDescription(sdp));
             console.log(`set remote description with user : ${other}`);
 
             // join data channel
 
-            peerConnections.current[other].ondatachannel = function (event) {
+            peerConnections[other].ondatachannel = function (event) {
                 console.log(`join data channel with user : ${other}`);
-                dataChannels.current[other] = event.channel;
+                dataChannels[other] = event.channel;
 
                 registerDataChannelCallback(other, dataChannels);
             };
@@ -69,7 +85,7 @@ export const subscribeConnection = (
         console.log(`received an answer from user : ${other}`);
 
         // set remote desc
-        peerConnections.current[other].setRemoteDescription(new RTCSessionDescription(sdp));
+        peerConnections[other].setRemoteDescription(new RTCSessionDescription(sdp));
     });
 
     connect.on('leave', function (data) {
@@ -84,24 +100,16 @@ export const subscribeConnection = (
     });
 };
 
-export const joinWebrtc = (spaceID, userID) => {
+export const joinWebRTC = (spaceID, userID) => {
     console.log('join space');
     connect.emit('join', { spaceID: spaceID, userID: userID });
 };
 
 export const unsubscribeConnection = () => {
-    connect.disconnect();
+    if (connect) connect.disconnect();
 };
 
-export const peerConnectionSocket = (
-    dispatch,
-    currentUser,
-    spaceID,
-    iceServers,
-    peerConnections,
-    localStream,
-    entryUsers,
-) => {
+export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream, users) => {
     connect.on('request_pc', data => {
         console.log(data, 'request pc');
         let other = data.other;
@@ -123,24 +131,43 @@ export const peerConnectionSocket = (
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            let user = entryUsers.find(element => element.user_id === targetID);
-            user['remoteStream'] = event.streams[0];
+            let user = users.find(element => element.user_id === targetID);
 
+            if (!user) {
+                user = {};
+            }
+
+            let remoteStream = user.remoteStream;
+            if (!user.remoteStream) {
+                remoteStream = [];
+            }
+
+            user = {
+                ...user,
+                user_id: targetID,
+                remoteStream: [
+                    ...remoteStream,
+                    {
+                        kind: event.track.kind,
+                        stream: event.streams[0],
+                    },
+                ],
+            };
             dispatch(updateSpaceUser(user));
         };
 
         const createPeerConnection = (targetUser, localStream) => {
             try {
-                if (currentUser != targetUser && !peerConnections.current[targetUser]) {
+                if (currentUser != targetUser && !peerConnections[targetUser]) {
                     // create peer connection
-                    peerConnections.current[targetUser] = new RTCPeerConnection(iceServers);
+                    peerConnections[targetUser] = new RTCPeerConnection(iceServers);
                 }
 
-                peerConnections.current[targetUser].onicecandidate = event => onicecandidate(event);
-                peerConnections.current[targetUser].ontrack = async event =>
+                peerConnections[targetUser].onicecandidate = event => onicecandidate(event);
+                peerConnections[targetUser].ontrack = async event =>
                     onRemoteStreamReceived(event, targetUser, dispatch);
                 localStream.getTracks().forEach(track => {
-                    peerConnections.current[targetUser].addTrack(track, localStream);
+                    peerConnections[targetUser].addTrack(track, localStream);
                 });
             } catch (e) {
                 console.log('Error:', e);
@@ -169,7 +196,7 @@ function createCandidate(event, peerConnections) {
             candidate: event.candidate,
         });
 
-        peerConnections.current[other].addIceCandidate(iceCandidate);
+        peerConnections[other].addIceCandidate(iceCandidate);
     } catch (e) {
         console.log('(ERROR)' + e.message);
     }
@@ -184,11 +211,11 @@ function createOffer(spaceID, target, other, peerConnections) {
     console.log('creating offer...');
 
     if (target !== other) {
-        peerConnections.current[other]
+        peerConnections[other]
             .createOffer(offerOptions)
             .then(sessionDescription => {
                 console.log('set local description', 'create offer', sessionDescription);
-                peerConnections.current[other].setLocalDescription(sessionDescription);
+                peerConnections[other].setLocalDescription(sessionDescription);
 
                 connect.emit('offer', {
                     type: 'offer',
@@ -209,11 +236,11 @@ function createAnswer(spaceID, other, target, peerConnections) {
     try {
         console.log('create answer...');
 
-        peerConnections.current[other]
+        peerConnections[other]
             .createAnswer()
             .then(sessionDescription => {
                 // console.log("set local description", sessionDescription);
-                peerConnections.current[other].setLocalDescription(sessionDescription);
+                peerConnections[other].setLocalDescription(sessionDescription);
                 console.log(`answer sent to user : ${other}`);
                 connect.emit('answer', {
                     type: 'answer',
@@ -234,12 +261,11 @@ function createAnswer(spaceID, other, target, peerConnections) {
 
 function createDataChannel(targetUser, currentUser, peerConnections, dataChannels) {
     //check existance
-    if (currentUser !== targetUser && !dataChannels.current[targetUser]) {
+    if (currentUser !== targetUser && !dataChannels[targetUser]) {
         try {
             console.log(`data channel created with user : ${targetUser}`);
 
-            dataChannels.current[targetUser] =
-                peerConnections.current[targetUser].createDataChannel('message');
+            dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('message');
 
             registerDataChannelCallback(targetUser, dataChannels);
         } catch (e) {
@@ -250,13 +276,13 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
 
 function registerDataChannelCallback(id, dataChannels) {
     // add event handlers
-    dataChannels.current[id].onopen = event => onChannelStateChange(event, id, dataChannels);
-    dataChannels.current[id].onclose = event => onChannelStateChange(event, id, dataChannels);
+    dataChannels[id].onopen = event => onChannelStateChange(event, id, dataChannels);
+    dataChannels[id].onclose = event => onChannelStateChange(event, id, dataChannels);
 }
 
 function onChannelStateChange(event, id, dataChannels) {
-    if (dataChannels.current[id]) {
-        const readyState = dataChannels.current[id].readyState;
+    if (dataChannels[id]) {
+        const readyState = dataChannels[id].readyState;
         console.log('Send channel state is: ' + readyState);
         if (readyState === 'open') {
             console.log(`Channel opened with user : ${id}`);
@@ -264,8 +290,35 @@ function onChannelStateChange(event, id, dataChannels) {
         } else {
             console.log(`Channel closed with user : ${id}`);
             // do disable buttons if needed
-            dataChannels.current[id].close();
-            delete dataChannels.current[id];
+            dataChannels[id].close();
+            delete dataChannels[id];
         }
     }
 }
+
+export const disconnectWebrtc = (userID, currentUser, peerConnections, dataChannels) => {
+    //check who left the room
+    if (userID === currentUser || (currentUser && !userID)) {
+        let pcIDs = Object.keys(peerConnections);
+        for (let i = 0; i < pcIDs.length; i++) {
+            peerConnections[pcIDs[i]].close();
+            peerConnections[pcIDs[i]] = null;
+        }
+        peerConnections = {};
+
+        // detele all data channels because user(self) left the page
+        let dcIDs = Object.keys(dataChannels);
+        for (let i = 0; i < dcIDs.length; i++) {
+            dataChannels[dcIDs[i]].close();
+            dataChannels[dcIDs[i]] = null;
+        }
+        dataChannels = {};
+    } else {
+        // peer connection
+        if (peerConnections[userID]) {
+            peerConnections[userID].close();
+            peerConnections[userID] = null;
+            delete peerConnections[userID];
+        }
+    }
+};

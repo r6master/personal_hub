@@ -1,5 +1,5 @@
 import * as React from 'react';
-import styles from '../../Style/Space.module.css';
+import '../../Style/Space.css';
 import { Stack } from '@mui/material';
 
 const ChatBoxOther = props => {
@@ -7,7 +7,7 @@ const ChatBoxOther = props => {
 
     return (
         <div>
-            <div className={styles.ChatBoxOtherLabel}>{user_name}</div>
+            <div className='ChatBoxOtherLabel'>{user_name}</div>
             <Stack direction="row" justifyContent="flex-start" alignItems="flex-start">
                 <Stack
                     direction="column"
@@ -15,7 +15,7 @@ const ChatBoxOther = props => {
                     alignItems="center"
                     spacing={2}
                 >
-                    <div className={styles.ChatBoxOtherText}>{message}</div>
+                    <div className='ChatBoxOtherText'>{message}</div>
                 </Stack>
             </Stack>
         </div>

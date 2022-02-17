@@ -29,6 +29,16 @@ function validateSortKey(table, key) {
     return result;
 }
 
+function validateSortOrder(key) {
+    let result = null;
+
+    if(key !== 'null') {
+        result = key;
+    }
+
+    return result;
+}
+
 function validateFilter(input, isUpperCase) {
     let result = null;
 
@@ -53,11 +63,17 @@ function validateBoolFilter(input, defaultValue) {
     let result = null;
 
     try {
-        if(input != undefined && input != 'null' && input != null) {
-            if (input.toLowerCase() == 'true' || input == true) {
-                result = true;
-            } else if (input.toLowerCase() == 'false' || input == false) {
-                result = false;
+        
+        if(input){
+            if(typeof(input) === 'string'){
+                if (input.toLowerCase() == 'true') {
+                    result = true;
+                } else if (input.toLowerCase() == 'false') {
+                    result = false;
+                }
+            }
+            else if(typeof(input) === 'boolean'){
+                result = input;
             }
         }
 
@@ -91,5 +107,6 @@ module.exports = {
     validateFilter,
     validateSortKey,
     validateTypeFilter,
-    validateBoolFilter
+    validateBoolFilter,
+    validateSortOrder
 }

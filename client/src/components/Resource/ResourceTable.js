@@ -372,7 +372,7 @@ class ResourceTable extends Component {
         });
 
         return {
-            data: request.results,
+            data: request.resources,
             page: parseInt(request.page),
             limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),
