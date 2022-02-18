@@ -3,6 +3,8 @@ const bcrypt = require('bcryptjs');
 const query = require('../query');
 const jwt = require('jsonwebtoken');
 const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
+const firebase = require("../utils/firebase_transporter");
+const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('auth.js');
 
 module.exports = app => {  
@@ -22,7 +24,9 @@ module.exports = app => {
         is_banned,
         company_id
       } = req.user;
-      const { module_id, ip_address, mac_address } = req.body;
+      let { module_id, ip_address, mac_address, device_token } = req.body;
+
+      device_token = apiFilter.validateFilter(device_token);
 
       //1. email authenticate check
       if (!is_email_auth) {
@@ -51,6 +55,15 @@ module.exports = app => {
           .send({ is_success:false, message: 'Your role has been suspended' });
       }
 
+      //4. register device token
+      if (device_token) {
+        //save token
+        const result = await query.save_device_token(id, module_id, device_token);
+        if(result.rowCount > 0) {
+          logger.info(`token updated (UID:${id})`);
+        }
+      }
+
       const token = await jwt.sign(
         {
           premiumAccount: true,
@@ -69,6 +82,9 @@ module.exports = app => {
         module_id,
         user_id: id,
       });
+
+      
+
       logger.info(
         `User log saved: ${JSON.stringify({
           ip_address,
@@ -103,7 +119,6 @@ module.exports = app => {
             return next(err);
           }
 
-          let new_user;
           const domain = email.split('@')[1];
           const company_data = await query.get_company_id_by_domain(domain);
 

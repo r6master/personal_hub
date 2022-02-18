@@ -8,5 +8,5 @@ module.exports = {
     path_report: '../report',
     notification_email: true,
     notification_inapp: true,
-    notification_push: false,
+    notification_push: true,
 };

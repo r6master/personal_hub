@@ -4,6 +4,7 @@ import { Tooltip } from '@material-ui/core';
 import axios from 'axios';
 import { Avatar, Button, Icon, List, Typography } from 'antd';
 import { getLocalTime } from '../../utils/getLocalTime';
+import { fetchToken } from '../../utils/token';
 import styles from './Sidebar.module.css';
 
 const { Text } = Typography;

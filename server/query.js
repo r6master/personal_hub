@@ -1161,6 +1161,14 @@ const query = {
         pool.query("DELETE FROM company_domain WHERE id = $1", [id]),
     get_user_info: (id) =>
         pool.query(`SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`, [id]),
+    get_user_token:(id) =>
+        pool.query(`
+            SELECT DISTINCT(token)
+            FROM user_device
+            WHERE user_id = $1
+                AND EXTRACT(epoch FROM now()-time_token) < (3600 * 24) * 60 -- LESS THAN 60 days
+        `, 
+        [id]),
     get_user_group_data_by_id: (id) =>
         pool.query(
             `
@@ -2034,6 +2042,16 @@ const query = {
         pool.query(
             "INSERT INTO user_log (user_id, module_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)",
             [user_id, module_id, ip_address, mac_address]
+        ),
+    save_device_token: (user_id, module_id, token) =>
+        pool.query(
+            `
+            INSERT INTO user_device (user_id, module_id, token)
+            VALUES ($1, $2, $3)
+            ON CONFLICT ON CONSTRAINT user_device_pkey DO UPDATE SET time_token = now()
+            RETURNING user_id;
+            `,
+            [user_id, module_id, token]
         ),
     get_guide_by_id: (id) =>
         pool.query("SELECT id FROM guide WHERE id = $1", [id]),

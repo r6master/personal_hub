@@ -8,12 +8,12 @@ const logger = require("./logger")("/utils/notification.js");
 
 const defaultEmailAddress = 'noreply@zinnotech.com';
 
-async function sendPush(senderDeviceID, receiverDeviceID, notiBody) {
-
+async function sendPush(notification) {
+    await firebase.sendPush(notification);
 }
 
-async function sendInApp(receiverID, notiBody) {
-    await firebase.addData(['users', receiverID, 'notification'], notiBody);
+async function sendInApp(receiverID, notification) {
+    await firebase.addData(['users', receiverID, 'notification'], notification);
 }
 
 async function sendEmail(notification) {
@@ -74,7 +74,7 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
             //requisites : user id
 
             const inappNoti = {
-                title:subject, 
+                title: subject, 
                 desc: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`, 
                 time_created: Date.now(),
                 time_read: null,
@@ -90,8 +90,22 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
 
         //send push
         if (config.notification_push) {
-            //requisites : device id
+            //requisites : device token
+            //get user's device token
+            let tokenResult = await query.get_user_token(receiverID);
 
+            for(let i=0; i<tokenResult.rowCount; i++) {
+                const token = tokenResult.rows[i].token;
+
+                const message = { 
+                    notification: { 
+                        title: subject, 
+                        body: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`}, 
+                    token 
+                }
+
+                const pushResult = await sendPush(message);
+            }
         }
     } catch (e) {
         logger.error(e.message);
