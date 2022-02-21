@@ -66,17 +66,17 @@ export const subscribeSocket = (dispatch, closeSpace) => {
     socket.on('control_content', data => {
         switch (data.type) {
             case 'open_content':
-                dispatch(updateSpaceContent({ ...data.space_content, activate: true }));
+                dispatch(updateSpaceContent({ ...data.content, activate: true }));
                 break;
 
             case 'activate_content':
                 dispatch(
-                    updateSpaceContent({ space_content_id: data.space_content_id, activate: true }),
+                    updateSpaceContent({ id: data.id, activate: true }),
                 );
                 break;
 
             case 'close_content':
-                dispatch(removeSpaceContent(data.space_contents_id));
+                dispatch(removeSpaceContent(data.id));
                 break;
         }
         console.log(data);

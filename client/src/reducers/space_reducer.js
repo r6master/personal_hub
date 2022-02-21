@@ -103,7 +103,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
         case UPDATE_SPACE_CONTENT: {
             let space_content = state.space.contents.find(
-                element => element.space_content_id === payload.space_content_id,
+                element => element.id === payload.id,
             );
 
             if (!space_content) {
@@ -111,7 +111,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
 
             let space_contents = state.space.contents.filter(element => {
-                if (element.space_content_id !== payload.space_content_id) {
+                if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;
                         return element;
@@ -138,7 +138,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case REMOVE_SPACE_CONTENT: {
             let space_contents =
                 state.space.contents !== null
-                    ? state.space.contents.filter(element => element.space_content_id !== payload)
+                    ? state.space.contents.filter(element => element.id !== payload)
                     : null;
             return {
                 ...state,

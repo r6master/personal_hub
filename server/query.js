@@ -2743,6 +2743,7 @@ const query = {
                     Now() as time_last_use
              FROM   content_type AS CT 
              WHERE CT.name = $3
+             Returning *
             )
             SELECT updated.id as id, CT.name as type
             FROM content_type AS CT
@@ -2982,7 +2983,7 @@ const query = {
             )
             on conflict 
             ON CONSTRAINT uq_space_content_id do update SET time_finish = $3
-            RETURNING space_content_id`,
+            RETURNING space_content_id as id`,
       [id, time_start, time_finish]
     ),
 

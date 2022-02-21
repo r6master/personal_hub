@@ -255,7 +255,6 @@
   background: #D8D8D8;
   border-radius: 0.5rem;
   margin-top: 1.5rem;
-  cursor: pointer;
 }
 
 .ContentsContainer .ContentsSelect .ContentScreenContainerActivate {
@@ -269,6 +268,7 @@
 .ContentsSelect .ContentScreen {
   width: 12.5rem;
   height: 6.875rem;
+  cursor: pointer;
 }
 
 .ContentsSelect .ContentScreen img {

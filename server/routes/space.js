@@ -375,7 +375,7 @@ module.exports = (app) => {
 
             // 4. ar camera open history 저장
             await query.upsert_content_history(
-                content.rows[0].space_content_id,
+                content.rows[0].id,
                 new Date().toUTCString(),
                 null
             );
@@ -440,10 +440,10 @@ module.exports = (app) => {
             );
 
             //3. 화면 동기화
-            closeContents(space.rows[0].address, content.rows[0].space_content_id);
+            closeContents(space.rows[0].address, content.rows[0].id);
 
             //3. 마지막 사용시간 저장
-            await query.update_last_use_content(content.rows[0].space_content_id);
+            await query.update_last_use_content(content.rows[0].id);
 
             return res.status(201).send({
                 is_success: true,

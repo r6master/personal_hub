@@ -23,7 +23,7 @@ const ContentScreen = props => {
         if(space.users.find(element=>element.user_id === currentUser).has_control){
             const request = await axios.put(
                 '/api/space_content_activate',
-                { space_id: space.id, space_content_id: content.space_content_id },
+                { space_id: space.id, id: content.id },
                 authorizeRequest(),
             );
             const { is_success, message } = request.data;
@@ -40,9 +40,8 @@ const ContentScreen = props => {
             className={
                 content.activate ? 'ContentScreenContainerActivate' : 'ContentScreenContainer'
             }
-            onClick={handleActivateContent}
         >
-            <div className="ContentScreen">
+            <div className="ContentScreen" onClick={handleActivateContent}>
                 {content.screenShot && <img src={content.screenShot} alt={'Screenshot'} />}
             </div>
             <div className="ContentScreenTitleContainer">
@@ -52,7 +51,7 @@ const ContentScreen = props => {
                     <TrashIcon
                         size={18}
                         color={ColorTypes.ICON_GRAY}
-                        onClick={() => onClick(content.space_content_id)}
+                        onClick={() => onClick(content.id)}
                     />
                 )}
             </div>
