@@ -130,7 +130,7 @@ io.on("connection", (socket) => {
             socket.on("control_content", async (event) => {
                 const {
                     user_id,
-                    active_content,
+                    content,
                     control_id,
                     type,
                     space_content_id,
@@ -142,7 +142,7 @@ io.on("connection", (socket) => {
                         onlineUser.find((element) => element.user_id === user_id).socket_id
                     ).emit("control_content", {
                         type: type,
-                        active_content: active_content,
+                        content: content,
                     });
                 } else {
                     await query.update_last_use_content(space_content_id);
