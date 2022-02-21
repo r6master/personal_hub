@@ -9,7 +9,7 @@ import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
 
 const LobbyCard = props => {
-    const { space, onClick } = props;
+    const { space, onClick, isInvited } = props;
     const dispatch = useDispatch();
 
     useEffect(() => {
@@ -107,11 +107,11 @@ const LobbyCard = props => {
                 )}
             </div>
             <div className="InvitationIcon">
-                <InvitationCircleIcon
+                {isInvited && <InvitationCircleIcon
                     bgColor={ColorTypes.MAINBLUE}
                     color={ColorTypes.WHITE}
                     size={34}
-                />
+                />}
             </div>
             <div className="SpaceSummary">
                 <label className="SpaceTitle">{space.title}</label>

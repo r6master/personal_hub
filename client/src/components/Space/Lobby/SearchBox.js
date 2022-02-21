@@ -7,13 +7,27 @@ import Filter from '../../Common/Button/Filter';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import RefreshSmallIcon from '../../Common/Icon/RefreshSmall';
 import DetailSearch from '../../Common/Button/DetailSearch';
-
 import '../Style/Lobby.css';
 
 const SearchBox = props => {
-    const { onSortClick, onRefreshClick, onKeyPress, onDetailSearchClick, onDetailSearchSubmit } =
-        props;
+    const {
+        onFilterOpenClick,
+        onFilterClick,
+        onSortClick,
+        onRefreshClick,
+        onKeyPress,
+        onDetailSearchClick,
+        onFilterInviteClick,
+        isOpenFilter,
+        isInviteFilter
+    } = props;
     const [keyword, setKeyword] = useState('');
+    const contents = [
+        { id: 'title', name: '스페이스 이름 순' },
+        { id: 'time_create', name: '스페이스 생성일 순' },
+        { id: 'null', name: '스페이스 참여자 수' },
+        { id: 'user_id', name: '생성자 이름 순' },
+    ];
 
     useEffect(() => {
         return () => {
@@ -60,12 +74,16 @@ const SearchBox = props => {
                         onClick={onDetailSearchClick}
                     />
                 </Stack>
-                <Invite isNew={true} />
+                <Invite isNew={true} isFilter={isInviteFilter} onClick={onFilterInviteClick}/>
                 <Filter
                     filterColor={ColorTypes.DARKGRAY}
                     activateColor={ColorTypes.MAINBLUE}
                     disabledColor={ColorTypes.DARKGRAY}
                     onSortClick={onSortClick}
+                    onFilterOpenClick={onFilterOpenClick}
+                    onFilterClick={onFilterClick}
+                    contents={contents}
+                    isOpenFilter={isOpenFilter}
                 />
             </Stack>
             <div className="RefreshButton">

@@ -280,24 +280,24 @@ exports.editRoom = (address, space) => {
 exports.openContents = (address, space_content, user_id) => {
     io.sockets.in(address).emit("control_content", {
         type: "open_content",
-        space_content: {
+        content: {
             ...space_content,
             user_id: user_id,
         },
     });
 };
 
-exports.activateContents = (address, space_content_id) => {
+exports.activateContents = (address, id) => {
     io.sockets.in(address).emit("control_content", {
         type: "activate_content",
-        space_content_id: space_content_id
+        id: id
     });
 };
 
-exports.closeContents = (address, space_contents_id) => {
+exports.closeContents = (address, id) => {
     io.sockets.in(address).emit("control_content", {
         type: "close_content",
-        space_contents_id: space_contents_id,
+        id: id,
     });
 };
 
