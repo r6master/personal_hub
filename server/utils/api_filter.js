@@ -1,7 +1,7 @@
 const logger = require('./logger')('api_filter.js');
 
 const sortKeys = {
-    content: ['type', 'title', 'time_created', 'first_name'],
+    content: ['type', 'title', 'time_create', 'first_name'],
     resource: ['type', 'title', 'time_created', 'first_name'],
     guide: ['type', 'title', 'time_created', 'first_name'],
 }

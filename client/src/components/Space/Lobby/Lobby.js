@@ -117,7 +117,6 @@ const Lobby = () => {
         setPage(0);
         setQuery({
             ...query,
-            sort_key: 'title',
             sort_order: sort_order,
         });
     };
@@ -126,12 +125,13 @@ const Lobby = () => {
         setIsFilter(isOpenFilter);
     };
 
-    const handleFilterClick = (isOpenFilter, filterValue) => {
+    const handleFilterClick = (isOpenFilter, sortKey, sortOrder) => {
         dispatch(resetSpaceList());
         setPage(0);
         setQuery({
             ...query,
-            sort_key: filterValue
+            sort_key: sortKey,
+            sort_order: sortOrder
         });
         setIsFilter(isOpenFilter);
     };
@@ -148,6 +148,7 @@ const Lobby = () => {
 
     const handleRefreshClick = () => {
         dispatch(resetSpaceList());
+        setIsInviteFilter(false);
         setPage(0);
         setQuery({
             content_type: null,
@@ -277,6 +278,8 @@ const Lobby = () => {
                             isOpenFilter={isFilter}
                             isInviteFilter={isInviteFilter}
                             onDetailSearchClick={handleDetailSearchVisibility}
+                            sortKey={query.sort_key}
+                            sortOrder={query.sort_order}
                         />
                     </div>
                 </div>

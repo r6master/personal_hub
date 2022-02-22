@@ -15,21 +15,22 @@ const Filter = props => {
         activateColor,
         disabledColor,
         contents,
+        sortKey,
+        sortOrder
     } = props;
+
     const sortType = {
         ASC: 'ASC',
         DESC: 'DESC',
         DEFAULT: null,
     };
-    const [sort, setSort] = React.useState(sortType.DEFAULT);
 
     const handleSortClick = event => {
         let result = sortType.DEFAULT;
 
-        if (sort === sortType.DEFAULT) result = sortType.ASC;
-        else if (sort === sortType.ASC) result = sortType.DESC;
+        if (sortOrder === sortType.DEFAULT) result = sortType.ASC;
+        else if (sortOrder === sortType.ASC) result = sortType.DESC;
 
-        setSort(result);
         onSortClick(result);
     };
 
@@ -42,7 +43,12 @@ const Filter = props => {
     };
 
     const handleFilterClick = event => {
-        onFilterClick(false, event.target.dataset.value);
+        if(sortKey === event.target.dataset.value){
+            onFilterClick(false, null, null);
+            return;
+        }
+
+        onFilterClick(false, event.target.dataset.value,sortType.ASC);
     };
 
     return (
@@ -57,8 +63,8 @@ const Filter = props => {
                 </IconButton>
                 <IconButton style={FilterButtonStyle} onClick={handleSortClick} component="span">
                     <Sort
-                        upColor={sort === sortType.ASC ? activateColor : disabledColor}
-                        downColor={sort === sortType.DESC ? activateColor : disabledColor}
+                        upColor={sortOrder === sortType.ASC ? activateColor : disabledColor}
+                        downColor={sortOrder === sortType.DESC ? activateColor : disabledColor}
                         size={24}
                     />
                 </IconButton>
@@ -67,7 +73,7 @@ const Filter = props => {
                         {contents &&
                             contents.map(element => {
                                 return (
-                                    <a onClick={handleFilterClick} data-value={element.id}>
+                                    <a onClick={handleFilterClick} data-value={element.id} id={sortKey === element.id && 'SortKeyActivate'}>
                                         {element.name}
                                     </a>
                                 );
