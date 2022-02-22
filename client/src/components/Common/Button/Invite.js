@@ -1,34 +1,50 @@
 import * as React from 'react';
-import CloseIcon from '@mui/icons-material/Close';
 import { IconButton } from '@mui/material';
 import { InviteButtonStyle } from '../Style/CommonComponentStyle';
-import { Badge, Avatar } from '@mui/material';
-import { styled } from '@mui/material/styles';
-import ChatIcon from '../Icon/Chat';
 import EffectBadge from '../ETC/EffectBadge';
 import * as ColorTypes from '../Style/ColorType';
-import MailIcon from '../../Common/Icon/Mail';
+import InboxIcon from '../../Common/Icon/Inbox';
+import InBoxOpenIcon from '../../Common/Icon/InBoxOpen';
 
 const Invite = props => {
-    const { isNew, onClick } = props;
+    const { isNew, isFilter, onClick } = props;
 
     const handleClick = event => {
-        onClick(event);
+        let result = isFilter;
+        if (isFilter) result = false;
+        else result = true;
+        onClick(result);
     };
 
-    return isNew ? (
-        <IconButton style={InviteButtonStyle} onClick={handleClick} component="span">
+    return isFilter ? (
+        <IconButton
+            style={InviteButtonStyle(ColorTypes.MAINBLUE, ColorTypes.WHITE)}
+            onClick={handleClick}
+            component="span"
+        >
+            <InBoxOpenIcon color={ColorTypes.WHITE} />
+        </IconButton>
+    ) : isNew ? (
+        <IconButton
+            style={InviteButtonStyle(ColorTypes.WHITE, ColorTypes.WHITE_GRAY)}
+            onClick={handleClick}
+            component="span"
+        >
             <EffectBadge
                 color={ColorTypes.MAINBLUE}
                 positionVertical={'top'}
                 positionHorizontal={'right'}
                 variant="dot"
-                component={<MailIcon color={ColorTypes.DARKGRAY} />}
+                component={<InboxIcon color={ColorTypes.DARKGRAY} />}
             />
         </IconButton>
     ) : (
-        <IconButton style={InviteButtonStyle} onClick={handleClick} component="span">
-            <MailIcon color={ColorTypes.DARKGRAY} />
+        <IconButton
+            style={InviteButtonStyle(ColorTypes.WHITE, ColorTypes.WHITE_GRAY)}
+            onClick={handleClick}
+            component="span"
+        >
+            <InboxIcon color={ColorTypes.DARKGRAY} />
         </IconButton>
     );
 };

@@ -25,10 +25,6 @@ const {
     randomColor
 } = require("../utils/random_string");
 const emailComposer = require("../utils/email_composer");
-const multer = require("multer");
-const {
-    storage_v1beta2
-} = require("googleapis");
 const storage = require("../utils/storage");
 const moment = require("moment");
 
@@ -55,7 +51,7 @@ module.exports = (app) => {
             let space_list;
 
             // validate filters
-            content_type = apiFilter.validateTypeFilter(JSON.parse(content_type));
+            content_type = apiFilter.validateTypeFilter(content_type);
             is_public = apiFilter.validateBoolFilter(is_public);
             is_invited = apiFilter.validateBoolFilter(is_invited);
             duration = apiFilter.validateFilter(duration);
@@ -125,79 +121,6 @@ module.exports = (app) => {
                     limit,
                     spaces: space_list.rows,
                     total_count: parseInt(total_count.rows[0].total_count),
-                },
-                message: "",
-            });
-        } catch (err) {
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
-
-    app.get("/api/space", AUTHENTICATE, async (req, res) => {
-        //FIXME : this logic will be replaced by socket
-        try {
-            // 1. 파라미터
-            const {
-                id,
-                is_company_admin,
-                is_system_admin,
-                company_id
-            } = req.user;
-
-            const {
-                space_id,
-                address
-            } = req.query;
-
-            // 2. space 상세정보 조회
-            let space = null;
-            if (space_id) {
-                space = await query.get_space_by_space_id(space_id);
-            }
-
-            if (address) {
-                space = await query.get_space_by_address(address);
-            }
-
-            // 3. space entry user list 조회
-            const users = await query.get_space_user(space_id);
-
-            // 4. space add contents list 조회
-            const contents = await query.get_space_contents(space_id);
-
-            // 5. convert resource's url to real address
-            space.rows[0].thumbnail_url = await storage.convertResourceAddress(
-                space.rows[0].thumbnail_url
-            );
-
-            // 6. convert user's profile_image url to real address || randomColor
-            await Promise.all(
-                users.rows.map(async (element) => {
-                    if (element.profile_url !== null) {
-                        element.profile_url = await storage.convertResourceAddress(
-                            element.profile_url
-                        );
-                    } else {
-                        element["profile_color"] = randomColor(
-                            element.first_name + element.last_name
-                        );
-                    }
-                })
-            );
-
-            return res.status(200).send({
-                is_success: true,
-                space: {
-                    ...space.rows[0],
-                    time_start: moment(space.rows[0].time_start).format(),
-                    space_entry_users: users.rows,
-                    contents: contents.rows,
-                    is_delete: (is_company_admin && company_id == space.rows[0].company_id) ||
-                        is_system_admin ||
-                        space.rows[0].user_id == id,
                 },
                 message: "",
             });
@@ -419,7 +342,7 @@ module.exports = (app) => {
 
             return res.status(201).send({
                 is_success: true,
-                space_content: space_content.rows[0],
+                content: space_content.rows[0],
                 message: "",
             });
         } catch (err) {
@@ -452,14 +375,14 @@ module.exports = (app) => {
 
             // 4. ar camera open history 저장
             await query.upsert_content_history(
-                content.rows[0].space_content_id,
+                content.rows[0].id,
                 new Date().toUTCString(),
                 null
             );
 
             return res.status(201).send({
                 is_success: true,
-                space_content: content.rows[0],
+                content: content.rows[0],
                 message: "",
             });
         } catch (err) {
@@ -474,21 +397,21 @@ module.exports = (app) => {
         try {
             const {
                 space_id,
-                space_content_id
+                id
             } = req.body;
 
             // 1. address에 해당하는 space 호출
             const space = await query.get_space_by_space_id(space_id);
 
             //2. 화면 동기화
-            activateContents(space.rows[0].address, space_content_id);
+            activateContents(space.rows[0].address, id);
 
             //3. 마지막 사용시간 저장
-            await query.update_last_use_content(space_content_id);
+            await query.update_last_use_content(id);
 
             return res.status(201).send({
                 is_success: true,
-                space_content_id: space_content_id,
+                id: id,
                 message: "",
             });
         } catch (err) {
@@ -503,7 +426,7 @@ module.exports = (app) => {
         try {
             const {
                 space_id,
-                space_content_id
+                id
             } = req.body;
 
             // 1. address에 해당하는 space 호출
@@ -511,20 +434,20 @@ module.exports = (app) => {
 
             //2. contents 제거 시간 저장
             const content = await query.upsert_content_history(
-                space_content_id,
+                id,
                 null,
                 new Date().toUTCString()
             );
 
             //3. 화면 동기화
-            closeContents(space.rows[0].address, space_content_id);
+            closeContents(space.rows[0].address, content.rows[0].id);
 
             //3. 마지막 사용시간 저장
-            await query.update_last_use_content(space_content_id);
+            await query.update_last_use_content(content.rows[0].id);
 
             return res.status(201).send({
                 is_success: true,
-                space_content: content.rows[0],
+                id: content.rows[0].space_content_id,
                 message: "",
             });
         } catch (err) {
