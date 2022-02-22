@@ -51,7 +51,7 @@ module.exports = (app) => {
             let space_list;
 
             // validate filters
-            content_type = apiFilter.validateTypeFilter(JSON.parse(content_type));
+            content_type = apiFilter.validateTypeFilter(content_type);
             is_public = apiFilter.validateBoolFilter(is_public);
             is_invited = apiFilter.validateBoolFilter(is_invited);
             duration = apiFilter.validateFilter(duration);
