@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../Style/Space.css';
 import { useSelector } from 'react-redux';
+import { sendDataDataChannel } from '../../webrtcSocket';
 
 const RemoteVideo = props => {
     const { user } = props;
@@ -8,6 +9,7 @@ const RemoteVideo = props => {
     const [isArCAM, setIsArCAM] = useState(false);
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const touchRef = useRef(null);
 
     useEffect(() => {
         if (videoStream.current.srcObject === null) return;
@@ -52,13 +54,26 @@ const RemoteVideo = props => {
     };
 
     const getCoordinates = e => {
-        console.log('Mouse-X', e.nativeEvent.offsetX);
-        console.log('Mouse-Y', e.nativeEvent.offsetY);
+        let x = e.nativeEvent.offsetX/touchRef.current.offsetWidth;
+        let y = e.nativeEvent.offsetY/touchRef.current.offsetHeight;
+        sendDataDataChannel(JSON.stringify({
+            type: 'mode',
+            mode: 'stamp',
+            option: {
+                stamp: 'arrowDown'
+              }
+          }));
+        sendDataDataChannel(JSON.stringify({
+            type: 'pointing',
+            pointing:'Click',
+            position:{x:x,y:y}
+          }));
     };
 
     return (
         <div id={'video_' + user.user_id} className={isArCAM ? 'Video' : 'VideoNone'}>
-            <video onMouseDown={getCoordinates} playsInline autoPlay ref={videoStream}></video>
+            <video playsInline autoPlay ref={videoStream}></video>
+            <div ref={touchRef} id='touchFrame' onMouseDown={getCoordinates}></div>
         </div>
     );
 };

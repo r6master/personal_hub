@@ -32,6 +32,7 @@ import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
+import ToolBar from './ToolBar';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -436,6 +437,9 @@ const Space = props => {
                         {isChat && (
                             <Chat participantsCount={space.users ? space.users.length : 0} />
                         )}
+                    </div>
+                    <div className="ToolBarFrame">
+                        <ToolBar />
                     </div>
                 </div>
                 <MembersModal

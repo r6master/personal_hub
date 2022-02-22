@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import '../../Style/Space.css';
 import { joinWebRTC, peerConnectionSocket, subscribeConnection } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
+import { sendDataDataChannel } from '../../webrtcSocket';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -11,6 +12,7 @@ const LocalVideo = props => {
     const contents = useSelector(state => state.spaces.space.contents);
     const users = useSelector(state => state.spaces.space.users);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const touchRef = useRef(null);
 
     useEffect(async () => {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
@@ -108,13 +110,26 @@ const LocalVideo = props => {
     };
 
     const getCoordinates = e => {
-        console.log('Mouse-X', e.nativeEvent.offsetX);
-        console.log('Mouse-Y', e.nativeEvent.offsetY);
+        let x = e.nativeEvent.offsetX/touchRef.current.offsetWidth;
+        let y = e.nativeEvent.offsetY/touchRef.current.offsetHeight;
+        sendDataDataChannel(JSON.stringify({
+            type: 'mode',
+            mode: 'stamp',
+            option: JSON.stringify({
+              stamp: 'arrowDown'
+            })
+          }));
+        sendDataDataChannel(JSON.stringify({
+            type: 'pointing',
+            pointing:'Click',
+            position:{x:x,y:y}
+          }));
     };
 
     return (
-        <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
-            <video onMouseDown={getCoordinates} playsInline autoPlay ref={videoStream}></video>
+        <div  id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
+            <video  playsInline autoPlay ref={videoStream}></video>
+            <div ref={touchRef} id='touchFrame' onMouseDown={getCoordinates}></div>
         </div>
     );
 };
