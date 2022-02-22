@@ -19,7 +19,9 @@ const SearchBox = props => {
         onDetailSearchClick,
         onFilterInviteClick,
         isOpenFilter,
-        isInviteFilter
+        isInviteFilter,
+        sortKey,
+        sortOrder
     } = props;
     const [keyword, setKeyword] = useState('');
     const contents = [
@@ -84,6 +86,8 @@ const SearchBox = props => {
                     onFilterClick={onFilterClick}
                     contents={contents}
                     isOpenFilter={isOpenFilter}
+                    sortKey={sortKey}
+                    sortOrder={sortOrder}
                 />
             </Stack>
             <div className="RefreshButton">
