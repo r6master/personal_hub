@@ -117,6 +117,57 @@ const query = {
     page,
     limit,
   }) => {
+    console.log(`
+    SELECT SL.*
+    FROM get_accessible_space_list(${user_id}) AS SL
+    ${
+      is_invited
+        ? `JOIN space_users AS SU
+        ON SU.space_id = SL.id AND SU.user_id = '${user_id}' AND SU.is_invited = true`
+        : ""
+    }
+    WHERE 1=1
+    ${
+      content_type
+        ? `
+        AND SL.id IN
+        (
+            SELECT SC.space_id AS id
+            FROM space_contents AS SC
+            JOIN content_type AS CT
+            ON CT.id = SC.type
+            WHERE CT.name = '${content_type}'
+        ) 
+    `
+        : ""
+    }
+    ${
+      keyword
+        ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%') OR
+        address LIKE '%${keyword}%'
+        )`
+        : ""
+    }
+    ${
+      creator_name
+        ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${is_public != null ? `AND is_public = ${is_public}` : ""}
+    ${
+      duration != null
+        ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_create AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
+        : ""
+    }
+    ${sort_key ? `ORDER BY ${sort_key}` : ""}
+    ${sort_key && sort_order ? sort_order : ""}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+`)
     return pool.query(
       `
         SELECT SL.*
@@ -162,7 +213,7 @@ const query = {
         ${is_public != null ? `AND is_public = ${is_public}` : ""}
         ${
           duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_start)) < ${duration} * 60`
+            ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_create AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
             : ""
         }
         ${sort_key ? `ORDER BY ${sort_key}` : ""}
@@ -230,7 +281,7 @@ const query = {
         ${is_public != null ? `AND is_public = ${is_public}` : ""}
         ${
           duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_start)) < ${duration} * 60`
+            ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
             : ""
         }
     `,
@@ -2576,11 +2627,11 @@ const query = {
                     CASE
                     WHEN( s.password = '' or s."password" is NULL )THEN false
                     ELSE true
-                    END AS is_password,
+                    END AS has_password,
                     s.time_create,
                     s.time_start,
                     s.address,
-                    su.user_id,
+                    su.user_id as creator_id,
                     u.company_id,
                     s.description,
                     s.is_public,
@@ -2656,24 +2707,24 @@ const query = {
   get_space_contents: (space_id) =>
     pool.query(
       `SELECT sc.id,
-      sc.space_id,
-      sc.user_id,
-      sc.resource_id,
-      r.title,
-      r.description,
-      r.privacy_level,
-      Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
-      ct.name as type,
-      sc.time_last_use
-  FROM   space_contents AS sc
-  LEFT OUTER JOIN resource AS r
-  ON sc.resource_id = r.id
-  INNER JOIN content_type ct
-  ON sc.type = ct.id
-  INNER JOIN content_history ch
-  ON sc.id = ch.space_content_id
-  WHERE  sc.space_id = $1
-  AND ch.time_finish IS NULL`,
+          sc.space_id,
+          sc.user_id,
+          sc.resource_id,
+          r.title,
+          r.description,
+          r.privacy_level,
+          Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
+          ct.name as type,
+          sc.time_last_use
+      FROM   space_contents AS sc
+      LEFT OUTER JOIN resource AS r
+      ON sc.resource_id = r.id
+      INNER JOIN content_type ct
+      ON sc.type = ct.id
+      INNER JOIN content_history ch
+      ON sc.id = ch.space_content_id
+      WHERE  sc.space_id = $1
+      AND ch.time_finish IS NULL`,
       [space_id]
     ),
 
@@ -2706,7 +2757,6 @@ const query = {
                     Now() as time_last_use
              FROM   resource AS RS 
              WHERE RS.id = $3
-            returning *
             )
                SELECT updated.id as id, 
                     updated.space_id,
@@ -2744,9 +2794,9 @@ const query = {
                     Now() as time_last_use
              FROM   content_type AS CT 
              WHERE CT.name = $3
-             returning id, type
+             Returning *
             )
-            SELECT updated.id as space_content_id, CT.name as type
+            SELECT updated.id as id, CT.name as type
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
@@ -2761,7 +2811,7 @@ const query = {
                 SET    time_finish = Now()
                 WHERE  id = $1
                 returning id, type)
-            SELECT updated.id as space_content_id, content_type.name as type
+            SELECT updated.id as id, content_type.name as type
             FROM content_type
             LEFT OUTER JOIN updated
             on content_type.id = updated.type
@@ -2970,7 +3020,7 @@ const query = {
       [id]
     ),
 
-  upsert_content_history: (space_content_id, time_start, time_finish) =>
+  upsert_content_history: (id, time_start, time_finish) =>
     pool.query(
       `INSERT INTO content_history
             (
@@ -2983,8 +3033,9 @@ const query = {
                 $2
             )
             on conflict 
-            ON CONSTRAINT uq_space_content_id do update SET time_finish = $3`,
-      [space_content_id, time_start, time_finish]
+            ON CONSTRAINT uq_space_content_id do update SET time_finish = $3
+            RETURNING space_content_id as id`,
+      [id, time_start, time_finish]
     ),
 
   force_end_content_history: (space_id) =>

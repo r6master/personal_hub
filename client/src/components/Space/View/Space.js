@@ -248,7 +248,7 @@ const Space = props => {
     const handleArCAMCloseClick = async content_id => {
         const request = await axios.put(
             '/api/space_content_remove',
-            { space_id: space.id, space_content_id: content_id },
+            { space_id: space.id, id: content_id },
             authorizeRequest(),
         );
         const { is_success, message } = request.data;

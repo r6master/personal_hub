@@ -25,6 +25,8 @@ const Lobby = () => {
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [totalCount, setTotalCount] = useState(0);
     const [isModalVisible, setIsModalVisible] = useState(false);
+    const [isFilter, setIsFilter] = useState(false);
+    const [isInviteFilter, setIsInviteFilter] = useState(false);
 
     //infinite scroll
     const [page, setPage] = useState(0);
@@ -37,6 +39,7 @@ const Lobby = () => {
         duration: null,
         sort_key: null,
         sort_order: null,
+        is_invited:null,
         limit: 10,
     });
 
@@ -96,7 +99,7 @@ const Lobby = () => {
 
         const result = [];
         for (let i = 0; i < spaces.spaces.length; i++) {
-            result.push(<LobbyCard space={spaces.spaces[i]} onClick={handleOpenClickSpace} />);
+            result.push(<LobbyCard space={spaces.spaces[i]} isInvited={spaces.spaces[i].is_invited} onClick={handleOpenClickSpace} />);
         }
         return result;
     };
@@ -109,18 +112,43 @@ const Lobby = () => {
         setIsSpaceInfo(false);
     };
 
-    const handleSortClick = async sort_order => {
-        await dispatch(resetSpaceList());
+    const handleSortClick = sort_order => {
+        dispatch(resetSpaceList());
         setPage(0);
         setQuery({
             ...query,
-            sort_key: 'title',
             sort_order: sort_order,
         });
     };
 
+    const handleFilterOpenClick = isOpenFilter => {
+        setIsFilter(isOpenFilter);
+    };
+
+    const handleFilterClick = (isOpenFilter, sortKey, sortOrder) => {
+        dispatch(resetSpaceList());
+        setPage(0);
+        setQuery({
+            ...query,
+            sort_key: sortKey,
+            sort_order: sortOrder
+        });
+        setIsFilter(isOpenFilter);
+    };
+
+    const handleFilterInviteClick = isOpenFilter => {
+        dispatch(resetSpaceList());
+        setPage(0);
+        setQuery({
+            ...query,
+            is_invited: isOpenFilter
+        });
+        setIsInviteFilter(isOpenFilter);
+    };
+
     const handleRefreshClick = () => {
         dispatch(resetSpaceList());
+        setIsInviteFilter(false);
         setPage(0);
         setQuery({
             content_type: null,
@@ -131,6 +159,7 @@ const Lobby = () => {
             duration: null,
             sort_key: null,
             sort_order: null,
+            is_invited:null,
             limit: 10,
         });
     };
@@ -145,8 +174,11 @@ const Lobby = () => {
             keyword: null,
             creator_name: null,
             is_public: null,
+            is_invited: null,
+            duration: null,
             sort_key: null,
             sort_order: null,
+            is_invited:null,
             limit: 10,
         });
         handleRefreshClick();
@@ -170,9 +202,9 @@ const Lobby = () => {
         setIsModalVisible(!isModalVisible);
     };
 
-    const handleDetailSearchSubmit = async options => {
+    const handleDetailSearchSubmit = options => {
         const { contentType, keyword, creatorName, isPublic, duration } = options;
-        await dispatch(resetSpaceList());
+        dispatch(resetSpaceList());
         setPage(0);
         setQuery({
             ...query,
@@ -238,9 +270,16 @@ const Lobby = () => {
                     <div className="Search">
                         <SearchBox
                             onSortClick={handleSortClick}
+                            onFilterOpenClick={handleFilterOpenClick}
                             onRefreshClick={handleRefreshClick}
                             onKeyPress={handleKeywordSearch}
+                            onFilterClick={handleFilterClick}
+                            onFilterInviteClick={handleFilterInviteClick}
+                            isOpenFilter={isFilter}
+                            isInviteFilter={isInviteFilter}
                             onDetailSearchClick={handleDetailSearchVisibility}
+                            sortKey={query.sort_key}
+                            sortOrder={query.sort_order}
                         />
                     </div>
                 </div>

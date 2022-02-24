@@ -127,15 +127,15 @@ export const DetailSearchButtonStyle = {
     padding: '0px',
 };
 
-export const InviteButtonStyle = {
+export const InviteButtonStyle = (BGColor, borderColor) => ({
     width: '2rem',
     height: '2rem',
-    background: ColorTypes.WHITE,
-    border: `0.063rem solid ${ColorTypes.WHITE_GRAY}`,
+    background: BGColor,
+    border: `0.063rem solid ${borderColor}`,
     'box-sizing': 'border-box',
     'border-radius': '0.25rem',
     padding: '0.313rem',
-};
+});
 
 export const FilterButtonStyle = {
     width: '50%',
