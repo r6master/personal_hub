@@ -371,8 +371,7 @@
 }
 
 .SpaceCardContainer img {
-  display: flex;
-  width:100%;
+  width: 256px;
   height: 144px;
   object-fit: cover;
 }

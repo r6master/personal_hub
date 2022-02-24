@@ -33,6 +33,7 @@ import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ToolBar from './ToolBar';
+import * as types from './type';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -439,7 +440,7 @@ const Space = props => {
                         )}
                     </div>
                     <div className="ToolBarFrame">
-                        <ToolBar />
+                        <ToolBar toolType={types.IMAGE_TOOL}/>
                     </div>
                 </div>
                 <MembersModal

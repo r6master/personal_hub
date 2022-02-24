@@ -12,3 +12,12 @@ export const ICON_GRAY = '#979797';
 export const ICON_BORDER_GRAY = '#D8D8D8';
 export const SEARCH_CROSS_GRAY = '#8F90A6';
 export const CLOSE_GRAY = '#656565';
+
+// ToolBar Color
+export const TOOL_BAR_COLOR = '#12273D';
+export const PEN_COLOR_BLACK = '#000000';
+export const PEN_COLOR_WHITE = '#FFFFFF';
+export const PEN_COLOR_BLUE = '#3E7BFA';
+export const PEN_COLOR_YELLOW = '#FFE711';
+export const PEN_COLOR_GREEN = '#23BA0B';
+export const PEN_COLOR_RED = '#FF3B3B';
