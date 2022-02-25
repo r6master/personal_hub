@@ -18,58 +18,161 @@ import ChevronBoldRightButton from '../../Common/Button/ChevronBoldRight';
 import TextAlignLeftButton from '../../Common/Button/TextAlignLeft';
 import TextAlignCenterButton from '../../Common/Button/TextAlignCenter';
 import TextAlignRightButton from '../../Common/Button/TextAlignRight';
+import StampButton from '../../Common/Button/Stamp';
+import MarkUpArrowDownButton from '../../Common/Button/MarkUpArrowDown';
+import MarkUpCautionButton from '../../Common/Button/MarkUpCaution';
+import MarkUpThumbUpButton from '../../Common/Button/MarkUpThumbUp';
+import MarkUpCheckButton from '../../Common/Button/MarkUpCheck';
+import MarkUpXButton from '../../Common/Button/MarkUpX';
+import MarkUpQuestionButton from '../../Common/Button/MarkUpQuestion';
+import MarkUpCautionIcon from '../../Common/Icon/MarkUpCaution';
+import MarkUpThumbUpIcon from '../../Common/Icon/MarkUpThumbUp';
+import MarkUpQuestionIcon from '../../Common/Icon/MarkUpQuestion';
+import MarkUpCheckIcon from '../../Common/Icon/MarkUpCheck';
+import MarkUpXIcon from '../../Common/Icon/MarkUpX';
+import { useDispatch, useSelector } from 'react-redux';
+import { setSpaceToolBarOption, resetContentMarkUp } from '../../../actions';
+import { ActionCreators } from 'redux-undo';
+import { sendDataDataChannel } from '../webrtcSocket';
 
 const ToolBar = props => {
+    const dispatch = useDispatch();
     const { toolType } = props;
     const [openTool, setTool] = React.useState({
-        isColorToolOpen: false,
+        isColorTool: false,
+        isStampTool: false,
         color: null,
-        tool: types.WAND_TOOL,
-        size: types.SIZE_MIDDLE,
-        align: types.ALIGN_LEFT,
+        tool: null,
+        size: null,
+        align: null,
+        stamp: null,
     });
+    const [isEditPage, setIsEditPage] = React.useState(false);
+    const pageInputRef = React.useRef(null);
+    const spaceContentHistory = useSelector(state => state.space_content_history);
+
+    React.useEffect(() => {
+        setTool({
+            ...openTool,
+            isColorTool: false,
+            tool: types.WAND_TOOL,
+        });
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: types.WAND_TOOL,
+                option: null,
+            }),
+        );
+    }, []);
+
+    React.useEffect(() => {
+        if (pageInputRef.current) pageInputRef.current.focus();
+    }, [isEditPage]);
 
     const onOpenDrawToolClick = prop => {
         let result = openTool;
 
-        if (prop === types.WAND_TOOL) {
+        if (prop === types.WAND_TOOL || prop === types.HAND_TOOL) {
             result = {
                 ...openTool,
-                isColorToolOpen: false,
+                isColorTool: false,
                 tool: prop,
             };
-        }
-
-        if (prop === types.HAND_TOOL) {
-            result = {
-                ...openTool,
-                isColorToolOpen: false,
-                tool: prop,
-            };
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: null,
+                }),
+            );
         }
 
         if (prop === types.PEN_TOOL || prop === types.HIGHLIGHT_TOOL) {
             result = {
                 ...openTool,
-                isColorToolOpen: true,
+                isColorTool: true,
                 tool: prop,
+                size: types.SIZE_MIDDLE,
+                color: types.MARK_UP_COLOR_GREEN,
             };
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: {
+                        weight: result.size,
+                        color: types.MARK_UP_COLOR_GREEN.type,
+                    },
+                }),
+            );
         }
 
         if (prop === types.ERASER_TOOL) {
             result = {
                 ...openTool,
-                isColorToolOpen: false,
+                isColorTool: false,
                 tool: prop,
             };
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: null,
+                }),
+            );
         }
 
         if (prop === types.TEXT_TOOL) {
             result = {
                 ...openTool,
-                isColorToolOpen: true,
+                isColorTool: true,
+                align: types.ALIGN_LEFT,
+                color: types.MARK_UP_COLOR_GREEN,
                 tool: prop,
             };
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: {
+                        align: result.align,
+                        color: types.MARK_UP_COLOR_GREEN.type,
+                    },
+                }),
+            );
+        }
+
+        if (prop === types.STAMP_TOOL) {
+            result = {
+                ...openTool,
+                isColorTool: false,
+                tool: prop,
+            };
+
+            if (openTool.isStampTool) {
+                result = {
+                    ...result,
+                    isStampTool: false,
+                };
+            } else {
+                result = {
+                    ...result,
+                    isStampTool: true,
+                };
+            }
+
+            if (openTool.tool !== types.STAMP_TOOL) {
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: prop,
+                        option: {
+                            stamp: types.MARK_UP_ARROW_DOWN,
+                        },
+                    }),
+                );
+            }
         }
 
         setTool(result);
@@ -78,7 +181,15 @@ const ToolBar = props => {
     const onCloseDrawToolClick = () => {
         let result = {
             ...openTool,
-            isColorToolOpen: false,
+            isColorTool: false,
+        };
+        setTool(result);
+    };
+
+    const onCloseStampToolClick = () => {
+        let result = {
+            ...openTool,
+            isStampTool: false,
         };
         setTool(result);
     };
@@ -86,8 +197,53 @@ const ToolBar = props => {
     const handleColorClick = event => {
         let result = {
             ...openTool,
-            color: event.target.value,
+            color: JSON.parse(event.target.value),
         };
+
+        if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: openTool.tool,
+                    option: {
+                        weight: openTool.size,
+                        color: result.color.type,
+                    },
+                }),
+            );
+        }
+
+        if (openTool.tool === types.TEXT_TOOL) {
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: openTool.tool,
+                    option: {
+                        align: openTool.align,
+                        color: result.color.type,
+                    },
+                }),
+            );
+        }
+        setTool(result);
+    };
+
+    const handleStampClick = prop => {
+        let result = {
+            ...openTool,
+            stamp: prop,
+        };
+
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: openTool.tool,
+                option: {
+                    stamp: prop,
+                },
+            }),
+        );
+
         setTool(result);
     };
 
@@ -97,6 +253,17 @@ const ToolBar = props => {
             size: prop,
         };
 
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: openTool.tool,
+                option: {
+                    weight: result.size,
+                    color: openTool.color.type,
+                },
+            }),
+        );
+
         setTool(result);
     };
 
@@ -105,8 +272,141 @@ const ToolBar = props => {
             ...openTool,
             align: prop,
         };
-
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: openTool.tool,
+                option: {
+                    align: result.align,
+                    color: result.color.type,
+                },
+            }),
+        );
         setTool(result);
+    };
+
+    const handlePageEditClick = () => {
+        setIsEditPage(true);
+    };
+
+    const handlePageEditBlur = () => {
+        setIsEditPage(false);
+    };
+
+    const handleClickUndo = () => {
+        dispatch(ActionCreators.undo());
+        sendDataDataChannel(
+            JSON.stringify({
+                type: 'command',
+                command: 'undo',
+            }),
+        );
+    };
+
+    const handleClickRedo = () => {
+        dispatch(ActionCreators.redo());
+        sendDataDataChannel(
+            JSON.stringify({
+                type: 'command',
+                command: 'redo',
+            }),
+        );
+    };
+
+    const handleClickReset = () => {
+        dispatch(resetContentMarkUp());
+        sendDataDataChannel(
+            JSON.stringify({
+                type: 'command',
+                command: 'clean',
+            }),
+        );
+    };
+
+    const renderIcon = prop => {
+        switch (prop) {
+            case types.MARK_UP_ARROW_DOWN:
+                return <img style={{ width: 12, height: 12 }} src="/icon/MarkUpArrowDown.png" />;
+
+            case types.MARK_UP_CAUTION:
+                return <MarkUpCautionIcon size={12} />;
+
+            case types.MARK_UP_CHECK:
+                return <MarkUpCheckIcon size={12} />;
+
+            case types.MARK_UP_QUESTION:
+                return <MarkUpQuestionIcon size={12} />;
+
+            case types.MARK_UP_THUMB_UP:
+                return <MarkUpThumbUpIcon size={12} />;
+
+            case types.MARK_UP_X:
+                return <MarkUpXIcon size={12} />;
+        }
+    };
+
+    const renderStampTools = () => {
+        return (
+            <>
+                <div className="ToolBarButton">
+                    <ChevronBoldLeftButton
+                        onClick={onCloseStampToolClick}
+                        iconColor={ColorTypes.WHITE}
+                        width={'1.75rem'}
+                        height={'1.75rem'}
+                        iconSize={'0.9rem'}
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <MarkUpArrowDownButton
+                        onClick={handleStampClick}
+                        type={types.MARK_UP_ARROW_DOWN}
+                        isActivate={
+                            openTool.isStampTool && openTool.tool === types.MARK_UP_ARROW_DOWN
+                        }
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <MarkUpCautionButton
+                        onClick={handleStampClick}
+                        type={types.MARK_UP_CAUTION}
+                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_CAUTION}
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <MarkUpThumbUpButton
+                        onClick={handleStampClick}
+                        type={types.MARK_UP_THUMB_UP}
+                        isActivate={
+                            openTool.isStampTool && openTool.tool === types.MARK_UP_THUMB_UP
+                        }
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <MarkUpQuestionButton
+                        onClick={handleStampClick}
+                        type={types.MARK_UP_QUESTION}
+                        isActivate={
+                            openTool.isStampTool && openTool.tool === types.MARK_UP_QUESTION
+                        }
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <MarkUpCheckButton
+                        onClick={handleStampClick}
+                        type={types.MARK_UP_CHECK}
+                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_CHECK}
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <MarkUpXButton
+                        onClick={handleStampClick}
+                        type={types.MARK_UP_X}
+                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_X}
+                    />
+                </div>
+            </>
+        );
     };
 
     const renderColorTools = () => {
@@ -122,7 +422,7 @@ const ToolBar = props => {
                     />
                 </div>
 
-                {openTool.isColorToolOpen &&
+                {openTool.isColorTool &&
                     (openTool.tool === types.PEN_TOOL ||
                         openTool.tool === types.HIGHLIGHT_TOOL) && (
                         <>
@@ -177,7 +477,7 @@ const ToolBar = props => {
                             <div class="VerticalLine"></div>
                         </>
                     )}
-                {openTool.isColorToolOpen && openTool.tool === types.TEXT_TOOL && (
+                {openTool.isColorTool && openTool.tool === types.TEXT_TOOL && (
                     <>
                         <TextAlignLeftButton
                             type={types.ALIGN_LEFT}
@@ -200,61 +500,73 @@ const ToolBar = props => {
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color === ColorTypes.PEN_COLOR_BLACK ? 'ColorActive' : 'Color'
+                            openTool.color.type === types.MARK_UP_COLOR_BLACK.type
+                                ? 'ColorActive'
+                                : 'Color'
                         }
                         onClick={handleColorClick}
-                        value={ColorTypes.PEN_COLOR_BLACK}
-                        style={{ background: ColorTypes.PEN_COLOR_BLACK }}
+                        value={JSON.stringify(types.MARK_UP_COLOR_BLACK)}
+                        style={{ background: types.MARK_UP_COLOR_BLACK.colorCode }}
                     ></button>
                 </div>
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color === ColorTypes.PEN_COLOR_WHITE ? 'ColorActive' : 'Color'
+                            openTool.color.type === types.MARK_UP_COLOR_WHITE.type
+                                ? 'ColorActive'
+                                : 'Color'
                         }
                         onClick={handleColorClick}
-                        value={ColorTypes.PEN_COLOR_WHITE}
-                        style={{ background: ColorTypes.PEN_COLOR_WHITE }}
+                        value={JSON.stringify(types.MARK_UP_COLOR_WHITE)}
+                        style={{ background: types.MARK_UP_COLOR_WHITE.colorCode }}
                     ></button>
                 </div>
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color === ColorTypes.PEN_COLOR_BLUE ? 'ColorActive' : 'Color'
+                            openTool.color.type === types.MARK_UP_COLOR_BLUE.type
+                                ? 'ColorActive'
+                                : 'Color'
                         }
                         onClick={handleColorClick}
-                        value={ColorTypes.PEN_COLOR_BLUE}
-                        style={{ background: ColorTypes.PEN_COLOR_BLUE }}
+                        value={JSON.stringify(types.MARK_UP_COLOR_BLUE)}
+                        style={{ background: types.MARK_UP_COLOR_BLUE.colorCode }}
                     ></button>
                 </div>
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color === ColorTypes.PEN_COLOR_YELLOW ? 'ColorActive' : 'Color'
+                            openTool.color.type === types.MARK_UP_COLOR_YELLOW.type
+                                ? 'ColorActive'
+                                : 'Color'
                         }
                         onClick={handleColorClick}
-                        value={ColorTypes.PEN_COLOR_YELLOW}
-                        style={{ background: ColorTypes.PEN_COLOR_YELLOW }}
+                        value={JSON.stringify(types.MARK_UP_COLOR_YELLOW)}
+                        style={{ background: types.MARK_UP_COLOR_YELLOW.colorCode }}
                     ></button>
                 </div>
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color === ColorTypes.PEN_COLOR_GREEN ? 'ColorActive' : 'Color'
+                            openTool.color.type === types.MARK_UP_COLOR_GREEN.type
+                                ? 'ColorActive'
+                                : 'Color'
                         }
                         onClick={handleColorClick}
-                        value={ColorTypes.PEN_COLOR_GREEN}
-                        style={{ background: ColorTypes.PEN_COLOR_GREEN }}
+                        value={JSON.stringify(types.MARK_UP_COLOR_GREEN)}
+                        style={{ background: types.MARK_UP_COLOR_GREEN.colorCode }}
                     ></button>
                 </div>
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color === ColorTypes.PEN_COLOR_RED ? 'ColorActive' : 'Color'
+                            openTool.color.type === types.MARK_UP_COLOR_RED.type
+                                ? 'ColorActive'
+                                : 'Color'
                         }
                         onClick={handleColorClick}
-                        value={ColorTypes.PEN_COLOR_RED}
-                        style={{ background: ColorTypes.PEN_COLOR_RED }}
+                        value={JSON.stringify(types.MARK_UP_COLOR_RED)}
+                        style={{ background: types.MARK_UP_COLOR_RED.colorCode }}
                     ></button>
                 </div>
             </>
@@ -264,96 +576,135 @@ const ToolBar = props => {
     const renderDrawTools = () => {
         return (
             <>
-                <div className="ToolBarButton">
-                    <PenButton
-                        onClick={onOpenDrawToolClick}
-                        BGColor={
-                            openTool.tool === types.PEN_TOOL
-                                ? openTool.color
-                                : ColorTypes.TOOL_BAR_COLOR
-                        }
-                        iconColor={ColorTypes.PEN_COLOR_WHITE}
-                        type={types.PEN_TOOL}
-                        isActivate={openTool.isColorToolOpen && openTool.tool === types.PEN_TOOL}
-                    />
-                </div>
-                {openTool.isColorToolOpen && openTool.tool === types.PEN_TOOL && (
+                {!openTool.isStampTool &&
+                    (!openTool.isColorTool ||
+                        (openTool.isColorTool && openTool.tool === types.PEN_TOOL)) && (
+                        <div className="ToolBarButton">
+                            <PenButton
+                                onClick={onOpenDrawToolClick}
+                                BGColor={
+                                    openTool.tool === types.PEN_TOOL
+                                        ? openTool.color.colorCode
+                                        : ColorTypes.TOOL_BAR_COLOR
+                                }
+                                iconColor={ColorTypes.PEN_COLOR_WHITE}
+                                type={types.PEN_TOOL}
+                                isActivate={openTool.tool === types.PEN_TOOL}
+                            />
+                        </div>
+                    )}
+
+                {toolType === types.AR_CAM_TOOL
+                    ? (!openTool.isColorTool || openTool.tool === types.STAMP_TOOL) && (
+                          <>
+                              <div className="ToolBarButton">
+                                  <StampButton
+                                      onClick={onOpenDrawToolClick}
+                                      BGColor={ColorTypes.TOOL_BAR_COLOR}
+                                      iconColor={ColorTypes.WHITE}
+                                      type={types.STAMP_TOOL}
+                                      isActivate={openTool.tool === types.STAMP_TOOL}
+                                      badgeIcon={
+                                          openTool.tool === types.STAMP_TOOL
+                                              ? renderIcon(openTool.stamp)
+                                              : null
+                                      }
+                                  />
+                              </div>
+
+                              {openTool.isStampTool && renderStampTools()}
+                          </>
+                      )
+                    : (!openTool.isColorTool ||
+                          (openTool.isColorTool && openTool.tool === types.HIGHLIGHT_TOOL)) && (
+                          <div className="ToolBarButton">
+                              <HighlightButton
+                                  onClick={onOpenDrawToolClick}
+                                  BGColor={
+                                      openTool.tool === types.HIGHLIGHT_TOOL
+                                          ? openTool.color.colorCode
+                                          : ColorTypes.TOOL_BAR_COLOR
+                                  }
+                                  iconColor={ColorTypes.PEN_COLOR_WHITE}
+                                  type={types.HIGHLIGHT_TOOL}
+                                  isActivate={openTool.tool === types.HIGHLIGHT_TOOL}
+                              />
+                          </div>
+                      )}
+                {!openTool.isStampTool &&
+                    (!openTool.isColorTool || openTool.tool === types.ERASER_TOOL) && (
+                        <div className="ToolBarButton">
+                            <EraserButton
+                                onClick={onOpenDrawToolClick}
+                                type={types.ERASER_TOOL}
+                                isActivate={openTool.tool === types.ERASER_TOOL}
+                            />
+                        </div>
+                    )}
+                {!openTool.isStampTool &&
+                    (!openTool.isColorTool ||
+                        (openTool.isColorTool && openTool.tool === types.TEXT_TOOL)) && (
+                        <div className="ToolBarButton">
+                            <TextButton
+                                onClick={onOpenDrawToolClick}
+                                BGColor={
+                                    openTool.tool === types.TEXT_TOOL
+                                        ? openTool.color.colorCode
+                                        : ColorTypes.TOOL_BAR_COLOR
+                                }
+                                iconColor={ColorTypes.PEN_COLOR_WHITE}
+                                type={types.TEXT_TOOL}
+                                isActivate={openTool.tool === types.TEXT_TOOL}
+                            />
+                        </div>
+                    )}
+                {openTool.isColorTool && renderColorTools()}
+                {toolType === types.PDF_TOOL && (
                     <>
-                        {renderColorTools()}
                         <div class="VerticalLine"></div>
+                        <div className="ToolBarButton">
+                            <ChevronBoldLeftButton
+                                onClick={onCloseDrawToolClick}
+                                iconColor={ColorTypes.WHITE}
+                                width={'1.75rem'}
+                                height={'1.75rem'}
+                                iconSize={'0.9rem'}
+                            />
+                        </div>
+                        {isEditPage ? (
+                            <div className="PageFrameActivate">
+                                <input
+                                    ref={pageInputRef}
+                                    onBlur={handlePageEditBlur}
+                                    className="CurrentPageInput"
+                                    defaultValue={12}
+                                ></input>
+                                <label>&nbsp;/</label>
+                                <input
+                                    disabled
+                                    className="TotalPageInput"
+                                    defaultValue={300}
+                                ></input>
+                            </div>
+                        ) : (
+                            <div className="PageFrame" onClick={handlePageEditClick}>
+                                <label className="CurrentPageInput">300</label>
+                                <label className="TotalPageInput">&nbsp;/300</label>
+                            </div>
+                        )}
+                        <div className="ToolBarButton">
+                            <ChevronBoldRightButton
+                                onClick={onCloseDrawToolClick}
+                                iconColor={ColorTypes.WHITE}
+                                width={'1.75rem'}
+                                height={'1.75rem'}
+                                iconSize={'0.9rem'}
+                            />
+                        </div>
                     </>
                 )}
-                <div className="ToolBarButton">
-                    <HighlightButton
-                        onClick={onOpenDrawToolClick}
-                        BGColor={
-                            openTool.tool === types.HIGHLIGHT_TOOL
-                                ? openTool.color
-                                : ColorTypes.TOOL_BAR_COLOR
-                        }
-                        iconColor={ColorTypes.PEN_COLOR_WHITE}
-                        type={types.HIGHLIGHT_TOOL}
-                        isActivate={
-                            openTool.isColorToolOpen && openTool.tool === types.HIGHLIGHT_TOOL
-                        }
-                    />
-                </div>
-                {openTool.isColorToolOpen && openTool.tool === types.HIGHLIGHT_TOOL && (
-                    <>
-                        {renderColorTools()}
-                        <div class="VerticalLine"></div>
-                    </>
-                )}
-                <div className="ToolBarButton">
-                    <EraserButton
-                        onClick={onOpenDrawToolClick}
-                        type={types.ERASER_TOOL}
-                        isActivate={openTool.tool === types.ERASER_TOOL}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <TextButton
-                        onClick={onOpenDrawToolClick}
-                        BGColor={
-                            openTool.tool === types.TEXT_TOOL
-                                ? openTool.color
-                                : ColorTypes.TOOL_BAR_COLOR
-                        }
-                        iconColor={ColorTypes.PEN_COLOR_WHITE}
-                        type={types.TEXT_TOOL}
-                        isActivate={openTool.isColorToolOpen && openTool.tool === types.TEXT_TOOL}
-                    />
-                </div>
-                <>
-                    <div class="VerticalLine"></div>
-                    <div className="ToolBarButton">
-                        <ChevronBoldLeftButton
-                            onClick={onCloseDrawToolClick}
-                            iconColor={ColorTypes.WHITE}
-                            width={'1.75rem'}
-                            height={'1.75rem'}
-                            iconSize={'0.9rem'}
-                        />
-                    </div>
-                    <div className="PageFrame">
-                        <input id='CurrentPageInput' defaultValue={12}></input>
-                        <label>/</label>
-                        <input disabled id='TotalPageInput' defaultValue={32}></input>
-                    </div>
-                    <div className="ToolBarButton">
-                        <ChevronBoldRightButton
-                            onClick={onCloseDrawToolClick}
-                            iconColor={ColorTypes.WHITE}
-                            width={'1.75rem'}
-                            height={'1.75rem'}
-                            iconSize={'0.9rem'}
-                        />
-                    </div>
-                </>
-                {openTool.isColorToolOpen &&
-                    openTool.tool === types.TEXT_TOOL &&
-                    renderColorTools()}
-                {toolType === types.IMAGE_TOOL && (
+
+                {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
                     <>
                         <div class="VerticalLine"></div>
                         <div className="ToolBarButton">
@@ -393,14 +744,35 @@ const ToolBar = props => {
                 {renderDrawTools()}
                 <div class="VerticalLine"></div>
                 <div className="ToolBarButton">
-                    <UndoButton />
+                    <UndoButton
+                        color={
+                            spaceContentHistory.past.length > 0
+                                ? ColorTypes.WHITE
+                                : 'rgba(255, 255, 255, 0.5)'
+                        }
+                        onClick={handleClickUndo}
+                    />
                 </div>
                 <div className="ToolBarButton">
-                    <RedoButton />
+                    <RedoButton
+                        color={
+                            spaceContentHistory.future.length > 0
+                                ? ColorTypes.WHITE
+                                : 'rgba(255, 255, 255, 0.5)'
+                        }
+                        onClick={handleClickRedo}
+                    />
                 </div>
                 <div class="VerticalLine"></div>
                 <div className="ToolBarButton">
-                    <AllRemoveButton />
+                    <AllRemoveButton
+                        color={
+                            spaceContentHistory.preset !== {}
+                                ? ColorTypes.WHITE
+                                : 'rgba(255, 255, 255, 0.5)'
+                        }
+                        onClick={handleClickReset}
+                    />
                 </div>
             </>
         );

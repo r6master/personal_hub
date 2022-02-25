@@ -1,0 +1,28 @@
+import * as React from 'react';
+import { IconButton } from '@mui/material';
+import { ToolBarButtonStyle, ToolBarButtonActivateStyle } from '../Style/CommonComponentStyle';
+import * as ColorTypes from '../Style/ColorType';
+import { ThemeProvider } from '@mui/material/styles';
+
+const MarkUpArrowDown = props => {
+    const { onClick, type, isActivate } = props;
+    const handleClick = prop => () => {
+        onClick(prop);
+    };
+
+    return (
+        <ThemeProvider
+            theme={
+                isActivate
+                    ? ToolBarButtonActivateStyle()
+                    : ToolBarButtonStyle(ColorTypes.TOOL_BAR_COLOR)
+            }
+        >
+            <IconButton onClick={handleClick(type)} component="span">
+                <img style={{width:23, height:23}} src='/icon/MarkUpArrowDown.png' />
+            </IconButton>
+        </ThemeProvider>
+    );
+};
+
+export default MarkUpArrowDown;

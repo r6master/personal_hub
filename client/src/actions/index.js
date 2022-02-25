@@ -2167,3 +2167,21 @@ export const setWebRTCOption = option => ({
 export const resetWebRTCOption = () => ({
     type: types.RESET_SPACE_WEB_RTC_OPTION,
 });
+
+export const addContentMarkUp = (mark_up_data) => ({
+    type: types.ADD_CONTENT_MARK_UP,
+    payload: mark_up_data
+});
+
+export const resetContentMarkUp = (mark_up_data) => ({
+    type: types.RESET_CONTENT_MARK_UP,
+});
+
+export const setSpaceToolBarOption = (spaceToolBar) => ({
+    type: types.SET_SPACE_TOOL_BAR_OPTION,
+    payload: spaceToolBar
+});
+
+export const resetSpaceToolBarOption = () => ({
+    type: types.RESET_SPACE_TOOL_BAR_OPTION
+});

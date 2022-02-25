@@ -39,6 +39,7 @@
 .ContentsContainer {
   position: relative;
   width: 100%;
+  overflow-x: auto;
 }
 
 .ContentsScreen {
@@ -297,16 +298,6 @@
   line-height: 1.188rem;
   color: #535353;
   margin-left: 0.5rem;
-}
-
-.ToolBarFrame {
-  position: absolute;
-  display: flex;
-  justify-content: center;
-  bottom: 0rem;
-  width: 100%;
-  height: 94px;
-  z-index: 99;
 }
 
 /*End Space Main Style*/
@@ -755,6 +746,7 @@
 
 /*ToolBar Style*/
 .ToolBarContainer {
+  position: absolute;
   display: flex;
   align-items: center;
   width: auto;
@@ -762,6 +754,10 @@
   background: #12273D;
   border-radius: 8px;
   padding: 8px 8px 8px 8px;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
 }
 
 .ToolBarContainer .ToolBarButton {
@@ -890,7 +886,7 @@ button.PenSizeFrame:nth-last-child {
   cursor: pointer;
 }
 
-.PageFrame {
+.PageFrameActivate {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -899,21 +895,12 @@ button.PenSizeFrame:nth-last-child {
   height: 28px;
   background: #FFFFFF;
   border-radius: 4px;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 14px;
-  line-height: 14px;
-  color: #12273D;
-  padding: 7px;
 }
 
-.PageFrame:focus {
-  background-color: transparent;
-}
-
-.PageFrame #CurrentPageInput {
-  width: 20px;
+.PageFrameActivate .CurrentPageInput {
+  display: flex;
+  width: 25px;
+  margin-left: 3px;
   background: transparent;
   font-family: Inter;
   font-style: normal;
@@ -923,6 +910,52 @@ button.PenSizeFrame:nth-last-child {
   color: #12273D;
   border: none;
   padding: 0rem;
+  text-align: right;
+}
+
+.PageFrameActivate .TotalPageInput {
+  width: 30px;
+  background: transparent;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 14px;
+  color: #12273D;
+  border: none;
+  padding: 0rem;
+}
+
+.PageFrame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: 8px;
+  width: 60px;
+  height: 28px;
+  border-radius: 4px;
+}
+
+.PageFrame .CurrentPageInput {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 14px;
+  text-align: center;
+  color: #FFFFFF;
+  text-decoration-line: underline;
+}
+
+.PageFrame .TotalPageInput {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 14px;
+  text-align: center;
+  color: #FFFFFF;
+  opacity: 0.3;
 }
 
 /*End ToolBar Style*/

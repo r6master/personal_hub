@@ -439,9 +439,7 @@ const Space = props => {
                             <Chat participantsCount={space.users ? space.users.length : 0} />
                         )}
                     </div>
-                    <div className="ToolBarFrame">
-                        <ToolBar toolType={types.IMAGE_TOOL}/>
-                    </div>
+                    <ToolBar toolType={types.AR_CAM_TOOL}/>
                 </div>
                 <MembersModal
                     isOpen={isMember}

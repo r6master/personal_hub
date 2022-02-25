@@ -1,17 +1,20 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import '../../Style/Space.css';
-import { joinWebRTC, peerConnectionSocket, subscribeConnection } from '../../webrtcSocket';
+import { joinWebRTC, peerConnectionSocket, subscribeConnection, sendDataDataChannel } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
-import { sendDataDataChannel } from '../../webrtcSocket';
+import { addContentMarkUp} from '../../../../actions';
+import * as types from '../type';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
     const { spaceID, currentUser, handleNotificationOpen } = props;
     const [isArCAM, setIsArCAM] = useState(false);
+    const [isDragMove, setIsDragMove] = useState(false);
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const users = useSelector(state => state.spaces.space.users);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const touchRef = useRef(null);
 
     useEffect(async () => {
@@ -58,6 +61,11 @@ const LocalVideo = props => {
         if (videoStream.current.srcObject === null) return;
         updateVideoTrack();
     }, [contents]);
+
+    useEffect(() => {
+        if (toolBarOption === {}) return;
+        sendDataDataChannel(JSON.stringify(toolBarOption));
+    }, [toolBarOption]);
 
     const updateVideoTrack = () => {
         let content = null;
@@ -110,26 +118,74 @@ const LocalVideo = props => {
     };
 
     const getCoordinates = e => {
-        let x = e.nativeEvent.offsetX/touchRef.current.offsetWidth;
-        let y = e.nativeEvent.offsetY/touchRef.current.offsetHeight;
-        sendDataDataChannel(JSON.stringify({
-            type: 'mode',
-            mode: 'stamp',
-            option: JSON.stringify({
-              stamp: 'arrowDown'
-            })
-          }));
-        sendDataDataChannel(JSON.stringify({
+        let x = e.nativeEvent.offsetX / touchRef.current.offsetWidth;
+        let y = e.nativeEvent.offsetY / touchRef.current.offsetHeight;
+        return { x: x, y: y };
+    };
+
+    const handelClick = e => {
+        let data = {
             type: 'pointing',
-            pointing:'Click',
-            position:{x:x,y:y}
-          }));
+            pointing: 'Click',
+            position: getCoordinates(e),
+        };
+        sendDataDataChannel(JSON.stringify(data));
+        dispatch(
+            addContentMarkUp({
+                option: toolBarOption,
+                pointing: data,
+            }),
+        );
+    };
+
+    const handelMouseUp = e => {
+        setIsDragMove(false);
+        sendDataDataChannel(
+            JSON.stringify({
+                type: 'pointing',
+                pointing: 'StartMove',
+                position: getCoordinates(e),
+            }),
+        );
+    };
+
+    const handelMouseDown = e => {
+        let data = {
+            type: 'pointing',
+            pointing: 'MoveDone',
+            position: getCoordinates(e),
+        };
+        setIsDragMove(true);
+        sendDataDataChannel(JSON.stringify(data));
+        dispatch(
+            addContentMarkUp({
+                option: toolBarOption,
+                pointing: data,
+            }),
+        );
+    };
+
+    const handelMouseMove = e => {
+        sendDataDataChannel(
+            JSON.stringify({
+                type: 'pointing',
+                pointing: 'Moving',
+                position: getCoordinates(e),
+            }),
+        );
     };
 
     return (
-        <div  id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
-            <video  playsInline autoPlay ref={videoStream}></video>
-            <div ref={touchRef} id='touchFrame' onMouseDown={getCoordinates}></div>
+        <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
+            <video playsInline autoPlay ref={videoStream}></video>
+            <div
+                ref={touchRef}
+                id="touchFrame"
+                onClick={e=>toolBarOption.mode === types.STAMP_TOOL && handelClick(e)}
+                onMouseMove={e => isDragMove && handelMouseMove(e)}
+                onMouseUp={handelMouseUp}
+                onMouseDown={handelMouseDown}
+            ></div>
         </div>
     );
 };

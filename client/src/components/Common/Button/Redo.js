@@ -6,7 +6,7 @@ import * as ColorTypes from '../Style/ColorType';
 import { ThemeProvider } from '@mui/material/styles';
 
 const Redo = props => {
-    const { onClick } = props;
+    const { onClick, color } = props;
     const handleClick = event => {
         onClick(event);
     };
@@ -14,7 +14,7 @@ const Redo = props => {
     return (
         <ThemeProvider theme={ToolBarButtonStyle(ColorTypes.TOOL_BAR_COLOR)}>
             <IconButton onClick={handleClick} component="span">
-                <RedoIcon size={20} color={ColorTypes.WHITE} />
+                <RedoIcon size={20} color={color} />
             </IconButton>
         </ThemeProvider>
     );
