@@ -182,7 +182,7 @@ function SignInForm(props) {
                 />
             </FormControl>
             <FormControlLabel
-                sx={{ margin: '0 0 1rem 0' }}
+                sx={{ margin: '0 0 1rem 0', gap: '.5rem' }}
                 control={<Checkbox checked={rememberEmail} onChange={handleCheckBox} />}
                 label="Remember me"
             />

@@ -114,11 +114,16 @@ module.exports = (app) => {
                 space['is_invited'] = inviteResult.rows[0].is_invited;
             }
 
+            //3 get new invited space count
+            const newInvitedCountResult = await query.get_new_invited_count(id);
+            const newInvitedCount = newInvitedCountResult.rowCount;
+
             return res.status(200).send({
                 is_success: true,
                 result: {
                     page,
                     limit,
+                    invite_count: newInvitedCount,
                     spaces: space_list.rows,
                     total_count: parseInt(total_count.rows[0].total_count),
                 },

@@ -18,7 +18,7 @@ function SignInScreen(props) {
                 <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
                     Sign in to zinnoVERSE!
                 </Typography>
-                <Typography width={'70%'} marginBottom={'1rem'}>
+                <Typography width={'237px'} marginBottom={'1rem'} fontSize={'1.1rem'}>
                     Empowering Field Workforce with zinnoVERSE
                 </Typography>
                 <Divider />
