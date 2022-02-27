@@ -104,6 +104,15 @@ const query = {
       [space_id, user_id]
     ),
 
+  get_new_invited_count:(user_id) =>
+      pool.query(`
+      SELECT count(SL.id) AS new_invited_spaces
+      FROM get_accessible_space_list($1) AS SL
+      JOIN space_users AS SU
+        ON SU.space_id = SL.id AND SU.user_id = $1 AND SU.is_invited = true
+        AND SU.time_entry IS NULL
+      `, [user_id]),
+
   get_space_list: ({
     user_id,
     content_type,

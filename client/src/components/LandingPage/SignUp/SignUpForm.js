@@ -248,6 +248,7 @@ function SignUpForm(props) {
                     baseColor={ColorTypes.MAINBLUE}
                     width="100%"
                     height="56px"
+                    fontSize="16px"
                 />
             </div>
             {
