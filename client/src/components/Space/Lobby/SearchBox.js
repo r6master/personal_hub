@@ -21,14 +21,14 @@ const SearchBox = props => {
         isOpenFilter,
         isInviteFilter,
         sortKey,
-        sortOrder
+        sortOrder,
+        inviteCount
     } = props;
     const [keyword, setKeyword] = useState('');
     const contents = [
         { id: 'title', name: '스페이스 이름 순' },
         { id: 'time_create', name: '스페이스 생성일 순' },
-        { id: 'null', name: '스페이스 참여자 수' },
-        { id: 'user_id', name: '생성자 이름 순' },
+        { id: 'first_name', name: '생성자 이름 순' },
     ];
 
     useEffect(() => {
@@ -76,7 +76,7 @@ const SearchBox = props => {
                         onClick={onDetailSearchClick}
                     />
                 </Stack>
-                <Invite isNew={true} isFilter={isInviteFilter} onClick={onFilterInviteClick}/>
+                <Invite isNew={inviteCount > 0} isFilter={isInviteFilter} onClick={onFilterInviteClick}/>
                 <Filter
                     filterColor={ColorTypes.DARKGRAY}
                     activateColor={ColorTypes.MAINBLUE}

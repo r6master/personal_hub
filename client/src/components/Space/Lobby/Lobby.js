@@ -23,6 +23,7 @@ const Lobby = () => {
     const current_user = useSelector(state => state.current_user);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
+    const [inviteCount, setInviteCount] = useState(0);
     const [totalCount, setTotalCount] = useState(0);
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [isFilter, setIsFilter] = useState(false);
@@ -58,6 +59,7 @@ const Lobby = () => {
         );
         const { is_success, result } = request.data;
         if (is_success) {
+            setInviteCount(result.invite_count);
             setTotalCount(result.total_count);
             dispatch(addSpaceListData(result.spaces));
         }
@@ -280,6 +282,7 @@ const Lobby = () => {
                             onDetailSearchClick={handleDetailSearchVisibility}
                             sortKey={query.sort_key}
                             sortOrder={query.sort_order}
+                            inviteCount={inviteCount}
                         />
                     </div>
                 </div>
