@@ -177,7 +177,7 @@ const LocalVideo = props => {
 
     return (
         <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
-            <video playsInline autoPlay ref={videoStream}></video>
+            <video playsInline autoPlay muted ref={videoStream}></video>
             <div
                 ref={touchRef}
                 id="touchFrame"
