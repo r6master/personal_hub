@@ -2,7 +2,7 @@ import * as React from 'react';
 import { IconButton } from '@mui/material';
 import { chatButtonStyle, chevronRightButtonStyle } from '../Style/CommonComponentStyle';
 import ChatIcon from '../Icon/Chat';
-import ChevronRight from '../Icon/ChevronRight';
+import ChevronBoldRight from '../Icon/ChevronBoldRight';
 import * as ColorTypes from '../Style/ColorType';
 import EffectBadge from '../ETC/EffectBadge';
 
@@ -32,7 +32,7 @@ const Chat = props => {
                     onClick={handleClick}
                     component="span"
                 >
-                    <ChevronRight color={ColorTypes.WHITE} />
+                    <ChevronBoldRight color={ColorTypes.WHITE} />
                 </IconButton>
             ) : (
                 <IconButton

@@ -176,13 +176,13 @@ export const soundButtonStyle = borderColor => ({
     'border-radius': '8px',
 });
 
-export const arrowUpButtonStyle = {
-    width: '1.5rem',
-    height: '1.5rem',
+export const arrowUpButtonStyle = (width, height) => ({
+    width: width,
+    height: height,
     border: 'none',
     'background-color': 'transparent',
     padding: '0',
-};
+});
 
 export const addUserButtonStyle = (BGColor, borderColor) => ({
     background: BGColor,
@@ -202,3 +202,51 @@ export const chevronRightButtonStyle = BGColor => ({
     'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
     'border-radius': '8px',
 });
+
+export const ToolBarButtonStyle = BGColor =>
+    createTheme({
+        components: {
+            MuiIconButton: {
+                styleOverrides: {
+                    root: {
+                        background: BGColor,
+                        width: '28px',
+                        height: '28px',
+                        padding: '0px',
+                        'border-radius': '4px',
+                        '&:hover': {
+                            background: 'rgba(255, 255, 255, 0.2)',
+                            width: '28px',
+                            height: '28px',
+                            padding: '0px',
+                            'border-radius': '4px',
+                        },
+                    },
+                },
+            },
+        },
+    });
+
+export const ToolBarButtonActivateStyle = () =>
+    createTheme({
+        components: {
+            MuiIconButton: {
+                styleOverrides: {
+                    root: {
+                        background: 'rgba(255, 255, 255, 0.2)',
+                        width: '28px',
+                        height: '28px',
+                        padding: '0px',
+                        'border-radius': '4px',
+                        '&:hover': {
+                            background: 'rgba(255, 255, 255, 0.2)',
+                            width: '28px',
+                            height: '28px',
+                            padding: '0px',
+                            'border-radius': '4px',
+                        },
+                    },
+                },
+            },
+        },
+    });
