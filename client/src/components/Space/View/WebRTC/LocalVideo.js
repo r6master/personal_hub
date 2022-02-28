@@ -19,7 +19,6 @@ const LocalVideo = props => {
         }
 
         // 카메라와 마이크 리스트
-
         navigator.mediaDevices
             .enumerateDevices()
             .then(function (devices) {
@@ -114,7 +113,7 @@ const LocalVideo = props => {
 
     return (
         <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
-            <video onMouseDown={getCoordinates} playsInline autoPlay ref={videoStream}></video>
+            <video onMouseDown={getCoordinates} playsInline autoPlay muted ref={videoStream}></video>
         </div>
     );
 };
