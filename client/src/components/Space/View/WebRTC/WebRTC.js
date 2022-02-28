@@ -25,7 +25,7 @@ const WebRTC = props => {
 
     return (
         <div className={isContents ? "WebRTCContainer" : "VideoNone"}>
-            <LocalVideo handleNotificationOpen={handleNotificationOpen} muted currentUser={currentUser} spaceID={spaceID} isSound={false}/>
+            <LocalVideo handleNotificationOpen={handleNotificationOpen} isMute={webRTCOption.isMute} currentUser={currentUser} spaceID={spaceID} isSound={false}/>
             {renderingRemoteVideo()}
         </div>
     );
