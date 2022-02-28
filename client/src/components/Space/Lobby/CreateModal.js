@@ -51,10 +51,25 @@ const CreateModal = props => {
     };
 
     const handleCrateSpace = async () => {
-        if (values.title === null || values.title === '') {
+        if (
+            values.title === null ||
+            values.title === '' 
+        ) {
             setNotification({
                 open: true,
-                message: 'No title',
+                message: 'No Title',
+                type: 'error',
+            });
+            return;
+        }
+
+        if (
+            values.thumbnail_url === '' ||
+            values.thumbnail_url === null
+        ) {
+            setNotification({
+                open: true,
+                message: 'No Thumbnail',
                 type: 'error',
             });
             return;
@@ -73,7 +88,7 @@ const CreateModal = props => {
             '/api/space',
             {
                 ...values,
-                is_public : values.password ? false : true
+                is_public: values.password ? false : true,
             },
             authorizeRequest(),
         );
@@ -85,8 +100,7 @@ const CreateModal = props => {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }
-        
-    }
+    };
 
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
@@ -207,16 +221,16 @@ const CreateModal = props => {
 
     return (
         <>
-        <BaseFrame
-            icon={<PlusRoundIcon color={ColorTypes.MAINBLUE} size={34} />}
-            title="Create Space"
-            contents={renderContents}
-            isOpen={isOpen}
-            onClick={onClose}
-            width="43.125rem"
-            height="33.875rem"
-        />
-        <Notification
+            <BaseFrame
+                icon={<PlusRoundIcon color={ColorTypes.MAINBLUE} size={34} />}
+                title="Create Space"
+                contents={renderContents}
+                isOpen={isOpen}
+                onClick={onClose}
+                width="43.125rem"
+                height="33.875rem"
+            />
+            <Notification
                 visible={notification.open}
                 type={notification.type}
                 message={notification.message}

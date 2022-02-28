@@ -12,7 +12,7 @@ const ArrowLeft = props => {
     return (
         <IconButton
                 className={props.ButtonStyle}
-                style={arrowUpButtonStyle}
+                style={arrowUpButtonStyle('1.5rem','1.5rem')}
                 onClick={handleClick}
                 component="span"
             >

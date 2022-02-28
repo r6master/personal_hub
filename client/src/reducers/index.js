@@ -50,6 +50,7 @@ import spaceReducer from './space_reducer';
 import monthlyUsageReducer from './monthly_usage_reducer';
 import personalUsageReducer from './personal_usage_reducer';
 import privacyLevelReducer from './privacy_level_reducer';
+import spaceContentHistoryReducer from './space_content_history_reducer';
 
 // combine all the reducers into on rootReducer
 
@@ -111,7 +112,8 @@ const rootReducer = combineReducers({
   products: productReducer,
   assignUsers: assignUserReducer,
   spaces:spaceReducer,
-  privacy_level:privacyLevelReducer
+  privacy_level:privacyLevelReducer,
+  space_content_history: spaceContentHistoryReducer
 });
 
 export default rootReducer;

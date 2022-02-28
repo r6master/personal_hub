@@ -13,6 +13,8 @@ import {
     REMOVE_SPACE_CONTENT,
     SET_SPACE_WEB_RTC_OPTION,
     RESET_SPACE_WEB_RTC_OPTION,
+    SET_SPACE_TOOL_BAR_OPTION,
+    RESET_SPACE_TOOL_BAR_OPTION
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -27,6 +29,7 @@ const INITIAL_STATE = {
         isNew: false,
         messages: [],
     },
+    toolBarOption: {},
     current_page: 0,
     is_spaces_fetching: false,
     is_space_fetching: false,
@@ -102,9 +105,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
         case UPDATE_SPACE_CONTENT: {
-            let space_content = state.space.contents.find(
-                element => element.id === payload.id,
-            );
+            let space_content = state.space.contents.find(element => element.id === payload.id);
 
             if (!space_content) {
                 space_content = {};
@@ -202,6 +203,18 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     isSound: true,
                     isArCAM: false,
                 },
+            };
+
+        case SET_SPACE_TOOL_BAR_OPTION:
+            return {
+                ...state,
+                toolBarOption: payload,
+            };
+
+        case RESET_SPACE_TOOL_BAR_OPTION:
+            return {
+                ...state,
+                toolBarOption: {},
             };
         default:
             return state;

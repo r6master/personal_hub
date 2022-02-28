@@ -1,0 +1,36 @@
+import * as ColorTypes from '../../Common/Style/ColorType';
+
+export const IMAGE_TOOL = 'image';
+export const PDF_TOOL = 'pdf';
+export const AR_CAM_TOOL = 'cam';
+export const VIDEO_TOOL = 'video';
+
+export const WAND_TOOL = 'laser';
+export const HAND_TOOL = 'hand';
+export const PEN_TOOL = 'pen';
+export const HIGHLIGHT_TOOL = 'highlighter';
+export const ERASER_TOOL = 'eraser';
+export const TEXT_TOOL = 'text';
+export const STAMP_TOOL = 'stamp';
+
+export const SIZE_SMALL = 0;
+export const SIZE_MIDDLE = 1;
+export const SIZE_BIG = 2;
+
+export const ALIGN_LEFT = 'left';
+export const ALIGN_CENTER = 'center';
+export const ALIGN_RIGHT = 'right';
+
+export const MARK_UP_ARROW_DOWN = 'arrowDown';
+export const MARK_UP_CAUTION = 'caution';
+export const MARK_UP_CHECK = 'check';
+export const MARK_UP_QUESTION = 'question';
+export const MARK_UP_THUMB_UP = 'thumbUp';
+export const MARK_UP_X = 'X';
+
+export const MARK_UP_COLOR_BLACK = { type: 'black', colorCode: ColorTypes.PEN_COLOR_BLACK };
+export const MARK_UP_COLOR_WHITE = { type: 'white', colorCode: ColorTypes.PEN_COLOR_WHITE };
+export const MARK_UP_COLOR_BLUE = { type: 'blue', colorCode: ColorTypes.PEN_COLOR_BLUE };
+export const MARK_UP_COLOR_YELLOW = { type: 'yellow', colorCode: ColorTypes.PEN_COLOR_YELLOW };
+export const MARK_UP_COLOR_GREEN = { type: 'green', colorCode: ColorTypes.PEN_COLOR_GREEN };
+export const MARK_UP_COLOR_RED = { type: 'red', colorCode: ColorTypes.PEN_COLOR_RED };
