@@ -14,6 +14,7 @@ import { useParams, useHistory } from 'react-router-dom';
 import '../Style/Space.css';
 import CloudIcon from '../../Common/Icon/Cloud';
 import LogoutIcon from '../../Common/Icon/Logout';
+import ArrowRightIcon from '../../Common/Icon/ArrowRight';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import CopyButton from '../../Common/Button/Copy';
@@ -109,7 +110,7 @@ const Space = props => {
         );
         const { is_success, space_id } = request.data;
         if (is_success) {
-            subscribeSocket(dispatch,closeSpace);
+            subscribeSocket(dispatch, closeSpace);
             joinSocket(space_id, user_id);
         } else {
             history.push(`/space/lobby`);
@@ -151,8 +152,7 @@ const Space = props => {
                             {space.users[i].last_name[0].toUpperCase()}
                         </Avatar>
                     );
-                }
-                else{
+                } else {
                     tempAvatar = (
                         <Avatar
                             alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
@@ -395,10 +395,11 @@ const Space = props => {
                                         className="GetMasterButtonContainer"
                                         onClick={handleTakeControlClick}
                                     >
-                                        <div>
-                                            <img src="/icon/crown.png" />
+                                        <label>Get the Master Control</label>
+                                        <div className="CrownFrame">
+                                            <ArrowRightIcon size={18} color={ColorTypes.WHITE} />
                                         </div>
-                                        <label>Master Control</label>
+                                        <img src="/icon/crown.png" />
                                     </button>
                                 </div>
                             )}
