@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const transporter = require('../utils/email_transporter');
+const emailComposer = require('../utils/email_composer');
 const logger = require('../utils/logger')('reset_password.js');
 const query = require('../query');
 const config = require('../../config/keys');
@@ -100,7 +100,7 @@ module.exports = app => {
       async (err, token) => {
         if (err) return res.status(400).send(err);
         try {
-          const mailBody = emailComposer.composeSpaceInvitation(token);
+          const mailBody = emailComposer.composePasswordReset(token);
           emailComposer.send(null, email, mailBody);
 
           logger.info(`Reset password email sent: ${email}`);
