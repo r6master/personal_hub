@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
     BaseButtonContainButtonStyle,
     BaseButtonOutLineButtonStyle,
+    BaseButtonBorderNoneButtonStyle,
     baseButtonTheme,
 } from '../Style/CommonComponentStyle';
 import { LoadingButton } from '@mui/lab';
@@ -13,9 +14,39 @@ const BaseFrame = props => {
     };
 
     let defaultFontSize = '10px';
-    if(props.fontSize){
+    if (props.fontSize) {
         defaultFontSize = props.fontSize;
     }
+
+    const buttonStyle = () => {
+        if (!props.isDisabled) {
+            if (props.isBorderNone) {
+                return BaseButtonBorderNoneButtonStyle(
+                    props.baseColor,
+                    props.width,
+                    props.height,
+                    defaultFontSize,
+                );
+            }
+
+            if (props.isOutlined) {
+                return BaseButtonOutLineButtonStyle(
+                    props.baseColor,
+                    props.width,
+                    props.height,
+                    defaultFontSize,
+                );
+            } else {
+                return BaseButtonContainButtonStyle(
+                    props.baseColor,
+                    props.fontColor,
+                    props.width,
+                    props.height,
+                    defaultFontSize,
+                );
+            }
+        }
+    };
 
     return (
         <ThemeProvider theme={baseButtonTheme}>
@@ -27,13 +58,7 @@ const BaseFrame = props => {
                 startIcon={props.icon}
                 variant={props.isOutlined ? 'outlined' : 'contained'}
                 disabled={props.isDisabled}
-                style={
-                    props.isDisabled
-                        ? null
-                        : props.isOutlined
-                        ? BaseButtonOutLineButtonStyle(props.baseColor,props.width,props.height,defaultFontSize)
-                        : BaseButtonContainButtonStyle(props.baseColor, props.fontColor,props.width,props.height,defaultFontSize)
-                }
+                style={buttonStyle()}
             >
                 {props.title}
             </LoadingButton>
