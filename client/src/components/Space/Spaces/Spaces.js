@@ -260,7 +260,7 @@ const Spaces = () => {
     };
 
     return (
-        <div className="LobbyLayout">
+        <div className="SpacesMainLayout">
             <div className="NotificationLayout">
                 <div className="TitleLayout">
                     <label className="Title">Notifications</label>
