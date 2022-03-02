@@ -8,19 +8,23 @@ import '../Style/SignIn.css';
 function SignInScreen(props) {
     return (
         <EntryPage imgSrc={props.imgSrc}>
-            <div className="EntryTop">
+            <div className="EntryTop H8">
                 <span>Are you new to zinnoVERSE?</span>
                 <Link to="/signup" underline="hover">
                     Sign Up
                 </Link>
             </div>
             <div className="Header">
-                <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
+                <span className="H2">Sign in to zinnoVERSE!</span>
+                {/* <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
                     Sign in to zinnoVERSE!
-                </Typography>
-                <Typography width={'237px'} marginBottom={'1rem'} fontSize={'1.1rem'}>
+                </Typography> */}
+                <span className="H8" style={{ width: '237px', marginBottom: '1rem' }}>
                     Empowering Field Workforce with zinnoVERSE
-                </Typography>
+                </span>
+                {/* <Typography width={'237px'} marginBottom={'1rem'} fontSize={'1.125rem'}>
+                    Empowering Field Workforce with zinnoVERSE
+                </Typography> */}
                 <Divider />
             </div>
             <SignInForm />

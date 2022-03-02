@@ -22,7 +22,7 @@
 
 .NotificationLayout {
   width: 100%;
-  height: 20.063rem;
+  /* height: 20.063rem; */
   padding-top: 3.688rem;
   padding-bottom: 4.375rem;
   padding-left: 7.875rem;
@@ -52,23 +52,31 @@
 }
 
 .Title {
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
   font-size: 1.875rem;
   line-height: 2.125rem;
   color: #535353;
+font-family: Noto Sans;
+font-style: normal;
+font-weight: 500;
+letter-spacing: 0em;
+
+
 }
 
 .SubTitle {
   margin-top: 1rem;
   margin-left: 0.875rem;
-  font-family: Helvetica;
-  font-style: normal;
   font-weight: 300;
   font-size: 0.75rem;
   line-height: 0.875rem;
   color: #969696;
+
+  font-family: Noto Sans;
+
+font-style: normal;
+
+
+
 }
 
 .Search {
@@ -144,15 +152,22 @@
 }
 
 .SearchContainer .SearchInput::placeholder {
-  font-family: Roboto;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 10px;
-  line-height: 12px;
+
+
   display: flex;
   align-items: center;
   color: #ACACAC;
+  font-family: Noto Sans;
+font-size: .75rem;
+font-style: normal;
+font-weight: 300;
+line-height: 1rem;
+letter-spacing: 0em;
+text-align: left;
+
 }
+
+
 
 .SearchContainer .RefreshButton {
   float: right;
@@ -190,13 +205,16 @@
 .CreateSpaceLabel {
   height: 34.13px;
   margin-top: 10%;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: bold;
   font-size: 14px;
   line-height: 24px;
   text-align: center;
   color: #3E7BFA;
+
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
 }
 
 /*END Space Create Button*/
@@ -396,13 +414,14 @@
   padding-left: 1.25rem;
   padding-right: 1.25rem;
   width: 100%;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 18px;
+
   line-height: 22px;
   color: #393939;
   text-overflow: ellipsis;
+  font-family: Noto Sans;
+font-weight: 500;
+font-size: 1.125rem;
+line-height: 1.5rem;
 }
 
 .SpaceCardContainer .SpaceOwner {
@@ -411,13 +430,14 @@
   padding-top: 0.25rem;
   padding-left: 1.25rem;
   padding-right: 1.25rem;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 14px;
-  line-height: 22px;
   color: #393939;
   text-overflow: ellipsis;
+
+  font-family: Noto Sans;
+font-style: normal;
+font-weight: normal;
+font-size: .875rem;
+line-height: 1.18rem;
 }
 
 .SpaceCardContainer .SpaceUsers {

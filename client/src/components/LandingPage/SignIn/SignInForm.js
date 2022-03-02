@@ -185,10 +185,13 @@ function SignInForm(props) {
                 sx={{ margin: '0 0 1rem 0', gap: '.5rem' }}
                 control={<Checkbox checked={rememberEmail} onChange={handleCheckBox} />}
                 label="Remember me"
+                className="CheckBox"
             />
 
             <div className="ForgotPassword">
-                <span onClick={handleResetPasswordModalOpen}>Forgot password?</span>
+                <span className="H8" onClick={handleResetPasswordModalOpen}>
+                    Forgot password?
+                </span>
             </div>
             <BaseFrame
                 title="Reset Password"
@@ -206,7 +209,7 @@ function SignInForm(props) {
                 fontColor={ColorTypes.WHITE}
                 width="100%"
                 height="56px"
-                fontSize="16px"
+                fontSize="1rem"
             />
 
             <EmailVerificationModal

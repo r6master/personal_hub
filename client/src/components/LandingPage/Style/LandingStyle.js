@@ -11,9 +11,10 @@ export const EntryButtonStyle = {
 };
 
 export const EntryStackStyle = {
-    width: '50%',
+    width: '500px',
+    // minWidth: '500px',
     height: '99%',
-    gap: '2rem',
+    gap: '2%',
     alignItems: 'center',
     // justifyContent: 'center',
     // marginTop: '2rem',
@@ -21,5 +22,13 @@ export const EntryStackStyle = {
 
 export const FormLabelStyle = {
     marginBottom: '.5rem',
-    fontSize: '1.1rem',
+    fontSize: '1rem',
+    fontFamily: 'Noto Sans',
+
+    //styleName: Body_16;
+
+    fontWeight: '500',
+    lineHeight: '22px',
+    letterSpacing: '0em',
+    textAlign: 'left',
 };

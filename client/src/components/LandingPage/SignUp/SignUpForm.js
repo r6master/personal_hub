@@ -177,7 +177,7 @@ function SignUpForm(props) {
                     <FormGroup style={{ gap: '.5rem' }}>
                         <TextField
                             fullWidth
-                            placeholder="FIrst Name"
+                            placeholder="First Name"
                             value={firstName}
                             onChange={handleFirstName}
                             error={firstNameError ? true : false}
@@ -237,6 +237,7 @@ function SignUpForm(props) {
                         sx={{ height: '20px' }}
                         control={<Checkbox checked={agreement} onChange={handleCheckBox} />}
                         label="I agree to terms & conditions"
+                        className="CheckBox"
                     />
                     <FormHelperText>{agreementError ? agreementError : null}</FormHelperText>
                 </FormControl>
@@ -248,7 +249,7 @@ function SignUpForm(props) {
                     baseColor={ColorTypes.MAINBLUE}
                     width="100%"
                     height="56px"
-                    fontSize="16px"
+                    fontSize="1rem"
                 />
             </div>
             {

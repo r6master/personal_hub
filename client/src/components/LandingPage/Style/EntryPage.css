@@ -1,3 +1,7 @@
+/* *{
+    font-family: Noto Sans;
+} */
+
 .EntryPageContainer{
     display: flex;
     flex-direction: row;
@@ -46,10 +50,10 @@
 .EntryTop{
     width: 100%;
     height: 5%;
-    font-size: 1.1rem;
+    font-size: 1.125rem;
     display: flex;
     justify-content: flex-end;
-    margin-top: 26%;
+    margin-bottom: 5%;
 }
 
 .EntryTop span{
@@ -59,7 +63,11 @@
 .Header{
     align-self: flex-start;
    width: 100%;
+   /* font-size: 2rem; */
+   display: flex;
+   flex-direction: column;
 }
+
 
 .Footer{
     display: flex;
@@ -70,7 +78,7 @@
 .Footer span {
     color:  #C4C4C4;
     margin-bottom: 3.5rem; 
-    font-size: 1.3rem;
+    font-size: 1.125rem;
 }
 
 .Footer span:hover{
@@ -82,4 +90,15 @@
 
 .MuiFormControl-root legend{
     width: 0;
+}
+
+.CheckBox .MuiFormControlLabel-label{
+    font-family: Inter;
+font-size: 16px;
+font-style: normal;
+font-weight: 500;
+line-height: 19px;
+letter-spacing: 0em;
+text-align: left;
+
 }

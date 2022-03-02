@@ -176,3 +176,51 @@ body {
 .react-pdf__Page__canvas {
   margin: 0 auto;
 }
+
+/* Typography */
+
+.H2{
+  margin-bottom: .7rem;
+  font-family: Noto Sans;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.H4{
+ 
+  font-family: Noto Sans;
+  font-size: 30px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 41px;
+  letter-spacing: 0em;
+  text-align: left;
+  
+}
+
+.H8{
+  font-family: Noto Sans;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.533;
+}
+
+.Body_16{
+  font-family: Noto Sans;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Small {
+font-family: Noto Sans;
+font-size: 12px;
+font-style: normal;
+font-weight: 300;
+line-height: 16px;
+letter-spacing: 0em;
+text-align: left;
+}
