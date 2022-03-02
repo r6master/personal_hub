@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-import { updateSpaceUser } from '../../actions';
+import { updateSpaceUser } from '../../../actions';
 
 let connect = null;
 let peerConnections = {};

@@ -1,25 +1,24 @@
 import * as React from 'react';
-import '../../Style/Space.css';
+import '../../../Style/Lobby.css';
 import { Stack } from '@mui/material';
 
-const ChatBoxOther = props => {
-    const { user_name, message } = props;
+const ChatBoxMy = props => {
+    const { message } = props;
 
     return (
         <div>
-            <div className='ChatBoxOtherLabel'>{user_name}</div>
-            <Stack direction="row" justifyContent="flex-start" alignItems="flex-start">
+            <Stack direction="row" justifyContent="flex-end" alignItems="flex-start">
                 <Stack
                     direction="column"
                     justifyContent="center"
                     alignItems="center"
                     spacing={2}
                 >
-                    <div className='ChatBoxOtherText'>{message}</div>
+                    <div className='ChatBoxMyText'>{message}</div>
                 </Stack>
             </Stack>
         </div>
     );
 };
 
-export default ChatBoxOther;
+export default ChatBoxMy;

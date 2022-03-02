@@ -1,7 +1,7 @@
 import * as React from 'react';
-import BaseFrame from '../../../Common/Modal/BaseFrame';
-import Notification from '../../../Common/ETC/Notification';
-import ArrowLeft from '../../../Common/Button/ArrowLeft';
+import BaseFrame from '../../../../Common/Modal/BaseFrame';
+import Notification from '../../../../Common/ETC/Notification';
+import ArrowLeft from '../../../../Common/Button/ArrowLeft';
 import MemberList from './MemeberList';
 import InviteMemberList from './InviteMemberList';
 

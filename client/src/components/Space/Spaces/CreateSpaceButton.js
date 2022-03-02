@@ -1,13 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import '../Style/Lobby.css';
 import PlusIcon from '../../Common/Icon/Plus';
 import * as ColorTypes from '../../Common/Style/ColorType';
 
 const CreateSpaceButton = (props) => {
-    useEffect(() => {
-        // returned function will be called on component unmount
-        return () => {};
-    }, []);
 
     return (
         <button className="CreateSpaceContainer" onClick={props.onClick}>
