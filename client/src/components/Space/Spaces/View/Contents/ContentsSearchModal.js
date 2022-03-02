@@ -13,19 +13,19 @@ import {
 } from '@mui/material';
 import React, { useEffect } from 'react';
 import { useState } from 'react';
-import ButtonBaseFrame from '../../../Common/Button/BaseFrame';
-import BaseFrame from '../../../Common/Modal/BaseFrame';
-import CloudIcon from '../../../Common/Icon/Cloud';
-import SearchIcon from '../../../Common/Icon/Search';
-import Loading from '../../../Common/Icon/Loading1';
-import BaseFrameSelect from '../../../Common/SelectBox/BaseFrame';
-import * as ColorTypes from '../../../Common/Style/ColorType';
-import '../../Style/Space.css';
+import ButtonBaseFrame from '../../../../Common/Button/BaseFrame';
+import BaseFrame from '../../../../Common/Modal/BaseFrame';
+import CloudIcon from '../../../../Common/Icon/Cloud';
+import SearchIcon from '../../../../Common/Icon/Search';
+import Loading from '../../../../Common/Icon/Loading1';
+import BaseFrameSelect from '../../../../Common/SelectBox/BaseFrame';
+import * as ColorTypes from '../../../../Common/Style/ColorType';
+import '../../../Style/Spaces.css';
 import {
     SelectStackStyle,
     DetailSearchCheckBoxStyle,
     resetButtonStyle,
-} from '../../Style/SpaceStyle';
+} from '../../../Style/SpaceStyle';
 
 function ContentsSearchModal(props) {
     const { isOpen } = props;
@@ -37,6 +37,13 @@ function ContentsSearchModal(props) {
         creatorName: null,
     });
     const { keyword, isPublic, creatorName, duration, contentType } = searchOptions;
+
+    const item = [
+        { type: 'pdf', name: 'PDF' },
+        { type: '3d', name: '3D Model' },
+        { type: 'image', name: 'Image' },
+        { type: 'video', name: 'Video' },
+    ];
 
     const handleContentType = event => {
         setSearchOptions({
@@ -53,7 +60,7 @@ function ContentsSearchModal(props) {
                     <input></input>
                 </div>
                 <div class="ContentType">
-                <BaseFrameSelect />
+                    <BaseFrameSelect item={item}/>
                 </div>
             </div>
             <div className="ContentsSearchLayout">

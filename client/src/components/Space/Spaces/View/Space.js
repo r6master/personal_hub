@@ -12,6 +12,10 @@ import {
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
+import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
+import CameraIcon from '../../../Common/Icon/Camera';
+import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
+import ContentsSearchModal from './Contents/ContentsSearchModal';
 import CloudIcon from '../../../Common/Icon/Cloud';
 import LogoutIcon from '../../../Common/Icon/Logout';
 import * as ColorTypes from '../../../Common/Style/ColorType';
@@ -27,7 +31,7 @@ import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
-import ContentScreen from './ContentScreen';
+import ContentScreen from './Contents/ContentScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
@@ -469,7 +473,7 @@ const Space = props => {
                     space_id={space.id}
                 />
                 <ContentsSearchModal
-                    isOpen={false}
+                    isOpen={true}
                 />
                 <ExitModal
                     isOpen={isExit}
