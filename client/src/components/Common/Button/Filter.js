@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { IconButton } from '@mui/material';
 import { FilterButtonStyle } from '../Style/CommonComponentStyle';
-import Setting from '../../Common/Icon/Setting';
+import FilterIcon from '../../Common/Icon/Filter';
 import Sort from '../../Common/Icon/Sort';
 import '../Style/Common.css';
 
@@ -59,7 +59,7 @@ const Filter = props => {
                     onClick={handleFilterOpenClick}
                     component="span"
                 >
-                    <Setting color={filterColor} size={24} />
+                    <FilterIcon color={filterColor} size={24} />
                 </IconButton>
                 <IconButton style={FilterButtonStyle} onClick={handleSortClick} component="span">
                     <Sort
