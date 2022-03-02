@@ -1,4 +1,4 @@
-import * as ColorTypes from '../../Common/Style/ColorType';
+import * as ColorTypes from '../../../Common/Style/ColorType';
 
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';

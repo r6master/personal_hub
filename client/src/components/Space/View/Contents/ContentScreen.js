@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
+<<<<<<< HEAD:client/src/components/Space/View/Contents/ContentScreen.js
 import '../../Style/Space.css';
+=======
+import '../../Style/Spaces.css';
+>>>>>>> se_top_menu:client/src/components/Space/Spaces/View/ContentScreen.js
 import { updateSpaceContent } from '../../../../actions';
 import CamIcon from '../../../Common/Icon/Cam';
 import TrashIcon from '../../../Common/Button/Trash';

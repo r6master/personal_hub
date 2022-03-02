@@ -5,9 +5,8 @@ import {
     addSpaceChat,
     updateSpaceUser,
     updateSpaceContent,
-    removeSpaceContent,
-    resetSpace
-} from '../../actions';
+    removeSpaceContent
+} from '../../../actions';
 
 let socket = null;
 

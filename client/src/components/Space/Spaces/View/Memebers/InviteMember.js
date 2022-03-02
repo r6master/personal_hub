@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { Avatar } from '@mui/material';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
 
 const InviteMember = props => {
     const { user, onClick } = props;

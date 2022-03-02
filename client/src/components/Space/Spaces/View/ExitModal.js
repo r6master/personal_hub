@@ -1,9 +1,9 @@
 import * as React from 'react';
-import BaseFrame from '../../Common/Modal/BaseFrame';
-import ExitIcon from '../../Common/Icon/ExitIcon';
+import BaseFrame from '../../../Common/Modal/BaseFrame';
+import ExitIcon from '../../../Common/Icon/ExitIcon';
 import { Stack, Typography } from '@mui/material';
-import ButtonBaseFrame from '../../Common/Button/BaseFrame';
-import * as ColorTypes from '../../Common/Style/ColorType';
+import ButtonBaseFrame from '../../../Common/Button/BaseFrame';
+import * as ColorTypes from '../../../Common/Style/ColorType';
 
 const ExitModal = props => {
     // let master = false;
