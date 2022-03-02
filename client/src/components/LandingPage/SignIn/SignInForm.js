@@ -152,6 +152,7 @@ function SignInForm(props) {
                 <FormLabel style={FormLabelStyle}>Email address</FormLabel>
                 <TextField
                     placeholder="Enter email address"
+                    className="InputPlaceholder"
                     value={email}
                     onChange={handleEmail}
                     variant="outlined"
@@ -170,6 +171,7 @@ function SignInForm(props) {
                 <FormLabel style={FormLabelStyle}>Password</FormLabel>
                 <TextField
                     placeholder="Enter password"
+                    className="InputPlaceholder"
                     variant="outlined"
                     value={password}
                     onChange={handlePassword}
@@ -182,7 +184,7 @@ function SignInForm(props) {
                 />
             </FormControl>
             <FormControlLabel
-                sx={{ margin: '0 0 1rem 0', gap: '.5rem' }}
+                sx={{ margin: '0', gap: '.5rem' }}
                 control={<Checkbox checked={rememberEmail} onChange={handleCheckBox} />}
                 label="Remember me"
                 className="CheckBox"

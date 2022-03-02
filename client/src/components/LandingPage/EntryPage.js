@@ -29,7 +29,9 @@ function EntryPage(props) {
                 <Stack style={EntryStackStyle}>
                     {props.children}
                     <div className="Footer">
-                        <span onClick={handleModalOpen}>Terms of use</span>
+                        <span className="TermsButton" onClick={handleModalOpen}>
+                            Terms of use
+                        </span>
                         <BaseFrame
                             title="Terms of Use"
                             contents={<TermsOfService closeModal={handleModalClose} />}
@@ -37,7 +39,9 @@ function EntryPage(props) {
                             height={'60%'}
                             onClick={handleModalClose}
                         />
-                        <img src="/icon/zinnotech_logo.svg" alt="company_logo" />
+                        <div className="CompanyLogo">
+                            <img src="/icon/zinnotech_logo.svg" alt="company_logo" />
+                        </div>
                     </div>
                 </Stack>
             </div>

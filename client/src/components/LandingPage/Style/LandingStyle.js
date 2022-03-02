@@ -11,7 +11,7 @@ export const EntryButtonStyle = {
 };
 
 export const EntryStackStyle = {
-    width: '500px',
+    width: '450px',
     // minWidth: '500px',
     height: '99%',
     gap: '2%',

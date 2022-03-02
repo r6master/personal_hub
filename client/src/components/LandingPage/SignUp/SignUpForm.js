@@ -178,6 +178,7 @@ function SignUpForm(props) {
                         <TextField
                             fullWidth
                             placeholder="First Name"
+                            className="InputPlaceholder"
                             value={firstName}
                             onChange={handleFirstName}
                             error={firstNameError ? true : false}
@@ -185,6 +186,7 @@ function SignUpForm(props) {
                         />
                         <TextField
                             placeholder="Last Name"
+                            className="InputPlaceholder"
                             fullWidth
                             sx={{ marginBottom: '1.3rem' }}
                             value={lastName}
@@ -199,6 +201,7 @@ function SignUpForm(props) {
                     <FormLabel style={FormLabelStyle}>Email address</FormLabel>
                     <TextField
                         placeholder="Enter email address"
+                        className="InputPlaceholder"
                         sx={{ marginBottom: '1.3rem' }}
                         value={email}
                         onChange={handleEmail}
@@ -213,6 +216,7 @@ function SignUpForm(props) {
                     <FormGroup style={{ gap: '.5rem' }}>
                         <TextField
                             placeholder="Create password"
+                            className="InputPlaceholder"
                             error={validatePassword()}
                             helperText={generatePasswordHelper()}
                             value={password}
@@ -222,6 +226,7 @@ function SignUpForm(props) {
                         />
                         <TextField
                             placeholder="Confirm password"
+                            className="InputPlaceholder"
                             sx={{ marginBottom: '1.3rem' }}
                             error={confirmPassword()}
                             helperText={generateRepeatPasswordHelper()}

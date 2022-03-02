@@ -180,7 +180,6 @@ body {
 /* Typography */
 
 .H2{
-  margin-bottom: .7rem;
   font-family: Noto Sans;
   font-size: 2rem;
   font-weight: 700;
@@ -198,11 +197,22 @@ body {
   
 }
 
+.H6{
+font-family: Noto Sans;
+font-size: 1.313rem;
+font-style: normal;
+font-weight: 700;
+line-height: 1.81rem;
+letter-spacing: 0em;
+text-align: center;
+
+}
+
 .H8{
   font-family: Noto Sans;
   font-size: 1.125rem;
   font-weight: 500;
-  line-height: 1.533;
+  line-height: 1.5rem;
 }
 
 .Body_16{
@@ -213,6 +223,15 @@ body {
   line-height: 22px;
   letter-spacing: 0em;
   text-align: left;
+}
+
+.Lead {
+font-family: Noto Sans;
+font-size: .875rem;
+font-style: normal;
+font-weight: 400;
+line-height: 1.188;
+letter-spacing: 0em;
 }
 
 .Small {

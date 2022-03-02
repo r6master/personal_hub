@@ -19,7 +19,10 @@ function SignInScreen(props) {
                 {/* <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
                     Sign in to zinnoVERSE!
                 </Typography> */}
-                <span className="H8" style={{ width: '237px', marginBottom: '1rem' }}>
+                <span
+                    className="H8"
+                    style={{ width: '237px', marginBottom: '1rem', color: '#8692A6' }}
+                >
                     Empowering Field Workforce with zinnoVERSE
                 </span>
                 {/* <Typography width={'237px'} marginBottom={'1rem'} fontSize={'1.125rem'}>

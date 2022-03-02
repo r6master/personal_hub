@@ -111,7 +111,7 @@ const Space = props => {
         );
         const { is_success, space_id } = request.data;
         if (is_success) {
-            subscribeSocket(dispatch,closeSpace);
+            subscribeSocket(dispatch, closeSpace);
             joinSocket(space_id, user_id);
         } else {
             history.push(`/space/lobby`);
@@ -153,8 +153,7 @@ const Space = props => {
                             {space.users[i].last_name[0].toUpperCase()}
                         </Avatar>
                     );
-                }
-                else{
+                } else {
                     tempAvatar = (
                         <Avatar
                             alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
@@ -366,6 +365,7 @@ const Space = props => {
                                     height="1.875rem"
                                     baseColor={ColorTypes.RED}
                                     title="End"
+                                    fontSize="12px"
                                 />
                             </div>
                         </div>
@@ -439,7 +439,7 @@ const Space = props => {
                             <Chat participantsCount={space.users ? space.users.length : 0} />
                         )}
                     </div>
-                    <ToolBar toolType={types.AR_CAM_TOOL}/>
+                    <ToolBar toolType={types.AR_CAM_TOOL} />
                 </div>
                 <MembersModal
                     isOpen={isMember}

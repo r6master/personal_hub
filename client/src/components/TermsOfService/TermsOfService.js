@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from 'antd';
 import styles from './TermsOfService.module.css';
 import { useHistory } from 'react-router-dom';
 import { sendMessageToCSharp } from '../../utils/vuplex';
-import { Typography } from '@mui/material';
+import { Button, Typography } from '@mui/material';
 
 const TermsOfService = props => {
     const history = useHistory();
@@ -28,7 +27,7 @@ const TermsOfService = props => {
 
     return (
         <div className={styles.Container}>
-            <Typography variant="h3">Terms of Service</Typography>
+            {/* <Typography variant="h3">Terms of Service</Typography> */}
             <Typography>Terms of Service ("Terms")</Typography>
             <Typography>Last updated: Nov. 25, 2020</Typography>
             <Typography>
@@ -359,6 +358,7 @@ const TermsOfService = props => {
             <Typography>If you have any questions about these Terms, please contact us.</Typography>
             <Typography>admin@zinnotech.com</Typography>
             <Button
+                variant="contained"
                 onClick={() =>
                     window.vuplex
                         ? senderType === 'login'

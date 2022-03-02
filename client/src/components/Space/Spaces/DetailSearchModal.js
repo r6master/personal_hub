@@ -108,7 +108,7 @@ function DetailSearchModal(props) {
         <div className="DetailSearchContainer" onKeyDown={handleKeyPress}>
             <div className="DetailSearchBox">
                 <TextField
-                    placeholder={'Creator, Contents, Space Name...'}
+                    placeholder={'File name, Creator name, etc'}
                     size="small"
                     fullWidth
                     value={keyword || ''}
@@ -127,6 +127,7 @@ function DetailSearchModal(props) {
                 />
                 <FormControlLabel
                     style={DetailSearchCheckBoxStyle}
+                    className="DetailSearchCheckBox"
                     control={
                         <Checkbox
                             size="small"
@@ -149,7 +150,7 @@ function DetailSearchModal(props) {
                                 displayEmpty
                             >
                                 <MenuItem value={''}>
-                                    <em>None</em>
+                                    <em className="MenuItem">None</em>
                                 </MenuItem>
                                 <MenuItem value={'pdf'}>PDF</MenuItem>
                                 <MenuItem value={'image'}>Image</MenuItem>
@@ -166,7 +167,7 @@ function DetailSearchModal(props) {
                             <Select onChange={handleDuration} value={duration || ''} displayEmpty>
                                 {/* Time value in minitues */}
                                 <MenuItem value={''}>
-                                    <em>None</em>
+                                    <em className="MenuItem">None</em>
                                 </MenuItem>
                                 <MenuItem value={30}>30 Minutes</MenuItem>
                                 <MenuItem value={60}>1 Hour</MenuItem>
