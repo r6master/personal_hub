@@ -1,5 +1,5 @@
 import * as React from 'react';
-import '../../../Style/Lobby.css';
+import '../../../Style/Spaces.css';
 import { Stack } from '@mui/material';
 
 const ChatBoxMy = props => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SearchBox from './SearchBox';
-import '../Style/Lobby.css';
+import '../Style/Spaces.css';
 import CreateSpaceButton from './CreateSpaceButton';
 import LobbyCard from '../Spaces/LobbyCard';
 import { addSpaceListData, resetSpaceList } from '../../../actions';

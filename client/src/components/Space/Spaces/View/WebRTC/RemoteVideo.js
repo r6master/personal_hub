@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import '../../../Style/Lobby.css';
+import '../../../Style/Spaces.css';
 import { useSelector,useDispatch } from 'react-redux';
 import { sendDataDataChannel } from '../../webrtcSocket';
 import { addContentMarkUp} from '../../../../../actions';

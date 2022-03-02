@@ -1,5 +1,5 @@
 import * as React from 'react';
-import '../../Style/Lobby.css';
+import '../../Style/Spaces.css';
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import * as types from './type';
 import WandButton from '../../../Common/Button/Wand';

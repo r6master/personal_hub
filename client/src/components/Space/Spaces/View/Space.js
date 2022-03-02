@@ -11,7 +11,7 @@ import {
 } from '../../../../actions';
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
-import '../../Style/Lobby.css';
+import '../../Style/Spaces.css';
 import CloudIcon from '../../../Common/Icon/Cloud';
 import LogoutIcon from '../../../Common/Icon/Logout';
 import * as ColorTypes from '../../../Common/Style/ColorType';

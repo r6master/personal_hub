@@ -1,5 +1,5 @@
 import React from 'react';
-import '../Style/Lobby.css';
+import '../Style/Spaces.css';
 import PlusIcon from '../../Common/Icon/Plus';
 import * as ColorTypes from '../../Common/Style/ColorType';
 

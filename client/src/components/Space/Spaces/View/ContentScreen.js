@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import '../../Style/Lobby.css';
+import '../../Style/Spaces.css';
 import { updateSpaceContent } from '../../../../actions';
 import CamIcon from '../../../Common/Icon/Cam';
 import TrashIcon from '../../../Common/Button/Trash';

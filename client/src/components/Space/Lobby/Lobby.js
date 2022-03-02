@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import '../Style/Lobby.css';
+import '../Style/Spaces.css';
 import Spaces from '../Spaces/Spaces';
 
 const Lobby = () => {

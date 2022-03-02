@@ -18,7 +18,7 @@ import BaseFrame from '../../Common/Modal/BaseFrame';
 import Filter from '../../Common/Icon/Filter2';
 import Loading from '../../Common/Icon/Loading1';
 import * as ColorTypes from '../../Common/Style/ColorType';
-import '../Style/Lobby.css';
+import '../Style/Spaces.css';
 import { SelectStackStyle, DetailSearchCheckBoxStyle, resetButtonStyle } from '../Style/SpaceStyle';
 
 function DetailSearchModal(props) {
