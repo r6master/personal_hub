@@ -109,7 +109,7 @@ module.exports = (app) => {
                 page,
                 limit
             });
-            logger.info(`${type.toUpperCase()} model list requested`);
+
             return res.status(200).send({
                 is_success: true,
                 result: {

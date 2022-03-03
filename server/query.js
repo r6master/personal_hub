@@ -126,57 +126,6 @@ const query = {
     page,
     limit,
   }) => {
-    console.log(`
-    SELECT SL.*
-    FROM get_accessible_space_list(${user_id}) AS SL
-    ${
-      is_invited
-        ? `JOIN space_users AS SU
-        ON SU.space_id = SL.id AND SU.user_id = '${user_id}' AND SU.is_invited = true`
-        : ""
-    }
-    WHERE 1=1
-    ${
-      content_type
-        ? `
-        AND SL.id IN
-        (
-            SELECT SC.space_id AS id
-            FROM space_contents AS SC
-            JOIN content_type AS CT
-            ON CT.id = SC.type
-            WHERE CT.name = '${content_type}'
-        ) 
-    `
-        : ""
-    }
-    ${
-      keyword
-        ? `AND
-        (LOWER(title) LIKE LOWER('%${keyword}%') OR
-        LOWER(description) LIKE LOWER('%${keyword}%') OR
-        address LIKE '%${keyword}%'
-        )`
-        : ""
-    }
-    ${
-      creator_name
-        ? `AND
-        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-        LOWER(last_name) LIKE LOWER('%${keyword}%')
-        )`
-        : ""
-    }
-    ${is_public != null ? `AND is_public = ${is_public}` : ""}
-    ${
-      duration != null
-        ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_create AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
-        : ""
-    }
-    ${sort_key ? `ORDER BY ${sort_key}` : ""}
-    ${sort_key && sort_order ? sort_order : ""}
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
-`)
     return pool.query(
       `
         SELECT SL.*
@@ -449,8 +398,8 @@ const query = {
     privacy_level,
     page,
     limit,
-  }) =>
-    pool.query(
+  }) =>{
+    return pool.query(
       `
         SELECT * 
         FROM get_accessible_resource_list($1)
@@ -476,7 +425,7 @@ const query = {
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
     `,
       [user_id]
-    ),
+    )},
 
   get_resource_count: ({
     user_id,

@@ -1,0 +1,127 @@
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import '../Style/Spaces.css';
+import LockRoundIcon from '../../Common/Icon/LockRound';
+import InvitationCircleIcon from '../../Common/Icon/InvitationCircle';
+import * as ColorTypes from '../../Common/Style/ColorType';
+import { Avatar, AvatarGroup, Stack } from '@mui/material';
+import { setSpaceData } from '../../../actions';
+import MasterBadge from '../../Common/ETC/MasterBadge';
+
+const LobbyCard = props => {
+    const { space, onClick, isInvited } = props;
+    const dispatch = useDispatch();
+
+    useEffect(() => {
+        // returned function will be called on component unmount
+        return () => {};
+    }, []);
+
+    const handleClick = () => {
+        onClick();
+        dispatch(setSpaceData(space));
+    };
+
+    const renderingAvatar = () => {
+        if (!space.users) return;
+
+        try {
+            const result = [];
+            for (let i = 0; i < space.users.length; i++) {
+                let tempAvatar = null;
+                if (i === 4) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={'more'}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                'font-size': '12px',
+                                bgcolor: '#9DBDCC',
+                            }}
+                        >
+                            ...
+                        </Avatar>
+                    );
+                    tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+
+                    result.push(tempAvatar);
+                    break;
+                }
+                if (space.users[i].profile_url === null) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                'font-size': '12px',
+                                bgcolor: space.users[i].profile_color,
+                            }}
+                        >
+                            {space.users[i].first_name[0].toUpperCase()}
+                            {space.users[i].last_name[0].toUpperCase()}
+                        </Avatar>
+                    );
+                } else {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            src={space.users[i].profile_url}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                            }}
+                        />
+                    );
+                }
+
+                if (space.users[i].has_control) {
+                    tempAvatar = (
+                        <MasterBadge
+                            positionVertical="bottom"
+                            positionHorizontal="right"
+                            component={tempAvatar}
+                        />
+                    );
+                }
+
+                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+
+                result.push(tempAvatar);
+            }
+            return result;
+        } catch (e) {}
+    };
+
+    return (
+        <button className="SpaceCardContainer" onClick={handleClick}>
+            {space !== null && <img src={space.thumbnail_url}></img>}
+            <div className="LockIcon">
+                {!space.is_public && (
+                    <LockRoundIcon
+                        bgColor={ColorTypes.WHITE}
+                        color={ColorTypes.DARKGRAY}
+                        size={28}
+                    />
+                )}
+            </div>
+            <div className="InvitationIcon">
+                {isInvited && <InvitationCircleIcon
+                    bgColor={ColorTypes.MAINBLUE}
+                    color={ColorTypes.WHITE}
+                    size={34}
+                />}
+            </div>
+            <div className="SpaceSummary">
+                <label className="SpaceTitle">{space.title}</label>
+                <label className="SpaceOwner">@{`${space.first_name} ${space.last_name}`}</label>
+                <AvatarGroup max={4} className="SpaceUsers">
+                    {renderingAvatar()}
+                </AvatarGroup>
+            </div>
+        </button>
+    );
+};
+
+export default LobbyCard;

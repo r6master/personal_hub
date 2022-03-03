@@ -5,6 +5,10 @@ const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
 const logger = require("../utils/logger")("content.js");
+const storage = require("../utils/storage");
+const {
+    randomColor
+} = require("../utils/random_string");
 
 module.exports = (app) => {
     app.get("/api/contents", AUTHENTICATE, async (req, res) => {
@@ -34,7 +38,7 @@ module.exports = (app) => {
             keyword = apiFilter.validateFilter(keyword, false);
 
             sort_key = apiFilter.validateSortKey('content', sort_key);
-            
+
             //get guide list
             total_count = await query.get_content_count({
                 user_id: id,
@@ -54,6 +58,28 @@ module.exports = (app) => {
                 page,
                 limit,
             });
+
+            await Promise.all(
+                content_list.rows.map(async (element) => {
+                    element.thumbnail_url = await storage.convertResourceAddress(
+                        element.thumbnail_url
+                    );
+
+                    element.url = await storage.convertResourceAddress(
+                        element.url
+                    );
+
+                    if (element.profile_url !== null) {
+                        element.profile_url = await storage.convertResourceAddress(
+                            element.profile_url
+                        );
+                    } else {
+                        element["profile_color"] = randomColor(
+                            element.first_name + element.last_name
+                        );
+                    }
+                })
+            );
 
             logger.info("Content list requested");
             return res.status(200).send({
