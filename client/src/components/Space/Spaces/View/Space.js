@@ -37,7 +37,7 @@ import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ToolBar from './ToolBar';
-import * as types from './type';
+import * as types from '../type';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -473,7 +473,7 @@ const Space = props => {
                     space_id={space.id}
                 />
                 <ContentsSearchModal
-                    isOpen={true}
+                    isOpen={false}
                 />
                 <ExitModal
                     isOpen={isExit}

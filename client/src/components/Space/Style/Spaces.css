@@ -158,6 +158,7 @@
   float: right;
   margin-top: 1.25rem;
 }
+
 /*END Space SearchBox*/
 
 /*Space Create Button*/
@@ -203,16 +204,16 @@
 
 /*Space Detail Search Modal*/
 
-.DetailSearchContainer{
+.DetailSearchContainer {
   min-width: 650px;
 }
 
-.DetailSearchBox{
+.DetailSearchBox {
   width: 60%;
   margin: 2rem auto 3rem auto;
 }
 
-.DetailSearchBox legend{
+.DetailSearchBox legend {
   width: 0;
 }
 
@@ -223,27 +224,30 @@
   border-radius: 8px;
 }
 
-.OptionSelect{
+.OptionSelect {
   width: 50%;
 }
+
 .OptionSelect legend {
   width: 0;
 }
 
-.DetailSearchButtons{
+.DetailSearchButtons {
   display: flex;
   justify-content: center;
   margin-bottom: 1.5rem;
 }
 
-.DetailSearchButtons button:first-child{
+.DetailSearchButtons button:first-child {
   position: absolute;
   bottom: 2.5rem;
   left: 2rem;
 }
-.DetailSearchButtons button:last-child{
+
+.DetailSearchButtons button:last-child {
   margin-bottom: 1rem;
 }
+
 /*END Space Detail Search Modal*/
 
 /*Space Info Modal*/
@@ -352,6 +356,7 @@
   letter-spacing: 0.2px;
   color: #FFFFFF;
 }
+
 /*END Space Info Modal*/
 
 /*LobbyCard*/
@@ -424,6 +429,7 @@
   width: 100%;
   float: right;
 }
+
 /*END LobbyCard*/
 
 .SpaceSummary {
@@ -1708,5 +1714,25 @@ button.PenSizeFrame:nth-last-child {
   padding-bottom: 16px;
   padding-left: 32px;
   padding-right: 32px;
+  border-bottom: 1px solid #EBEBEB;
 }
+
+.ContentType .Space {
+  margin-left: 18px;
+}
+
+.CheckboxContainer {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.CheckboxContainer #scales {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #3E7BFA;
+  border-radius: 4px;
+}
+
 /*End Contents Search Style*/

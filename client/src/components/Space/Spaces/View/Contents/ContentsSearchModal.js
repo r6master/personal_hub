@@ -1,54 +1,29 @@
-import {
-    Button,
-    Checkbox,
-    FormControl,
-    FormControlLabel,
-    FormGroup,
-    FormLabel,
-    InputAdornment,
-    MenuItem,
-    Select,
-    Stack,
-    TextField,
-} from '@mui/material';
-import React, { useEffect } from 'react';
+import * as React from 'react';
 import { useState } from 'react';
 import ButtonBaseFrame from '../../../../Common/Button/BaseFrame';
 import BaseFrame from '../../../../Common/Modal/BaseFrame';
 import CloudIcon from '../../../../Common/Icon/Cloud';
 import SearchIcon from '../../../../Common/Icon/Search';
+import AttachmentIcon from '../../../../Common/Icon/Attachment';
+import DurationIcon from '../../../../Common/Icon/Duration';
 import Loading from '../../../../Common/Icon/Loading1';
 import BaseFrameSelect from '../../../../Common/SelectBox/BaseFrame';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
 import '../../../Style/Spaces.css';
-import {
-    SelectStackStyle,
-    DetailSearchCheckBoxStyle,
-    resetButtonStyle,
-} from '../../../Style/SpaceStyle';
+import * as types from '../../type';
+import { FormControlLabel, Checkbox } from '@mui/material';
 
 function ContentsSearchModal(props) {
     const { isOpen } = props;
     const [searchOptions, setSearchOptions] = useState({
-        keyword: null,
-        contentType: null,
+        contentType: types.CONTENT_TYPE[0].type,
         duration: null,
-        isPublic: null,
-        creatorName: null,
     });
-    const { keyword, isPublic, creatorName, duration, contentType } = searchOptions;
 
-    const item = [
-        { type: 'pdf', name: 'PDF' },
-        { type: '3d', name: '3D Model' },
-        { type: 'image', name: 'Image' },
-        { type: 'video', name: 'Video' },
-    ];
-
-    const handleContentType = event => {
+    const handleSelectOption = (optionType, value) => {
         setSearchOptions({
             ...searchOptions,
-            contentType: event.target.value,
+            [optionType]: value,
         });
     };
 
@@ -60,7 +35,31 @@ function ContentsSearchModal(props) {
                     <input></input>
                 </div>
                 <div class="ContentType">
-                    <BaseFrameSelect item={item}/>
+                    <BaseFrameSelect
+                        title="Content Type"
+                        width="auto"
+                        height="2.25rem"
+                        item={types.CONTENT_TYPE}
+                        icon={<AttachmentIcon size={20} color={ColorTypes.SELECT_GRAY} />}
+                        onClick={handleSelectOption}
+                        optionType="contentType"
+                        activateOption={searchOptions.contentType}
+                    />
+                    <div className="Space" />
+                    <BaseFrameSelect
+                        width="auto"
+                        height="2.25rem"
+                        title="Duration"
+                        item={types.DURATION}
+                        icon={<DurationIcon size={20} color={ColorTypes.SELECT_GRAY} />}
+                        onClick={handleSelectOption}
+                        optionType="duration"
+                        activateOption={searchOptions.duration}
+                    />
+                    <div className='CheckboxContainer'>
+                        <input type="checkbox" id="scales" name="Include Public Space" />
+                        <label for="scales">Include Public Space</label>
+                    </div>
                 </div>
             </div>
             <div className="ContentsSearchLayout">
