@@ -3,6 +3,7 @@ import { IconButton } from '@mui/material';
 import { ToolBarButtonStyle, ToolBarButtonActivateStyle } from '../Style/CommonComponentStyle';
 import * as ColorTypes from '../Style/ColorType';
 import { ThemeProvider } from '@mui/material/styles';
+import MarkUpArrowDownIcon from '../Icon/MarkUpArrowDown';
 
 const MarkUpArrowDown = props => {
     const { onClick, type, isActivate } = props;
@@ -19,7 +20,7 @@ const MarkUpArrowDown = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <img style={{width:23, height:23}} src='/icon/MarkUpArrowDown.png' />
+                <MarkUpArrowDownIcon size={25} />
             </IconButton>
         </ThemeProvider>
     );
