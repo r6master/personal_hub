@@ -398,8 +398,8 @@ const query = {
     privacy_level,
     page,
     limit,
-  }) =>
-    pool.query(
+  }) =>{
+    return pool.query(
       `
         SELECT * 
         FROM get_accessible_resource_list($1)
@@ -425,7 +425,7 @@ const query = {
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
     `,
       [user_id]
-    ),
+    )},
 
   get_resource_count: ({
     user_id,

@@ -14,6 +14,8 @@ export const SEARCH_CROSS_GRAY = '#8F90A6';
 export const CLOSE_GRAY = '#656565';
 export const SETTING_GRAY = '#555770';
 
+export const SELECT_GRAY = '#282828';
+
 // ToolBar Color
 export const TOOL_BAR_COLOR = '#12273D';
 export const PEN_COLOR_BLACK = '#000000';

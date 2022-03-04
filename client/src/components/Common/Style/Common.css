@@ -84,6 +84,121 @@
   filter: drop-shadow(0.188rem 0.5rem 1.5rem rgba(40, 41, 61, 0.3)) drop-shadow(0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3));
 }
 
-.DropBox #SortKeyActivate{
+.DropBox #SortKeyActivate {
   color: #3E7BFA;
 }
+
+/*Select Base Frame*/
+#ComboBaseFrame .select,
+.selectActivate {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px;
+  background: #FFFFFF;
+  border: 1px solid #EBEBEB;
+  border-radius: 8px;
+
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 19px;
+  color: #282828;
+}
+
+#ComboBaseFrame .ComboTouchFrame{
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  left: 0;
+  z-index: 600;
+  cursor: pointer;
+}
+
+#ComboBaseFrame .selectActivate {
+  border: 1px solid #3E7BFA;
+  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+}
+
+#ComboBaseFrame .text {
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+#ComboBaseFrame .select:hover,
+.selectActivate:hover {
+  color: #333;
+  transition: all .3s;
+}
+
+#ComboBaseFrame .select .option-list {
+  position: absolute;
+  overflow: hidden;
+  max-height: 0;
+  list-style: none;
+  padding: 0;
+  border-radius: 5px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+#ComboBaseFrame .selectActivate .option-list {
+  display: flex;
+  width: 170px;
+  flex-direction: column;
+  overflow: auto;
+  max-height: none;
+  background: #FFFFFF;
+  box-shadow: 0px 2px 13px rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  list-style: none;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 0rem;
+  padding-right: 0rem;
+  position: absolute;
+  top: 40px;
+  left: -1px;
+
+}
+
+#ComboBaseFrame .select .ExpandButton {
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: 15px;
+}
+
+#ComboBaseFrame .selectActivate .ExpandButton {
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: 15px;
+  transform: rotate(-180deg);
+}
+
+#ComboBaseFrame .selectActivate .option-list .option,.optionActivate {
+  width: 100%;
+  height: 45px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+#ComboBaseFrame .selectActivate .option-list .optionActivate{
+  color: #6698FF;
+}
+
+#ComboBaseFrame .selectActivate .option-list .option:hover {
+  background: #6698FF;
+  color: #FFFFFF;
+}
+
+/*End Select Base Frame*/

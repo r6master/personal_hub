@@ -15,6 +15,7 @@ module.exports = app => {
                 '/model/**',
                 '/pdf/**',
                 '/video/**',
+                '/contents/**',
             ],
             {
                 target: 'http://localhost:5000',

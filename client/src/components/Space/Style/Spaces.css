@@ -158,6 +158,7 @@
   float: right;
   margin-top: 1.25rem;
 }
+
 /*END Space SearchBox*/
 
 /*Space Create Button*/
@@ -203,16 +204,16 @@
 
 /*Space Detail Search Modal*/
 
-.DetailSearchContainer{
+.DetailSearchContainer {
   min-width: 650px;
 }
 
-.DetailSearchBox{
+.DetailSearchBox {
   width: 60%;
   margin: 2rem auto 3rem auto;
 }
 
-.DetailSearchBox legend{
+.DetailSearchBox legend {
   width: 0;
 }
 
@@ -223,27 +224,30 @@
   border-radius: 8px;
 }
 
-.OptionSelect{
+.OptionSelect {
   width: 50%;
 }
+
 .OptionSelect legend {
   width: 0;
 }
 
-.DetailSearchButtons{
+.DetailSearchButtons {
   display: flex;
   justify-content: center;
   margin-bottom: 1.5rem;
 }
 
-.DetailSearchButtons button:first-child{
+.DetailSearchButtons button:first-child {
   position: absolute;
   bottom: 2.5rem;
   left: 2rem;
 }
-.DetailSearchButtons button:last-child{
+
+.DetailSearchButtons button:last-child {
   margin-bottom: 1rem;
 }
+
 /*END Space Detail Search Modal*/
 
 /*Space Info Modal*/
@@ -352,6 +356,7 @@
   letter-spacing: 0.2px;
   color: #FFFFFF;
 }
+
 /*END Space Info Modal*/
 
 /*LobbyCard*/
@@ -424,6 +429,7 @@
   width: 100%;
   float: right;
 }
+
 /*END LobbyCard*/
 
 .SpaceSummary {
@@ -787,103 +793,151 @@ input[type=radio]+label>img {
 
 .ContentsContainer .ContentsSelect {
   position: absolute;
-  width: 15.5rem;
+  width: 21.204rem;
   height: 100%;
   left: 0rem;
   top: 0rem;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 100%);
   padding-top: 2rem;
   padding-left: 1.5rem;
+  padding-right: 1.5rem;
   z-index: 100;
   overflow-y: auto;
 }
 
-.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer {
+.ContentsMasterButtonContainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #185AE1;
+  backdrop-filter: blur(4px);
+  border-radius: 20px;
+  height: 114px;
+  width: 281px;
+}
+
+.ContentsMasterButtonContainer .TitleFrame {
   display: flex;
   flex-direction: row;
-}
-
-.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ImportContentButton {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 7.75rem;
-  height: 4.125rem;
-  background: #FFFFFF;
-  border-radius: 1rem;
-  border: none;
-  font-family: Helvetica;
+  width: 100%;
+  font-family: Noto Sans;
   font-style: normal;
-  font-weight: bold;
-  font-size: 0.563rem;
-  line-height: 0.625rem;
-  text-align: center;
-  color: #3E7BFA;
-}
-
-.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ShareCameraButton {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 4.25rem;
-  height: 4.125rem;
-  background: #3E7BFA;
-  border-radius: 1rem;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: bold;
-  font-size: 0.563rem;
-  line-height: 0.625rem;
-  text-align: center;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
   color: #FFFFFF;
-  border: none;
-  margin-left: 0.5rem;
+  padding: 20px 0px 0px 24px;
 }
 
-.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ImportContentButton label {
-  margin-top: 0.438rem;
+.ContentsMasterButtonContainer .TitleFrame .TitleUnderLine {
+  text-decoration: underline;
 }
 
-.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ShareCameraButton label {
-  margin-top: 0.438rem;
-}
-
-.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .GetMasterButtonContainer {
+.ContentsMasterButtonContainer .ButtonFrame {
   display: flex;
   flex-direction: row;
-  width: 12.875rem;
-  height: 3.75rem;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.ContentsMasterButtonContainer .ButtonFrame .ImportContentButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 39.99996566772461px;
+  width: 116px;
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+.ContentsMasterButtonContainer .ButtonFrame .ShareCameraButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 39.99996566772461px;
+  width: 116px;
+  border-radius: 8px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  color: #FFFFFF;
+  margin-left: 16px;
+  cursor: pointer;
+}
+
+.ContentsMasterButtonContainer .ButtonFrame .ShareCameraButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ContentsMasterButtonContainer .ButtonFrame .ImportContentButton label {
+  margin-left: 8px;
+}
+
+.ContentsMasterButtonContainer .ButtonFrame .ShareCameraButton label {
+  margin-left: 8px;
+}
+
+.ContentsMasterButtonContainer .TitleFrame img {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  top: -20px;
+  right: 20px;
+}
+
+.GetMasterButtonContainer {
+  display: flex;
+  flex-direction: row;
+  width: auto;
+  height: auto;
   background: #3E7BFA;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.25);
-  border-radius: 1rem;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 600;
-  font-size: 1.125rem;
-  line-height: 1.375rem;
-  align-items: center;
-  justify-content: center;
-  text-align: right;
-  color: #FFFFFF;
+  border-radius: 5rem;
+  justify-content: flex-start;
+  align-items: flex-end;
   border: none;
-}
 
-.GetMasterButtonContainer div {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  background: #003CBA;
-  border-radius: 50%;
-  margin-right: 0.5rem;
+  font-family: Noto Sans KR;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  color: #FFFFFF;
+
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  padding-left: 1rem;
+  padding-right: 0.5rem;
 }
 
 .GetMasterButtonContainer img {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.GetMasterButtonContainer .CrownFrame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .ContentsContainer .ContentsSelect .ContentScreenContainer {
@@ -1594,3 +1648,91 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /*End ToolBar Style*/
+
+/*Contents Search Style*/
+.ContentsSearchContainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 500px;
+  margin-top: 32px;
+}
+
+.ContentsSearchContainer #ContentsSearchBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 695px;
+  height: 49px;
+  background: #FFFFFF;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.13);
+  border-radius: 24px;
+  border: none;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.ContentsSearchContainer #ContentsSearchBox input {
+  width: 100%;
+  height: 100%;
+  padding: 0rem;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 25px;
+  color: #282828;
+}
+
+.ContentsSearchLayout {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  height: 80px;
+  background: #FFFFFF;
+  box-shadow: 0px -4px 13px rgba(0, 0, 0, 0.08);
+  border-radius: 0rem 0rem 16px 16px;
+  padding-left: 24px;
+}
+
+.ContentsSearchLayout div {
+  margin-left: 115px;
+}
+
+.ContentType {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-left: 32px;
+  padding-right: 32px;
+  border-bottom: 1px solid #EBEBEB;
+}
+
+.ContentType .Space {
+  margin-left: 18px;
+}
+
+.CheckboxContainer {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.CheckboxContainer #scales {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #3E7BFA;
+  border-radius: 4px;
+}
+
+/*End Contents Search Style*/

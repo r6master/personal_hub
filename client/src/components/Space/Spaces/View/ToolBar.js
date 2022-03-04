@@ -1,7 +1,7 @@
 import * as React from 'react';
 import '../../Style/Spaces.css';
 import * as ColorTypes from '../../../Common/Style/ColorType';
-import * as types from './type';
+import * as types from '../type';
 import WandButton from '../../../Common/Button/Wand';
 import HandButton from '../../../Common/Button/Hand';
 import UndoButton from '../../../Common/Button/Undo';
@@ -64,6 +64,19 @@ const ToolBar = props => {
                 option: null,
             }),
         );
+        return () => {
+            setTool({
+                isColorTool: false,
+                isStampTool: false,
+                color: null,
+                tool: null,
+                size: null,
+                align: null,
+                stamp: null,
+            });
+            
+            dispatch(ActionCreators.clearHistory());
+        };
     }, []);
 
     React.useEffect(() => {
@@ -163,6 +176,10 @@ const ToolBar = props => {
             }
 
             if (openTool.tool !== types.STAMP_TOOL) {
+                result = {
+                    ...result,
+                    stamp: types.MARK_UP_ARROW_DOWN,
+                };
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -738,6 +755,12 @@ const ToolBar = props => {
                         onClick={onOpenDrawToolClick}
                         type={types.HAND_TOOL}
                         isActivate={openTool.tool === types.HAND_TOOL}
+                        color={
+                            toolType !== types.AR_CAM_TOOL
+                                ? ColorTypes.WHITE
+                                : 'rgba(255, 255, 255, 0.5)'
+                        }
+                        disabled={toolType === types.AR_CAM_TOOL}
                     />
                 </div>
                 <div class="VerticalLine"></div>
@@ -750,6 +773,7 @@ const ToolBar = props => {
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
+                        disabled={spaceContentHistory.past.length <= 0}
                         onClick={handleClickUndo}
                     />
                 </div>
@@ -760,6 +784,7 @@ const ToolBar = props => {
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
+                        disabled={spaceContentHistory.future.length <= 0}
                         onClick={handleClickRedo}
                     />
                 </div>
@@ -767,9 +792,12 @@ const ToolBar = props => {
                 <div className="ToolBarButton">
                     <AllRemoveButton
                         color={
-                            spaceContentHistory.preset !== {}
+                            Object.keys(spaceContentHistory.present.content_markups).length !== 0
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
+                        }
+                        disabled={
+                            Object.keys(spaceContentHistory.present.content_markups).length === 0
                         }
                         onClick={handleClickReset}
                     />

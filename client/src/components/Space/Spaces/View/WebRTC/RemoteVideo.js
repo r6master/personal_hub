@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../../Style/Spaces.css';
-import { useSelector,useDispatch } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { sendDataDataChannel } from '../../webrtcSocket';
-import { addContentMarkUp} from '../../../../../actions';
-import * as types from '../type';
+import { addContentMarkUp } from '../../../../../actions';
+import * as types from '../../type';
+import { ActionCreators } from 'redux-undo';
 
 const RemoteVideo = props => {
     const { user } = props;
@@ -24,6 +25,9 @@ const RemoteVideo = props => {
                 track.enabled = webRTCOption.isSound;
             }
         });
+
+        if (toolBarOption === {}) return;
+        sendDataDataChannel(JSON.stringify(toolBarOption));
     }, [webRTCOption]);
 
     useEffect(() => {
@@ -34,7 +38,6 @@ const RemoteVideo = props => {
     }, [user, contents]);
 
     useEffect(() => {
-        if (toolBarOption === {}) return;
         sendDataDataChannel(JSON.stringify(toolBarOption));
     }, [toolBarOption]);
 
@@ -85,30 +88,31 @@ const RemoteVideo = props => {
     };
 
     const handelMouseUp = e => {
-        setIsDragMove(false);
-        sendDataDataChannel(
-            JSON.stringify({
-                type: 'pointing',
-                pointing: 'StartMove',
-                position: getCoordinates(e),
-            }),
-        );
-    };
-
-    const handelMouseDown = e => {
         let data = {
             type: 'pointing',
             pointing: 'MoveDone',
             position: getCoordinates(e),
         };
+        setIsDragMove(false);
+        sendDataDataChannel(JSON.stringify(data));
+        if (toolBarOption.mode !== types.WAND_TOOL) {
+            dispatch(
+                addContentMarkUp({
+                    option: toolBarOption,
+                    pointing: data,
+                }),
+            );
+        }
+    };
+
+    const handelMouseDown = e => {
+        let data = {
+            type: 'pointing',
+            pointing: 'StartMove',
+            position: getCoordinates(e),
+        };
         setIsDragMove(true);
         sendDataDataChannel(JSON.stringify(data));
-        dispatch(
-            addContentMarkUp({
-                option: toolBarOption,
-                pointing: data,
-            }),
-        );
     };
 
     const handelMouseMove = e => {

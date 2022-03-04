@@ -12,6 +12,10 @@ import {
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
+import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
+import CameraIcon from '../../../Common/Icon/Camera';
+import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
+import ContentsSearchModal from './Contents/ContentsSearchModal';
 import CloudIcon from '../../../Common/Icon/Cloud';
 import LogoutIcon from '../../../Common/Icon/Logout';
 import * as ColorTypes from '../../../Common/Style/ColorType';
@@ -27,13 +31,13 @@ import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
-import ContentScreen from './ContentScreen';
+import ContentScreen from './Contents/ContentScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ToolBar from './ToolBar';
-import * as types from './type';
+import * as types from '../type';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -47,7 +51,9 @@ const Space = props => {
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
-    const [isContentsOption, setIsContentsOption] = React.useState(false);
+    const [isContentsOption, setIsContentsOption] = React.useState(true);
+    const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
+    const [isControl, setIsControl] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -64,13 +70,20 @@ const Space = props => {
             history.push(`/space/lobby`);
         }
         joinSpace(address, user_id);
+
+        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
+            setIsControl(
+                space.users.find(element => element.user_id === currentUser.data.id).has_control,
+            );
+        }
+
         return () => {
             unsubscribeSocket();
             unsubscribeConnection();
             dispatch(resetSpace());
             dispatch(resetWebRTCOption());
         };
-    }, [dispatch]);
+    }, []);
 
     useEffect(() => {
         if (!space) return;
@@ -79,13 +92,29 @@ const Space = props => {
         let contents = space.contents;
         setIsContents(false);
 
+        setIsOpenMyCam(false);
+        const myContent = contents.find(
+            element => element.type === 'camera' && element.user_id === currentUser.data.id,
+        );
+
+        if (myContent) {
+            setIsOpenMyCam(true);
+        }
+
         for (let i = 0; i < contents.length; i++) {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
-                break;
             }
         }
     }, [space.contents]);
+
+    useEffect(() => {
+        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
+            setIsControl(
+                space.users.find(element => element.user_id === currentUser.data.id).has_control,
+            );
+        }
+    }, [space.users]);
 
     const closeSpace = () => {
         history.push(`/space/lobby`);
@@ -111,7 +140,7 @@ const Space = props => {
         );
         const { is_success, space_id } = request.data;
         if (is_success) {
-            subscribeSocket(dispatch,closeSpace);
+            subscribeSocket(dispatch, closeSpace);
             joinSocket(space_id, user_id);
         } else {
             history.push(`/space/lobby`);
@@ -153,8 +182,7 @@ const Space = props => {
                             {space.users[i].last_name[0].toUpperCase()}
                         </Avatar>
                     );
-                }
-                else{
+                } else {
                     tempAvatar = (
                         <Avatar
                             alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
@@ -358,7 +386,6 @@ const Space = props => {
                             <div className="ExitContainer">
                                 <BaseFrameButton
                                     onClick={toggleExitModal}
-                                    // onClick={handleExitSpace}
                                     icon={null}
                                     isOutlined={false}
                                     isLoading={false}
@@ -374,35 +401,44 @@ const Space = props => {
                 <div className="ContentsContainer">
                     {isContentsOption && (
                         <div className="ContentsSelect">
-                            {space.users &&
-                            space.users.find(element => element.user_id === currentUser.data.id) &&
-                            space.users.find(element => element.user_id === currentUser.data.id)
-                                .has_control ? (
+                            {isControl ? (
                                 <div className="ContentsMasterButtonContainer">
-                                    <button className="ImportContentButton" onClick={getImage}>
-                                        <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
-                                        <label>컨텐츠 가져오기</label>
-                                    </button>
-                                    <button
-                                        className="ShareCameraButton"
-                                        onClick={handleArCAMClick}
-                                    >
-                                        <CloudIcon color={ColorTypes.WHITE} size={18} />
-                                        <label>카메라 공유</label>
-                                    </button>
+                                    <div className="TitleFrame">
+                                        <label>You are a</label>
+                                        <label>&nbsp;</label>
+                                        <label className="TitleUnderLine">Master</label>
+                                        <label>&nbsp;now</label>
+                                        <img src="/icon/crown2.png" />
+                                    </div>
+                                    <div className="ButtonFrame">
+                                        <button className="ImportContentButton" onClick={getImage}>
+                                            <ContentDownloadIcon
+                                                color={ColorTypes.WHITE}
+                                                size={18}
+                                            />
+                                            &nbsp; Contents
+                                        </button>
+                                        <button
+                                            className="ShareCameraButton"
+                                            onClick={handleArCAMClick}
+                                            disabled={isOpenMyCam}
+                                        >
+                                            <CameraIcon color={ColorTypes.WHITE} size={18} />
+                                            &nbsp; AR Cam
+                                        </button>
+                                    </div>
                                 </div>
                             ) : (
-                                <div className="ContentsMasterButtonContainer">
-                                    <button
-                                        className="GetMasterButtonContainer"
-                                        onClick={handleTakeControlClick}
-                                    >
-                                        <div>
-                                            <img src="/icon/crown.png" />
-                                        </div>
-                                        <label>Master Control</label>
-                                    </button>
-                                </div>
+                                <button
+                                    className="GetMasterButtonContainer"
+                                    onClick={handleTakeControlClick}
+                                >
+                                    <label>Get the Master Control</label>
+                                    <div className="CrownFrame">
+                                        <ArrowRightIcon size={18} color={ColorTypes.WHITE} />
+                                    </div>
+                                    <img src="/icon/crown.png" />
+                                </button>
                             )}
                             {space.contents &&
                                 space.contents.map(element => (
@@ -439,7 +475,7 @@ const Space = props => {
                             <Chat participantsCount={space.users ? space.users.length : 0} />
                         )}
                     </div>
-                    <ToolBar toolType={types.AR_CAM_TOOL}/>
+                    {isControl && <ToolBar toolType={types.AR_CAM_TOOL} />}
                 </div>
                 <MembersModal
                     isOpen={isMember}
@@ -450,17 +486,13 @@ const Space = props => {
                     onOpenNotification={handleNotificationOpen}
                     space_id={space.id}
                 />
+                <ContentsSearchModal isOpen={false} />
                 <ExitModal
                     isOpen={isExit}
                     onClose={toggleExitModal}
                     onExit={handleExitSpace}
                     onEndSpace={EndSpace}
-                    master={
-                        space.users &&
-                        space.users.find(element => element.user_id === currentUser.data.id) &&
-                        space.users.find(element => element.user_id === currentUser.data.id)
-                            .has_control
-                    }
+                    master={isControl}
                 />
             </div>
             <Notification

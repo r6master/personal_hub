@@ -86,7 +86,7 @@ module.exports = (app) => {
             });
 
             //2. map space other info
-            for (let i=0; i<space_list.rows.length; i++) {
+            for (let i = 0; i < space_list.rows.length; i++) {
                 let space = space_list.rows[i];
                 if (space.thumbnail_url !== null) {
                     space.thumbnail_url = await storage.convertResourceAddress(
@@ -108,10 +108,10 @@ module.exports = (app) => {
                         }
                     })
                 );
-                space['users'] = users.rows;
+                space["users"] = users.rows;
 
                 let inviteResult = await query.check_user_is_invited(space.id, id);
-                space['is_invited'] = inviteResult.rows[0].is_invited;
+                space["is_invited"] = inviteResult.rows[0].is_invited;
             }
 
             //3 get new invited space count
@@ -190,25 +190,25 @@ module.exports = (app) => {
             await query.insert_user_space(space.rows[0].id, id, null, true, true);
 
             /*
-                  //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
-                  // 7. upload thumbnail
-                  let thumbnail_url = null;
-                  if (thumbnail_file) {
-                      const extractedThumbnailFile = storage.extractPathData(
-                          "image",
-                          thumbnail_file,
-                          space.rows[0].id,
-                          null,
-                          true
-                      );
-                      await storage.uploadFile(extractedThumbnailFile);
-                      thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                  }
+                        //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
+                        // 7. upload thumbnail
+                        let thumbnail_url = null;
+                        if (thumbnail_file) {
+                            const extractedThumbnailFile = storage.extractPathData(
+                                "image",
+                                thumbnail_file,
+                                space.rows[0].id,
+                                null,
+                                true
+                            );
+                            await storage.uploadFile(extractedThumbnailFile);
+                            thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+                        }
 
-                  // thumbnail url 저장
-                  if (thumbnail_url !== null)
-                      await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
-                  */
+                        // thumbnail url 저장
+                        if (thumbnail_url !== null)
+                            await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
+                        */
             logger.info(`Space created: ${address}`);
             return res.status(201).send({
                 is_success: true,
@@ -290,10 +290,10 @@ module.exports = (app) => {
             const space = await query.quit_space(space_id);
 
             /*
-                  //2-1. space thumbnail 파일 제거
-                  if (space.rows[0].thumbnail_url !== null)
-                      await storage.deleteFile(space.rows[0].thumbnail_url);
-                  */
+                        //2-1. space thumbnail 파일 제거
+                        if (space.rows[0].thumbnail_url !== null)
+                            await storage.deleteFile(space.rows[0].thumbnail_url);
+                        */
 
             //2. space content 종료
             await query.force_end_content_history(space_id);
@@ -480,13 +480,18 @@ module.exports = (app) => {
             //2-1. send inviation
             let success_count = 0;
 
-            for (let i=0; i<users.length; i++) {
+            for (let i = 0; i < users.length; i++) {
                 let user = users[i];
 
                 //2-1. email 초대
-                const mailBody = emailComposer.composeSpaceInvitation(email, address, password, user.id);
+                const mailBody = emailComposer.composeSpaceInvitation(
+                    email,
+                    address,
+                    password,
+                    user.id
+                );
                 const result = await emailComposer.send(null, user.email, mailBody);
-                
+
                 //2-2. in-app 초대
                 //2-3. push 초대
 
@@ -497,7 +502,6 @@ module.exports = (app) => {
                     success_count++;
                 }
             }
-
 
             return res.status(201).send({
                 is_success: true,
@@ -596,10 +600,10 @@ module.exports = (app) => {
             if (user_count.rows[0].user_count <= 0) {
                 await query.quit_space(space_id);
                 /*
-                        //3-2. space thumbnail 삭제
-                        if (space.rows[0].thumbnail_url !== null)
-                            await storage.deleteFile(space.rows[0].thumbnail_url);
-                        */
+                                //3-2. space thumbnail 삭제
+                                if (space.rows[0].thumbnail_url !== null)
+                                    await storage.deleteFile(space.rows[0].thumbnail_url);
+                                */
 
                 //content history 종료처리
                 await query.force_end_content_history(space_id);
@@ -758,11 +762,12 @@ module.exports = (app) => {
 
             //3. space user DB update
             let giver = await query.get_has_control_user_by_space_id(space_id);
-
-            giver = await query.update_space_user_by_has_control_user_id(
-                false,
-                giver.rows[0].user_id
-            );
+            
+            if (giver.rows.length > 0)
+                giver = await query.update_space_user_by_has_control_user_id(
+                    false,
+                    giver.rows[0].user_id
+                );
 
             const receiver = await query.update_space_user_by_has_control_user_id(
                 true,
