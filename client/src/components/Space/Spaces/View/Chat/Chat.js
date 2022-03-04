@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector, connect } from 'react-redux';
 import { chatSocket } from '../../socket';
-import '../../Style/Space.css';
-import SendButton from '../../../Common/Button/Send';
-import * as ColorTypes from '../../../Common/Style/ColorType';
+import '../../../Style/Spaces.css';
+import SendButton from '../../../../Common/Button/Send';
+import * as ColorTypes from '../../../../Common/Style/ColorType';
 import ChatBoxOther from './ChatBoxOther';
 import ChatBoxMy from './ChatBoxMy';
-import { resetSpaceChat, confirmSpaceChat } from '../../../../actions';
 
 const Chat = props => {
     const dispatch = useDispatch();

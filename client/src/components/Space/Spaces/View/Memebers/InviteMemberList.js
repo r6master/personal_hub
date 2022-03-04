@@ -1,9 +1,9 @@
 import * as React from 'react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../utils/token';
-import BaseFrameButton from '../../../Common/Button/BaseFrame';
-import CrossCircleButton from '../../../Common/Button/CrossCircle';
-import * as ColorTypes from '../../../Common/Style/ColorType';
+import { authorizeRequest } from '../../../../../utils/token';
+import BaseFrameButton from '../../../../Common/Button/BaseFrame';
+import CrossCircleButton from '../../../../Common/Button/CrossCircle';
+import * as ColorTypes from '../../../../Common/Style/ColorType';
 import InviteMember from './InviteMember';
 import AddInviteUser from './AddInviteUser';
 

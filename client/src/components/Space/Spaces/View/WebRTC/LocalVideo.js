@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import '../../Style/Space.css';
+import '../../../Style/Spaces.css';
 import { joinWebRTC, peerConnectionSocket, subscribeConnection, sendDataDataChannel } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
-import { addContentMarkUp} from '../../../../actions';
+import { addContentMarkUp} from '../../../../../actions';
 import * as types from '../type';
 
 const LocalVideo = props => {

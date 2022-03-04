@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import '../Style/Space.css';
-import { updateSpaceContent } from '../../../actions';
-import CamIcon from '../../Common/Icon/Cam';
-import TrashIcon from '../../Common/Button/Trash';
-import * as ColorTypes from '../../Common/Style/ColorType';
+import '../../Style/Spaces.css';
+import { updateSpaceContent } from '../../../../actions';
+import CamIcon from '../../../Common/Icon/Cam';
+import TrashIcon from '../../../Common/Button/Trash';
+import * as ColorTypes from '../../../Common/Style/ColorType';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { authorizeRequest } from '../../../../utils/token';
 
 const ContentScreen = props => {
     const dispatch = useDispatch();

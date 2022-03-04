@@ -7,7 +7,7 @@ import Filter from '../../Common/Button/Filter';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import RefreshSmallIcon from '../../Common/Icon/RefreshSmall';
 import DetailSearch from '../../Common/Button/DetailSearch';
-import '../Style/Lobby.css';
+import '../Style/Spaces.css';
 
 const SearchBox = props => {
     const {

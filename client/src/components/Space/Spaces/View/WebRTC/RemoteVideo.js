@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
-import '../../Style/Space.css';
+import '../../../Style/Spaces.css';
 import { useSelector,useDispatch } from 'react-redux';
 import { sendDataDataChannel } from '../../webrtcSocket';
-import { addContentMarkUp} from '../../../../actions';
+import { addContentMarkUp} from '../../../../../actions';
 import * as types from '../type';
 
 const RemoteVideo = props => {

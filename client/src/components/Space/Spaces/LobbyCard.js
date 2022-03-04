@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import '../Style/Lobby.css';
+import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationCircleIcon from '../../Common/Icon/InvitationCircle';
 import * as ColorTypes from '../../Common/Style/ColorType';

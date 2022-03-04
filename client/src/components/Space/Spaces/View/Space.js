@@ -1,32 +1,32 @@
 import React, { useEffect, useRef, useState, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { authorizeRequest } from '../../../../utils/token';
 import {
     confirmSpaceChat,
     resetSpace,
     resetSpaceChat,
     setWebRTCOption,
     resetWebRTCOption,
-} from '../../../actions';
+} from '../../../../actions';
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
-import '../Style/Space.css';
-import CloudIcon from '../../Common/Icon/Cloud';
-import LogoutIcon from '../../Common/Icon/Logout';
-import * as ColorTypes from '../../Common/Style/ColorType';
+import '../../Style/Spaces.css';
+import CloudIcon from '../../../Common/Icon/Cloud';
+import LogoutIcon from '../../../Common/Icon/Logout';
+import * as ColorTypes from '../../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import CopyButton from '../../Common/Button/Copy';
-import BaseFrameButton from '../../Common/Button/BaseFrame';
-import SoundButton from '../../Common/Button/Sound';
-import MicButton from '../../Common/Button/Mic';
-import AddUsersButton from '../../Common/Button/AddUsers';
-import ChatButton from '../../Common/Button/Chat';
-import MasterBadge from '../../Common/ETC/MasterBadge';
+import CopyButton from '../../../Common/Button/Copy';
+import BaseFrameButton from '../../../Common/Button/BaseFrame';
+import SoundButton from '../../../Common/Button/Sound';
+import MicButton from '../../../Common/Button/Mic';
+import AddUsersButton from '../../../Common/Button/AddUsers';
+import ChatButton from '../../../Common/Button/Chat';
+import MasterBadge from '../../../Common/ETC/MasterBadge';
 import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
-import Notification from '../../Common/ETC/Notification';
+import Notification from '../../../Common/ETC/Notification';
 import ContentScreen from './ContentScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';

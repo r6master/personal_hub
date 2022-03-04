@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { Avatar } from '@mui/material';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
-import BaseFrameButton from '../../../Common/Button/BaseFrame';
-import UserPlus from '../../../Common/Icon/UserPlus';
-import * as ColorTypes from '../../../Common/Style/ColorType';
+import MasterBadge from '../../../../Common/ETC/MasterBadge';
+import BaseFrameButton from '../../../../Common/Button/BaseFrame';
+import UserPlus from '../../../../Common/Icon/UserPlus';
+import * as ColorTypes from '../../../../Common/Style/ColorType';
 
 const MemberList = props => {
     const { users, onClick } = props;
