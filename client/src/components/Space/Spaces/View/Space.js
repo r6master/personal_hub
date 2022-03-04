@@ -53,6 +53,7 @@ const Space = props => {
     const [isContents, setIsContents] = React.useState(false);
     const [isContentsOption, setIsContentsOption] = React.useState(true);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
+    const [isControl, setIsControl] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -69,13 +70,20 @@ const Space = props => {
             history.push(`/space/lobby`);
         }
         joinSpace(address, user_id);
+
+        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
+            setIsControl(
+                space.users.find(element => element.user_id === currentUser.data.id).has_control,
+            );
+        }
+
         return () => {
             unsubscribeSocket();
             unsubscribeConnection();
             dispatch(resetSpace());
             dispatch(resetWebRTCOption());
         };
-    }, [dispatch]);
+    }, []);
 
     useEffect(() => {
         if (!space) return;
@@ -85,12 +93,13 @@ const Space = props => {
         setIsContents(false);
 
         setIsOpenMyCam(false);
-        const myContent = contents.find(element=>element.type ==='camera' &&  element.user_id === currentUser.data.id);
+        const myContent = contents.find(
+            element => element.type === 'camera' && element.user_id === currentUser.data.id,
+        );
 
-        if(myContent){
+        if (myContent) {
             setIsOpenMyCam(true);
         }
-
 
         for (let i = 0; i < contents.length; i++) {
             if (contents[i].activate === true) {
@@ -98,6 +107,14 @@ const Space = props => {
             }
         }
     }, [space.contents]);
+
+    useEffect(() => {
+        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
+            setIsControl(
+                space.users.find(element => element.user_id === currentUser.data.id).has_control,
+            );
+        }
+    }, [space.users]);
 
     const closeSpace = () => {
         history.push(`/space/lobby`);
@@ -384,10 +401,7 @@ const Space = props => {
                 <div className="ContentsContainer">
                     {isContentsOption && (
                         <div className="ContentsSelect">
-                            {space.users &&
-                            space.users.find(element => element.user_id === currentUser.data.id) &&
-                            space.users.find(element => element.user_id === currentUser.data.id)
-                                .has_control ? (
+                            {isControl ? (
                                 <div className="ContentsMasterButtonContainer">
                                     <div className="TitleFrame">
                                         <label>You are a</label>
@@ -461,7 +475,7 @@ const Space = props => {
                             <Chat participantsCount={space.users ? space.users.length : 0} />
                         )}
                     </div>
-                    <ToolBar toolType={types.AR_CAM_TOOL} />
+                    {isControl && <ToolBar toolType={types.AR_CAM_TOOL} />}
                 </div>
                 <MembersModal
                     isOpen={isMember}
@@ -472,20 +486,13 @@ const Space = props => {
                     onOpenNotification={handleNotificationOpen}
                     space_id={space.id}
                 />
-                <ContentsSearchModal
-                    isOpen={false}
-                />
+                <ContentsSearchModal isOpen={false} />
                 <ExitModal
                     isOpen={isExit}
                     onClose={toggleExitModal}
                     onExit={handleExitSpace}
                     onEndSpace={EndSpace}
-                    master={
-                        space.users &&
-                        space.users.find(element => element.user_id === currentUser.data.id) &&
-                        space.users.find(element => element.user_id === currentUser.data.id)
-                            .has_control
-                    }
+                    master={isControl}
                 />
             </div>
             <Notification

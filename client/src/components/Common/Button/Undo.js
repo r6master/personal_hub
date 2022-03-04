@@ -6,14 +6,14 @@ import * as ColorTypes from '../Style/ColorType';
 import { ThemeProvider } from '@mui/material/styles';
 
 const Undo = props => {
-    const { onClick, color } = props;
+    const { onClick, color, disabled } = props;
     const handleClick = event => {
         onClick(event);
     };
 
     return (
         <ThemeProvider theme={ToolBarButtonStyle(ColorTypes.TOOL_BAR_COLOR)}>
-            <IconButton onClick={handleClick} component="span">
+            <IconButton onClick={handleClick} component="span" disabled={disabled}>
                 <UndoIcon size={20} color={color} />
             </IconButton>
         </ThemeProvider>
