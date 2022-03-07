@@ -12,7 +12,7 @@ const BaseFrame = props => {
     const ref = React.useRef(null);
 
     React.useEffect(() => {
-        setText(title);
+        setText(item[0].name);
 
         if (width) {
             setDefaultWidth(width);
@@ -23,12 +23,14 @@ const BaseFrame = props => {
         }
         const body = document.querySelector('body');
         body.addEventListener('click', e => {
-            if (
-                e.target.className !== 'ComboTouchFrame' &&
-                ref.current.className === 'selectActivate'
-            ) {
-                setIsOption(false);
-            }
+            try {
+                if (
+                    e.target.className !== 'ComboTouchFrame' &&
+                    ref.current.className === 'selectActivate'
+                ) {
+                    setIsOption(false);
+                }
+            } catch (ex) {}
         });
         return () => {};
     }, []);
@@ -58,7 +60,7 @@ const BaseFrame = props => {
             >
                 <div className="ComboTouchFrame" onClick={handleClick}></div>
                 {icon}
-                <div class="text">{text}</div>
+                <div class="text">{activateOption === item[0].type ? title : text}</div>
                 <ul class="option-list">
                     {item.map(element => (
                         <li

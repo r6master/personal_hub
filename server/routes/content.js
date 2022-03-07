@@ -1,6 +1,7 @@
 const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
+const getExtension = require("../utils/get_extension");
 const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
@@ -65,9 +66,14 @@ module.exports = (app) => {
                         element.thumbnail_url
                     );
 
+                    if(element.url){
+                        element.extension = getExtension(element.url);
+                    }
+
                     element.url = await storage.convertResourceAddress(
                         element.url
                     );
+                    
 
                     if (element.profile_url !== null) {
                         element.profile_url = await storage.convertResourceAddress(

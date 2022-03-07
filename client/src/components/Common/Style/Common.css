@@ -154,18 +154,17 @@
   flex-direction: column;
   overflow: auto;
   max-height: none;
-  background: #FFFFFF;
   box-shadow: 0px 2px 13px rgba(0, 0, 0, 0.25);
   border-radius: 8px;
   list-style: none;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding-top: 0rem;
+  padding-bottom: 0rem;
   padding-left: 0rem;
   padding-right: 0rem;
   position: absolute;
   top: 40px;
   left: -1px;
-
+  z-index: 1;
 }
 
 #ComboBaseFrame .select .ExpandButton {
@@ -190,6 +189,9 @@
   padding-bottom: 13px;
   padding-left: 20px;
   padding-right: 20px;
+  background: #FFFFFF;
+  cursor: pointer;
+  z-index: 1;
 }
 
 #ComboBaseFrame .selectActivate .option-list .optionActivate{

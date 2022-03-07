@@ -36,14 +36,15 @@ export const MARK_UP_COLOR_GREEN = { type: 'green', colorCode: ColorTypes.PEN_CO
 export const MARK_UP_COLOR_RED = { type: 'red', colorCode: ColorTypes.PEN_COLOR_RED };
 
 export const CONTENT_TYPE = [
-    { type: 'all', name: 'All' },
+    { type: 'null', name: 'All' },
     { type: 'pdf', name: 'PDF' },
-    { type: '3d', name: '3D Model' },
+    { type: 'model', name: '3D Model' },
     { type: 'image', name: 'Image' },
     { type: 'video', name: 'Video' },
 ];
 
 export const DURATION = [
+    { type: 'null', name: 'All' },
     { type: 'Minutes30', name: '30 Minutes' },
     { type: 'Hour1', name: '1 Hour' },
     { type: 'Hours3', name: '3 Hours' },
