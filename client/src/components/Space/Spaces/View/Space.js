@@ -486,7 +486,7 @@ const Space = props => {
                     onOpenNotification={handleNotificationOpen}
                     space_id={space.id}
                 />
-                <ContentsSearchModal isOpen={false} />
+                <ContentsSearchModal isOpen={true} />
                 <ExitModal
                     isOpen={isExit}
                     onClose={toggleExitModal}

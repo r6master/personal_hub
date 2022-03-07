@@ -330,7 +330,7 @@ module.exports = (app) => {
 
             // 2. DB 데이터 저장
             const space_content = await query.add_space_content(
-                space_id,
+                space.rows[0].id,
                 id,
                 resource_id
             );

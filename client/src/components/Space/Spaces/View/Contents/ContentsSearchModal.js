@@ -5,20 +5,74 @@ import BaseFrame from '../../../../Common/Modal/BaseFrame';
 import CloudIcon from '../../../../Common/Icon/Cloud';
 import SearchIcon from '../../../../Common/Icon/Search';
 import AttachmentIcon from '../../../../Common/Icon/Attachment';
-import DurationIcon from '../../../../Common/Icon/Duration';
 import Loading from '../../../../Common/Icon/Loading1';
 import BaseFrameSelect from '../../../../Common/SelectBox/BaseFrame';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
 import '../../../Style/Spaces.css';
 import * as types from '../../type';
-import { FormControlLabel, Checkbox } from '@mui/material';
+import axios from 'axios';
+import { authorizeRequest } from '../../../../../utils/token';
+import useFetch from '../../../../../utils/CustomHooks/useFetch';
+import ContentBox from './ContentBox';
 
-function ContentsSearchModal(props) {
+const ContentsSearchModal = props => {
     const { isOpen } = props;
+    const loader = React.useRef(null);
+    const [contents, setContents] = useState(null);
+    const [totalCount, setTotalCount] = useState(0);
+    const [keyword, setKeyword] = useState('');
     const [searchOptions, setSearchOptions] = useState({
         contentType: types.CONTENT_TYPE[0].type,
-        duration: null,
     });
+    //infinite scroll
+    const [page, setPage] = useState(0);
+    const [query, setQuery] = useState({
+        type: null,
+        keyword: null,
+        creator_name: null,
+        privacy_level: null,
+        sort_key: 'time_created',
+        sort_order: 'DESC',
+        page: null,
+        limit: 10,
+    });
+
+    const fetchList = async (objParam, page) => {
+        const request = await axios.get(
+            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            setTotalCount(result.total_count);
+            setContents(result.contents);
+        }
+        return is_success;
+    };
+
+    const { loading, error } = useFetch(query, page, fetchList);
+
+    const handleObserver = React.useCallback((entries, observer) => {
+        const target = entries[0];
+        if (target.isIntersecting) {
+            setPage(prev => prev + 1);
+            observer.observe(target.target);
+        }
+    }, []);
+
+    React.useEffect(() => {
+        let observer;
+        let options = {
+            root: null,
+            rootMargin: '10px',
+            threshold: 1.0,
+        };
+        if (loader.current) {
+            observer = new IntersectionObserver(handleObserver, options);
+            observer.observe(loader.current);
+        }
+        return () => observer && observer.disconnect();
+    }, [loader]);
 
     const handleSelectOption = (optionType, value) => {
         setSearchOptions({
@@ -27,12 +81,40 @@ function ContentsSearchModal(props) {
         });
     };
 
+    const handleChange = event => {
+        setKeyword(event.target.value);
+    };
+
+    const handleKeyPress = e => {
+        if (keyword === '' || keyword === null) return;
+
+        if (e.key === 'Enter') {
+            setQuery({
+                ...query,
+                keyword: keyword,
+                type: searchOptions.contentType,
+            });
+        }
+    };
+
+    const handleSearchClick = () => {
+        setQuery({
+            ...query,
+            keyword: keyword,
+            type: searchOptions.contentType,
+        });
+    };
+
     const renderContents = (
         <>
             <div className="ContentsSearchContainer">
                 <div id="ContentsSearchBox">
                     <SearchIcon size={20} color={ColorTypes.ICON_GRAY} />
-                    <input></input>
+                    <input
+                        onKeyPress={handleKeyPress}
+                        onChange={handleChange}
+                        value={keyword}
+                    ></input>
                 </div>
                 <div class="ContentType">
                     <BaseFrameSelect
@@ -46,20 +128,10 @@ function ContentsSearchModal(props) {
                         activateOption={searchOptions.contentType}
                     />
                     <div className="Space" />
-                    <BaseFrameSelect
-                        width="auto"
-                        height="2.25rem"
-                        title="Duration"
-                        item={types.DURATION}
-                        icon={<DurationIcon size={20} color={ColorTypes.SELECT_GRAY} />}
-                        onClick={handleSelectOption}
-                        optionType="duration"
-                        activateOption={searchOptions.duration}
-                    />
-                    <div className='CheckboxContainer'>
-                        <input type="checkbox" id="scales" name="Include Public Space" />
-                        <label for="scales">Include Public Space</label>
-                    </div>
+                </div>
+                <div className="ContentList">
+                    {contents && contents.map(element => <ContentBox content={element} />)}
+                    <div style={{ height: '10px' }} ref={loader} />
                 </div>
             </div>
             <div className="ContentsSearchLayout">
@@ -83,7 +155,7 @@ function ContentsSearchModal(props) {
                         isLoading={false}
                         isOutlined={false}
                         baseColor={ColorTypes.MAINBLUE}
-                        onClick={null}
+                        onClick={handleSearchClick}
                         fontSize={'12px'}
                     />
                 </div>
@@ -101,6 +173,6 @@ function ContentsSearchModal(props) {
             width={'759px'}
         />
     );
-}
+};
 
 export default ContentsSearchModal;
