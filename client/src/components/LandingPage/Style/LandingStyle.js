@@ -10,15 +10,11 @@ export const EntryButtonStyle = {
     height: '56px',
 };
 
-export const EntryStackStyle = {
-    width: '450px',
-    // minWidth: '500px',
-    height: '99%',
-    gap: '2%',
-    alignItems: 'center',
-    // justifyContent: 'center',
-    // marginTop: '2rem',
-};
+// export const EntryStackStyle = {
+//     width: '450px',
+//     gap: '2%',
+//     alignItems: 'center',
+// };
 
 export const FormLabelStyle = {
     marginBottom: '.5rem',
