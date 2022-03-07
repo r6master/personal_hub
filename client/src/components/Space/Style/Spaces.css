@@ -1768,6 +1768,10 @@ button.PenSizeFrame:nth-last-child {
   border-radius: 8px;
 }
 
+.ContentBox:hover {
+  border: 2px solid #3E7BFA;
+}
+
 .ContentBox .ContentExtension {
   position: absolute;
   display: flex;

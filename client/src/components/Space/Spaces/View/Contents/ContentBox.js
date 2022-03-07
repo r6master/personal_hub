@@ -17,9 +17,10 @@ import useFetch from '../../../../../utils/CustomHooks/useFetch';
 import FileIcon from '../../../../Common/Icon/File';
 
 const ContentBox = props => {
-    const {content} = props;
+    const {content, onDoubleClick} = props;
+
     return (
-        <div className="ContentBoxFrame">
+        <div className="ContentBoxFrame" onDoubleClick={()=>onDoubleClick(content.id)}>
             <div className="ContentBox">
                 <FileIcon size={60} />
                 <div className="ContentExtension">{content.extension && content.extension.toUpperCase()}</div>

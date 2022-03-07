@@ -53,6 +53,7 @@ const Space = props => {
     const [isContents, setIsContents] = React.useState(false);
     const [isContentsOption, setIsContentsOption] = React.useState(true);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
+    const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
@@ -158,6 +159,16 @@ const Space = props => {
         if (!is_success) {
             handleNotificationOpen(message, 'error');
         }
+    };
+
+    const handleContentOpen = () => {
+        let result = isOpenContentSearch;
+        if (result) {
+            result = false;
+        } else {
+            result = true;
+        }
+        setIsOpenContentSearch(result);
     };
 
     const renderingAvatar = () => {
@@ -411,7 +422,10 @@ const Space = props => {
                                         <img src="/icon/crown2.png" />
                                     </div>
                                     <div className="ButtonFrame">
-                                        <button className="ImportContentButton" onClick={getImage}>
+                                        <button
+                                            className="ImportContentButton"
+                                            onClick={handleContentOpen}
+                                        >
                                             <ContentDownloadIcon
                                                 color={ColorTypes.WHITE}
                                                 size={18}
@@ -421,7 +435,7 @@ const Space = props => {
                                         <button
                                             className="ShareCameraButton"
                                             onClick={handleArCAMClick}
-                                            disabled={isOpenMyCam}
+                                            disabled={true}
                                         >
                                             <CameraIcon color={ColorTypes.WHITE} size={18} />
                                             &nbsp; AR Cam
@@ -486,7 +500,7 @@ const Space = props => {
                     onOpenNotification={handleNotificationOpen}
                     space_id={space.id}
                 />
-                <ContentsSearchModal isOpen={true} />
+                <ContentsSearchModal isOpen={isOpenContentSearch} onClose={handleContentOpen} onNotificationOpen={handleNotificationOpen} spaceID={space.id}  />
                 <ExitModal
                     isOpen={isExit}
                     onClose={toggleExitModal}

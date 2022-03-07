@@ -16,7 +16,7 @@ import useFetch from '../../../../../utils/CustomHooks/useFetch';
 import ContentBox from './ContentBox';
 
 const ContentsSearchModal = props => {
-    const { isOpen } = props;
+    const { isOpen, onClose, onNotificationOpen, spaceID } = props;
     const loader = React.useRef(null);
     const [contents, setContents] = useState(null);
     const [totalCount, setTotalCount] = useState(0);
@@ -46,6 +46,25 @@ const ContentsSearchModal = props => {
         if (is_success) {
             setTotalCount(result.total_count);
             setContents(result.contents);
+        }
+        return is_success;
+    };
+
+    const handleOpenContent = async resource_id => {
+        const request = await axios.post(
+            `/api/space_content_open`,
+            {
+                space_id: spaceID,
+                resource_id,
+            },
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            onNotificationOpen('open content', 'success');
+            onClose();
+        } else {
+            onNotificationOpen('error open content', 'error');
         }
         return is_success;
     };
@@ -105,6 +124,28 @@ const ContentsSearchModal = props => {
         });
     };
 
+    const handleResetOptionClick = () => {
+        setSearchOptions({
+            contentType: types.CONTENT_TYPE[0].type,
+        });
+        setKeyword('');
+        setQuery({
+            type: null,
+            keyword: null,
+            creator_name: null,
+            privacy_level: null,
+            sort_key: 'time_created',
+            sort_order: 'DESC',
+            page: null,
+            limit: 10,
+        });
+    };
+
+    const handleCloseModal = () => {
+        handleResetOptionClick();
+        onClose();
+    };
+
     const renderContents = (
         <>
             <div className="ContentsSearchContainer">
@@ -130,7 +171,10 @@ const ContentsSearchModal = props => {
                     <div className="Space" />
                 </div>
                 <div className="ContentList">
-                    {contents && contents.map(element => <ContentBox content={element} />)}
+                    {contents &&
+                        contents.map(element => (
+                            <ContentBox content={element} onDoubleClick={handleOpenContent} />
+                        ))}
                     <div style={{ height: '10px' }} ref={loader} />
                 </div>
             </div>
@@ -143,7 +187,7 @@ const ContentsSearchModal = props => {
                     isOutlined={false}
                     isBorderNone={true}
                     baseColor={ColorTypes.SEARCH_CROSS_GRAY}
-                    onClick={null}
+                    onClick={handleResetOptionClick}
                     fontSize={'12px'}
                     icon={<Loading size={20} color={ColorTypes.SEARCH_CROSS_GRAY} />}
                 />
@@ -168,7 +212,7 @@ const ContentsSearchModal = props => {
             title={'Contents Search'}
             icon={<CloudIcon size={34} color={ColorTypes.MAINBLUE} />}
             isOpen={isOpen}
-            onClick={null}
+            onClick={handleCloseModal}
             contents={renderContents}
             width={'759px'}
         />
