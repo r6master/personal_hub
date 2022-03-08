@@ -24,7 +24,13 @@ const {
     randomString,
     randomColor
 } = require("../utils/random_string");
-const emailComposer = require("../utils/email_composer");
+
+const notification = require("../utils/notification");
+
+const multer = require("multer");
+const {
+    storage_v1beta2
+} = require("googleapis");
 const storage = require("../utils/storage");
 const moment = require("moment");
 
@@ -465,17 +471,30 @@ module.exports = (app) => {
 
     app.put("/api/space_invite_user", AUTHENTICATE, async (req, res) => {
         try {
-            // 1. 초대보낼 user list
             const {
-                email
+                id
             } = req.user;
 
-            const {
+            let {
                 users,
                 space_id,
                 address,
                 password
             } = req.body;
+
+            //get space id if null
+            if(!space_id && address) {
+                let result = await query.get_space_id_by_address(address);
+                
+                space_id = result.rowCount > 0 ? result.rows[0].id : null;
+            }
+
+            if (!space_id) {
+                return res.status(200).send({
+                    is_success: false,
+                    message: 'Can not find an active space matchig the requested information',
+                });
+            }
 
             //2-1. send inviation
             let success_count = 0;
@@ -483,24 +502,13 @@ module.exports = (app) => {
             for (let i = 0; i < users.length; i++) {
                 let user = users[i];
 
-                //2-1. email 초대
-                const mailBody = emailComposer.composeSpaceInvitation(
-                    email,
-                    address,
-                    password,
-                    user.id
-                );
-                const result = await emailComposer.send(null, user.email, mailBody);
-
-                //2-2. in-app 초대
-                //2-3. push 초대
+                await notification.sendSpaceInvitation(id, user.id, address, password)
+                .then(()=>{
+                    success_count++;
+                })
 
                 //2-9. save history
                 await query.invite_user_space(space_id, user.id);
-
-                if (result) {
-                    success_count++;
-                }
             }
 
             return res.status(201).send({

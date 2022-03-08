@@ -1,5 +1,4 @@
-const emailComposer = require("../utils/email_composer");
-const config = require('../../config/keys');
+const notification = require("../utils/notification");
 const query = require('../query');
 
 module.exports = app => {
@@ -24,8 +23,7 @@ module.exports = app => {
     const { name: company_name } = company_data.rows[0];
 
     try {
-      const mailBody = emailComposer.composeSpaceInvitation(company_name);
-      emailComposer.send(null, email, mailBody);
+      await notification.sendHUBInvitation(company_name, email);
     
       return res
         .status(200)

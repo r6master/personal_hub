@@ -4,7 +4,6 @@ import axios from 'axios';
 import { Form, Modal, Select, notification } from 'antd';
 import { assignGuideToUser, fetchUsersList, resetIsGuideAssigned } from '../../actions';
 import { authorizeRequest } from '../../utils/token';
-import { firebaseStore } from '../../utils/firebase';
 import styles from './Modals.module.css';
 
 const { Option } = Select;
@@ -61,20 +60,21 @@ class AssignGuideUserModal extends Component {
                 message: 'Guide has been successfully assigned',
             });
             this.props.resetIsGuideAssigned();
-            const newUserRef = firebaseStore.collection('user').doc(guide.receiver_id.toString());
-            await newUserRef.set({ is_online: false });
-            await newUserRef.collection('notification').add({
-                create_time: Date.now(),
-                sender_id: this.props.current_user.data.id,
-                sender_name: `${this.props.current_user.data.first_name} ${this.props.current_user.data.last_name}`,
-                sender_profile_url: this.props.current_user.data.profile_url,
-                source_type: 'JOB',
-                source_id: '',
-                read_time: null,
-                read: false,
-                description: `${this.props.assignable_guide.data.title}`,
-                title: 'You have a new job',
-            });
+            //FIXME: firebase assign 구현하거나 삭제 할것
+            // const newUserRef = firebaseStore.collection('user').doc(guide.receiver_id.toString());
+            // await newUserRef.set({ is_online: false });
+            // await newUserRef.collection('notification').add({
+            //     create_time: Date.now(),
+            //     sender_id: this.props.current_user.data.id,
+            //     sender_name: `${this.props.current_user.data.first_name} ${this.props.current_user.data.last_name}`,
+            //     sender_profile_url: this.props.current_user.data.profile_url,
+            //     source_type: 'JOB',
+            //     source_id: '',
+            //     read_time: null,
+            //     read: false,
+            //     description: `${this.props.assignable_guide.data.title}`,
+            //     title: 'You have a new job',
+            // });
         } else {
             notification.error({ message: 'Guide could not be assigned' });
         }

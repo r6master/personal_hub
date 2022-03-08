@@ -4,7 +4,6 @@ import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest, fetchToken } from '../utils/token';
 import { getBase64Async } from '../utils/getBase64Async';
-import { firebaseStore } from '../utils/firebase';
 
 export const fetchResourceList =
     ({ keyword, type, page, limit }) =>
@@ -1057,26 +1056,22 @@ export const resetMyJobData = () => ({
     type: types.RESET_MY_JOB_DATA,
 });
 
-export const fetchNotificationsFromFirebase = user_id => async dispatch => {
-    if (user_id) {
-        await firebaseStore
-            .collection('user')
-            .doc(user_id.toString())
-            .collection('notification')
-            .orderBy('create_time', 'desc')
-            .onSnapshot(snap => {
-                const data = [];
-                snap.forEach(doc => {
-                    data.push({ ...doc.data(), id: doc.id });
-                });
-                dispatch({
-                    type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
-                    payload: {
-                        data,
-                        unreadCount: data.filter(({ read }) => !read).length,
-                    },
-                });
-            });
+export const fetchNotificationsFromFirebase = is_display_read => async dispatch => {
+    const request = await axios.get(
+        `/api/inapp_notis?is_display_read=${is_display_read}`,
+        authorizeRequest(),
+    );
+    const { is_success, result, message } = request.data;
+    if (is_success) {
+        dispatch({
+            type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
+            payload: {
+                data: result.notifications,
+                unreadCount: result.total_count,
+            },
+        });
+    } else {
+        dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: message });
     }
 };
 
