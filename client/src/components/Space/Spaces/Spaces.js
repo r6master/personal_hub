@@ -38,7 +38,7 @@ const Spaces = () => {
         duration: null,
         sort_key: 'time_create',
         sort_order: 'DESC',
-        is_invited:null,
+        is_invited: null,
         limit: 10,
     });
 
@@ -99,7 +99,13 @@ const Spaces = () => {
 
         const result = [];
         for (let i = 0; i < spaces.spaces.length; i++) {
-            result.push(<LobbyCard space={spaces.spaces[i]} isInvited={spaces.spaces[i].is_invited} onClick={handleOpenClickSpace} />);
+            result.push(
+                <LobbyCard
+                    space={spaces.spaces[i]}
+                    isInvited={spaces.spaces[i].is_invited}
+                    onClick={handleOpenClickSpace}
+                />,
+            );
         }
         return result;
     };
@@ -131,7 +137,7 @@ const Spaces = () => {
         setQuery({
             ...query,
             sort_key: sortKey,
-            sort_order: sortOrder
+            sort_order: sortOrder,
         });
         setIsFilter(isOpenFilter);
     };
@@ -141,7 +147,7 @@ const Spaces = () => {
         setPage(0);
         setQuery({
             ...query,
-            is_invited: isOpenFilter
+            is_invited: isOpenFilter,
         });
         setIsInviteFilter(isOpenFilter);
     };
@@ -159,7 +165,7 @@ const Spaces = () => {
             duration: null,
             sort_key: null,
             sort_order: null,
-            is_invited:null,
+            is_invited: null,
             limit: 10,
         });
     };
@@ -178,7 +184,7 @@ const Spaces = () => {
             duration: null,
             sort_key: null,
             sort_order: null,
-            is_invited:null,
+            is_invited: null,
             limit: 10,
         });
         handleRefreshClick();
@@ -284,7 +290,7 @@ const Spaces = () => {
                         />
                     </div>
                 </div>
-                <div className='SearchOptionContainer'>
+                <div className="SearchOptionContainer">
                     {Object.entries(searchOptions).map(([option, value]) => {
                         if (value) {
                             return (

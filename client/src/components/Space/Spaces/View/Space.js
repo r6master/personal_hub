@@ -404,6 +404,7 @@ const Space = props => {
                                     height="1.875rem"
                                     baseColor={ColorTypes.RED}
                                     title="End"
+                                    fontSize="12px"
                                 />
                             </div>
                         </div>
@@ -500,7 +501,12 @@ const Space = props => {
                     onOpenNotification={handleNotificationOpen}
                     space_id={space.id}
                 />
-                <ContentsSearchModal isOpen={isOpenContentSearch} onClose={handleContentOpen} onNotificationOpen={handleNotificationOpen} spaceID={space.id}  />
+                <ContentsSearchModal
+                    isOpen={isOpenContentSearch}
+                    onClose={handleContentOpen}
+                    onNotificationOpen={handleNotificationOpen}
+                    spaceID={space.id}
+                />
                 <ExitModal
                     isOpen={isExit}
                     onClose={toggleExitModal}
