@@ -6,7 +6,7 @@ import * as ColorTypes from '../Style/ColorType';
 import { ThemeProvider } from '@mui/material/styles';
 
 const Hand = props => {
-    const { onClick, isActivate, type } = props;
+    const { onClick, isActivate, type, color, disabled } = props;
     const handleClick = prop => () => {
         onClick(prop);
     };
@@ -19,8 +19,8 @@ const Hand = props => {
                     : ToolBarButtonStyle(ColorTypes.TOOL_BAR_COLOR)
             }
         >
-            <IconButton onClick={handleClick(type)} component="span">
-                <HandIcon size={20} color={ColorTypes.WHITE} />
+            <IconButton onClick={handleClick(type)} component="span" disabled={disabled}>
+                <HandIcon size={20} color={color} />
             </IconButton>
         </ThemeProvider>
     );

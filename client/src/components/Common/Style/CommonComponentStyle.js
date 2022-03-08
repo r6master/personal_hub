@@ -250,3 +250,11 @@ export const ToolBarButtonActivateStyle = () =>
             },
         },
     });
+
+    export const BaseButtonBorderNoneButtonStyle = (color) => ({
+        'background-color' : 'transparent',
+        border: 'none',
+        'box-shadow': 'none',
+        'color':color,
+        'text-transform': 'none',
+    });

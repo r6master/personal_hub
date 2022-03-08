@@ -36,8 +36,8 @@ const Spaces = () => {
         is_public: null,
         is_invited: null,
         duration: null,
-        sort_key: null,
-        sort_order: null,
+        sort_key: 'time_create',
+        sort_order: 'DESC',
         is_invited: null,
         limit: 10,
     });

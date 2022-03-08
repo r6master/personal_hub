@@ -90,7 +90,6 @@ function DetailSearchModal(props) {
                 keyword: null,
                 creatorName: searchOptions.keyword.slice(1),
             });
-            console.log(keyword);
         }
     };
 

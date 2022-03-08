@@ -42,7 +42,7 @@ function validateFilter(input, isUpperCase) {
     let result = null;
 
     try {
-        if (input != undefined && input != 'null' && input != null) {
+        if (input != undefined && input != 'null' && input != 'NULL' && input != null) {
             if (isUpperCase === true) {
                 result = input.toUpperCase();
             } else if (isUpperCase === false) {
