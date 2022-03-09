@@ -2,18 +2,11 @@ const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const query = require('../query');
 const jwt = require('jsonwebtoken');
-const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
-const firebase = require("../utils/firebase_transporter");
+const serviceAccount = require(`../../${process.env.FIREBASE_CONFIG}`);
 const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('auth.js');
 
 module.exports = app => {
-    // init firebase app
-    admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
-        databaseURL: 'https://intellian-20f4f.firebaseio.com',
-    });
-
     // 로그인
     app.put(
         '/api/login',
@@ -30,11 +23,14 @@ module.exports = app => {
                 is_banned,
                 company_id
             } = req.user;
-            const {
+            let {
                 module_id,
                 ip_address,
-                mac_address
+                mac_address,
+                device_token
             } = req.body;
+
+            device_token = apiFilter.validateFilter(device_token);
 
             //1. email authenticate check
             if (!is_email_auth) {
@@ -72,53 +68,53 @@ module.exports = app => {
                     });
             }
 
-            //fcreate firebase token
-            const additionalClaims = {
-                premiumAccount: true,
-                email,
-                first_name,
-                last_name,
-            };
+            //4. register device token
+            if (device_token) {
+                //save token
+                const result = await query.save_device_token(id, module_id, device_token);
+                if (result.rowCount > 0) {
+                    logger.info(`token updated (UID:${id})`);
+                }
+            }
 
-            admin
-                .auth()
-                .createCustomToken(id, additionalClaims)
-                .then(async function(token) {
-                    // Sign in using custom token
-                    fireauth.signInWithCustomToken(token).catch(err => logger.error(err));
+            const token = await jwt.sign({
+                    premiumAccount: true,
+                    email,
+                    first_name,
+                    last_name
+                },
+                serviceAccount.private_key, {
+                    expiresIn: '1h'
+                }
+            );
 
-                    // Save log info to db
-                    await query.create_user_log({
-                        ip_address,
-                        mac_address,
-                        module_id,
-                        user_id: id,
-                    });
-                    logger.info(
-                        `User log saved: ${JSON.stringify({
-              ip_address,
-              mac_address,
-              module_id,
-              user_id: id,
-            })}`
-                    );
-                    logger.info(`User login: ${JSON.stringify(req.user)}`);
-                    // Send token back to client
-                    return res.status(200).send({
-                        is_success: true,
-                        ...req.user,
-                        token,
-                        iat: new Date().getTime(),
-                        message: '',
-                    });
-                })
-                .catch(function(err) {
-                    logger.error('There was an error while creating custom token');
-                    return res.status(200).send({
-                        is_success: false,
-                        message: err.message
-                    });
-                });
+            // Save log info to db
+            await query.create_user_log({
+                ip_address,
+                mac_address,
+                module_id,
+                user_id: id,
+            });
+
+
+
+            logger.info(
+                `User log saved: ${JSON.stringify({
+          ip_address,
+          mac_address,
+          module_id,
+          user_id: id,
+        })}`
+            );
+            logger.info(`User login: ${JSON.stringify(req.user)}`);
+            // Send token back to client
+            return res.status(200).send({
+                is_success: true,
+                ...req.user,
+                token,
+                iat: new Date().getTime(),
+                message: '',
+            });
         }
     );
 
@@ -141,7 +137,6 @@ module.exports = app => {
                         return next(err);
                     }
 
-                    let new_user;
                     const domain = email.split('@')[1];
                     const company_data = await query.get_company_id_by_domain(domain);
 
