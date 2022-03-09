@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
-import InvitationCircleIcon from '../../Common/Icon/InvitationCircle';
+import InvitationIcon from '../../Common/Icon/Invitation';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup, Stack } from '@mui/material';
 import { setSpaceData } from '../../../actions';
@@ -106,12 +106,16 @@ const LobbyCard = props => {
                     />
                 )}
             </div>
-            <div className="InvitationIcon">
-                {isInvited && <InvitationCircleIcon
-                    bgColor={ColorTypes.MAINBLUE}
-                    color={ColorTypes.WHITE}
-                    size={34}
-                />}
+            <div className="InvitationContainer">
+                {isInvited && (
+                    <button className='InvitationButton'>
+                        <InvitationIcon
+                            color={ColorTypes.WHITE}
+                            size={18}
+                        />
+                        <label>Invited</label>
+                    </button>
+                )}
             </div>
             <div className="SpaceSummary">
                 <label className="SpaceTitle">{space.title}</label>

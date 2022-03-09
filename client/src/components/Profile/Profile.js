@@ -15,7 +15,7 @@ import {
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
-import ProfileSecurity from '../ProfileSecurity';
+import ProfileSecurity from './ProfileSecurity';
 import styles from './Profile.module.css';
 
 const { Text } = Typography;

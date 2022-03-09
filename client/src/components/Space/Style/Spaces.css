@@ -251,14 +251,19 @@
 /*END Space Detail Search Modal*/
 
 /*Space Info Modal*/
-.SpaceInfo .TopContent {
+.SpaceInfo .Content {
   display: flex;
   flex-direction: row;
   width: 100%;
   height: 100%;
 }
 
-.SpaceInfo .TopContent #title {
+.SpaceInfo .Content .LeftContent {
+  width: 50%;
+  height: 100%
+}
+
+.SpaceInfo .Content .LeftContent #title {
   display: block;
   margin-top: 50px;
   margin-left: 46px;
@@ -270,7 +275,7 @@
   color: #1C1C28;
 }
 
-.SpaceInfo .TopContent #description {
+.SpaceInfo .Content .LeftContent #description {
   display: block;
   margin-top: 8px;
   margin-left: 46px;
@@ -282,16 +287,21 @@
   font-size: 14px;
   line-height: 24px;
   color: #393939;
+
+  width: 300px;
+  overflow-y: auto;
+  text-overflow: ellipsis;
+  word-wrap: break-word;
 }
 
-.SpaceInfo .TopContent #RightContent {
+.SpaceInfo .Content .LeftContent #ParticipantContent {
   display: block;
-  margin-top: 50px;
-  margin-left: 75px;
+  margin-top: 34px;
+  margin-left: 46px;
   width: 100%;
 }
 
-.SpaceInfo .TopContent #RightContent label {
+.SpaceInfo .Content .LeftContent #ParticipantContent label {
   font-family: Noto Sans;
   font-style: normal;
   font-weight: normal;
@@ -300,36 +310,70 @@
   color: #393939;
 }
 
-.SpaceInfo .TopContent #IconContent {
+.SpaceInfo .Content .LeftContent #IconContent {
   display: flex;
   flex-direction: row;
   align-items: center;
   width: 100%;
 }
 
-.SpaceInfo .TopContent #IconContent #LockIcon {
-  width: 28px;
-  height: 28px;
+.SpaceInfo .Content .LeftContent #IconContent #LockIcon {
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background: #FFFFFF;
   box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
-  right: 52px;
-  position: absolute;
 }
 
-.SpaceInfo .BottomContent {
-  margin-left: 46px;
-}
+.SpaceInfo .Content .RightContent {
+  width: 50%;
+  height: 100%;
+  padding-top: 68px;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
 
-.SpaceInfo .BottomContent label {
-  display: block;
   font-family: Noto Sans;
   font-style: normal;
-  font-weight: normal;
+  font-weight: 500;
   font-size: 14px;
-  line-height: 24px;
+  line-height: 19px;
   color: #393939;
+
 }
+
+.SpaceInfo .Content .RightContent .SpaceCodeContainer {
+  margin-top: 71px;
+}
+
+.SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode {
+  display: flex;
+  flex-direction: row;
+  margin-top: 8px;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  width: 282px;
+  height: 74px;
+  background: #F4F4F4;
+  border-radius: 8px;
+}
+
+.SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode button {
+  width: 70%;
+  border: none;
+  background-color: transparent;
+  text-align: left;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 2px;
+  color: #000000;
+  cursor: pointer;
+  word-break: break-all;
+}
+
 
 .SpaceInfo .JoinLayout {
   display: flex;
@@ -389,10 +433,37 @@
   margin-left: 0.625rem;
 }
 
-.SpaceCardContainer .InvitationIcon {
+.SpaceCardContainer .InvitationContainer {
   position: absolute;
-  top: 8rem;
-  right: 1rem;
+  top: 0rem;
+  right: 0rem;
+  margin-top: 10px;
+  margin-right: 10px;
+}
+
+.SpaceCardContainer .InvitationContainer .InvitationButton {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 4px 8px;
+  width: 75px;
+  height: 26px;
+  background: #3E7BFA;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.SpaceCardContainer .InvitationContainer .InvitationButton label {
+  margin-left: 8px;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 10px;
+  line-height: 14px;
+  color: #FFFFFF;
+  cursor: pointer;
 }
 
 .SpaceCardContainer .SpaceTitle {
@@ -1694,6 +1765,15 @@ button.PenSizeFrame:nth-last-child {
   outline: none;
 }
 
+.ContentsSearchContainer #ContentsSearchBox input::placeholder {
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 25px;
+  color: #535353;
+}
+
 .ContentsSearchLayout {
   position: relative;
   display: flex;
@@ -1824,5 +1904,7 @@ button.PenSizeFrame:nth-last-child {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+
+/*End Content Search Box Style*/
 
 /*End Content Search Box Style*/
