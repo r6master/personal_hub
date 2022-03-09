@@ -93,6 +93,7 @@ require('./server/routes/user_group')(app);
 require('./server/routes/user_role')(app);
 require('./server/routes/assign_user')(app);
 require('./server/routes/space')(app);
+require('./server/routes/inapp_notification')(app);
 
 app.use((err, _req, res, _next) => {
     // If error code was not provided, default to status code 500

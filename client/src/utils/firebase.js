@@ -1,19 +1,27 @@
-// firebase config
+// Import and configure the Firebase SDK
+import { initializeApp } from "firebase/app";
+import { getMessaging, onMessage, getToken } from "firebase/messaging";
+import { getFirebaseConfig } from './firebase-config';
 
-import * as firebase from 'firebase/app';
-import 'firebase/firestore';
+// Initialize the Firebase app in the service worker by passing in
+// your app's Firebase config object.
+// https://firebase.google.com/docs/web/setup#config-object
+const firebaseApp = initializeApp(getFirebaseConfig());
 
-const firebaseConfig = {
-  apiKey: 'AIzaSyCvNVlmzt_MkBzqvEHCcWlUpsOLSAvbfpI',
-  authDomain: 'intellian-20f4f.firebaseapp.com',
-  databaseURL: 'https://intellian-20f4f.firebaseio.com',
-  projectId: 'intellian-20f4f',
-  storageBucket: 'intellian-20f4f.appspot.com',
-  messagingSenderId: '356716141024',
-  appId: '1:356716141024:web:e30e97d672612c429df385',
-  measurementId: 'G-YB7P3BRH77',
-};
+console.log('firebase initialzed');
 
-firebase.initializeApp(firebaseConfig);
+// Retrieve an instance of Firebase Messaging so that it can handle background
+// messages.
+const messaging = getMessaging();
 
-export const firebaseStore = firebase.firestore();
+export const getDeviceToken = async () => {
+
+    // Add the public key generated from the console here.
+    const token = await getToken({vapidKey: "BE8I_aKnwWcU7gRJwUL56NcONPMDgOY2_z7ZgiCLQR4jEjaspcf6vvSZAesXZ1adaiVHbh8yJnyf6kj1VNmIfsc"});
+    console.log(token);
+}
+
+onMessage(messaging, (payload) => {
+    console.log('Message received. ', payload);
+    // ...
+});

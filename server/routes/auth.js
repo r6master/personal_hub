@@ -1,9 +1,10 @@
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const query = require('../query');
-const fireauth = require('../utils/firebase');
-const admin = require('firebase-admin');
-const serviceAccount = require('../services/intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
+const jwt = require('jsonwebtoken');
+const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
+const firebase = require("../utils/firebase_transporter");
+const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('auth.js');
 
 module.exports = app => {

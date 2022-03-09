@@ -8,16 +8,14 @@ import '../Style/SignUp.css';
 function SignUpScreen(props) {
     return (
         <EntryPage imgSrc={props.imgSrc}>
-            <div className="EntryTop">
+            {/* <div className="EntryTop H8">
                 <span>Already have an account?</span>
                 <Link to="/" underline="hover">
                     Sign In
                 </Link>
-            </div>
+            </div> */}
             <div className="Header">
-                <Typography variant="h4" sx={{ marginBottom: '.7rem' }}>
-                    Register zinnoVERSE Account!
-                </Typography>
+                <span className="H2">Register zinnoVERSE Account!</span>
             </div>
             <SignUpForm />
         </EntryPage>

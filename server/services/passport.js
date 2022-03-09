@@ -1,15 +1,18 @@
-const passport = require("passport");
-const LocalStrategy = require("passport-local");
-const JwtStrategy = require("passport-jwt").Strategy;
-const ExtractJwt = require("passport-jwt").ExtractJwt;
-const bcrypt = require("bcryptjs");
-const query = require("../query");
-const serviceAccount = require("./intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json");
+const passport = require('passport');
+const LocalStrategy = require('passport-local');
+const JwtStrategy = require('passport-jwt').Strategy;
+const ExtractJwt = require('passport-jwt').ExtractJwt;
+const bcrypt = require('bcryptjs');
+const query = require('../query');
+// const serviceAccount = require('./intellian-20f4f-firebase-adminsdk-hfjbm-bda3961ee1.json');
+const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const storage = require("../utils/storage");
+
+const jwt = require('jsonwebtoken');
 
 const jwt_options = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-  algorithms: ["RS256"],
+  // algorithms: ['RS256'],
   secretOrKey: serviceAccount.private_key,
   passReqToCallback: true,
 };
@@ -18,7 +21,7 @@ passport.use(
   new JwtStrategy(jwt_options, async (req, payload, done) => {
     try {
       // Find user by email from db and get user's company & role
-      const user = await query.get_user_by_value("email", payload.claims.email);
+      const user = await query.get_user_by_value('email', payload.email);
 
       // Send error if user is not found
       if (user.rowCount === 0) {
