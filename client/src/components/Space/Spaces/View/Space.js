@@ -38,11 +38,13 @@ import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ToolBar from './ToolBar';
 import * as types from '../type';
+import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
+import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
-    const { address, user_id } = useParams();
+    const { address } = useParams();
     const space = useSelector(state => state.spaces.space);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
@@ -51,7 +53,7 @@ const Space = props => {
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
-    const [isContentsOption, setIsContentsOption] = React.useState(true);
+    const [isContentsOption, setIsContentsOption] = React.useState(false);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
@@ -70,7 +72,7 @@ const Space = props => {
         if (address === null) {
             history.push(`/space/lobby`);
         }
-        joinSpace(address, user_id);
+        joinSpace(address, currentUser.data.id);
 
         if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
             setIsControl(

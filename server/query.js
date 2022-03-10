@@ -69,7 +69,7 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, CT.name as type
+      US.last_name, US.first_name, CT.name as type
     FROM resource AS RS
     JOIN users AS US
       ON RS.updator_id = US.id
@@ -90,6 +90,7 @@ const query = {
     JOIN users AS US
         ON US.id = SU.user_id
     WHERE space_id = $1
+    AND  su.time_entry IS NOT NULL
     	AND (su.time_exit IS NULL
 			OR su.time_entry > su.time_exit)
     `,
@@ -486,13 +487,13 @@ const query = {
                 CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
                 CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
                 CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-                US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, CT.name as type, RS.size
+                US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size
                 FROM resource AS RS
                 JOIN users AS US
                 ON RS.updator_id = US.id
                 LEFT OUTER JOIN (
                     SELECT resource_id, count(id) AS download_count
-                        FROM resource_down_history
+                        FROM resource_down
                         GROUP BY resource_id
                 ) AS DL
                 ON RS.id = DL.resource_id
@@ -523,14 +524,13 @@ const query = {
     modify_resource: ({
             title,
             description,
-            time_updated,
             privacy_level,
             thumbnail_name,
             id,
         }) =>
         pool.query(
-            "UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4, thumbnail_name=$6 WHERE id = $5 RETURNING id, folder, thumbnail_name",
-            [title, description, time_updated, privacy_level, id, thumbnail_name]
+            "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id, folder, thumbnail_name",
+            [title, description, privacy_level, id, thumbnail_name]
         ),
     get_group_list: (company_id) =>
         pool.query(
