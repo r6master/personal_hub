@@ -13,31 +13,33 @@ import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 
 const InfoModal = props => {
-    const { isOpen, onClose, currentUser, space } = props;
+    const { isOpen, onClose, currentUser, space, onLoad } = props;
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
 
     React.useEffect(() => {
-        if(space.id){
+        if (space.id) {
             fetchQR(space.id);
         }
         return () => setQr(null);
     }, [space.id]);
 
-    const fetchQR = async (id) => {
-        const request = await axios.get(
-            `/api/space_qr?id=${id}`,
-            authorizeRequest(),
-        );
+    const fetchQR = async id => {
+        const request = await axios.get(`/api/space_qr?id=${id}`, authorizeRequest());
         const { is_success, result } = request.data;
         if (is_success) {
-            setQr(result)
+            setQr(result);
         }
         return is_success;
     };
 
     const handleClick = () => {
-        history.push(`/space/view/address=${space.address}&user_id=${currentUser}`);
+        onClose();
+        onLoad();
+        setTimeout(function () {
+            history.push(`/space/view/address=${space.address}`);
+            onLoad();
+        }, 1000);
     };
 
     const renderingAvatar = () => {
@@ -144,13 +146,17 @@ const InfoModal = props => {
                         <label>Space Code</label>
                         <div className="SpaceCode">
                             <CopyToClipboard
-                                text={`${window.location.href.split('space')[0]}space/view/address=${space.address}&user_id=${currentUser}`}
+                                text={`${
+                                    window.location.href.split('space')[0]
+                                }space/view/address=${space.address}&user_id=${currentUser}`}
                             >
-                                <button className='CopyButton'>
-                                {`${window.location.href.split('space')[0]}space/view/address=${space.address}&user_id=${currentUser}`}
+                                <button className="CopyButton">
+                                    {`${window.location.href.split('space')[0]}space/view/address=${
+                                        space.address
+                                    }&user_id=${currentUser}`}
                                 </button>
                             </CopyToClipboard>
-                            {qr && <QRCode value={JSON.stringify(qr)} size={58}/>}
+                            {qr && <QRCode value={JSON.stringify(qr)} size={58} />}
                         </div>
                     </div>
                 </div>

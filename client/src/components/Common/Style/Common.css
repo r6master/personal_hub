@@ -27,7 +27,7 @@
   height: auto;
   width: 8rem;
   border-radius: 0.25rem;
-  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0px 8px 24px rgba(96, 97, 112, 0.3);
+  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
   z-index: 1;
 }
 
@@ -95,20 +95,20 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 8px;
+  padding: 0.5rem;
   background: #FFFFFF;
-  border: 1px solid #EBEBEB;
-  border-radius: 8px;
+  border: 0.063rem solid #EBEBEB;
+  border-radius: 0.5rem;
 
   font-family: Noto Sans;
   font-style: normal;
   font-weight: 500;
-  font-size: 14px;
-  line-height: 19px;
+  font-size: 0.875rem;
+  line-height: 1.188rem;
   color: #282828;
 }
 
-#ComboBaseFrame .ComboTouchFrame{
+#ComboBaseFrame .ComboTouchFrame {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -119,17 +119,17 @@
 }
 
 #ComboBaseFrame .selectActivate {
-  border: 1px solid #3E7BFA;
-  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
-  border-radius: 8px;
+  border: 0.063rem solid #3E7BFA;
+  box-shadow: 0rem 0rem 0.25rem rgba(0, 0, 0, 0.25);
+  border-radius: 0.5rem;
 }
 
 #ComboBaseFrame .text {
   display: flex;
   flex: 1;
   justify-content: flex-start;
-  margin-left: 8px;
-  margin-right: 8px;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
 }
 
 #ComboBaseFrame .select:hover,
@@ -144,26 +144,26 @@
   max-height: 0;
   list-style: none;
   padding: 0;
-  border-radius: 5px;
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
+  border-radius: 0.313rem;
+  box-shadow: 0rem 0rem 0.125rem rgba(0, 0, 0, 0.3);
 }
 
 #ComboBaseFrame .selectActivate .option-list {
   display: flex;
-  width: 170px;
+  width: 10.625rem;
   flex-direction: column;
   overflow: auto;
   max-height: none;
-  box-shadow: 0px 2px 13px rgba(0, 0, 0, 0.25);
-  border-radius: 8px;
+  box-shadow: 0rem 0.125rem 0.813rem rgba(0, 0, 0, 0.25);
+  border-radius: 0.5rem;
   list-style: none;
   padding-top: 0rem;
   padding-bottom: 0rem;
   padding-left: 0rem;
   padding-right: 0rem;
   position: absolute;
-  top: 40px;
-  left: -1px;
+  top: 2.5rem;
+  left: -0.063px;
   z-index: 1;
 }
 
@@ -171,30 +171,31 @@
   display: flex;
   align-items: center;
   width: auto;
-  height: 15px;
+  height: 0.938rem;
 }
 
 #ComboBaseFrame .selectActivate .ExpandButton {
   display: flex;
   align-items: center;
   width: auto;
-  height: 15px;
+  height: 0.938rem;
   transform: rotate(-180deg);
 }
 
-#ComboBaseFrame .selectActivate .option-list .option,.optionActivate {
+#ComboBaseFrame .selectActivate .option-list .option,
+.optionActivate {
   width: 100%;
-  height: 45px;
-  padding-top: 13px;
-  padding-bottom: 13px;
-  padding-left: 20px;
-  padding-right: 20px;
+  height: 2.813rem;
+  padding-top: 0.813rem;
+  padding-bottom: 0.813rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
   background: #FFFFFF;
   cursor: pointer;
   z-index: 1;
 }
 
-#ComboBaseFrame .selectActivate .option-list .optionActivate{
+#ComboBaseFrame .selectActivate .option-list .optionActivate {
   color: #6698FF;
 }
 
@@ -204,3 +205,91 @@
 }
 
 /*End Select Base Frame*/
+
+/*Page Loading*/
+.PageLoading {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(0.188rem);
+  z-index: 1;
+}
+
+.PageLoading label {
+  margin-top: 2.125rem;
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 3.063rem;
+  text-align: center;
+  color: #FFFFFF;
+}
+
+/*End Page Loading*/
+
+/*Info Notification*/
+.InfoNotification{
+  position:absolute;
+  display: none;
+  align-items: center;
+  text-align: center;
+  padding: 16px 24px;
+  width: auto;
+  height: auto;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(13px);
+  border-radius: 16px;
+
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+  color: #FFFFFF;
+  z-index: 1;
+}
+
+.Hide {
+  display: flex;
+  opacity: 0;
+  position:absolute;
+  animation: fade-out 1s;
+  animation-fill-mode: forwards;
+}
+
+.Show {
+  display: flex;
+  opacity: 1;
+  animation: fade-in 1s;
+  animation-fill-mode: forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/*End Info Notification*/

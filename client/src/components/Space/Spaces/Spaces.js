@@ -14,9 +14,9 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { IconButton } from '@mui/material';
 import DetailSearchModal from './DetailSearchModal';
 import Cross from '../../Common/Icon/Cross';
-import PageLoading from '../../Common/ETC/PageLoading';
 
-const Spaces = () => {
+const Spaces = (props) => {
+    const {onLoad} = props;
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
     const current_user = useSelector(state => state.current_user);
@@ -318,6 +318,7 @@ const Spaces = () => {
                         space={spaces.space}
                         currentUser={current_user.data.id}
                         onClose={handleCloseClickSpace}
+                        onLoad={onLoad}
                     />
                 )}
                 <CreateModal
@@ -332,7 +333,6 @@ const Spaces = () => {
                     onClose={handleDetailSearchVisibility}
                 />
             </div>
-            {/* <PageLoading type="spinningBubbles" color="#000000"/> */}
         </div>
     );
 };
