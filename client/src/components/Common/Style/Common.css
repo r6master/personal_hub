@@ -220,6 +220,7 @@
   z-index: 100;
   background: rgba(0, 0, 0, 0.2);
   backdrop-filter: blur(0.188rem);
+  z-index: 1;
 }
 
 .PageLoading label {
@@ -254,6 +255,7 @@
   font-size: 13px;
   line-height: 18px;
   color: #FFFFFF;
+  z-index: 1;
 }
 
 .Hide {
