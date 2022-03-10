@@ -155,6 +155,7 @@ const ContentsSearchModal = props => {
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
+                        placeholder="File name, Creator name, etc"
                     ></input>
                 </div>
                 <div class="ContentType">

@@ -32,7 +32,6 @@ const {
     storage_v1beta2
 } = require("googleapis");
 const storage = require("../utils/storage");
-const moment = require("moment");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -139,6 +138,25 @@ module.exports = (app) => {
             return res.status(200).send({
                 is_success: false,
                 message: err.message,
+            });
+        }
+    });
+
+    app.get('/api/space_qr', async (req, res) => {
+        try {
+            logger.info('Space QR data');
+
+            const qr = await query.get_space_qr_data(req.query.id)
+
+            res.status(200).send({
+                is_success: true,
+                result: qr.rows[0],
+                message: 'You have successfully Space QR data',
+            });
+        } catch (e) {
+            res.status(200).send({
+                is_success: false,
+                message: e.message,
             });
         }
     });
@@ -339,6 +357,14 @@ module.exports = (app) => {
                 space.rows[0].id,
                 id,
                 resource_id
+            );
+
+            space_content.rows[0].thumbnail_url = await storage.convertResourceAddress(
+                space_content.rows[0].thumbnail_url
+            );
+
+            space_content.rows[0].url = await storage.convertResourceAddress(
+                space_content.rows[0].url
             );
 
             // 3. 화면 동기화

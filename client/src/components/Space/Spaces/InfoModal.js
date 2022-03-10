@@ -7,10 +7,34 @@ import LockRoundIcon from '../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import MasterBadge from '../../Common/ETC/MasterBadge';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
+import QRCode from 'qrcode.react';
+import axios from 'axios';
+import { authorizeRequest } from '../../../utils/token';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space } = props;
     const history = useHistory();
+    const [qr, setQr] = React.useState(null);
+
+    React.useEffect(() => {
+        if(space.id){
+            fetchQR(space.id);
+        }
+        return () => setQr(null);
+    }, [space.id]);
+
+    const fetchQR = async (id) => {
+        const request = await axios.get(
+            `/api/space_qr?id=${id}`,
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            setQr(result)
+        }
+        return is_success;
+    };
 
     const handleClick = () => {
         history.push(`/space/view/address=${space.address}&user_id=${currentUser}`);
@@ -92,31 +116,44 @@ const InfoModal = props => {
 
     const renderContents = (
         <div className="SpaceInfo">
-            <div className="TopContent">
-                <div>
+            <div className="Content">
+                <div className="LeftContent">
                     <label id="title">{space.title}</label>
-                    <label id="description">{space.description}</label>
-                </div>
-                <div id="RightContent">
-                    <label>Participant:</label>
-                    <div id="IconContent">
-                        <AvatarGroup max={4}>{renderingAvatar()}</AvatarGroup>
-                        {!space.is_public && (
-                            <div id="LockIcon">
-                                <LockRoundIcon
-                                    bgColor={ColorTypes.WHITE}
-                                    color={ColorTypes.DARKGRAY}
-                                    size={28}
-                                />
-                            </div>
-                        )}
+                    <div id="description">{space.description}</div>
+                    <div id="ParticipantContent">
+                        <label>Participant:</label>
+                        <div id="IconContent">
+                            {space.is_public ? (
+                                <AvatarGroup max={4}>{renderingAvatar()}</AvatarGroup>
+                            ) : (
+                                <div id="LockIcon">
+                                    <LockRoundIcon
+                                        bgColor={ColorTypes.WHITE}
+                                        color={ColorTypes.DARKGRAY}
+                                        size={50}
+                                    />
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div className="BottomContent">
-                <label>Creator:{`${space.first_name} ${space.last_name}`}</label>
-                <label>Create Date:{getLocalTime(space.time_create).fullDate}</label>
-                <label>Space Code:{space.address}</label>
+                <div className="RightContent">
+                    <label>Creator:{`${space.first_name} ${space.last_name}`}</label>
+                    <label>Create Date:{getLocalTime(space.time_create).fullDate}</label>
+                    <div className="SpaceCodeContainer">
+                        <label>Space Code</label>
+                        <div className="SpaceCode">
+                            <CopyToClipboard
+                                text={`${window.location.href.split('space')[0]}space/view/address=${space.address}&user_id=${currentUser}`}
+                            >
+                                <button className='CopyButton'>
+                                {`${window.location.href.split('space')[0]}space/view/address=${space.address}&user_id=${currentUser}`}
+                                </button>
+                            </CopyToClipboard>
+                            {qr && <QRCode value={JSON.stringify(qr)} size={58}/>}
+                        </div>
+                    </div>
+                </div>
             </div>
             <div className="JoinLayout">
                 <button id="JoinButton" onClick={handleClick}>
@@ -133,8 +170,8 @@ const InfoModal = props => {
             contents={renderContents}
             isOpen={isOpen}
             onClick={onClose}
-            width="43.125rem"
-            height="33.875rem"
+            width="690px"
+            height="462px"
         />
     );
 };

@@ -52,6 +52,7 @@ const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserAssign = lazy(() => import('./SettingPage/User/UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./SettingPage/User/UserList'));
+const QR = lazy(() => import('./Profile/QR/QR'));
 const ProductManagement = lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
 );
@@ -267,15 +268,15 @@ class App extends Component {
                                     component={Profile}
                                     featureID={8100}
                                 />
-                                {/* <PrivateRouteWithModule
-                                    path="/profile/usage"
-                                    component={CompanyUsage}
+                                <PrivateRouteWithModule
+                                    path="/profile/qr"
+                                    component={QR}
                                     featureID={8200}
-                                /> */}
+                                />
                                 <PrivateRouteWithModule
                                     path="/profile/usage"
                                     component={ProfileUsage}
-                                    featureID={8200}
+                                    featureID={8300}
                                 />
                                 <PrivateRouteWithModule
                                     path="/report/list"

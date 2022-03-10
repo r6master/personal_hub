@@ -2774,6 +2774,41 @@ const query = {
         ),
 
     add_space_content: (space_id, user_id, resource_id) => {
+        console.log(`
+        WITH updated AS (
+        INSERT INTO space_contents
+        (
+            space_id,
+            user_id,
+            resource_id,
+            type,
+            time_last_use
+        )
+        SELECT ${space_id} as space_id,
+                ${user_id} as user_id,
+                ${resource_id} as resource_id,
+                CT.id as type, 
+                Now() as time_last_use
+         FROM (select * from get_accessible_content_list(${user_id})) AS C
+         INNER JOIN content_type AS CT
+         ON CT.name = C.type
+         WHERE C.id = $3
+         Returning *
+        )
+           SELECT updated.id as id, 
+                updated.space_id,
+                updated.resource_id,
+                 c.type as type,
+                 C.title,
+                 C.description,
+                 C.privacy_level,
+                 C.url,
+                 C.thumbnail_url
+           FROM updated
+           INNER JOIN (select * from get_accessible_content_list(${user_id})) AS C
+           ON updated.resource_id = C.id
+           WHERE content_type.id IN (SELECT type FROM updated)
+        `);
         return pool.query(
             `
             WITH updated AS (
@@ -2788,26 +2823,26 @@ const query = {
             SELECT $1 as space_id,
                     $2 as user_id,
                     $3 as resource_id,
-                    RS.type as type, 
+                    CT.id as type, 
                     Now() as time_last_use
-             FROM   resource AS RS 
-             WHERE RS.id = $3
+             FROM (select * from get_accessible_content_list($2)) AS C
+             INNER JOIN content_type AS CT
+             ON CT.name = C.type
+             WHERE C.id = $3
              Returning *
             )
                SELECT updated.id as id, 
                     updated.space_id,
                     updated.resource_id,
-                     content_type.name as type,
-                     RS.title,
-                     RS.description,
-                     RS.privacy_level,
-                     Concat(RS.folder, '/', RS.id, '/', RS.file_name) AS url
-               FROM content_type
-               LEFT OUTER JOIN updated
-               on content_type.id = updated.type
-               INNER JOIN resource AS RS
-               ON updated.resource_id = RS.id
-               WHERE content_type.id IN (SELECT type FROM updated)
+                     C.type,
+                     C.title,
+                     C.description,
+                     C.privacy_level,
+                     C.url,
+                     C.thumbnail_url
+               FROM updated
+               INNER JOIN (select * from get_accessible_content_list($2)) AS C
+               ON updated.resource_id = C.id
             `,
             [space_id, user_id, resource_id]
         );
@@ -3092,6 +3127,30 @@ const query = {
             SET    time_last_use = now()
             WHERE  id = $1`,
             [space_content_id]
+        ),
+
+    get_qr_data: (user_id) =>
+        pool.query(
+            `
+            SELECT email,
+                    password,
+                    (SELECT id
+                    FROM   "module"
+                    WHERE  NAME = 'HoloLens') AS module_id
+            FROM   users
+            WHERE  id = $1
+            `,
+            [user_id]
+        ),
+
+    get_space_qr_data: (space_id) =>
+        pool.query(
+            `
+            SELECT id, password
+            FROM   space
+            WHERE  id = $1
+            `,
+            [space_id]
         ),
 };
 
