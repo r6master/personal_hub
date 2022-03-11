@@ -179,14 +179,13 @@ body {
 
 /* Typography */
 
-.H2{
+.H2 {
   font-family: Noto Sans;
   font-size: 2rem;
   font-weight: 700;
 }
 
-.H4{
- 
+.H4 {
   font-family: Noto Sans;
   font-size: 30px;
   font-style: normal;
@@ -194,28 +193,26 @@ body {
   line-height: 41px;
   letter-spacing: 0em;
   text-align: left;
-  
 }
 
-.H6{
-font-family: Noto Sans;
-font-size: 1.313rem;
-font-style: normal;
-font-weight: 700;
-line-height: 1.81rem;
-letter-spacing: 0em;
-text-align: center;
-
+.H6 {
+  font-family: Noto Sans;
+  font-size: 1.313rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.81rem;
+  letter-spacing: 0em;
+  text-align: center;
 }
 
-.H8{
+.H8 {
   font-family: Noto Sans;
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.5rem;
 }
 
-.Body_16{
+.Body_16 {
   font-family: Noto Sans;
   font-size: 16px;
   font-style: normal;
@@ -226,20 +223,20 @@ text-align: center;
 }
 
 .Lead {
-font-family: Noto Sans;
-font-size: .875rem;
-font-style: normal;
-font-weight: 400;
-line-height: 1.188;
-letter-spacing: 0em;
+  font-family: Noto Sans;
+  font-size: .875rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.188;
+  letter-spacing: 0em;
 }
 
 .Small {
-font-family: Noto Sans;
-font-size: 12px;
-font-style: normal;
-font-weight: 300;
-line-height: 16px;
-letter-spacing: 0em;
-text-align: left;
+  font-family: Noto Sans;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 300;
+  line-height: 16px;
+  letter-spacing: 0em;
+  text-align: left;
 }

@@ -475,11 +475,16 @@
 }
 
 .SpaceCardContainer .LockIcon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   position: absolute;
-  top: 0rem;
-  left: 0rem;
-  margin-top: 0.625rem;
-  margin-left: 0.625rem;
+  bottom: 0rem;
+  right: 0rem;
+  margin-bottom: 0.625rem;
+  margin-right: 0.625rem;
+  border-radius: 50%;
+  border: 1px solid #EAEAEA;
 }
 
 .SpaceCardContainer .InvitationContainer {
@@ -1084,25 +1089,26 @@ input[type=radio]+label>img {
   background: #D8D8D8;
   border-radius: 0.5rem;
   margin-top: 1.5rem;
+  overflow: hidden;
 }
 
 .ContentsContainer .ContentsSelect .ContentScreenContainerActivate {
-  width: 12.5rem;
+  width: 12.688rem;
   background: #D8D8D8;
   border-radius: 0.5rem;
   margin-top: 1.5rem;
   border: 0.188rem solid #3E7BFA;
+  overflow: hidden;
 }
 
 .ContentsSelect .ContentScreen {
-  width: 12.5rem;
+  width: 100%;
   height: 6.875rem;
   cursor: pointer;
 }
 
 .ContentsSelect .ContentScreen img {
   object-fit: cover;
-  border-radius: 0.5rem 0.5rem 0rem 0rem;
 }
 
 .ContentsSelect .ContentScreenTitleContainer {
@@ -1562,14 +1568,6 @@ input[type=radio]+label>img {
   display: none;
 }
 
-#touchFrame {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  transform: scaleY(-1);
-  z-index: 2;
-}
-
 /*End Space WebRTC Style*/
 
 /*ToolBar Style*/
@@ -1908,4 +1906,14 @@ button.PenSizeFrame:nth-last-child {
 
 /*End Content Search Box Style*/
 
-/*End Content Search Box Style*/
+/* Content Touch Screen Style*/
+.ContentTouchScreen {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  transform: scaleY(-1);
+  z-index: 3;
+}
+
+/*End Content Touch Screen Style*/
