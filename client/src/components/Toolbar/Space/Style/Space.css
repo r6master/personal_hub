@@ -1,0 +1,735 @@
+/*Space Main Style*/
+.SpaceContainer {
+  width: 100%;
+  height: 80vh;
+}
+
+.TopBarContainer {
+  position: relative;
+  width: 100%;
+  height: 6.75rem;
+  background: #FFFFFF;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  padding-top: 1.875rem;
+  padding-bottom: 1.875rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+#ContentsButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12.5rem;
+  height: 3rem;
+  border: none;
+  filter: drop-shadow(0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13));
+  background: #FFFFFF;
+  border-radius: 0.5rem;
+}
+
+#ContentsButton label {
+  margin-left: 0.5rem;
+}
+
+.ContentsContainer {
+  position: relative;
+  width: 100%;
+}
+
+.ContentsScreen {
+  position: relative;
+  width: 100%;
+}
+
+#tempScreen {
+  width: 100%;
+  height: 82vh;
+}
+
+.ContentsContainer .ChatContainer {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  right: 0;
+  top: 0;
+  height: 100%;
+}
+
+.ContentsContainer .ChatContainer .ChatButton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ContentsContainer .ChatContainer .activeChatButton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-right: 1rem;
+}
+
+.SpaceInfoLayout {
+  margin-left: 2rem;
+}
+
+.SpaceInfoLayout label {
+  margin-top: 0.438rem;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.813rem;
+  line-height: 0.938rem;
+  display: flex;
+  align-items: center;
+  color: #535353;
+}
+
+.SpaceTitle {
+  display: flex;
+  flex-direction: row;
+  padding: 0rem;
+}
+
+.SpaceTitle label {
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 1.313rem;
+  line-height: 1.5rem;
+  display: flex;
+  align-items: center;
+  color: #535353;
+}
+
+.ContentsContainer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ContentsContainer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.TopBarContainer .AvatarList {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 6.25rem;
+  height: 100%;
+  overflow: auto;
+}
+
+.AvatarList .Avatar {
+  margin-right: 1rem;
+}
+
+.TopBarContainer .ButtonLayout {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.SoundContainer {
+  margin-right: 1.5rem;
+}
+
+.MicContainer {
+  margin-right: 1.5rem;
+}
+
+
+.ContentsContainer .ContentsSelect {
+  position: absolute;
+  width: 15.5rem;
+  height: 100%;
+  left: 0rem;
+  top: 0rem;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 100%);
+  padding-top: 2rem;
+  padding-left: 1.5rem;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer {
+  display: flex;
+  flex-direction: row;
+}
+
+.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ImportContentButton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 7.75rem;
+  height: 4.125rem;
+  background: #FFFFFF;
+  border-radius: 1rem;
+  border: none;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 0.563rem;
+  line-height: 0.625rem;
+  text-align: center;
+  color: #3E7BFA;
+}
+
+.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ShareCameraButton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 4.25rem;
+  height: 4.125rem;
+  background: #3E7BFA;
+  border-radius: 1rem;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 0.563rem;
+  line-height: 0.625rem;
+  text-align: center;
+  color: #FFFFFF;
+  border: none;
+  margin-left: 0.5rem;
+}
+
+.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ImportContentButton label {
+  margin-top: 0.438rem;
+}
+
+.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .ShareCameraButton label {
+  margin-top: 0.438rem;
+}
+
+.ContentsContainer .ContentsSelect .ContentsMasterButtonContainer .GetMasterButtonContainer {
+  display: flex;
+  flex-direction: row;
+  width: 12.875rem;
+  height: 3.75rem;
+  background: #3E7BFA;
+  box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.25);
+  border-radius: 1rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.375rem;
+  align-items: center;
+  justify-content: center;
+  text-align: right;
+  color: #FFFFFF;
+  border: none;
+}
+
+.GetMasterButtonContainer div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  background: #003CBA;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+}
+
+.GetMasterButtonContainer img {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.ContentsContainer .ContentsSelect .ContentScreenContainer {
+  width: 12.5rem;
+  background: #D8D8D8;
+  border-radius: 0.5rem;
+  margin-top: 1.5rem;
+  cursor: pointer;
+}
+
+.ContentsContainer .ContentsSelect .ContentScreenContainerActivate {
+  width: 12.5rem;
+  background: #D8D8D8;
+  border-radius: 0.5rem;
+  margin-top: 1.5rem;
+  border: 0.188rem solid #3E7BFA;
+}
+
+.ContentsSelect .ContentScreen {
+  width: 12.5rem;
+  height: 6.875rem;
+}
+
+.ContentsSelect .ContentScreen img {
+  object-fit: cover;
+  border-radius: 0.5rem 0.5rem 0rem 0rem;
+}
+
+.ContentsSelect .ContentScreenTitleContainer {
+  width: 100%;
+  height: 2.5rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: #FFFFFF;
+  border-radius: 0rem 0rem 0.5rem 0.5rem;
+  padding: 0.5rem;
+}
+
+.ContentsSelect .ContentScreenTitleContainer label {
+  display: flex;
+  flex: 1;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.188rem;
+  color: #535353;
+  margin-left: 0.5rem;
+}
+
+/*End Space Main Style*/
+
+/*Space Chat Style*/
+.SpaceChat {
+  flex-direction: column;
+  display: flex;
+  position: relative;
+  width: 26.438rem;
+  height: 80vh;
+  box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13);
+  border-radius: 1rem;
+  margin: 0.625rem;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.SpaceChat .TitleContainer {
+  width: 100%;
+  height: 3.938rem;
+  background: rgba(234, 234, 234, 0.5);
+  border-radius: 1rem 1rem 0rem 0rem;
+  padding: 1.5rem;
+}
+
+.SpaceChat .TitleContainer label {
+  font-family: Noto Sans KR;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 1rem;
+  line-height: 1.438rem;
+  color: #000000;
+}
+
+.SpaceChat .TitleContainer #ParticipantsCount {
+  font-family: Noto Sans KR;
+  font-style: normal;
+  font-weight: bold;
+  font-size: 1rem;
+  line-height: 1.438rem;
+  color: #000000;
+}
+
+.SpaceChat .ContentsContainer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.ChatBoxOtherText {
+  max-width: 15.5rem;
+  width: auto;
+  height: auto;
+  padding: 1rem;
+  margin-top: 0.3rem;
+  color: #000000;
+  font-family: Inter;
+  font-size: 0.75rem;
+  font-style: normal;
+  line-height: 1rem;
+  letter-spacing: 0.013rem;
+  text-align: left;
+  word-break: normal;
+  background-color: #FFFFFF;
+  border-radius: 1.25rem;
+  box-shadow: 0rem 0.25rem 0.5rem rgba(0, 0, 0, 0.08);
+}
+
+.ChatBoxOtherLabel {
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.875rem;
+  line-height: 1rem;
+  /* identical to box height */
+  display: flex;
+  align-items: center;
+  color: #535353;
+}
+
+.ChatContainerOther {
+  margin-top: 1rem;
+  margin-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  flex: left;
+  justify-self: flex-start;
+  align-items: flex-start;
+}
+
+.ChatBoxMyText {
+  max-width: 15.5rem;
+  width: auto;
+  height: auto;
+  padding: 1rem;
+  margin-top: 0.3rem;
+  color: #FFFFFF;
+  font-family: Inter;
+  font-size: 0.75rem;
+  font-style: normal;
+  line-height: 1rem;
+  letter-spacing: 0.013rem;
+  text-align: left;
+  word-break: normal;
+  background: #3568D4;
+  border-radius: 1.25rem;
+}
+
+.ChatContainerMy {
+  margin-top: 1rem;
+  margin-right: 1rem;
+  display: flex;
+  flex-direction: column;
+  flex: right;
+  justify-self: flex-start;
+  align-items: flex-end;
+}
+
+.SpaceChat .SendLayout {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 5.625rem;
+  border-radius: 0rem 0rem 1rem 1rem;
+  border-top: 0.063rem solid #C4C4C4;
+}
+
+.SpaceChat .SendLayout .SendContainer {
+  display: flex;
+  align-items: center;
+  width: 24.688rem;
+  height: 3.375rem;
+  background: #FFFFFF;
+  border: 0.063rem solid #C4C4C4;
+  box-sizing: border-box;
+  box-shadow: 0rem 0.25rem 8.375rem rgba(0, 0, 0, 0.25);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+
+.SpaceChat .SendLayout .SendContainer input {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.125rem;
+  color: #000000;
+  border: none;
+  border-radius: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+/*End Space Chat Style*/
+
+/*Space Members Modal Style*/
+.MemberLayout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.MemberContents {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  padding-left: 2.875rem;
+  padding-right: 2.875rem;
+  overflow: auto;
+}
+
+.MemberFooter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 2.313rem;
+  width: 100%;
+  height: 6.25rem;
+  box-shadow: 0rem -0.25rem 0.813rem rgba(0, 0, 0, 0.08);
+}
+
+.MemberContents .Avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
+  width: auto;
+  height: auto;
+  margin-right: 1rem;
+  margin-bottom: 1rem;
+}
+
+.InviteLayout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.InviteContents {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+  padding-left: 2.875rem;
+  padding-right: 2.875rem;
+  overflow-y: auto;
+}
+
+.InviteFooter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-right: 2.313rem;
+  width: 100%;
+  height: 6.25rem;
+  box-shadow: 0rem -0.25rem 0.813rem rgba(0, 0, 0, 0.08);
+}
+
+.InviteContents .InviteSearchContainer {
+  display: flex;
+  flex-direction: row;
+  height: 2.5rem;
+  width: 26.188rem;
+  background: #F8F8F8;
+  border: 0.063rem solid #ACACAC;
+  box-sizing: border-box;
+  box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
+  border-radius: 0.5rem;
+  margin-top: 2.125rem;
+  padding-left: 0.75rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.InviteContents .InviteSearchActivateContainer {
+  display: flex;
+  flex-direction: row;
+  height: 2.5rem;
+  width: 26.188rem;
+  background: #FFFFFF;
+  border: 0.063rem solid #C7C9D9;
+  box-sizing: border-box;
+  box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
+  border-radius: 0.5rem;
+  margin-top: 2.125rem;
+  padding-left: 0.75rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.InviteContents input {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.125rem;
+  color: #8F90A6;
+  border: none;
+  border-radius: 0.5rem;
+  margin-right: 0.5rem;
+  background-color: transparent;
+}
+
+.InviteContents input:focus {
+  outline: none;
+}
+
+.InviteContents .UserListContainer {
+  width: 100%;
+  min-height: 16.625rem;
+}
+
+.InviteContents .UserListContainer .UserListHeader {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 0.938rem;
+  margin-left: 3.563rem;
+}
+
+.InviteContents .UserListContainer .UserListHeader .UserName {
+  width: 16.25rem;
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #1C1C28;
+}
+
+.InviteContents .UserListContainer .UserListHeader .Email {
+  width: 25rem;
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #1C1C28;
+}
+
+.InviteContents .UserListContainer .UserList {
+  max-height: 19.75rem;
+  overflow-y: auto;
+}
+
+.InviteContents .UserListContainer .UserListActive {
+  max-height: 13.5rem;
+  overflow-y: auto;
+}
+
+.InviteContents .UserListContainer .User {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  align-items: center;
+  padding: 0.5rem;
+  box-shadow: inset 0rem 0.0.031rem 0rem rgba(143, 144, 166, 0.5);
+}
+
+.InviteContents .UserListContainer .User:hover {
+  background: rgba(62, 123, 250, 0.2);
+  border-radius: 0.25rem;
+}
+
+.InviteContents .UserListContainer .User .Avatar {
+  margin-left: 3.125rem;
+  margin-right: 0.5rem;
+}
+
+.InviteContents .UserListContainer .User .UserName {
+  width: 12.5rem;
+  height: 1.5rem;
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #1C1C28;
+}
+
+.InviteContents .UserListContainer .User .Email {
+  width: 18.75rem;
+  height: 1.5rem;
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: #1C1C28;
+}
+
+.InviteContents .InviteUserListContainer {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 6.375rem;
+  background: #F4F4F4;
+  border-radius: 0.5rem;
+  overflow-y: auto;
+}
+
+.AddInviteUserCompanyContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 1rem;
+  background: #00CFDE;
+  border-radius: 1.25rem;
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 18px;
+  align-items: center;
+  color: #FFFFFF;
+  height: 2rem;
+  margin: 0.5rem;
+}
+
+.AddInviteUserContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 1rem;
+  background: #913EFA;
+  border-radius: 1.25rem;
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 0.813rem;
+  line-height: 0.938rem;
+  display: flex;
+  color: #FFFFFF;
+  height: 2rem;
+  margin: 0.5rem;
+}
+
+/*End Space Members Modal Style*/
+
+/*Space WebRTC Style*/
+.WebRTCContainer {
+  position: relative;
+  width: 100%;
+  height: 82vh;
+}
+
+.Video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.Video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.VideoNone {
+  display: none;
+}
+
+/*End Space WebRTC Style*/

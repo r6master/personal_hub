@@ -18,32 +18,38 @@ const LocalVideo = props => {
     const touchRef = useRef(null);
 
     useEffect(async () => {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-            handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'success');
-            return;
-        }
-
-        // 카메라와 마이크 리스트
-
-        navigator.mediaDevices
-            .enumerateDevices()
-            .then(function (devices) {
-                devices.forEach(function (device) {
-                    handleNotificationOpen(
-                        device.kind + ': ' + device.label + ' id = ' + device.deviceId,
-                        'success',
-                    );
+        try{
+            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'success');
+                return;
+            }
+    
+            // 카메라와 마이크 리스트
+    
+            navigator.mediaDevices
+                .enumerateDevices()
+                .then(function (devices) {
+                    devices.forEach(function (device) {
+                        handleNotificationOpen(
+                            device.kind + ': ' + device.label + ' id = ' + device.deviceId,
+                            'success',
+                        );
+                    });
+                })
+                .catch(function (err) {
+                    handleNotificationOpen(err.name + ': ' + err.message, 'success');
                 });
-            })
-            .catch(function (err) {
-                handleNotificationOpen(err.name + ': ' + err.message, 'success');
-            });
+    
+            let localStream = await getLocalStream();
+            subscribeConnection(spaceID, currentUser);
+            joinWebRTC(spaceID, currentUser);
+            peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
+            updateVideoTrack();
+        }
+        catch(e){
 
-        let localStream = await getLocalStream();
-        subscribeConnection(spaceID, currentUser);
-        joinWebRTC(spaceID, currentUser);
-        peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
-        updateVideoTrack();
+        }
+        
         return () => {};
     }, []);
 
