@@ -1296,15 +1296,20 @@ const query = {
     delete_company_domain: (id) =>
         pool.query("DELETE FROM company_domain WHERE id = $1", [id]),
     get_user_info: (id) =>
-        pool.query(`SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`, [id]),
-    get_user_token:(id) =>
-        pool.query(`
+        pool.query(
+            `SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`,
+            [id]
+        ),
+    get_user_token: (id) =>
+        pool.query(
+            `
             SELECT DISTINCT(token)
             FROM user_device
             WHERE user_id = $1
                 AND EXTRACT(epoch FROM now()-time_token) < (3600 * 24) * 60 -- LESS THAN 60 days
-        `, 
-        [id]),
+        `,
+            [id]
+        ),
     get_user_group_data_by_id: (id) =>
         pool.query(
             `
@@ -2045,8 +2050,9 @@ const query = {
         `,
             [company_id]
         ),
-    get_space_id_by_address: (address)=>
-        pool.query(`
+    get_space_id_by_address: (address) =>
+        pool.query(
+            `
         SELECT id 
         FROM space
         WHERE address =$1
@@ -2054,7 +2060,8 @@ const query = {
             ORDER BY time_start desc
             LIMIT 1;
         `,
-        [address]),
+            [address]
+        ),
 
     get_space_stats_by_company: (company_id, year, month) =>
         pool.query(
@@ -2739,28 +2746,30 @@ const query = {
             [space_id]
         ),
 
-    get_space_contents: (space_id) =>
+get_space_contents: (user_id, space_id) =>
         pool.query(
             `SELECT sc.id,
-          sc.space_id,
-          sc.user_id,
-          sc.resource_id,
-          r.title,
-          r.description,
-          r.privacy_level,
-          Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
-          ct.name as type,
-          sc.time_last_use
-      FROM   space_contents AS sc
-      LEFT OUTER JOIN resource AS r
-      ON sc.resource_id = r.id
-      INNER JOIN content_type ct
-      ON sc.type = ct.id
-      INNER JOIN content_history ch
-      ON sc.id = ch.space_content_id
-      WHERE  sc.space_id = $1
-      AND ch.time_finish IS NULL`,
-            [space_id]
+                    sc.space_id,
+                    sc.user_id,
+                    cl.first_name,
+                    cl.last_name,
+                    cl.id AS resource_id,
+                    cl.title,
+                    cl.description,
+                    cl.privacy_level,
+                    cl.url,
+                    cl.type,
+                    sc.time_last_use
+            FROM   space_contents AS sc
+                    INNER JOIN Get_accessible_content_list(
+                            $1)
+                            AS cl
+                            ON sc.resource_id = cl.id
+                    INNER JOIN content_history ch
+                            ON sc.id = ch.space_content_id
+            WHERE  sc.space_id = $2
+                    AND ch.time_finish IS NULL `,
+            [user_id, space_id]
         ),
 
     get_space_remain_user_count: (space_id) =>
@@ -2774,41 +2783,6 @@ const query = {
         ),
 
     add_space_content: (space_id, user_id, resource_id) => {
-        console.log(`
-        WITH updated AS (
-        INSERT INTO space_contents
-        (
-            space_id,
-            user_id,
-            resource_id,
-            type,
-            time_last_use
-        )
-        SELECT ${space_id} as space_id,
-                ${user_id} as user_id,
-                ${resource_id} as resource_id,
-                CT.id as type, 
-                Now() as time_last_use
-         FROM (select * from get_accessible_content_list(${user_id})) AS C
-         INNER JOIN content_type AS CT
-         ON CT.name = C.type
-         WHERE C.id = $3
-         Returning *
-        )
-           SELECT updated.id as id, 
-                updated.space_id,
-                updated.resource_id,
-                 c.type as type,
-                 C.title,
-                 C.description,
-                 C.privacy_level,
-                 C.url,
-                 C.thumbnail_url
-           FROM updated
-           INNER JOIN (select * from get_accessible_content_list(${user_id})) AS C
-           ON updated.resource_id = C.id
-           WHERE content_type.id IN (SELECT type FROM updated)
-        `);
         return pool.query(
             `
             WITH updated AS (
@@ -2839,7 +2813,10 @@ const query = {
                      C.description,
                      C.privacy_level,
                      C.url,
-                     C.thumbnail_url
+                     C.thumbnail_url,
+                     C.first_name,
+                     C.last_name,
+                    updated.time_last_use
                FROM updated
                INNER JOIN (select * from get_accessible_content_list($2)) AS C
                ON updated.resource_id = C.id
