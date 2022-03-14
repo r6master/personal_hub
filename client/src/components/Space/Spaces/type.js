@@ -2,7 +2,7 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
-export const AR_CAM_TOOL = 'cam';
+export const AR_CAM_TOOL = 'camera';
 export const VIDEO_TOOL = 'video';
 
 export const WAND_TOOL = 'laser';
