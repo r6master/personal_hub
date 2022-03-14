@@ -55,7 +55,7 @@
   font-size: 1.875rem;
   line-height: 2.125rem;
   color: #535353;
-font-family: Noto Sans;
+font-family: Noto Sans, Inter, Arial;
 font-style: normal;
 font-weight: 500;
 letter-spacing: 0em;
@@ -71,7 +71,7 @@ letter-spacing: 0em;
   line-height: 0.875rem;
   color: #969696;
 
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
 
 font-style: normal;
 
@@ -157,7 +157,7 @@ font-style: normal;
   display: flex;
   align-items: center;
   color: #ACACAC;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
 font-size: .75rem;
 font-style: normal;
 font-weight: 300;
@@ -211,7 +211,7 @@ text-align: left;
   text-align: center;
   color: #3E7BFA;
 
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 600;
   font-size: 18px;
@@ -232,7 +232,7 @@ text-align: left;
 }
 
 .DetailSearchBox input::placeholder{
-font-family: Noto Sans;
+font-family: Noto Sans, Inter, Arial;
 font-size: 18px;
 font-style: normal;
 font-weight: 500;
@@ -278,7 +278,7 @@ text-align: left;
 }
 
 .DetailSearchCheckBox span{
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
 font-size: 14px;
 font-style: normal;
 font-weight: 400;
@@ -289,7 +289,7 @@ text-align: right;
 }
 
 .MenuItem{
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
@@ -318,7 +318,7 @@ text-align: right;
   display: block;
   margin-top: 50px;
   margin-left: 46px;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: bold;
   font-size: 20px;
@@ -332,7 +332,7 @@ text-align: right;
   margin-left: 46px;
   width: 300px;
   height: 108px;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
@@ -353,7 +353,7 @@ text-align: right;
 }
 
 .SpaceInfo .Content .LeftContent #ParticipantContent label {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
@@ -384,7 +384,7 @@ text-align: right;
   display: flex;
   flex-direction: column;
 
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 14px;
@@ -416,7 +416,7 @@ text-align: right;
   border: none;
   background-color: transparent;
   text-align: left;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 2px;
@@ -508,7 +508,7 @@ text-align: right;
 
 .SpaceCardContainer .InvitationContainer .InvitationButton label {
   margin-left: 8px;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: normal;
   font-size: 10px;
@@ -527,7 +527,7 @@ text-align: right;
   line-height: 22px;
   color: #393939;
   text-overflow: ellipsis;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
 font-weight: 500;
 font-size: 1.125rem;
 line-height: 1.5rem;
@@ -542,7 +542,7 @@ line-height: 1.5rem;
   color: #393939;
   text-overflow: ellipsis;
 
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
 font-style: normal;
 font-weight: normal;
 font-size: .875rem;
@@ -705,7 +705,7 @@ input[type=radio]+label>img {
 
 .CreateCreator label {
   margin-left: 0.5rem;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;
@@ -800,7 +800,7 @@ input[type=radio]+label>img {
 #ContentsButton label {
   margin-left: 0.5rem;
 
-font-family: Noto Sans;
+font-family: Noto Sans, Inter, Arial;
 font-size: 14px;
 font-style: normal;
 font-weight: 600;
@@ -859,7 +859,7 @@ text-align: left;
   display: flex;
   align-items: center;
   color: #535353;
-font-family: Noto Sans;
+font-family: Noto Sans, Inter, Arial;
 font-style: normal;
 font-weight: 500;
 letter-spacing: 0em;
@@ -879,7 +879,7 @@ text-align: left;
   align-items: center;
   color: #535353;
 
-font-family: Noto Sans;
+font-family: Noto Sans, Inter, Arial;
 font-size: 1.31rem;
 font-style: normal;
 font-weight: 700;
@@ -961,7 +961,7 @@ text-align: left;
   display: flex;
   flex-direction: row;
   width: 100%;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 16px;
@@ -993,7 +993,7 @@ text-align: left;
   padding: 8px 16px;
   background: rgba(255, 255, 255, 0.2);
   border: none;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
@@ -1012,7 +1012,7 @@ text-align: left;
   padding: 8px 16px;
   background: rgba(255, 255, 255, 0.2);
   border: none;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
@@ -1121,7 +1121,7 @@ text-align: left;
 .ContentsSelect .ContentScreenTitleContainer label {
   display: flex;
   flex: 1;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;
@@ -1507,7 +1507,7 @@ text-align: left;
   padding: 1rem;
   background: #00CFDE;
   border-radius: 1.25rem;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 13px;
@@ -1792,7 +1792,7 @@ button.PenSizeFrame:nth-last-child {
 
 
 .ContentsSearchContainer #ContentsSearchBox input::placeholder {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 18px;
@@ -1830,7 +1830,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .ExitButtons button {
-font-family: Noto Sans;
+font-family: Noto Sans, Inter, Arial;
 font-style: normal;
 font-weight: 600;
 line-height: 19px;
@@ -1876,7 +1876,7 @@ text-align: left;
   width: 100%;
   height: 19px;
   margin-top: 16px;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 14px;
@@ -1893,7 +1893,7 @@ text-align: left;
 .ContentBoxFrame .ContentCreator {
   width: 100%;
   height: 19px;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;

@@ -22,7 +22,7 @@
 
 .QRLayout label {
   margin-bottom: 1.25rem;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 800;
   font-size: 1.875rem;
