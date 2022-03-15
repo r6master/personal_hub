@@ -12,11 +12,12 @@ import { authorizeRequest } from '../../../../../utils/token';
 import * as types from '../../type';
 
 function ContentsSearch(props) {
-    const { onNotificationOpen, spaceID, onClose, page } = props;
+    const { onNotificationOpen, spaceID, onClose, onClick3dContent } = props;
     const loader = useRef(null);
     const [contents, setContents] = useState(null);
-    const [totalCount, setTotalCount] = useState(0);
-    // const [page, setPage] = useState(0);
+    // const [contents, setContents] = useState([]);
+    const [totalCount, setTotalCount] = useState();
+    const [page, setPage] = useState(0);
 
     const [keyword, setKeyword] = useState('');
     const [searchOptions, setSearchOptions] = useState({
@@ -41,7 +42,9 @@ function ContentsSearch(props) {
         const { is_success, result } = request.data;
         if (is_success) {
             setTotalCount(result.total_count);
+
             setContents(result.contents);
+            // setContents(prev => [...prev, ...result.contents]);
         }
         return is_success;
     };
@@ -56,6 +59,7 @@ function ContentsSearch(props) {
             authorizeRequest(),
         );
         const { is_success, result } = request.data;
+
         if (is_success) {
             onNotificationOpen('open content', 'success');
             onClose();
@@ -66,6 +70,28 @@ function ContentsSearch(props) {
     };
 
     const { loading, error } = useFetch(query, page, fetchList);
+
+    const handleObserver = useCallback((entries, observer) => {
+        const target = entries[0];
+        if (target.isIntersecting) {
+            setPage(prev => prev + 1);
+            observer.observe(target.target);
+        }
+    }, []);
+
+    useEffect(() => {
+        let observer;
+        let options = {
+            root: null,
+            rootMargin: '10px',
+            threshold: 1.0,
+        };
+        if (loader.current) {
+            observer = new IntersectionObserver(handleObserver, options);
+            observer.observe(loader.current);
+        }
+        return () => observer && observer.disconnect();
+    }, [loader]);
 
     const handleSelectOption = (optionType, value) => {
         setSearchOptions({
@@ -91,6 +117,7 @@ function ContentsSearch(props) {
     };
 
     const handleSearchClick = () => {
+        setPage(0);
         setQuery({
             ...query,
             keyword: keyword,
@@ -118,34 +145,43 @@ function ContentsSearch(props) {
     return (
         <>
             <div className="ContentsSearchContainer">
-                <div id="ContentsSearchBox">
-                    <SearchIcon size={20} color={ColorTypes.ICON_GRAY} />
-                    <input
-                        onKeyPress={handleKeyPress}
-                        onChange={handleChange}
-                        value={keyword}
-                        placeholder="File name, Creator name, etc"
-                    ></input>
-                </div>
-                <div class="ContentType">
-                    <BaseFrameSelect
-                        title="Content Type"
-                        width="auto"
-                        height="2.25rem"
-                        item={types.CONTENT_TYPE}
-                        icon={<AttachmentIcon size={20} color={ColorTypes.SELECT_GRAY} />}
-                        onClick={handleSelectOption}
-                        optionType="contentType"
-                        activateOption={searchOptions.contentType}
-                    />
-                    <div className="Space" />
-                </div>
-                <div className="ContentList">
-                    {contents &&
-                        contents.map(element => (
-                            <ContentBox content={element} onDoubleClick={handleOpenContent} />
-                        ))}
-                </div>
+                {contents && (
+                    <>
+                        <div id="ContentsSearchBox">
+                            <SearchIcon size={20} color={ColorTypes.ICON_GRAY} />
+                            <input
+                                onKeyPress={handleKeyPress}
+                                onChange={handleChange}
+                                value={keyword}
+                                placeholder="File name, Creator name, etc"
+                            ></input>
+                        </div>
+                        <div class="ContentType">
+                            <BaseFrameSelect
+                                title="Content Type"
+                                width="auto"
+                                height="2.25rem"
+                                item={types.CONTENT_TYPE}
+                                icon={<AttachmentIcon size={20} color={ColorTypes.SELECT_GRAY} />}
+                                onClick={handleSelectOption}
+                                optionType="contentType"
+                                activateOption={searchOptions.contentType}
+                            />
+                            <div className="Space" />
+                        </div>
+                        <div className="ContentList">
+                            {contents.length !== 0 &&
+                                contents.map(element => (
+                                    <ContentBox
+                                        content={element}
+                                        onClick={onClick3dContent}
+                                        onDoubleClick={handleOpenContent}
+                                    />
+                                ))}
+                            <div style={{ height: '10px' }} ref={loader} />
+                        </div>
+                    </>
+                )}
             </div>
             <div className="ContentsSearchLayout">
                 <ButtonBaseFrame

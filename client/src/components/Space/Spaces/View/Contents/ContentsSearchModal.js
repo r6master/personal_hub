@@ -5,54 +5,66 @@ import * as ColorTypes from '../../../../Common/Style/ColorType';
 import '../../../Style/Spaces.css';
 
 import ContentsSearch from './ContentsSearch';
+import ContentUser from './ContentUser';
+import { useEffect } from 'react';
+import ArrowLeft from '../../../../Common/Button/ArrowLeft';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
-    const [page, setPage] = React.useState(0);
-    const loader = React.useRef(null);
+    const [isContentUser, setIsContentUser] = React.useState(false);
+    const [selectedUser, setSelectedUser] = React.useState({});
 
     const handleCloseModal = () => {
         onClose();
     };
 
-    const handleObserver = React.useCallback((entries, observer) => {
-        const target = entries[0];
-        if (target.isIntersecting) {
-            setPage(prev => prev + 1);
-            observer.observe(target.target);
+    const onClick3dContent = type => {
+        if (type === 'model') {
+            setIsContentUser(true);
         }
-    }, []);
+    };
 
-    React.useEffect(() => {
-        let observer;
-        let options = {
-            root: null,
-            rootMargin: '10px',
-            threshold: 1.0,
-        };
-        if (loader.current) {
-            observer = new IntersectionObserver(handleObserver, options);
-            observer.observe(loader.current);
+    const handleUserListOpen = () => {
+        if (isContentUser) {
+            setIsContentUser(false);
+        } else {
+            setIsContentUser(true);
         }
-        return () => observer && observer.disconnect();
-    }, [loader]);
+    };
 
+    const handleUserSelect = user => {
+        setSelectedUser(user);
+    };
+
+    useEffect(() => {
+        console.log('user', selectedUser);
+    }, [selectedUser]);
     return (
         <BaseFrame
             title={'Contents Search'}
-            icon={<CloudIcon size={34} color={ColorTypes.MAINBLUE} />}
+            icon={
+                isContentUser ? (
+                    <ArrowLeft size={34} onClick={handleUserListOpen} />
+                ) : (
+                    <CloudIcon size={34} color={ColorTypes.MAINBLUE} />
+                )
+            }
             isOpen={isOpen}
             onClick={handleCloseModal}
             contents={
-                <>
+                isContentUser ? (
+                    <ContentUser
+                        onSelect={handleUserSelect}
+                        onNotificationOpen={onNotificationOpen}
+                    />
+                ) : (
                     <ContentsSearch
                         onNotificationOpen={onNotificationOpen}
                         spaceID={spaceID}
                         onClose={onClose}
-                        page={page}
+                        onClick3dContent={onClick3dContent}
                     />
-                    <div style={{ height: '10px' }} ref={loader} />
-                </>
+                )
             }
             width={'759px'}
         />
