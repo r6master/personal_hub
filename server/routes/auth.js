@@ -5,6 +5,11 @@ const jwt = require('jsonwebtoken');
 const serviceAccount = require(`../../${process.env.FIREBASE_CONFIG}`);
 const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('auth.js');
+const crypto = require('crypto');
+const {
+    encodeRSA,
+    decodeRSA,
+} = require("../utils/crypto_rsa.js");
 
 module.exports = app => {
     // 로그인
@@ -201,7 +206,8 @@ module.exports = app => {
             logger.info('QR data');
 
             const qr = await query.get_qr_data(req.query.id)
-
+            const encrypted = encodeRSA(JSON.stringify(qr.rows[0]));
+            
             res.status(200).send({
                 is_success: true,
                 result: qr.rows[0],
@@ -213,5 +219,14 @@ module.exports = app => {
                 message: e.message,
             });
         }
+    });
+
+    app.get('/api/login_qr', (req, res) => {
+        logger.info('User logout');
+        req.logout();
+        res.status(200).send({
+            is_success,
+            message: 'You have successfully logged out',
+        });
     });
 };
