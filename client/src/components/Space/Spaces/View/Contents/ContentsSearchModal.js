@@ -8,10 +8,34 @@ import ContentsSearch from './ContentsSearch';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
+    const [page, setPage] = React.useState(0);
+    const loader = React.useRef(null);
 
     const handleCloseModal = () => {
         onClose();
     };
+
+    const handleObserver = React.useCallback((entries, observer) => {
+        const target = entries[0];
+        if (target.isIntersecting) {
+            setPage(prev => prev + 1);
+            observer.observe(target.target);
+        }
+    }, []);
+
+    React.useEffect(() => {
+        let observer;
+        let options = {
+            root: null,
+            rootMargin: '10px',
+            threshold: 1.0,
+        };
+        if (loader.current) {
+            observer = new IntersectionObserver(handleObserver, options);
+            observer.observe(loader.current);
+        }
+        return () => observer && observer.disconnect();
+    }, [loader]);
 
     return (
         <BaseFrame
@@ -20,11 +44,15 @@ const ContentsSearchModal = props => {
             isOpen={isOpen}
             onClick={handleCloseModal}
             contents={
-                <ContentsSearch
-                    onNotificationOpen={onNotificationOpen}
-                    spaceID={spaceID}
-                    onClose={onClose}
-                />
+                <>
+                    <ContentsSearch
+                        onNotificationOpen={onNotificationOpen}
+                        spaceID={spaceID}
+                        onClose={onClose}
+                        page={page}
+                    />
+                    <div style={{ height: '10px' }} ref={loader} />
+                </>
             }
             width={'759px'}
         />

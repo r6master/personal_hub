@@ -12,11 +12,11 @@ import { authorizeRequest } from '../../../../../utils/token';
 import * as types from '../../type';
 
 function ContentsSearch(props) {
-    const { onNotificationOpen, spaceID, onClose } = props;
+    const { onNotificationOpen, spaceID, onClose, page } = props;
     const loader = useRef(null);
     const [contents, setContents] = useState(null);
     const [totalCount, setTotalCount] = useState(0);
-    const [page, setPage] = useState(0);
+    // const [page, setPage] = useState(0);
 
     const [keyword, setKeyword] = useState('');
     const [searchOptions, setSearchOptions] = useState({
@@ -66,28 +66,6 @@ function ContentsSearch(props) {
     };
 
     const { loading, error } = useFetch(query, page, fetchList);
-
-    const handleObserver = useCallback((entries, observer) => {
-        const target = entries[0];
-        if (target.isIntersecting) {
-            setPage(prev => prev + 1);
-            observer.observe(target.target);
-        }
-    }, []);
-
-    useEffect(() => {
-        let observer;
-        let options = {
-            root: null,
-            rootMargin: '10px',
-            threshold: 1.0,
-        };
-        if (loader.current) {
-            observer = new IntersectionObserver(handleObserver, options);
-            observer.observe(loader.current);
-        }
-        return () => observer && observer.disconnect();
-    }, [loader]);
 
     const handleSelectOption = (optionType, value) => {
         setSearchOptions({
@@ -167,7 +145,6 @@ function ContentsSearch(props) {
                         contents.map(element => (
                             <ContentBox content={element} onDoubleClick={handleOpenContent} />
                         ))}
-                    <div style={{ height: '10px' }} ref={loader} />
                 </div>
             </div>
             <div className="ContentsSearchLayout">
