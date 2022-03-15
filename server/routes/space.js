@@ -32,6 +32,7 @@ const {
     storage_v1beta2
 } = require("googleapis");
 const storage = require("../utils/storage");
+const moment = require("moment");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -138,25 +139,6 @@ module.exports = (app) => {
             return res.status(200).send({
                 is_success: false,
                 message: err.message,
-            });
-        }
-    });
-
-    app.get('/api/space_qr', async (req, res) => {
-        try {
-            logger.info('Space QR data');
-
-            const qr = await query.get_space_qr_data(req.query.id)
-
-            res.status(200).send({
-                is_success: true,
-                result: qr.rows[0],
-                message: 'You have successfully Space QR data',
-            });
-        } catch (e) {
-            res.status(200).send({
-                is_success: false,
-                message: e.message,
             });
         }
     });
@@ -359,14 +341,6 @@ module.exports = (app) => {
                 resource_id
             );
 
-            space_content.rows[0].thumbnail_url = await storage.convertResourceAddress(
-                space_content.rows[0].thumbnail_url
-            );
-
-            space_content.rows[0].url = await storage.convertResourceAddress(
-                space_content.rows[0].url
-            );
-
             // 3. 화면 동기화
             openContents(space.rows[0].address, space_content.rows[0], id);
 
@@ -558,12 +532,14 @@ module.exports = (app) => {
             let {
                 space_id,
                 address,
-                password
+                password,
+                module_id
             } = req.body;
 
             space_id = apiFilter.validateFilter(space_id);
             address = apiFilter.validateFilter(address);
             password = apiFilter.validateFilter(password);
+            module_id = apiFilter.validateFilter(module_id);
 
             // 1. space password 확인
             const passwordResult = await query.get_space_password(space_id, address);
@@ -598,7 +574,8 @@ module.exports = (app) => {
                 id,
                 new Date(Date.now()).toUTCString(),
                 false,
-                false
+                false,
+                module_id
             );
 
             return res.status(201).send({
@@ -811,6 +788,43 @@ module.exports = (app) => {
             // 4. space 주소가져오기
             const space = await query.get_space_by_space_id(space_id);
             takeControlUser(space.rows[0].address, giver.rows[0], receiver.rows[0]);
+
+            return res.status(201).send({
+                is_success: true,
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.put("/api/space_request_content", AUTHENTICATE, async (req, res) => {
+        try {
+            const {
+                id
+            } = req.user;
+
+            const {
+                resource_id,
+                target_user_id
+            } = req.body;
+
+            //1. check tartget user has auth to open resource
+            const auth_result = await query.check_content_auth(resource_id, target_user_id);
+            if (auth_result.rowCount == 0 || auth_result.rows[0].has_auth != true) {
+                logger.info(`Target user dosen't have authority to open content`);
+                return res
+                    .status(200)
+                    .send({
+                        is_success: false,
+                        message: `Target user dosen't have authority to open content`
+                    });
+            }
+
+            //2. hand over request
 
             return res.status(201).send({
                 is_success: true,
