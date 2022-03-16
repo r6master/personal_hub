@@ -74,7 +74,7 @@ function SignInForm(props) {
             const formData = {
                 email: email.toLowerCase().trim(),
                 password: password.trim(),
-                module_id: '317fc55a-2a0c-4d57-8619-91137e664c48',
+                module_name: 'zinnoHUB',
                 ip_address: ipAddress.data,
                 mac_address: null,
             };

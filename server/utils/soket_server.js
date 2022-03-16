@@ -16,6 +16,7 @@ const {
 } = require("../utils/random_string");
 const storage = require("../utils/storage");
 const logger = require("./logger")("socket_server.js");
+const getExtension = require("../utils/get_extension");
 
 io.attach(httpServer, {
     path: "/socket.io",
@@ -54,7 +55,18 @@ io.on("connection", (socket) => {
                 })
             );
 
-            const contents = await query.get_space_contents(space_id);
+            const contents = await query.get_space_contents(user_id, space_id);
+            await Promise.all(
+                contents.rows.map(async (element) => {
+                    if (element.url !== null) {
+                        element.extension = getExtension(element.url);
+                        element.url = await storage.convertResourceAddress(
+                            element.url
+                        );
+                    }
+                })
+            );
+
             const current_user = users.rows.find(
                 (element) => element.user_id === user_id
             );
