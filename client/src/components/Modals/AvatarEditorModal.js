@@ -18,7 +18,8 @@ class AvatarEditorModal extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            image: '',
+            // image: '',
+            image: this.props.imgSrc,
             allowZoomOut: false,
             position: { x: 0.5, y: 0.5 },
             scale: 1,
@@ -32,6 +33,11 @@ class AvatarEditorModal extends Component {
         this.handleOk = this.handleOk.bind(this);
     }
 
+    componentDidMount() {
+        console.log(this.props.imgSrc);
+        this.setState({ image: this.props.imgSrc });
+    }
+
     handleCancel() {
         this.props.onCancel();
         this.setState({ preview: null });
@@ -41,6 +47,7 @@ class AvatarEditorModal extends Component {
         if (this.editor) {
             // This returns a HTMLCanvasElement, it can be made into a data URL or a blob,
             // drawn on another canvas, or added to the DOM.
+            // this.editor.crossOrigin = 'anonymous';
             const img = this.editor.getImageScaledToCanvas().toDataURL();
             this.props.onOk(img);
         }
@@ -86,11 +93,17 @@ class AvatarEditorModal extends Component {
                             borderRadius={this.state.width / (100 / this.state.borderRadius)}
                             image={this.state.image}
                             color={[255, 255, 255, 0.6]}
+                            crossOrigin="anonymous"
                             className="editor-canvas"
                         />
                     </div>
                     <label htmlFor="icon-button-file">
-                        <Input accept="image/*" id="icon-button-file" type="file"  onChange={this.handleNewImage} />
+                        <Input
+                            accept="image/*"
+                            id="icon-button-file"
+                            type="file"
+                            onChange={this.handleNewImage}
+                        />
                         <IconButton color="primary" aria-label="upload picture" component="span">
                             <PhotoCamera />
                         </IconButton>

@@ -341,6 +341,8 @@ class Profile extends Component {
                     onCancel={this.handleProfileModalClose}
                     onOk={this.handleProfileModalOk}
                     visible={this.state.isAvatarEditorModalVisible}
+                    imgSrc={this.props.current_user.data.profile_url}
+                    // imgSrc={this.state.profileUrl}
                 />
                 <Modal
                     destroyOnClose
