@@ -2867,10 +2867,12 @@ const query = {
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
+            INNER JOIN users
+            on updated.user_id = users.id
             WHERE CT.id IN (SELECT type FROM updated)
             `,
             [space_id, user_id, type]
