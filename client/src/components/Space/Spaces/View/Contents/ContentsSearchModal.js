@@ -11,6 +11,7 @@ const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState({});
+    const [modelContentId, setModelContentId] = React.useState('');
 
     const handleCloseModal = () => {
         onClose();
@@ -18,8 +19,9 @@ const ContentsSearchModal = props => {
         setSelectedUser({});
     };
 
-    const onClick3dContent = type => {
+    const onClick3dContent = (type, resourceId) => {
         if (type === 'model') {
+            setModelContentId(resourceId);
             setIsContentUser(true);
         }
     };
@@ -52,7 +54,9 @@ const ContentsSearchModal = props => {
                 isContentUser ? (
                     <ContentUser
                         onSelect={handleUserSelect}
+                        onClose={onClose}
                         selectedUser={selectedUser}
+                        modelContentId={modelContentId}
                         onNotificationOpen={onNotificationOpen}
                     />
                 ) : (

@@ -8,7 +8,10 @@ const ContentBox = props => {
     return (
         <div
             className="ContentBoxFrame"
-            onClick={() => onClick(content.type)}
+            onClick={() => {
+                onClick(content.type, content.id);
+                console.log(content);
+            }}
             onDoubleClick={() => onDoubleClick(content.id)}
         >
             <div className="ContentBox">

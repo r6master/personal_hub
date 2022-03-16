@@ -34,12 +34,17 @@ function ContentsSearch(props) {
         limit: 10,
     });
 
+    // useEffect(() => {
+    //     console.log(contents);
+    // }, [contents]);
+
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
             `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
             authorizeRequest(),
         );
         const { is_success, result } = request.data;
+
         if (is_success) {
             setTotalCount(result.total_count);
             setContents(prev => [...prev, ...result.contents]);
@@ -173,19 +178,17 @@ function ContentsSearch(props) {
                     />
                     <div className="Space" />
                 </div>
-                {contents && (
-                    <div className="ContentList">
-                        {/* {contents.length !== 0 && */}
-                        {contents.map(element => (
-                            <ContentBox
-                                content={element}
-                                onClick={onClick3dContent}
-                                onDoubleClick={handleOpenContent}
-                            />
-                        ))}
-                        <div style={{ height: '10px' }} ref={loader} />
-                    </div>
-                )}
+
+                <div className="ContentList">
+                    {contents.map(element => (
+                        <ContentBox
+                            content={element}
+                            onClick={onClick3dContent}
+                            onDoubleClick={handleOpenContent}
+                        />
+                    ))}
+                    <div style={{ height: '10px' }} ref={loader} />
+                </div>
             </div>
             <div className="ContentsSearchLayout">
                 <ButtonBaseFrame

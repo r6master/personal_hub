@@ -2,22 +2,20 @@ import * as React from 'react';
 import BaseFrameButton from '../../../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
 import { useSelector } from 'react-redux';
+import axios from 'axios';
 import InviteMember from '../Memebers/InviteMember';
+import { authorizeRequest } from '../../../../../utils/token';
 
 const ContentUserList = props => {
-    const { isOpen, onSelect, onClose, onOpenNotification, selectedUser } = props;
+    const { isOpen, onSelect, onClose, onNotificationOpen, selectedUser, modelContentId } = props;
     const spaces = useSelector(state => state.spaces);
-    const [searchText, setSearchText] = React.useState('');
     const [userList, setUserList] = React.useState([]);
-    // const [selectedUser, setSelectedUser] = React.useState({});
-
-    const [isSaving, setIsSaving] = React.useState(false);
+    // const [searchText, setSearchText] = React.useState('');
 
     React.useEffect(() => {
         if (!isOpen) {
             setUserList([]);
-            // setSelectedUser({});
-            setSearchText('');
+            // setSearchText('');
         }
     }, [isOpen]);
 
@@ -27,20 +25,25 @@ const ContentUserList = props => {
         }
     }, []);
 
-    const handleClick = async () => {};
+    const handleClick = async () => {
+        const request = await axios.post(
+            `/api/space_content_open`,
+            {
+                space_id: spaces.space.id,
+                resource_id: modelContentId,
+            },
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
 
-    // const handleTextKeyPress = e => {
-    //     if (searchText === '' || searchText === null) return;
-
-    //     if (e.key === 'Enter') {
-    //         // fetchUserList(companyID, searchText);
-    //         // setSearchText('');
-    //     }
-    // };
-
-    // const handleInviteUserClick = user => {
-    //     setSelectedUser(user);
-    // };
+        if (is_success) {
+            onNotificationOpen('open content', 'success');
+            onClose();
+        } else {
+            onNotificationOpen('error open content', 'error');
+        }
+        return is_success;
+    };
 
     const renderingUser = () => {
         const result = [];
@@ -80,13 +83,12 @@ const ContentUserList = props => {
                         onClick={handleClick}
                         icon={null}
                         isOutlined={false}
-                        isLoading={isSaving}
                         loadingPosition="start"
                         width="10.375rem"
                         height="2rem"
                         baseColor={ColorTypes.MAINBLUE}
                         fontColor={ColorTypes.WHITE}
-                        title={'Select'}
+                        title={'Add'}
                     />
                 </div>
             </div>
