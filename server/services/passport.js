@@ -35,6 +35,8 @@ passport.use(
         // Set req.user to user_data. Any routes that use passport.authenticate('jwt') middleware can now have access to req.user object
         req.user = user.rows[0];
 
+        req.user['module_id'] = payload.module_id;
+
         // convert resource's url to real address
         req.user.profile_url = await storage.convertResourceAddress(
           req.user.profile_url
