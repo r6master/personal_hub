@@ -16,23 +16,18 @@ const {
     activateContents,
     closeContents,
 } = require("../utils/soket_server");
-const {
-    v4: uuidv4
-} = require("uuid");
 const bcrypt = require("bcryptjs");
 const {
     randomString,
     randomColor
 } = require("../utils/random_string");
-
 const notification = require("../utils/notification");
-
-const multer = require("multer");
-const {
-    storage_v1beta2
-} = require("googleapis");
 const storage = require("../utils/storage");
-const moment = require("moment");
+const {
+    encodeAES,
+    decodeAES
+} = require("../utils/crypto_rsa.js");
+const keys = require('../../config/keys');
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -861,4 +856,41 @@ module.exports = (app) => {
             });
         }
     });
+
+    app.get('/api/space_qr', async (req, res) => {
+        try {
+            const {module_id} = req.user;
+            
+            const qr = await query.get_space_qr_data(req.query.id)
+            const encrypted = encodeAES({...qr.rows[0], module_id});
+
+            logger.info('Space QR data');
+            res.status(200).send({
+                is_success: true,
+                result: `${keys.server_address}/api/space_join_qr?qr=${encodeURIComponent(encrypted)}`,
+                message: 'You have successfully Space QR data',
+            });
+        } catch (e) {
+            res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
+        }
+    });
+
+    app.get('/api/space_join_qr', (req, res) => {
+        const {
+            qr
+        } = req.query;
+        const data = decodeAES(qr);
+
+        if(data.module_id){
+            
+        }
+        res.status(200).send({
+            is_success,
+            message: 'You have successfully logged out',
+        });
+    });
+
 };

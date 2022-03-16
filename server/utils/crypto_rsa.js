@@ -15,13 +15,15 @@ const decodeRSA = (text) => {
     return decrypted.toString("utf8");
 }
 
+const secretKey = process.env.SECRET_KEY;
+
 exports.encodeAES = (data) => {
-    let secretKey = encodeRSA(process.env.SECRET_KEY);
-    return CryptoJS.AES.encrypt(JSON.stringify(data), secretKey).toString();
+    var encrypted = CryptoJS.AES.encrypt(JSON.stringify(data), secretKey).toString();
+    return encrypted;
 }
 
-exports.decodeRSA = (data) => {
-    let secretKey = decodeRSA(process.env.SECRET_KEY);
-    return CryptoJS.AES.decrypt(data, secretKey);
+exports.decodeAES = (data) => {
+    var bytes = CryptoJS.AES.decrypt(data, secretKey);
+    var decrypted = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+    return decrypted;
 }
-

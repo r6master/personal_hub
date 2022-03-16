@@ -3117,10 +3117,7 @@ get_space_contents: (user_id, space_id) =>
         pool.query(
             `
             SELECT email,
-                    password,
-                    (SELECT id
-                    FROM   "module"
-                    WHERE  NAME = 'HoloLens') AS module_id
+                    password
             FROM   users
             WHERE  id = $1
             `,

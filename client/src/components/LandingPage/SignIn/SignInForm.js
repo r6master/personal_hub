@@ -79,7 +79,7 @@ function SignInForm(props) {
                 mac_address: null,
             };
 
-            const request = await Axios.put('/api/login', formData);
+            const request = await Axios.put('/api/login_v2', formData);
             const { is_success, message, token } = request.data;
             if (is_success) {
                 localStorage.setItem('__ZINNOHUB_TOKEN__', token);
