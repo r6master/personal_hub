@@ -2097,3 +2097,13 @@ button.PenSizeFrame:nth-last-child {
   z-index: 0;
 }
 /*End PDF Viewer Style*/
+
+
+
+.SelectedUser{
+  position: absolute;
+  text-align: center;
+  bottom: 29%;
+  left: 19%;
+  width: 50ch;
+}

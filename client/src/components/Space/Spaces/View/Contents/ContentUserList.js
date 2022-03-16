@@ -5,17 +5,18 @@ import { useSelector } from 'react-redux';
 import InviteMember from '../Memebers/InviteMember';
 
 const ContentUserList = props => {
-    const { isOpen, onSelect, onClose, onOpenNotification } = props;
+    const { isOpen, onSelect, onClose, onOpenNotification, selectedUser } = props;
     const spaces = useSelector(state => state.spaces);
     const [searchText, setSearchText] = React.useState('');
     const [userList, setUserList] = React.useState([]);
-    const [selectedUser, setSelectedUser] = React.useState({});
+    // const [selectedUser, setSelectedUser] = React.useState({});
+
     const [isSaving, setIsSaving] = React.useState(false);
 
     React.useEffect(() => {
         if (!isOpen) {
             setUserList([]);
-            setSelectedUser({});
+            // setSelectedUser({});
             setSearchText('');
         }
     }, [isOpen]);
@@ -67,6 +68,9 @@ const ContentUserList = props => {
                                 >
                                     {renderingUser()}
                                 </div>
+                                <div className="SelectedUser">
+                                    {selectedUser.email ? `${selectedUser.email}` : null}
+                                </div>
                             </>
                         )}
                     </div>
@@ -80,11 +84,7 @@ const ContentUserList = props => {
                         loadingPosition="start"
                         width="10.375rem"
                         height="2rem"
-                        baseColor={
-                            searchText.length > 0 || selectedUser.length > 0
-                                ? ColorTypes.MAINBLUE
-                                : ColorTypes.DARKGRAY
-                        }
+                        baseColor={ColorTypes.MAINBLUE}
                         fontColor={ColorTypes.WHITE}
                         title={'Select'}
                     />

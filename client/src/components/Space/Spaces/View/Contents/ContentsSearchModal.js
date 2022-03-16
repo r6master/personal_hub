@@ -2,12 +2,10 @@ import * as React from 'react';
 import BaseFrame from '../../../../Common/Modal/BaseFrame';
 import CloudIcon from '../../../../Common/Icon/Cloud';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
-import '../../../Style/Spaces.css';
-
 import ContentsSearch from './ContentsSearch';
 import ContentUser from './ContentUser';
-import { useEffect } from 'react';
 import ArrowLeft from '../../../../Common/Button/ArrowLeft';
+import '../../../Style/Spaces.css';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
@@ -16,6 +14,8 @@ const ContentsSearchModal = props => {
 
     const handleCloseModal = () => {
         onClose();
+        setIsContentUser(false);
+        setSelectedUser({});
     };
 
     const onClick3dContent = type => {
@@ -36,9 +36,6 @@ const ContentsSearchModal = props => {
         setSelectedUser(user);
     };
 
-    useEffect(() => {
-        console.log('user', selectedUser);
-    }, [selectedUser]);
     return (
         <BaseFrame
             title={'Contents Search'}
@@ -55,14 +52,15 @@ const ContentsSearchModal = props => {
                 isContentUser ? (
                     <ContentUser
                         onSelect={handleUserSelect}
+                        selectedUser={selectedUser}
                         onNotificationOpen={onNotificationOpen}
                     />
                 ) : (
                     <ContentsSearch
-                        onNotificationOpen={onNotificationOpen}
                         spaceID={spaceID}
                         onClose={onClose}
                         onClick3dContent={onClick3dContent}
+                        onNotificationOpen={onNotificationOpen}
                     />
                 )
             }
