@@ -95,7 +95,8 @@ module.exports = app => {
                     premiumAccount: true,
                     email,
                     first_name,
-                    last_name
+                    last_name,
+                    module_id
                 },
                 serviceAccount.private_key, {
                     expiresIn: '1h'

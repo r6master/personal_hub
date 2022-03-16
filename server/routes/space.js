@@ -526,20 +526,19 @@ module.exports = (app) => {
     app.put("/api/space_join", AUTHENTICATE, async (req, res) => {
         try {
             const {
-                id
+                id,
+                module_id
             } = req.user;
 
             let {
                 space_id,
                 address,
-                password,
-                module_id
+                password
             } = req.body;
 
             space_id = apiFilter.validateFilter(space_id);
             address = apiFilter.validateFilter(address);
             password = apiFilter.validateFilter(password);
-            module_id = apiFilter.validateFilter(module_id);
 
             // 1. space password 확인
             const passwordResult = await query.get_space_password(space_id, address);
@@ -575,7 +574,7 @@ module.exports = (app) => {
                 new Date(Date.now()).toUTCString(),
                 false,
                 false,
-                module_id
+                apiFilter.validateFilter(module_id)
             );
 
             return res.status(201).send({
