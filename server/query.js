@@ -1358,6 +1358,10 @@ const query = {
         ),
     delete_company_role_by_company_id: (company_id) =>
         pool.query("DELETE FROM role WHERE company_id = $1", [company_id]),
+    get_module_id: (module_name) =>
+        pool.query(`SELECT id FROM "module"
+        WHERE UPPER(name) = UPPER($1);`,
+    [module_name]),
     get_company_feature_based_on_module: (company_id) =>
         pool.query(
             `
@@ -2494,7 +2498,7 @@ const query = {
                 thumbnail_url,
             ]
         ),
-    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control) =>
+    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control, module_id) =>
         pool.query(
             `INSERT INTO space_users
                         (
@@ -2502,15 +2506,16 @@ const query = {
                             user_id,
                             time_entry,
                             is_owner,
-                            has_control
+                            has_control, 
+                            module_id
                         )
                         VALUES
                         (
-                            $1, $2, $3, $4, $5
+                            $1, $2, $3, $4, $5, $6
                         )
-            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3
-            RETURNING space_id, user_id, time_entry, is_owner, has_control`,
-            [space_id, user_id, time_entry, is_owner, has_control]
+            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3, module_id = $6
+            RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
+            [space_id, user_id, time_entry, is_owner, has_control, module_id]
         ),
 
     invite_user_space: (space_id, user_id) =>
@@ -3128,6 +3133,16 @@ get_space_contents: (user_id, space_id) =>
             WHERE  id = $1
             `,
             [space_id]
+        ),
+    check_content_auth: (resource_id, user_id) =>
+        pool.query(
+            `
+            SELECT CASE WHEN id IS NOT NULL THEN true ELSE false END AS has_auth
+            FROM get_accessible_content_list($2)
+            WHERE id = $1
+            LIMIT 1
+            `,
+            [resource_id, user_id]
         ),
 };
 
