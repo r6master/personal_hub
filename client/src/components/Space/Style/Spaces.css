@@ -450,6 +450,18 @@
   color: #FFFFFF;
 }
 
+.QRButton canvas {
+  cursor: pointer;
+}
+
+.QRModal {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  padding-top: 30px;
+}
 /*END Space Info Modal*/
 
 /*LobbyCard*/
@@ -2083,7 +2095,7 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
 }
 
-.PDFViewerLayout canvas{
+.PDFViewerLayout canvas {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -2093,7 +2105,8 @@ button.PenSizeFrame:nth-last-child {
   z-index: 100;
 }
 
-.PDFViewerLayout div{
+.PDFViewerLayout div {
   z-index: 0;
 }
+
 /*End PDF Viewer Style*/

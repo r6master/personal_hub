@@ -3127,7 +3127,7 @@ get_space_contents: (user_id, space_id) =>
     get_space_qr_data: (space_id) =>
         pool.query(
             `
-            SELECT id, password
+            SELECT id, password, address
             FROM   space
             WHERE  id = $1
             `,

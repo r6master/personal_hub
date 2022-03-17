@@ -1,7 +1,7 @@
 import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
+import { BrowserRouter, Route, Switch, Redirect, useParams } from 'react-router-dom';
 import { Button, Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
@@ -71,8 +71,19 @@ const styles = {
 };
 
 class App extends Component {
+    constructor(props) {
+        super(props);
+    }
+
     // 컴포넌트 마운트시 현재 사용자 정보 & 파이어베이스 노티피케이션 요청
     async componentDidMount() {
+        const params = new URLSearchParams(window.location.search);
+        let token = params.get('token');
+        if (token) {
+            localStorage.setItem('__ZINNOHUB_TOKEN__', token);
+            window.location.replace('/');
+        }
+
         await this.props.fetchCurrentUserData();
         //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
         await this.props.fetchNotificationsFromFirebase(true);

@@ -13,6 +13,7 @@ const keys = require('../../config/keys');
 const AUTHENTICATE = passport.authenticate("jwt", {
     session: false,
 });
+const url = require('url');
 
 module.exports = app => {
     // 로그인
@@ -104,7 +105,10 @@ module.exports = app => {
                     email,
                     first_name,
                     last_name,
-                    module_id
+                    module_id,
+                    ip_address,
+                    mac_address,
+                    device_token
                 },
                 serviceAccount.private_key, {
                     expiresIn: '1h'
@@ -323,25 +327,68 @@ module.exports = app => {
         passport.authenticate('jwt', {
             session: false,
         }),
-        (req, res) => res.status(200).send({
-            is_success: true,
-            user: req.user
-        })
+        (req, res) => {
+            const {
+                id,
+                first_name,
+                last_name,
+                email,
+                company_id,
+                title,
+                telephone,
+                profile_url,
+                is_support_remote,
+                is_email_auth,
+                is_company_admin,
+                is_system_admin,
+                is_banned,
+                group_roles,
+                menu
+            } = req.user;
+
+            return res.status(200).send({
+                is_success: true,
+                user: {
+                    id,
+                    first_name,
+                    last_name,
+                    email,
+                    company_id,
+                    title,
+                    telephone,
+                    profile_url,
+                    is_support_remote,
+                    is_email_auth,
+                    is_company_admin,
+                    is_system_admin,
+                    is_banned,
+                    group_roles,
+                    menu
+                }
+            })
+        }
     );
 
     app.get('/api/qr', AUTHENTICATE, async (req, res) => {
         try {
             const {
-                module_id
+                module_id,
+                ip_address,
+                mac_address,
+                device_token
             } = req.user;
 
             const qr = await query.get_qr_data(req.query.id);
             const encrypted = encodeAES({
                 ...qr.rows[0],
-                module_id
+                module_id,
+                ip_address,
+                mac_address,
+                device_token
             });
 
             logger.info('QR data');
+            console.log(`${keys.server_address}/api/login_qr?qr=${encodeURIComponent(encrypted)}`);
             res.status(200).send({
                 is_success: true,
                 result: `${keys.server_address}/api/login_qr?qr=${encodeURIComponent(encrypted)}`,
@@ -355,127 +402,135 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/login_qr', passport.authenticate('local', {
+    app.get('/api/login_qr', passport.authenticate('qr', {
         session: false,
-    }), async(req, res) => {
-        const {
-            qr
-        } = req.query;
-        const data = decodeAES(qr);
-
-        const {
-            id,
-            email,
-            first_name,
-            last_name,
-            is_email_auth,
-            is_banned,
-            company_id
-        } = req.user;
-        let {
-            module_name,
-            ip_address,
-            mac_address,
-            device_token
-        } = req.body;
-
-        device_token = apiFilter.validateFilter(device_token);
-
-        //1. email authenticate check
-        if (!is_email_auth) {
-            logger.info(`Email is not verified: ${email}`);
-            return res.status(200).send({
-                is_success: false,
-                message: 'Email is not verified'
-            });
-        }
-
-        //2. banned check
-        if (is_banned) {
-            logger.info(`Account is suspended: ${email}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: false,
-                    message: 'Your account has been suspended'
-                });
-        }
-
-
-        //3. module check
-        const module_id_result = await query.get_module_id(module_name);
-
-        if (module_id_result.rowCount == 0) {
-            logger.info(`Can not find module: ${module_name}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: false,
-                    message: `Can not find module: ${module_name}`
-                });
-        }
-        let module_id = module_id_result.rows[0].id;
-
-        const module_accessibility = await query.check_module_accessibility(
-            id,
-            module_id
-        );
-
-        if (company_id !== null && !module_accessibility.rows[0].check_module_accessibility) {
-            logger.info(`Account is suspended: ${email}`);
-            return res
-                .status(200)
-                .send({
-                    is_success: false,
-                    message: 'Your role has been suspended'
-                });
-        }
-
-        //4. register device token
-        if (device_token) {
-            //save token
-            const result = await query.save_device_token(id, module_id, device_token);
-            if (result.rowCount > 0) {
-                logger.info(`token updated (UID:${id})`);
-            }
-        }
-
-        const token = await jwt.sign({
-                premiumAccount: true,
+    }), async (req, res) => {
+        try {
+            const {
+                id,
                 email,
                 first_name,
-                last_name
-            },
-            serviceAccount.private_key, {
-                expiresIn: '1h'
+                last_name,
+                is_email_auth,
+                is_banned,
+                company_id
+            } = req.user;
+
+            let {
+                module_id,
+                ip_address,
+                mac_address,
+                device_token
+            } = req.user;
+
+            device_token = apiFilter.validateFilter(device_token);
+
+            //1. email authenticate check
+            if (!is_email_auth) {
+                logger.info(`Email is not verified: ${email}`);
+                return res.status(200).send({
+                    is_success: false,
+                    message: 'Email is not verified'
+                });
             }
-        );
 
-        // Save log info to db
-        await query.create_user_log({
-            ip_address,
-            mac_address,
-            module_id,
-            user_id: id,
-        });
+            //2. banned check
+            if (is_banned) {
+                logger.info(`Account is suspended: ${email}`);
+                return res
+                    .status(200)
+                    .send({
+                        is_success: false,
+                        message: 'Your account has been suspended'
+                    });
+            }
 
-        logger.info(
-            `User log saved: ${JSON.stringify({
-            ip_address,
-            mac_address,
-            module_id,
-            user_id: id,
-            })}`
-        );
-        logger.info(`User login: ${JSON.stringify(req.user)}`);
-        // Send token back to client
-        return res.status(200).send({
-            is_success: true,
-            ...req.user,
-            module_id,
-            token,
-            iat: new Date().getTime(),
-            message: '',
-        });
+
+            //3. module check
+            const module_accessibility = await query.check_module_accessibility(
+                id,
+                module_id
+            );
+
+            if (company_id !== null && !module_accessibility.rows[0].check_module_accessibility) {
+                logger.info(`Account is suspended: ${email}`);
+                return res
+                    .status(200)
+                    .send({
+                        is_success: false,
+                        message: 'Your role has been suspended'
+                    });
+            }
+
+            //4. register device token
+            if (device_token) {
+                //save token
+                const result = await query.save_device_token(id, module_id, device_token);
+                if (result.rowCount > 0) {
+                    logger.info(`token updated (UID:${id})`);
+                }
+            }
+
+            const token = await jwt.sign({
+                    premiumAccount: true,
+                    email,
+                    first_name,
+                    last_name,
+                    module_id,
+                    ip_address,
+                    mac_address,
+                    device_token
+                },
+                serviceAccount.private_key, {
+                    expiresIn: '1h'
+                }
+            );
+
+            // Save log info to db
+            await query.create_user_log({
+                ip_address,
+                mac_address,
+                module_id,
+                user_id: id,
+            });
+
+            logger.info(
+                `User log saved: ${JSON.stringify({
+                ip_address,
+                mac_address,
+                module_id,
+                user_id: id,
+                })}`
+            );
+            logger.info(`User login: ${JSON.stringify(req.user)}`);
+
+            const modules = await query.get_modules();
+            const module_name = modules.rows.find(element => element.id === module_id).name;
+            if (module_name === 'zinnoHUB') {
+                return res.redirect(url.format({
+                    pathname: "/",
+                    query: {
+                        token: token
+                    },
+                }));
+            }
+
+            // Send token back to client
+            return res.status(200).send({
+                is_success: true,
+                ...req.user,
+                module_id,
+                token,
+                iat: new Date().getTime(),
+                message: '',
+            });
+
+        } catch (e) {
+            logger.error(`QR login: ${e.message}`);
+            res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
+        }
     });
 };

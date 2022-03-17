@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import '../../Style/Space.css';
+import '../../Style/Spaces.css';
 import LocalVideo from './LocalVideo';
 import RemoteVideo from './RemoteVideo';
 import { useSelector } from 'react-redux';

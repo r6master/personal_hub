@@ -16,12 +16,16 @@ const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad } = props;
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
+    const [isQr, setIsQr] = React.useState(false);
 
     React.useEffect(() => {
         if (space.id) {
             fetchQR(space.id);
         }
-        return () => setQr(null);
+        return () => {
+            setQr(null);
+            setIsQr(false);
+        };
     }, [space.id]);
 
     const fetchQR = async id => {
@@ -40,6 +44,14 @@ const InfoModal = props => {
             history.push(`/space/view/address=${space.address}`);
             onLoad();
         }, 1000);
+    };
+
+    const handleOpenQR = () => {
+        setIsQr(true);
+    };
+
+    const handleCloseQR = () => {
+        setIsQr(false);
     };
 
     const renderingAvatar = () => {
@@ -156,7 +168,15 @@ const InfoModal = props => {
                                     }&user_id=${currentUser}`}
                                 </button>
                             </CopyToClipboard>
-                            {qr && <QRCode value={JSON.stringify(qr)} size={58} />}
+                            {qr && (
+                                <div className="QRButton">
+                                    <QRCode
+                                        onClick={handleOpenQR}
+                                        value={JSON.stringify(qr)}
+                                        size={58}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -170,15 +190,32 @@ const InfoModal = props => {
     );
 
     return (
-        <BaseFrame
-            icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
-            title="Space Info"
-            contents={renderContents}
-            isOpen={isOpen}
-            onClick={onClose}
-            width="690px"
-            height="462px"
-        />
+        <>
+            <BaseFrame
+                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                title="Space Info"
+                contents={renderContents}
+                isOpen={isOpen}
+                onClick={onClose}
+                width="690px"
+                height="462px"
+            />
+            <BaseFrame
+                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                title="QR Space Join"
+                contents={
+                    qr ? (
+                        <div className="QRModal">
+                            <QRCode onClick={handleOpenQR} value={JSON.stringify(qr)} size={300} />
+                        </div>
+                    ) : null
+                }
+                isOpen={isQr}
+                onClick={handleCloseQR}
+                width="400px"
+                height="500px"
+            />
+        </>
     );
 };
 

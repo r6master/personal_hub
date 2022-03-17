@@ -28,6 +28,7 @@ const {
     decodeAES
 } = require("../utils/crypto_rsa.js");
 const keys = require('../../config/keys');
+const url = require('url');
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -478,9 +479,9 @@ module.exports = (app) => {
             } = req.body;
 
             //get space id if null
-            if(!space_id && address) {
+            if (!space_id && address) {
                 let result = await query.get_space_id_by_address(address);
-                
+
                 space_id = result.rowCount > 0 ? result.rows[0].id : null;
             }
 
@@ -498,9 +499,9 @@ module.exports = (app) => {
                 let user = users[i];
 
                 await notification.sendSpaceInvitation(id, user.id, address, password)
-                .then(()=>{
-                    success_count++;
-                })
+                    .then(() => {
+                        success_count++;
+                    })
 
                 //2-9. save history
                 await query.invite_user_space(space_id, user.id);
@@ -767,7 +768,7 @@ module.exports = (app) => {
 
             //3. space user DB update
             let giver = await query.get_has_control_user_by_space_id(space_id);
-            
+
             if (giver.rows.length > 0)
                 giver = await query.update_space_user_by_has_control_user_id(
                     false,
@@ -856,14 +857,21 @@ module.exports = (app) => {
         }
     });
 
-    app.get('/api/space_qr', async (req, res) => {
+    app.get('/api/space_qr', AUTHENTICATE, async (req, res) => {
         try {
-            const {module_id} = req.user;
-            
+            const {
+                id,
+                module_id
+            } = req.user;
             const qr = await query.get_space_qr_data(req.query.id)
-            const encrypted = encodeAES({...qr.rows[0], module_id});
+            const encrypted = encodeAES({
+                ...qr.rows[0],
+                module_id,
+                user_id: id
+            });
 
             logger.info('Space QR data');
+            console.log(`${keys.server_address}/api/space_join_qr?qr=${encodeURIComponent(encrypted)}`);
             res.status(200).send({
                 is_success: true,
                 result: `${keys.server_address}/api/space_join_qr?qr=${encodeURIComponent(encrypted)}`,
@@ -877,18 +885,69 @@ module.exports = (app) => {
         }
     });
 
-    app.get('/api/space_join_qr', (req, res) => {
-        const {
-            qr
-        } = req.query;
-        const data = decodeAES(qr);
+    app.get('/api/space_join_qr', async (req, res) => {
+        let {
+            id,
+            address,
+            password,
+            module_id,
+            user_id
+        } = decodeAES(req.query.qr);
 
-        if(data.module_id){
-            
+        space_id = apiFilter.validateFilter(id);
+        address = apiFilter.validateFilter(address);
+        password = apiFilter.validateFilter(password);
+        user_id = apiFilter.validateFilter(user_id);
+
+        // 1. space password 확인
+        const passwordResult = await query.get_space_password(space_id, address);
+
+        // 2. space password 비교
+        if (
+            passwordResult.rows[0].password !== "" &&
+            passwordResult.rows[0].password !== null &&
+            passwordResult.rows[0].password !== undefined
+        ) {
+            let match = null;
+
+            if (password != null) {
+                match = await bcrypt.compare(
+                    password,
+                    passwordResult.rows[0].password
+                );
+            }
+            if (!match) {
+                return res.status(200).send({
+                    is_success: false,
+                    message: "Password is incorrect",
+                });
+            }
         }
-        res.status(200).send({
-            is_success,
-            message: 'You have successfully logged out',
+
+        // 3. 유저 입장정보 저장
+        const spaceId = passwordResult.rows[0].id;
+
+        await query.insert_user_space(
+            spaceId,
+            user_id,
+            new Date(Date.now()).toUTCString(),
+            false,
+            false,
+            apiFilter.validateFilter(module_id)
+        );
+
+        const modules = await query.get_modules();
+        const module_name = modules.rows.find(element => element.id === module_id).name;
+        if (module_name === 'zinnoHUB') {
+            return res.redirect(url.format({
+                pathname: `/space/view/address=${address}`,
+            }));
+        }
+
+        return res.status(201).send({
+            is_success: true,
+            space_id: passwordResult.rows[0].id,
+            message: "",
         });
     });
 

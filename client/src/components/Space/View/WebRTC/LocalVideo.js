@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import '../../Style/Space.css';
+import '../../Style/Spaces.css';
 import { joinWebRTC, peerConnectionSocket, subscribeConnection } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
 import { sendDataDataChannel } from '../../webrtcSocket';
