@@ -860,13 +860,11 @@ module.exports = (app) => {
     app.get('/api/space_qr', AUTHENTICATE, async (req, res) => {
         try {
             const {
-                id,
-                module_id
+                id
             } = req.user;
             const qr = await query.get_space_qr_data(req.query.id)
             const encrypted = encodeAES({
                 ...qr.rows[0],
-                module_id,
                 user_id: id
             });
 
@@ -886,69 +884,90 @@ module.exports = (app) => {
     });
 
     app.get('/api/space_join_qr', async (req, res) => {
-        let {
-            id,
-            address,
-            password,
-            module_id,
-            user_id
-        } = decodeAES(req.query.qr);
+        try {
+            let {
+                id,
+                address,
+                password,
+                user_id
+            } = decodeAES(req.query.qr);
 
-        space_id = apiFilter.validateFilter(id);
-        address = apiFilter.validateFilter(address);
-        password = apiFilter.validateFilter(password);
-        user_id = apiFilter.validateFilter(user_id);
+            let module_name = req.query.module_name;
 
-        // 1. space password 확인
-        const passwordResult = await query.get_space_password(space_id, address);
+            space_id = apiFilter.validateFilter(id);
+            address = apiFilter.validateFilter(address);
+            password = apiFilter.validateFilter(password);
+            user_id = apiFilter.validateFilter(user_id);
 
-        // 2. space password 비교
-        if (
-            passwordResult.rows[0].password !== "" &&
-            passwordResult.rows[0].password !== null &&
-            passwordResult.rows[0].password !== undefined
-        ) {
-            let match = null;
+            // 1. space password 확인
+            const passwordResult = await query.get_space_password(space_id, address);
 
-            if (password != null) {
-                match = await bcrypt.compare(
-                    password,
-                    passwordResult.rows[0].password
-                );
+            // 2. space password 비교
+            if (
+                passwordResult.rows[0].password !== "" &&
+                passwordResult.rows[0].password !== null &&
+                passwordResult.rows[0].password !== undefined
+            ) {
+                let match = null;
+
+                if (password != null) {
+                    match = await bcrypt.compare(
+                        password,
+                        passwordResult.rows[0].password
+                    );
+                }
+                if (!match) {
+                    return res.status(200).send({
+                        is_success: false,
+                        message: "Password is incorrect",
+                    });
+                }
             }
-            if (!match) {
-                return res.status(200).send({
-                    is_success: false,
-                    message: "Password is incorrect",
-                });
+
+            // 3. 유저 입장정보 저장
+            const spaceId = passwordResult.rows[0].id;
+
+            const module_id_result = await query.get_module_id(module_name);
+
+            if (module_id_result.rowCount == 0) {
+                logger.info(`Can not find module: ${module_name}`);
+                return res
+                    .status(200)
+                    .send({
+                        is_success: false,
+                        message: `Can not find module: ${module_name}`
+                    });
             }
+            let module_id = module_id_result.rows[0].id;
+
+            await query.insert_user_space(
+                spaceId,
+                user_id,
+                new Date(Date.now()).toUTCString(),
+                false,
+                false,
+                apiFilter.validateFilter(module_id)
+            );
+
+            if (module_name === 'zinnoHUB') {
+                return res.redirect(url.format({
+                    pathname: `/space/view/address=${address}`,
+                }));
+            }
+
+            return res.status(200).send({
+                is_success: true,
+                space_id: passwordResult.rows[0].id,
+                message: "",
+            });
+
+        } catch (e) {
+            logger.error(`QR login: ${e.message}`);
+            res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
         }
-
-        // 3. 유저 입장정보 저장
-        const spaceId = passwordResult.rows[0].id;
-
-        await query.insert_user_space(
-            spaceId,
-            user_id,
-            new Date(Date.now()).toUTCString(),
-            false,
-            false,
-            apiFilter.validateFilter(module_id)
-        );
-
-        const modules = await query.get_modules();
-        const module_name = modules.rows.find(element => element.id === module_id).name;
-        if (module_name === 'zinnoHUB') {
-            return res.redirect(url.format({
-                pathname: `/space/view/address=${address}`,
-            }));
-        }
-
-        return res.status(201).send({
-            is_success: true,
-            space_id: passwordResult.rows[0].id,
-            message: "",
-        });
     });
 
 };

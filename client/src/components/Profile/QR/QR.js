@@ -22,9 +22,9 @@ const QR = props => {
 
     const fetchQR = async id => {
         const request = await axios.get(`/api/qr?id=${id}`, authorizeRequest());
-        const { is_success, result } = request.data;
+        let { is_success, result } = request.data;
         if (is_success) {
-            setQr(result);
+            setQr(result+ '&module_name=zinnoHUB');
         }
         return is_success;
     };

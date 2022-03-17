@@ -32,7 +32,7 @@ const InfoModal = props => {
         const request = await axios.get(`/api/space_qr?id=${id}`, authorizeRequest());
         const { is_success, result } = request.data;
         if (is_success) {
-            setQr(result);
+            setQr(result + '&module_name=zinnoHUB');
         }
         return is_success;
     };

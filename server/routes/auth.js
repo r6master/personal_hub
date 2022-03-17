@@ -371,20 +371,9 @@ module.exports = app => {
 
     app.get('/api/qr', AUTHENTICATE, async (req, res) => {
         try {
-            const {
-                module_id,
-                ip_address,
-                mac_address,
-                device_token
-            } = req.user;
-
             const qr = await query.get_qr_data(req.query.id);
             const encrypted = encodeAES({
-                ...qr.rows[0],
-                module_id,
-                ip_address,
-                mac_address,
-                device_token
+                ...qr.rows[0]
             });
 
             logger.info('QR data');
@@ -417,11 +406,11 @@ module.exports = app => {
             } = req.user;
 
             let {
-                module_id,
+                module_name,
                 ip_address,
                 mac_address,
                 device_token
-            } = req.user;
+            } = req.query;
 
             device_token = apiFilter.validateFilter(device_token);
 
@@ -447,6 +436,19 @@ module.exports = app => {
 
 
             //3. module check
+            const module_id_result = await query.get_module_id(module_name);
+
+            if (module_id_result.rowCount == 0) {
+                logger.info(`Can not find module: ${module_name}`);
+                return res
+                    .status(200)
+                    .send({
+                        is_success: false,
+                        message: `Can not find module: ${module_name}`
+                    });
+            }
+            let module_id = module_id_result.rows[0].id;
+
             const module_accessibility = await query.check_module_accessibility(
                 id,
                 module_id
@@ -504,8 +506,6 @@ module.exports = app => {
             );
             logger.info(`User login: ${JSON.stringify(req.user)}`);
 
-            const modules = await query.get_modules();
-            const module_name = modules.rows.find(element => element.id === module_id).name;
             if (module_name === 'zinnoHUB') {
                 return res.redirect(url.format({
                     pathname: "/",
