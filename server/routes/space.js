@@ -15,6 +15,7 @@ const {
     openContents,
     activateContents,
     closeContents,
+    requestOpenContents
 } = require("../utils/soket_server");
 const bcrypt = require("bcryptjs");
 const {
@@ -820,6 +821,7 @@ module.exports = (app) => {
             }
 
             //2. hand over request
+            requestOpenContents(resource_id, target_user_id)
 
             return res.status(201).send({
                 is_success: true,
