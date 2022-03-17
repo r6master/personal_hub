@@ -2849,10 +2849,12 @@ get_space_contents: (user_id, space_id) =>
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
+            INNER JOIN users
+            on updated.user_id = users.id
             WHERE CT.id IN (SELECT type FROM updated)
             `,
             [space_id, user_id, type]
@@ -3115,10 +3117,7 @@ get_space_contents: (user_id, space_id) =>
         pool.query(
             `
             SELECT email,
-                    password,
-                    (SELECT id
-                    FROM   "module"
-                    WHERE  NAME = 'HoloLens') AS module_id
+                    password
             FROM   users
             WHERE  id = $1
             `,
@@ -3128,7 +3127,7 @@ get_space_contents: (user_id, space_id) =>
     get_space_qr_data: (space_id) =>
         pool.query(
             `
-            SELECT id, password
+            SELECT id, password, address
             FROM   space
             WHERE  id = $1
             `,

@@ -299,6 +299,16 @@ exports.openContents = (address, space_content, user_id) => {
     });
 };
 
+exports.requestOpenContents = (resource_id, target_user_id) => {
+    console.log(onlineUser.filter((element) => element.user_id === target_user_id)[0].socket_id);
+    io.in(
+        onlineUser.filter((element) => element.user_id === target_user_id)[0].socket_id
+    ).emit("control_content", {
+        type: "request_open_content",
+        resource_id: resource_id,
+    });
+};
+
 exports.activateContents = (address, id) => {
     io.sockets.in(address).emit("control_content", {
         type: "activate_content",
