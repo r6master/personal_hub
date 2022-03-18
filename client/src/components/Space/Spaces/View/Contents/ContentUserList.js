@@ -19,10 +19,12 @@ const ContentUserList = props => {
     React.useEffect(() => {
         if (spaces.space.users) {
             const users = spaces.space.users.filter(element=>element.module_name === 'zinnoVIEW');
-            setUserList(users);
-            setIsDisabled(false);
-
-            setUserList(spaces.space.users);
+            if(users.length !== 0){
+                setUserList(users);
+                setIsDisabled(false);
+            }
+            
+            setIsDisabled(true);
         }
     }, []);
 
@@ -65,7 +67,7 @@ const ContentUserList = props => {
                 </div>
                 <div className="InviteFooter">
                     <BaseFrameButton
-                        isDisabled={true}
+                        isDisabled={isDisabled}
                         onClick={handleClick}
                         icon={null}
                         isOutlined={false}
