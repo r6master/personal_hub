@@ -38,6 +38,7 @@ import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
+import PdfViewer from './Contents/PDFViewer';
 
 import * as types from '../type';
 import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
@@ -55,6 +56,7 @@ const Space = props => {
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
+    const [content, setContent] = React.useState(null);
     const [isContentsOption, setIsContentsOption] = React.useState(false);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -117,6 +119,7 @@ const Space = props => {
         for (let i = 0; i < contents.length; i++) {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
+                setContent(contents[i]);
             }
         }
     }, [space.contents]);
@@ -483,9 +486,11 @@ const Space = props => {
                                 ))}
                         </div>
                     )}
-                    {isControl && <ContentTouchScreen />}
+                    {/* {isControl && <ContentTouchScreen />} */}
                     <div ref={ref} className="ContentsScreen">
-                        {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
+                        {content && <PdfViewer content={content} />}
+
+                        {/* {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
                             <WebRTC
                                 handleNotificationOpen={handleNotificationOpen}
@@ -495,7 +500,7 @@ const Space = props => {
                                 currentUser={currentUser.data.id}
                                 getImage={getImage}
                             />
-                        )}
+                        )} */}
                     </div>
                     <div className="ChatContainer">
                         <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
