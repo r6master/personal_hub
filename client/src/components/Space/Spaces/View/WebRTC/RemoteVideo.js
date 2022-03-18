@@ -40,11 +40,15 @@ const RemoteVideo = props => {
             }
         }
 
-        if (!content) {
+        if (
+            !content ||
+            (content.type !== 'camera' && content.type !== 'model' && content.type !== '3da')
+        ) {
             content = {
                 activate: false,
             };
         }
+
         setIsArCAM(content.activate);
         videoStream.current.srcObject.getTracks().forEach(track => {
             if (track.kind == 'video') {
@@ -53,12 +57,11 @@ const RemoteVideo = props => {
             }
         });
 
-        if(isOpen){
+        if (isOpen) {
             if (content.activate && !content.screenShot) {
                 setTimeout(() => {
                     getImage(content, videoStream);
                 }, 2000);
-                
             }
         }
     };
