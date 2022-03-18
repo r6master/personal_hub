@@ -2,47 +2,32 @@ import * as React from 'react';
 import BaseFrameButton from '../../../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
 import { useSelector } from 'react-redux';
-import axios from 'axios';
 import InviteMember from '../Memebers/InviteMember';
-import { authorizeRequest } from '../../../../../utils/token';
 
 const ContentUserList = props => {
-    const { isOpen, onSelect, onClose, onNotificationOpen, selectedUser, modelContentId } = props;
+    const { isOpen, onSelect, onClose, onNotificationOpen, selectedUser, modelContentId, onOpenContent } = props;
     const spaces = useSelector(state => state.spaces);
     const [userList, setUserList] = React.useState([]);
-    // const [searchText, setSearchText] = React.useState('');
+    const [isDisabled, setIsDisabled] = React.useState(false);
 
     React.useEffect(() => {
         if (!isOpen) {
             setUserList([]);
-            // setSearchText('');
         }
     }, [isOpen]);
 
     React.useEffect(() => {
         if (spaces.space.users) {
+            const users = spaces.space.users.filter(element=>element.module_name === 'zinnoVIEW');
+            setUserList(users);
+            setIsDisabled(false);
+
             setUserList(spaces.space.users);
         }
     }, []);
 
-    const handleClick = async () => {
-        const request = await axios.post(
-            `/api/space_content_open`,
-            {
-                space_id: spaces.space.id,
-                resource_id: modelContentId,
-            },
-            authorizeRequest(),
-        );
-        const { is_success, result } = request.data;
-
-        if (is_success) {
-            onNotificationOpen('open content', 'success');
-            onClose();
-        } else {
-            onNotificationOpen('error open content', 'error');
-        }
-        return is_success;
+    const handleClick = () => {
+        onOpenContent();
     };
 
     const renderingUser = () => {
@@ -80,6 +65,7 @@ const ContentUserList = props => {
                 </div>
                 <div className="InviteFooter">
                     <BaseFrameButton
+                        isDisabled={true}
                         onClick={handleClick}
                         icon={null}
                         isOutlined={false}

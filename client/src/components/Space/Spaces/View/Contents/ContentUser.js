@@ -3,7 +3,7 @@ import ContentUserList from './ContentUserList';
 import Notification from '../../../../Common/ETC/Notification';
 
 function ContentUser(props) {
-    const { isOpen, onSelect, onNotificationOpen, selectedUser, modelContentId, onClose } = props;
+    const { isOpen, onSelect, onNotificationOpen, selectedUser, onClose, onOpenContent } = props;
     const [isInviteUser, setIsInviteUser] = React.useState(true);
     const [notification, setNotification] = React.useState({
         open: false,
@@ -36,8 +36,8 @@ function ContentUser(props) {
                 onClose={onClose}
                 onSelect={onSelect}
                 selectedUser={selectedUser}
-                modelContentId={modelContentId}
                 onNotificationOpen={onNotificationOpen}
+                onOpenContent={onOpenContent}
             />
             <Notification
                 visible={notification.open}

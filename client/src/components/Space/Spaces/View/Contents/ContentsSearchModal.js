@@ -6,9 +6,13 @@ import ContentsSearch from './ContentsSearch';
 import ContentUser from './ContentUser';
 import ArrowLeft from '../../../../Common/Button/ArrowLeft';
 import '../../../Style/Spaces.css';
+import axios from 'axios';
+import { authorizeRequest } from '../../../../../utils/token';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
+
+    //3D content open 요청
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState({});
     const [modelContentId, setModelContentId] = React.useState('');
@@ -38,6 +42,27 @@ const ContentsSearchModal = props => {
         setSelectedUser(user);
     };
 
+    const handleRequestOpenContent = async() =>{
+        const request = await axios.put(
+            `/api/space_request_content`,
+            {
+                target_user_id: selectedUser.user_id,
+                resource_id: modelContentId,
+            },
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+
+        if (is_success) {
+            onNotificationOpen('open content', 'success');
+            onClose();
+        } else {
+            onNotificationOpen('error open content', 'error');
+        }
+        return is_success;
+    }
+    //END 3D content open 요청
+
     return (
         <BaseFrame
             title={'Contents Search'}
@@ -55,8 +80,8 @@ const ContentsSearchModal = props => {
                     <ContentUser
                         onSelect={handleUserSelect}
                         onClose={onClose}
+                        onOpenContent={handleRequestOpenContent}
                         selectedUser={selectedUser}
-                        modelContentId={modelContentId}
                         onNotificationOpen={onNotificationOpen}
                     />
                 ) : (
