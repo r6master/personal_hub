@@ -180,13 +180,13 @@ body {
 /* Typography */
 
 .H2 {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 2rem;
   font-weight: 700;
 }
 
 .H4 {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 30px;
   font-style: normal;
   font-weight: 500;
@@ -196,7 +196,7 @@ body {
 }
 
 .H6 {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 1.313rem;
   font-style: normal;
   font-weight: 700;
@@ -206,14 +206,14 @@ body {
 }
 
 .H8 {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.5rem;
 }
 
 .Body_16 {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
@@ -223,7 +223,7 @@ body {
 }
 
 .Lead {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: .875rem;
   font-style: normal;
   font-weight: 400;
@@ -232,11 +232,20 @@ body {
 }
 
 .Small {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 12px;
   font-style: normal;
   font-weight: 300;
   line-height: 16px;
   letter-spacing: 0em;
   text-align: left;
+}
+
+.MediumLabel {
+  font-family: Noto Sans, Inter, Arial;
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 16px;
+
 }

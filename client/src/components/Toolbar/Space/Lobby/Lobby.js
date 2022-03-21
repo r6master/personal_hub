@@ -39,7 +39,7 @@ const Lobby = () => {
         duration: null,
         sort_key: null,
         sort_order: null,
-        is_invited:null,
+        is_invited: null,
         limit: 10,
     });
 
@@ -99,7 +99,13 @@ const Lobby = () => {
 
         const result = [];
         for (let i = 0; i < spaces.spaces.length; i++) {
-            result.push(<LobbyCard space={spaces.spaces[i]} isInvited={spaces.spaces[i].is_invited} onClick={handleOpenClickSpace} />);
+            result.push(
+                <LobbyCard
+                    space={spaces.spaces[i]}
+                    isInvited={spaces.spaces[i].is_invited}
+                    onClick={handleOpenClickSpace}
+                />,
+            );
         }
         return result;
     };
@@ -131,7 +137,7 @@ const Lobby = () => {
         setPage(0);
         setQuery({
             ...query,
-            sort_key: filterValue
+            sort_key: filterValue,
         });
         setIsFilter(isOpenFilter);
     };
@@ -141,7 +147,7 @@ const Lobby = () => {
         setPage(0);
         setQuery({
             ...query,
-            is_invited: isOpenFilter
+            is_invited: isOpenFilter,
         });
         setIsInviteFilter(isOpenFilter);
     };
@@ -158,7 +164,7 @@ const Lobby = () => {
             duration: null,
             sort_key: null,
             sort_order: null,
-            is_invited:null,
+            is_invited: null,
             limit: 10,
         });
     };
@@ -177,7 +183,7 @@ const Lobby = () => {
             duration: null,
             sort_key: null,
             sort_order: null,
-            is_invited:null,
+            is_invited: null,
             limit: 10,
         });
         handleRefreshClick();
@@ -280,7 +286,7 @@ const Lobby = () => {
                         />
                     </div>
                 </div>
-                <div className='SearchOptionContainer'>
+                <div className="SearchOptionContainer">
                     {Object.entries(searchOptions).map(([option, value]) => {
                         if (value) {
                             return (
