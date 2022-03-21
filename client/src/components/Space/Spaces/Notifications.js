@@ -5,24 +5,8 @@ import ChevronUp from '../../Common/Icon/ChevronUp';
 import ChevronDown from '../../Common/Icon/ChevronDown';
 import Cross from '../../Common/Icon/Cross';
 
-// 테스트용 임시 Notifications
-// const mockNotifications = [
-//     {
-//         id: 1,
-//         company: 'Zinnotech',
-//         content: 'ZINNOVERSE 베타버전 릴리즈',
-//         announcedDate: '2022.3.21',
-//     },
-//     {
-//         id: 2,
-//         company: '한국타이어',
-//         content: '2022년도 하반기 유지보수 제휴 업체 모집',
-//         announcedDate: '2022.3.20',
-//     },
-// ];
-
 function Notifications(props) {
-    const [showNotifications, setShowNotifications] = useState(true);
+    // 테스트용 임시 Notifications
     const [mockNotifications, setMockNotifications] = useState([
         {
             id: 1,
@@ -37,6 +21,8 @@ function Notifications(props) {
             announcedDate: '2022.3.20',
         },
     ]);
+
+    const [showNotifications, setShowNotifications] = useState(true);
 
     const handleChevronClick = () => {
         setShowNotifications(!showNotifications);
