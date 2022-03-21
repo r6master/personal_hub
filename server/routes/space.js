@@ -30,6 +30,7 @@ const {
 } = require("../utils/crypto_rsa.js");
 const keys = require('../../config/keys');
 const url = require('url');
+const getExtension = require("../utils/get_extension");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -336,6 +337,17 @@ module.exports = (app) => {
                 space.rows[0].id,
                 id,
                 resource_id
+            );
+
+            await Promise.all(
+                space_content.rows.map(async (element) => {
+                    if (element.url !== null) {
+                        element.extension = getExtension(element.url);
+                        element.url = await storage.convertResourceAddress(
+                            element.url
+                        );
+                    }
+                })
             );
 
             // 3. 화면 동기화

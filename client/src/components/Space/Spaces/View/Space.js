@@ -38,7 +38,7 @@ import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
-import PdfViewer from './Contents/PDFViewer';
+import ImageViewer from './Contents/Viewer/ImageViewer';
 
 import * as types from '../type';
 import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
@@ -488,7 +488,7 @@ const Space = props => {
                     )}
                     {/* {isControl && <ContentTouchScreen />} */}
                     <div ref={ref} className="ContentsScreen">
-                        {content && <PdfViewer content={content} />}
+                        {content && <ImageViewer content={content} />}
 
                         {/* {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
