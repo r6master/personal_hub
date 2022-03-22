@@ -1,145 +1,96 @@
 import * as React from 'react';
 import '../../../../Style/Spaces.css';
-import { fabric } from 'fabric';
-
+import { Stage, Layer, Line, Text, Image } from 'react-konva';
+import useImage from 'use-image';
+import * as types from '../../../type';
+import ToolBar from '../ToolBar';
+import { useDispatch, useSelector } from 'react-redux';
 const ImageViewer = props => {
     const { content } = props;
-    let text;
-    let fill;
-
-    const canvasContainerRef = React.useRef();
-    const canvasRef = React.useRef();
-
-    let sampleOutput = {};
+    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
+    const [width, setWidth] = React.useState(0);
+    const [height, setHeight] = React.useState(0);
+    const [tool, setTool] = React.useState('pen');
+    const [lines, setLines] = React.useState([]);
+    const isDrawing = React.useRef(false);
+    const [image] = useImage(content.url);
+    const imageViewerRef = React.useRef();
 
     React.useEffect(() => {
-        canvasRef.current = new fabric.Canvas('c');
-        canvasRef.current.setDimensions({ width: '100%', height: '100%' }, { cssOnly: true });
-
-        fabric.Image.fromURL(content.url, function (img) {
-            // img.set({
-            //     width: canvasRef.current.width,
-            //     height: canvasRef.current.height,
-            //     originX: 'left',
-            //     scaleX : canvasRef.current.width/img.width, //new update
-            //     scaleY: canvasRef.current.height/img.height, //new update
-            //     originY: 'top'
-            // });
-
-            // canvasRef.current.add(img);
-
-            canvasRef.current.setDimensions(
-                { width: img.width, height: img.height },
-                { cssOnly: true },
-            );
-            // img.scaleToHeight(300);
-            // img.scaleToWidth(200);
-
-            
-            // canvasRef.current.renderAll();
-
-            img.set({
-                width: img.width,
-                height: img.height,
-                originX: 'left',
-                scaleX: canvasRef.current.width/img.width, //new update
-                scaleY: canvasRef.current.height/img.height, //new update
-                originY: 'top',
-            });
-
-            // canvasRef.current.setDimensions({ width: img.width, height: img.height }, { cssOnly: true });
-
-            // console.log(img.width);
-            // console.log(img.height);
-            // console.log(canvasRef.current.width);
-            // console.log(canvasRef.current.height);
-            // console.log(canvasRef.current.width/img.width);
-            // console.log(canvasRef.current.height/img.height);
-            canvasRef.current.setBackgroundImage(img, canvasRef.current.renderAll.bind(canvasRef.current));
-
-            // canvasRef.current.add(img);
-        });
-
-        // canvasRef.current.setBackgroundImage(
-        //     content.url,
-        //     canvasRef.current.renderAll.bind(canvasRef.current),
-        //     {
-        //         backgroundImageOpacity: 1,
-        //         backgroundImageStretch: false,
-        //     },
-        // );
-
-        // canvasRef.current.isDrawingMode = true;
-        // canvasRef.current.freeDrawingBrush.width = 5;
-        // canvasRef.current.freeDrawingBrush.color = 'rgba(255,255,0,.5)';
-
-        // canvasRef.current.on('path:created', function (e) {
-        //     console.log(e)
-        //     console.log(e)
-        //     e.path.set();
-        //     canvasRef.current.renderAll();
-        // });
+        handleResizeStage();
+        window.addEventListener('resize', handleResizeStage);
+        return () => {
+            window.removeEventListener('resize', handleResizeStage);
+        };
     }, []);
 
-    const onMouseDown = ()=>{
-        var c=document.getElementById("c");
-        var ctx=c.getContext("2d");
-        
-        ctx.beginPath();
-        ctx.lineWidth="5";
-        ctx.strokeStyle="green"; // Green path
-        ctx.moveTo(0,75);
-        ctx.lineTo(250,75);
-        ctx.stroke(); // Draw it
-    }
+    React.useEffect(() => {
+        if (toolBarOption.mode === types.PEN_TOOL){
 
-    const onMouseUp = ()=>{
-        
-    }
+        }
+        else if (toolBarOption.mode === types.HIGHLIGHT_TOOL){
 
-    const onMouseMove = ()=>{
-        
-    }
+        }
 
-    const onChange = (e, key) => {
-        if (key === 'text') {
-            console.log('a');
-            text = e.target.value;
-        } else if (key === 'fill') {
-            fill = e.target.value;
+    }, [toolBarOption]);
+
+    const handleResizeStage = () => {
+        if (imageViewerRef.current) {
+            setWidth(imageViewerRef.current.clientWidth);
+            setHeight(imageViewerRef.current.clientHeight);
         }
     };
 
-    const addText = () => {
-        var rect = new fabric.IText(text, {
-            width: 500,
-            height: 500,
-            fill: '#000000',
-        });
-        canvasRef.current.add(rect);
+    const handleMouseDown = e => {
+        isDrawing.current = true;
+        const pos = e.target.getStage().getPointerPosition();
+        setLines([...lines, { tool, points: [pos.x, pos.y], option:toolBarOption.option }]);
     };
 
-    const addfill = function () {
-        canvasRef.current.getActiveObject().remove();
+    const handleMouseMove = e => {
+        // no drawing - skipping
+        if (!isDrawing.current) {
+            return;
+        }
+        const stage = e.target.getStage();
+        const point = stage.getPointerPosition();
+        let lastLine = lines[lines.length - 1];
+        // add point
+        lastLine.points = lastLine.points.concat([point.x, point.y]);
+
+        // replace last
+        lines.splice(lines.length - 1, 1, lastLine);
+        setLines(lines.concat());
     };
 
-    const getCoordinates = e => {
-        let x = e.nativeEvent.offsetX / canvasRef[e.target.pageNum].current.offsetWidth;
-        let y = e.nativeEvent.offsetY / canvasRef[e.target.pageNum].current.offsetHeight;
-        return { x: x, y: y };
-    };
-
-    const deleteObject = function () {
-        canvasRef.current.getActiveObject().remove();
+    const handleMouseUp = () => {
+        isDrawing.current = false;
     };
 
     return (
-        <div className="ImageViewer" ref={canvasContainerRef}>
-            {/* <input type="text" name="fill" onChange={e => onChange(e, 'fill')} />
-            <button onClick={addfill}>색 변경 </button> <br /> */}
-            <input type="text" name="text" onChange={e => onChange(e, 'text')} />
-            <button onClick={addText}>텍스트 추가 </button> <br />
-            <canvas ref={canvasRef} id="c" onMouseDown={onMouseDown} onMouseUp={onMouseUp} onMouseMove={onMouseMove}/>
+        <div className="ImageViewer" ref={imageViewerRef} onChange={handleResizeStage}>
+            <Stage
+                width={width}
+                height={height}
+                onMouseDown={handleMouseDown}
+                onMousemove={handleMouseMove}
+                onMouseup={handleMouseUp}
+            >
+                <Layer>
+                    <Text text="Just start drawing" x={5} y={30} />
+                    <Image width={width} height={height} image={image} />
+                    {lines.map((line, i) => (
+                        <Line
+                            key={i}
+                            points={line.points}
+                            stroke={line.option.color}
+                            strokeWidth={line.option.weight}
+                            lineCap="round"
+                        />
+                    ))}
+                </Layer>
+            </Stage>
+            <ToolBar toolType={types.IMAGE_TOOL} />
         </div>
     );
 };

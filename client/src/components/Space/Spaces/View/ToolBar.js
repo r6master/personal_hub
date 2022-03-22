@@ -107,7 +107,7 @@ const ToolBar = props => {
                 isColorTool: true,
                 tool: prop,
                 size: types.SIZE_MIDDLE,
-                color: types.MARK_UP_COLOR_GREEN,
+                color: toolType === types.AR_CAM_TOOL ? types.MARK_UP_COLOR_GREEN.type : types.MARK_UP_COLOR_GREEN.colorCode,
             };
             dispatch(
                 setSpaceToolBarOption({
@@ -115,7 +115,7 @@ const ToolBar = props => {
                     mode: prop,
                     option: {
                         weight: result.size,
-                        color: types.MARK_UP_COLOR_GREEN.type,
+                        color: result.color,
                     },
                 }),
             );
@@ -141,7 +141,7 @@ const ToolBar = props => {
                 ...openTool,
                 isColorTool: true,
                 align: types.ALIGN_LEFT,
-                color: types.MARK_UP_COLOR_GREEN,
+                color: toolType === types.AR_CAM_TOOL ? types.MARK_UP_COLOR_GREEN.type : types.MARK_UP_COLOR_GREEN.colorCode,
                 tool: prop,
             };
             dispatch(
@@ -150,7 +150,7 @@ const ToolBar = props => {
                     mode: prop,
                     option: {
                         align: result.align,
-                        color: types.MARK_UP_COLOR_GREEN.type,
+                        color: result.color,
                     },
                 }),
             );
@@ -214,8 +214,10 @@ const ToolBar = props => {
     const handleColorClick = event => {
         let result = {
             ...openTool,
-            color: JSON.parse(event.target.value),
+            color: toolType === types.AR_CAM_TOOL ? JSON.parse(event.target.value).type : JSON.parse(event.target.value).colorCode,
         };
+
+        types.MARK_UP_COLOR_RED.colorCode
 
         if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
             dispatch(
@@ -224,7 +226,7 @@ const ToolBar = props => {
                     mode: openTool.tool,
                     option: {
                         weight: openTool.size,
-                        color: result.color.type,
+                        color: result.color,
                     },
                 }),
             );
@@ -237,7 +239,7 @@ const ToolBar = props => {
                     mode: openTool.tool,
                     option: {
                         align: openTool.align,
-                        color: result.color.type,
+                        color: result.color,
                     },
                 }),
             );
