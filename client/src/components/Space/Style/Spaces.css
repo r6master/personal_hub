@@ -2128,3 +2128,11 @@ button.PenSizeFrame:nth-last-child {
   z-index: 0;
 }
 /*END Image Viewer Style*/
+
+.SelectedUser{
+  position: absolute;
+  text-align: center;
+  bottom: 29%;
+  left: 19%;
+  width: 50ch;
+}

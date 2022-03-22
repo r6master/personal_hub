@@ -85,10 +85,12 @@ const query = {
         pool.query(
             `
     SELECT
-        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry
+        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, M.name AS module_name
     FROM space_users AS SU
     JOIN users AS US
         ON US.id = SU.user_id
+    INNER JOIN module AS M
+        ON SU.module_id = M.id
     WHERE space_id = $1
     AND  su.time_entry IS NOT NULL
     	AND (su.time_exit IS NULL

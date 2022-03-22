@@ -84,7 +84,8 @@ const LocalVideo = props => {
                 });
             }
         }
-        if (!content) {
+        if (!content ||
+            (content.type !== 'camera' && content.type !== 'model' && content.type !== '3da') ) {
             content = {
                 activate: false,
             };
