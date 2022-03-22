@@ -326,7 +326,8 @@ module.exports = (app) => {
 
             const {
                 space_id,
-                resource_id
+                resource_id,
+                option
             } = req.body;
 
             // 1. address에 해당하는 space 호출
@@ -336,7 +337,8 @@ module.exports = (app) => {
             const space_content = await query.add_space_content(
                 space.rows[0].id,
                 id,
-                resource_id
+                resource_id,
+                option
             );
 
             await Promise.all(

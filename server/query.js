@@ -2789,7 +2789,7 @@ get_space_contents: (user_id, space_id) =>
             [space_id]
         ),
 
-    add_space_content: (space_id, user_id, resource_id) => {
+    add_space_content: (space_id, user_id, resource_id, option) => {
         return pool.query(
             `
             WITH updated AS (
@@ -2799,13 +2799,15 @@ get_space_contents: (user_id, space_id) =>
                 user_id,
                 resource_id,
                 type,
-                time_last_use
+                time_last_use,
+                option
             )
             SELECT $1 as space_id,
                     $2 as user_id,
                     $3 as resource_id,
                     CT.id as type, 
-                    Now() as time_last_use
+                    Now() as time_last_use,
+                    $4 as option
              FROM (select * from get_accessible_content_list($2)) AS C
              INNER JOIN content_type AS CT
              ON CT.name = C.type
@@ -2823,12 +2825,13 @@ get_space_contents: (user_id, space_id) =>
                      C.thumbnail_url,
                      C.first_name,
                      C.last_name,
-                    updated.time_last_use
+                    updated.time_last_use,
+                    updated.option
                FROM updated
                INNER JOIN (select * from get_accessible_content_list($2)) AS C
                ON updated.resource_id = C.id
             `,
-            [space_id, user_id, resource_id]
+            [space_id, user_id, resource_id, option]
         );
     },
 

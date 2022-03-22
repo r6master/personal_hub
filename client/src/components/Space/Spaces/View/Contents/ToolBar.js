@@ -34,6 +34,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption, resetContentMarkUp } from '../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { sendDataDataChannel } from '../../webrtcSocket';
+import { convertHexToRGBA } from '../../../../../utils/convertColor';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -48,6 +49,8 @@ const ToolBar = props => {
         stamp: null,
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
+    const [toolColor, setToolColor] = React.useState(null);
+    const [toolSize, setToolSize] = React.useState(0);
     const pageInputRef = React.useRef(null);
     const spaceContentHistory = useSelector(state => state.space_content_history);
 
@@ -74,7 +77,7 @@ const ToolBar = props => {
                 align: null,
                 stamp: null,
             });
-            
+
             dispatch(ActionCreators.clearHistory());
         };
     }, []);
@@ -106,16 +109,28 @@ const ToolBar = props => {
                 ...openTool,
                 isColorTool: true,
                 tool: prop,
-                size: types.SIZE_MIDDLE,
-                color: types.MARK_UP_COLOR_GREEN,
+                size:
+                    toolType === types.AR_CAM_TOOL
+                        ? types.SIZE_MIDDLE
+                        : prop === types.PEN_TOOL
+                        ? types.SIZE_MIDDLE + 3
+                        : types.SIZE_MIDDLE * 2 + 10,
+                color:
+                    toolType === types.AR_CAM_TOOL
+                        ? types.MARK_UP_COLOR_GREEN.type
+                        : prop === types.PEN_TOOL
+                        ? types.MARK_UP_COLOR_GREEN.colorCode
+                        : convertHexToRGBA(types.MARK_UP_COLOR_GREEN.colorCode, 0.5),
             };
+            setToolColor(types.MARK_UP_COLOR_GREEN.colorCode);
+            setToolSize(types.SIZE_MIDDLE);
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
                     mode: prop,
                     option: {
                         weight: result.size,
-                        color: types.MARK_UP_COLOR_GREEN.type,
+                        color: result.color,
                     },
                 }),
             );
@@ -141,16 +156,20 @@ const ToolBar = props => {
                 ...openTool,
                 isColorTool: true,
                 align: types.ALIGN_LEFT,
-                color: types.MARK_UP_COLOR_GREEN,
+                color:
+                    toolType === types.AR_CAM_TOOL
+                        ? types.MARK_UP_COLOR_GREEN.type
+                        : types.MARK_UP_COLOR_GREEN.colorCode,
                 tool: prop,
             };
+            setToolColor(types.MARK_UP_COLOR_GREEN.colorCode);
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
                     mode: prop,
                     option: {
                         align: result.align,
-                        color: types.MARK_UP_COLOR_GREEN.type,
+                        color: result.color,
                     },
                 }),
             );
@@ -214,7 +233,11 @@ const ToolBar = props => {
     const handleColorClick = event => {
         let result = {
             ...openTool,
-            color: JSON.parse(event.target.value),
+            color: toolType
+                ? JSON.parse(event.target.value).type
+                : openTool.tool === types.PEN_TOOL
+                ? JSON.parse(event.target.value).colorCode
+                : convertHexToRGBA(JSON.parse(event.target.value).colorCode, 0.5),
         };
 
         if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
@@ -224,7 +247,7 @@ const ToolBar = props => {
                     mode: openTool.tool,
                     option: {
                         weight: openTool.size,
-                        color: result.color.type,
+                        color: result.color,
                     },
                 }),
             );
@@ -237,11 +260,12 @@ const ToolBar = props => {
                     mode: openTool.tool,
                     option: {
                         align: openTool.align,
-                        color: result.color.type,
+                        color: result.color,
                     },
                 }),
             );
         }
+        setToolColor(JSON.parse(event.target.value).colorCode);
         setTool(result);
     };
 
@@ -267,16 +291,21 @@ const ToolBar = props => {
     const handleSizeClick = prop => {
         let result = {
             ...openTool,
-            size: prop,
+            size:
+                toolType === types.AR_CAM_TOOL
+                    ? prop
+                    : openTool.tool === types.PEN_TOOL
+                    ? prop + 3
+                    : prop * 2 + 10,
         };
-
+        setToolSize(prop);
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
                 mode: openTool.tool,
                 option: {
                     weight: result.size,
-                    color: openTool.color.type,
+                    color: openTool.color,
                 },
             }),
         );
@@ -450,7 +479,7 @@ const ToolBar = props => {
                                 <div
                                     id="PenSizeSmall"
                                     style={
-                                        openTool.size === types.SIZE_SMALL
+                                        toolSize === types.SIZE_SMALL
                                             ? {
                                                   opacity: 1,
                                               }
@@ -466,7 +495,7 @@ const ToolBar = props => {
                                 <div
                                     id="PenSizeMiddle"
                                     style={
-                                        openTool.size === types.SIZE_MIDDLE
+                                        toolSize === types.SIZE_MIDDLE
                                             ? {
                                                   opacity: 1,
                                               }
@@ -482,7 +511,7 @@ const ToolBar = props => {
                                 <div
                                     id="PenSizeBig"
                                     style={
-                                        openTool.size === types.SIZE_BIG
+                                        toolSize === types.SIZE_BIG
                                             ? {
                                                   opacity: 1,
                                               }
@@ -601,7 +630,7 @@ const ToolBar = props => {
                                 onClick={onOpenDrawToolClick}
                                 BGColor={
                                     openTool.tool === types.PEN_TOOL
-                                        ? openTool.color.colorCode
+                                        ? toolColor
                                         : ColorTypes.TOOL_BAR_COLOR
                                 }
                                 iconColor={ColorTypes.PEN_COLOR_WHITE}
@@ -639,7 +668,7 @@ const ToolBar = props => {
                                   onClick={onOpenDrawToolClick}
                                   BGColor={
                                       openTool.tool === types.HIGHLIGHT_TOOL
-                                          ? openTool.color.colorCode
+                                          ? toolColor
                                           : ColorTypes.TOOL_BAR_COLOR
                                   }
                                   iconColor={ColorTypes.PEN_COLOR_WHITE}
@@ -666,7 +695,7 @@ const ToolBar = props => {
                                 onClick={onOpenDrawToolClick}
                                 BGColor={
                                     openTool.tool === types.TEXT_TOOL
-                                        ? openTool.color.colorCode
+                                        ? toolColor
                                         : ColorTypes.TOOL_BAR_COLOR
                                 }
                                 iconColor={ColorTypes.PEN_COLOR_WHITE}

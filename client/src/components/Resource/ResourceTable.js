@@ -422,7 +422,13 @@ class ResourceTable extends Component {
             Row: props => (
                 <MTableBodyRow
                     {...props}
-                    onDoubleClick={() => this.handleDoubleClick(props.data.id, props.data.type, props.data.privacy_level)}
+                    onDoubleClick={() =>
+                        this.handleDoubleClick(
+                            props.data.id,
+                            props.data.type,
+                            props.data.privacy_level,
+                        )
+                    }
                 />
             ),
             Body: props => {
@@ -445,7 +451,23 @@ class ResourceTable extends Component {
             Toolbar: props => (
                 <div className={styles.Toolbar}>
                     <MTableToolbar {...props} />
-                    <div>
+                    <div className={styles.SubButton}>
+                        <Tooltip
+                            title={
+                                this.state.viewMode === 'unordered-list' ? 'Card View' : 'List View'
+                            }
+                        >
+                            <Button
+                                shape="circle"
+                                size="large"
+                                icon={
+                                    this.state.viewMode === 'unordered-list'
+                                        ? 'table'
+                                        : 'unordered-list'
+                                }
+                                onClick={this.handleViewModeClick}
+                            />
+                        </Tooltip>
                         <Tooltip title="Add Resource">
                             <IconButton
                                 disabled={
@@ -457,23 +479,6 @@ class ResourceTable extends Component {
                             >
                                 <AddIcon className={styles.AddIcon} />
                             </IconButton>
-                        </Tooltip>
-                        <Tooltip
-                            title={
-                                this.state.viewMode === 'unordered-list' ? 'Card View' : 'List View'
-                            }
-                        >
-                            <Button
-                                className={styles.ViewModeBtn}
-                                shape="circle"
-                                size="large"
-                                icon={
-                                    this.state.viewMode === 'unordered-list'
-                                        ? 'table'
-                                        : 'unordered-list'
-                                }
-                                onClick={this.handleViewModeClick}
-                            />
                         </Tooltip>
                     </div>
                 </div>

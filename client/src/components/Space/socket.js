@@ -6,7 +6,7 @@ import {
     updateSpaceUser,
     updateSpaceContent,
     removeSpaceContent,
-    resetSpace
+    resetSpace,
 } from '../../actions';
 
 let socket = null;
@@ -70,15 +70,12 @@ export const subscribeSocket = (dispatch, closeSpace) => {
                 break;
 
             case 'activate_content':
-                dispatch(
-                    updateSpaceContent({ id: data.id, activate: true }),
-                );
+                dispatch(updateSpaceContent({ id: data.id, activate: true }));
                 break;
 
             case 'close_content':
                 dispatch(removeSpaceContent(data.id));
                 break;
-
         }
         console.log(data);
     });
@@ -96,8 +93,8 @@ export const joinSocket = (space_id, user_id) => {
     socket.emit('space_join', { space_id: space_id, user_id: user_id });
 };
 
-export const addMarkup = ( x, y) => {
-    socket.emit('markup_content', { type:'add_markup', coord: {x:x ,y:y} });
+export const addMarkup = (space_content_id, markup_data) => {
+    socket.emit('markup_content', { type: 'add_markup', space_content_id, markup_data });
 };
 
 export const unsubscribeSocket = () => {

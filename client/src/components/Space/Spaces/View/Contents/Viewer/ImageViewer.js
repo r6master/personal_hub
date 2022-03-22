@@ -5,6 +5,8 @@ import useImage from 'use-image';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar';
 import { useDispatch, useSelector } from 'react-redux';
+import { addMarkup } from '../../../socket';
+
 const ImageViewer = props => {
     const { content } = props;
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
@@ -25,13 +27,9 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        if (toolBarOption.mode === types.PEN_TOOL){
-
+        if (toolBarOption.mode === types.PEN_TOOL) {
+        } else if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
         }
-        else if (toolBarOption.mode === types.HIGHLIGHT_TOOL){
-
-        }
-
     }, [toolBarOption]);
 
     const handleResizeStage = () => {
@@ -44,7 +42,7 @@ const ImageViewer = props => {
     const handleMouseDown = e => {
         isDrawing.current = true;
         const pos = e.target.getStage().getPointerPosition();
-        setLines([...lines, { tool, points: [pos.x, pos.y], option:toolBarOption.option }]);
+        setLines([...lines, { tool, points: [pos.x, pos.y], option: toolBarOption.option }]);
     };
 
     const handleMouseMove = e => {
