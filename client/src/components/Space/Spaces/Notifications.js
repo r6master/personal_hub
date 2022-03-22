@@ -7,20 +7,7 @@ import Cross from '../../Common/Icon/Cross';
 
 function Notifications(props) {
     // 테스트용 임시 Notifications
-    const [mockNotifications, setMockNotifications] = useState([
-        {
-            id: 1,
-            company: 'Zinnotech',
-            content: 'ZINNOVERSE 베타버전 릴리즈',
-            announcedDate: '2022.3.21',
-        },
-        {
-            id: 2,
-            company: '한국타이어',
-            content: '2022년도 하반기 유지보수 제휴 업체 모집',
-            announcedDate: '2022.3.20',
-        },
-    ]);
+    const [notifications, setNotifications] = useState([]);
 
     const [showNotifications, setShowNotifications] = useState(true);
 
@@ -30,15 +17,17 @@ function Notifications(props) {
 
     const deleteNotifCard = notificationId => {
         let filtered;
-        filtered = mockNotifications.filter(notification => notification.id !== notificationId);
-        setMockNotifications(filtered);
+        filtered = notifications.filter(notification => notification.id !== notificationId);
+        setNotifications(filtered);
     };
 
     const renderNotificationCard = () => {
-        const notifCards = mockNotifications.map(notification => {
+        const notifCards = notifications.map(notification => {
             return (
                 <div className="NotifCard" key={notification.id}>
-                    <span className="Company H6">{notification.company}</span>
+                    <div className="Company H6">
+                        {notification.company ? notification.company : ' '}
+                    </div>
                     <div
                         className="CardCloseButton"
                         onClick={() => deleteNotifCard(notification.id)}
@@ -66,7 +55,7 @@ function Notifications(props) {
                         <ChevronUp size={15} />
                     ) : (
                         <>
-                            <span className="NumberOfNotifications MediumLabel">{`${mockNotifications.length} 건`}</span>
+                            <span className="NumberOfNotifications MediumLabel">{`${notifications.length} 건`}</span>
                             <ChevronDown size={15} />
                         </>
                     )}
@@ -75,7 +64,7 @@ function Notifications(props) {
             {showNotifications ? (
                 <>
                     <div className="NotificationContents">
-                        {mockNotifications.length !== 0 ? (
+                        {notifications.length !== 0 ? (
                             renderNotificationCard()
                         ) : (
                             <div className="NotificationEmpty H8">
