@@ -3026,9 +3026,7 @@ get_space_contents: (user_id, space_id) =>
     upsert_content_markup: (
         id,
         space_content_id,
-        type,
         attribute,
-        coord,
         data
     ) => {
         let insertList = "";
@@ -3043,9 +3041,7 @@ get_space_contents: (user_id, space_id) =>
                     (
                         ${insertList}
                         space_content_id,
-                        type,
                         attribute,
-                        coord,
                         data
                     )
                     VALUES
@@ -3053,23 +3049,17 @@ get_space_contents: (user_id, space_id) =>
                         ${insertData}
                         $1,
                         $2,
-                        $3,
-                        $4,
-                        $5
+                        $3
                     )
                     on conflict
                     ON CONSTRAINT content_markup_pkey do UPDATE
-                    set    type = $2,
-                        attribute = $3,
-                        coord = $4,
-                        data = $5 
+                    set attribute = $2,
+                        data = $3 
                     returning id,
                         space_content_id,
-                        type,
                         attribute,
-                        coord,
                         data`,
-            [space_content_id, type, attribute, coord, data]
+            [space_content_id, attribute, data]
         );
     },
     remove_content_markup: (id) =>

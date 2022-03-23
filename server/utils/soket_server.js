@@ -208,55 +208,47 @@ io.on("connection", (socket) => {
                         markup = await query.upsert_content_markup(
                             null,
                             space_content_id,
-                            markup_data.type,
                             markup_data.attribute,
-                            markup_data.coord,
                             markup_data.data
                         );
 
-                        io.sockets.in(space.rows[0].address).emit("markup_content", {
-                            type: type,
-                            space_content_id: markup.rows[0].space_content_id,
-                            markup_id: markup.rows[0].id,
-                            markup_data: {
-                                type: markup.rows[0].type,
-                                attribute: markup.rows[0].attribute,
-                                coord: markup.rows[0].coord,
-                                data: markup.rows[0].data,
-                            },
-                        });
+                        // io.sockets.in(space.rows[0].address).emit("markup_content", {
+                        //     type: type,
+                        //     space_content_id: markup.rows[0].space_content_id,
+                        //     markup_id: markup.rows[0].id,
+                        //     markup_data: {
+                        //         attribute: markup.rows[0].attribute,
+                        //         data: markup.rows[0].data,
+                        //     },
+                        // });
                         break;
 
                     case "update_markup":
                         markup = await query.upsert_content_markup(
                             markup_id,
                             space_content_id,
-                            markup_data.type,
                             markup_data.attribute,
-                            markup_data.coord,
                             markup_data.data
                         );
 
-                        io.sockets.in(space.rows[0].address).emit("markup_content", {
-                            type: type,
-                            space_content_id: markup.rows[0].space_content_id,
-                            markup_id: markup.rows[0].id,
-                            markup_data: {
-                                type: markup.rows[0].type,
-                                attribute: markup.rows[0].attribute,
-                                coord: markup.rows[0].coord,
-                                data: markup.rows[0].data,
-                            },
-                        });
+                        // io.sockets.in(space.rows[0].address).emit("markup_content", {
+                        //     type: type,
+                        //     space_content_id: markup.rows[0].space_content_id,
+                        //     markup_id: markup.rows[0].id,
+                        //     markup_data: {
+                        //         attribute: markup.rows[0].attribute,
+                        //         data: markup.rows[0].data,
+                        //     },
+                        // });
                         break;
 
                     case "remove_markup":
                         markup = await query.remove_content_markup(markup_id);
 
-                        io.sockets.in(space.rows[0].address).emit("markup_content", {
-                            type: type,
-                            markup_id: markup.rows[0].id,
-                        });
+                        // io.sockets.in(space.rows[0].address).emit("markup_content", {
+                        //     type: type,
+                        //     markup_id: markup.rows[0].id,
+                        // });
                         break;
                 }
             });

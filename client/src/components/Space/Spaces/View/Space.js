@@ -489,8 +489,7 @@ const Space = props => {
                     {/* {isControl && <ContentTouchScreen />} */}
                     <div ref={ref} className="ContentsScreen">
                         {content && <ImageViewer content={content} />}
-
-                        {/* {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
+                        {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
                             <WebRTC
                                 handleNotificationOpen={handleNotificationOpen}
@@ -500,7 +499,7 @@ const Space = props => {
                                 currentUser={currentUser.data.id}
                                 getImage={getImage}
                             />
-                        )} */}
+                        )}
                     </div>
                     <div className="ChatContainer">
                         <div className={isChat ? 'activeChatButton' : 'ChatButton'}>

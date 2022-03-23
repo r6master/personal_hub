@@ -6,13 +6,13 @@ import * as types from '../../../type';
 import ToolBar from '../ToolBar';
 import { useDispatch, useSelector } from 'react-redux';
 import { addMarkup } from '../../../socket';
+import { sendDataDataChannel } from '../../../webrtcSocket';
 
 const ImageViewer = props => {
     const { content } = props;
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const [width, setWidth] = React.useState(0);
     const [height, setHeight] = React.useState(0);
-    const [tool, setTool] = React.useState('pen');
     const [lines, setLines] = React.useState([]);
     const isDrawing = React.useRef(false);
     const [image] = useImage(content.url);
@@ -42,7 +42,10 @@ const ImageViewer = props => {
     const handleMouseDown = e => {
         isDrawing.current = true;
         const pos = e.target.getStage().getPointerPosition();
-        setLines([...lines, { tool, points: [pos.x, pos.y], option: toolBarOption.option }]);
+        setLines([
+            ...lines,
+            { type: toolBarOption.mode, points: [pos.x, pos.y], option: toolBarOption.option },
+        ]);
     };
 
     const handleMouseMove = e => {
@@ -63,6 +66,17 @@ const ImageViewer = props => {
 
     const handleMouseUp = () => {
         isDrawing.current = false;
+        let lastLine = lines[lines.length - 1];
+
+        let markup_data = {
+            attribute: {
+                type: lastLine.type,
+                ...lastLine.option,
+            },
+            data: { points: lastLine.points },
+        };
+        addMarkup(content.id, markup_data);
+        sendDataDataChannel({ type:"add_markup", markup_data });
     };
 
     return (

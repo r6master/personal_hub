@@ -261,25 +261,22 @@ function createAnswer(spaceID, other, target, peerConnections) {
 
 export function sendDataDataChannel(data) {
     let channelIDs = Object.keys(dataChannels);
-    for (let i = 0; i < channelIDs.length; i++) {
+    for (let i=0; i<channelIDs.length; i++) {
         let id = channelIDs[i];
-        const readyState = dataChannels[id].readyState;
-        if (readyState === 'open') {
-            dataChannels[id].send(data);
-        }
-    }
+        dataChannels[id].send(data);
+      }
 }
 
 function onChannelMessageReceive(event, id) {
     try {
-        if (event.data) {
-            console.log('message received');
-            console.log(event.data);
-        }
+      if (event.data) {
+        console.log("message received");
+        console.log(event.data);
+      }
     } catch (e) {
-        console.log('(ERROR)' + e.message);
+        console.log("(ERROR)" + e.message);
     }
-}
+  }
 
 function createDataChannel(targetUser, currentUser, peerConnections, dataChannels) {
     //check existance
@@ -300,7 +297,8 @@ function registerDataChannelCallback(id, dataChannels) {
     // add event handlers
     dataChannels[id].onopen = event => onChannelStateChange(event, id, dataChannels);
     dataChannels[id].onclose = event => onChannelStateChange(event, id, dataChannels);
-    dataChannels[id].onmessage = event => onChannelMessageReceive(event, id);
+    dataChannels[id].onmessage = (event) =>
+      onChannelMessageReceive(event, id);
 }
 
 function onChannelStateChange(event, id, dataChannels) {

@@ -94,8 +94,8 @@ export const joinSocket = (space_id, user_id) => {
     socket.emit('space_join', { space_id: space_id, user_id: user_id });
 };
 
-export const addMarkup = ( x, y) => {
-    socket.emit('markup_content', { type:'add_markup', coord: {x:x ,y:y} });
+export const addMarkup = (space_content_id, markup_data) => {
+    socket.emit('markup_content', { type: 'add_markup', space_content_id, markup_data });
 };
 
 export const unsubscribeSocket = () => {
