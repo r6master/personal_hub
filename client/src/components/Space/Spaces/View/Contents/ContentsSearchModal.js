@@ -30,7 +30,7 @@ const ContentsSearchModal = props => {
         }
     };
 
-    const handleUserListOpen = () => {
+    const handleBackButton = () => {
         if (isContentUser) {
             setIsContentUser(false);
         } else {
@@ -42,7 +42,7 @@ const ContentsSearchModal = props => {
         setSelectedUser(user);
     };
 
-    const handleRequestOpenContent = async() =>{
+    const handleRequestOpenContent = async () => {
         const request = await axios.put(
             `/api/space_request_content`,
             {
@@ -55,24 +55,21 @@ const ContentsSearchModal = props => {
 
         if (is_success) {
             onNotificationOpen('open content', 'success');
+            setIsContentUser(false);
             onClose();
         } else {
             onNotificationOpen('error open content', 'error');
         }
         return is_success;
-    }
+    };
+
     //END 3D content open 요청
 
     return (
         <BaseFrame
-            title={'Contents Search'}
-            icon={
-                isContentUser ? (
-                    <ArrowLeft size={34} onClick={handleUserListOpen} />
-                ) : (
-                    <CloudIcon size={34} color={ColorTypes.MAINBLUE} />
-                )
-            }
+            title={'Contents'}
+            isHeader={isContentUser ? false : null}
+            icon={<CloudIcon size={34} color={ColorTypes.MAINBLUE} />}
             isOpen={isOpen}
             onClick={handleCloseModal}
             contents={
@@ -81,6 +78,7 @@ const ContentsSearchModal = props => {
                         onSelect={handleUserSelect}
                         onClose={onClose}
                         onOpenContent={handleRequestOpenContent}
+                        onClickBack={handleBackButton}
                         selectedUser={selectedUser}
                         onNotificationOpen={onNotificationOpen}
                     />

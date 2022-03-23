@@ -72,7 +72,6 @@ const ExitModal = props => {
                 onClick={onClose}
                 width="400px"
                 height="440px"
-                isHeader={false}
             />
         </>
     );

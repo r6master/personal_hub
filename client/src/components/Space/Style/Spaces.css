@@ -1366,11 +1366,11 @@ input[type=radio]+label>img {
 
 .InviteFooter {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
   padding-right: 2.313rem;
   width: 100%;
-  height: 6.25rem;
+  height: 5rem;
   box-shadow: 0rem -0.25rem 0.813rem rgba(0, 0, 0, 0.08);
 }
 
@@ -2112,7 +2112,7 @@ button.PenSizeFrame:nth-last-child {
 /*End PDF Viewer Style*/
 
 
-
+/* 3D contents requesting Style*/
 .SelectedUser{
   position: absolute;
   text-align: center;
@@ -2120,3 +2120,112 @@ button.PenSizeFrame:nth-last-child {
   left: 19%;
   width: 50ch;
 }
+
+
+.ContentRequestTitle{
+  display: flex;
+  flex-direction: column;
+}
+
+.TitleTop{
+  display: flex;
+}
+
+.BackButton {
+  padding-top: 0.3rem;
+  padding-right: 0.8rem;
+}
+
+.ContentRequestTitle .Lead{
+  color: #3E7BFA;
+}
+
+.ContentRequestHeader{
+  position: relative;
+  display: flex;
+  width: 100%;
+  padding-top: 2.5rem;
+  padding-left: 2.3rem;
+  padding-right: 3rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #EBEBEB;
+}
+
+.UserListContainer .Avatar{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
+  width: auto;
+  height: auto;
+  margin-right: 1rem;
+  margin-bottom: 1rem;
+}
+
+.UserListContainer .Avatar:hover{
+  cursor: pointer;
+}
+
+.UserListContainer .UserList{
+  display: flex;
+
+}
+
+.UserListContainer .ContentsBox {
+  display: flex;
+  flex-direction: column;
+}
+
+.UnableToRequest{
+  opacity: .7;
+
+}
+
+.UnableToRequest .Avatar{
+  pointer-events: none;
+  cursor: unset;
+}
+
+/* .UnableToRequest .Avatar:hover{  
+} */
+
+.UserListContainer .Active div {
+  border: 3px solid #3E7BFA;
+}
+
+.AbleToRequestText {
+  margin-top: 1.5rem;
+  margin-bottom: .8rem;
+}
+
+.OpenRequestButton{
+align-items: center;
+justify-content: center;
+width: 166px;
+height: 32px;
+background: #3E7BFA;
+border-radius: 8px;
+font-family: 'Noto Sans';
+font-style: normal;
+font-weight: 500;
+font-size: 12px;
+line-height: 16px;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #FCFCFC;
+}
+
+.OpenRequestButton:hover{
+  box-shadow: 0px 2px 4px -1px rgb(0 0 0 / 20%), 0px 4px 5px 0px rgb(0 0 0 / 14%), 0px 1px 10px 0px rgb(0 0 0 / 12%);
+  cursor: pointer;
+}
+
+.InviteFooter .Disabled{
+	color: rgba(0, 0, 0, 0.26);
+box-shadow: none;
+  background-color: rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+/* End 3D contents requesting Style*/
