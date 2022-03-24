@@ -220,6 +220,9 @@
   /* border: 1px solid #d9d9d9; */
 }
 
+.MuiFormControl-root legend{
+  width: 0;
+}
 .ChartHeader{
   display: flex;
   align-items: center;
