@@ -1,24 +1,24 @@
 import undoable from 'redux-undo';
 import {
-    ADD_CONTENT_MARK_UP,
+    SET_CONTENT_MARK_UP,
     RESET_CONTENT_MARK_UP
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    content_markups: {},
+    content_markup: {}
 };
-const spaceContentHistory = (state = INITIAL_STATE, { type, payload }) => {
+const contentMarkupReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
-        case ADD_CONTENT_MARK_UP: {
+        case SET_CONTENT_MARK_UP: {
             return {
                 ...state,
-                content_markups: payload,
+                content_markup: payload,
             };
         }
         case RESET_CONTENT_MARK_UP: {
             return {
                 ...state,
-                content_markups: {},
+                content_markup: {},
             };
         }
         default:
@@ -26,6 +26,6 @@ const spaceContentHistory = (state = INITIAL_STATE, { type, payload }) => {
     }
 };
 
-const undoableSpaceContentHistory = undoable(spaceContentHistory);
+const undoableContentMarkupReducer = undoable(contentMarkupReducer);
 
-export default undoableSpaceContentHistory;
+export default contentMarkupReducer;

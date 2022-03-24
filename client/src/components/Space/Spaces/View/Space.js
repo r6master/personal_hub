@@ -120,8 +120,11 @@ const Space = props => {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
                 setContent(contents[i]);
+                return;
             }
         }
+        setIsContents(false);
+        setContent(null);
     }, [space.contents]);
 
     useEffect(() => {
@@ -456,7 +459,7 @@ const Space = props => {
                                         <button
                                             className="ShareCameraButton"
                                             onClick={handleArCAMClick}
-                                            disabled={true}
+                                            disabled={false}
                                         >
                                             <CameraIcon color={ColorTypes.WHITE} size={18} />
                                             &nbsp; AR Cam
@@ -486,14 +489,18 @@ const Space = props => {
                                 ))}
                         </div>
                     )}
-                    {/* {isControl && <ContentTouchScreen />} */}
+                    {content && content.activate && content.type === types.AR_CAM_TOOL && isControl && (
+                        <ContentTouchScreen />
+                    )}
                     <div ref={ref} className="ContentsScreen">
-                        {content && <ImageViewer content={content} />}
+                        {content && content.activate && content.type === types.IMAGE_TOOL && (
+                            <ImageViewer content={content} isControl={isControl}/>
+                        )}
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
                             <WebRTC
                                 handleNotificationOpen={handleNotificationOpen}
-                                isContents={isContents}
+                                isContents={content && content.activate && content.type === types.AR_CAM_TOOL}
                                 webRTCOption={webRTCOption}
                                 spaceID={space.id}
                                 currentUser={currentUser.data.id}

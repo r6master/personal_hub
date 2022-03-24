@@ -63,6 +63,9 @@ io.on("connection", (socket) => {
                         element.url = await storage.convertResourceAddress(
                             element.url
                         );
+                        element.thumbnail_url = await storage.convertResourceAddress(
+                            element.thumbnail_url
+                        );
                     }
                 })
             );

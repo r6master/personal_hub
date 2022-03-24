@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { sendDataDataChannel } from '../../webrtcSocket';
 import * as types from '../../type';
 import ToolBar from './ToolBar';
-import { addContentMarkUp } from '../../../../../actions';
+import { setContentMarkUp } from '../../../../../actions';
 import html2canvas from 'html2canvas';
 
 const ContentTouchScreen = props => {
@@ -47,7 +47,7 @@ const ContentTouchScreen = props => {
             toolBarOption.mode !== types.WAND_TOOL
         ) {
             dispatch(
-                addContentMarkUp({
+                setContentMarkUp({
                     option: toolBarOption,
                     pointing: data,
                 }),

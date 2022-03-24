@@ -1,9 +1,11 @@
 import { io } from 'socket.io-client';
-import { updateSpaceUser } from '../../../actions';
+import { updateSpaceUser, setContentMarkUp } from '../../../actions';
+import { ActionCreators } from 'redux-undo';
 
 let connect = null;
 let peerConnections = {};
 let dataChannels = {};
+let globalDispatch = null;
 
 const iceServers = {
     iceServers: [
@@ -113,6 +115,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
     connect.on('request_pc', data => {
         console.log(data, 'request pc');
         let other = data.other;
+        globalDispatch = dispatch;
 
         const onicecandidate = event => {
             console.log('ice candidate');
@@ -261,22 +264,45 @@ function createAnswer(spaceID, other, target, peerConnections) {
 
 export function sendDataDataChannel(data) {
     let channelIDs = Object.keys(dataChannels);
-    for (let i=0; i<channelIDs.length; i++) {
+    for (let i = 0; i < channelIDs.length; i++) {
         let id = channelIDs[i];
         dataChannels[id].send(data);
-      }
+    }
 }
 
 function onChannelMessageReceive(event, id) {
     try {
-      if (event.data) {
-        console.log("message received");
-        console.log(event.data);
-      }
+        if (event.data) {
+            const data = JSON.parse(event.data);
+            const markup_data = data.markup_data;
+            switch (data.type) {
+                case 'add_markup':
+                    globalDispatch(setContentMarkUp(markup_data));
+                    break;
+
+                case 'add_laser':
+                    globalDispatch(setContentMarkUp({ type: 'laser', lines: markup_data }));
+                    break;
+
+                case 'move_markup':
+                    globalDispatch(setContentMarkUp(markup_data));
+                    break;
+
+                case 'command':
+                    if (data.command === 'undo') {
+                        globalDispatch(ActionCreators.undo());
+                    } else if (data.command === 'undo') {
+                        globalDispatch(ActionCreators.redo());
+                    } else if (data.command === 'clean') {
+                        globalDispatch(ActionCreators.jumpToPast(0));
+                    }
+                    break;
+            }
+        }
     } catch (e) {
-        console.log("(ERROR)" + e.message);
+        console.log('(ERROR)' + e.message);
     }
-  }
+}
 
 function createDataChannel(targetUser, currentUser, peerConnections, dataChannels) {
     //check existance
@@ -297,8 +323,7 @@ function registerDataChannelCallback(id, dataChannels) {
     // add event handlers
     dataChannels[id].onopen = event => onChannelStateChange(event, id, dataChannels);
     dataChannels[id].onclose = event => onChannelStateChange(event, id, dataChannels);
-    dataChannels[id].onmessage = (event) =>
-      onChannelMessageReceive(event, id);
+    dataChannels[id].onmessage = event => onChannelMessageReceive(event, id);
 }
 
 function onChannelStateChange(event, id, dataChannels) {

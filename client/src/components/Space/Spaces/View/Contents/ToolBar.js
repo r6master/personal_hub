@@ -52,7 +52,8 @@ const ToolBar = props => {
     const [toolColor, setToolColor] = React.useState(null);
     const [toolSize, setToolSize] = React.useState(0);
     const pageInputRef = React.useRef(null);
-    const spaceContentHistory = useSelector(state => state.space_content_history);
+    const contentMarkup = useSelector(state => state.content_markup_reducer);
+    const contentMarkups = useSelector(state => state.content_markups_reducer);
 
     React.useEffect(() => {
         setTool({
@@ -233,11 +234,12 @@ const ToolBar = props => {
     const handleColorClick = event => {
         let result = {
             ...openTool,
-            color: toolType
-                ? JSON.parse(event.target.value).type
-                : openTool.tool === types.PEN_TOOL
-                ? JSON.parse(event.target.value).colorCode
-                : convertHexToRGBA(JSON.parse(event.target.value).colorCode, 0.5),
+            color:
+                toolType === types.AR_CAM_TOOL
+                    ? JSON.parse(event.target.value).type
+                    : openTool.tool === types.PEN_TOOL
+                    ? JSON.parse(event.target.value).colorCode
+                    : convertHexToRGBA(JSON.parse(event.target.value).colorCode, 0.5),
         };
 
         if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
@@ -360,7 +362,7 @@ const ToolBar = props => {
     };
 
     const handleClickReset = () => {
-        dispatch(resetContentMarkUp());
+        dispatch(ActionCreators.jumpToPast(0));
         sendDataDataChannel(
             JSON.stringify({
                 type: 'command',
@@ -455,6 +457,25 @@ const ToolBar = props => {
         );
     };
 
+    const classSelect = color => {
+        let result = 'Color';
+
+        if (toolType === types.AR_CAM_TOOL) {
+            if (openTool.color === color.type) {
+                result = 'ColorActive';
+            } else {
+                result = 'Color';
+            }
+        } else {
+            if (openTool.color === color.colorCode) {
+                result = 'ColorActive';
+            } else {
+                result = 'Color';
+            }
+        }
+        return result;
+    };
+
     const renderColorTools = () => {
         return (
             <>
@@ -546,7 +567,10 @@ const ToolBar = props => {
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color.type === types.MARK_UP_COLOR_BLACK.type
+                            openTool.color ===
+                            (toolType === types.AR_CAM_TOOL
+                                ? types.MARK_UP_COLOR_BLACK.type
+                                : types.MARK_UP_COLOR_BLACK.colorCode)
                                 ? 'ColorActive'
                                 : 'Color'
                         }
@@ -558,7 +582,10 @@ const ToolBar = props => {
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color.type === types.MARK_UP_COLOR_WHITE.type
+                            openTool.color ===
+                            (toolType === types.AR_CAM_TOOL
+                                ? types.MARK_UP_COLOR_WHITE.type
+                                : types.MARK_UP_COLOR_WHITE.colorCode)
                                 ? 'ColorActive'
                                 : 'Color'
                         }
@@ -570,7 +597,10 @@ const ToolBar = props => {
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color.type === types.MARK_UP_COLOR_BLUE.type
+                            openTool.color ===
+                            (toolType === types.AR_CAM_TOOL
+                                ? types.MARK_UP_COLOR_BLUE.type
+                                : types.MARK_UP_COLOR_BLUE.colorCode)
                                 ? 'ColorActive'
                                 : 'Color'
                         }
@@ -582,7 +612,10 @@ const ToolBar = props => {
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color.type === types.MARK_UP_COLOR_YELLOW.type
+                            openTool.color ===
+                            (toolType === types.AR_CAM_TOOL
+                                ? types.MARK_UP_COLOR_YELLOW.type
+                                : types.MARK_UP_COLOR_YELLOW.colorCode)
                                 ? 'ColorActive'
                                 : 'Color'
                         }
@@ -594,7 +627,10 @@ const ToolBar = props => {
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color.type === types.MARK_UP_COLOR_GREEN.type
+                            openTool.color ===
+                            (toolType === types.AR_CAM_TOOL
+                                ? types.MARK_UP_COLOR_GREEN.type
+                                : types.MARK_UP_COLOR_GREEN.colorCode)
                                 ? 'ColorActive'
                                 : 'Color'
                         }
@@ -606,7 +642,10 @@ const ToolBar = props => {
                 <div className="PenSizeFrame">
                     <button
                         className={
-                            openTool.color.type === types.MARK_UP_COLOR_RED.type
+                            openTool.color ===
+                            (toolType === types.AR_CAM_TOOL
+                                ? types.MARK_UP_COLOR_RED.type
+                                : types.MARK_UP_COLOR_RED.colorCode)
                                 ? 'ColorActive'
                                 : 'Color'
                         }
@@ -798,22 +837,22 @@ const ToolBar = props => {
                 <div className="ToolBarButton">
                     <UndoButton
                         color={
-                            spaceContentHistory.past.length > 0
+                            contentMarkups.past.length > 0
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
-                        disabled={spaceContentHistory.past.length <= 0}
+                        disabled={contentMarkups.past.length <= 0}
                         onClick={handleClickUndo}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <RedoButton
                         color={
-                            spaceContentHistory.future.length > 0
+                            contentMarkups.future.length > 0
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
-                        disabled={spaceContentHistory.future.length <= 0}
+                        disabled={contentMarkups.future.length <= 0}
                         onClick={handleClickRedo}
                     />
                 </div>
@@ -821,12 +860,12 @@ const ToolBar = props => {
                 <div className="ToolBarButton">
                     <AllRemoveButton
                         color={
-                            Object.keys(spaceContentHistory.present.content_markups).length !== 0
+                            contentMarkups.present.content_markups.length !== 0
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
                         disabled={
-                            Object.keys(spaceContentHistory.present.content_markups).length === 0
+                            contentMarkups.present.content_markups.length === 0
                         }
                         onClick={handleClickReset}
                     />
