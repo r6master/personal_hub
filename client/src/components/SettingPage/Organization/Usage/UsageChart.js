@@ -36,7 +36,7 @@ export const options = {
     maintainAspectRatio: false,
 };
 
-const UsageBarChart = ({ month, dataTitle, monthlyData }) => {
+const UsageChart = ({ month, dataTitle, monthlyData }) => {
     const [data, setData] = useState({});
 
     useEffect(() => {
@@ -89,4 +89,4 @@ const UsageBarChart = ({ month, dataTitle, monthlyData }) => {
     );
 };
 
-export default UsageBarChart;
+export default UsageChart;

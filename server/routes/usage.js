@@ -29,7 +29,6 @@ module.exports = (app) => {
         month
       );
 
-      console.log(streaming);
       const bar_type = {
         storage: storage.rows[0] ?? null,
         streaming: streaming.rows[0] ?? null,
