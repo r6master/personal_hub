@@ -1,9 +1,9 @@
-const passport = require('passport');
-const query = require('../query');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const passport = require("passport");
+const query = require("../query");
+const AUTHENTICATE = passport.authenticate("jwt", { session: false });
 
-module.exports = app => {
-  app.get('/api/company_usage', AUTHENTICATE, async (req, res) => {
+module.exports = (app) => {
+  app.get("/api/company_usage", AUTHENTICATE, async (req, res) => {
     try {
       const company_id = req.query.company_id;
       const year = req.query.year;
@@ -17,9 +17,17 @@ module.exports = app => {
       //4. user
       const user = await query.get_user_usage_by_company(company_id);
       //5. space statistics
-      const space_stats = await query.get_space_stats_by_company(company_id, year, month);
+      const space_stats = await query.get_space_stats_by_company(
+        company_id,
+        year,
+        month
+      );
       //6. user statistics
-      const user_stats = await query.get_user_stats_by_company(company_id, year, month);
+      const user_stats = await query.get_user_stats_by_company(
+        company_id,
+        year,
+        month
+      );
 
       const bar_type = {
         storage: storage.rows[0] ?? null,
@@ -29,16 +37,18 @@ module.exports = app => {
       };
       const chart_type = {
         space: space_stats.rows ?? null,
-        user: user_stats.rows ?? null
-      }
+        user: user_stats.rows ?? null,
+      };
 
-      return res.status(200).send({is_success:true, bar_type, chart_type, message:null});
+      return res
+        .status(200)
+        .send({ is_success: true, bar_type, chart_type, message: null });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({ is_success: false, message: err.message });
     }
   });
 
-  app.get('/api/personal_usage', AUTHENTICATE, async (req, res) => {
+  app.get("/api/personal_usage", AUTHENTICATE, async (req, res) => {
     try {
       const user_id = req.query.user_id;
       const year = req.query.year;
@@ -50,20 +60,26 @@ module.exports = app => {
       //3. guide
       const guide = await query.get_storage_guide_by_user(user_id);
       //4. space statistics
-      const space_stats = await query.get_space_stats_by_user(user_id, year, month);
-      
+      const space_stats = await query.get_space_stats_by_user(
+        user_id,
+        year,
+        month
+      );
+
       const bar_type = {
         storage: storage.rows[0] ?? null,
         streaming: streaming.rows[0] ?? null,
         guide: guide.rows[0] ?? null,
       };
       const chart_type = {
-        space: space_stats.rows ?? null
-      }
+        space: space_stats.rows ?? null,
+      };
 
-      return res.status(200).send({is_success:true, bar_type, chart_type, message:null});
+      return res
+        .status(200)
+        .send({ is_success: true, bar_type, chart_type, message: null });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({ is_success: false, message: err.message });
     }
   });
 };
