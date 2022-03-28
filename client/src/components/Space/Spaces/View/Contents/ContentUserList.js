@@ -1,5 +1,4 @@
 import * as React from 'react';
-import * as ColorTypes from '../../../../Common/Style/ColorType';
 import { useSelector } from 'react-redux';
 import ArrowLeft from '../../../../Common/Button/ArrowLeft';
 import { Avatar } from '@mui/material';
@@ -8,8 +7,8 @@ import MasterBadge from '../../../../Common/ETC/MasterBadge';
 const ContentUserList = props => {
     const { isOpen, onSelect, onClickBack, selectedUser, onOpenContent } = props;
     const spaces = useSelector(state => state.spaces);
-    const [ableToRequestUsers, setAbleToRequestUsers] = React.useState([]);
-    const [unAbleToRequestUsers, setUnableToRequestUsers] = React.useState([]);
+    const [usersAbleToRequest, setUsersAbleToRequest] = React.useState([]);
+    const [usersUnableToRequest, setUsersUnableToRequest] = React.useState([]);
     const [isDisabled, setIsDisabled] = React.useState(true);
 
     React.useEffect(() => {
@@ -21,7 +20,7 @@ const ContentUserList = props => {
     React.useEffect(() => {
         if (!isOpen) {
             setIsDisabled(true);
-            setAbleToRequestUsers([]);
+            setUsersAbleToRequest([]);
             onSelect({});
         }
     }, [isOpen]);
@@ -36,8 +35,8 @@ const ContentUserList = props => {
             );
 
             if (spaces.space.users.length !== 0) {
-                setAbleToRequestUsers(usersAble);
-                setUnableToRequestUsers(usersUnable);
+                setUsersAbleToRequest(usersAble);
+                setUsersUnableToRequest(usersUnable);
             }
         }
     }, []);
@@ -134,19 +133,19 @@ const ContentUserList = props => {
 
                 <div className="InviteContents">
                     <div className="UserListContainer">
-                        {ableToRequestUsers.length > 0 && (
+                        {usersAbleToRequest.length > 0 && (
                             <div className="AbleToRequest ContentsBox">
                                 <span className="AbleToRequestText ">요청 가능한 참여자</span>
                                 <div className="UserList">
-                                    {renderingAvatar(ableToRequestUsers)}
+                                    {renderingAvatar(usersAbleToRequest)}
                                 </div>
                             </div>
                         )}
-                        {unAbleToRequestUsers.length > 0 && (
+                        {usersUnableToRequest.length > 0 && (
                             <div className="UnableToRequest ContentsBox">
                                 <span className="AbleToRequestText ">요청 불가능한 참여자</span>
                                 <div className="UserList">
-                                    {renderingAvatar(unAbleToRequestUsers)}
+                                    {renderingAvatar(usersUnableToRequest)}
                                 </div>
                             </div>
                         )}

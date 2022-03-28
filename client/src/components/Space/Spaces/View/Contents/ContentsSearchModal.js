@@ -4,7 +4,6 @@ import CloudIcon from '../../../../Common/Icon/Cloud';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
 import ContentsSearch from './ContentsSearch';
 import ContentUser from './ContentUser';
-import ArrowLeft from '../../../../Common/Button/ArrowLeft';
 import '../../../Style/Spaces.css';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../../utils/token';
