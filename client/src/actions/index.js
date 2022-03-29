@@ -2083,7 +2083,7 @@ export const addSpaceListData = spaces => async dispatch => {
     });
 };
 
-export const setSpaceData = (space) => async dispatch => {
+export const setSpaceData = space => async dispatch => {
     dispatch({
         type: types.SET_SPACE,
         payload: space,
@@ -2163,30 +2163,48 @@ export const resetWebRTCOption = () => ({
     type: types.RESET_SPACE_WEB_RTC_OPTION,
 });
 
-export const setContentMarkUp = (mark_up_data) => ({
+export const setContentMarkUp = mark_up_data => ({
     type: types.SET_CONTENT_MARK_UP,
-    payload: mark_up_data
+    payload: mark_up_data,
 });
 
 export const resetContentMarkUp = () => ({
     type: types.RESET_CONTENT_MARK_UP,
 });
 
-export const addContentMarkUps = (mark_up_data) => ({
+export const addContentMarkUps = mark_up_data => ({
     type: types.ADD_CONTENT_MARK_UPS,
-    payload: mark_up_data
+    payload: mark_up_data,
 });
 
-export const setSpaceToolBarOption = (spaceToolBar) => ({
+export const setSpaceToolBarOption = spaceToolBar => ({
     type: types.SET_SPACE_TOOL_BAR_OPTION,
-    payload: spaceToolBar
+    payload: spaceToolBar,
 });
 
 export const resetSpaceToolBarOption = () => ({
-    type: types.RESET_SPACE_TOOL_BAR_OPTION
+    type: types.RESET_SPACE_TOOL_BAR_OPTION,
 });
 
-export const updateContentMarkUps = (mark_up_data) => ({
+export const updateContentMarkUps = mark_up_data => ({
     type: types.UPDATE_CONTENT_MARK_UPS,
-    payload: mark_up_data
+    payload: mark_up_data,
+});
+
+export const resetContentMarkUps = () => ({
+    type: types.RESET_CONTENT_MARK_UPS,
+});
+
+export const setSpaceContentZoom = zoom => ({
+    type: types.SET_SPACE_CONTENT_ZOOM,
+    payload: zoom,
+});
+
+export const resetSpaceContentZoom = () => ({
+    type: types.RESET_SPACE_CONTENT_ZOOM,
+});
+
+export const removeContentMarkUps = markup_id => ({
+    type: types.REMOVE_CONTENT_MARK_UPS,
+    payload: markup_id,
 });

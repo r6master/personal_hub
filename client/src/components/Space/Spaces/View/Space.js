@@ -97,6 +97,7 @@ const Space = props => {
             unsubscribeConnection();
             dispatch(resetSpace());
             dispatch(resetWebRTCOption());
+            dispatch(resetSpaceChat());
         };
     }, []);
 
@@ -489,9 +490,11 @@ const Space = props => {
                                 ))}
                         </div>
                     )}
-                    {content && content.activate && content.type === types.AR_CAM_TOOL && isControl && (
-                        <ContentTouchScreen />
-                    )}
+                    {content &&
+                        content.activate &&
+                        (content.type === types.AR_CAM_TOOL ||
+                        content.type === types.MODEL_TOOL) &&
+                        isControl && <ContentTouchScreen />}
                     <div ref={ref} className="ContentsScreen">
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
                             <ImageViewer content={content} isControl={isControl}/>
@@ -500,7 +503,12 @@ const Space = props => {
                         {space.users && (
                             <WebRTC
                                 handleNotificationOpen={handleNotificationOpen}
-                                isContents={content && content.activate && content.type === types.AR_CAM_TOOL}
+                                isContents={
+                                    content &&
+                                    content.activate &&
+                                    (content.type === types.MODEL_TOOL ||
+                                    content.type === types.AR_CAM_TOOL)
+                                }
                                 webRTCOption={webRTCOption}
                                 spaceID={space.id}
                                 currentUser={currentUser.data.id}

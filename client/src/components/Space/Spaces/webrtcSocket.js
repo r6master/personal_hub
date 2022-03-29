@@ -288,6 +288,10 @@ function onChannelMessageReceive(event, id) {
                     globalDispatch(setContentMarkUp(markup_data));
                     break;
 
+                case 'remove_markup':
+                    globalDispatch(setContentMarkUp(data));
+                    break;
+
                 case 'command':
                     if (data.command === 'undo') {
                         globalDispatch(ActionCreators.undo());
@@ -295,6 +299,8 @@ function onChannelMessageReceive(event, id) {
                         globalDispatch(ActionCreators.redo());
                     } else if (data.command === 'clean') {
                         globalDispatch(ActionCreators.jumpToPast(0));
+                    } else if (data.command === 'zoom') {
+                        globalDispatch(setContentMarkUp(data));
                     }
                     break;
             }

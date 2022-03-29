@@ -98,6 +98,14 @@ export const addMarkup = (space_content_id, markup_data) => {
     socket.emit('markup_content', { type: 'add_markup', space_content_id, markup_data });
 };
 
+export const updateMarkup = (space_content_id, markup_data) => {
+    socket.emit('markup_content', { type: 'update_markup', space_content_id, markup_data });
+};
+
+export const removeMarkup = (markup_id) => {
+    socket.emit('markup_content', { type: 'remove_markup', markup_id });
+};
+
 export const unsubscribeSocket = () => {
     if (socket) socket.disconnect();
 };

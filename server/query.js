@@ -2758,22 +2758,28 @@ get_space_contents: (user_id, space_id) =>
             `SELECT sc.id,
                     sc.space_id,
                     sc.user_id,
-                    cl.first_name,
-                    cl.last_name,
+                    sc.option,
+                    u.first_name,
+                    u.last_name,
                     cl.id AS resource_id,
                     cl.title,
                     cl.description,
                     cl.privacy_level,
                     cl.url,
-                    cl.type,
+                    cl.thumbnail_url,
+                    ct.name as type,
                     sc.time_last_use
             FROM   space_contents AS sc
-                    INNER JOIN Get_accessible_content_list(
+                    LEFT OUTER JOIN Get_accessible_content_list(
                             $1)
                             AS cl
                             ON sc.resource_id = cl.id
                     INNER JOIN content_history ch
                             ON sc.id = ch.space_content_id
+                    INNER JOIN users as u
+                    ON sc.user_id = u.id
+                    INNER JOIN content_type ct
+                    ON sc.type = ct.id
             WHERE  sc.space_id = $2
                     AND ch.time_finish IS NULL `,
             [user_id, space_id]

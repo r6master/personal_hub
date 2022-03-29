@@ -63,6 +63,9 @@ io.on("connection", (socket) => {
                         element.url = await storage.convertResourceAddress(
                             element.url
                         );
+                    }
+
+                    if (element.thumbnail_url !== null) {
                         element.thumbnail_url = await storage.convertResourceAddress(
                             element.thumbnail_url
                         );
@@ -209,7 +212,7 @@ io.on("connection", (socket) => {
                 switch (type) {
                     case "add_markup":
                         markup = await query.upsert_content_markup(
-                            null,
+                            markup_data.markup_id,
                             space_content_id,
                             markup_data.attribute,
                             markup_data.data
@@ -228,7 +231,7 @@ io.on("connection", (socket) => {
 
                     case "update_markup":
                         markup = await query.upsert_content_markup(
-                            markup_id,
+                            markup_data.markup_id,
                             space_content_id,
                             markup_data.attribute,
                             markup_data.data

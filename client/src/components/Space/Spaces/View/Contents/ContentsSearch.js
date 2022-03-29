@@ -80,6 +80,13 @@ function ContentsSearch(props) {
             ...searchOptions,
             [optionType]: value,
         });
+        setContents([]);
+        setPage(0);
+        setQuery({
+            ...query,
+            keyword: keyword,
+            type: value,
+        });
     };
 
     const handleChange = event => {

@@ -18,15 +18,16 @@ const ContentUserList = props => {
 
     React.useEffect(() => {
         if (spaces.space.users) {
-            const users = spaces.space.users.filter(element=>element.module_name === 'zinnoVIEW');
+            const users = spaces.space.users.filter(element=>element.module_name === 'zinnoVIEW_ipad');
             if(users.length !== 0){
                 setUserList(users);
                 setIsDisabled(false);
+                return;
             }
             
             setIsDisabled(true);
         }
-    }, []);
+    }, [spaces.space.users]);
 
     const handleClick = () => {
         onOpenContent();

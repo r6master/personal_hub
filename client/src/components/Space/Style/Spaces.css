@@ -2128,6 +2128,10 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
   z-index: 0;
 }
+.ImageViewer div{
+  display: flex;
+  justify-content: center;
+}
 .ImageViewer .inputLayout{
   position: absolute;
   bottom: 100px;
