@@ -15,23 +15,21 @@ const {
     openContents,
     activateContents,
     closeContents,
+    requestOpenContents
 } = require("../utils/soket_server");
-const {
-    v4: uuidv4
-} = require("uuid");
 const bcrypt = require("bcryptjs");
 const {
     randomString,
     randomColor
 } = require("../utils/random_string");
-
 const notification = require("../utils/notification");
-
-const multer = require("multer");
-const {
-    storage_v1beta2
-} = require("googleapis");
 const storage = require("../utils/storage");
+const {
+    encodeAES,
+    decodeAES
+} = require("../utils/crypto_rsa.js");
+const keys = require('../../config/keys');
+const url = require('url');
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -138,25 +136,6 @@ module.exports = (app) => {
             return res.status(200).send({
                 is_success: false,
                 message: err.message,
-            });
-        }
-    });
-
-    app.get('/api/space_qr', async (req, res) => {
-        try {
-            logger.info('Space QR data');
-
-            const qr = await query.get_space_qr_data(req.query.id)
-
-            res.status(200).send({
-                is_success: true,
-                result: qr.rows[0],
-                message: 'You have successfully Space QR data',
-            });
-        } catch (e) {
-            res.status(200).send({
-                is_success: false,
-                message: e.message,
             });
         }
     });
@@ -359,14 +338,6 @@ module.exports = (app) => {
                 resource_id
             );
 
-            space_content.rows[0].thumbnail_url = await storage.convertResourceAddress(
-                space_content.rows[0].thumbnail_url
-            );
-
-            space_content.rows[0].url = await storage.convertResourceAddress(
-                space_content.rows[0].url
-            );
-
             // 3. 화면 동기화
             openContents(space.rows[0].address, space_content.rows[0], id);
 
@@ -509,9 +480,9 @@ module.exports = (app) => {
             } = req.body;
 
             //get space id if null
-            if(!space_id && address) {
+            if (!space_id && address) {
                 let result = await query.get_space_id_by_address(address);
-                
+
                 space_id = result.rowCount > 0 ? result.rows[0].id : null;
             }
 
@@ -529,9 +500,9 @@ module.exports = (app) => {
                 let user = users[i];
 
                 await notification.sendSpaceInvitation(id, user.id, address, password)
-                .then(()=>{
-                    success_count++;
-                })
+                    .then(() => {
+                        success_count++;
+                    })
 
                 //2-9. save history
                 await query.invite_user_space(space_id, user.id);
@@ -552,7 +523,8 @@ module.exports = (app) => {
     app.put("/api/space_join", AUTHENTICATE, async (req, res) => {
         try {
             const {
-                id
+                id,
+                module_id
             } = req.user;
 
             let {
@@ -598,7 +570,8 @@ module.exports = (app) => {
                 id,
                 new Date(Date.now()).toUTCString(),
                 false,
-                false
+                false,
+                apiFilter.validateFilter(module_id)
             );
 
             return res.status(201).send({
@@ -796,7 +769,7 @@ module.exports = (app) => {
 
             //3. space user DB update
             let giver = await query.get_has_control_user_by_space_id(space_id);
-            
+
             if (giver.rows.length > 0)
                 giver = await query.update_space_user_by_has_control_user_id(
                     false,
@@ -811,6 +784,44 @@ module.exports = (app) => {
             // 4. space 주소가져오기
             const space = await query.get_space_by_space_id(space_id);
             takeControlUser(space.rows[0].address, giver.rows[0], receiver.rows[0]);
+
+            return res.status(201).send({
+                is_success: true,
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message,
+            });
+        }
+    });
+
+    app.put("/api/space_request_content", AUTHENTICATE, async (req, res) => {
+        try {
+            const {
+                id
+            } = req.user;
+
+            const {
+                resource_id,
+                target_user_id
+            } = req.body;
+
+            //1. check tartget user has auth to open resource
+            const auth_result = await query.check_content_auth(resource_id, target_user_id);
+            if (auth_result.rowCount == 0 || auth_result.rows[0].has_auth != true) {
+                logger.info(`Target user dosen't have authority to open content`);
+                return res
+                    .status(200)
+                    .send({
+                        is_success: false,
+                        message: `Target user dosen't have authority to open content`
+                    });
+            }
+
+            //2. hand over request
+            requestOpenContents(resource_id, target_user_id)
 
             return res.status(201).send({
                 is_success: true,
@@ -847,4 +858,118 @@ module.exports = (app) => {
             });
         }
     });
+
+    app.get('/api/space_qr', AUTHENTICATE, async (req, res) => {
+        try {
+            const {
+                id
+            } = req.user;
+            const qr = await query.get_space_qr_data(req.query.id)
+            const encrypted = encodeAES({
+                ...qr.rows[0],
+                user_id: id
+            });
+
+            logger.info('Space QR data');
+            console.log(`${keys.server_address}/api/space_join_qr?qr=${encodeURIComponent(encrypted)}`);
+            res.status(200).send({
+                is_success: true,
+                result: `${keys.server_address}/api/space_join_qr?qr=${encodeURIComponent(encrypted)}`,
+                message: 'You have successfully Space QR data',
+            });
+        } catch (e) {
+            res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
+        }
+    });
+
+    app.get('/api/space_join_qr', async (req, res) => {
+        try {
+            let {
+                id,
+                address,
+                password,
+                user_id
+            } = decodeAES(req.query.qr);
+
+            let module_name = req.query.module_name;
+
+            space_id = apiFilter.validateFilter(id);
+            address = apiFilter.validateFilter(address);
+            password = apiFilter.validateFilter(password);
+            user_id = apiFilter.validateFilter(user_id);
+
+            // 1. space password 확인
+            const passwordResult = await query.get_space_password(space_id, address);
+
+            // 2. space password 비교
+            if (
+                passwordResult.rows[0].password !== "" &&
+                passwordResult.rows[0].password !== null &&
+                passwordResult.rows[0].password !== undefined
+            ) {
+                let match = null;
+
+                if (password != null) {
+                    match = await bcrypt.compare(
+                        password,
+                        passwordResult.rows[0].password
+                    );
+                }
+                if (!match) {
+                    return res.status(200).send({
+                        is_success: false,
+                        message: "Password is incorrect",
+                    });
+                }
+            }
+
+            // 3. 유저 입장정보 저장
+            const spaceId = passwordResult.rows[0].id;
+
+            const module_id_result = await query.get_module_id(module_name);
+
+            if (module_id_result.rowCount == 0) {
+                logger.info(`Can not find module: ${module_name}`);
+                return res
+                    .status(200)
+                    .send({
+                        is_success: false,
+                        message: `Can not find module: ${module_name}`
+                    });
+            }
+            let module_id = module_id_result.rows[0].id;
+
+            await query.insert_user_space(
+                spaceId,
+                user_id,
+                new Date(Date.now()).toUTCString(),
+                false,
+                false,
+                apiFilter.validateFilter(module_id)
+            );
+
+            if (module_name === 'zinnoHUB') {
+                return res.redirect(url.format({
+                    pathname: `/space/view/address=${address}`,
+                }));
+            }
+
+            return res.status(200).send({
+                is_success: true,
+                space_id: passwordResult.rows[0].id,
+                message: "",
+            });
+
+        } catch (e) {
+            logger.error(`QR login: ${e.message}`);
+            res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
+        }
+    });
+
 };

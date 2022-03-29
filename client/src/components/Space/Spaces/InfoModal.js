@@ -13,31 +13,45 @@ import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 
 const InfoModal = props => {
-    const { isOpen, onClose, currentUser, space } = props;
+    const { isOpen, onClose, currentUser, space, onLoad } = props;
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
+    const [isQr, setIsQr] = React.useState(false);
 
     React.useEffect(() => {
-        if(space.id){
+        if (space.id) {
             fetchQR(space.id);
         }
-        return () => setQr(null);
+        return () => {
+            setQr(null);
+            setIsQr(false);
+        };
     }, [space.id]);
 
-    const fetchQR = async (id) => {
-        const request = await axios.get(
-            `/api/space_qr?id=${id}`,
-            authorizeRequest(),
-        );
+    const fetchQR = async id => {
+        const request = await axios.get(`/api/space_qr?id=${id}`, authorizeRequest());
         const { is_success, result } = request.data;
         if (is_success) {
-            setQr(result)
+            setQr(result + '&module_name=zinnoHUB');
         }
         return is_success;
     };
 
     const handleClick = () => {
-        history.push(`/space/view/address=${space.address}&user_id=${currentUser}`);
+        onClose();
+        onLoad();
+        setTimeout(function () {
+            history.push(`/space/view/address=${space.address}`);
+            onLoad();
+        }, 1000);
+    };
+
+    const handleOpenQR = () => {
+        setIsQr(true);
+    };
+
+    const handleCloseQR = () => {
+        setIsQr(false);
     };
 
     const renderingAvatar = () => {
@@ -144,13 +158,25 @@ const InfoModal = props => {
                         <label>Space Code</label>
                         <div className="SpaceCode">
                             <CopyToClipboard
-                                text={`${window.location.href.split('space')[0]}space/view/address=${space.address}&user_id=${currentUser}`}
+                                text={`${
+                                    window.location.href.split('space')[0]
+                                }space/view/address=${space.address}&user_id=${currentUser}`}
                             >
-                                <button className='CopyButton'>
-                                {`${window.location.href.split('space')[0]}space/view/address=${space.address}&user_id=${currentUser}`}
+                                <button className="CopyButton">
+                                    {`${window.location.href.split('space')[0]}space/view/address=${
+                                        space.address
+                                    }&user_id=${currentUser}`}
                                 </button>
                             </CopyToClipboard>
-                            {qr && <QRCode value={JSON.stringify(qr)} size={58}/>}
+                            {qr && (
+                                <div className="QRButton">
+                                    <QRCode
+                                        onClick={handleOpenQR}
+                                        value={JSON.stringify(qr)}
+                                        size={58}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -164,15 +190,32 @@ const InfoModal = props => {
     );
 
     return (
-        <BaseFrame
-            icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
-            title="Space Info"
-            contents={renderContents}
-            isOpen={isOpen}
-            onClick={onClose}
-            width="690px"
-            height="462px"
-        />
+        <>
+            <BaseFrame
+                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                title="Space Info"
+                contents={renderContents}
+                isOpen={isOpen}
+                onClick={onClose}
+                width="690px"
+                height="462px"
+            />
+            <BaseFrame
+                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                title="QR Space Join"
+                contents={
+                    qr ? (
+                        <div className="QRModal">
+                            <QRCode onClick={handleOpenQR} value={JSON.stringify(qr)} size={300} />
+                        </div>
+                    ) : null
+                }
+                isOpen={isQr}
+                onClick={handleCloseQR}
+                width="400px"
+                height="500px"
+            />
+        </>
     );
 };
 

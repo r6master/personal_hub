@@ -8,6 +8,7 @@ import {
     resetSpaceChat,
     setWebRTCOption,
     resetWebRTCOption,
+    updateSpaceContent,
 } from '../../../../actions';
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
@@ -31,18 +32,21 @@ import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
-import ContentScreen from './Contents/ContentScreen';
+import ContentSubScreen from './Contents/ContentSubScreen';
+import ContentTouchScreen from './Contents/ContentTouchScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
-import ToolBar from './ToolBar';
+
 import * as types from '../type';
+import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
+import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
-    const { address, user_id } = useParams();
+    const { address } = useParams();
     const space = useSelector(state => state.spaces.space);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
@@ -51,7 +55,7 @@ const Space = props => {
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
-    const [isContentsOption, setIsContentsOption] = React.useState(true);
+    const [isContentsOption, setIsContentsOption] = React.useState(false);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
@@ -62,15 +66,23 @@ const Space = props => {
     });
     const ref = createRef(null);
     const [image, takeScreenshot] = useScreenshot();
-    const getImage = () => {
-        takeScreenshot(ref.current);
+    const getImage = async (content, screenRef) => {
+        var canvas = document.createElement('canvas');
+        canvas.width = 1280;
+        canvas.height = 720;
+        var context = canvas.getContext('2d');
+
+        context.drawImage(screenRef.current, 0, 0, 1280, 720);
+        var data_uri = canvas.toDataURL('image/jpeg', 1.0);
+
+        dispatch(updateSpaceContent({ ...content, screenShot: data_uri }));
     };
 
     useEffect(() => {
         if (address === null) {
             history.push(`/space/lobby`);
         }
-        joinSpace(address, user_id);
+        joinSpace(address, currentUser.data.id);
 
         if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
             setIsControl(
@@ -314,7 +326,12 @@ const Space = props => {
         }
     };
 
-    const handleExitSpace = () => {
+    const handleExitSpace = async () => {
+        await axios.put(
+            `/api/space_exit?space_id=${space.id}`,
+            { space_id: space.id },
+            authorizeRequest(),
+        );
         dispatch(resetSpaceChat());
         leaveConnectSokcet(space.id, currentUser.data.id);
         history.push(`/space/lobby`);
@@ -457,7 +474,7 @@ const Space = props => {
                             )}
                             {space.contents &&
                                 space.contents.map(element => (
-                                    <ContentScreen
+                                    <ContentSubScreen
                                         content={element}
                                         currentUser={currentUser.data.id}
                                         onClick={handleArCAMCloseClick}
@@ -466,6 +483,7 @@ const Space = props => {
                                 ))}
                         </div>
                     )}
+                    {isControl && <ContentTouchScreen />}
                     <div ref={ref} className="ContentsScreen">
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
@@ -475,6 +493,7 @@ const Space = props => {
                                 webRTCOption={webRTCOption}
                                 spaceID={space.id}
                                 currentUser={currentUser.data.id}
+                                getImage={getImage}
                             />
                         )}
                     </div>
@@ -490,7 +509,6 @@ const Space = props => {
                             <Chat participantsCount={space.users ? space.users.length : 0} />
                         )}
                     </div>
-                    {isControl && <ToolBar toolType={types.AR_CAM_TOOL} />}
                 </div>
                 <MembersModal
                     isOpen={isMember}

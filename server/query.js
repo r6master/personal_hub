@@ -69,7 +69,7 @@ const query = {
       RS.id, RS.title, RS.description, 
       CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-      US.last_name, US.first_name, RS.time_updated, CT.name as type
+      US.last_name, US.first_name, CT.name as type
     FROM resource AS RS
     JOIN users AS US
       ON RS.updator_id = US.id
@@ -85,11 +85,14 @@ const query = {
         pool.query(
             `
     SELECT
-        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry
+        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, M.name AS module_name
     FROM space_users AS SU
     JOIN users AS US
         ON US.id = SU.user_id
+    INNER JOIN module AS M
+        ON SU.module_id = M.id
     WHERE space_id = $1
+    AND  su.time_entry IS NOT NULL
     	AND (su.time_exit IS NULL
 			OR su.time_entry > su.time_exit)
     `,
@@ -486,13 +489,13 @@ const query = {
                 CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
                 CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
                 CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-                US.id AS creator_id, US.last_name, US.first_name, RS.time_updated, CT.name as type, RS.size
+                US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size
                 FROM resource AS RS
                 JOIN users AS US
                 ON RS.updator_id = US.id
                 LEFT OUTER JOIN (
                     SELECT resource_id, count(id) AS download_count
-                        FROM resource_down_history
+                        FROM resource_down
                         GROUP BY resource_id
                 ) AS DL
                 ON RS.id = DL.resource_id
@@ -523,14 +526,13 @@ const query = {
     modify_resource: ({
             title,
             description,
-            time_updated,
             privacy_level,
             thumbnail_name,
             id,
         }) =>
         pool.query(
-            "UPDATE resource SET title = $1, description = $2, time_updated = $3, privacy_level = $4, thumbnail_name=$6 WHERE id = $5 RETURNING id, folder, thumbnail_name",
-            [title, description, time_updated, privacy_level, id, thumbnail_name]
+            "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id, folder, thumbnail_name",
+            [title, description, privacy_level, id, thumbnail_name]
         ),
     get_group_list: (company_id) =>
         pool.query(
@@ -1296,15 +1298,20 @@ const query = {
     delete_company_domain: (id) =>
         pool.query("DELETE FROM company_domain WHERE id = $1", [id]),
     get_user_info: (id) =>
-        pool.query(`SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`, [id]),
-    get_user_token:(id) =>
-        pool.query(`
+        pool.query(
+            `SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`,
+            [id]
+        ),
+    get_user_token: (id) =>
+        pool.query(
+            `
             SELECT DISTINCT(token)
             FROM user_device
             WHERE user_id = $1
                 AND EXTRACT(epoch FROM now()-time_token) < (3600 * 24) * 60 -- LESS THAN 60 days
-        `, 
-        [id]),
+        `,
+            [id]
+        ),
     get_user_group_data_by_id: (id) =>
         pool.query(
             `
@@ -1353,6 +1360,10 @@ const query = {
         ),
     delete_company_role_by_company_id: (company_id) =>
         pool.query("DELETE FROM role WHERE company_id = $1", [company_id]),
+    get_module_id: (module_name) =>
+        pool.query(`SELECT id FROM "module"
+        WHERE UPPER(name) = UPPER($1);`,
+    [module_name]),
     get_company_feature_based_on_module: (company_id) =>
         pool.query(
             `
@@ -2045,8 +2056,9 @@ const query = {
         `,
             [company_id]
         ),
-    get_space_id_by_address: (address)=>
-        pool.query(`
+    get_space_id_by_address: (address) =>
+        pool.query(
+            `
         SELECT id 
         FROM space
         WHERE address =$1
@@ -2054,7 +2066,8 @@ const query = {
             ORDER BY time_start desc
             LIMIT 1;
         `,
-        [address]),
+            [address]
+        ),
 
     get_space_stats_by_company: (company_id, year, month) =>
         pool.query(
@@ -2487,7 +2500,7 @@ const query = {
                 thumbnail_url,
             ]
         ),
-    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control) =>
+    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control, module_id) =>
         pool.query(
             `INSERT INTO space_users
                         (
@@ -2495,15 +2508,16 @@ const query = {
                             user_id,
                             time_entry,
                             is_owner,
-                            has_control
+                            has_control, 
+                            module_id
                         )
                         VALUES
                         (
-                            $1, $2, $3, $4, $5
+                            $1, $2, $3, $4, $5, $6
                         )
-            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3
-            RETURNING space_id, user_id, time_entry, is_owner, has_control`,
-            [space_id, user_id, time_entry, is_owner, has_control]
+            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3, module_id = $6
+            RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
+            [space_id, user_id, time_entry, is_owner, has_control, module_id]
         ),
 
     invite_user_space: (space_id, user_id) =>
@@ -2739,28 +2753,30 @@ const query = {
             [space_id]
         ),
 
-    get_space_contents: (space_id) =>
+get_space_contents: (user_id, space_id) =>
         pool.query(
             `SELECT sc.id,
-          sc.space_id,
-          sc.user_id,
-          sc.resource_id,
-          r.title,
-          r.description,
-          r.privacy_level,
-          Concat(r.folder, '/', r.id, '/', r.file_name) AS url,
-          ct.name as type,
-          sc.time_last_use
-      FROM   space_contents AS sc
-      LEFT OUTER JOIN resource AS r
-      ON sc.resource_id = r.id
-      INNER JOIN content_type ct
-      ON sc.type = ct.id
-      INNER JOIN content_history ch
-      ON sc.id = ch.space_content_id
-      WHERE  sc.space_id = $1
-      AND ch.time_finish IS NULL`,
-            [space_id]
+                    sc.space_id,
+                    sc.user_id,
+                    cl.first_name,
+                    cl.last_name,
+                    cl.id AS resource_id,
+                    cl.title,
+                    cl.description,
+                    cl.privacy_level,
+                    cl.url,
+                    cl.type,
+                    sc.time_last_use
+            FROM   space_contents AS sc
+                    INNER JOIN Get_accessible_content_list(
+                            $1)
+                            AS cl
+                            ON sc.resource_id = cl.id
+                    INNER JOIN content_history ch
+                            ON sc.id = ch.space_content_id
+            WHERE  sc.space_id = $2
+                    AND ch.time_finish IS NULL `,
+            [user_id, space_id]
         ),
 
     get_space_remain_user_count: (space_id) =>
@@ -2774,41 +2790,6 @@ const query = {
         ),
 
     add_space_content: (space_id, user_id, resource_id) => {
-        console.log(`
-        WITH updated AS (
-        INSERT INTO space_contents
-        (
-            space_id,
-            user_id,
-            resource_id,
-            type,
-            time_last_use
-        )
-        SELECT ${space_id} as space_id,
-                ${user_id} as user_id,
-                ${resource_id} as resource_id,
-                CT.id as type, 
-                Now() as time_last_use
-         FROM (select * from get_accessible_content_list(${user_id})) AS C
-         INNER JOIN content_type AS CT
-         ON CT.name = C.type
-         WHERE C.id = $3
-         Returning *
-        )
-           SELECT updated.id as id, 
-                updated.space_id,
-                updated.resource_id,
-                 c.type as type,
-                 C.title,
-                 C.description,
-                 C.privacy_level,
-                 C.url,
-                 C.thumbnail_url
-           FROM updated
-           INNER JOIN (select * from get_accessible_content_list(${user_id})) AS C
-           ON updated.resource_id = C.id
-           WHERE content_type.id IN (SELECT type FROM updated)
-        `);
         return pool.query(
             `
             WITH updated AS (
@@ -2839,7 +2820,10 @@ const query = {
                      C.description,
                      C.privacy_level,
                      C.url,
-                     C.thumbnail_url
+                     C.thumbnail_url,
+                     C.first_name,
+                     C.last_name,
+                    updated.time_last_use
                FROM updated
                INNER JOIN (select * from get_accessible_content_list($2)) AS C
                ON updated.resource_id = C.id
@@ -2867,10 +2851,12 @@ const query = {
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
+            INNER JOIN users
+            on updated.user_id = users.id
             WHERE CT.id IN (SELECT type FROM updated)
             `,
             [space_id, user_id, type]
@@ -3133,10 +3119,7 @@ const query = {
         pool.query(
             `
             SELECT email,
-                    password,
-                    (SELECT id
-                    FROM   "module"
-                    WHERE  NAME = 'HoloLens') AS module_id
+                    password
             FROM   users
             WHERE  id = $1
             `,
@@ -3146,11 +3129,21 @@ const query = {
     get_space_qr_data: (space_id) =>
         pool.query(
             `
-            SELECT id, password
+            SELECT id, password, address
             FROM   space
             WHERE  id = $1
             `,
             [space_id]
+        ),
+    check_content_auth: (resource_id, user_id) =>
+        pool.query(
+            `
+            SELECT CASE WHEN id IS NOT NULL THEN true ELSE false END AS has_auth
+            FROM get_accessible_content_list($2)
+            WHERE id = $1
+            LIMIT 1
+            `,
+            [resource_id, user_id]
         ),
 };
 

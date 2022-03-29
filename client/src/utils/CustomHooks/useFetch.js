@@ -9,7 +9,7 @@ function useFetch(query, page, onFetchList) {
         setError(false);
         const res = await onFetchList(query, page);
 
-        if(!res){
+        if (!res) {
             setError(false);
         }
 

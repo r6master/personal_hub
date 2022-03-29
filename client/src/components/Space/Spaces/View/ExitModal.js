@@ -18,16 +18,11 @@ const ExitModal = props => {
             {master ? (
                 <>
                     <Stack textAlign={'center'} width={'68%'}>
-                        {/* <Typography variant="h5">스페이스를 나가겠습니까?</Typography> */}
                         <span className="H6">스페이스를 나가겠습니까?</span>
                         <span className="Lead">
                             스페이스 종료를 하시면 모든 참여자를 내보내고 스페이스가 종료됩니다.
                             원치 않으신다면 나가기를 눌러주세요
                         </span>
-                        {/* <Typography variant="caption">
-                            스페이스 종료를 하시면 모든 참여자를 내보내고 스페이스가 종료됩니다.
-                            원치 않으신다면 나가기를 눌러주세요
-                        </Typography> */}
                     </Stack>
                     <Stack flexDirection={'row'} gap={'1rem'} className="ExitButtons">
                         <ButtonBaseFrame
@@ -80,7 +75,6 @@ const ExitModal = props => {
                 onClick={onClose}
                 width="400px"
                 height="440px"
-                isHeader={false}
             />
         </>
     );

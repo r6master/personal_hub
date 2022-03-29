@@ -1,0 +1,33 @@
+import React, { useEffect, useState } from 'react';
+import '../../Style/Spaces.css';
+import LocalVideo from './LocalVideo';
+import RemoteVideo from './RemoteVideo';
+import { useSelector } from 'react-redux';
+
+const WebRTC = props => {
+    const {spaceID, currentUser, webRTCOption, isContents, handleNotificationOpen} = props;
+    const space = useSelector(state => state.spaces.space);
+
+    const renderingRemoteVideo = () =>{
+        if(!space.users)
+        return;
+
+        let result=[];
+
+        for(let i=0; i<space.users.length; i++){
+            if(space.users[i].id !== currentUser && space.users[i].remoteStream ){
+                result.push(<RemoteVideo isSound={webRTCOption.isSound} user={space.users[i]} spaceID={spaceID}/>)
+            }
+        }
+
+        return result;
+    }
+
+    return (
+        <div className={isContents ? "WebRTCContainer" : "VideoNone"}>
+            <LocalVideo handleNotificationOpen={handleNotificationOpen} isMute={webRTCOption.isMute} currentUser={currentUser} spaceID={spaceID} isSound={false}/>
+            {renderingRemoteVideo()}
+        </div>
+    );
+};
+export default WebRTC;
