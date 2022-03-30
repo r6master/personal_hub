@@ -11,6 +11,7 @@ import { CopyToClipboard } from 'react-copy-to-clipboard';
 import QRCode from 'qrcode.react';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
+import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad } = props;
@@ -220,7 +221,7 @@ const InfoModal = props => {
     return (
         <>
             <BaseFrame
-                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                icon={<InfoCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
                 title="Space Info"
                 contents={renderContents}
                 isOpen={isOpen}
@@ -229,7 +230,7 @@ const InfoModal = props => {
                 height="462px"
             />
             <BaseFrame
-                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                icon={<InfoCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
                 title="QR Space Join"
                 contents={
                     qr ? (
