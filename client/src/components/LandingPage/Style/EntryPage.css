@@ -1,5 +1,5 @@
 /* *{
-    font-family: Noto Sans;
+    font-family: Noto Sans, Inter, Arial;
 } */
 
 .EntryPageContainer{
@@ -110,7 +110,7 @@ text-align: left;
 
 .InputPlaceholder input::placeholder{
 
-font-family: Noto Sans;
+font-family: Noto Sans, Inter, Arial;
 font-size: 14px;
 font-style: normal;
 font-weight: 500;
