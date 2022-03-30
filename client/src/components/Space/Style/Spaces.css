@@ -183,10 +183,10 @@
   background-color: #ffffff;
   border: 1px solid #C4C4C4;
   box-sizing: border-box;
-  border-radius: 16px;
+  border-radius: 1rem;
   align-items: center;
   cursor: pointer;
-  margin: 20px;
+  margin: 1rem;
 }
 
 .CreateSpaceShadowBox {
@@ -328,16 +328,13 @@
   display: block;
   margin-top: 8px;
   margin-left: 46px;
-  width: 300px;
   height: 108px;
-  font-family: Noto Sans;
-  font-style: normal;
-  font-weight: normal;
+  font-family: Noto Sans, Inter, Arial;
   font-size: 14px;
-  line-height: 24px;
+  line-height: 19px;
   color: #393939;
 
-  width: 300px;
+  width: 260px;
   overflow-y: auto;
   text-overflow: ellipsis;
   word-wrap: break-word;
@@ -391,6 +388,10 @@
 
 }
 
+.SpaceInfo .Content .RightContentWithPW {
+  padding-top: 1rem;
+}
+
 .SpaceInfo .Content .RightContent .SpaceCodeContainer {
   margin-top: 71px;
 }
@@ -398,6 +399,7 @@
 .SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode {
   display: flex;
   flex-direction: row;
+  gap: 1rem;
   margin-top: 8px;
   padding-left: 16px;
   padding-right: 16px;
@@ -417,7 +419,7 @@
   font-family: Noto Sans;
   font-style: normal;
   font-weight: 500;
-  font-size: 2px;
+  font-size: .625rem;
   color: #000000;
   cursor: pointer;
   word-break: break-all;
@@ -471,13 +473,15 @@
   width: 256px;
   height: 256px;
   background-color: #ffffff;
-  border: 1px solid #C4C4C4;
+  /* border: 1px solid #C4C4C4; */
+  border: unset;
   box-sizing: border-box;
   border-radius: 16px;
   cursor: pointer;
   padding: 0rem;
   overflow: hidden;
-  margin: 20px;
+  margin: 1rem;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
 }
 
 .SpaceCardContainer img {

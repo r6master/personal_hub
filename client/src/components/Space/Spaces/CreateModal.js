@@ -30,6 +30,7 @@ const CreateModal = props => {
 
     React.useEffect(() => {
         fetchThumbnails();
+
         // returned function will be called on component unmount
         return () => {
             setValues({
@@ -43,18 +44,25 @@ const CreateModal = props => {
         };
     }, []);
 
+    const initCheckedThumbnail = thumbnails => {
+        if (thumbnails.length !== 0) {
+            setValues({ ...values, thumbnail_url: thumbnails[0].path });
+        }
+        return;
+    };
+
     const fetchThumbnails = async () => {
         const request = await axios.get(`/api/space_sample_thumbnail`, authorizeRequest());
         const { is_success, thumbnails, message } = request.data;
         setThumbnails(thumbnails);
+
+        initCheckedThumbnail(thumbnails);
+
         return is_success;
     };
 
     const handleCrateSpace = async () => {
-        if (
-            values.title === null ||
-            values.title === '' 
-        ) {
+        if (values.title === null || values.title === '') {
             setNotification({
                 open: true,
                 message: 'No Title',
@@ -63,10 +71,7 @@ const CreateModal = props => {
             return;
         }
 
-        if (
-            values.thumbnail_url === '' ||
-            values.thumbnail_url === null
-        ) {
+        if (values.thumbnail_url === '' || values.thumbnail_url === null) {
             setNotification({
                 open: true,
                 message: 'No Thumbnail',
@@ -95,11 +100,13 @@ const CreateModal = props => {
         const { is_success, address, message } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
+            initCheckedThumbnail(thumbnails);
             onCreate();
         } else {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }
+        setIsPassword(false);
     };
 
     const handleNotificationClose = () => {
@@ -117,7 +124,6 @@ const CreateModal = props => {
         } else {
             setIsPassword(true);
         }
-        console.log(isPassword);
     };
 
     const renderingUser = () => {
@@ -167,13 +173,14 @@ const CreateModal = props => {
                         <label>Thumbnail</label>
                         <div>
                             {thumbnails.length > 0 &&
-                                thumbnails.map(element => (
+                                thumbnails.map((element, index) => (
                                     <>
                                         <input
                                             type="radio"
                                             name="thumbnail"
                                             id={element.id}
                                             value={element.path}
+                                            defaultChecked={index === 0 ? true : false}
                                             onChange={e =>
                                                 handleChange('thumbnail_url')(e.target.value)
                                             }
