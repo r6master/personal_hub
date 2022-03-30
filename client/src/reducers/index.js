@@ -47,7 +47,7 @@ import groupReducer from './group_reducer';
 import productReducer from './product_reducer';
 import assignUserReducer from './assign_group_reducer';
 import spaceReducer from './space_reducer';
-import monthlyUsageReducer from './monthly_usage_reducer';
+import companyUsageReducer from './company_usage_reducer';
 import personalUsageReducer from './personal_usage_reducer';
 import privacyLevelReducer from './privacy_level_reducer';
 import contentMarkupReducer from './content_markup_reducer';

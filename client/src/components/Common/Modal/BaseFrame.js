@@ -7,7 +7,7 @@ const BaseFrame = props => {
     const { title, icon, contents, isOpen, onClick, width, height, isHeader } = props;
     const handleClose = () => {};
     let isModalHeader = true;
-    if (isHeader) {
+    if (isHeader === false) {
         isModalHeader = isHeader;
     }
     return (

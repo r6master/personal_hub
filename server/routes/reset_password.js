@@ -80,7 +80,7 @@ module.exports = app => {
   });
 
   app.post('/api/reset_password', async (req, res) => {
-    const { email } = req.body;
+    const { email, first_name } = req.body;
     const valid_email = await query.get_user_by_value('email', email);
 
     if (valid_email.rowCount === 0)

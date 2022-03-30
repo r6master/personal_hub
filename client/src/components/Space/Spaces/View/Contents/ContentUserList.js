@@ -1,31 +1,43 @@
 import * as React from 'react';
-import BaseFrameButton from '../../../../Common/Button/BaseFrame';
-import * as ColorTypes from '../../../../Common/Style/ColorType';
 import { useSelector } from 'react-redux';
-import InviteMember from '../Memebers/InviteMember';
+import ArrowLeft from '../../../../Common/Button/ArrowLeft';
+import { Avatar } from '@mui/material';
+import MasterBadge from '../../../../Common/ETC/MasterBadge';
 
 const ContentUserList = props => {
-    const { isOpen, onSelect, onClose, onNotificationOpen, selectedUser, modelContentId, onOpenContent } = props;
+    const { isOpen, onSelect, onClickBack, selectedUser, onOpenContent } = props;
     const spaces = useSelector(state => state.spaces);
-    const [userList, setUserList] = React.useState([]);
-    const [isDisabled, setIsDisabled] = React.useState(false);
+    const [usersAbleToRequest, setUsersAbleToRequest] = React.useState([]);
+    const [usersUnableToRequest, setUsersUnableToRequest] = React.useState([]);
+    const [isDisabled, setIsDisabled] = React.useState(true);
+
+    React.useEffect(() => {
+        if (selectedUser.user_id) {
+            setIsDisabled(false);
+        }
+    }, [selectedUser.user_id]);
 
     React.useEffect(() => {
         if (!isOpen) {
-            setUserList([]);
+            setIsDisabled(true);
+            setUsersAbleToRequest([]);
+            onSelect({});
         }
     }, [isOpen]);
 
     React.useEffect(() => {
         if (spaces.space.users) {
-            const users = spaces.space.users.filter(element=>element.module_name === 'zinnoVIEW_ipad' || element.module_name === 'zinnoVIEW_pc');
-            if(users.length !== 0){
-                setUserList(users);
-                setIsDisabled(false);
-                return;
+            const usersAble = spaces.space.users.filter(
+                element=>element.module_name === 'zinnoVIEW_ipad' || element.module_name === 'zinnoVIEW_pc'
+            );
+            const usersUnable = spaces.space.users.filter(
+                element=>element.module_name === 'zinnoVIEW_ipad' || element.module_name === 'zinnoVIEW_pc'
+            );
+
+            if (spaces.space.users.length !== 0) {
+                setUsersAbleToRequest(usersAble);
+                setUsersUnableToRequest(usersUnable);
             }
-            
-            setIsDisabled(true);
         }
     }, [spaces.space.users]);
 
@@ -33,52 +45,119 @@ const ContentUserList = props => {
         onOpenContent();
     };
 
-    const renderingUser = () => {
+    const renderingAvatar = users => {
+        if (!users) return;
+
         const result = [];
-        for (let i = 0; i < userList.length; i++) {
-            result.push(<InviteMember onClick={onSelect} user={userList[i]} />);
+        for (let i = 0; i < users.length; i++) {
+            let tempAvatar = null;
+            if (users[i].profile_url === null) {
+                tempAvatar = (
+                    <Avatar
+                        alt={users[i].first_name[0] + users[i].last_name[0]}
+                        sx={{
+                            width: '70px',
+                            height: '70px',
+                            bgcolor: users[i].profile_color,
+                        }}
+                    >
+                        {users[i].first_name[0].toUpperCase()}
+                        {users[i].last_name[0].toUpperCase()}
+                    </Avatar>
+                );
+            } else {
+                tempAvatar = (
+                    <Avatar
+                        alt={users[i].first_name[0] + users[i].last_name[0]}
+                        src={users[i].profile_url}
+                        sx={{
+                            width: '70px',
+                            height: '70px',
+                        }}
+                    />
+                );
+            }
+
+            if (users[i].has_control) {
+                tempAvatar = (
+                    <MasterBadge
+                        positionVertical="bottom"
+                        positionHorizontal="right"
+                        component={tempAvatar}
+                    />
+                );
+            }
+
+            tempAvatar = (
+                <div
+                    className={
+                        Object.entries(selectedUser).length > 0 &&
+                        selectedUser.user_id === users[i].user_id
+                            ? `Avatar Active`
+                            : 'Avatar'
+                    }
+                    onClick={() => onSelect(users[i])}
+                >
+                    {tempAvatar}
+                    <label>{`${users[i].first_name}`}</label>
+                    <label>{`${users[i].last_name}`}</label>
+                </div>
+            );
+
+            result.push(tempAvatar);
         }
         return result;
     };
 
+    const renderTitle = (
+        <div className="ContentRequestTitle">
+            <div className="TitleTop">
+                <div className="BackButton">
+                    <ArrowLeft size={34} onClick={onClickBack} />
+                </div>
+                <span className="H4">Contents</span>
+            </div>
+            <span className="Lead">Select participant to request</span>
+            <span className="Small">
+                If the participant accepts the request, the master control will also be passed.
+            </span>
+        </div>
+    );
+
     return (
         <>
             <div className="InviteLayout">
+                <div className="ContentRequestHeader">
+                    <label>{renderTitle}</label>
+                </div>
+
                 <div className="InviteContents">
                     <div className="UserListContainer">
-                        {userList.length > 0 && (
-                            <>
-                                <div className="UserListHeader">
-                                    <label className="UserName">User Name</label>
-                                    <label className="Email">ID</label>
+                        {usersAbleToRequest.length > 0 && (
+                            <div className="AbleToRequest ContentsBox">
+                                <span className="AbleToRequestText ">요청 가능한 참여자</span>
+                                <div className="UserList">
+                                    {renderingAvatar(usersAbleToRequest)}
                                 </div>
-                                <div
-                                    className={
-                                        selectedUser.length > 0 ? 'UserListActive' : 'UserList'
-                                    }
-                                >
-                                    {renderingUser()}
+                            </div>
+                        )}
+                        {usersUnableToRequest.length > 0 && (
+                            <div className="UnableToRequest ContentsBox">
+                                <span className="AbleToRequestText ">요청 불가능한 참여자</span>
+                                <div className="UserList">
+                                    {renderingAvatar(usersUnableToRequest)}
                                 </div>
-                                <div className="SelectedUser">
-                                    {selectedUser.email ? `${selectedUser.email}` : null}
-                                </div>
-                            </>
+                            </div>
                         )}
                     </div>
                 </div>
                 <div className="InviteFooter">
-                    <BaseFrameButton
-                        isDisabled={isDisabled}
+                    <div
+                        className={isDisabled ? 'OpenRequestButton Disabled' : 'OpenRequestButton'}
                         onClick={handleClick}
-                        icon={null}
-                        isOutlined={false}
-                        loadingPosition="start"
-                        width="10.375rem"
-                        height="2rem"
-                        baseColor={ColorTypes.MAINBLUE}
-                        fontColor={ColorTypes.WHITE}
-                        title={'Add'}
-                    />
+                    >
+                        Open Request
+                    </div>
                 </div>
             </div>
         </>

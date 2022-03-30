@@ -1231,6 +1231,21 @@ export const changeTaskAttachTitle = ({ taskSequence, stepSequence, uid, title }
     },
 });
 
+export const fetchPersonalUsageChartData = (user_id, year, month) => async dispatch => {
+    dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_REQUEST, payload: true });
+
+    const request = await axios.get(
+        `/api/personal_usage?user_id=${user_id}&year=${year}&month=${month}`,
+        authorizeRequest(),
+    );
+    const { is_success, chart_type, message } = request.data;
+    if (is_success) {
+        dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_SUCCESS, payload: chart_type });
+    } else {
+        dispatch({ type: types.FETCH_PERSONAL_USAGE_CHART_FAIL, payload: message });
+    }
+};
+
 export const fetchPersonalUsageData = (user_id, year, month) => async dispatch => {
     dispatch({ type: types.FETCH_PERSONAL_USAGE_REQUEST, payload: true });
 
@@ -1246,53 +1261,39 @@ export const fetchPersonalUsageData = (user_id, year, month) => async dispatch =
     }
 };
 
-export const fetchMonthlyUsageData = (company_id, user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_MONTHLY_USAGE_REQUEST, payload: true });
+export const fetchCompanyUsageChartData = (company_id, user_id, year, month) => async dispatch => {
+    dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_REQUEST, payload: true });
 
     const request = await axios.get(
-        // `/api/monthly_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
+        `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
+        authorizeRequest(),
+    );
+    //returned data from Usage API
+    const { is_success, chart_type, message } = request.data;
+    if (is_success) {
+        dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_SUCCESS, payload: chart_type });
+    } else {
+        dispatch({ type: types.FETCH_COMPANY_USAGE_CHART_FAIL, payload: message });
+    }
+};
+export const fetchCompanyUsageData = (company_id, user_id, year, month) => async dispatch => {
+    dispatch({ type: types.FETCH_COMPANY_USAGE_REQUEST, payload: true });
+
+    const request = await axios.get(
         `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
         authorizeRequest(),
     );
     //returned data from Usage API
     const { is_success, bar_type, chart_type, message } = request.data;
     if (is_success) {
-        dispatch({ type: types.FETCH_MONTHLY_USAGE_SUCCESS, payload: { bar_type, chart_type } });
+        dispatch({ type: types.FETCH_COMPANY_USAGE_SUCCESS, payload: { bar_type, chart_type } });
     } else {
-        dispatch({ type: types.FETCH_MONTHLY_USAGE_FAIL, payload: message });
+        dispatch({ type: types.FETCH_COMPANY_USAGE_FAIL, payload: message });
     }
 };
 
-export const fetchSystemUsageData = (company_id, user_id, year, month) => async dispatch => {
-    dispatch({ type: types.FETCH_SYSTEM_USAGE_REQUEST, payload: true });
-
-    const request = await axios.get(
-        // `/api/company_usage?company_id=${company_id}&user_id=${user_id}&year=${year}&month=${month}`,
-        authorizeRequest(),
-    );
-    const { is_success, bar_type, chart_type, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_SYSTEM_USAGE_SUCCESS, payload: { bar_type, chart_type } });
-    } else {
-        dispatch({ type: types.FETCH_SYSTEM_USAGE_FAIL, payload: message });
-    }
-};
-// export const fetchSystemUsageData = (company_id, user_id) => async dispatch => {
-//     dispatch({ type: types.FETCH_SYSTEM_USAGE_REQUEST, payload: true });
-//     const request = await axios.get(
-//         `/api/usage?company_id=${company_id}&user_id=${user_id}`,
-//         authorizeRequest(),
-//     );
-//     const { is_success, usage, message } = request.data;
-//     if (is_success) {
-//         dispatch({ type: types.FETCH_SYSTEM_USAGE_SUCCESS, payload: usage });
-//     } else {
-//         dispatch({ type: types.FETCH_SYSTEM_USAGE_FAIL, payload: message });
-//     }
-// };
-
-export const resetSystemUsageData = () => ({
-    type: types.RESET_SYSTEM_USAGE,
+export const resetCompanyUsageData = () => ({
+    type: types.RESET_COMPANY_USAGE,
 });
 
 export const resetPersonalUsageData = () => ({
