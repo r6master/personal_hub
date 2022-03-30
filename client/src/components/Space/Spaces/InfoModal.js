@@ -11,14 +11,12 @@ import { CopyToClipboard } from 'react-copy-to-clipboard';
 import QRCode from 'qrcode.react';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
-import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad } = props;
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
     const [isQr, setIsQr] = React.useState(false);
-    const [password, setPassword] = React.useState('');
 
     React.useEffect(() => {
         if (space.id) {
@@ -42,12 +40,8 @@ const InfoModal = props => {
     const handleClick = () => {
         onClose();
         onLoad();
-
         setTimeout(function () {
-            history.push({
-                pathname: `/space/view/address=${space.address}`,
-                state: { password },
-            });
+            history.push(`/space/view/address=${space.address}`);
             onLoad();
         }, 1000);
     };
@@ -58,10 +52,6 @@ const InfoModal = props => {
 
     const handleCloseQR = () => {
         setIsQr(false);
-    };
-
-    const handlePassword = e => {
-        setPassword(e.target.value);
     };
 
     const renderingAvatar = () => {
@@ -161,17 +151,11 @@ const InfoModal = props => {
                         </div>
                     </div>
                 </div>
-                <div
-                    className={
-                        space.has_password ? 'RightContent RightContentWithPW' : 'RightContent'
-                    }
-                >
+                <div className="RightContent">
                     <label>Creator:{`${space.first_name} ${space.last_name}`}</label>
                     <label>Create Date:{getLocalTime(space.time_create).fullDate}</label>
-
                     <div className="SpaceCodeContainer">
                         <label>Space Code</label>
-
                         <div className="SpaceCode">
                             <CopyToClipboard
                                 text={`${
@@ -195,19 +179,6 @@ const InfoModal = props => {
                             )}
                         </div>
                     </div>
-                    {space.has_password && (
-                        <>
-                            <div className="PasswordLayout">
-                                <div className="PasswordLabel">
-                                    <label>Enter P/W</label>
-                                </div>
-                            </div>
-
-                            <div className="CreatePassword">
-                                <input type="password" onChange={handlePassword}></input>
-                            </div>
-                        </>
-                    )}
                 </div>
             </div>
             <div className="JoinLayout">
@@ -221,7 +192,7 @@ const InfoModal = props => {
     return (
         <>
             <BaseFrame
-                icon={<InfoCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
                 title="Space Info"
                 contents={renderContents}
                 isOpen={isOpen}
@@ -230,7 +201,7 @@ const InfoModal = props => {
                 height="462px"
             />
             <BaseFrame
-                icon={<InfoCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+                icon={<WarningCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
                 title="QR Space Join"
                 contents={
                     qr ? (
