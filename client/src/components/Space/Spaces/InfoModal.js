@@ -17,6 +17,7 @@ const InfoModal = props => {
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
     const [isQr, setIsQr] = React.useState(false);
+    const [password, setPassword] = React.useState('');
 
     React.useEffect(() => {
         if (space.id) {
@@ -40,8 +41,12 @@ const InfoModal = props => {
     const handleClick = () => {
         onClose();
         onLoad();
+
         setTimeout(function () {
-            history.push(`/space/view/address=${space.address}`);
+            history.push({
+                pathname: `/space/view/address=${space.address}`,
+                state: { password },
+            });
             onLoad();
         }, 1000);
     };
@@ -52,6 +57,10 @@ const InfoModal = props => {
 
     const handleCloseQR = () => {
         setIsQr(false);
+    };
+
+    const handlePassword = e => {
+        setPassword(e.target.value);
     };
 
     const renderingAvatar = () => {
@@ -151,11 +160,17 @@ const InfoModal = props => {
                         </div>
                     </div>
                 </div>
-                <div className="RightContent">
+                <div
+                    className={
+                        space.has_password ? 'RightContent RightContentWithPW' : 'RightContent'
+                    }
+                >
                     <label>Creator:{`${space.first_name} ${space.last_name}`}</label>
                     <label>Create Date:{getLocalTime(space.time_create).fullDate}</label>
+
                     <div className="SpaceCodeContainer">
                         <label>Space Code</label>
+
                         <div className="SpaceCode">
                             <CopyToClipboard
                                 text={`${
@@ -179,6 +194,19 @@ const InfoModal = props => {
                             )}
                         </div>
                     </div>
+                    {space.has_password && (
+                        <>
+                            <div className="PasswordLayout">
+                                <div className="PasswordLabel">
+                                    <label>Enter P/W</label>
+                                </div>
+                            </div>
+
+                            <div className="CreatePassword">
+                                <input type="password" onChange={handlePassword}></input>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
             <div className="JoinLayout">

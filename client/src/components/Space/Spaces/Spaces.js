@@ -15,8 +15,8 @@ import { IconButton } from '@mui/material';
 import DetailSearchModal from './DetailSearchModal';
 import Cross from '../../Common/Icon/Cross';
 
-const Spaces = (props) => {
-    const {onLoad} = props;
+const Spaces = props => {
+    const { onLoad } = props;
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
     const current_user = useSelector(state => state.current_user);

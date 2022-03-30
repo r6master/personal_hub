@@ -106,6 +106,7 @@ const CreateModal = props => {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }
+        setIsPassword(false);
     };
 
     const handleNotificationClose = () => {
@@ -123,7 +124,6 @@ const CreateModal = props => {
         } else {
             setIsPassword(true);
         }
-        console.log(isPassword);
     };
 
     const renderingUser = () => {

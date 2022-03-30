@@ -391,6 +391,10 @@
 
 }
 
+.SpaceInfo .Content .RightContentWithPW {
+  padding-top: 1rem;
+}
+
 .SpaceInfo .Content .RightContent .SpaceCodeContainer {
   margin-top: 71px;
 }
