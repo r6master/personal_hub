@@ -40,4 +40,4 @@
 5. Run `npm install` inside the client folder.
 6. Put the [custom.css](/uploads/6c7674be6a3fbedcb0f19fc46f756707/custom.css) file inside `client/node_modules/antd/dist`.
 7. Go back to the root folder and run `npm run dev` command on your terminal to start the app.
-8. After a few seconds, a new internet window will open to `http://localhost:3000`.
+8. After a few seconds, a new internet window will open to `http://localhost:3000`
