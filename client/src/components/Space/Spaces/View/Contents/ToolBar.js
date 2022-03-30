@@ -31,14 +31,19 @@ import MarkUpQuestionIcon from '../../../../Common/Icon/MarkUpQuestion';
 import MarkUpCheckIcon from '../../../../Common/Icon/MarkUpCheck';
 import MarkUpXIcon from '../../../../Common/Icon/MarkUpX';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceToolBarOption, setSpaceContentZoom } from '../../../../../actions';
+import {
+    setSpaceToolBarOption,
+    setSpaceContentZoom,
+    resetContentMarkUps,
+} from '../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { sendDataDataChannel } from '../../webrtcSocket';
 import { convertHexToRGBA } from '../../../../../utils/convertColor';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../socket';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
-    const { toolType } = props;
+    const { toolType, content } = props;
     const [openTool, setTool] = React.useState({
         isColorTool: false,
         isStampTool: false,
@@ -344,6 +349,24 @@ const ToolBar = props => {
 
     const handleClickUndo = () => {
         dispatch(ActionCreators.undo());
+        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
+            const PresentMarkups = contentMarkups.present.content_markups;
+            const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
+
+            if (PresentMarkups.length === 0 && PresentMarkups.length < PastMarkups.length) {
+                PastMarkups.forEach(element => {
+                    addMarkup(content.id, element);
+                });
+            } else if (PresentMarkups.length > PastMarkups.length && PastMarkups.length === 0) {
+                clearMarkups(content.id);
+            } else if (PresentMarkups.length > PastMarkups.length) {
+                removeMarkup(PresentMarkups[PresentMarkups.length - 1].markup_id);
+            } else if (PresentMarkups.length < PastMarkups.length) {
+                addMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
+            } else if (PresentMarkups.length === PastMarkups.length) {
+                updateMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
+            }
+        }
         sendDataDataChannel(
             JSON.stringify({
                 type: 'command',
@@ -354,6 +377,24 @@ const ToolBar = props => {
 
     const handleClickRedo = () => {
         dispatch(ActionCreators.redo());
+        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
+            const PresentMarkups = contentMarkups.present.content_markups;
+            const FutureMarkups = contentMarkups.future[0].content_markups;
+
+            if (PresentMarkups.length === 0 && PresentMarkups.length < FutureMarkups.length) {
+                FutureMarkups.forEach(element => {
+                    addMarkup(content.id, element);
+                });
+            } else if (PresentMarkups.length > FutureMarkups.length && FutureMarkups.length === 0) {
+                clearMarkups(content.id);
+            } else if (PresentMarkups.length > FutureMarkups.length) {
+                removeMarkup(PresentMarkups[PresentMarkups.length - 1].markup_id);
+            } else if (PresentMarkups.length < FutureMarkups.length) {
+                addMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
+            } else if (PresentMarkups.length === FutureMarkups.length) {
+                updateMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
+            }
+        }
         sendDataDataChannel(
             JSON.stringify({
                 type: 'command',
@@ -363,7 +404,9 @@ const ToolBar = props => {
     };
 
     const handleClickReset = () => {
-        dispatch(ActionCreators.jumpToPast(0));
+        dispatch(resetContentMarkUps());
+        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL)
+            clearMarkups(content.id);
         sendDataDataChannel(
             JSON.stringify({
                 type: 'command',
@@ -389,26 +432,11 @@ const ToolBar = props => {
     const handleKeyPress = e => {
         if (e.key === 'Enter') {
             dispatch(setSpaceContentZoom(openTool.zoom));
-
-            sendDataDataChannel(
-                JSON.stringify({
-                    type: 'command',
-                    command: 'zoom',
-                    zoom: openTool.zoom,
-                }),
-            );
         }
     };
 
     const handleBlurZoom = () => {
         dispatch(dispatch(setSpaceContentZoom(openTool.zoom)));
-        sendDataDataChannel(
-            JSON.stringify({
-                type: 'command',
-                command: types.ZOOM_TOOL,
-                zoom: openTool.zoom,
-            }),
-        );
     };
 
     const handleClickZoom = prop => () => {
@@ -430,13 +458,6 @@ const ToolBar = props => {
             zoom: result,
         });
         dispatch(setSpaceContentZoom(openTool.zoom));
-        sendDataDataChannel(
-            JSON.stringify({
-                type: 'command',
-                command: types.ZOOM_TOOL,
-                zoom: openTool.zoom,
-            }),
-        );
     };
 
     const renderIcon = prop => {

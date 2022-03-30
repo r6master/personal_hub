@@ -70,7 +70,7 @@ export const subscribeSocket = (dispatch, closeSpace) => {
 
             case 'activate_content':
                 dispatch(
-                    updateSpaceContent({ id: data.id, activate: true }),
+                    updateSpaceContent({ id: data.id, activate: true, markups: data.markups }),
                 );
                 break;
 
@@ -104,6 +104,10 @@ export const updateMarkup = (space_content_id, markup_data) => {
 
 export const removeMarkup = (markup_id) => {
     socket.emit('markup_content', { type: 'remove_markup', markup_id });
+};
+
+export const clearMarkups = (space_content_id) => {
+    socket.emit('markup_content', {type:'markup_clear', space_content_id });
 };
 
 export const unsubscribeSocket = () => {

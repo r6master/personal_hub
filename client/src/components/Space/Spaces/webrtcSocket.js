@@ -277,15 +277,20 @@ function onChannelMessageReceive(event, id) {
             const markup_data = data.markup_data;
             switch (data.type) {
                 case 'add_markup':
-                    globalDispatch(setContentMarkUp(markup_data));
+                    globalDispatch(setContentMarkUp(data));
                     break;
 
                 case 'add_laser':
-                    globalDispatch(setContentMarkUp({ type: 'laser', lines: markup_data }));
+                    globalDispatch(
+                        setContentMarkUp({
+                            type: data.type,
+                            markup_data: { type: 'laser', lines: markup_data },
+                        }),
+                    );
                     break;
 
                 case 'move_markup':
-                    globalDispatch(setContentMarkUp(markup_data));
+                    globalDispatch(setContentMarkUp(data));
                     break;
 
                 case 'remove_markup':
@@ -294,13 +299,11 @@ function onChannelMessageReceive(event, id) {
 
                 case 'command':
                     if (data.command === 'undo') {
-                        globalDispatch(ActionCreators.undo());
-                    } else if (data.command === 'undo') {
-                        globalDispatch(ActionCreators.redo());
+                        globalDispatch(setContentMarkUp({ type: 'undo' }));
+                    } else if (data.command === 'redo') {
+                        globalDispatch(setContentMarkUp({ type: 'redo' }));
                     } else if (data.command === 'clean') {
-                        globalDispatch(ActionCreators.jumpToPast(0));
-                    } else if (data.command === 'zoom') {
-                        globalDispatch(setContentMarkUp(data));
+                        globalDispatch(setContentMarkUp({ type: 'clean' }));
                     }
                     break;
             }

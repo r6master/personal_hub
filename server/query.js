@@ -1361,9 +1361,11 @@ const query = {
     delete_company_role_by_company_id: (company_id) =>
         pool.query("DELETE FROM role WHERE company_id = $1", [company_id]),
     get_module_id: (module_name) =>
-        pool.query(`SELECT id FROM "module"
+        pool.query(
+            `SELECT id FROM "module"
         WHERE UPPER(name) = UPPER($1);`,
-    [module_name]),
+            [module_name]
+        ),
     get_company_feature_based_on_module: (company_id) =>
         pool.query(
             `
@@ -2500,7 +2502,14 @@ const query = {
                 thumbnail_url,
             ]
         ),
-    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control, module_id) =>
+    insert_user_space: (
+            space_id,
+            user_id,
+            time_entry,
+            is_owner,
+            has_control,
+            module_id
+        ) =>
         pool.query(
             `INSERT INTO space_users
                         (
@@ -2753,7 +2762,7 @@ const query = {
             [space_id]
         ),
 
-get_space_contents: (user_id, space_id) =>
+    get_space_contents: (space_id) =>
         pool.query(
             `SELECT sc.id,
                     sc.space_id,
@@ -2761,28 +2770,43 @@ get_space_contents: (user_id, space_id) =>
                     sc.option,
                     u.first_name,
                     u.last_name,
-                    cl.id AS resource_id,
-                    cl.title,
-                    cl.description,
-                    cl.privacy_level,
-                    cl.url,
-                    cl.thumbnail_url,
+                    rl.id AS resource_id,
+                    rl.title,
+                    rl.description,
+                    rl.privacy_level,
+                    rl.url,
+                    rl.thumbnail_url,
                     ct.name as type,
                     sc.time_last_use
             FROM   space_contents AS sc
-                    LEFT OUTER JOIN Get_accessible_content_list(
-                            $1)
-                            AS cl
-                            ON sc.resource_id = cl.id
+                    LEFT OUTER JOIN get_resource_list()
+                            AS rl
+                            ON sc.resource_id = rl.id
                     INNER JOIN content_history ch
                             ON sc.id = ch.space_content_id
                     INNER JOIN users as u
                     ON sc.user_id = u.id
                     INNER JOIN content_type ct
                     ON sc.type = ct.id
-            WHERE  sc.space_id = $2
-                    AND ch.time_finish IS NULL `,
-            [user_id, space_id]
+            WHERE  sc.space_id = $1
+                    AND ch.time_finish IS NULL`,
+            [space_id]
+        ),
+    get_space_contents_markup: (space_id) =>
+        pool.query(
+            `select cm.id, cm.space_content_id, cm."attribute", cm."data"
+            from content_markup as cm
+            INNER JOIN space_contents sc
+            ON sc.id = cm.space_content_id
+            where sc.space_id = $1`,
+            [space_id]
+        ),
+    get_space_content_markups: (space_content_id) =>
+        pool.query(
+            `select cm.id, cm.space_content_id, cm."attribute", cm."data"
+            from content_markup as cm
+            where cm.space_content_id = $1`,
+            [space_content_id]
         ),
 
     get_space_remain_user_count: (space_id) =>
@@ -3029,12 +3053,7 @@ get_space_contents: (user_id, space_id) =>
         );
     },
 
-    upsert_content_markup: (
-        id,
-        space_content_id,
-        attribute,
-        data
-    ) => {
+    upsert_content_markup: (id, space_content_id, attribute, data) => {
         let insertList = "";
         let insertData = ``;
 
@@ -3074,6 +3093,13 @@ get_space_contents: (user_id, space_id) =>
             WHERE  id = $1
             returning id`,
             [id]
+        ),
+
+    delete_content_markups: (space_content_id) =>
+        pool.query(
+            `DELETE FROM content_markup
+            WHERE  space_content_id = $1`,
+            [space_content_id]
         ),
 
     upsert_content_history: (id, time_start, time_finish) =>

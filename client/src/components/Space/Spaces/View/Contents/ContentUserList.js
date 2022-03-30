@@ -18,7 +18,7 @@ const ContentUserList = props => {
 
     React.useEffect(() => {
         if (spaces.space.users) {
-            const users = spaces.space.users.filter(element=>element.module_name === 'zinnoVIEW_ipad');
+            const users = spaces.space.users.filter(element=>element.module_name === 'zinnoVIEW_ipad' || element.module_name === 'zinnoVIEW_pc');
             if(users.length !== 0){
                 setUserList(users);
                 setIsDisabled(false);

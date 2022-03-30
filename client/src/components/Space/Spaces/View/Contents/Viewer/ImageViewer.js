@@ -5,7 +5,7 @@ import useImage from 'use-image';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar';
 import { useDispatch, useSelector } from 'react-redux';
-import { addMarkup, updateMarkup, removeMarkup } from '../../../socket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../../socket';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import {
     addContentMarkUps,
@@ -21,13 +21,9 @@ const ImageViewer = props => {
     const { content, isControl } = props;
     const zoomTool = useSelector(state => state.spaces.zoom);
     const dispatch = useDispatch();
-    const canvasRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
-    const [width, setWidth] = React.useState(0);
-    const [height, setHeight] = React.useState(0);
-    const [stageRef, setStageRef] = React.useState(null);
     const [lineRefs, setLineRefs] = React.useState(null);
     const isDrawing = React.useRef(false);
     const [isDrag, setIsDrag] = React.useState(false);
@@ -40,11 +36,7 @@ const ImageViewer = props => {
     const [zoom, setZoom] = React.useState(100);
 
     React.useEffect(() => {
-        handleResizeStage();
-        window.addEventListener('resize', handleResizeStage);
-
         return () => {
-            window.removeEventListener('resize', handleResizeStage);
             dispatch(resetContentMarkUps());
             dispatch(resetSpaceContentZoom());
             dispatch(ActionCreators.jumpToPast(0));
@@ -52,8 +44,18 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        if (contentMarkup.content_markup.command === types.ZOOM_TOOL) {
-            setZoom(contentMarkup.content_markup.zoom);
+        if (contentMarkup.content_markup.type === 'clean') {
+            dispatch(resetContentMarkUps());
+            return;
+        }
+
+        if (contentMarkup.content_markup.type === 'undo') {
+            dispatch(ActionCreators.undo());
+            return;
+        }
+
+        if (contentMarkup.content_markup.type === 'redo') {
+            dispatch(ActionCreators.redo());
             return;
         }
 
@@ -62,42 +64,19 @@ const ImageViewer = props => {
             return;
         }
 
-        if (contentMarkup.content_markup.type === types.WAND_TOOL) {
-            setLine(contentMarkup.content_markup.lines);
-            // lineRefs.to({
-            //     opacity: 0,
-            //     duration: 0.5,
-            // });
-            // setTimeout(function () {
-            //     if (lineRefs === null) return;
-            //     lineRefs.to({
-            //         opacity: 0,
-            //         duration: 0.5,
-            //     });
-            // }, 50);
-        } else {
-            if (
-                contentMarkup.content_markup.constructor === Object &&
-                Object.keys(contentMarkup.content_markup).length === 0
-            )
-                return;
+        if (contentMarkup.content_markup.type === 'move_markup') {
+            dispatch(updateContentMarkUps(contentMarkup.content_markup.markup_data));
+            return;
+        }
 
-            if (contentMarkup.content_markup.data.movePoint) {
-                let lastLine = contentMarkups.present.content_markups.find(
-                    element => element.markup_id === contentMarkup.content_markup.markup_id,
-                );
-                dispatch(
-                    updateContentMarkUps({
-                        ...lastLine,
-                        data: {
-                            ...lastLine.data,
-                            movePoint: contentMarkup.content_markup.data.movePoint,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(addContentMarkUps(contentMarkup.content_markup));
-            }
+        if (contentMarkup.content_markup.type === 'add_markup') {
+            dispatch(updateContentMarkUps(contentMarkup.content_markup.markup_data));
+            return;
+        }
+
+        if (contentMarkup.content_markup.type === 'add_laser') {
+            setLine(contentMarkup.content_markup.markup_data.lines);
+            return;
         }
     }, [contentMarkup]);
 
@@ -117,6 +96,22 @@ const ImageViewer = props => {
         });
     }, [line]);
 
+    React.useEffect(() => {
+        dispatch(resetContentMarkUps());
+        if (content.markups.length !== 0) {
+            content.markups.map(element => {
+                let markup_data = {
+                    markup_id: element.id,
+                    attribute: element.attribute,
+                    data: element.data,
+                };
+
+                dispatch(addContentMarkUps(markup_data));
+            });
+        }
+        dispatch(ActionCreators.clearHistory());
+    }, [content.markups]);
+
     const handleChangeText = event => {
         setInputText(event.target.value);
     };
@@ -126,13 +121,6 @@ const ImageViewer = props => {
 
         if (e.key === 'Enter') {
             setIsDisable(true);
-        }
-    };
-
-    const handleResizeStage = () => {
-        if (imageViewerRef.current) {
-            setWidth(imageViewerRef.current.clientWidth);
-            setHeight(imageViewerRef.current.clientHeight);
         }
     };
 
@@ -154,6 +142,7 @@ const ImageViewer = props => {
                     markup_id: uuid(),
                     type: toolBarOption.mode,
                     points: [pos.x, pos.y],
+                    movePoint: { x: pos.x, y: pos.y },
                     option: toolBarOption.option,
                 },
             ]);
@@ -199,12 +188,13 @@ const ImageViewer = props => {
             const point = stage.getPointerPosition();
             let lastLine = tempLine[tempLine.length - 1];
             lastLine.points = lastLine.points.concat([point.x, point.y]);
+
             tempLine.splice(tempLine.length - 1, 1, lastLine);
             setTempLine(tempLine.concat());
         }
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = e => {
         if (toolBarOption.mode === types.HAND_TOOL || toolBarOption.mode === types.TEXT_TOOL)
             return;
         isDrawing.current = false;
@@ -216,7 +206,10 @@ const ImageViewer = props => {
                     type: lastLine.type,
                     ...lastLine.option,
                 },
-                data: { points: lastLine.points },
+                data: {
+                    points: lastLine.points,
+                    movePoint: { x: e.target.attrs.x, y: e.target.attrs.y },
+                },
             };
 
             addMarkup(content.id, markup_data);
@@ -261,17 +254,25 @@ const ImageViewer = props => {
             let markup = contentMarkups.present.content_markups.find(
                 element => element.markup_id === e.target.attrs.name,
             );
-            const stage = e.target.getStage();
-            const point = stage.getPointerPosition();
 
-            let markup_data = {
-                markup_id: markup.markup_id,
-                attribute: markup.attribute,
-                data: {
-                    points: markup.data.points,
-                    movePoint: { x: e.target.attrs.x, y: e.target.attrs.y },
-                },
-            };
+            let markup_data = markup;
+            if (markup.attribute.type !== types.TEXT_TOOL) {
+                markup_data = {
+                    markup_id: markup.markup_id,
+                    attribute: markup.attribute,
+                    data: {
+                        points: markup.data.points,
+                        movePoint: { x: e.target.attrs.x, y: e.target.attrs.y },
+                    },
+                };
+            } else {
+                markup_data = {
+                    markup_id: markup.markup_id,
+                    attribute: markup.attribute,
+                    data: { points: [e.target.attrs.x, e.target.attrs.y], text: markup.data.text },
+                };
+            }
+
             dispatch(updateContentMarkUps(markup_data));
             updateMarkup(content.id, markup_data);
             sendDataDataChannel(
@@ -298,8 +299,8 @@ const ImageViewer = props => {
                             points={markupArr[i].data.points}
                             stroke={markupArr[i].attribute.color}
                             strokeWidth={markupArr[i].attribute.weight}
-                            x={markupArr[i].data.movePoint && markupArr[i].data.movePoint.x}
-                            y={markupArr[i].data.movePoint && markupArr[i].data.movePoint.y}
+                            x={markupArr[i].data.movePoint.x}
+                            y={markupArr[i].data.movePoint.y}
                             scaleX={1 * (zoom * 0.01)}
                             scaleY={1 * (zoom * 0.01)}
                             lineCap="round"
@@ -335,7 +336,7 @@ const ImageViewer = props => {
     };
 
     return (
-        <div className="ImageViewer" ref={imageViewerRef} onChange={handleResizeStage}>
+        <div className="ImageViewer" ref={imageViewerRef}>
             {image && (
                 <>
                     <Stage
@@ -345,9 +346,6 @@ const ImageViewer = props => {
                         onMousemove={handleMouseMove}
                         onMouseup={handleMouseUp}
                         onClick={handleMouseClick}
-                        ref={node => {
-                            setStageRef(node);
-                        }}
                     >
                         <Layer>
                             <Image
@@ -376,11 +374,15 @@ const ImageViewer = props => {
                                     stroke={line.option.color}
                                     strokeWidth={line.option.weight}
                                     lineCap="round"
+                                    x={zoom !== 100 && line.movePoint.x * (zoom * 0.01)}
+                                    y={zoom !== 100 && line.movePoint.y * (zoom * 0.01)}
+                                    scaleX={1 * (zoom * 0.01)}
+                                    scaleY={1 * (zoom * 0.01)}
                                 />
                             ))}
                         </Layer>
                     </Stage>
-                    {isControl && <ToolBar toolType={types.IMAGE_TOOL} />}
+                    {isControl && <ToolBar toolType={types.IMAGE_TOOL} content={content} />}
                     {toolBarOption.mode === types.TEXT_TOOL && (
                         <div className="inputLayout">
                             <div className="inputContainer">

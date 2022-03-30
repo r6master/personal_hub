@@ -341,6 +341,10 @@ module.exports = (app) => {
                 option
             );
 
+            const space_content_markups = await query.get_space_content_markups(
+                space_content.rows[0].id
+            );
+
             await Promise.all(
                 space_content.rows.map(async (element) => {
                     if (element.url !== null) {
@@ -349,6 +353,8 @@ module.exports = (app) => {
                             element.url
                         );
                     }
+
+                    element.markups = space_content_markups.rows;
                 })
             );
 
@@ -425,8 +431,12 @@ module.exports = (app) => {
             // 1. address에 해당하는 space 호출
             const space = await query.get_space_by_space_id(space_id);
 
+            const space_content_markups = await query.get_space_content_markups(
+                id
+            );
+
             //2. 화면 동기화
-            activateContents(space.rows[0].address, id);
+            activateContents(space.rows[0].address, id, space_content_markups.rows);
 
             //3. 마지막 사용시간 저장
             await query.update_last_use_content(id);
