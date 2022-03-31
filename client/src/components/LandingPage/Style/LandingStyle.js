@@ -19,7 +19,7 @@ export const EntryButtonStyle = {
 export const FormLabelStyle = {
     marginBottom: '.5rem',
     fontSize: '1rem',
-    fontFamily: 'Noto Sans',
+    fontFamily: 'Noto Sans, Inter, Arial',
 
     //styleName: Body_16;
 
