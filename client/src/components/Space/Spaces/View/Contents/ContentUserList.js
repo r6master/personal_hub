@@ -136,7 +136,7 @@ const ContentUserList = props => {
                         {usersAbleToRequest.length > 0 && (
                             <div className="AbleToRequest ContentsBox">
                                 <span className="AbleToRequestText ">요청 가능한 참여자</span>
-                                <div className="UserList">
+                                <div className="ContentRequestUserList">
                                     {renderingAvatar(usersAbleToRequest)}
                                 </div>
                             </div>
@@ -144,7 +144,7 @@ const ContentUserList = props => {
                         {usersUnableToRequest.length > 0 && (
                             <div className="UnableToRequest ContentsBox">
                                 <span className="AbleToRequestText ">요청 불가능한 참여자</span>
-                                <div className="UserList">
+                                <div className="ContentRequestUserList">
                                     {renderingAvatar(usersUnableToRequest)}
                                 </div>
                             </div>

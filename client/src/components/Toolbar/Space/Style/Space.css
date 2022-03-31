@@ -290,7 +290,7 @@
 .ContentsSelect .ContentScreenTitleContainer label {
   display: flex;
   flex: 1;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;
@@ -323,7 +323,7 @@
 }
 
 .SpaceChat .TitleContainer label {
-  font-family: Noto Sans KR;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: bold;
   font-size: 1rem;
@@ -332,7 +332,7 @@
 }
 
 .SpaceChat .TitleContainer #ParticipantsCount {
-  font-family: Noto Sans KR;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: bold;
   font-size: 1rem;
@@ -677,7 +677,7 @@
   padding: 1rem;
   background: #00CFDE;
   border-radius: 1.25rem;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: 500;
   font-size: 13px;

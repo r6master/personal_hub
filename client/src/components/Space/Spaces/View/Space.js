@@ -438,7 +438,7 @@ const Space = props => {
                             {isControl ? (
                                 <div className="ContentsMasterButtonContainer">
                                     <div className="TitleFrame">
-                                        <label>You are a</label>
+                                        <label>You are the</label>
                                         <label>&nbsp;</label>
                                         <label className="TitleUnderLine">Master</label>
                                         <label>&nbsp;now</label>
